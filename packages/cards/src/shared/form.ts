@@ -471,8 +471,9 @@ export const sectionField = (
 /**
  * A form with only the items `keep` takes, asked of every row and every field: a row it refuses goes whole, and a row
  * that loses one of its fields keeps the other on its own line; a group that holds its fields under a key of its own
- * (`holdsOwn`) keeps those it has left under it. A row or a group is itself, untouched, only where every item in it
- * is: one of its rows down to a single field leaves it as many items, and is no longer the row it was.
+ * (`holdsOwn`) keeps those it has left under it; any other group (a section, the optional actions) keeps its title
+ * over those it has left, and goes where it has none. A row or a group is itself, untouched, only where every item in
+ * it is: one of its rows down to a single field leaves it as many items, and is no longer the row it was.
  */
 export function pickFields(
   schema: readonly HaFormSchemaItem[],
@@ -485,7 +486,9 @@ export function pickFields(
     const inner = pickFields(schema, keep);
     if (inner.length === schema.length && inner.every((picked, at) => picked === schema[at]))
       return [item];
-    return holdsOwn(item) ? [{ ...item, schema: inner }] : inner;
+    if (holdsOwn(item)) return [{ ...item, schema: inner }];
+    if (item.type === 'grid') return inner;
+    return inner.length ? [{ ...item, schema: inner }] : [];
   });
 }
 

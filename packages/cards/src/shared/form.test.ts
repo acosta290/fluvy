@@ -19,6 +19,7 @@ import {
   namesField,
   onlyWhen,
   pickFields,
+  sectionField,
   selectField,
   sheetDialDefault,
   sheetDialField,
@@ -288,21 +289,51 @@ describe('a form that shows only what can act', () => {
     ).toBe(rows[0]);
   });
 
-  it('a group whose row is down to one field is picked too, though it holds as many items as before', () => {
-    const group: HaFormSchemaItem = {
-      type: 'expandable',
+  it('a section whose row is down to one field keeps its title over what it has left, though it holds as many items as before', () => {
+    const group = sectionField('appliance.section_show', [
+      fieldRow(textField('title'), textField('subtitle')),
+      textField('icon'),
+    ]);
+    const [picked, ...rest] = pickFields(
+      [group],
+      byName((name) => name !== 'subtitle'),
+    );
+    expect(rest).toEqual([]);
+    expect(picked).toMatchObject({ type: 'expandable', title: group.title, flatten: true });
+    expect(shape(picked?.schema ?? [])).toEqual(['title', 'icon']);
+  });
+
+  it('keeps a section over the fields it has left wherever one cannot act, and draws none left with nothing (#269)', () => {
+    document.documentElement.lang = 'en';
+    const sections: HaFormSchemaItem[] = [
+      selectField('variant', ['full', 'compact']),
+      sectionField('appliance.section_show', [
+        boolField('show_hero'),
+        onlyWhen(full, boolField('show_rows')),
+      ]),
+      sectionField('appliance.section_plug', [onlyWhen(full, boolField('show_icon'))]),
+      boolField('live_update'),
+    ];
+    // a section that loses a field keeps the other under its title: never spilled into the form around it
+    const compact = visibleFields(sections, { variant: 'compact' });
+    expect(shape(compact)).toEqual(['variant', ['show_hero'], 'live_update']);
+    expect(compact[1]).toMatchObject({ type: 'expandable', title: 'What it shows' });
+    expect(shape(visibleFields(sections, { variant: 'full' }))).toEqual([
+      'variant',
+      ['show_hero', 'show_rows'],
+      ['show_icon'],
+      'live_update',
+    ]);
+    // the optional actions keep theirs behind "Add interaction" alike
+    const optional: HaFormSchemaItem = {
+      type: 'optional_actions',
       name: '',
       flatten: true,
-      schema: [fieldRow(textField('title'), textField('subtitle')), textField('icon')],
+      schema: [textField('double_tap_action'), onlyWhen(full, textField('icon_tap_action'))],
     };
-    expect(
-      shape(
-        pickFields(
-          [group],
-          byName((name) => name !== 'subtitle'),
-        ),
-      ),
-    ).toEqual(['title', 'icon']);
+    expect(visibleFields([optional], { variant: 'compact' })).toEqual([
+      { ...optional, schema: [textField('double_tap_action')] },
+    ]);
   });
 
   it('a group that holds its fields under a key of its own keeps those it has left under it', () => {
