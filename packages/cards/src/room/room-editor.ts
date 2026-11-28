@@ -55,6 +55,7 @@ import {
 import { ACTIONS_BASE, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
 import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { lists as tilesLists } from '../tiles/tiles-editor.js';
+import { ruled } from '../tile/tile-card.js';
 import { roomLights, type RoomCardConfig } from './room-card.js';
 import { ROUND_GROUPS, roundEntry } from '../shared/rounds.js';
 import { defaultGroups } from './quick-actions.js';
@@ -187,6 +188,7 @@ export const keys = configKeys<RoomCardConfig>()([
   'exclude',
   'tint',
   'switch_style',
+  'slider',
   'line_readouts',
   'readouts_layout',
   'light_colors',
@@ -291,15 +293,19 @@ const ROUND_HEAD: readonly HaFormSchemaItem[] = [
 /** …with what a gauge takes once one is chosen, and without. */
 const ROUND_ITEM: readonly HaFormSchemaItem[] = [...ROUND_HEAD, ...GAUGE_OWN, ROUND_ACTIONS];
 const ROUND_PLAIN: readonly HaFormSchemaItem[] = [...ROUND_HEAD, ROUND_ACTIONS];
-/** A room's round, of a set or of an entity: what it stands for first, a set's own name and icon; a set has no gauge. */
-const GROUP_ITEM: readonly HaFormSchemaItem[] = [
-  groupField,
-  fieldRow(textField('name'), iconField()),
-  ...ROUND_LOOK,
-  ROUND_ACTIONS,
-];
-const ENTITY_ITEM: readonly HaFormSchemaItem[] = [groupField, ...ROUND_ITEM];
-const ENTITY_PLAIN: readonly HaFormSchemaItem[] = [groupField, ...ROUND_PLAIN];
+/**
+ * What a list's rounds may stand for besides an entity, each by its word (`group`): its picker, which names it, and the
+ * form of a round of one.
+ */
+export interface RoundSets {
+  readonly picker: HaFormSchemaItem;
+  readonly form: readonly HaFormSchemaItem[];
+}
+/** A room's sets: a round of one has its own name and icon, its look and its actions; a set has no gauge. */
+const ROOM_SETS: RoundSets = {
+  picker: groupField,
+  form: [groupField, fieldRow(textField('name'), iconField()), ...ROUND_LOOK, ROUND_ACTIONS],
+};
 /** What a round may carry, as `RoundSpec` declares it (a set's word beside them where it stands for a room's). */
 const ROUND_KEYS: readonly string[] = [
   'entity',
@@ -334,50 +340,55 @@ const roundHelper: NonNullable<RowsListSpec['computeHelper']> = (schema, _locali
 
 /**
  * A list of rounds, one item form on every card that draws them (#224): an entity's round, its id and its own name,
- * icon, colour, state and actions; or, where the rounds stand for a room's sets (`sets`), one of them by its word as
- * well — a set alone written as its word, an entity alone as its id, an entity's kind never beside it.
+ * icon, colour, state and actions; or, where the rounds stand for more than entities (`sets`: a room's sets, `true`;
+ * a tile's own controls, 1.27), one of those by its word as well — one alone written as its word, an entity alone as
+ * its id, an entity's kind never beside it.
  */
 export const roundsList = (
   key: string,
   title: MessageKey,
   when: RowsListSpec['when'],
-  sets = false,
-): RowsListSpec =>
-  sets
-    ? {
-        key,
-        idKey: 'group',
-        also: ['entity'],
-        title,
-        keys: ['group', ...ROUND_KEYS],
-        picker: groupField,
-        computeLabel: roundLabel,
-        computeHelper: roundHelper,
-        read: (raw) => roundEntry(raw) as Record<string, unknown> | null,
-        write: ({ group, entity, ...own }) => {
-          const kept = Object.fromEntries(
-            Object.entries(own).filter(([, value]) => value !== undefined && value !== ''),
-          );
-          const bare = !Object.keys(kept).length;
-          if (group !== 'entity') return bare ? String(group) : { group, ...kept };
-          if (typeof entity !== 'string' || !entity) return { group };
-          return bare ? entity : { entity, ...kept };
-        },
-        schema: ENTITY_ITEM,
-        schemaOf: (item) =>
-          item['group'] !== 'entity' ? GROUP_ITEM : gauged(item) ? ENTITY_ITEM : ENTITY_PLAIN,
-        when,
-      }
-    : {
-        key,
-        title,
-        keys: ROUND_KEYS,
-        schema: ROUND_ITEM,
-        schemaOf: (item) => (gauged(item) ? ROUND_ITEM : ROUND_PLAIN),
-        computeLabel: roundLabel,
-        computeHelper: roundHelper,
-        when,
-      };
+  sets: RoundSets | boolean = false,
+): RowsListSpec => {
+  if (!sets)
+    return {
+      key,
+      title,
+      keys: ROUND_KEYS,
+      schema: ROUND_ITEM,
+      schemaOf: (item) => (gauged(item) ? ROUND_ITEM : ROUND_PLAIN),
+      computeLabel: roundLabel,
+      computeHelper: roundHelper,
+      when,
+    };
+  const { picker, form } = sets === true ? ROOM_SETS : sets;
+  const entityItem = [picker, ...ROUND_ITEM];
+  const entityPlain = [picker, ...ROUND_PLAIN];
+  return {
+    key,
+    idKey: 'group',
+    also: ['entity'],
+    title,
+    keys: ['group', ...ROUND_KEYS],
+    picker,
+    computeLabel: roundLabel,
+    computeHelper: roundHelper,
+    read: (raw) => roundEntry(raw) as Record<string, unknown> | null,
+    write: ({ group, entity, ...own }) => {
+      const kept = Object.fromEntries(
+        Object.entries(own).filter(([, value]) => value !== undefined && value !== ''),
+      );
+      const bare = !Object.keys(kept).length;
+      if (group !== 'entity') return bare ? String(group) : { group, ...kept };
+      if (typeof entity !== 'string' || !entity) return { group };
+      return bare ? entity : { entity, ...kept };
+    },
+    schema: entityItem,
+    schemaOf: (item) =>
+      item['group'] !== 'entity' ? form : gauged(item) ? entityItem : entityPlain,
+    when,
+  };
+};
 
 /**
  * A list of rounds inside an item's form (1.23, #230: a thermostat's own, after the one that opens it): Home
@@ -420,20 +431,37 @@ export const roundsField = (name = 'rounds'): HaFormSchemaItem => {
 };
 
 /**
- * A room's tiles are a group's but for their look out of reach, which is the room's (they sit inside it), and a large
- * tile's switch: they are compact, the tile itself the button — or, asked for a wall rocker, its switch at its end.
+ * A room's tiles are a group's but for their look out of reach, which is the room's (they sit inside it), a large
+ * tile's switch, and rounds at their ends, which a tile two a row inside a card never holds beside its name: they are
+ * compact, the tile itself the button — or, asked for a wall rocker, its switch at its end — and may be its slider.
  */
-const ownField = (key: string): boolean => key !== 'unavailable' && key !== 'show_switch';
+const ownField = (key: string): boolean =>
+  key !== 'unavailable' && key !== 'show_switch' && key !== 'quick_actions';
 const TILE_FIELDS = (tilesLists[0]?.schema ?? []).filter((field) => ownField(field.name));
-/** A tile's fields by what its entity is: one that switches has its switch's style, a thermostat what it is doing. */
-const TILE_FORMS = [false, true].map((styled) =>
-  [false, true].map((acting) =>
-    TILE_FIELDS.filter(
-      (field) =>
-        (styled || field.name !== 'switch_style') && (acting || field.name !== 'show_action'),
-    ),
-  ),
-);
+/**
+ * A tile's fields by what its entity is: one that switches has its switch's style, a thermostat what it is doing, one
+ * set to a level without a rocker its slider (1.27) — one form an answer.
+ */
+const TILE_FORMS = new Map<string, readonly HaFormSchemaItem[]>();
+const tileForm = (
+  styled: boolean,
+  acting: boolean,
+  sliding: boolean,
+): readonly HaFormSchemaItem[] => {
+  const key = `${styled}${acting}${sliding}`;
+  let form = TILE_FORMS.get(key);
+  if (!form)
+    TILE_FORMS.set(
+      key,
+      (form = TILE_FIELDS.filter(
+        (field) =>
+          (styled || field.name !== 'switch_style') &&
+          (acting || field.name !== 'show_action') &&
+          (sliding || field.name !== 'slider'),
+      )),
+    );
+  return form;
+};
 
 export const lists: readonly RowsListSpec[] = [
   {
@@ -441,9 +469,18 @@ export const lists: readonly RowsListSpec[] = [
     title: 'editor.tiles',
     keys: (tilesLists[0]?.keys ?? []).filter(ownField),
     schema: TILE_FIELDS,
-    // a tile's own switch style, of an entity that switches; what it is doing, of a climate or a humidifier
-    schemaOf: (item) =>
-      TILE_FORMS[Number(switches(item['entity']))]?.[Number(acts(item['entity']))] ?? TILE_FIELDS,
+    // a tile's own switch style, of an entity that switches; what it is doing, of a climate or a humidifier; its
+    // slider, of an entity set to a level, where it has no rocker
+    schemaOf: (item, card, hass) => {
+      const entity = item['entity'];
+      const styled = switches(entity);
+      const rocker = styled && (item['switch_style'] ?? card?.['switch_style']) === 'rocker';
+      return tileForm(
+        styled,
+        acts(entity),
+        !rocker && ruled(resolveEntity(hass, String(entity ?? ''))),
+      );
+    },
     when: drawsTiles,
   },
   roundsList('quick_actions', 'room-editor.quick_actions', drawsQuick, true),
@@ -503,6 +540,7 @@ export const defaults: EditorDefaults = (config, hass) => {
     name_position: 'bottom',
     name_lines: '1',
     switch_style: 'toggle',
+    slider: false,
     line_readouts: 'first',
     readouts_layout: 'line',
     show_count: true,
@@ -596,6 +634,8 @@ export function getConfigForm(): LovelaceConfigForm {
       ),
       // its tiles' switches as wall rockers, each at its tile's end
       onlyWhen(drawsTiles, switchStyleField()),
+      // its tiles their own sliders (1.27, Discussion #262)
+      onlyWhen(drawsTiles, boolField('slider')),
       // its tiles' readouts: at a tile's end, and on its line the first, or every one, where a tile has two or more
       fieldRow(
         onlyWhen(
@@ -624,6 +664,7 @@ export function getConfigForm(): LovelaceConfigForm {
       readout_style: 'room-editor.readout_style',
       readout_labels: 'room-editor.readout_labels',
       quick_actions: 'room-editor.quick_actions',
+      slider: 'cards.slider',
       lights: 'room.lights',
       lamp_switches: 'editor.lamp_switches',
       include: 'room-editor.include',

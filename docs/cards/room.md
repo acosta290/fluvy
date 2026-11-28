@@ -107,6 +107,7 @@ lamp_switches: false
 | `exclude` | nothing | Leaves these entities, devices or domains out of what the card counts. A list. |
 | `tint` | `on` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `on` (When on) · `always`. |
 | `switch_style` | `toggle` | Draws the switch as a toggle, or as a wall rocker that only switches. `toggle` · `rocker` (Wall rocker). |
+| `slider` | `false` | Makes the room’s tiles their own sliders, a drag along each setting its level; a tile may say otherwise. |
 | `readouts_layout` | `line` | Where a compact tile’s readouts stand: on its line, or as columns at its end. `line` (On the line) · `end` (Columns at the end). |
 | `line_readouts` | `first` | How many readouts the tile’s line says: the first, or every one that can be read. `first` (The first) · `all`. |
 | `light_colors` | `false` | Shows each light that is on in its bulb’s own colour. |
@@ -160,6 +161,7 @@ An item is an entity id, or a map with `entity` and any of these fields.
 | `since` | Where the time of the last change is read from. |
 | `switch_style` | Draws the tile’s switch as a toggle, or as a wall rocker. `toggle` · `rocker` (Wall rocker). |
 | `show_action` | Says what a climate is doing on the tile’s line. `true` (On) · `false` (Off). |
+| `slider` | Makes the compact tile its own slider, or not, whatever the card says. `true` (On) · `false` (Off). |
 | **Interactions** |  |
 | `tap_action` | What a tap on the item does. |
 | `hold_action` | What a long press on the item does. |

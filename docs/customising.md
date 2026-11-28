@@ -75,6 +75,8 @@ tiles:
   a room holds one of them).
 - `slider_style`: the light, slider, tile, tiles, lights, media, fan, cover and helpers cards.
 - `reading_style`: the vacuum, batteries, car charger, vehicle, timer and humidity cards ([below](#readings-as-a-bar)).
+- `slider` and `quick_actions` (1.27): a compact tile, the Tiles card's and the Template card's, its own slider and
+  small rounds at its end; a Room card's tiles their `slider` ([Tiles](cards/tiles.md#a-row-of-one-line)).
 - `hide_empty` helps a list filled by [auto-entities](troubleshooting.md#a-list-filled-by-auto-entities).
 - To fold a card away under a head (a [Room](cards/room.md), [Rooms](cards/rooms.md) or any other), put it in an
   [Expander](cards/expander.md): a tap opens it, and it remembers whether it was open.

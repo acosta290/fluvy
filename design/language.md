@@ -4059,6 +4059,52 @@ is its config's.
   list of objects in its form) and offer over them the layout on a compact tile and the line's choice on a small tile
   with two or more, never at the end, where the line says what the columns leave.
 
+## A row of one line (1.27, Discussion #262)
+
+A compact tile can be its own slider and end in small rounds (asked by @frankchief123, whose dashboard lives on a
+phone): a room on a few lines that still sets every level and runs every control. Bubble Card's rows are the idea;
+the tile is the house's own compact tile, its height its config's (76, 88 with two name lines, 84 inside a card or in
+the Template card's card look), and nothing of it changes without the keys.
+
+- **Its own slider** (`slider`): the house's Fill at a row's height. The tile's ruler covers it in the fill's look,
+  first of its parts: the lit wash reaches the level from its start on the card's own ground, stopping on the 2 px
+  edge of the fill's hairline (the tone's ink under a finger), and the tile wears the plain card's ground with the lit
+  hairline, as a large tile's fill does. Its circle, its words and its readouts stand over the band and take no press:
+  a drag is the ruler's (relative, never a jump on grab; slower away from its axis; a finger that sets off across it
+  is the page's scroll; hold to slide holds), a still press the tile's tap (its toggle) and one of 500 ms its hold
+  (the details). Its line says the figure under the finger as it moves, and the choice until the entity reports it;
+  where the whole line does not hold, its state gives way and the figure stays. Asleep, the tile is its plain self
+  and a drag wakes it at the level (a lamp, a fan; a player's volume waits for the player). Only what is set to a
+  level slides (`ruled`: a light that dims, a cover with a position, a fan's speed, a player's volume, a number); a
+  rocker's tile switches and nothing more. Never the house's slider style alone: every compact tile of every house
+  would change.
+- **Over the wash** the circle and the rounds are discs of the card's colour inside the fill's hairline — on a lit
+  tile, and on one awake that is not on (a number, a paused player's volume) — so each reads whole on the wash and on
+  the ground it has not reached. Inside a card the ground past the wash is the page's fill, as an inner tile's at rest.
+- **Rounds at its end** (`quick_actions`): 44 rounds 8 apart and 12 after the words, as a room's row ends in its quick
+  actions, above the band and the tile's press (a press on one is its own; the tile under it does not give). As many
+  stand as hold beside the name, all of a short one and 96 of a long one (a row's rule beside its quick actions), and
+  a slider's figure at its widest, which the line gives way to and never cuts; never by what the line says now, so a
+  blind's stop never comes and goes as it travels. The last give way first, and a kind's own set gives way whole: a
+  phone's column holds a blind's open, stop and close, two a row hold none. The circle stays, so a group's names keep
+  one column.
+- **A kind's own controls** by one word (`controls`), each a plain round of its glyph: a blind's or a valve's open,
+  stop and close (stop steps aside first, as on the Cover card; then the set); a player's play or pause and next; a
+  robot's or a mower's start or pause and its dock. A light has none: its tile is its switch and its slider. A round
+  with nothing to do now (a blind all the way open cannot open) keeps its place, its glyph in the disabled ink, and
+  takes no tap. An entity's round is a room's quick action: lit in its tone with a ring of its level, its tap what it
+  stands for (a scene, a script, a button; a select steps to its next option), its hold its details, its own name,
+  icon, colour, state (beside its glyph: the tile keeps its height) and actions.
+- **Out of reach** the tile keeps its anatomy: the band takes nothing, its tap opens the details, its own controls are
+  dashed in their places; another entity's round stays live, a disc of the card's fill on the off skin.
+- **The editors** offer the switch only where it can act (a compact tile whose entity is set to a level, without a
+  rocker) and the rounds as the rows editor every card with quick actions has, "Acts on" its own controls or an
+  entity; a group says the slider for its tiles and each tile its own (empty: the group's), each tile its rounds in
+  Home Assistant's list of objects. The Template card's compact tile takes both; a Room card's tiles take the slider
+  (two a row inside a card, a round never holds beside a name).
+- **Its chunk is its own** (`tile-line`: the band, the controls, the sheet), fetched by the first tile asked for
+  either; the tile card, which every page carries, only asks it what to draw.
+
 ## Vehicle (1.13)
 
 The Vehicle card (#84) is an electric car on the charge cards' anatomy: the head, the battery on the car charger's ruler,

@@ -2,14 +2,8 @@ import { TOGGLE_DOMAINS, type HomeAssistant } from '@fluvy/core';
 import { activateKey, clickPress, preventMenu, sheetStyles, startPress } from '@fluvy/ui';
 import { css, html, nothing, type LitElement, type TemplateResult } from 'lit';
 import { HeadFit } from '../energy/head.js';
-import type { ControlHost, Press } from '../shared/base.js';
-import {
-  answered,
-  roundsAcross,
-  roundsOf,
-  type GaugeCard,
-  type RoundsHost,
-} from '../shared/rounds.js';
+import type { Press, RowsHost } from '../shared/base.js';
+import { answered, roundsAcross, roundsOf, type GaugeCard } from '../shared/rounds.js';
 import type { HelloCardConfig } from './hello-card.js';
 
 /*
@@ -110,12 +104,11 @@ export function part(
 }
 
 /**
- * What the rounds reach of the greeting, which is core's and keeps it short: its states as drawn and its calls (a
- * card's `ControlHost`), its colours, its actions and its taps; the rest of what rounds ask of a card is found here.
+ * What the rounds reach of the greeting, which is core's and keeps it short: its states as drawn and its calls, its
+ * colours, its actions and its taps (the card's own `controlHost`); the rest of what rounds ask of a card is found
+ * here.
  */
-export interface QuickReach extends ControlHost, Pick<RoundsHost, 'run' | 'tapper'> {
-  readonly accents: { item(colour: unknown): string | undefined };
-}
+export type QuickReach = Pick<RowsHost, 'state' | 'expect' | 'call' | 'accents' | 'run' | 'tapper'>;
 
 /** A greeting's ruler, measured again when a font lands: made with its first line of rounds. */
 const rulers = new WeakMap<LitElement, HeadFit>();
@@ -144,9 +137,13 @@ export function quickRow(
     card.addEventListener('ll-custom', answered);
   }
   const { hass } = card;
+  const { state, expect, run, tapper } = reach;
   return roundsAcross(
     {
-      ...reach,
+      state,
+      expect,
+      run,
+      tapper,
       hass,
       call: (domain, service, data) => reach.call(domain, service, data, ''),
       accent: (colour) => reach.accents.item(colour),

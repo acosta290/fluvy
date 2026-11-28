@@ -1,10 +1,12 @@
-import { strings, type LovelaceConfigForm } from '@fluvy/core';
-import { tintsAtRest } from '../tile/tile-card.js';
-import { READOUTS } from '../tile/tile-editor.js';
+import { resolveEntity, strings, type LovelaceConfigForm } from '@fluvy/core';
+import { roundsList } from '../room/room-editor.js';
+import { ruled, tintsAtRest } from '../tile/tile-card.js';
+import { READOUTS, TILE_ROUNDS } from '../tile/tile-editor.js';
 import { ENTITY_BASE, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
 import { configKeys } from '../shared/config.js';
 import {
   actionFields,
+  boolField,
   colourFields,
   drawsSwitch,
   editorLabels,
@@ -52,6 +54,8 @@ export const keys = configKeys<TemplateCardConfig>()([
   'show_switch',
   'switch_style',
   'readouts',
+  'slider',
+  'quick_actions',
 ]);
 
 export const defaults: EditorDefaults = (config) => ({
@@ -59,6 +63,7 @@ export const defaults: EditorDefaults = (config) => ({
   name_lines: '1',
   show_switch: true,
   switch_style: 'toggle',
+  slider: false,
   secondary: config['entity'] ? 'state' : 'none',
   since: '',
   active: 'auto',
@@ -68,9 +73,17 @@ export const defaults: EditorDefaults = (config) => ({
 /** `since` offers the house's timestamp sensors, as the tile's does. */
 export const choices: EditorChoices = sinceChoices;
 
-/** Its readouts, item by item as the tile's are, where it draws them: a large tile's foot. */
+/** Whether it draws the compact tile: its own variant, or the card look. */
+const compact = (data: Readonly<Record<string, unknown>>): boolean =>
+  data['variant'] === 'compact' || data['variant'] === 'card';
+
+/**
+ * Its readouts, item by item as the tile's are, where it draws them: a large tile's foot; and a compact tile's rounds
+ * at its end, as the tile's (1.27, Discussion #262).
+ */
 export const lists: readonly RowsListSpec[] = [
   { ...READOUTS, when: (data) => data['variant'] === 'large' },
+  roundsList('quick_actions', 'room-editor.quick_actions', compact, TILE_ROUNDS),
 ];
 
 export function getConfigForm(): LovelaceConfigForm {
@@ -97,6 +110,16 @@ export function getConfigForm(): LovelaceConfigForm {
         (data) => drawsSwitch(data['variant'], data['show_switch']) && switches(data['entity']),
         switchStyleField(),
       ),
+      // a compact tile its own slider where its entity is set to a level and it has no rocker, and rounds at its end
+      // (1.27, Discussion #262; the rows editor takes the list out of the form)
+      onlyWhen(
+        (data, hass) =>
+          compact(data) &&
+          !(switches(data['entity']) && data['switch_style'] === 'rocker') &&
+          ruled(resolveEntity(hass, String(data['entity'] ?? ''))),
+        boolField('slider'),
+      ),
+      { name: 'quick_actions', selector: { object: {} } },
       ...colourFields(),
       // a colour at rest needs a rest and something to show then (a colour, or a tone that washes); the readouts
       // are edited item by item (the rows editor takes the field out of the form)
@@ -105,7 +128,15 @@ export function getConfigForm(): LovelaceConfigForm {
       // a small tile's tap toggles what toggles, a large one's opens; its circle may be its switch
       actionFields({ icon: true, tap: null, iconTap: null }),
     ],
-    ...editorLabels(s, { active: 'editor.active' }, { readouts: 'editor.readouts' }),
+    ...editorLabels(
+      s,
+      { active: 'editor.active' },
+      {
+        readouts: 'editor.readouts',
+        slider: 'cards.slider',
+        quick_actions: 'room-editor.quick_actions',
+      },
+    ),
     computeHelper: (schema) => HELPERS[schema.name]?.(),
   };
 }

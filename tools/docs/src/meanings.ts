@@ -352,6 +352,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   since: 'Where the time of the last change is read from, in place of Home Assistant’s own.',
   since_pattern: 'Where every row’s last change is read from, as a pattern of sensor ids.',
   size: 'The tile’s size.',
+  slider:
+    'Makes the compact tile its own slider: a drag along it sets its brightness, position, speed, volume or value, and a tap still switches it.',
   slider_style: 'The slider’s style; left out, the style set for every slider.',
   slider_words: 'Writes the words at the slider’s ends, or none.',
   snooze:
@@ -598,6 +600,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'room.quick_state_position':
     'Where the quick actions’ states stand: under their icons, the head a line taller, or beside them, the rounds wider.',
   'room.show_count': 'Says how many of the room’s devices are on.',
+  'room.slider':
+    'Makes the room’s tiles their own sliders, a drag along each setting its level; a tile may say otherwise.',
   'room.show_quick_states':
     'Shows every quick action’s state in its round, unless the action says otherwise.',
   'room.temperature_entity':
@@ -685,6 +689,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'tiles.name_lines':
     'Lets each tile’s name take two lines where one would cut it, every tile a line taller.',
   'tiles.size': 'The tiles’ size.',
+  'tiles.slider':
+    'Makes the compact tiles their own sliders, a drag along each setting its level; a tile may say otherwise.',
   'tile.name_lines':
     'Lets the tile’s name take two lines where one would cut it, the tile a line taller.',
   'todo.entity': 'The to-do list the card shows.',
@@ -864,7 +870,11 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'sensor.entities[]': 'Up to two more sensors drawn on the same chart.',
   'stat-tiles.rows[]': 'Rows under the tiles.',
   'stat-tiles.tiles[]': 'The figures as tiles, in this order.',
+  'template.quick_actions[]':
+    'Small rounds at the compact tile’s end, as many as its width holds: `controls`, its entity’s own, or entities with their own icon, colour and actions, as the Tile card’s.',
   'template.readouts[]': 'Sensors shown as readouts on the tile, in this order.',
+  'tile.quick_actions[]':
+    'Small rounds at the compact tile’s end, as many as its width holds: `controls`, its entity’s own (a blind’s open, stop and close; a player’s play and next; a robot’s start and dock), or entities with their own icon, colour and actions (a scene, a script, a select’s next option).',
   'tile.readouts[]': 'Sensors shown as readouts on the tile, in this order.',
   'vacuum.presets[]':
     'Cleaning presets as chips, under the map where there is one: each cleans what it names, and one that names nothing is a full clean. `presets: areas` is one for each area the robot has mapped in Home Assistant.',
@@ -996,6 +1006,7 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   '[].show_switch': 'Shows the tile’s switch, hides it, or shows its level in its place.',
   '[].show_when': 'A condition under which the row shows.',
   '[].since': 'Where the time of the last change is read from.',
+  '[].slider': 'Makes the compact tile its own slider, or not, whatever the card says.',
   '[].snooze': 'Lets the alert be snoozed.',
   '[].sort_rows': 'The order of the alert’s rows.',
   '[].source': 'Where the readings come from.',
@@ -1122,8 +1133,31 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'The preset’s key: comfort, eco, away, home, sleep, boost, activity, or the name of one of your own.',
   'waste.types[].match':
     'Where one calendar or one sensor says several types: the words that tell this one (`Paper`). Left out, all of them.',
+  'template.quick_actions[].attribute': 'An attribute its gauge reads in place of the state.',
+  'template.quick_actions[].decimals': 'How many decimals its gauge’s reading has.',
+  'template.quick_actions[].group':
+    'What the round acts on: the tile’s own controls, or one entity.',
+  'template.quick_actions[].max':
+    'The top of its gauge’s range: a figure, an entity or a template. Left out, the entity’s own, or 100 for a percentage.',
+  'template.quick_actions[].min':
+    'The bottom of its gauge’s range: a figure, an entity or a template. Left out, the entity’s own or 0; from zero, the maximum below it.',
+  'template.quick_actions[].show_state': 'Shows this round’s state beside its icon.',
+  'template.quick_actions[].thresholds':
+    'Thresholds of its gauge: the band its reading is in colours it, gives the round its icon and is read out by its label.',
   'thermostats.thermostats[].rounds':
     'Rounds of its own after the one that opens it, each an entity with its own icon and actions: a schedule’s view, a window.',
+  'tile.quick_actions[].attribute': 'An attribute its gauge reads in place of the state.',
+  'tile.quick_actions[].decimals': 'How many decimals its gauge’s reading has.',
+  'tile.quick_actions[].group': 'What the round acts on: the tile’s own controls, or one entity.',
+  'tile.quick_actions[].max':
+    'The top of its gauge’s range: a figure, an entity or a template. Left out, the entity’s own, or 100 for a percentage.',
+  'tile.quick_actions[].min':
+    'The bottom of its gauge’s range: a figure, an entity or a template. Left out, the entity’s own or 0; from zero, the maximum below it.',
+  'tile.quick_actions[].show_state': 'Shows this round’s state beside its icon.',
+  'tile.quick_actions[].thresholds':
+    'Thresholds of its gauge: the band its reading is in colours it, gives the round its icon and is read out by its label.',
+  'tiles.tiles[].quick_actions':
+    'Small rounds at the compact tile’s end, as many as its width holds: `controls`, its entity’s own, or entities with their own icon, colour and actions, as the Tile card’s.',
   'vehicle.controls[].control':
     'One of the car’s controls; `entity`, or none, for the item’s entity of your own.',
   'vehicle.controls[].entity':

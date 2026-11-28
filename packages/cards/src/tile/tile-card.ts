@@ -19,6 +19,7 @@ import {
   toggleEntity,
   valueParts,
   withMinus,
+  wornFrom,
   type ActionConfig,
   type EntityName,
   type EntityView,
@@ -54,6 +55,7 @@ import { statusToneOf, washesAtRest, type LightColours, type Tint } from '../sha
 import { NAME_LINE, twoLines, type NameLines } from '../shared/heights.js';
 import { NAME_MIN } from '../shared/row-end.js';
 import { readoutName } from '../shared/readouts.js';
+import type { RoundSpec } from '../shared/rounds.js';
 import { shorterForms } from '../shared/secondary.js';
 import { changedAt, sinceIds } from '../shared/since.js';
 import type { Band, ThresholdsConfig } from '../shared/thresholds.js';
@@ -134,6 +136,20 @@ export interface TileItem extends ThresholdsConfig {
    * said its mode (#185); else the group's, else the mode as before. Its fill stays its mode's.
    */
   show_action?: boolean;
+  /**
+   * A compact tile is its own slider for what its entity is set to (1.27, Discussion #262: a light's brightness, a
+   * cover's position, a fan's speed, a player's volume, a number): the lit wash reaches its level along the tile, a
+   * drag sets it and its line says the figure; a tap still switches and a hold still opens. Its own, else the
+   * group's, else not.
+   */
+  slider?: boolean;
+  /**
+   * Rounds at a compact tile's end (1.27, Discussion #262), as many as hold beside its name: each an entity's — its
+   * id, or a round with its own name, icon, colour and actions, as a room's quick actions — or the word `controls`,
+   * its own entity's usual ones (a blind's open, stop and close, a player's play and next). One entry may stand
+   * without its list.
+   */
+  quick_actions?: string | RoundSpec | ReadonlyArray<string | RoundSpec>;
   tap_action?: ActionConfig;
   hold_action?: ActionConfig;
   double_tap_action?: ActionConfig;
@@ -172,9 +188,9 @@ export interface TileCardConfig extends FluvyCardConfig, LightColours, Omit<Tile
  * width. `words`: the line is the person's own (a template card's): what is left of it once its last parts are gone
  * ends in an ellipsis, as a name does, rather than going. `figure`: the figure the line ends in and keeps
  * (`keepsFigure`): where the whole line does not hold, the words before it go and the figure stays, alone. `plated`:
- * a compact tile's rocker stands at its row's end. `ends`: the room its readouts take there as columns
- * (`readouts_layout: end`). `forms`: what the line says instead, in order, where it holds not even its first words (a
- * thermostat's action: Fluvy's own word, then its mode).
+ * a compact tile's rocker stands at its row's end. `ends`: the room taken there by its rounds and by its readouts as
+ * columns (`readouts_layout: end`). `forms`: what the line says instead, in order, where it holds not even its first
+ * words (a thermostat's action: Fluvy's own word, then its mode).
  */
 interface LineFit {
   readonly dash?: boolean;
@@ -259,6 +275,20 @@ const switchOf = (
  */
 let plates: typeof import('./rocker.js') | null | undefined;
 let fetchingPlates: Promise<unknown> | undefined;
+
+/**
+ * What a compact tile draws of a line of its own (`tile/line.ts`, the `tile-line` chunk, Discussion #262: itself as
+ * its slider, rounds at its end), once the first tile asked for either has fetched it; until then, and for good where
+ * it cannot be fetched, a tile draws as it always did, at the same height: the tile never waits for it, as the
+ * greeting never waits for its quick actions.
+ */
+let lineModule: typeof import('./line.js') | undefined;
+const lineChunk = wornFrom(
+  () => import('./line.js'),
+  (module) => {
+    lineModule = module;
+  },
+);
 
 /**
  * Whether a large tile's foot is its ruler, never its readouts: a light that dims, a cover set to a position, a fan to
@@ -639,7 +669,7 @@ export class FluvyTileCard extends Card<TileCardConfig> {
    * The room a tile's words have: its width less its sides (16 on a large or compact tile, 12 on a mini, or what a
    * narrower mini can spare around its 44 circle) and, where they sit beside the circle (a large tile's off skin, a
    * compact one 128 or wider, an inner one 136 or wider), the circle and its gap; a compact tile's rocker takes its
-   * plate and its gap too, and its columns at its row's end theirs (`ends`).
+   * plate and its gap too, and its rounds and its columns at its row's end theirs (`ends`).
    */
   private wordsRoom(size: TileSize, fit: LineFit): number {
     const { inside = false, under = false, plated = false, ends = 0 } = fit;
@@ -729,10 +759,7 @@ export class FluvyTileCard extends Card<TileCardConfig> {
     fit: LineFit,
   ): { readonly count: number; readonly width: number } {
     const room = this.wordsRoom('compact', fit);
-    const floor = Math.max(
-      Math.min(NAME_MIN, this.nameWidth(name, 15)),
-      this.lineWidth(line, 'compact'),
-    );
+    const floor = Math.max(this.nameKeeps(name), this.lineWidth(line, 'compact'));
     let count = 0;
     let width = 0;
     for (const reading of readings) {
@@ -865,6 +892,11 @@ export class FluvyTileCard extends Card<TileCardConfig> {
     return textWidth(name, `600 ${size}px ${getComputedStyle(this).fontFamily}`) + 2;
   }
 
+  /** What a compact tile's name keeps beside what ends its row: all of a short one, 96 of a long one (a row's rule). */
+  private nameKeeps(name: string): number {
+    return Math.min(NAME_MIN, this.nameWidth(name, 15));
+  }
+
   /** Whether the name reads whole at the large tile's 16/600. */
   private nameFits(name: string): boolean {
     return this.nameWidth(name, 16) <= this.tileWidth() - 32;
@@ -986,14 +1018,42 @@ export class FluvyTileCard extends Card<TileCardConfig> {
         runs(item.tap_action ?? (usable && canToggle && !plated ? TOGGLE : MORE_INFO)),
         doubleNow,
       );
-      const said = told?.line ?? this.tileLine(item, view, lit, level, false, true);
+      // asked to be its own slider where its entity is set to a level, or for rounds at its end (`slider`,
+      // `quick_actions`, Discussion #262), a compact tile draws them from their chunk (`line.ts`): the first tile that
+      // asks fetches it, and draws again as it lands
+      const slides = (item.slider ?? this.config?.slider) && level;
+      const asks = size === 'compact' && Boolean(slides || item.quick_actions);
+      if (asks && !lineChunk.settled) void lineChunk.fetch().then(() => this.requestUpdate());
+      // its rounds stand in what its words leave beside its name, never by what its line says (a blind's stop never
+      // comes and goes as it travels)
+      const more = asks
+        ? lineModule?.lineOf(this, this.controlHost, item, view, slides || null, {
+            width: Math.floor(this.tileWidth()),
+            words: this.wordsRoom(size, { inside, plated }),
+            name: this.nameKeeps(name),
+            inside,
+            on,
+            tone,
+            usable,
+            label,
+            tap: tapNow,
+            hold: holdNow,
+          })
+        : undefined;
+      // its line says its level as the finger has it, and while it is awake (a paused player's volume)
+      const said =
+        told?.line ??
+        this.tileLine(item, view, lit || more?.says === true, more?.level ?? level, false, true);
       const own = banded(said);
+      // a slider's line keeps its figure where the whole does not hold, its state giving way; its rounds take their room
+      const taken = more?.taken ?? 0;
       const fit: LineFit = {
         dash: !usable,
         inside,
         words,
-        figure: band?.label ? said : figure,
+        figure: band?.label ? said : (more?.level?.text ?? figure),
         plated,
+        ends: taken,
         forms: told?.forms,
       };
       const readings = this.readings(item, name);
@@ -1013,22 +1073,22 @@ export class FluvyTileCard extends Card<TileCardConfig> {
         [own, ...(usable ? joined.filter(({ ok }) => ok).map(onLine) : [])].join(' · '),
         size,
         view,
-        { ...fit, ends: ends?.width ?? 0 },
+        { ...fit, ends: taken + (ends?.width ?? 0) },
       );
       return html`<article
-        class=${classes}
+        class=${`${classes}${more?.worn ?? ''}`}
         data-card
         data-accent=${(usable && accent) || nothing}
         data-surface=${surface}
         data-unavailable=${quiet ? 'quiet' : nothing}
       >
-        ${circle(false)}
+        ${more?.band ?? nothing}${circle(false)}
         <div class="fv-tile__text">
           <h3 class="fv-tile__name">${name}</h3>
           <p class="fv-tile__state" data-name=${words ? '' : nothing}>${line}</p>
         </div>
         ${ends?.count ? html`<div class="fv-tile__end">${readings.slice(0, ends.count).map((reading) => cell(reading))}</div>` : nothing}
-        ${plated ? this.plate(view, lit, tone, label, usable) : nothing}
+        ${more?.rounds ?? nothing} ${plated ? this.plate(view, lit, tone, label, usable) : nothing}
         ${tapNow || holdNow ? pressCover(label, tapNow, holdNow) : nothing}
       </article>`;
     }

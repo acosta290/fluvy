@@ -61,6 +61,10 @@ export interface TemplateCardConfig extends FluvyCardConfig {
   switch_style?: SwitchStyle;
   /** Sensors as small readouts in a large tile's foot: ids, or each with a name, a unit and decimals of its own, as a tile's. */
   readouts?: NonNullable<TileItem['readouts']>;
+  /** A compact tile its own slider (1.27, Discussion #262), as a tile is: a light's brightness, a blind's position. */
+  slider?: boolean;
+  /** Rounds at a compact tile's end (1.27, Discussion #262), as a tile's: entities' rounds, or its entity's `controls`. */
+  quick_actions?: NonNullable<TileItem['quick_actions']>;
 }
 
 export const VARIANTS: readonly TemplateVariant[] = ['compact', 'mini', 'large', 'card'];
@@ -266,6 +270,8 @@ export class FluvyTemplateCard extends FluvyTileCard {
       ...(tone ? { tone } : {}),
       ...(color ? { color } : {}),
       ...(this.size() === 'large' && config.readouts ? { readouts: config.readouts } : {}),
+      // its slider is read as a group's is, the card's own; its rounds are the tile's
+      ...(config.quick_actions ? { quick_actions: config.quick_actions } : {}),
       // what it answers, and its circle (#179), as written
       ...Object.fromEntries(Object.entries(config).filter(([key]) => key.endsWith('_action'))),
     };

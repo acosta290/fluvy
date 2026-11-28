@@ -129,6 +129,13 @@
           "default": false
         },
         {
+          "key": "slider",
+          "label": "Slider",
+          "does": "Makes the compact tile its own slider: a drag along it sets its brightness, position, speed, volume or value, and a tap still switches it.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "since",
           "label": "Last change from",
           "does": "Where the time of the last change is read from, in place of Home Assistant’s own.",
@@ -479,6 +486,156 @@
               "type": "icon"
             }
           ]
+        },
+        {
+          "key": "quick_actions",
+          "label": "Quick actions",
+          "does": "Small rounds at the compact tile’s end, as many as its width holds: `controls`, its entity’s own (a blind’s open, stop and close; a player’s play and next; a robot’s start and dock), or entities with their own icon, colour and actions (a scene, a script, a select’s next option).",
+          "id": "group",
+          "item": [
+            {
+              "key": "group",
+              "label": "Acts on",
+              "does": "What the round acts on: the tile’s own controls, or one entity.",
+              "type": "choice",
+              "values": {
+                "controls": "Controls",
+                "entity": "Entity"
+              }
+            },
+            {
+              "key": "entity",
+              "label": "Entity",
+              "does": "The entity the item shows.",
+              "type": "entity"
+            },
+            {
+              "key": "name",
+              "label": "Name",
+              "does": "The item’s own name, in place of the one the card would give it.",
+              "type": "name"
+            },
+            {
+              "key": "icon",
+              "label": "Icon",
+              "does": "The item’s own icon, in place of the one the card would give it.",
+              "type": "icon"
+            },
+            {
+              "key": "tone",
+              "label": "Tone",
+              "does": "The item’s colour from the palette’s tones.",
+              "type": "choice",
+              "default_in_words": "the card’s own",
+              "values": {
+                "accent": "Accent",
+                "light": "Light",
+                "heat": "Heat",
+                "cool": "Cool",
+                "dry": "Dry",
+                "fan": "Fan",
+                "water": "Water",
+                "solar": "Solar",
+                "grid": "Grid",
+                "media": "Media",
+                "presence": "Presence",
+                "armed": "Armed",
+                "battery": "Battery",
+                "house": "House",
+                "gas": "Gas",
+                "vehicle": "Car",
+                "neutral": "Neutral",
+                "ok": "Good",
+                "warning": "Warning",
+                "danger": "Danger"
+              }
+            },
+            {
+              "key": "color",
+              "label": "Colour",
+              "does": "The item’s colour, in place of the one the card gives it.",
+              "helper": "Empty: the light’s bulb colour where the card shows bulbs’ colours, else the card’s",
+              "type": "colour"
+            },
+            {
+              "key": "show_state",
+              "label": "Show its state",
+              "does": "Shows this round’s state beside its icon.",
+              "helper": "Empty: the card’s",
+              "type": "choice",
+              "values": {
+                "true": "On",
+                "false": "Off"
+              }
+            },
+            {
+              "key": "gauge",
+              "label": "Gauge",
+              "does": "Draws the round’s reading on it as a gauge: an arc round its edge, an arc from zero, a sector or a flood.",
+              "type": "choice",
+              "values": {
+                "arc": "Arc",
+                "zero": "From zero",
+                "sector": "Sector",
+                "fill": "Fill"
+              }
+            },
+            {
+              "key": "min",
+              "label": "Minimum",
+              "does": "The bottom of its gauge’s range: a figure, an entity or a template. Left out, the entity’s own or 0; from zero, the maximum below it.",
+              "helper": "A figure, an entity or a template",
+              "type": "text"
+            },
+            {
+              "key": "max",
+              "label": "Maximum",
+              "does": "The top of its gauge’s range: a figure, an entity or a template. Left out, the entity’s own, or 100 for a percentage.",
+              "helper": "A figure, an entity or a template",
+              "type": "text"
+            },
+            {
+              "key": "attribute",
+              "label": "Attribute",
+              "does": "An attribute its gauge reads in place of the state.",
+              "type": "text"
+            },
+            {
+              "key": "decimals",
+              "label": "Decimals",
+              "does": "How many decimals its gauge’s reading has.",
+              "type": "number",
+              "range": "0 to 3"
+            },
+            {
+              "key": "thresholds",
+              "label": "Thresholds",
+              "does": "Thresholds of its gauge: the band its reading is in colours it, gives the round its icon and is read out by its label.",
+              "type": "object"
+            },
+            {
+              "key": "tap_action",
+              "label": "Tap action",
+              "does": "What a tap on the item does.",
+              "type": "action",
+              "default_in_words": "the card’s own"
+            },
+            {
+              "key": "hold_action",
+              "label": "Hold action",
+              "does": "What a long press on the item does.",
+              "type": "action",
+              "default": "more-info"
+            },
+            {
+              "key": "double_tap_action",
+              "label": "Double tap action",
+              "does": "What two taps on the item do.",
+              "helper": "A tap waits a moment to tell it from a double tap",
+              "type": "action",
+              "default": "none"
+            }
+          ]
         }
       ],
       "older_names": [
@@ -681,6 +838,13 @@
           "key": "show_action",
           "label": "Show what it is doing",
           "does": "Says on its line what a climate is doing and what it is set to.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "slider",
+          "label": "Slider",
+          "does": "Makes the compact tiles their own sliders, a drag along each setting its level; a tile may say otherwise.",
           "type": "boolean",
           "default": false
         },
@@ -998,6 +1162,23 @@
               }
             },
             {
+              "key": "slider",
+              "label": "Slider",
+              "does": "Makes the compact tile its own slider, or not, whatever the card says.",
+              "helper": "Empty: the card’s",
+              "type": "choice",
+              "values": {
+                "true": "On",
+                "false": "Off"
+              }
+            },
+            {
+              "key": "quick_actions",
+              "label": "Quick actions",
+              "does": "Small rounds at the compact tile’s end, as many as its width holds: `controls`, its entity’s own, or entities with their own icon, colour and actions, as the Tile card’s.",
+              "type": "object"
+            },
+            {
               "key": "tap_action",
               "label": "Tap action",
               "does": "What a tap on the item does.",
@@ -1245,6 +1426,13 @@
           }
         },
         {
+          "key": "slider",
+          "label": "Slider",
+          "does": "Makes the compact tile its own slider: a drag along it sets its brightness, position, speed, volume or value, and a tap still switches it.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "tone",
           "label": "Tone",
           "does": "The card’s colour from the palette’s tones; left out, the tone of what it shows.",
@@ -1447,6 +1635,158 @@
                 "3": "3",
                 "auto": "Automatic"
               }
+            }
+          ]
+        },
+        {
+          "key": "quick_actions",
+          "label": "Quick actions",
+          "does": "Small rounds at the compact tile’s end, as many as its width holds: `controls`, its entity’s own, or entities with their own icon, colour and actions, as the Tile card’s.",
+          "id": "group",
+          "item": [
+            {
+              "key": "group",
+              "label": "Acts on",
+              "does": "What the round acts on: the tile’s own controls, or one entity.",
+              "type": "choice",
+              "values": {
+                "controls": "Controls",
+                "entity": "Entity"
+              }
+            },
+            {
+              "key": "entity",
+              "label": "Entity",
+              "does": "The entity the item shows.",
+              "type": "entity"
+            },
+            {
+              "key": "name",
+              "label": "Name",
+              "does": "The item’s own name, in place of the one the card would give it.",
+              "helper": "Your own words, or a template such as {{ states('sensor.x') }}",
+              "type": "name"
+            },
+            {
+              "key": "icon",
+              "label": "Icon",
+              "does": "The item’s own icon, in place of the one the card would give it.",
+              "helper": "An icon such as mdi:lightbulb, or a template that gives one",
+              "type": "icon"
+            },
+            {
+              "key": "tone",
+              "label": "Tone",
+              "does": "The item’s colour from the palette’s tones.",
+              "type": "choice",
+              "default_in_words": "the card’s own",
+              "values": {
+                "accent": "Accent",
+                "light": "Light",
+                "heat": "Heat",
+                "cool": "Cool",
+                "dry": "Dry",
+                "fan": "Fan",
+                "water": "Water",
+                "solar": "Solar",
+                "grid": "Grid",
+                "media": "Media",
+                "presence": "Presence",
+                "armed": "Armed",
+                "battery": "Battery",
+                "house": "House",
+                "gas": "Gas",
+                "vehicle": "Car",
+                "neutral": "Neutral",
+                "ok": "Good",
+                "warning": "Warning",
+                "danger": "Danger"
+              }
+            },
+            {
+              "key": "color",
+              "label": "Colour",
+              "does": "The item’s colour, in place of the one the card gives it.",
+              "helper": "In YAML, a template may give a colour or a tone",
+              "type": "colour"
+            },
+            {
+              "key": "show_state",
+              "label": "Show its state",
+              "does": "Shows this round’s state beside its icon.",
+              "helper": "Empty: the card’s",
+              "type": "choice",
+              "values": {
+                "true": "On",
+                "false": "Off"
+              }
+            },
+            {
+              "key": "gauge",
+              "label": "Gauge",
+              "does": "Draws the round’s reading on it as a gauge: an arc round its edge, an arc from zero, a sector or a flood.",
+              "type": "choice",
+              "values": {
+                "arc": "Arc",
+                "zero": "From zero",
+                "sector": "Sector",
+                "fill": "Fill"
+              }
+            },
+            {
+              "key": "min",
+              "label": "Minimum",
+              "does": "The bottom of its gauge’s range: a figure, an entity or a template. Left out, the entity’s own or 0; from zero, the maximum below it.",
+              "helper": "A figure, an entity or a template",
+              "type": "text"
+            },
+            {
+              "key": "max",
+              "label": "Maximum",
+              "does": "The top of its gauge’s range: a figure, an entity or a template. Left out, the entity’s own, or 100 for a percentage.",
+              "helper": "A figure, an entity or a template",
+              "type": "text"
+            },
+            {
+              "key": "attribute",
+              "label": "Attribute",
+              "does": "An attribute its gauge reads in place of the state.",
+              "type": "text"
+            },
+            {
+              "key": "decimals",
+              "label": "Decimals",
+              "does": "How many decimals its gauge’s reading has.",
+              "type": "number",
+              "range": "0 to 3"
+            },
+            {
+              "key": "thresholds",
+              "label": "Thresholds",
+              "does": "Thresholds of its gauge: the band its reading is in colours it, gives the round its icon and is read out by its label.",
+              "type": "object"
+            },
+            {
+              "key": "tap_action",
+              "label": "Tap action",
+              "does": "What a tap on the item does.",
+              "type": "action",
+              "default_in_words": "the card’s own"
+            },
+            {
+              "key": "hold_action",
+              "label": "Hold action",
+              "does": "What a long press on the item does.",
+              "type": "action",
+              "default": "more-info"
+            },
+            {
+              "key": "double_tap_action",
+              "label": "Double tap action",
+              "does": "What two taps on the item do.",
+              "helper": "A tap waits a moment to tell it from a double tap",
+              "type": "action",
+              "default": "none"
             }
           ]
         }
@@ -19496,6 +19836,13 @@
           }
         },
         {
+          "key": "slider",
+          "label": "Slider",
+          "does": "Makes the room’s tiles their own sliders, a drag along each setting its level; a tile may say otherwise.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "readouts_layout",
           "label": "Readouts layout",
           "does": "Where a compact tile’s readouts stand: on its line, or as columns at its end.",
@@ -19677,6 +20024,17 @@
               "key": "show_action",
               "label": "Show what it is doing",
               "does": "Says what a climate is doing on the tile’s line.",
+              "helper": "Empty: the card’s",
+              "type": "choice",
+              "values": {
+                "true": "On",
+                "false": "Off"
+              }
+            },
+            {
+              "key": "slider",
+              "label": "Slider",
+              "does": "Makes the compact tile its own slider, or not, whatever the card says.",
               "helper": "Empty: the card’s",
               "type": "choice",
               "values": {

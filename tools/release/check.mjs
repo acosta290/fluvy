@@ -307,6 +307,9 @@ const BUDGETS = {
   // the switch styles (1.20, #177): the wall rocker a tile draws in its switch's place when asked, what a tile's
   // entity makes of it (a cover’s travels) and its sheet; measured at 1.5 KB
   'switch-styles': 4096,
+  // a compact tile's line of its own (1.27, Discussion #262): the tile as its own slider, the rounds at its end (its
+  // entity's own controls among them) and its sheet; fetched by the first tile asked for either. Measured at 2.6 KB
+  'tile-line': 4096,
   // the page's background: the layer under a dashboard's view, its marks and its sheet. 4 KB since 2026-11-11 (1.19,
   // #155)
   background: 4096,

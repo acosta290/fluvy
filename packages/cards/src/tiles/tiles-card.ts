@@ -35,15 +35,17 @@ import {
 import { withMembers } from '../shared/light.js';
 
 /**
- * The group's options are a tile's (its size, its tint, its lights' colours, how its tiles' readouts stand), but
- * where a tile's last change is read from (`since`), its readouts and its thresholds are each tile's own: the group
- * has none. Its
- * tiles may stand in groups, each under a quiet label (`Grouped`, #189): its own sections, or the house's rooms or
- * floors.
+ * The group's options are a tile's (its size, its tint, its lights' colours, how its tiles' readouts stand, whether
+ * they are their own sliders), but where a tile's last change is read from (`since`), its readouts, its thresholds
+ * and the rounds at its end (`quick_actions`) are each tile's own: the group has none. Its tiles may stand in groups,
+ * each under a quiet label (`Grouped`, #189): its own sections, or the house's rooms or floors.
  */
 export interface TilesCardConfig
   extends
-    Pick<TileCardConfig, Exclude<KnownKeys<TileCardConfig>, 'since' | 'readouts' | 'thresholds'>>,
+    Pick<
+      TileCardConfig,
+      Exclude<KnownKeys<TileCardConfig>, 'since' | 'readouts' | 'thresholds' | 'quick_actions'>
+    >,
     FluvyCardConfig,
     EmptyList,
     Grouped {

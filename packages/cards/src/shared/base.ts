@@ -187,7 +187,9 @@ export interface ControlHost {
 /**
  * What the rows under a card need of it besides (`RowList`, `lock/rows.ts`: a lock's, and a light's or a fan's, #262):
  * its colours, its content column, an entity as the card reads it and the name it shows it by, what a surface of its
- * answers (`pressOf`), and an entity it reads beside those it watches, followed (`follows`).
+ * answers (`pressOf`), and an entity it reads beside those it watches, followed (`follows`); and what rounds drawn by
+ * a chunk of their own ask of a card every page carries (the greeting's quick actions, a tile's): an action run for
+ * an entity, and a tap that waits for a second where a double tap is set (`tapper`).
  */
 export interface RowsHost extends ControlHost {
   readonly accents: { item(choice: unknown): string | undefined };
@@ -196,6 +198,13 @@ export interface RowsHost extends ControlHost {
   name(view: EntityView, name: EntityName | undefined): string;
   press(own: object, entityId: string): Press;
   follow(entityId: string): void;
+  run(action: ActionConfig, entityId: string | undefined): void;
+  tapper(
+    of: unknown,
+    at: string,
+    tap: (() => void) | undefined,
+    double: (() => void) | undefined,
+  ): (() => void) | undefined;
 }
 
 /**

@@ -74,6 +74,7 @@ hide_empty: false
 | `show_switch` | `true` | Shows the switch. `true` (Shown) · `false` (Hidden) · `value` (Its value instead). |
 | `switch_style` | `toggle` | Draws the switch as a toggle, or as a wall rocker that only switches. `toggle` · `rocker` (Wall rocker). |
 | `show_action` | `false` | Says on its line what a climate is doing and what it is set to. |
+| `slider` | `false` | Makes the compact tiles their own sliders, a drag along each setting its level; a tile may say otherwise. |
 | `tint` | `on` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `on` (When on) · `always`. |
 | `light_colors` | `false` | Shows each light that is on in its bulb’s own colour. |
 | `light_whites` | `temperature` | Draws a lit white by its colour temperature, or as the palette’s light. `palette` (The theme’s light) · `temperature` (The bulb’s white). |
@@ -125,6 +126,8 @@ An item is an entity id, or a map with `entity` and any of these fields. Between
 | `show_switch` | Shows the tile’s switch, hides it, or shows its level in its place. `true` (Shown) · `false` (Hidden) · `value` (Its value instead). |
 | `switch_style` | Draws the tile’s switch as a toggle, or as a wall rocker. `toggle` · `rocker` (Wall rocker). |
 | `show_action` | Says what a climate is doing on the tile’s line. `true` (On) · `false` (Off). |
+| `slider` | Makes the compact tile its own slider, or not, whatever the card says. `true` (On) · `false` (Off). |
+| `quick_actions` | Small rounds at the compact tile’s end, as many as its width holds: `controls`, its entity’s own, or entities with their own icon, colour and actions, as the Tile card’s. |
 | **Interactions** |  |
 | `tap_action` | What a tap on the item does. |
 | `hold_action` | What a long press on the item does. |
@@ -132,6 +135,36 @@ An item is an entity id, or a map with `entity` and any of these fields. Between
 | `icon_tap_action` | What a tap on the tile’s icon does. |
 | `icon_hold_action` | What a long press on the tile’s icon does. |
 | `icon_double_tap_action` | What two taps on the tile’s icon do. |
+
+## Guide
+
+### A row of one line
+
+A compact tile can be its own slider and end in small rounds, so a phone holds a room on a few lines:
+
+```yaml
+type: custom:fluvy-tiles-card
+columns: 1
+slider: true # each tile sets its level along it
+tiles:
+  - light.ceiling
+  - entity: light.floor_lamp
+    quick_actions:
+      - scene.reading
+  - entity: cover.living_room_blind
+    quick_actions: controls # open, stop and close
+  - entity: media_player.living_room
+    quick_actions: controls # play or pause, and next
+```
+
+- `slider`: a drag along the tile sets a light's brightness, a blind's position, a fan's speed, a player's volume or a
+  number, its line saying the figure as the finger moves; a tap still switches it and a hold opens its details. A tile
+  may say otherwise (`slider: false`), and "Hold to slide" in Fluvy's preferences holds here too.
+- `quick_actions`: rounds at the tile's end, as many as its width holds beside its name, the last giving way first.
+  `controls` stands for the tile's own: a blind's or a valve's open, stop and close, a player's play or pause and
+  next, a robot's start and dock. An entity runs what it stands for: a scene, a script, a select's next option; each
+  takes its own name, icon, colour and actions, as a room's quick actions do.
+- The Tile card (`size: compact`) and the Template card take the same keys; a Room card's tiles take `slider`.
 
 <details>
 <summary>Older names the card still reads</summary>

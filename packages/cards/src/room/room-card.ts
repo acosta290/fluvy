@@ -131,6 +131,8 @@ export interface RoomCardConfig extends FluvyCardConfig, LightColours, RoomTunin
    * details, the rocker switching it; a tile may say its own.
    */
   switch_style?: SwitchStyle;
+  /** Its tiles their own sliders (1.27, Discussion #262: a lamp dimmed along its tile); a tile may say its own. */
+  slider?: boolean;
   /** Its tiles' lines say every readout that can be read (`all`, #197), the last giving way first; the first (`first`, the default). */
   line_readouts?: LineReadouts;
   /** Its tiles' readouts as columns at their rows' ends (`end`, #197), as many as each holds whole; on their lines (`line`, the default). */

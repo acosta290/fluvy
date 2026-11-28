@@ -885,13 +885,29 @@ export const roundsTaken = (count: number): number => 12 + count * (ROUND + ROUN
  * whole, its round a round again. With a state under its glyph every round stands at the block's top (none drawn:
  * centred, as ever); the block ends its line wherever it stands, its words placed from that end.
  */
-export function roundsIn(
+export const roundsIn = (
   host: RoundsHost,
   items: readonly RoundSpec[],
   room: number,
   under = host.look?.beside !== true,
+): RoundsBlock =>
+  roundsBlock(
+    host,
+    items.slice(0, roundsHeld(room)).map((item) => roundOf(host, item)),
+    room,
+    under,
+  );
+
+/**
+ * The block of `roundsIn`, of rounds a card made itself and holds in `room` (a tile's: its entity's own controls
+ * beside its entities' rounds, `tile/line.ts`).
+ */
+export function roundsBlock(
+  host: RoundsHost,
+  rounds: readonly Round[],
+  room: number,
+  under: boolean,
 ): RoundsBlock {
-  const rounds = items.slice(0, roundsHeld(room)).map((item) => roundOf(host, item));
   if (!rounds.length) return { taken: 0, template: nothing };
   // their words are measured in the rounds' sheet, which the card wears from the first state asked for
   if (rounds.some((round) => round.said)) wear(host.root);

@@ -74,6 +74,7 @@ switch_style: toggle
 | `show_switch` | `true` | Shows the switch. `true` (Shown) · `false` (Hidden) · `value` (Its value instead). |
 | `switch_style` | `toggle` | Draws the switch as a toggle, or as a wall rocker that only switches. `toggle` · `rocker` (Wall rocker). |
 | `show_action` | `false` | Says on its line what a climate is doing and what it is set to. |
+| `slider` | `false` | Makes the compact tile its own slider: a drag along it sets its brightness, position, speed, volume or value, and a tap still switches it. |
 | `since` | none | Where the time of the last change is read from, in place of Home Assistant’s own. |
 | `tint` | `on` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `on` (When on) · `always`. |
 | `light_colors` | `false` | Shows each light that is on in its bulb’s own colour. |
@@ -84,6 +85,7 @@ switch_style: toggle
 | `line_readouts` | `first` | How many readouts the tile’s line says: the first, or every one that can be read. `first` (The first) · `all`. |
 | [`readouts`](#readouts) |  | Sensors shown as readouts on the tile, in this order. A list: [its items](#readouts). |
 | [`thresholds`](#thresholds) |  | Values past which the reading takes a colour, each with its tone, and a label and an icon of its own. A list: [its items](#thresholds). |
+| [`quick_actions`](#quick_actions) |  | Small rounds at the compact tile’s end, as many as its width holds: `controls`, its entity’s own (a blind’s open, stop and close; a player’s play and next; a robot’s start and dock), or entities with their own icon, colour and actions (a scene, a script, a select’s next option). A list: [its items](#quick_actions). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
@@ -137,6 +139,30 @@ An item is a map with `tone` and any of these fields.
 | `color` | The item’s colour, in place of the one the card gives it. |
 | `label` | What the band is called, said beside the reading so that colour is never all that says it. |
 | `icon` | The item’s own icon, in place of the one the card would give it. |
+
+### `quick_actions`
+
+An item is a map with `group` and any of these fields.
+
+| Field | What it does |
+| --- | --- |
+| `group` | What the round acts on: the tile’s own controls, or one entity. `controls` · `entity`. |
+| `entity` | The entity the item shows. |
+| `name` | The item’s own name, in place of the one the card would give it. |
+| `icon` | The item’s own icon, in place of the one the card would give it. |
+| `tone` | The item’s colour from the palette’s tones. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
+| `color` | The item’s colour, in place of the one the card gives it. |
+| `show_state` | Shows this round’s state beside its icon. `true` (On) · `false` (Off). |
+| `gauge` | Draws the round’s reading on it as a gauge: an arc round its edge, an arc from zero, a sector or a flood. `arc` · `zero` (From zero) · `sector` · `fill`. |
+| `min` | The bottom of its gauge’s range: a figure, an entity or a template. Left out, the entity’s own or 0; from zero, the maximum below it. |
+| `max` | The top of its gauge’s range: a figure, an entity or a template. Left out, the entity’s own, or 100 for a percentage. |
+| `attribute` | An attribute its gauge reads in place of the state. |
+| `decimals` | How many decimals its gauge’s reading has. 0 to 3. |
+| `thresholds` | Thresholds of its gauge: the band its reading is in colours it, gives the round its icon and is read out by its label. |
+| **Interactions** |  |
+| `tap_action` | What a tap on the item does. |
+| `hold_action` | What a long press on the item does. |
+| `double_tap_action` | What two taps on the item do. |
 
 <details>
 <summary>Older names the card still reads</summary>

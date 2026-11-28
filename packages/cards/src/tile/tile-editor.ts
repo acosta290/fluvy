@@ -8,6 +8,8 @@ import {
   actionFields,
   acts,
   askedSliderStyle,
+  boolField,
+  choiceField,
   colourFields,
   drawsSwitch,
   endsReadouts,
@@ -37,6 +39,7 @@ import {
   tintField,
   unitChoices,
 } from '../shared/form.js';
+import { roundsList, type RoundSets } from '../room/room-editor.js';
 import { ENTITY_BASE, ICON_ACTIONS_BASE, SLIDER_BASE, type BaseKey } from '../shared/base.js';
 import { configKeys } from '../shared/config.js';
 import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
@@ -57,6 +60,8 @@ export const keys = configKeys<TileCardConfig>()([
   'show_switch',
   'switch_style',
   'show_action',
+  'slider',
+  'quick_actions',
   'readouts',
   'line_readouts',
   'readouts_layout',
@@ -73,6 +78,7 @@ export const defaults: EditorDefaults = () => ({
   show_switch: true,
   switch_style: 'toggle',
   show_action: false,
+  slider: false,
   line_readouts: 'first',
   readouts_layout: 'line',
   since: '',
@@ -99,6 +105,33 @@ const largeRuled: NonNullable<HaFormSchemaItem['when']> = (data, hass) =>
   large(data['size']) &&
   !(styled(data) && data['switch_style'] === 'rocker') &&
   ruled(resolveEntity(hass, String(data['entity'])));
+
+/**
+ * Whether a compact tile may be its own slider (`slider`, 1.27, Discussion #262): its entity is set to a level
+ * (`ruled`), and the tile has no wall rocker, which switches and nothing more.
+ */
+const compactRuled: NonNullable<HaFormSchemaItem['when']> = (data, hass) =>
+  data['size'] === 'compact' &&
+  !(styled(data) && data['switch_style'] === 'rocker') &&
+  ruled(resolveEntity(hass, String(data['entity'])));
+
+/**
+ * What a compact tile's rounds may stand for besides an entity (1.27, Discussion #262): its own entity's controls, by
+ * their word, a round of them having nothing of its own to say.
+ */
+const CONTROLS_FIELD = choiceField('group', [
+  ['controls', 'editor.controls'],
+  ['entity', 'editor.entity'],
+]);
+export const TILE_ROUNDS: RoundSets = { picker: CONTROLS_FIELD, form: [CONTROLS_FIELD] };
+
+/** A compact tile's rounds at its end, as a room's quick actions are edited, where it draws them. */
+export const QUICK_ACTIONS = roundsList(
+  'quick_actions',
+  'room-editor.quick_actions',
+  (data) => data['size'] === 'compact',
+  TILE_ROUNDS,
+);
 
 /**
  * Whether the tile draws its readouts: a large one's foot is its ruler when it has one, unless the tile is its own
@@ -132,6 +165,7 @@ export const READOUTS: RowsListSpec = {
 export const lists: readonly RowsListSpec[] = [
   { ...READOUTS, fields: ['readouts_layout', 'line_readouts'], when: drawsReadouts },
   thresholdsList(),
+  QUICK_ACTIONS,
 ];
 
 export function getConfigForm(): LovelaceConfigForm {
@@ -149,6 +183,10 @@ export function getConfigForm(): LovelaceConfigForm {
       onlyWhen(styled, switchStyleField()),
       // a climate or a humidifier says what it is doing and what it is set to, where it said its mode
       onlyWhen(({ entity }) => acts(entity), showActionField()),
+      // a compact tile its own slider, and rounds at its end (1.27, Discussion #262; the rows editor takes the list
+      // out of the form)
+      onlyWhen(compactRuled, boolField('slider')),
+      { name: 'quick_actions', selector: { object: {} } },
       sinceField(),
       ...colourFields(),
       onlyWhen(tintsAtRest, tintField()),
@@ -170,6 +208,10 @@ export function getConfigForm(): LovelaceConfigForm {
       // a small tile's tap toggles what toggles, a large one's opens; its circle may be its switch
       actionFields({ icon: true, tap: null, iconTap: null }),
     ],
-    ...formLabels({ readouts: 'editor.readouts' }),
+    ...formLabels({
+      readouts: 'editor.readouts',
+      slider: 'cards.slider',
+      quick_actions: 'room-editor.quick_actions',
+    }),
   };
 }

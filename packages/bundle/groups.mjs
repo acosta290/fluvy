@@ -510,6 +510,13 @@ const SWITCH_STYLES =
   /\/packages\/(cards\/src\/tile\/rocker|ui\/src\/(controls\/switch-styles|styles\/(generated\/)?switch-styles))\.ts/;
 
 /**
+ * A compact tile's line of its own (1.27, Discussion #262): the tile as its own slider and the rounds at its end —
+ * its band, its entity's own controls and its sheet — fetched by the first tile asked for either; a house of plain
+ * tiles never pays for it.
+ */
+const TILE_LINE = /\/packages\/cards\/src\/tile\/line\.ts/;
+
+/**
  * The page's background (1.19, #155): the layer under a dashboard's view that draws it, its marks and its sheet —
  * fetched by the first dashboard that wears one, or with the settings panel (its preview); a house of plain pages
  * never pays for it.
@@ -618,7 +625,7 @@ const FORMS =
  * remote card, the Vehicle card, the Heating schedule card (its sheet on its own), Fluvy's own details, the items card (its sheet on its own), the light card's colours,
  * the Room lights card's rows, what the greeting draws beyond its words, a list's fold, colours worn as they are named, a room's quick actions, the cards' editor, the fields every editor is built of, the view icons, what a see-through
  * card wears, what a quiet one wears, what reads a card's thresholds, what draws a round's gauge, what sets a number in place, Home Assistant's map on a plate, the slider styles,
- * the switch styles, the page's background, this device's sidebar beside the page, a list in groups, the icon set's
+ * the switch styles, a compact tile's line of its own, the page's background, this device's sidebar beside the page, a list in groups, the icon set's
  * other part, what only the chunks fetched later share, and everything else (Fluvy's packages and Lit) in `core`. The
  * bundle's own entry stays in `fluvy.js`. Rolldown processes the groups in this order; the priorities only say so out
  * loud.
@@ -699,6 +706,7 @@ export const GROUPS = [
   { name: 'ha-map', test: HA_MAP },
   { name: 'slider-styles', test: SLIDER_STYLES },
   { name: 'switch-styles', test: SWITCH_STYLES },
+  { name: 'tile-line', test: TILE_LINE },
   { name: 'background', test: BACKGROUND },
   { name: 'dock', test: DOCK },
   { name: 'shell-dialogs', test: SHELL_DIALOGS },

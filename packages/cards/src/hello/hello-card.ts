@@ -581,14 +581,7 @@ export class FluvyHelloCard extends Card<HelloCardConfig> {
       ? html`<div>
           ${greeted}
           <div class="hm-quick" style="height:${quick}px;margin-top:16px">
-            ${
-              more?.quickRow(this, config, this.width, {
-                ...this.controlHost,
-                accents: this.accents,
-                run: (action, entity) => this.tap(entity, action),
-                tapper: (of, at, tap, double) => this.tapper(of, at, tap, double),
-              }) ?? nothing
-            }
+            ${more?.quickRow(this, config, this.width, this.controlHost) ?? nothing}
           </div>
         </div>`
       : greeted;
