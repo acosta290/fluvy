@@ -2629,8 +2629,9 @@ temperature on its way, a hob's plates, a fridge's compartments, a state and its
   one**: a vacuum (Home Connect's robot has no vacuum entity, only its keys; LG's robot and stick), a charger, a 3D
   printer (the printer card's: a washer is never a printer, a printer never an appliance), a hair dryer, and — until
   1.10 — a warming drawer, LG's Styler, a kimchi fridge.
-- **Who plays what**: by the integration's own translation key (LG ThinQ, Home Connect, Miele, SmartThings and
-  LocalThings, Samsung's on the house's own network, Matter, Whirlpool, Tuya), then the keys they share, then the end of
+- **Who plays what**: by the integration's own translation key (LG ThinQ, Home Connect and Home Connect Local, its
+  appliances on the house's own network with every key its platform's, SmartThings and LocalThings, Samsung's on the
+  house's own network, Miele, Matter, Whirlpool, Tuya), then the keys they share, then the end of
   an id (hOn, Electrolux, LG's SmartThinQ: the community's, read and never written to), then what an entity is (a door
   by its class, a power reading by its unit). Both LG integrations are known by what they say, never by their names; the
   older one is read by its device sensor's attributes as well (the time left, the course, the step, an oven's cavities,
@@ -2679,8 +2680,10 @@ temperature on its way, a hob's plates, a fridge's compartments, a state and its
   an integration whose exact service and data a contract test pins from its source: LG's operation select and power
   switch, Home Connect's active programme (it starts the one chosen) and its buttons, Miele's buttons and power,
   SmartThings' operating state (its remote control on) and buttons, LocalThings' buttons, power switch and lamp (its
-  Smart Control on for what runs its machine, never for its stop), Matter's buttons and power, Whirlpool's oven stop
-  and light, Tuya's kettle. Beyond them, the start, pause, resume and stop a role names — a device's button found by
+  Smart Control on for what runs its machine, never for its stop), Home Connect Local's Start (it starts the programme
+  chosen), pause, resume and abort buttons, power switch, light, setpoints and quick modes (its programme select is
+  read, never chosen: choosing may start it), Matter's buttons and power, Whirlpool's oven stop and light, Tuya's
+  kettle. Beyond them, the start, pause, resume and stop a role names — a device's button found by
   its key or named by hand, a helper's button, a script — are pressed for any integration as Home Assistant's own
   button would be (#97); a paused appliance resumes by its start where it names no resume. A select's option is
   offered only when the select lists it. Start needs the appliance at rest and its remote start on (else the cell is
@@ -2777,7 +2780,8 @@ temperature on its way, a hob's plates, a fridge's compartments, a state and its
   (`program`, `temperature`, `target`, `water`, `energy`, `power`, `remaining`, `end`, `elapsed`, `mode`, `alarm`,
   `last_brew`, `zones`, `spin`, `dryness`), a reminder, or any `entity` (a span in hours and minutes), each with its
   name (empty: the value alone, "200 °C"), icon, colour and actions. A meter of the machine's years is never its
-  programme's (LocalThings', 1.13; SmartThings', 1.13.1): its energy row and readout say what this cycle added to it,
+  programme's (LocalThings', 1.13; SmartThings', 1.13.1; Home Connect Local's, 1.27): its energy row and readout say
+  what this cycle added to it,
   as a plug's do, and its water meter has no row.
 - **Reminders** beyond the rows (`maintenance_style`): as chips that fill the row (as many a row as hold their words
   with their glyphs, down to one, the glyphs alone only where not even one does), or as rows (what to do whole, on

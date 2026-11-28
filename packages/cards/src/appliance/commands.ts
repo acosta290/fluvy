@@ -10,16 +10,17 @@ import { setterFor, type Setter } from './zones.js';
  * is a button's press, a select's option or a switch, as the integration's source says — for an integration whose exact
  * service and data are pinned by a contract test from that source (`commands.test.ts`, file and line cited): LG ThinQ's
  * operation select and power switch, Home Connect's active programme and its buttons, Miele's buttons and power,
- * SmartThings' operating state and buttons, LocalThings' buttons, power and lamp, Matter's buttons, Whirlpool's oven
- * stop and light, Tuya's kettle, PetKit's and PetLibro's pet devices (a meal now, a litter box's clean, deodorizing and
- * levelling, a fountain's pause and power). Beyond those, a start, a pause, a resume or a stop is the button its role
- * names, whatever the integration (found by its key, or named by hand: a device's button, a helper's, a script),
- * pressed as Home Assistant's own would press it; anything else of hOn, Electrolux, LG's older integration is read and
- * never written to (1.9.1). A select's option is offered only when it is in the select's own options. Starting needs
- * the appliance at rest and, where it has one, its remote start on. What asks first is the card's to say (`confirm`,
- * #120); by default stopping asks, and so does switching off one that is not at rest (at work, waiting to start,
- * failed) and switching off what keeps food cold, whatever its compressor is doing; starting what heats a cavity (an
- * oven, a microwave, an air fryer), a meal, a litter box's clean and its levelling ask first too.
+ * SmartThings' operating state and buttons, LocalThings' buttons, power and lamp, Home Connect Local's buttons, power
+ * and light, Matter's buttons, Whirlpool's oven stop and light, Tuya's kettle, PetKit's and PetLibro's pet devices (a
+ * meal now, a litter box's clean, deodorizing and levelling, a fountain's pause and power). Beyond those, a start, a
+ * pause, a resume or a stop is the button its role names, whatever the integration (found by its key, or named by
+ * hand: a device's button, a helper's, a script), pressed as Home Assistant's own would press it; anything else of
+ * hOn, Electrolux, LG's older integration is read and never written to (1.9.1). A select's option is offered only when
+ * it is in the select's own options. Starting needs the appliance at rest and, where it has one, its remote start on.
+ * What asks first is the card's to say (`confirm`, #120); by default stopping asks, and so does switching off one that
+ * is not at rest (at work, waiting to start, failed) and switching off what keeps food cold, whatever its compressor
+ * is doing; starting what heats a cavity (an oven, a microwave, an air fryer), a meal, a litter box's clean and its
+ * levelling ask first too.
  */
 
 /**
@@ -193,6 +194,9 @@ export const COMMANDS_PINNED: Readonly<Record<string, readonly Action[]>> = {
   // petlibro button.py:60-64, :755-777 (manual feed; the Luma's clean cycle, level litter, stop), switch.py:84, :112-120
   // (the Luma's light)
   petlibro: ['stop', 'light', 'feed', 'clean', 'level'],
+  // homeconnect_ws button.py:96-159 (its Start writes the programme chosen to the active one, its delay with it),
+  // :64-69 (pause, resume, abort: the command written true), switch.py:63-80 (power), light.py:218-272
+  homeconnect_ws: ['start', 'pause', 'resume', 'stop', 'power_on', 'power_off', 'light'],
 };
 
 /**
@@ -537,7 +541,9 @@ export const BLOCKED: Readonly<Record<NonNullable<Command['blocked']>, MessageKe
  * The integrations whose programme select may be chosen from, each pinned by its source: Home Connect's selected
  * programme (select.py:108-114), SmartThings' dishwasher course (select.py:200-215, at rest), LocalThings' course
  * (laundry.py:661-668) and an oven's or a microwave's mode, held for its start (coordinator.py:2771-2779), Matter's
- * washer and dishwasher modes (select.py:345-394), Whirlpool's and LG's oven cook modes, Tuya's kettle work mode.
+ * washer and dishwasher modes (select.py:345-394), Whirlpool's and LG's oven cook modes, Tuya's kettle work mode. Home
+ * Connect Local's is read, never chosen: choosing a programme that only starts, or one on an appliance that takes its
+ * options whole, starts it (homeconnect_ws select.py:244-259), and a card never starts what it was not asked to.
  */
 export const PROGRAMS_PINNED: readonly string[] = [
   'home_connect',
@@ -579,7 +585,8 @@ export const programCall = (choice: ProgramChoice, option: string): ServiceCall 
 /**
  * The integrations whose target temperature (an oven's, a kettle's) may be set, each pinned by its source: Home
  * Connect's oven setpoint (number.py:124-128), LG's oven target (number.py), Whirlpool's oven targets (number.py),
- * Matter's cavity setpoint (number.py:616-636), Tuya's kettle (number.py:49-55).
+ * Matter's cavity setpoint (number.py:616-636), Tuya's kettle (number.py:49-55), Home Connect Local's oven setpoint
+ * (homeconnect_ws number.py:111-114, cooking.py:291-302).
  */
 export const TARGETS_PINNED: readonly string[] = [
   'home_connect',
@@ -587,6 +594,7 @@ export const TARGETS_PINNED: readonly string[] = [
   'whirlpool',
   'matter',
   'tuya',
+  'homeconnect_ws',
 ];
 
 /** How an appliance's target temperature is set (a number's `set_value`), for an integration whose target is pinned. */
@@ -608,13 +616,15 @@ export function targetSetter(
  * turning on and off its source pins: LG's express and rapid-freeze modes (lg_thinq/switch.py:142-163, :265-297), Home
  * Connect's super, eco, holiday, sabbath and child-lock settings (home_connect/switch.py:28-75, :218-266), Miele's
  * supercooling and superfreezing (miele/switch.py:52-80, :234-249), SmartThings' power cool, power freeze, ice maker
- * and sabbath mode (smartthings/switch.py:140-170, :457-473). Electrolux's is read only.
+ * and sabbath mode (smartthings/switch.py:140-170, :457-473), Home Connect Local's super, eco, vacation, sabbath and
+ * child-lock settings (homeconnect_ws switch.py:63-80). Electrolux's is read only.
  */
 export const BOOSTS_PINNED: readonly string[] = [
   'lg_thinq',
   'home_connect',
   'miele',
   'smartthings',
+  'homeconnect_ws',
 ];
 
 /** The call that switches a quick mode on or off, for an integration whose switches are pinned. */
@@ -632,10 +642,17 @@ export function boostCall(
  * The integrations whose maintenance resets a card may press (it asks first): SmartThings' water, hood and HEPA
  * filter resets (smartthings/button.py:36-55, pressed as the capability's command, :179-186), Matter's filter
  * conditions (matter/button.py:117-143, ResetCondition), PetKit's desiccant, filter and odor eliminators
- * (petkit button.py:66-72, :239-275, :486-494) and PetLibro's desiccant, filter and cleaning (petlibro button.py:188,
- * :656-662). The others' are left to their own pages.
+ * (petkit button.py:66-72, :239-275, :486-494), PetLibro's desiccant, filter and cleaning (petlibro button.py:188,
+ * :656-662) and Home Connect Local's water and grease filters (homeconnect_ws button.py:64-69). The others' are left
+ * to their own pages.
  */
-export const RESETS_PINNED: readonly string[] = ['smartthings', 'matter', 'petkit', 'petlibro'];
+export const RESETS_PINNED: readonly string[] = [
+  'smartthings',
+  'matter',
+  'petkit',
+  'petlibro',
+  'homeconnect_ws',
+];
 
 /** The call that resets a maintenance item, for an integration whose reset button is pinned. */
 export const resetCall = (platform: string | undefined, entity: string): ServiceCall | undefined =>

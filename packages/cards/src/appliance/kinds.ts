@@ -275,6 +275,33 @@ const PROGRAMS: ReadonlyArray<readonly [RegExp, ApplianceKind | Exclusion]> = [
   [/^cooking_common_program_hood_/, 'hood'],
 ];
 
+/**
+ * Home Connect Local's programmes, by the appliance their keys begin with, lower case and run together
+ * (entity_descriptions/common.py:292-298: "dishcare_dishwasher_program_eco50").
+ */
+const LOCAL_PROGRAMS: ReadonlyArray<readonly [RegExp, ApplianceKind | Exclusion]> = [
+  [/^consumerproducts_cleaningrobot_/, 'vacuum'],
+  [/^dishcare_dishwasher_/, 'dishwasher'],
+  [/^laundrycare_washerdryer_/, 'washer_dryer'],
+  [/^laundrycare_washer_/, 'washer'],
+  [/^laundrycare_dryer_/, 'dryer'],
+  [/^cooking_oven_program_microwave/, 'microwave'],
+  [/^cooking_oven_/, 'oven'],
+  [/^cooking_hob_/, 'hob'],
+  [/^consumerproducts_coffeemaker_/, 'coffee'],
+  [/^cooking_common_program_hood_/, 'hood'],
+];
+
+/** The kind a list of programmes names (`table`): the first that is no microwave's, an oven's heating modes. */
+function byPrograms(
+  programs: readonly string[],
+  table: ReadonlyArray<readonly [RegExp, ApplianceKind | Exclusion]>,
+): KindVerdict | undefined {
+  const said = programs.map((program) => table.find(([pattern]) => pattern.test(program))?.[1]);
+  const named = said.find((kind) => kind && kind !== 'microwave') ?? said.find(Boolean);
+  return named ? verdict(named, 'keys') : undefined;
+}
+
 /** By the keys only one kind has, the integration's own. */
 function byKeys(signals: KindSignals): KindVerdict | undefined {
   const { keys, platform, objects, domains, tops } = signals;
@@ -286,11 +313,8 @@ function byKeys(signals: KindSignals): KindVerdict | undefined {
   switch (platform) {
     case 'home_connect': {
       // the programmes name the appliance: all a microwave's are microwave programmes, an oven's are its heating modes
-      const said = signals.programs.map(
-        (program) => PROGRAMS.find(([pattern]) => pattern.test(program))?.[1],
-      );
-      const named = said.find((kind) => kind && kind !== 'microwave') ?? said.find(Boolean);
-      if (named) return verdict(named, 'keys');
+      const named = byPrograms(signals.programs, PROGRAMS);
+      if (named) return named;
       if (
         hasLike(/^(salt|rinse_aid)_/) ||
         has('machine_care_reminder', 'smart_filter_cleaning_reminder')
@@ -319,6 +343,38 @@ function byKeys(signals: KindSignals): KindVerdict | undefined {
       if (hasLike(/^freezer_(setpoint|super|door)/)) return verdict('freezer', 'keys');
       if (hasLike(/^(venting_level|intensive_level|grease_filter_)/))
         return verdict('hood', 'keys');
+      return undefined;
+    }
+    // Home Connect Local (homeconnect_ws): its programmes, as Home Connect's, then what only one kind has: a
+    // dishwasher's salt and rinse aid, a dryer's drying target (a washer-dryer's beside a washer's spin), a washer's
+    // i-DOS, an oven's cavity, a coffee machine's tank and tray, a compartment's setpoint, a hood's fan, a hob's zones
+    case 'homeconnect_ws': {
+      const named = byPrograms(signals.programs, LOCAL_PROGRAMS);
+      if (named) return named;
+      if (has('sensor_salt', 'sensor_rinse_aid', 'sensor_program_phase'))
+        return verdict('dishwasher', 'keys');
+      const washes = hasLike(/^(select_laundry_(spin_speed|option_temperature)|.*_idos[12]_)/);
+      if (has('select_laundry_drying_target', 'sensor_dryer_process_phase'))
+        return verdict(washes ? 'washer_dryer' : 'dryer', 'keys');
+      if (washes) return verdict('washer', 'keys');
+      if (
+        has(
+          'sensor_oven_current_temperature',
+          'sensor_oven_current_temperature_group',
+          'number_oven_setpoint_temperature',
+          'light_oven_cavity',
+        )
+      )
+        return verdict('oven', 'keys');
+      if (has('sensor_water_tank', 'sensor_drip_tray', 'sensor_coffee_descaling'))
+        return verdict('coffee', 'keys');
+      if (has('number_setpoint_refrigerator', 'binary_sensor_fridge_door_state'))
+        return verdict('fridge', 'keys');
+      if (has('number_setpoint_freezer', 'binary_sensor_freezer_door_state'))
+        return verdict('freezer', 'keys');
+      if (has('fan_hood', 'sensor_grease_filter_saturation')) return verdict('hood', 'keys');
+      if (has('sensor_hob_zone_power_level', 'sensor_hob_zone_state'))
+        return verdict('hob', 'keys');
       return undefined;
     }
     case 'miele':
@@ -504,8 +560,8 @@ function makerKind(manufacturer: string | null | undefined): KindVerdict | undef
   return verdict && 'kind' in verdict ? verdict : undefined;
 }
 
-/** The programme select's options: Home Connect's selected or active programme, Matter's mode. */
-const PROGRAM_SELECTS = ['selected_program', 'active_program'];
+/** The programme select's options: Home Connect's selected or active programme, Home Connect Local's chosen one. */
+const PROGRAM_SELECTS = ['selected_program', 'active_program', 'select_program'];
 
 /**
  * What a device says about its kind, from the registries (their words as text, `registryText`: a fuel station's model

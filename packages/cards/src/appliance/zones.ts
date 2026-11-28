@@ -4,15 +4,15 @@ import type { Candidate } from './roles.js';
 
 /*
  * What a fridge keeps cold, a hob heats and a fridge can do in a hurry. A compartment is known by its integration's
- * key (Home Connect's refrigerator, freezer, chiller, bottle cooler and wine compartments; SmartThings' cooler, freezer
- * and CoolSelect+; Miele's climate per zone), by its id (LG's "{location}" is the raw location, fridge or freezer, in
- * every language; Electrolux's and LG's older integration's ids say it too), else by its range: a setpoint that tops
- * out below −5 °C is a freezer's, below 3 °C a chiller's, from 14 °C a wine cooler's, any other a fridge's (Matter's
- * compartments carry no word for what they are). Each compartment is its setpoint, its reading and its door. A quick
- * mode (super cool, super freeze, eco, holiday, the ice maker, sabbath, the child lock) is a switch; a hob's plates are
- * its levels. Setting a compartment's temperature is a number's `set_value`, a climate's `set_temperature` or a level
- * select's `select_option`, for the integrations whose setpoints are pinned by their source; the card settles a held
- * stepper before it sends one call.
+ * key (Home Connect's refrigerator, freezer, chiller, bottle cooler and wine compartments, Home Connect Local's
+ * setpoints and doors; SmartThings' cooler, freezer and CoolSelect+; Miele's climate per zone), by its id (LG's
+ * "{location}" is the raw location, fridge or freezer, in every language; Electrolux's and LG's older integration's
+ * ids say it too), else by its range: a setpoint that tops out below −5 °C is a freezer's, below 3 °C a chiller's,
+ * from 14 °C a wine cooler's, any other a fridge's (Matter's compartments carry no word for what they are). Each
+ * compartment is its setpoint, its reading and its door. A quick mode (super cool, super freeze, eco, holiday, the
+ * ice maker, sabbath, the child lock) is a switch; a hob's plates are its levels. Setting a compartment's temperature
+ * is a number's `set_value`, a climate's `set_temperature` or a level select's `select_option`, for the integrations
+ * whose setpoints are pinned by their source; the card settles a held stepper before it sends one call.
  */
 
 export type ZoneKind = 'fridge' | 'freezer' | 'chiller' | 'flex' | 'wine' | 'bottle' | 'zone';
@@ -45,6 +45,16 @@ const HOME_CONNECT: ReadonlyArray<readonly [RegExp, ZoneKind]> = [
   [/^bottle_cooler_/, 'bottle'],
   [/^wine_compartment_/, 'wine'],
   [/^flex_compartment_/, 'flex'],
+];
+
+/** Home Connect Local's compartments (refrigeration.py:112-143, :302-394): the setpoint's key, and its door's. */
+const HOME_CONNECT_LOCAL: ReadonlyArray<readonly [RegExp, ZoneKind]> = [
+  [/^(number_setpoint_refrigerator|binary_sensor_fridge_door_state)$/, 'fridge'],
+  [/^(number_setpoint_freezer|binary_sensor_freezer_door_state)$/, 'freezer'],
+  [
+    /^(number_setpoint_chiller_(common|left|right)|binary_sensor_chiller_common_door_state)$/,
+    'chiller',
+  ],
 ];
 
 /** A compartment named in an id: LG's location, Electrolux's source, LG's older integration's names. */
@@ -81,6 +91,13 @@ export function zoneOf(candidate: Candidate): ZoneOf | undefined {
       if (domain === 'number' && /setpoint_temperature$/.test(key ?? ''))
         return at('setpoint', kind);
       if (domain === 'binary_sensor' && /_door$/.test(key ?? '')) return at('door', kind);
+      return undefined;
+    }
+    case 'homeconnect_ws': {
+      const kind = HOME_CONNECT_LOCAL.find(([pattern]) => pattern.test(key ?? ''))?.[1];
+      if (!kind) return undefined;
+      if (domain === 'number') return at('setpoint', kind);
+      if (domain === 'binary_sensor') return at('door', kind);
       return undefined;
     }
     case 'miele':
@@ -256,6 +273,8 @@ export const SETPOINTS_PINNED: readonly string[] = [
   'matter',
   // whirlpool/select.py refrigerator_temperature_level
   'whirlpool',
+  // homeconnect_ws number.py:111-114 set_native_value (refrigeration.py:302-394, the compartments' setpoints)
+  'homeconnect_ws',
 ];
 
 /** How a setpoint is set: the service, the field it takes, and the range or the levels it allows. */
@@ -385,7 +404,10 @@ export const BOOST_KEYS: readonly BoostKey[] = [
   'child_lock',
 ];
 
-/** Each integration's switches for them (lg_thinq/switch.py, home_connect/switch.py, miele/switch.py, smartthings/switch.py). */
+/**
+ * Each integration's switches for them (lg_thinq/switch.py, home_connect/switch.py, miele/switch.py,
+ * smartthings/switch.py, Home Connect Local's refrigeration.py).
+ */
 const BOOSTS: Readonly<Record<string, Readonly<Record<string, BoostKey>>>> = {
   lg_thinq: {
     express_fridge: 'super_cool',
@@ -407,6 +429,15 @@ const BOOSTS: Readonly<Record<string, Readonly<Record<string, BoostKey>>>> = {
     ice_maker: 'ice_maker',
     ice_maker_2: 'ice_maker',
     sabbath_mode: 'sabbath',
+  },
+  // homeconnect_ws refrigeration.py:428-466, common.py:647
+  homeconnect_ws: {
+    switch_super_refrigerator: 'super_cool',
+    switch_super_freezer: 'super_freeze',
+    switch_refrigerator_eco: 'eco',
+    switch_refrigerator_vacation: 'holiday',
+    switch_refrigerator_sabbath_mode: 'sabbath',
+    switch_child_lock: 'child_lock',
   },
 };
 
@@ -436,7 +467,10 @@ export const burnerOf = (ref: string): Burner | undefined =>
     .exec(ref)?.[1]
     ?.replace('centre', 'center') as Burner | undefined;
 
-/** A hob's plate: Miele's "Plate {n}", LG's power level per burner, SmartThings' burner levels, LG's older cooktop states. */
+/**
+ * A hob's plate: Miele's "Plate {n}", LG's power level per burner, SmartThings' burner levels, Home Connect Local's
+ * zones' power levels (sensor.py:391), LG's older cooktop states.
+ */
 export function hobOf(candidate: Candidate): { readonly index?: number } | undefined {
   const { domain, key, platform, object } = candidate;
   if (domain !== 'sensor') return undefined;
@@ -444,6 +478,7 @@ export function hobOf(candidate: Candidate): { readonly index?: number } | undef
     (platform === 'miele' && key === 'plate') ||
     (platform === 'lg_thinq' && (key === 'power_level' || key === 'power_level_for_location')) ||
     (platform === 'smartthings' && key === 'manual_level') ||
+    (platform === 'homeconnect_ws' && key === 'sensor_hob_zone_power_level') ||
     (platform === 'smartthinq_sensors' && /(^|_)cooktop_[a-z_]+_state$/.test(object));
   if (!plate) return undefined;
   const index = numbered(object);

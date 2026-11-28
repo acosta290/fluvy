@@ -693,8 +693,8 @@ function doorOf(
     .filter((v): v is EntityView => v !== undefined && v.status === 'ok');
   if (!doors.length) return null;
   const changedOf = (v: EntityView): number => Date.parse(v.stateObj?.last_changed ?? '');
-  // a sensor's word in any case ("Open": hcpy's, Bosch's own)
-  const open = doors.filter((v) => v.state === 'on' || wordOf(v.state) === 'open');
+  // a sensor's word in any case ("Open": hcpy's, Bosch's own), a door ajar open too (Home Connect Local's, sensor.py:115)
+  const open = doors.filter((v) => v.state === 'on' || /^(open|ajar)$/.test(wordOf(v.state)));
   const since = open.map(changedOf).filter(Number.isFinite);
   const changed = doors.map(changedOf).filter(Number.isFinite);
   return {
@@ -833,10 +833,11 @@ function heatOf(
   const unit = current?.unit || target?.unit || hass?.config.unit_system.temperature || '°C';
   const room = /F$/.test(unit) ? 68 : 20;
   const near = /F$/.test(unit) ? 4 : 2;
+  // Home Connect's event present or confirmed, Home Connect Local's flag on while it is
   const preheated = view(roles.preheated);
   const said =
     preheated?.status === 'ok' &&
-    (preheated.state === 'present' || preheated.state === 'confirmed');
+    (preheated.state === 'present' || preheated.state === 'confirmed' || preheated.state === 'on');
   const ready = said || (now !== null && goal !== null && goal > room && now >= goal - near);
   const progress =
     now !== null && goal !== null && goal > room

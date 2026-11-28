@@ -8,19 +8,20 @@ import { entityOf, stateOf } from './refs.js';
  * An appliance's entities, found on its device. Each integration hangs a washer's, an oven's or a fridge's entities on
  * one device, each with its own words: LG ThinQ, Home Connect, Miele, SmartThings, Matter, Whirlpool and Tuya (Home
  * Assistant's own, read from their source: their translation keys, and the writes the commands module pins),
- * LocalThings (Samsung's appliances on the house's own network, from HACS, read from its source the same way), hOn,
- * Electrolux and LG's older SmartThinQ integration (from HACS, read by the ends of their ids), and PetKit's and
- * PetLibro's feeders, fountains and litter boxes (from HACS, read by their keys, #112). A role is known by the
- * integration's own translation key, then by the keys they share, then by the end of its id, then by what it is (a
- * door by its device class, a power reading by its unit); where two entities could play it, the integration's own
- * plays it over a helper a person attached to its device (a template, a utility meter), then the one known more
- * surely. A role the card names by hand (`roles`) wins, and one it names `none` plays no part (#127). The rest of a
- * device's entities are read in kind: its compartments and their setpoints, its maintenance flags, a fridge's quick
- * modes, a hob's plates, a coffee machine's counters. An integration's system buttons — firmware, reboot, a factory
- * reset — are never anything, read by their key or their id without the device's name (a Miele coffee machine is the
- * "Coffee system", and all its ids say so). LG's older integration says the whole cycle in the attributes of the
- * device's own sensor, and the sensors it makes for most of them are off by default: each of those attributes is a
- * candidate of its own ("sensor.washer#remain_time", `refs.ts`), under any sensor that says the same.
+ * LocalThings (Samsung's appliances on the house's own network, from HACS, read from its source the same way) and Home
+ * Connect Local (Bosch's and Siemens' on the house's own network, from HACS, #270, the same), hOn, Electrolux and LG's
+ * older SmartThinQ integration (from HACS, read by the ends of their ids), and PetKit's and PetLibro's feeders,
+ * fountains and litter boxes (from HACS, read by their keys, #112). A role is known by the integration's own
+ * translation key, then by the keys they share, then by the end of its id, then by what it is (a door by its device
+ * class, a power reading by its unit); where two entities could play it, the integration's own plays it over a helper
+ * a person attached to its device (a template, a utility meter), then the one known more surely. A role the card names
+ * by hand (`roles`) wins, and one it names `none` plays no part (#127). The rest of a device's entities are read in
+ * kind: its compartments and their setpoints, its maintenance flags, a fridge's quick modes, a hob's plates, a coffee
+ * machine's counters. An integration's system buttons — firmware, reboot, a factory reset — are never anything, read
+ * by their key or their id without the device's name (a Miele coffee machine is the "Coffee system", and all its ids
+ * say so). LG's older integration says the whole cycle in the attributes of the device's own sensor, and the sensors
+ * it makes for most of them are off by default: each of those attributes is a candidate of its own
+ * ("sensor.washer#remain_time", `refs.ts`), under any sensor that says the same.
  */
 
 export type ApplianceRole =
@@ -178,9 +179,10 @@ export const APPLIANCE_ROLES: readonly ApplianceRole[] = [
 ];
 
 /**
- * The integrations the card reads by their words. Home Assistant's own, and LocalThings (from HACS, Samsung's beside
- * SmartThings), are read from their source: their keys, and (in `commands.ts`) the writes their source pins. The
- * community's others, from HACS, are read by the ends of their ids, and never written to.
+ * The integrations the card reads by their words. Home Assistant's own, LocalThings (from HACS, Samsung's beside
+ * SmartThings) and Home Connect Local (from HACS, `homeconnect_ws`, Home Connect's beside it, #270), are read from their
+ * source: their keys, and (in `commands.ts`) the writes their source pins. The community's others, from HACS, are read
+ * by the ends of their ids, and never written to.
  */
 const VERIFIED_PLATFORMS = [
   'lg_thinq',
@@ -191,13 +193,18 @@ const VERIFIED_PLATFORMS = [
   'matter',
   'whirlpool',
   'tuya',
+  'homeconnect_ws',
 ] as const;
 export const COMMUNITY_PLATFORMS = ['hon', 'electrolux_status', 'smartthinq_sensors'] as const;
 /**
  * The integrations whose energy reading is a meter of the machine's years, not its programme's: what a cycle used is
  * its gain since the cycle started, as a plug's meter is read.
  */
-export const METER_ENERGY: ReadonlySet<string> = new Set(['localthings', 'smartthings']);
+export const METER_ENERGY: ReadonlySet<string> = new Set([
+  'localthings',
+  'smartthings',
+  'homeconnect_ws',
+]);
 /**
  * The pet devices' integrations, from HACS (#112): read by their translation keys, as Home Assistant's own are, and
  * written to only through the buttons, texts and switches their source pins (`commands.ts`).
@@ -244,7 +251,8 @@ const DOMAINS: Readonly<Record<ApplianceRole, readonly string[]>> = {
   fan: ['fan'],
   error: ['binary_sensor', 'sensor', 'event'],
   notification: ['event'],
-  preheated: ['sensor'],
+  // Home Connect's event, Home Connect Local's flag
+  preheated: ['sensor', 'binary_sensor'],
   temperature: ['sensor'],
   target: ['number', 'sensor'],
   probe: ['sensor'],
@@ -554,6 +562,50 @@ const KEYS_BY_PLATFORM: Readonly<
     cups: null,
     concentration: null,
     material: null,
+  },
+  // homeconnect_ws (vemboy200/homeconnect_local_hass@757b707c, Home Connect Local): each entity's key is its
+  // description's, its platform before it (entity.py:71-72), in sensor.py, binary_sensor.py, button.py, select.py,
+  // switch.py, number.py, light.py, fan.py and entity_descriptions/*.py; its compartments, its events to look after, its
+  // quick modes and its plates are read by `zones.ts` and `maintenance.ts`
+  homeconnect_ws: {
+    sensor_operation_state: 'state',
+    sensor_program_phase: 'phase',
+    sensor_laundry_process_phase: 'phase',
+    sensor_dryer_process_phase: 'phase',
+    sensor_remaining_program_time: 'remaining',
+    sensor_elapsed_program_time: 'elapsed',
+    // what reads its estimated total programme time
+    sensor_estimated_remaining_program_time: 'total',
+    sensor_program_progress: 'progress',
+    sensor_start_in: 'start_in',
+    sensor_door_state: 'door',
+    binary_sensor_door_state: 'door',
+    binary_remote_start_allowed: 'remote',
+    // the programme chosen, which its Start starts (button.py:127-159)
+    select_program: 'program',
+    button_start_program: 'start',
+    button_pause_program: 'pause',
+    button_resume_program: 'resume',
+    button_abort_program: 'stop',
+    switch_power_state: 'power',
+    light_cooking_lighting: 'light',
+    light_oven_cavity: 'light',
+    light_internal: 'light',
+    fan_hood: 'fan',
+    // what is wrong: the first of its problems on, else "ok"
+    sensor_problem: 'error',
+    sensor_oven_current_temperature: 'temperature',
+    sensor_oven_current_temperature_group: 'temperature',
+    number_oven_setpoint_temperature: 'target',
+    sensor_oven_current_meatprobe_temperature: 'probe',
+    binary_sensor_oven_preheat_finished: 'preheated',
+    binary_sensor_oven_regular_preheat_finished: 'preheated',
+    select_laundry_option_temperature: 'wash_temperature',
+    select_laundry_spin_speed: 'spin',
+    select_laundry_drying_target: 'dryness',
+    // its meter of the machine's years (`METER_ENERGY`), and the programmes it completed
+    sensor_energy_consumed: 'energy',
+    sensor_count_completed: 'cycles',
   },
   // the older hOn line (Andre0512/hon) named its entities with keys; the newer (gvigroux/hon) by their ids
   hon: {
@@ -920,6 +972,9 @@ export function gatheredOf(candidate: Candidate): Gathered | undefined {
   if (
     candidate.domain === 'sensor' &&
     (/_counter$/.test(key ?? '') ||
+      // Home Connect Local's drinks (sensor.py:689-735), never the programmes it started or completed
+      (candidate.platform === 'homeconnect_ws' &&
+        /^sensor_count_(?!started|completed)/.test(key ?? '')) ||
       (!key &&
         !knownPlatform(candidate.platform) &&
         category === undefined &&

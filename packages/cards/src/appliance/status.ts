@@ -338,8 +338,8 @@ export const APPLIANCE_STEPS: readonly ApplianceStep[] = [
 
 /**
  * The phase words of a cycle, by its step: Miele's programme phases, SmartThings' job states, LocalThings' progress,
- * LG's current states, Whirlpool's cycle states, Electrolux's cycle phases, hOn's older words, LG's older integration's
- * English.
+ * Home Connect Local's phases, LG's current states, Whirlpool's cycle states, Electrolux's cycle phases, hOn's older
+ * words, LG's older integration's English.
  */
 const STEPS: ReadonlyArray<readonly [ApplianceStep, readonly string[]]> = [
   [
@@ -353,6 +353,8 @@ const STEPS: ReadonlyArray<readonly [ApplianceStep, readonly string[]]> = [
       'cycle_soaking',
       'presteam',
       'steam_softening',
+      // Home Connect Local's phases (a dishwasher's, a washer's: sensor.py:792, :807-819), run together
+      'prerinse',
     ],
   ],
   [
@@ -374,6 +376,10 @@ const STEPS: ReadonlyArray<readonly [ApplianceStep, readonly string[]]> = [
       'cleaning',
       'steam',
       'steaming',
+      'mainwash',
+      'heating',
+      'fillingdetergent',
+      'detectingload',
     ],
   ],
   [
@@ -387,6 +393,11 @@ const STEPS: ReadonlyArray<readonly [ApplianceStep, readonly string[]]> = [
       'cycle_rinsing',
       'ai_rinse',
       'rinse_hold',
+      'finalrinse',
+      'rinsingfoam',
+      'rinsingsoftener',
+      'rinsingaquasensor',
+      'holdafterrinse',
     ],
   ],
   [
@@ -401,6 +412,9 @@ const STEPS: ReadonlyArray<readonly [ApplianceStep, readonly string[]]> = [
       'pre_drain',
       'predrain',
       'running_postcycle',
+      'intermediatespin',
+      'spinningfinal',
+      'pumping',
     ],
   ],
   [
@@ -423,6 +437,10 @@ const STEPS: ReadonlyArray<readonly [ApplianceStep, readonly string[]]> = [
       'warm_air',
       'night_dry',
       'dryingwithdooropen',
+      'irondryreached',
+      'cupboarddryreached',
+      'cupboarddryplusreached',
+      'extradryreached',
     ],
   ],
   [
@@ -435,6 +453,7 @@ const STEPS: ReadonlyArray<readonly [ApplianceStep, readonly string[]]> = [
       'cooling_phase',
       'end_cooling',
       'safety_cooling',
+      'coolingdown',
     ],
   ],
   [
@@ -446,6 +465,8 @@ const STEPS: ReadonlyArray<readonly [ApplianceStep, readonly string[]]> = [
       'wrinkle_care',
       'smoothing',
       'steam_smoothing',
+      'guardingwrinkle',
+      'finishedanticrease',
     ],
   ],
 ];

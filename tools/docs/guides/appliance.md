@@ -1,6 +1,6 @@
 Give the card the appliance's `device`, or one `entity` of it. It finds the rest by its integration (LG ThinQ, Home
-Connect, Miele, SmartThings, LocalThings, Matter, Whirlpool, Tuya, hOn, Electrolux, PetKit, PETLIBRO) or by the
-entities' names.
+Connect, Home Connect Local, Miele, SmartThings, LocalThings, Matter, Whirlpool, Tuya, hOn, Electrolux, PetKit,
+PETLIBRO) or by the entities' names.
 
 ```yaml
 type: custom:fluvy-appliance-card

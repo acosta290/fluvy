@@ -42,6 +42,7 @@ import { whirlpoolDryer, whirlpoolFridge, whirlpoolOven, whirlpoolWasher } from 
 export * from './house.js';
 export * from './community.js';
 export * from './home-connect.js';
+export * from './home-connect-local.js';
 export * from './lg-reporter.js';
 export * from './lg-thinq.js';
 export * from './localthings.js';

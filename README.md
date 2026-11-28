@@ -176,8 +176,8 @@ wall tablet's cameras or a room's cards, one a page, turned by a finger, a track
 </p>
 
 **Appliances and alerts** — a washer, a dryer, a dishwasher, an oven, a hob, a fridge, a coffee machine or a kettle
-on a plug, read from LG ThinQ, Home Connect, Miele, SmartThings, Matter, Whirlpool, Tuya, hOn and Electrolux, or
-from a smart plug's power: a picture of the appliance, what it is doing, the time left over a bar, three rows for
+on a plug, read from LG ThinQ, Home Connect (Home Connect Local too), Miele, SmartThings, Matter, Whirlpool, Tuya,
+hOn and Electrolux, or from a smart plug's power: a picture of the appliance, what it is doing, the time left over a bar, three rows for
 its programme, water, energy or the filter to clean, the reminders, "Tell me when it's done" — the design a reader
 drew for us (#47) — and the house's appliances in one list or as whole cards side by side. An alerts card gathers
 what needs a look — low batteries, devices gone, doors left open, leaks and smoke, updates, repairs — each alert one

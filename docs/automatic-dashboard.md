@@ -187,9 +187,9 @@ keep their own rows whatever `caps` says.
   name things: a switch called *Kitchen light* is a light, one
   called *Washing machine* is an appliance; a switch called *boost*, *valve*, *beep* or *timer* is a setting, not an
   appliance.
-- **Appliances**: what the appliance card finds — by what its integration says (LG ThinQ, Home Connect, Miele,
-  SmartThings, Matter, Whirlpool, Tuya, hOn, Electrolux) or by its name — leaves the plug tiles for the appliance
-  bands, and its own temperature or humidity sensor (a fridge's, an oven's) never counts as a room's reading; the
+- **Appliances**: what the appliance card finds — by what its integration says (LG ThinQ, Home Connect, Home
+  Connect Local, Miele, SmartThings, Matter, Whirlpool, Tuya, hOn, Electrolux) or by its name — leaves the plug tiles
+  for the appliance bands, and its own temperature or humidity sensor (a fridge's, an oven's) never counts as a room's reading; the
   energy views read the plugs' power as before.
 - **Twins**: a device with a switch and an outlet of the same name shows once, with the device's power and energy
   readings beside it.

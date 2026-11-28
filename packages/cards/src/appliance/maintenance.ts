@@ -6,6 +6,7 @@ import type { Candidate } from './roles.js';
  * machine care, descaling, the coffee machine's beans, water tank, drip tray and milk, a hood's grease filter, a leak.
  * Each integration says it its own way, and each is read into one item — its key, how pressing it is (due, soon, or
  * fine), and its level where it has one: Home Connect's events are present (due), confirmed (due, seen to) or off;
+ * Home Connect Local's are one state each among its options (the last fine) or flags on while the event is present;
  * Miele's levels are percentages, due at half the low level and soon at it; LG's reminders are flags, its rinse aid's
  * dispenser a step of five (empty is due, the last step soon), its tub-clean count the cycles since (due at the
  * thirty its machines ask at), and its notification events count for a day, said with their age; SmartThings'
@@ -65,13 +66,24 @@ export const MAINTENANCE_KEYS: readonly MaintenanceKey[] = [
 /**
  * How an entity says it: `event` (Home Connect: present, confirmed, off), `level` (a percentage left), `used` (a
  * percentage used), `flag` (on when it is needed), `word` (a state that names it: Whirlpool's "empty", LG's "replace"),
- * `steps` (a dispenser's step, LG's "rinselevel_2" of its five), `count` (the cycles since it was last done, LG's
- * tub clean), `days` (the days a part has left: a pet device's desiccant and filters), `amount` (what is left in its
- * own unit: a tank's millilitres, due when there is none), `reset` (a button that says it is done: SmartThings'
- * filters, Matter's, a pet device's).
+ * `options` (one of its options, the last of them fine and a nearly empty soon: Home Connect Local's "empty",
+ * "nearly_empty", "full"), `steps` (a dispenser's step, LG's "rinselevel_2" of its five), `count` (the cycles since it
+ * was last done, LG's tub clean), `days` (the days a part has left: a pet device's desiccant and filters), `amount`
+ * (what is left in its own unit: a tank's millilitres, due when there is none), `reset` (a button that says it is
+ * done: SmartThings' filters, Matter's, a pet device's).
  */
 export type MaintenanceForm =
-  'event' | 'level' | 'used' | 'flag' | 'word' | 'steps' | 'count' | 'days' | 'amount' | 'reset';
+  | 'event'
+  | 'level'
+  | 'used'
+  | 'flag'
+  | 'word'
+  | 'options'
+  | 'steps'
+  | 'count'
+  | 'days'
+  | 'amount'
+  | 'reset';
 
 /** The cycles after which LG's washers and dishwashers ask for a tub clean (their own "tCL" reminder). */
 export const TUB_CLEAN_CYCLES = 30;
@@ -174,6 +186,42 @@ const BY_KEY: Readonly<Record<string, Readonly<Record<string, MaintenanceSpec>>>
   },
   // whirlpool/sensor.py: the bulk detergent tank, "25", "50", "100", "empty"
   whirlpool: { whirlpool_tank: spec('detergent', 'word') },
+  // homeconnect_ws sensor.py:897-986 (its events as one state each, sensor.py:1126-1136), sensor.py:752, :872, and
+  // the flags on while their event is present (dishcare.py:25-70, laundry_care.py:84-234, consumer_products.py:50-90,
+  // cooking.py:741-768, refrigeration.py:192-252), its resets (cooking.py:685, refrigeration.py:290)
+  homeconnect_ws: {
+    sensor_salt: spec('salt', 'options'),
+    sensor_rinse_aid: spec('rinse_aid', 'options'),
+    binary_sensor_machinecarereminder: spec('machine_care', 'flag'),
+    binary_sensor_machinecareandfiltercleaningreminder: spec('machine_care', 'flag'),
+    binary_sensor_waterheatercalcified: spec('machine_care', 'flag'),
+    binary_sensor_smartfiltercleaningreminder: spec('filter', 'flag'),
+    binary_sensor_checkfiltersystem: spec('filter', 'flag'),
+    binary_sensor_idos1_fill_level_poor: spec('detergent', 'flag', 'soon'),
+    binary_sensor_idos2_fill_level_poor: spec('softener', 'flag', 'soon'),
+    binary_sensor_drum_clean_reminder: spec('machine_care', 'flag'),
+    binary_sensor_lint_filter_full: spec('filter', 'flag'),
+    binary_sensor_clean_lint_filter: spec('filter', 'flag'),
+    binary_sensor_easyclean_filter_reminder: spec('filter', 'flag'),
+    sensor_water_tank: spec('water_tank', 'options'),
+    sensor_drip_tray: spec('drip_tray', 'options'),
+    sensor_coffee_descaling: spec('descale', 'options'),
+    binary_sensor_coffee_calc_n_clean_due: spec('descale', 'flag'),
+    binary_sensor_coffee_cleaning_due: spec('clean', 'flag'),
+    binary_sensor_coffee_milk_reminder: spec('milk', 'flag'),
+    binary_sensor_coffee_water_filter_change: spec('water_filter', 'flag'),
+    binary_sensor_bean_container_empty: spec('beans', 'flag'),
+    sensor_oven_water_tank: spec('water_tank', 'options'),
+    sensor_oven_water_tank_group: spec('water_tank', 'options'),
+    binary_sensor_oven_descaling_request: spec('descale', 'flag'),
+    binary_sensor_oven_cleaning_request: spec('clean', 'flag'),
+    sensor_water_filter_saturation: spec('water_filter', 'used'),
+    binary_sensor_water_filter_almost_full: spec('water_filter', 'flag', 'soon'),
+    binary_sensor_water_filter_full: spec('water_filter', 'flag'),
+    button_water_filter_reset: spec('water_filter', 'reset'),
+    sensor_grease_filter_saturation: spec('grease_filter', 'used'),
+    button_hood_grease_filter_reset: spec('grease_filter', 'reset'),
+  },
   // petkit binary_sensor.py, sensor.py, button.py: a feeder's food flag is on when its hopper is empty, a fountain's
   // lack warning when its water is low, a box's waste bin when its drawer is full
   petkit: {
@@ -327,6 +375,13 @@ export function maintenanceItem(
       return said(word === 'on' ? (found.severity ?? 'due') : 'ok');
     case 'word':
       return said(NEEDED.test(word) ? (SOON.test(word) ? 'soon' : 'due') : 'ok');
+    case 'options': {
+      // the first of its events that is present, else its last option (homeconnect_ws sensor.py:1126-1136)
+      const options = state.attributes['options'];
+      const fine = Array.isArray(options) ? options.at(-1) : undefined;
+      if (typeof fine !== 'string') return undefined;
+      return said(state.state === fine ? 'ok' : /^nearly_/.test(word) ? 'soon' : 'due');
+    }
     case 'steps': {
       // "rinselevel_2": the step of as many as its options list (LG's five), empty due, the last step soon
       const step = Number(/\d+$/.exec(word)?.[0]);

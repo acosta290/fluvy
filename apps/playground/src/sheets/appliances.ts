@@ -11,6 +11,8 @@ import { FluvyAlertsCard } from '../../../../packages/cards/src/alerts/alerts-ca
 import {
   allFixtures,
   de1,
+  homeConnectLocalFixtures,
+  houseOf,
   laterFixtures,
   LOCALTHINGS_ROLES,
   minutesFrom,
@@ -131,6 +133,13 @@ const METER: Readonly<Record<string, ReadonlyArray<readonly [number, number]>>> 
     [47, 311.81],
     [20, 312.12],
     [4, 312.4],
+  ],
+  // Home Connect Local's dishwasher (#270), its main wash 52 minutes in
+  'sensor.geschirrspuler_eg_energieverbrauch': [
+    [600, 214.21],
+    [52, 214.21],
+    [30, 214.48],
+    [5, 214.73],
   ],
 };
 
@@ -423,6 +432,55 @@ const unavailable = (device: string): Readonly<Record<string, Partial<HassEntity
       ),
   );
 
+/** Home Connect Local's appliances (#270), alone in their frames' house, as the pet devices are in theirs. */
+const LOCAL = homeConnectLocalFixtures(now);
+const LOCAL_IDS = new Set(LOCAL.flatMap((fixture) => fixture.entities.map((e) => e.entity_id)));
+/** Home Connect Local's words for its states, its programmes and its settings (its translations/en.json). */
+const LOCAL_WORDS: Readonly<Record<string, string>> = {
+  ready: 'Ready',
+  run: 'Running',
+  mainwash: 'Main Wash',
+  drying: 'Drying',
+  closed: 'Closed',
+  dishcare_dishwasher_program_auto2: 'Auto 2',
+  dishcare_dishwasher_program_eco50: 'Eco 50',
+  dishcare_dishwasher_program_quick45: 'Quick 45',
+  dishcare_dishwasher_program_intensiv70: 'Intensive 70',
+  laundrycare_washer_program_cotton: 'Wash: Cotton',
+  laundrycare_washer_program_easycare: 'Wash: Easy-Care',
+  laundrycare_washer_program_mix: 'Wash: Mix',
+  laundrycare_washer_program_wool: 'Wash: Wool',
+  laundrycare_dryer_program_cotton: 'Dry: Cottons',
+  laundrycare_dryer_program_synthetic: 'Dry: Easy-Care',
+  laundrycare_dryer_program_mix: 'Dry: Mixed Fabrics',
+  cooking_oven_program_heatingmode_3dhotair: '3D Hot Air',
+  cooking_oven_program_heatingmode_hotair: 'Hot Air',
+  cooking_oven_program_heatingmode_pizzasetting: 'Pizza Setting',
+  cooking_oven_program_heatingmode_hotairgrilling: 'Hot Air Grilling',
+  consumerproducts_coffeemaker_program_beverage_espresso: 'Espresso',
+  consumerproducts_coffeemaker_program_beverage_coffee: 'Coffee',
+  consumerproducts_coffeemaker_program_beverage_cappuccino: 'Cappuccino',
+  consumerproducts_coffeemaker_program_beverage_lattemacchiato: 'Latte Macchiato',
+  gc40: '40°C',
+  rpm1400: '1400 rpm',
+  cupboarddry: 'Cupboard dry',
+};
+
+/** The house with Home Connect Local's appliances in it, `changes` over their states, theirs said in its words. */
+const homeConnectLocal =
+  (changes: Readonly<Record<string, Partial<HassEntity>>> = {}) =>
+  (hass: HomeAssistant): HomeAssistant => {
+    const spoken = changed(changes)(houseOf(LOCAL, now, hass));
+    return {
+      ...spoken,
+      formatEntityState: (stateObj: HassEntity, state?: string) =>
+        (LOCAL_IDS.has(stateObj.entity_id) ? LOCAL_WORDS[state ?? stateObj.state] : undefined) ??
+        spoken.formatEntityState?.(stateObj, state) ??
+        state ??
+        stateObj.state,
+    } as HomeAssistant;
+  };
+
 /**
  * A fridge on a plug (#47), alone in its frame's house (the list of the house's appliances never sees it): its
  * compressor resting or running, as `watts` says.
@@ -713,6 +771,48 @@ export const sheet: SheetSpec = {
       ],
     }),
     frame({ title: 'Home Connect · fridge freezer, a door open', cards: [card('hc-fridge')] }),
+    // Home Connect Local (#270): each appliance by its own keys, alone in its frame's house, named as a person names it
+    frame({
+      title: 'Home Connect Local · dishwasher, main wash, rinse aid out',
+      hass: homeConnectLocal(),
+      cards: [card('hcl-dish', { name: 'Dishwasher' })],
+    }),
+    frame({
+      title: 'Home Connect Local · washer ready, its i-DOS low, its buttons',
+      hass: homeConnectLocal(),
+      cards: [card('hcl-washer', { name: 'Washing machine', show_controls: true })],
+    }),
+    frame({
+      title: 'Home Connect Local · dryer drying, in its steps',
+      hass: homeConnectLocal(),
+      cards: [card('hcl-dryer', { name: 'Tumble dryer', progress_style: 'steps' })],
+    }),
+    frame({
+      title: 'Home Connect Local · oven heating, its target’s stepper',
+      hass: homeConnectLocal(),
+      cards: [card('hcl-oven', { name: 'Oven', setpoint_style: 'stepper', show_controls: true })],
+    }),
+    frame({
+      title: 'Home Connect Local · fridge freezer, a door open, its quick modes',
+      hass: homeConnectLocal(),
+      cards: [card('hcl-fridge', { name: 'Fridge freezer', show_modes: true })],
+    }),
+    frame({
+      title: 'Home Connect Local · coffee machine, descaling due',
+      hass: homeConnectLocal(),
+      cards: [card('hcl-coffee', { name: 'Coffee machine' })],
+    }),
+    frame({
+      title: 'Home Connect Local · compact and rows, half a section',
+      width: 360,
+      hass: homeConnectLocal(),
+      cards: [
+        card('hcl-dish', { name: 'Dishwasher', variant: 'compact', cols: 6 }),
+        card('hcl-dryer', { name: 'Tumble dryer', variant: 'compact', cols: 6 }),
+        card('hcl-washer', { name: 'Washing machine', variant: 'row', cols: 6 }),
+        card('hcl-oven', { name: 'Oven', variant: 'row', cols: 6 }),
+      ],
+    }),
     // Miele
     frame({ title: 'Miele · washer rinsing', cards: [card('miele-washer')] }),
     // a name of its own over the device's (the README's picture)
