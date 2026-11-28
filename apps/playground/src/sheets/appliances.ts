@@ -20,6 +20,7 @@ import {
   reporterAtWork,
   type De1Moment,
 } from '../../../../packages/cards/src/appliance/fixtures/index.js';
+import '../editor-card.js';
 import type { StateSeed } from '../hass.js';
 import { NOW } from '../now.js';
 import type { FrameSpec, SheetSpec } from '../scenes.js';
@@ -46,7 +47,8 @@ if (!customElements.get('fluvy-alerts-card'))
  * on both integrations he runs, at rest and at work, whole, compact and as rows — the words of LG's states left to the
  * card, as the older integration's plain English would be. And the house's status colours (1.9): the four statuses on
  * an alerts card and on a dishwasher due its salt, the palette's own and then a warning of the house's own (#47's
- * orange), light or dark as the page is.
+ * orange), light or dark as the page is. At the end, Home Connect Local's appliances by their own keys (#270), alone
+ * in their frames' house, and the card's editor by kind, its sections open (#269).
  */
 
 const now = NOW.getTime();
@@ -771,48 +773,6 @@ export const sheet: SheetSpec = {
       ],
     }),
     frame({ title: 'Home Connect · fridge freezer, a door open', cards: [card('hc-fridge')] }),
-    // Home Connect Local (#270): each appliance by its own keys, alone in its frame's house, named as a person names it
-    frame({
-      title: 'Home Connect Local · dishwasher, main wash, rinse aid out',
-      hass: homeConnectLocal(),
-      cards: [card('hcl-dish', { name: 'Dishwasher' })],
-    }),
-    frame({
-      title: 'Home Connect Local · washer ready, its i-DOS low, its buttons',
-      hass: homeConnectLocal(),
-      cards: [card('hcl-washer', { name: 'Washing machine', show_controls: true })],
-    }),
-    frame({
-      title: 'Home Connect Local · dryer drying, in its steps',
-      hass: homeConnectLocal(),
-      cards: [card('hcl-dryer', { name: 'Tumble dryer', progress_style: 'steps' })],
-    }),
-    frame({
-      title: 'Home Connect Local · oven heating, its target’s stepper',
-      hass: homeConnectLocal(),
-      cards: [card('hcl-oven', { name: 'Oven', setpoint_style: 'stepper', show_controls: true })],
-    }),
-    frame({
-      title: 'Home Connect Local · fridge freezer, a door open, its quick modes',
-      hass: homeConnectLocal(),
-      cards: [card('hcl-fridge', { name: 'Fridge freezer', show_modes: true })],
-    }),
-    frame({
-      title: 'Home Connect Local · coffee machine, descaling due',
-      hass: homeConnectLocal(),
-      cards: [card('hcl-coffee', { name: 'Coffee machine' })],
-    }),
-    frame({
-      title: 'Home Connect Local · compact and rows, half a section',
-      width: 360,
-      hass: homeConnectLocal(),
-      cards: [
-        card('hcl-dish', { name: 'Dishwasher', variant: 'compact', cols: 6 }),
-        card('hcl-dryer', { name: 'Tumble dryer', variant: 'compact', cols: 6 }),
-        card('hcl-washer', { name: 'Washing machine', variant: 'row', cols: 6 }),
-        card('hcl-oven', { name: 'Oven', variant: 'row', cols: 6 }),
-      ],
-    }),
     // Miele
     frame({ title: 'Miele · washer rinsing', cards: [card('miele-washer')] }),
     // a name of its own over the device's (the README's picture)
@@ -1454,5 +1414,65 @@ export const sheet: SheetSpec = {
         }),
       ),
     }),
+    // Home Connect Local (#270): each appliance by its own keys, alone in its frame's house, named as a person names it
+    frame({
+      title: 'Home Connect Local · dishwasher, main wash, rinse aid out',
+      hass: homeConnectLocal(),
+      cards: [card('hcl-dish', { name: 'Dishwasher' })],
+    }),
+    frame({
+      title: 'Home Connect Local · washer ready, its i-DOS low, its buttons',
+      hass: homeConnectLocal(),
+      cards: [card('hcl-washer', { name: 'Washing machine', show_controls: true })],
+    }),
+    frame({
+      title: 'Home Connect Local · dryer drying, in its steps',
+      hass: homeConnectLocal(),
+      cards: [card('hcl-dryer', { name: 'Tumble dryer', progress_style: 'steps' })],
+    }),
+    frame({
+      title: 'Home Connect Local · oven heating, its target’s stepper',
+      hass: homeConnectLocal(),
+      cards: [card('hcl-oven', { name: 'Oven', setpoint_style: 'stepper', show_controls: true })],
+    }),
+    frame({
+      title: 'Home Connect Local · fridge freezer, a door open, its quick modes',
+      hass: homeConnectLocal(),
+      cards: [card('hcl-fridge', { name: 'Fridge freezer', show_modes: true })],
+    }),
+    frame({
+      title: 'Home Connect Local · coffee machine, descaling due',
+      hass: homeConnectLocal(),
+      cards: [card('hcl-coffee', { name: 'Coffee machine' })],
+    }),
+    frame({
+      title: 'Home Connect Local · compact and rows, half a section',
+      width: 360,
+      hass: homeConnectLocal(),
+      cards: [
+        card('hcl-dish', { name: 'Dishwasher', variant: 'compact', cols: 6 }),
+        card('hcl-washer', { name: 'Washing machine', variant: 'compact', cols: 6 }),
+        card('hcl-dryer', { name: 'Tumble dryer', variant: 'row', cols: 6 }),
+        card('hcl-oven', { name: 'Oven', variant: 'row', cols: 6 }),
+      ],
+    }),
+    // the editor by kind (#269): its sections open, each offering what acts on the appliance and its layout
+    ...(
+      [
+        ['a dishwasher', card('hc-dish')],
+        ['a fridge freezer, no buttons it could not press', card('hc-fridge')],
+        ['a coffee machine, its drinks', card('hc-coffee')],
+        ['a washer on a plug, its own section', card('plug-washer')],
+        ['a washer, compact', card('lg-washer', { variant: 'compact' })],
+      ] as const
+    ).map(([what, edited]) =>
+      frame({
+        title: `The editor · ${what}`,
+        // the "Edit card" dialog's width; Home Assistant's form, not a card of ours to measure
+        width: 560,
+        measure: false,
+        cards: [{ type: 'custom:pg-editor-card', card: edited }],
+      }),
+    ),
   ],
 };

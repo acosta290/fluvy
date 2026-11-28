@@ -12,10 +12,11 @@ const labelOf = (option: Option): string =>
 
 /**
  * Home Assistant's form as the playground stands it in, for a card's editor drawn outside Home Assistant (Customise's
- * options sheet): each field of the schema as a box under its label, holding what the form was handed — a choice its
- * option's word, a switch its state, a row of a grid side by side, a folded group its title. A tap answers as the
- * form would, with the whole of its data: a choice moves on to its next option, a switch turns. The picking and the
- * typing themselves are Home Assistant's.
+ * options sheet, a card's editor in a frame): each field of the schema as a box under its label, holding what the form
+ * was handed — a choice its option's word, a switch its state, a row of a grid side by side, a folded group its title,
+ * its fields under it once a tap opens it (or all of them, `open`: as a person who opened each sees the form). A tap
+ * answers as the form would, with the whole of its data: a choice moves on to its next option, a switch turns. The
+ * picking and the typing themselves are Home Assistant's.
  */
 class MockForm extends LitElement {
   static override properties = {
@@ -24,12 +25,24 @@ class MockForm extends LitElement {
     schema: { attribute: false },
     computeLabel: { attribute: false },
     computeHelper: { attribute: false },
+    open: { attribute: false },
+    opened: { state: true },
   };
   declare hass: HomeAssistant | undefined;
   declare data: Readonly<Record<string, unknown>> | undefined;
   declare schema: readonly HaFormSchemaItem[] | undefined;
   declare computeLabel: Labeler | undefined;
   declare computeHelper: Labeler | undefined;
+  /** Every folded group open. */
+  declare open: boolean;
+  /** The folded groups a tap opened, by their titles. */
+  declare opened: ReadonlySet<string>;
+
+  constructor() {
+    super();
+    this.open = false;
+    this.opened = new Set();
+  }
 
   static override styles = css`
     :host {
@@ -129,6 +142,9 @@ class MockForm extends LitElement {
       border-bottom: 2px solid var(--fluvy-text-secondary);
       transform: rotate(45deg);
     }
+    .group.is-open::after {
+      transform: rotate(-135deg);
+    }
     .helper {
       margin: -8px 4px 0;
       font-size: 12px;
@@ -155,7 +171,23 @@ class MockForm extends LitElement {
     const value = this.data?.[item.name];
     if (item.type === 'grid')
       return html`<div class="grid">${(item.schema ?? []).map((inner) => this.field(inner))}</div>`;
-    if (item.type === 'expandable') return html`<div class="group">${item.title ?? label}</div>`;
+    if (item.type === 'expandable') {
+      const title = String(item.title ?? label);
+      const open = this.open || this.opened.has(title);
+      const toggle = (): void => {
+        this.opened = new Set(
+          open ? [...this.opened].filter((each) => each !== title) : [...this.opened, title],
+        );
+      };
+      return html`<button class="group ${open ? 'is-open' : ''}" @click=${toggle}>${title}</button>
+        ${
+          open
+            ? html`<div class="fields">
+                ${(item.schema ?? []).map((inner) => this.field(inner))}
+              </div>`
+            : nothing
+        }`;
+    }
     const selector = item.selector ?? {};
     if ('boolean' in selector)
       return html`<button
