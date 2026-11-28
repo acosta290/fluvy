@@ -115,6 +115,32 @@ rows:
     secondary: none
 ```
 
+### Its parts in your own order, its own keys and small icons
+
+```yaml
+type: custom:fluvy-vacuum-card
+entity: vacuum.robot
+sections: [head, battery, readouts, suction, controls, buttons, drive, quick_actions]
+buttons:
+  - entity: button.robot_empty_bin
+    name: Empty bin
+  - entity: script.clean_the_kitchen
+    confirm: true
+quick_actions:
+  - sensor.robot_filter_left
+  - binary_sensor.robot_bin_full
+```
+
+- `sections` names the parts to draw, in their order: `head`, `map`, `presets`, `readouts`, `battery`, `controls`,
+  `buttons`, `suction`, `rows`, `quick_actions`, `drive`. A part left out is not drawn; without the key the card is as
+  it was.
+- `drive` among them is the drive pad in a place of its own, at rest until its first press starts remote control (in
+  a column too narrow for its ring, a Drive command that opens its sheet). Left out, `show_drive` adds the Drive
+  command, whose pad takes the room of the battery and the suction where they stand with the commands, else opens in
+  its sheet.
+- `buttons` are keys under the commands (pressed, switched or run by what each is), `quick_actions` small rounds at the
+  foot, as on [every card that takes them](../customising.md#parts-in-your-own-order-buttons-and-small-icons).
+
 ### The drive pad
 
 ![A robot vacuum with its battery and suction, then its drive pad in the card's place](../images/1.20/vacuum.webp)

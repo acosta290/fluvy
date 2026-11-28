@@ -172,9 +172,12 @@ describe('the card’s rows', () => {
 
 describe('the editor', () => {
   it('edits the rows item by item, as the Lock card’s, after the presets', () => {
+    // then the person's own keys and the quick actions (#284)
     expect(lists.map((list) => [list.key, list.idKey ?? 'entity'])).toEqual([
       ['presets', 'name'],
       ['rows', 'entity'],
+      ['buttons', 'entity'],
+      ['quick_actions', 'entity'],
     ]);
     const rows = lists.find((list) => list.key === 'rows');
     expect(rows?.when?.({ variant: 'full' })).toBe(true);

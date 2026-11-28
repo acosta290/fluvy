@@ -38,8 +38,22 @@ import {
   textField,
 } from '../shared/form.js';
 import { configKeys } from '../shared/config.js';
+import {
+  PART_WORDS,
+  PARTS_LABELS,
+  buttonsList,
+  partsEditor,
+  quickFields,
+  quickList,
+} from '../shared/parts-editor.js';
 import { STATE_TINT_KEYS } from '../shared/state-tint.js';
-import type { EditorDefaults, FormHelper, RowsListSpec } from '../shared/rows-editor.js';
+import type {
+  EditorChoices,
+  EditorDefaults,
+  FormHelper,
+  RowsListSpec,
+} from '../shared/rows-editor.js';
+import { VACUUM_SECTIONS, vacuumSections } from '../vacuum-family.js';
 import { DRIVE_SPEEDS, DRIVE_STYLES, driveProfile } from './drive.js';
 import type { VacuumCardConfig } from './vacuum-card.js';
 
@@ -57,15 +71,31 @@ type Word = KeyOf<'vacuum-editor'>;
 /** A word of the map's and the presets' fields, as a key of the catalogue. */
 const word = (key: Word): MessageKey => `vacuum-editor.${key}`;
 
+/** The full card draws the map, the presets, the rows and the suction; the compact one none of them. */
+const full = (data: Data): boolean => data['variant'] !== 'compact';
+/** The card's parts in an order of its own (#284), each by its word. */
+const parts = partsEditor(VACUUM_SECTIONS, vacuumSections, {
+  head: PART_WORDS.head,
+  map: word('map'),
+  presets: word('presets'),
+  readouts: 'editor.readouts',
+  battery: 'vacuum.battery',
+  controls: 'editor.controls',
+  suction: 'vacuum.suction',
+  drive: 'drive.editor.section',
+  rows: PART_WORDS.rows,
+  buttons: PART_WORDS.buttons,
+  quick_actions: PART_WORDS.quick_actions,
+});
+/** The drive pad is a part of the card of its own (#284): it takes the Drive command's place. */
+const padPart = (data: Data): boolean => vacuumSections({ type: '', ...data }).includes('drive');
+
 /** The robot can be driven by hand: its integration, or the config's own calls, says how (`driveProfile`). */
 const drivable = (data: Data, hass?: HomeAssistant): boolean =>
   driveProfile(hass, data) !== undefined;
-/** The Drive command is drawn: what the pad's own options act on. */
+/** The Drive command is drawn, or the pad among the card's parts: what the pad's own options act on. */
 const driven = (data: Data, hass?: HomeAssistant): boolean =>
-  data['show_drive'] === true && drivable(data, hass);
-
-/** The full card draws the map, the presets, the rows and the suction; the compact one none of them. */
-const full = (data: Data): boolean => data['variant'] !== 'compact';
+  (data['show_drive'] === true || padPart(data)) && drivable(data, hass);
 const isBag = (value: unknown): value is Data =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 /** The card's map, as far as the form holds one. */
@@ -106,12 +136,18 @@ export const keys = configKeys<VacuumCardConfig>()([
   'drive_style',
   'drive_entity',
   'drive',
+  'sections',
+  'buttons',
+  'quick_actions',
+  'show_quick_states',
+  'quick_state_position',
   ...STATE_TINT_KEYS,
 ]);
 
 /** What the editor shows where the config says nothing: what the card does then. */
-export const defaults: EditorDefaults = () => ({
+export const defaults: EditorDefaults = (config) => ({
   variant: 'full',
+  sections: parts.standing(config),
   suction_style: 'full',
   show_suction: true,
   show_battery: true,
@@ -122,7 +158,12 @@ export const defaults: EditorDefaults = () => ({
   show_drive: false,
   drive_speed: 'normal',
   drive_style: 'card',
+  show_quick_states: false,
+  quick_state_position: 'under',
 });
+
+/** The list of parts holds the ones the card can draw for its config. */
+export const choices: EditorChoices = (config) => ({ sections: parts.choices(config) });
 
 /** What says a field's use under it: the drive pad's, the map's and a preset's that need it. */
 const HELPERS: Readonly<Partial<Record<string, MessageKey>>> = {
@@ -155,11 +196,12 @@ const helper: FormHelper = (schema, _localize, data, hass) => {
 /**
  * The drive pad's fields (#178), folded: the Drive command's switch where the robot can be driven — else a line
  * saying why, in its place — the pad's speed and where it opens once it is on (a compact card's is always its
- * sheet), the robot to drive where it is another, and a robot's own calls, edited as YAML.
+ * sheet), the robot to drive where it is another, and a robot's own calls, edited as YAML. The pad among the card's
+ * parts (#284) takes the command's place: its switch and where it opens go.
  */
 const driveFields = (): HaFormSchemaItem =>
   sectionField('drive.editor.section', [
-    onlyWhen(drivable, boolField('show_drive')),
+    onlyWhen((data, hass) => drivable(data, hass) && !padPart(data), boolField('show_drive')),
     onlyWhen((data, hass) => !drivable(data, hass), {
       name: 'show_drive',
       type: 'constant',
@@ -173,7 +215,7 @@ const driveFields = (): HaFormSchemaItem =>
           DRIVE_SPEEDS.map((speed) => [speed, `drive.option.${speed}`] as const),
         ),
         onlyWhen(
-          (data) => data['variant'] !== 'compact',
+          (data) => data['variant'] !== 'compact' && !padPart(data),
           choiceField(
             'drive_style',
             DRIVE_STYLES.map((style) => [style, `drive.option.${style}`] as const),
@@ -297,6 +339,8 @@ export const lists: readonly RowsListSpec[] = [
     when: (data) => full(data) && data['presets'] !== 'areas',
   },
   { key: 'rows', title: 'editor.rows', ...rowItems(), when: full },
+  buttonsList(() => true),
+  quickList(() => true),
 ];
 
 export function getConfigForm(): LovelaceConfigForm {
@@ -306,7 +350,9 @@ export function getConfigForm(): LovelaceConfigForm {
       nameIconFields(),
       headFields({ badge: true }),
       fieldRow(ownTextField('subtitle'), selectField('variant', ['full', 'compact'])),
-      fieldRow(boolField('show_battery'), entityField(['sensor'], 'battery_entity', false)),
+      // the card's parts in an order of its own (#284): the ones it can draw, dragged into order, the rest left out
+      parts.field,
+      fieldRow(parts.partSwitch('show_battery'), entityField(['sensor'], 'battery_entity', false)),
       fieldRow(
         entityField(['sensor'], 'area_entity', false),
         entityField(['sensor'], 'duration_entity', false),
@@ -315,16 +361,18 @@ export function getConfigForm(): LovelaceConfigForm {
         entityField(['sensor'], 'remaining_entity', false),
         selectField('suction_style', ['full', 'chips']),
       ),
-      onlyWhen(full, boolField('show_suction')),
+      onlyWhen(full, parts.partSwitch('show_suction')),
       onlyWhen(full, mapFields()),
-      onlyWhen(mapped, boolField('show_map')),
+      onlyWhen(mapped, parts.partSwitch('show_map')),
       onlyWhen(
         preset,
-        fieldRow(boolField('show_presets'), selectField('presets_style', ['full', 'chips'])),
+        fieldRow(parts.partSwitch('show_presets'), selectField('presets_style', ['full', 'chips'])),
       ),
-      onlyWhen(full, boolField('show_rows')),
+      onlyWhen(full, parts.partSwitch('show_rows')),
       entitiesField('rows'),
       driveFields(),
+      // what the quick actions say of their state, and where (#284, as a room's)
+      ...quickFields(() => true),
       ...colourFields(),
       ...stateTintFields(STATES),
       actionFields({ icon: true }),
@@ -334,6 +382,7 @@ export function getConfigForm(): LovelaceConfigForm {
         vacuumStrings,
         { area_entity: 'area', duration_entity: 'elapsed' },
         {
+          ...PARTS_LABELS,
           battery_entity: 'vacuum.battery',
           remaining_entity: 'timer.remaining',
           suction_style: 'editor.suction_style',

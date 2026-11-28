@@ -220,6 +220,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   preset_style: 'Draws the presets as chips that fill the row, or as content-sized chips.',
   price: 'A sensor of the price of power right now.',
   progress_style: 'Draws the cycle’s progress as a bar, or in steps.',
+  quick_state_position:
+    'Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider.',
   range_decimals: 'How many decimals the range has.',
   range_unit: 'The unit the range is written in.',
   readout_labels: 'How the readouts are labelled: words, icons, or nothing.',
@@ -240,6 +242,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   sandbox: 'How much the embedded page is allowed to do.',
   scale: 'How large the page is drawn inside the card, as a factor.',
   scan: 'Searches the device for the rest of its entities; off, the card reads only those named.',
+  sections:
+    'The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand.',
   session_energy: 'A sensor of the energy this charging session has added.',
   setpoint_style: 'Shows each compartment’s temperature as a readout, or with − and + to set it.',
   sheet_dial:
@@ -306,6 +310,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   show_progress: 'Shows the cycle’s progress.',
   show_quick_actions:
     'Shows the quick actions at the end of the room’s head, its row or its photo.',
+  show_quick_states:
+    'Shows every quick action’s state in its round, unless the action says otherwise.',
   show_range: 'Shows the range.',
   show_reload: 'Shows the button that loads the page again.',
   show_returns: 'Shows what went into the battery and out to the grid, under the line.',
@@ -745,7 +751,11 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'web.title': 'The title over the page.',
 
   // ---- a list, on every card that has it ----
+  'buttons[]':
+    'Keys of your own under the card’s commands, each a round with its name: an entity pressed, switched or run by what it is, or an action.',
   'colors[]': 'Quick colours offered as rounds, in this order.',
+  'quick_actions[]':
+    'Small rounds across the card, each an entity with its own icon, colour and actions, lit while on: a tap switches what is safe to switch, a hold opens its details.',
   'readouts[]': 'The readouts under the card, in this order.',
   'roles[]':
     'Entities named by hand for a part the card does not find on the device, or should read otherwise.',

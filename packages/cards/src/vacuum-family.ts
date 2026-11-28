@@ -1,17 +1,9 @@
 import type { LovelaceCardConfig } from '@fluvy/core';
 import { cameraRatio, plateHeight } from './devices-family.js';
 import type { FamilyEntry } from './energy-family.js';
-import { headlessOf, muted } from './shared/head-lines.js';
-import {
-  CHIP_GLYPH,
-  chipBlock,
-  chipRows,
-  COLUMN,
-  COMPACT,
-  listLength,
-  ROW,
-} from './shared/heights.js';
+import { CHIP_GLYPH, chipBlock, chipRows, COLUMN } from './shared/heights.js';
 import { pretty } from './shared/mode-words.js';
+import { deviceHeights, deviceParts, ordersParts, partsHeight, partsOf } from './shared/parts.js';
 
 /**
  * The Vacuum card, announced at start and defined when its chunk lands (`vacuum-cards.ts`), as the Slider card is:
@@ -103,50 +95,107 @@ export const presetsBlock = (rows: number, style?: unknown): number =>
   rows ? 16 + rows * 44 + (style === 'chips' ? (rows - 1) * 8 : 0) : 0;
 
 /**
- * What a card's map, its extra rows and its presets add to it (#265, #262): the map's plate 16 under the head, the
- * rows (`rows`, unless hidden: 16 and 60 each), the presets' chips; from the config alone, whatever the map shows.
+ * The card's parts (#284), as `sections` names them, in the order it has always drawn them where a config names none
+ * (`vacuumSections`: the rows under the map where there is one). The drive pad is a part only where it is named
+ * (`drive`: the pad in a room of its own, its first press starting remote control), else the Drive command's
+ * (`show_drive`), which takes the battery's and the suction's room while the robot is driven.
  */
-function extrasHeight(config: LovelaceCardConfig): number {
-  const map = mapOf(config);
-  const rows = config['show_rows'] === false ? 0 : listLength(config, ['rows']);
-  return (
-    (map ? 16 + mapPlate(map) : 0) +
-    (rows ? 16 + ROW * rows : 0) +
-    presetsBlock(presetRows(config), config['presets_style'])
+export const VACUUM_SECTIONS = [
+  'head',
+  'map',
+  'presets',
+  'readouts',
+  'battery',
+  'controls',
+  'buttons',
+  'suction',
+  'rows',
+  'quick_actions',
+  'drive',
+] as const;
+export type VacuumSection = (typeof VACUUM_SECTIONS)[number];
+
+/** The drive pad's ring: the remote's 176, where its room holds it (as a part of the card, `drive`, its height). */
+export const DRIVE_RING = 176;
+
+/**
+ * The parts a config draws, in its order (#284): the ones `sections` names, each once, else — none named — as the card
+ * has always drawn them: the head, the map, the extra rows under it where there is one (#262), the presets, the
+ * readouts, the battery, the commands, the person's own keys under them, the suction, the rows where no map stands
+ * over them, the quick actions; each where the config gives it something to draw (the battery and the suction unless
+ * hidden: what the robot has decides whether they show). The compact card has its head, its commands, the keys and the
+ * quick actions alone.
+ */
+export function vacuumSections(config: LovelaceCardConfig): VacuumSection[] {
+  const full = config['variant'] !== 'compact';
+  const map = full && mapOf(config) !== undefined;
+  return partsOf(
+    config,
+    VACUUM_SECTIONS,
+    {
+      ...deviceParts(config, full),
+      map,
+      presets: full && presetRows(config) > 0,
+      readouts:
+        full &&
+        Boolean(config['area_entity'] || config['duration_entity'] || config['remaining_entity']),
+      battery: full && config['show_battery'] !== false,
+      controls: true,
+      suction: full && config['show_suction'] !== false,
+      drive: full && ordersParts(config),
+    },
+    map
+      ? [
+          'head',
+          'map',
+          'rows',
+          'presets',
+          'readouts',
+          'battery',
+          'controls',
+          'buttons',
+          'suction',
+          'quick_actions',
+        ]
+      : VACUUM_SECTIONS,
   );
 }
 
 /**
- * The card's height at a 360 column, for the automatic dashboard's columns: the head; the readouts' row (16 + 44)
- * where the config names a sensor; the battery (a label, the gauge and its marks: 112) where the robot has one; the
- * commands (16 + 44) it takes; its suction as a row of chips under a label — what it does as the house describes it
- * (`house-heights.ts`); where the house is not there to say, every part, and two rows of suction chips. Its map, its
- * rows and its presets where its config asks for them (`extrasHeight`), its suction unless it hides it
- * (`show_suction`); the compact card draws none of them. A head left with nothing in it goes, with the 16 under it
- * (#259).
+ * The card's height at a 360 column, for the automatic dashboard's columns: its padding and each part it draws
+ * (`vacuumSections`) 16 under the one before, in any order (#284). The head (44); the map's plate; the presets' rows
+ * of chips; the readouts' row (44); the battery (a label, the gauge and its marks: 96) where the robot has one; the
+ * commands (44) it takes (the compact card's always); its suction as a row of chips under a label — what it does as
+ * the house describes it (`house-heights.ts`); where the house is not there to say, every part, and two rows of suction
+ * chips. The drive pad's ring where it is a part; the extra rows (60 each), the person's own keys, the quick actions'
+ * line. A head left with nothing in it goes, with the 16 under it (#259).
  */
 export function vacuumHeight(config: LovelaceCardConfig, does?: RobotDoes): number {
-  const head = headlessOf(config, muted(config), 16);
-  if (config['variant'] === 'compact') return COMPACT - head;
+  const compact = config['variant'] === 'compact';
   const id = config['entity'];
   const bits = typeof id === 'string' && id.startsWith('lawn_mower.') ? MOWER_BITS : VACUUM_BITS;
   const features = does?.features ?? usual(bits);
   const has = (key: Command | 'suction' | 'battery'): boolean =>
     bits[key] !== 0 && (features & bits[key]) !== 0;
-  const readouts =
-    config['area_entity'] || config['duration_entity'] || config['remaining_entity'] ? 60 : 0;
-  const battery =
-    config['show_battery'] !== false && (config['battery_entity'] || does?.level || has('battery'))
-      ? 112
-      : 0;
-  const commands =
-    has('start') || has('pause') || has('stop') || has('dock') || has('locate') ? 60 : 0;
   const style = config['suction_style'] === 'chips' ? 'chips' : 'full';
-  const suction =
-    config['show_suction'] !== false && has('suction')
-      ? chipBlock(does ? chipRows(does.speeds.map(pretty), style) : 2, style)
-      : 0;
-  return 64 - head + extrasHeight(config) + readouts + battery + commands + suction + 20;
+  const map = mapOf(config);
+  // each part's height, none where it draws nothing
+  const heights: Readonly<Record<VacuumSection, number | null>> = {
+    ...deviceHeights(config),
+    map: map ? mapPlate(map) : null,
+    presets: presetsBlock(presetRows(config), config['presets_style']) - 16,
+    readouts: 44,
+    battery: config['battery_entity'] || does?.level || has('battery') ? 96 : null,
+    controls:
+      compact || has('start') || has('pause') || has('stop') || has('dock') || has('locate')
+        ? 44
+        : null,
+    suction: has('suction')
+      ? chipBlock(does ? chipRows(does.speeds.map(pretty), style) : 2, style) - 16
+      : null,
+    drive: DRIVE_RING,
+  };
+  return partsHeight(vacuumSections(config), heights);
 }
 
 export const VACUUM_FAMILY: readonly FamilyEntry[] = [['fluvy-vacuum-card', vacuumHeight]];

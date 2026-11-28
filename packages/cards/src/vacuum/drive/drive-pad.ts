@@ -46,7 +46,10 @@ const LIT_MS = 180;
  * keyboard's arrows) keeps the robot moving and stops it when let go, Stop stops it; taken off the page, it ends
  * remote control and says nothing, from a node no longer on the page (whoever took it off knows: the card that drew it
  * in its sheet instead, or that left the page with it). Over by itself or by a refused call, it says `fluvy-drive-end`.
- * Without a profile it is drawn and does nothing (the playground).
+ * Without a profile it is drawn and does nothing (the playground). A pad that rests (`resting`, a part of the card of
+ * its own, #284) starts nothing as it comes: its first press starts remote control and is one step once the robot has
+ * answered, and it rests again once remote control is over. A still one (`still`: the robot out of reach) takes no
+ * press.
  */
 export class FluvyDrivePad extends LitElement {
   static override styles: CSSResultGroup = [
@@ -78,6 +81,7 @@ export class FluvyDrivePad extends LitElement {
     hass: { attribute: false },
     profile: { attribute: false },
     size: { type: Number },
+    still: { type: Boolean },
     lit_: { state: true },
   };
 
@@ -85,6 +89,8 @@ export class FluvyDrivePad extends LitElement {
   declare profile?: DriveProfile;
   /** The ring's diameter. */
   declare size: number;
+  /** Drawn, taking no press. */
+  declare still: boolean;
   /** The arrow whose quadrant is lit. */
   declare lit_: string;
 
@@ -101,8 +107,17 @@ export class FluvyDrivePad extends LitElement {
   constructor() {
     super();
     this.size = 176;
+    this.still = false;
     this.lit_ = '';
     new MotionMark(this);
+  }
+
+  /**
+   * Remote control starts at its first press, not as the pad comes, and the pad rests again once it is over: its
+   * `resting` attribute, there before the pad is defined, so it is read before its first start.
+   */
+  get resting(): boolean {
+    return this.hasAttribute('resting');
   }
 
   override connectedCallback(): void {
@@ -123,7 +138,7 @@ export class FluvyDrivePad extends LitElement {
 
   /** A pad that drives takes the focus as it comes: the keyboard's arrows drive from the first key. */
   protected override firstUpdated(): void {
-    if (this.profile) this.focus();
+    if (this.profile && !this.resting) this.focus();
   }
 
   /** The pad's focus is Stop's: the arrows are a key away, and Enter stops the robot. */
@@ -131,11 +146,25 @@ export class FluvyDrivePad extends LitElement {
     this.renderRoot.querySelector<HTMLElement>('.fv-ring__mid')?.focus();
   }
 
-  /** Remote control starts once, with the profile the pad is first given while it is on the page. */
+  /** Remote control starts once, with the profile the pad is first given while it is on the page; a resting pad's never. */
   private begin(): void {
-    if (this.begun || !this.profile || !this.isConnected) return;
+    if (this.begun || this.resting || !this.profile || !this.isConnected) return;
     this.begun = true;
-    this.session = new DriveSession(this.profile, {
+    void this.open(this.profile);
+  }
+
+  /** A resting pad's first press: remote control starts, and the press is one step once the robot has answered it. */
+  private wake(direction: Direction): void {
+    this.lit_ = direction;
+    this.dim();
+    haptic(this, 'selection');
+    if (this.profile && this.isConnected)
+      void this.open(this.profile).then(() => this.session?.step(direction));
+  }
+
+  /** Remote control from its start, run by the pad: what the robot answers to its start. */
+  private open(profile: DriveProfile): Promise<unknown> {
+    this.session = new DriveSession(profile, {
       call: ({ domain, service, data, target }) =>
         this.hass
           ? this.hass.callService(
@@ -159,7 +188,7 @@ export class FluvyDrivePad extends LitElement {
           );
       },
     });
-    this.session.start();
+    return this.session.start();
   }
 
   /** Ends remote control, as Done does. */
@@ -167,8 +196,12 @@ export class FluvyDrivePad extends LitElement {
     this.session?.end();
   }
 
-  /** An arrow taken, by a finger or by a key: lit, and the robot moving. */
+  /** An arrow taken, by a finger or by a key: lit, and the robot moving (a resting pad's first: woken). */
   private down(direction: Direction, keyed: boolean): void {
+    if (this.resting && !this.session) {
+      this.wake(direction);
+      return;
+    }
     this.held = direction;
     this.keyed = keyed;
     clearTimeout(this.litTimer);
@@ -197,6 +230,7 @@ export class FluvyDrivePad extends LitElement {
       key: direction,
       label: s(this.hass, direction),
       glyph: GLYPHS[direction],
+      still: this.still,
       down: (event) => {
         if (event.button !== 0 && event.pointerType === 'mouse') return;
         // the arrow keeps its finger wherever it slides, so its release is always heard; a pointer the browser
@@ -215,6 +249,10 @@ export class FluvyDrivePad extends LitElement {
         const fingered = this.fingered;
         this.fingered = false;
         if (fingered && event.detail > 0) return;
+        if (this.resting && !this.session) {
+          this.wake(direction);
+          return;
+        }
         this.lit_ = direction;
         this.dim();
         this.session?.step(direction);
@@ -260,6 +298,7 @@ export class FluvyDrivePad extends LitElement {
         centre: {
           label: localize(this.hass, 'vacuum.stop'),
           content: icon('stop'),
+          still: this.still,
           click: () => this.session?.halt(),
         },
       })}

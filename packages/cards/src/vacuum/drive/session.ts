@@ -53,15 +53,16 @@ export class DriveSession {
     if (document.hidden) this.end();
   };
 
-  /** Remote control starts, and its ten seconds with it. */
-  start(): void {
-    if (this.live) return;
+  /** Remote control starts, and its ten seconds with it: settles once the robot has answered its start. */
+  start(): Promise<unknown> {
+    if (this.live) return Promise.resolve();
     this.live = true;
     this.seq = 0;
     document.addEventListener('visibilitychange', this.hidden);
     const start = this.profile.start?.();
-    if (start) this.send(start);
+    const answered = start ? this.send(start) : Promise.resolve();
     this.rest();
+    return answered;
   }
 
   /** An arrow under a finger: a move at once, and held, the next ones. */
@@ -124,9 +125,9 @@ export class DriveSession {
     });
   }
 
-  /** A call made; refused, the session is over. */
-  private send(call: DriveCall, answered?: () => void): void {
-    this.host.call(call).then(answered, () => {
+  /** A call made; refused, the session is over. Settles either way. */
+  private send(call: DriveCall, answered?: () => void): Promise<unknown> {
+    return this.host.call(call).then(answered, () => {
       answered?.();
       this.end(true);
     });

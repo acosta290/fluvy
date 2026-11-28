@@ -35,6 +35,15 @@ import {
 
 import { batteryOf } from '../shared/battery.js';
 import type { CardEditor } from '../shared/base.js';
+import {
+  buttonsPart,
+  orderedStyles,
+  partsEntities,
+  quickPart,
+  roundsHost,
+  type PartsConfig,
+} from '../shared/buttons.js';
+import { ordersParts } from '../shared/parts.js';
 import { RowsCard, type RowsCardConfig } from '../lock/rows.js';
 
 import { iconOf } from '../shared/domain.js';
@@ -57,6 +66,7 @@ import { statsRow, type StatText } from '../shared/readouts.js';
 import { rowEndStyles } from '../shared/row-end.js';
 import { stateLook, tintOf, type StateTintConfig } from '../shared/state-tint.js';
 import {
+  DRIVE_RING,
   mapOf,
   mapPlate,
   MOWER_BITS,
@@ -65,8 +75,10 @@ import {
   usual,
   VACUUM_BITS,
   vacuumHeight,
+  vacuumSections,
   type Command,
   type RobotBits,
+  type VacuumSection,
 } from '../vacuum-family.js';
 import {
   driveProfile,
@@ -110,8 +122,12 @@ const loadMap = (): Promise<void> =>
     maps = landed;
   }));
 
-/** The pad's ring: the remote's 176 where its room holds it, down to the 144 its arrows and its Stop need. */
-const RING = 176;
+/**
+ * The parts that stand together as the robot's body where they follow one another (`.vc-body`): the battery, the
+ * commands, the keys under them and the suction — the room the Drive command's pad takes while the robot is driven.
+ */
+const BODY: ReadonlySet<VacuumSection> = new Set(['battery', 'controls', 'buttons', 'suction']);
+/** The least the pad's ring is (`DRIVE_RING` at most): what its arrows and its Stop need. */
 const RING_MIN = 144;
 /** How long a refused call keeps the card in its error's tone. */
 const FAILED_MS = 3000;
@@ -119,7 +135,7 @@ const FAILED_MS = 3000;
 /** `full` (default): the readouts, the battery, the commands and the suction. `compact`: the head and the commands. */
 export type VacuumVariant = 'full' | 'compact';
 
-export interface VacuumCardConfig extends RowsCardConfig, StateTintConfig {
+export interface VacuumCardConfig extends RowsCardConfig, StateTintConfig, PartsConfig {
   subtitle?: string;
   variant?: VacuumVariant;
   show_battery?: boolean;
@@ -158,6 +174,11 @@ export interface VacuumCardConfig extends RowsCardConfig, StateTintConfig {
   drive_style?: DriveStyle;
   /** A robot's own calls where no integration's are known: `start`, `move` and `stop`, each an action (`drive.ts`). */
   drive?: unknown;
+  /**
+   * The card's parts in an order of its own (#284): those named are drawn, in that order, the rest are not; none, all of
+   * them as they stand. `drive` among them is the drive pad in a room of its own.
+   */
+  sections?: readonly VacuumSection[];
   /** Test hooks: the card held in its drive mode, or its sheet docked in its place (the playground). Undocumented. */
   _drive?: boolean;
   _sheet?: boolean;
@@ -223,6 +244,7 @@ export class FluvyVacuumCard extends RowsCard<VacuumCardConfig> {
     sheetStyles.devices,
     rowEndStyles,
     motionStyles,
+    orderedStyles,
     css`
       /* the sheet's 3 × 96 + 2 × 16 at 320, fluid: as many columns as hold every label and figure (\`statsRow\`), a
          shorter last row's one readout across the row */
@@ -236,14 +258,10 @@ export class FluvyVacuumCard extends RowsCard<VacuumCardConfig> {
         display: flex;
         flex-direction: column;
       }
-      /* a head left with nothing in it (#259): the body's first part at the card's 20 */
-      :host([headless]) .fv-card > .fv-sr:first-child + .vc-body > :first-child {
-        margin-top: 0;
-      }
       .vc-body.is-driving > .vc-part {
         visibility: hidden;
       }
-      .vc-body.is-driving > .fv-actions {
+      .vc-body.is-driving > :is(.fv-actions, .vh-controls) {
         order: 1;
       }
       /* a shorter last row of commands, a row of its own: under the first by the rows' own gap */
@@ -251,7 +269,7 @@ export class FluvyVacuumCard extends RowsCard<VacuumCardConfig> {
         margin-top: var(--dv-action-gap, 16px);
       }
       /* the pad: over the two parts, 16 under what precedes them as their labels are */
-      fluvy-drive-pad {
+      .vc-body > fluvy-drive-pad {
         position: absolute;
         inset: 16px 0 auto;
       }
@@ -266,6 +284,30 @@ export class FluvyVacuumCard extends RowsCard<VacuumCardConfig> {
       }
       .vc-presets .fv-chip[data-accent]:not(.is-active, .is-unavailable) :is(svg, .fv-haicon) {
         color: var(--fluvy-accent);
+      }
+      /* the first part at the card's 20, whatever it holds over its own top — the body's first part, the battery's or
+         the suction's label, the presets' chips — under a head left with nothing in it (#259) as in an order of the
+         card's own (#284, \`orderedStyles\`) */
+      .fv-card > .vc-body:is(:first-child, .fv-sr:first-child + *) > :first-child,
+      .fv-card
+        > .vc-body:is(:first-child, .fv-sr:first-child + *)
+        > .vc-part:first-child
+        > .fv-label,
+      .fv-card > .vc-presets:is(:first-child, .fv-sr:first-child + *) > .fv-chips {
+        margin-top: 0;
+      }
+      .fv-card > .vc-presets:is(:first-child, .fv-sr:first-child + *) {
+        padding-top: 0;
+      }
+      /* the drive pad as a part of its own: its ring in the middle of the column, 16 under what precedes it */
+      .vc-drive {
+        display: grid;
+        place-items: center;
+        margin-top: 16px;
+      }
+      .vc-drive > .fv-actions {
+        width: 100%;
+        margin-top: 0;
       }
     `,
   ];
@@ -378,6 +420,7 @@ export class FluvyVacuumCard extends RowsCard<VacuumCardConfig> {
       c?.remaining_entity,
       c?.drive_entity,
       this.batteryId(),
+      ...(c ? partsEntities(c) : []),
       ...[map?.['image'], map?.['calibration']]
         .map((named) => (typeof named === 'string' ? named.trim() : ''))
         .filter(isEntityId),
@@ -390,6 +433,11 @@ export class FluvyVacuumCard extends RowsCard<VacuumCardConfig> {
    */
   private batteryId(): string | undefined {
     return this.config?.battery_entity || batteryOf(this.hass, this.config?.entity ?? '');
+  }
+
+  /** The parts the card draws, in its order (`sections`, #284): the config's alone, as its height is. */
+  private get sections(): readonly VacuumSection[] {
+    return this.config ? vacuumSections(this.config) : [];
   }
 
   private command(view: EntityView, robot: Robot, key: Command | 'drive'): void {
@@ -409,11 +457,14 @@ export class FluvyVacuumCard extends RowsCard<VacuumCardConfig> {
   /* ---------- the drive pad ---------- */
 
   /**
-   * How the card's robot is driven, where the card is asked for its drive pad and a way is known (`driveProfile`):
-   * what draws the Drive command.
+   * How the card's robot is driven, where the card is asked for its drive pad — its Drive command, or the pad among its
+   * parts (#284) — and a way is known (`driveProfile`).
    */
   private driveWay(): DriveProfile | undefined {
-    return this.config?.show_drive ? driveProfile(this.hass, this.config) : undefined;
+    const c = this.config;
+    return c && (c.show_drive || this.sections.includes('drive'))
+      ? driveProfile(this.hass, c)
+      : undefined;
   }
 
   /** Whether the robot the pad drives is out of reach: the card's, and the one it names where it is another. */
@@ -422,8 +473,11 @@ export class FluvyVacuumCard extends RowsCard<VacuumCardConfig> {
     return !isUsable(view) || (Boolean(other) && !isUsable(this.entity(other)));
   }
 
-  /** The Drive command: into the mode once the pad's chunk is here, and out of it, as Done. */
-  private async toggleDrive(): Promise<void> {
+  /**
+   * The Drive command: into the mode once the pad's chunk is here, and out of it, as Done; in the sheet where it is
+   * asked to be (`sheet`: the pad among the card's parts in a column too narrow for its ring).
+   */
+  private async toggleDrive(sheet = false): Promise<void> {
     if (this.driving_) {
       this.leaveDrive();
       return;
@@ -431,30 +485,32 @@ export class FluvyVacuumCard extends RowsCard<VacuumCardConfig> {
     await loadPad();
     if (!this.isConnected) return;
     const { variant, drive_style } = this.config ?? {};
-    this.sheet_ = variant === 'compact' || drive_style === 'sheet';
+    this.sheet_ = sheet || variant === 'compact' || drive_style === 'sheet';
     this.room_ = 0;
     this.failed_ = false;
     this.driving_ = true;
   }
 
   /**
-   * Out of the mode: the pad in the card ends remote control now (one in the sheet as the sheet goes); a refused
-   * call leaves the card in its error's tone for three seconds.
+   * Out of the mode: the pad in the card ends remote control now (one in the sheet as the sheet goes), as the card's own
+   * pad does between two presses (`drive` among its parts, #284); a refused call leaves the card in its error's tone
+   * for three seconds.
    */
   private leaveDrive(failed = false): void {
-    if (!this.driving_) return;
-    this.driving_ = false;
     const root = this.renderRoot as ShadowRoot;
     const pad = root.querySelector('fluvy-drive-pad');
     pad?.end();
-    // the focus the pad held goes back to the command it came from
-    if (pad && root.activeElement === pad)
-      void this.updateComplete.then(() => {
-        const drive = driveStrings(this.hass, 'start');
-        [...root.querySelectorAll<HTMLElement>('.fv-action')]
-          .find((cell) => cell.getAttribute('aria-label') === drive)
-          ?.focus();
-      });
+    if (this.driving_) {
+      this.driving_ = false;
+      // the focus the pad held goes back to the command it came from
+      if (pad && root.activeElement === pad)
+        void this.updateComplete.then(() => {
+          const drive = driveStrings(this.hass, 'start');
+          [...root.querySelectorAll<HTMLElement>('.fv-action')]
+            .find((cell) => cell.getAttribute('aria-label') === drive)
+            ?.focus();
+        });
+    }
     if (!failed) return;
     this.failed_ = true;
     clearTimeout(this.failedTimer);
@@ -570,7 +626,7 @@ export class FluvyVacuumCard extends RowsCard<VacuumCardConfig> {
    * none where they hold less than its arrows and its Stop need.
    */
   private get ring(): number {
-    const size = Math.min(RING, Math.floor(Math.min(this.room_, this.contentWidth) / 4) * 4);
+    const size = Math.min(DRIVE_RING, Math.floor(Math.min(this.room_, this.contentWidth) / 4) * 4);
     return size >= RING_MIN ? size : 0;
   }
 
@@ -593,11 +649,12 @@ export class FluvyVacuumCard extends RowsCard<VacuumCardConfig> {
   }
 
   /**
-   * The room the pad has in the card, measured: what the battery and the suction take, less the 16 over them. A
-   * card with no room for the ring (neither part, one alone, a narrow column) opens the pad in its sheet.
+   * The room the pad has in the card, measured: what the battery and the suction beside the commands take (#284: the
+   * body the commands stand in, where the card orders its parts), less the 16 over them. A card with no room for the
+   * ring (neither part, one alone, a narrow column) opens the pad in its sheet.
    */
   private fitPad(): void {
-    const parts = this.renderRoot.querySelectorAll<HTMLElement>('.vc-part');
+    const parts = this.renderRoot.querySelectorAll<HTMLElement>('.vc-body.is-driving > .vc-part');
     this.room_ = Math.max(0, [...parts].reduce((room, part) => room + part.offsetHeight, 0) - 16);
     if (!this.ring) this.sheet_ = true;
   }
@@ -673,9 +730,13 @@ export class FluvyVacuumCard extends RowsCard<VacuumCardConfig> {
       (level !== null || sensor !== undefined || has('battery'));
     const battery = level === null || unusable ? null : clamp(Math.round(level), 0, 100);
 
-    // the drive pad: asked for, and the robot's integration (or the config) knows how it is driven
+    // the drive pad: asked for, and the robot's integration (or the config) knows how it is driven; a part of its own
+    // where the card names it among its parts (#284), else the Drive command's
+    const sections = this.sections;
+    const ordered = this.config !== undefined && ordersParts(this.config);
+    const padPart = sections.includes('drive');
     const profile = this.driveWay();
-    if (profile) void loadPad();
+    if (profile || padPart) void loadPad();
     const still = this.driveStill(view);
     const driving = Boolean(profile) && !still && this.driving_;
     const inCard = driving && !this.sheet_;
@@ -721,7 +782,8 @@ export class FluvyVacuumCard extends RowsCard<VacuumCardConfig> {
         disabled: unusable,
       });
 
-    if (profile)
+    // the pad among the card's parts takes the Drive command's place
+    if (profile && !padPart)
       row.push(
         driving
           ? { key: 'drive', glyph: 'check', label: driveStrings(this.hass, 'done'), primary: true }
@@ -789,87 +851,154 @@ export class FluvyVacuumCard extends RowsCard<VacuumCardConfig> {
         ? maps.sceneOf(this.hass, view.id, this.setup, () => this.requestUpdate())
         : undefined;
     if (scene) for (const named of maps?.coloursOf(scene) ?? []) this.accents.item(named);
-    // the card's extra rows (#262): under the map where there is one, before its presets; else they close the card
-    const mapped = !compact && this.config !== undefined && mapOf(this.config) !== undefined;
-    const extra = compact ? nothing : this.renderRows();
+    const host = { ...roundsHost(this, this.controlHost, this.head.ruler), width: w };
+
+    // what each part draws; one the robot has nothing for (no battery, no suction) draws nothing
+    const parts: Readonly<
+      Record<VacuumSection, () => TemplateResult | TemplateResult[] | typeof nothing>
+    > = {
+      head: () =>
+        head({
+          icon: fitted.icon ? iconOf(view, this.config?.icon) : null,
+          tone,
+          title: name,
+          name: true,
+          sub: fitted.line,
+          trailing: fitted.badge,
+          cut: fitted.cut,
+          ...this.headActions(view.id),
+        }),
+      map: () => this.renderMap(scene, name, unusable, busy),
+      presets: () => this.renderPresets(scene, unusable),
+      readouts: () => (columns.length ? this.renderColumns(columns, w) : nothing),
+      battery: () =>
+        hasBattery
+          ? html`<div class="vc-part">
+              ${label(batteryText)}
+              <div class="dv-gauge">
+                <fluvy-ruler
+                  marker
+                  ?inactive=${battery === null}
+                  .value=${battery ?? 0}
+                  .min=${0}
+                  .max=${100}
+                  .step=${1}
+                  .length=${w}
+                  .tone=${battery !== null && battery <= 20 ? 'warning' : 'accent'}
+                  unit="%"
+                  .label=${`${name} · ${this.t('vacuum.battery')}`}
+                  .format=${(value: number) => formatNumber(this.hass, value, { digits: 0 })}
+                ></fluvy-ruler>
+              </div>
+              ${rulerLabels(GAUGE.map(([fraction, value]) => [fraction, formatNumber(this.hass, value, { digits: 0 })] as const))}
+            </div>`
+          : nothing,
+      controls: () =>
+        row.length
+          ? rows.map((cells) => actions(cells, run, Math.min(cells.length, laid.columns)))
+          : nothing,
+      suction: () =>
+        chipItems.length && !compact
+          ? html`<div class="vc-part">
+              ${label(this.t('vacuum.suction'))}${chipRow(
+                chipItems,
+                (key) => {
+                  if (unusable) return;
+                  this.suctionHold.set(key);
+                  this.call('vacuum', 'set_fan_speed', { fan_speed: key });
+                },
+                this.config?.suction_style,
+                { ruler: this.head.ruler, width: this.contentWidth },
+              )}
+            </div>`
+          : nothing,
+      drive: () => this.renderDrive(profile, still, held),
+      rows: () => this.renderRows(),
+      buttons: () => (this.config ? buttonsPart(host, this.config) : nothing),
+      quick_actions: () => (this.config ? quickPart(host, this.config) : nothing),
+    };
+    // the battery, the commands, the keys under them and the suction that follow one another stand together as the
+    // robot's body: the one the commands stand in takes the drive pad while the robot is driven in the card
+    const laidOut: (TemplateResult | TemplateResult[] | typeof nothing)[] = [];
+    for (let i = 0; i < sections.length;) {
+      const key = sections[i] as VacuumSection;
+      if (!BODY.has(key)) {
+        laidOut.push(parts[key]());
+        i += 1;
+        continue;
+      }
+      let end = i;
+      while (end < sections.length && BODY.has(sections[end] as VacuumSection)) end += 1;
+      const body = sections.slice(i, end);
+      const pad = body.includes('controls') && inCard;
+      laidOut.push(
+        html`<div class="vc-body ${pad ? 'is-driving' : ''}">
+          ${body.map((part) => parts[part]())}
+          ${
+            pad && this.ring
+              ? html`<fluvy-drive-pad
+                  style="height:${this.room_}px"
+                  .hass=${this.hass}
+                  .profile=${held ? undefined : profile}
+                  .size=${this.ring}
+                  @fluvy-drive-end=${this.onDriveEnd}
+                ></fluvy-drive-pad>`
+              : nothing
+          }
+        </div>`,
+      );
+      i = end;
+    }
 
     const card = html`<article
-      class="fv-card dv-card ${unusable ? 'is-unavailable is-off' : ''} ${tinted.cls}"
+      class="fv-card dv-card ${unusable ? 'is-unavailable is-off' : ''} ${ordered ? 'is-ordered' : ''} ${tinted.cls}"
       style="--dv-action-gap:${gap}px"
       data-card
       data-accent=${colour.accent ?? nothing}
       data-surface=${tinted.surface}
       data-edge=${tinted.edge}
     >
-      ${head({
-        icon: fitted.icon ? iconOf(view, this.config?.icon) : null,
-        tone,
-        title: name,
-        name: true,
-        sub: fitted.line,
-        trailing: fitted.badge,
-        cut: fitted.cut,
-        ...this.headActions(view.id),
-      })}
-      ${compact ? nothing : this.renderMap(scene, name, unusable, busy)} ${mapped ? extra : nothing}
-      ${compact ? nothing : this.renderPresets(scene, unusable)}
-      ${columns.length && !compact ? this.renderColumns(columns, w) : nothing}
-      <div class="vc-body ${inCard ? 'is-driving' : ''}">
-        ${
-          hasBattery
-            ? html`<div class="vc-part">
-                ${label(batteryText)}
-                <div class="dv-gauge">
-                  <fluvy-ruler
-                    marker
-                    ?inactive=${battery === null}
-                    .value=${battery ?? 0}
-                    .min=${0}
-                    .max=${100}
-                    .step=${1}
-                    .length=${w}
-                    .tone=${battery !== null && battery <= 20 ? 'warning' : 'accent'}
-                    unit="%"
-                    .label=${`${name} · ${this.t('vacuum.battery')}`}
-                    .format=${(value: number) => formatNumber(this.hass, value, { digits: 0 })}
-                  ></fluvy-ruler>
-                </div>
-                ${rulerLabels(GAUGE.map(([fraction, value]) => [fraction, formatNumber(this.hass, value, { digits: 0 })] as const))}
-              </div>`
-            : nothing
-        }
-        ${row.length ? rows.map((cells) => actions(cells, run, Math.min(cells.length, laid.columns))) : nothing}
-        ${
-          chipItems.length && !compact
-            ? html`<div class="vc-part">
-                ${label(this.t('vacuum.suction'))}${chipRow(
-                  chipItems,
-                  (key) => {
-                    if (unusable) return;
-                    this.suctionHold.set(key);
-                    this.call('vacuum', 'set_fan_speed', { fan_speed: key });
-                  },
-                  this.config?.suction_style,
-                  { ruler: this.head.ruler, width: this.contentWidth },
-                )}
-              </div>`
-            : nothing
-        }
-        ${
-          inCard && this.ring
-            ? html`<fluvy-drive-pad
-                style="height:${this.room_}px"
-                .hass=${this.hass}
-                .profile=${held ? undefined : profile}
-                .size=${this.ring}
-                @fluvy-drive-end=${this.onDriveEnd}
-              ></fluvy-drive-pad>`
-            : nothing
-        }
-      </div>
-      ${mapped ? nothing : extra}
+      ${laidOut}
     </article>`;
     // a card with no room for the ring, or asked for it, is driven from its sheet
     return driving && !inCard && !held ? html`${card}${this.renderSheet(false)}` : card;
+  }
+
+  /**
+   * The drive pad as a part of the card (`drive` among its parts, #284): its ring in a room of its own, at rest until
+   * its first press starts remote control, which rests again ten seconds after the last; the ring the column holds, the
+   * remote's 176 at most. A column too narrow for its arrows and its Stop draws the Drive command in its place, which
+   * opens the pad in its sheet. Still while the robot is out of reach or no way of driving it is known.
+   */
+  private renderDrive(
+    profile: DriveProfile | undefined,
+    still: boolean,
+    held: boolean,
+  ): TemplateResult {
+    const size = Math.min(DRIVE_RING, Math.floor(this.contentWidth / 4) * 4);
+    if (size < RING_MIN)
+      return html`<div class="vc-drive">
+        ${actions(
+          [
+            {
+              key: 'drive',
+              glyph: 'drive',
+              label: driveStrings(this.hass, 'start'),
+              disabled: still || !profile,
+            },
+          ],
+          () => void this.toggleDrive(true),
+        )}
+      </div>`;
+    return html`<div class="vc-drive" style="height:${size}px">
+      <fluvy-drive-pad
+        resting
+        .still=${still || !profile}
+        .hass=${this.hass}
+        .profile=${held ? undefined : profile}
+        .size=${size}
+        @fluvy-drive-end=${this.onDriveEnd}
+      ></fluvy-drive-pad>
+    </div>`;
   }
 }
