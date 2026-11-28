@@ -103,6 +103,17 @@ export const entityRows = (home: HomeRegistry, ids: readonly string[]) => {
   const named = namesOf(home, ids);
   return ids.map((entity) => ({ entity, ...named(entity) }));
 };
+/**
+ * The items of a card that lists them (a Room lights card's lights), each by the name its tile would take: its display
+ * name where that is not what the card would say, two alike told apart.
+ */
+export const namedItems = (
+  home: HomeRegistry,
+  ids: readonly string[],
+): (string | Record<string, string>)[] => {
+  const named = namesOf(home, ids);
+  return ids.map((id) => entry(id, named(id)));
+};
 /** Rows of a device's reading (a battery, a phone), each by its device, two alike told apart. */
 export const deviceRows = (home: HomeRegistry, ids: readonly string[]) => {
   const name = home.apart(ids, (id) => home.deviceLabel(id));

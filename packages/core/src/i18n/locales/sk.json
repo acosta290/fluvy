@@ -3160,6 +3160,7 @@
     "dashboard.first_view": "Len v prvom zobrazení",
     "dashboard.greeting_hidden": "Skrytý",
     "cards.sheets_dial": "Podrobnosti s ciferníkom",
+    "dashboard.room_lights": "Svetlá na stránke miestnosti",
     "cards.dialogs": "Priesvitné dialógy",
     "cards.dialogs_sub": "Dialógy Home Assistant a podrobnosti Fluvy, nikdy pod {opacity}",
     "cards.stretch": "Vysoké ako rad",

@@ -3238,6 +3238,7 @@
     "dashboard.first_view": "Kun i den første visning",
     "dashboard.greeting_hidden": "Skjult",
     "cards.sheets_dial": "Ark med skive",
+    "dashboard.room_lights": "Lys på et rums side",
     "cards.dialogs": "Gennemsigtige dialoger",
     "cards.dialogs_sub": "Home Assistants dialoger og Fluvys ark, aldrig under {opacity}",
     "cards.stretch": "Lige så høje som rækken",

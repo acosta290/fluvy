@@ -28,6 +28,8 @@ export type CameraRefresh = 5 | 10 | 30;
 export type TileSwitch = 'show' | 'hide' | 'value' | 'rocker';
 /** How many scenes a wall shows as chips. */
 export type ScenesMax = 4 | 6 | 8;
+/** A room's lights on its page (#281): its tiles, or a Room lights card of a row a light, a chip or a round each. */
+export type RoomLights = 'tiles' | 'rows' | 'chips' | 'rounds';
 
 /** The lists the automatic dashboards cap (#78), each by the name `caps` gives it (`caps.ts` holds their caps). */
 export type CapKey =
@@ -168,6 +170,12 @@ export interface FluvyStrategyConfig {
    * or a list's `rows`. Unsaid, the card as it always was.
    */
   lights_variant?: LightsVariant;
+  /**
+   * A room's lights on its page (1.27, #281): its tiles under the Lights heading (`tiles`, the default), or a Room
+   * lights card in their place, a list's `rows`, `chips` or `rounds` beside its name. A key of its own: `lights_variant`
+   * leaves a room's page as it was.
+   */
+  room_lights?: RoomLights;
   /**
    * How many of a long list a view shows (default: the house's caps, each with its "N more" row; a number: every list
    * up to it).
@@ -347,6 +355,8 @@ export interface CardStyle {
   readonly scenes?: ScenesMax;
   /** The Room lights cards' style (`lights_variant`, #261); none: the card's own. */
   readonly lights?: LightsVariant;
+  /** A room's lights on its page are a Room lights card in this variant (`room_lights`, #281); none: its tiles. */
+  readonly roomLights?: LightsVariant;
   /** The greeting draws no avatar (`greeting_avatar: hide`, #260). */
   readonly bareGreeting?: boolean;
 }

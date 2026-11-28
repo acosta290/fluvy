@@ -1,4 +1,5 @@
 import { wordsIn, type HomeAssistant } from '@fluvy/core';
+import type { LightsVariant } from '../lights/lights-card.js';
 import { capsOf, moreHost } from './caps.js';
 import { gridExportPositive } from './energy-sign.js';
 import { HomeRegistry, roomLook } from './home-registry.js';
@@ -89,6 +90,16 @@ export async function houseEnergy(
   return signedEnergyRoles(hass, findEnergyRoles(home, prefs));
 }
 
+/**
+ * The Room lights card's variant a room's page draws its lights with (`room_lights`, #281), by the dashboard's word for
+ * it: none for its tiles, the default, nor for a word it does not know.
+ */
+const ROOM_LIGHTS = new Map<unknown, LightsVariant>([
+  ['rows', 'rows'],
+  ['chips', 'chips'],
+  ['rounds', 'row'],
+]);
+
 /** The context a dashboard is generated in: the house, its words, its base path, its weather and energy, and the cards' style. */
 export async function buildContext(
   config: FluvyStrategyConfig,
@@ -103,6 +114,7 @@ export async function buildContext(
   );
   const greeting =
     config.greeting === 'first' || config.greeting === 'hide' ? config.greeting : 'show';
+  const roomLights = ROOM_LIGHTS.get(config.room_lights);
   const ctx: StrategyContext = {
     home,
     t: config.language ? wordsIn(config.language) : (key) => home.t(key),
@@ -126,6 +138,7 @@ export async function buildContext(
       ...(config.camera_refresh ? { refresh: config.camera_refresh } : {}),
       ...(config.scenes_max ? { scenes: config.scenes_max } : {}),
       ...(config.lights_variant ? { lights: config.lights_variant } : {}),
+      ...(roomLights ? { roomLights } : {}),
       ...(config.greeting_avatar === 'hide' ? { bareGreeting: true } : {}),
     },
     areas: config.areas,

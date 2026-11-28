@@ -1714,6 +1714,7 @@
     "dashboard.first_view": "Yalnızca ilk görünümde",
     "dashboard.greeting_hidden": "Gizli",
     "cards.sheets_dial": "Kadranlı ayrıntılar",
+    "dashboard.room_lights": "Oda sayfasındaki ışıklar",
     "cards.dialogs": "Yarı saydam pencereler",
     "cards.dialogs_sub": "Home Assistant’ın pencereleri ve Fluvy ayrıntıları, en az {opacity}",
     "cards.stretch": "Satırları kadar yüksek",

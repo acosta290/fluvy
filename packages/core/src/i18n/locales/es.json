@@ -1714,6 +1714,7 @@
     "dashboard.first_view": "Solo en la primera vista",
     "dashboard.greeting_hidden": "Oculto",
     "cards.sheets_dial": "Detalles con dial",
+    "dashboard.room_lights": "Luces en la página de una habitación",
     "cards.dialogs": "Diálogos translúcidos",
     "cards.dialogs_sub": "Los diálogos de Home Assistant y los detalles de Fluvy, nunca por debajo del {opacity}",
     "cards.stretch": "Tan altas como su fila",

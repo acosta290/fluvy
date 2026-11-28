@@ -146,6 +146,16 @@ const LIGHTS = panelChoice('lights_variant', 'dashboard.lights_variant', [
   { value: 'tiles', label: 'dashboard.scene_tiles' },
   { value: 'rows', label: 'dashboard.rows' },
 ]);
+/**
+ * A room's lights on its page (#281): its tiles under the Lights heading, as they always were, or a Room lights card in
+ * their place — a row, a chip or a round a light.
+ */
+const ROOM_LIGHTS = panelChoice('room_lights', 'dashboard.room_lights', [
+  { value: 'tiles', label: 'dashboard.scene_tiles' },
+  { value: 'rows', label: 'dashboard.rows' },
+  { value: 'chips', label: 'dashboard.scene_chips' },
+  { value: 'rounds', label: 'dashboard.rounds' },
+]);
 /** Which room a light or a scene belongs to (#189): each list as it stands, or by room under quiet labels. */
 const GROUPS = choice('group_by', 'dashboard.group_by', [
   { value: 'none', label: 'dashboard.together' },
@@ -261,6 +271,7 @@ export const TEMPLATES: readonly Template[] = [
       TILES,
       SWITCHES,
       LIGHTS,
+      ROOM_LIGHTS,
       GROUPS,
       SCENES,
       FLOW,
@@ -295,6 +306,7 @@ export const TEMPLATES: readonly Template[] = [
       TILES,
       SWITCHES,
       LIGHTS,
+      ROOM_LIGHTS,
       SCENES,
       NAMES,
       NAME_LINES,
@@ -383,6 +395,7 @@ export const TEMPLATES: readonly Template[] = [
       TILES,
       SWITCHES,
       LIGHTS,
+      ROOM_LIGHTS,
       SCENES,
       ...GREETINGS,
       NAMES,

@@ -1809,6 +1809,66 @@ describe('custom:fluvy-home strategy', () => {
     }
   });
 
+  it('draws a room’s lights as a Room lights card where asked, its tiles as ever unless asked (#281)', async () => {
+    const hass = house(DEMO_ROOMS);
+    const bedroom = async (config: Record<string, unknown>) =>
+      (await generate({ type: 'custom:fluvy-home', ...config } as never, hass)).views.find(
+        (view) => view.path === 'room-bedroom',
+      )!.sections;
+    const plain = await bedroom({});
+    const cards = plain.flatMap((section) => section.cards);
+    const { lights: ids } = roomParts(new HomeRegistry(hass as never), 'bedroom');
+    const lights = cards.filter(
+      (card) => card.type === 'custom:fluvy-tile-card' && ids.includes(String(card['entity'])),
+    );
+    expect(lights.length).toBeGreaterThan(1);
+    const heading = cards.find(
+      (card) => card.type === 'custom:fluvy-heading-card' && card['title'] === 'Lights',
+    );
+    expect(heading).toBeDefined();
+    // the Room lights cards' style leaves a room's page as it was, and so does its tiles asked by name
+    expect(await bedroom({ lights_variant: 'rows' })).toEqual(plain);
+    expect(await bedroom({ room_lights: 'tiles' })).toEqual(plain);
+    expect(await bedroom({ room_lights: 'grid' })).toEqual(plain);
+    for (const [asked, variant] of [
+      ['rows', 'rows'],
+      ['chips', 'chips'],
+      ['rounds', undefined],
+    ] as const) {
+      const sections = await bedroom({ room_lights: asked, lights_variant: 'tiles' });
+      const drawn = sections.flatMap((section) => section.cards);
+      // one Room lights card where the heading and its tiles were, its lights theirs in their order, no second heading
+      const card = drawn.filter((one) => one.type === 'custom:fluvy-lights-card');
+      expect(card, asked).toEqual([
+        {
+          type: 'custom:fluvy-lights-card',
+          name: 'Lights',
+          icon: 'fluvy:bulb',
+          lights: lights.map((tile) =>
+            tile['name'] ? { entity: tile['entity'], name: tile['name'] } : tile['entity'],
+          ),
+          ...(variant ? { variant } : {}),
+          grid_options: { columns: 12 },
+        },
+      ]);
+      // everything else on the page as it was
+      const said = (list: readonly unknown[]) => list.map((one) => JSON.stringify(one)).sort();
+      expect(said(drawn.filter((one) => !card.includes(one)))).toEqual(
+        said(cards.filter((one) => one !== heading && !lights.includes(one))),
+      );
+    }
+    // the same part: Customise's edits reach the card as they reached the tiles
+    const hidden = await bedroom({
+      room_lights: 'rows',
+      edit: { cards: { 'room-bedroom/lights': { hidden: true } } },
+    });
+    expect(
+      hidden
+        .flatMap((section) => section.cards)
+        .some((card) => card.type === 'custom:fluvy-lights-card'),
+    ).toBe(false);
+  });
+
   it('adds a Rooms view when the house has two rooms with something in them, and a subview per room', async () => {
     const { views } = await FluvyHomeStrategy.generate(
       { type: 'custom:fluvy-home', greeting_tabs: 'show' },

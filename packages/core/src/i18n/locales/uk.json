@@ -3227,6 +3227,7 @@
     "dashboard.first_view": "Лише на першій вкладці",
     "dashboard.greeting_hidden": "Сховано",
     "cards.sheets_dial": "Подробиці з циферблатом",
+    "dashboard.room_lights": "Світло на сторінці кімнати",
     "cards.dialogs": "Прозорі діалоги",
     "cards.dialogs_sub": "Діалоги Home Assistant і подробиці Fluvy, не нижче {opacity}",
     "cards.stretch": "За висотою ряду",

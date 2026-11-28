@@ -3061,6 +3061,7 @@
     "dashboard.first_view": "最初のビューのみ",
     "dashboard.greeting_hidden": "非表示",
     "cards.sheets_dial": "ダイヤルを表示するシート",
+    "dashboard.room_lights": "部屋のページの照明",
     "cards.dialogs": "透けるダイアログ",
     "cards.dialogs_sub": "Home AssistantのダイアログとFluvyのシート（不透明度は{opacity}以上）",
     "cards.stretch": "行と同じ高さ",

@@ -3160,6 +3160,7 @@
     "dashboard.first_view": "Jen v prvním pohledu",
     "dashboard.greeting_hidden": "Skrytý",
     "cards.sheets_dial": "Panely s číselníkem",
+    "dashboard.room_lights": "Světla na stránce místnosti",
     "cards.dialogs": "Průsvitné dialogy",
     "cards.dialogs_sub": "Dialogy Home Assistanta a panely Fluvy, nikdy pod {opacity}",
     "cards.stretch": "Vysoké jako řádek",

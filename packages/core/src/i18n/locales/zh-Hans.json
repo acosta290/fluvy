@@ -3101,6 +3101,7 @@
     "dashboard.first_view": "仅第一个视图",
     "dashboard.greeting_hidden": "隐藏",
     "cards.sheets_dial": "带表盘的详情面板",
+    "dashboard.room_lights": "房间页面上的灯光",
     "cards.dialogs": "半透明对话框",
     "cards.dialogs_sub": "Home Assistant 的对话框和 Fluvy 的详情面板，不低于 {opacity}",
     "cards.stretch": "与所在行等高",

@@ -457,6 +457,7 @@ describe('the Lights and the Climate dashboards (#202)', () => {
       'tile_size',
       'tile_switch',
       'lights_variant',
+      'room_lights',
       'scenes_style',
       'greeting',
       'greeting_avatar',

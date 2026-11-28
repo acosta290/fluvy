@@ -25,6 +25,7 @@ import {
   lightGroups,
   lightTiles,
   namedEntries,
+  namedItems,
   readoutsCards,
   scenesCap,
   scenesCard,
@@ -34,6 +35,7 @@ import {
   when,
 } from './layout.js';
 import type { CapKey, Card, Section, StrategyContext, View, ViewSpec } from './types.js';
+import type { LightsVariant } from '../lights/lights-card.js';
 
 /*
  * The rooms: a view of every room of the house (its card, grouped by floor when there are floors), and a subview
@@ -60,6 +62,22 @@ function roomLights(home: HomeRegistry, areaId: string): { lights?: string[] } {
   const { lights } = roomParts(home, areaId);
   return lights.some((id) => !id.startsWith('light.')) ? { lights: [...lights] } : {};
 }
+
+/**
+ * A room's lights on its page as one Room lights card (`room_lights`, #281): named and marked as the heading it stands
+ * in for, each light by its tile's name, in the variant asked (the rounds, the card's own, unsaid).
+ */
+const roomLightsCard = (
+  { home, t }: StrategyContext,
+  ids: readonly string[],
+  variant: LightsVariant,
+): Card =>
+  full('lights', {
+    name: t('room.lights'),
+    icon: 'fluvy:bulb',
+    lights: namedItems(home, ids),
+    ...(variant === 'row' ? {} : { variant }),
+  });
 
 /**
  * A room's card: its page as its path, the dashboard's style — its photo's own (#159) as the dashboard asks of every
@@ -324,10 +342,13 @@ export function roomSections(
         'lights',
         when(lights.shown.length, () =>
           moreAfter(
-            headed(
-              heading(t('room.lights'), 'fluvy:bulb', lights.all),
-              tileRows(lightTiles(home, lights.shown, ctx.style)),
-            ),
+            ctx.style.roomLights
+              ? // a Room lights card in the variant the dashboard asks for (#281), its head in the heading's place
+                [[roomLightsCard(ctx, lights.shown, ctx.style.roomLights)]]
+              : headed(
+                  heading(t('room.lights'), 'fluvy:bulb', lights.all),
+                  tileRows(lightTiles(home, lights.shown, ctx.style)),
+                ),
             lights,
           ),
         ),

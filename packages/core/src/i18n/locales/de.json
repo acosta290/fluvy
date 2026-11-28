@@ -1714,6 +1714,7 @@
     "dashboard.first_view": "Nur in der ersten Ansicht",
     "dashboard.greeting_hidden": "Ausgeblendet",
     "cards.sheets_dial": "Ansichten mit Drehregler",
+    "dashboard.room_lights": "Licht auf der Seite eines Raums",
     "cards.dialogs": "Durchscheinende Dialoge",
     "cards.dialogs_sub": "Dialoge von Home Assistant und Detailansichten von Fluvy, nie unter {opacity}",
     "cards.stretch": "So hoch wie ihre Reihe",

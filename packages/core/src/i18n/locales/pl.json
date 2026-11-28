@@ -2834,6 +2834,7 @@
     "dashboard.first_view": "Tylko w pierwszym widoku",
     "dashboard.greeting_hidden": "Ukryte",
     "cards.sheets_dial": "Szczegóły z tarczą",
+    "dashboard.room_lights": "Światła na stronie pomieszczenia",
     "cards.dialogs": "Przezroczyste okna",
     "cards.dialogs_sub": "Okna Home Assistant i szczegóły Fluvy, nigdy poniżej {opacity}",
     "cards.stretch": "Tak wysokie jak rząd",

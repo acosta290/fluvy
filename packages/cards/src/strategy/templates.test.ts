@@ -621,6 +621,14 @@ describe('the dashboard templates', () => {
     });
     expect(strategyOptions({ lights_variant: 'grid' }, HOME_TEMPLATE)).toEqual({});
     expect(strategyOptions({ lights_variant: 'rows' }, templateById('wall'))).toEqual({});
+    // …a room's lights on its page, on the same three (#281), its tiles as ever where it says none
+    expect(offers('room_lights')).toEqual(['home', 'rooms', 'lights']);
+    for (const option of asked('room_lights')) expect(option).toEqual([true, 'tiles']);
+    expect(strategyOptions({ room_lights: 'rows' }, HOME_TEMPLATE)).toEqual({
+      room_lights: 'rows',
+    });
+    expect(strategyOptions({ room_lights: 'grid' }, HOME_TEMPLATE)).toEqual({});
+    expect(strategyOptions({ room_lights: 'rows' }, templateById('wall'))).toEqual({});
     // …the greeting's avatar, on those that open their views with it and on a wall (#260)
     expect(offers('greeting_avatar')).toEqual([
       'home',
