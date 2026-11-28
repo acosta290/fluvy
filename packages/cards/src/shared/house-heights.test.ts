@@ -309,6 +309,8 @@ describe('lights and sensors', () => {
     entities: {
       'light.a': { entity_id: 'light.a', area_id: 'kitchen' },
       'light.b': { entity_id: 'light.b', area_id: 'kitchen' },
+      'switch.kitchen_lamp': { entity_id: 'switch.kitchen_lamp', area_id: 'kitchen' },
+      'switch.kettle': { entity_id: 'switch.kettle', area_id: 'kitchen' },
     },
     devices: {},
     areas: {
@@ -324,6 +326,8 @@ describe('lights and sensors', () => {
       entity('light.onoff', 'on', { supported_color_modes: ['onoff'] }),
       entity('light.a', 'on', { friendly_name: 'Ceiling' }),
       entity('light.b', 'off', { friendly_name: 'Floor lamp' }),
+      entity('switch.kitchen_lamp', 'on', { friendly_name: 'Lamp by the window' }),
+      entity('switch.kettle', 'off', { friendly_name: 'Kettle' }),
       entity('sensor.temp', '21.4', { device_class: 'temperature', unit_of_measurement: '°C' }),
       entity('sensor.washer', 'Rinsing', { friendly_name: 'Washer' }),
       entity('sensor.power', '505', { device_class: 'power', unit_of_measurement: 'W' }),
@@ -346,6 +350,11 @@ describe('lights and sensors', () => {
     expect(lights({ area: 'kitchen', variant: 'chips' }, hass)).toBe(64 + 16 + 44 + 20);
     expect(lights({ area: 'attic' }, hass)).toBe(220);
     expect(lights({ area: 'kitchen', variant: 'tiles' })).toBe(64 + 16 + 176 + 20);
+    // its lamp on a plug where it asks, never its kettle (#219): a row more
+    expect(lights({ area: 'kitchen', variant: 'rows' }, hass)).toBe(92 + 2 * 60);
+    expect(lights({ area: 'kitchen', variant: 'rows', lamp_switches: true }, hass)).toBe(
+      92 + 3 * 60,
+    );
     expect(
       lights(
         {

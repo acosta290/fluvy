@@ -22,10 +22,7 @@ export function lampSwitchesOf(
   ids: readonly string[],
   redraw: () => void,
 ): readonly string[] {
-  if (lamps) {
-    const { isLampSwitch } = lamps;
-    return ids.filter((id) => isLampSwitch(id, resolveEntity(hass, id).name));
-  }
+  if (lamps) return lamps.lampSwitches(hass, ids);
   (fetchingLamps ??= import('./lamps.js').then((module) => (lamps = module))).then(
     redraw,
     () => undefined,

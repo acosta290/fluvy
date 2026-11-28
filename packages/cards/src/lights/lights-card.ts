@@ -8,6 +8,7 @@ import {
   isActive,
   isUsable,
   registryText,
+  resolveEntity,
   sliderStill,
   sliderStyleOf,
   sliderWordsOf,
@@ -17,6 +18,7 @@ import {
   type EntityName,
   type EntityView,
   type FluvyCardConfig,
+  type HomeAssistant,
   type LovelaceGridOptions,
   type Registries,
 } from '@fluvy/core';
@@ -224,6 +226,24 @@ export function lightsHeight(config: LightsCardConfig, house?: RoomLights): numb
   return (n <= (colour ? 3 : 4) ? 84 : 20 + 44 + 16 + rowsOf(n, 6) * (ROUND + 8) - 8 + 20) + ruler;
 }
 
+/**
+ * A room's lights where the card lists none: the area's lights and the switches among its own `lamps` says are lamps
+ * on plugs (`lamp_switches`, #219), in the order of their names — what the card draws and what the automatic
+ * dashboard counts (`house-heights.ts`) alike.
+ */
+export const areaLamps = (
+  hass: HomeAssistant,
+  area: string,
+  lamps?: (switches: readonly string[]) => readonly string[],
+): string[] =>
+  [
+    ...areaEntities(hass, area, { domains: ['light'] }),
+    ...(lamps?.(areaEntities(hass, area, { domains: ['switch'] })) ?? []),
+  ]
+    .map((entity) => ({ entity, name: resolveEntity(hass, entity).name }))
+    .sort((a, b) => a.name.localeCompare(b.name, hass.language))
+    .map(({ entity }) => entity);
+
 /** One light as the card reads it. */
 export interface Lamp {
   readonly item: LightItem;
@@ -340,15 +360,13 @@ export class FluvyLightsCard extends FluvyTileCard {
     const area = this.room?.area;
     const hass = this.hass;
     if (!area || !hass) return [];
-    const lamps = this.room?.lamp_switches
-      ? lampSwitchesOf(hass, areaEntities(hass, area, { domains: ['switch'] }), () =>
-          this.requestUpdate(),
-        )
-      : [];
-    return [...areaEntities(hass, area, { domains: ['light'] }), ...lamps]
-      .map((entity) => ({ entity, name: this.entity(entity).name }))
-      .sort((a, b) => a.name.localeCompare(b.name, this.hass?.language))
-      .map(({ entity }) => ({ entity }));
+    return areaLamps(
+      hass,
+      area,
+      this.room?.lamp_switches
+        ? (switches) => lampSwitchesOf(hass, switches, () => this.requestUpdate())
+        : undefined,
+    ).map((entity) => ({ entity }));
   }
 
   protected override watched(): readonly string[] {

@@ -33,7 +33,7 @@ import { fanHeight, type FanCardConfig } from './fan/fan-card.js';
 import { helpersHeight, type HelpersCardConfig } from './helpers/helpers-card.js';
 import { drawsRuler, numberModel } from './shared/number.js';
 import { lightHeight, type LightCardConfig } from './light/light-card.js';
-import { lightsHeight, type LightsCardConfig } from './lights/lights-card.js';
+import { areaLamps, lightsHeight, type LightsCardConfig } from './lights/lights-card.js';
 import { mediaHeight } from './media-family.js';
 import { remoteGroups, remoteHeight } from './remote-family.js';
 import { buttonService } from './remote/keys.js';
@@ -44,6 +44,7 @@ import { scenesHeight, type ScenesCardConfig } from './scenes/scenes-card.js';
 import { isWord, sensorHeight, type SensorCardConfig } from './sensor/sensor-card.js';
 import { normaliseExtras } from './sensor/series.js';
 import { laidOut } from './shared/groups.js';
+import { lampSwitches } from './shared/lamps.js';
 import { COLOURED, dims } from './shared/light.js';
 import { headLines } from './shared/head-lines.js';
 import type { NameOf } from './shared/heights.js';
@@ -111,13 +112,18 @@ function light(config: LightCardConfig, hass: HomeAssistant): number {
 }
 
 /**
- * The room's lights where the card lists none, their names, who reads the empty panel's hint, and whether one of
- * its lights takes a colour (the colour round, #137; one the house has not described does).
+ * The room's lights where the card lists none (its lamps on plugs with them where it asks, `areaLamps`), their names,
+ * who reads the empty panel's hint, and whether one of its lights takes a colour (the colour round, #137; one the
+ * house has not described does).
  */
 function lights(config: LightsCardConfig, hass: HomeAssistant): number {
   const area =
     hass.states && config.area
-      ? areaEntities(hass, config.area, { domains: ['light'] })
+      ? areaLamps(
+          hass,
+          config.area,
+          config.lamp_switches ? (switches) => lampSwitches(hass, switches) : undefined,
+        )
       : undefined;
   const ids = idsOf(entriesOf(config.lights ?? config.entities));
   return lightsHeight(config, {
