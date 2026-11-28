@@ -625,7 +625,17 @@ Nothing by itself: `tint` is off where the card and the house say nothing, and a
     the fill's, its inner fills the wash's deeper step, its words at 4.5, the tone's ink at 3 and the hairline at 1.35 on
     every palette and mode — the statuses' too (`litRole` knows the warning, the danger and `ok`, the success).
     The circle and a switch's thumb stand on it as plain-card discs (`is-glow`), as a lit lamp's. Active, the wash is
-    over a `card_color`; at rest the `card_color` is its rest.
+    over a `card_color`; at rest the `card_color` is its rest. A card's own `color` stands in for its accent here too:
+    an accent state washes (and edges) in it, never in the palette's accent beside a knob in the card's (1.27).
+  - **What rests on a wash keeps an edge** (1.27, #287): its inner fills stand a plate's step off it (§ A card's own
+    surface), and a resting chip, option tile, action key, quiet button and round that is not bare draw the wash's
+    hairline round them, as the stepper and the lock's slide always did; a chip chosen or out of reach keeps its own.
+    **What is chosen in the wash's own tone** (Heat on a heating card, the active suction on a cleaning robot's accent)
+    and what else is drawn in it (the badge, a row's circle) step up with the wash: where the tone's fill stands nearer
+    the wash than twice the inner fills' step (a tint near its whole fill), the fill is taken toward its ink until it
+    does, its on-fill ink at 4.5 on it and its hairline 1.35 (`chosenOn`, the tone's own `-fill` and `-fill-border`
+    redefined on the wash); a tile chosen draws its tone's hairline. A solid palette's fill stands off its wash already
+    and is the tone's own. A lit tile's skin (`is-lit`) is no wash: it keeps its rules.
   - **`edge`** is the card's closing hairline alone in the tone's ink (`[data-edge]`, `--fv-edge`, written by the card's
     sheet): 1 px; 2 px on a surface read by its edges (E-ink: `--fluvy-shade` 0, where the edge is an ink already); on a
     card without its border (`card_border: false`) too, the tone being then its only edge.
@@ -2895,7 +2905,9 @@ dashboards' bands — and change only their hero and their words.
     quantised to 5 %: a lamp at 10 % reads lit (1.13–1.22 from the card on the tints, 1.36–1.48 on the dark solids)
     and lit never equals rest. `soft` is that floor whatever the level; `brightness` follows the level, and the finger
     while it drags. On a wash a ruler's words take the secondary ink, its resting ticks half the wash's hairline, the
-    inner fills the wash's deeper step (`--fluvy-inset`), and lit the circle and the thumb are plain-card discs.
+    inner fills the wash's deeper step (`--fluvy-inset`) a plate's step off it with the wash's hairline round what rests
+    there, what is drawn in the light's own colour stepped off it (§ A device's state in colour, 1.27), and lit the
+    circle and the thumb are plain-card discs.
   - **`full_brightness`** (1.17, #131) is the whole fill as much as the lamp is bright (`litFull`, `[data-surface]`
     `full <colour>-<level>`): from the soft wash (the floor's share) at the lowest step to `full` itself at 100 %, the
     very card, in 5 % steps that follow the finger. Two sets of inks take turns on it: the card's (a wash's, as above)
@@ -4916,9 +4928,14 @@ last entry taken out in the editor — is a card, never a configuration error (#
   the fill over the page) while it keeps half of it (a grey any of it: it has only its depth to keep); past that (Volt's
   light page leaves a colour no room over it) it keeps the colour whole and gives up depth instead, the share over a
   ground lifted from the page toward the card as far as the words need, flush with the wash at the most: never a hole of
-  the page's grey in a coloured card. Gated on every palette (presets, community, custom) in both modes, a card's own
-  colour and a lit light in every bulb colour and white: the words at 4.5, never the bare page, at least half of the
-  wash's colour kept over the page. On a tiles group the colour is each tile's surface: the group has none of its own.
+  the page's grey in a coloured card. Then it **stands off the wash** (1.27, #287: a wash near its whole fill, a tint's
+  lit thermostat, left its chips and tiles the card's colour): at least as far as the page's fill stands off a plain
+  card, a plate's step at the most (`GATES.feedback`, ΔE 3; `insetApart`), its lightness alone walked deeper while
+  its words read, else the wash lifted as far (a light wash at its words' limit, as most tints are lit: a raised plate,
+  the plain-card discs' side). Gated on every palette (presets, community, custom) in both modes, a card's own colour,
+  every tone, a lit light in every bulb colour and white, at rest and lit: the words at 4.5, never the bare page, at
+  least half of the wash's colour kept over the page (a raised plate a plate's step off the page), and the step off the
+  wash. On a tiles group the colour is each tile's surface: the group has none of its own.
 - **An item's colour, at rest too (1.6, the one exception to "surfaces stay the palette's").** Lists of things
   people tell apart by colour take a `color` per item: tiles, scenes, tabs, people (a ring round the avatar: a picture
   would hide a fill), openings (its circle), rows, bars, stat tiles and lights. Its fill shows while the item is on (the

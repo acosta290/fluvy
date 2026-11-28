@@ -212,6 +212,23 @@ describe('a card tinted by what it says (1.22, #196)', () => {
     );
   });
 
+  it('steps what is chosen in its own tone off its wash, on the names that tone is drawn by (#287)', () => {
+    // a tint's heating wash near its whole fill: the heat's fill and hairline stepped off it, nothing else redefined
+    const heat = litCss('linen', 'dark', 'heat', 0.6);
+    expect(heat).toContain('--fluvy-state-climate-heat-fill:');
+    expect(heat).toContain('--fluvy-state-climate-heat-fill-border:');
+    expect(heat).not.toContain('--fluvy-accent-fill:');
+    expect(heat).not.toContain(
+      `--fluvy-state-climate-heat-fill:${linen.dark.state['climate-heat'].fill};`,
+    );
+    // a colour's: the accent and the lit light its family stands for
+    const colour = litCss('linen', 'dark', '#8e44ad', 0.6);
+    expect(colour).toContain('--fluvy-accent-fill:');
+    expect(colour).toContain('--fluvy-state-light-active-fill:');
+    // a solid palette's fill stands off its wash already: the role's own
+    expect(litCss('volt', 'dark', 'heat', 0.6)).not.toContain('-fill:');
+  });
+
   it('writes the ink of each edge it says a tone at on its data-edge, forgotten by a render that asks for none', () => {
     const accents = new AccentSheet();
     accents.wears('linen', 'light');

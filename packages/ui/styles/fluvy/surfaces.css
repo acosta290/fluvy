@@ -60,6 +60,25 @@
   background: var(--fv-card-plain);
 }
 
+/* what rests on a wash keeps an edge (1.27, #287): a chip, an option tile, an action key, a quiet button and a round
+   that is not bare stand on the wash's inner fill (a plate's step off it, the tokens' `insetApart`) in the wash's
+   hairline, as the stepper does; a chip chosen or out of reach keeps its own, and a tile chosen in a tone takes its
+   tone's over its fill, which steps off the wash too (`chosenOn`) */
+.fv-card[data-surface]:where(:not(.is-lit))
+  :where(
+    .fv-chip__pill,
+    .fv-option,
+    .fv-action:not(.fv-action--accent),
+    .fv-btn--quiet,
+    .fv-round:not(.fv-round--bare, .fv-round--accent)
+  ) {
+  box-shadow: inset 0 0 0 1px var(--fluvy-border);
+}
+
+.fv-card[data-surface]:where(:not(.is-lit)) .fv-option.is-active {
+  box-shadow: inset 0 0 0 1px var(--tone-border);
+}
+
 /* a card that says a tone at its edge alone (`tint_style: edge`, 1.22, #196): its closing edge in the tone's ink (core
    writes `--fv-edge` on its `data-edge`) — on a card without its border too, where the edge is the tone's alone, and
    two wide on a surface read by its edges (`--fluvy-shade` 0), whose own edge is an ink already; a card another's

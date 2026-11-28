@@ -2,7 +2,8 @@ import { GATES, LIMITS } from '../build/derive/limits.js';
 import { SECONDARY_ON_FILL } from '../build/derive/profiles.js';
 import { meshOf, type Mesh } from '../build/mesh.js';
 import { composite, contrastRatio } from '../color/contrast.js';
-import { ensureContrast } from '../color/fit.js';
+import { deltaE } from '../color/delta-e.js';
+import { ensureContrast, walkLightness } from '../color/fit.js';
 import { fromHex, toHex } from '../color/oklch.js';
 import { cssVar, DEFAULT_MODE, DEFAULT_PALETTE, PALETTE_TOKEN } from '../config.js';
 import type { AccentFamily } from '../build/derive/accent.js';
@@ -184,17 +185,41 @@ export function surfaceWash(family: AccentFamily, colors: PaletteModeColors): He
  * deeper step, never a hole of the page's colour in it. Where the words would not read on it at 4.5, it gives up some
  * of its colour while it keeps half of it (a grey, any of it: it has only its depth to keep); past that — a page as
  * deep as Volt's light one leaves a colour no room over it — it keeps the colour whole and gives up depth instead:
- * the share over a ground lifted from the page toward the card, as far as the words need (at the most, flush).
+ * the share over a ground lifted from the page toward the card, as far as the words need (at the most, flush). Then
+ * it stands off the wash (`insetApart`).
  */
 function insetWash(fill: Hex, step: number, colors: PaletteModeColors): Hex {
   const { card } = colors.surface;
   const page = insetOf(colors);
   const reads = (wash: Hex): boolean => wordsRead(colors, wash);
   const kept = washStep(fill, page, step, reads);
+  const apart = (inset: Hex): Hex => insetApart(inset, composite(fill, card, step / 50), colors);
   if (kept * 2 >= step || (kept > 0 && fromHex(fill).c < COLOUR))
-    return composite(fill, page, kept / 50);
+    return apart(composite(fill, page, kept / 50));
   const lift = washStep(page, card, 50, (ground) => reads(composite(fill, ground, step / 50)));
-  return composite(fill, composite(page, card, lift / 50), step / 50);
+  return apart(composite(fill, composite(page, card, lift / 50), step / 50));
+}
+
+/**
+ * How far what sits on a wash stands off it (1.27, #287: a wash near its whole fill left its chips, its tiles and what
+ * was chosen in its tone the card's colour): as far as the page's fill stands off a plain card, a plate's step
+ * (`GATES.feedback`) at the most.
+ */
+const apartOf = (colors: PaletteModeColors): number =>
+  Math.min(GATES.feedback, deltaE(insetOf(colors), colors.surface.card));
+
+/**
+ * An inner fill kept off the wash it sits in (`apartOf`): where it lands nearer, its lightness alone walks deeper while
+ * its words read, else the wash's lighter (a light wash at the words' limit: a raised plate).
+ */
+function insetApart(inset: Hex, wash: Hex, colors: PaletteModeColors): Hex {
+  const floor = apartOf(colors);
+  const off = (hex: Hex): boolean => deltaE(hex, wash) >= floor;
+  if (off(inset)) return inset;
+  const deeper = toHex(
+    walkLightness(fromHex(inset), 'darker', (hex) => off(hex) || !wordsRead(colors, hex)),
+  );
+  return wordsRead(colors, deeper) ? deeper : toHex(walkLightness(fromHex(wash), 'lighter', off));
 }
 
 /** The least chroma a colour has (a soft palette's accent band starts here): under it, a grey. */
@@ -220,16 +245,67 @@ const washReads =
     contrastRatio(role.ink, wash) >= 3 &&
     contrastRatio(role.fillBorder, wash) >= 1.35;
 
-/** A wash of a role `step` fiftieths over the card: the card's fill, the fill's hairline, its inner fills' step. */
-const washVars = (
+/**
+ * A wash of a role `step` fiftieths over the card: the card's fill, the fill's hairline, its inner fills' step, and
+ * what the role is drawn by (`names`) kept off it (`chosenOn`).
+ */
+function washVars(
   role: RoleColors,
   colors: PaletteModeColors,
   step: number,
-): readonly CssDeclaration[] => [
-  ['--fluvy-card', composite(role.fill, colors.surface.card, step / 50)],
-  ['--fluvy-border', role.fillBorder],
-  ['--fluvy-inset', insetWash(role.fill, step, colors)],
-];
+  names: readonly string[],
+): readonly CssDeclaration[] {
+  const wash = composite(role.fill, colors.surface.card, step / 50);
+  return [
+    ['--fluvy-card', wash],
+    ['--fluvy-border', role.fillBorder],
+    ['--fluvy-inset', insetWash(role.fill, step, colors)],
+    ...chosenOn(role, wash, colors, names),
+  ];
+}
+
+/**
+ * What the role is drawn by on its own wash (`names`, 1.27, #287: what is chosen in the wash's tone, its badge, its
+ * circles): where its fill stands nearer the wash than twice its inner fills do (`apartOf`: a tint's wash near its
+ * whole fill), the fill taken toward the role's ink a fiftieth at a time until it stands that far, its on-fill ink kept
+ * at 4.5, with its hairline (`fillVars`). A fill that stands that far already is the role's own: nothing is written.
+ */
+function chosenOn(
+  role: RoleColors,
+  wash: Hex,
+  colors: PaletteModeColors,
+  names: readonly string[],
+): readonly CssDeclaration[] {
+  const floor = 2 * apartOf(colors);
+  if (deltaE(role.fill, wash) >= floor) return [];
+  let share = 0;
+  let fill = role.fill;
+  while (
+    deltaE(fill, wash) < floor &&
+    contrastRatio(role.onFill, composite(role.ink, role.fill, (share + 1) / 50)) >= GATES.onFill
+  )
+    fill = composite(role.ink, role.fill, ++share / 50);
+  return fillVars(role, fill, names);
+}
+
+/** A role's `fill` redefined on what it is drawn by (`names`), its hairline kept 1.35 from it on the side it sits. */
+const fillVars = (role: RoleColors, fill: Hex, names: readonly string[]): CssDeclaration[] => {
+  const border =
+    contrastRatio(role.fillBorder, fill) >= 1.35
+      ? role.fillBorder
+      : toHex(
+          ensureContrast(
+            fromHex(role.fillBorder),
+            fill,
+            1.35,
+            fromHex(role.fillBorder).l < fromHex(role.fill).l ? 'darker' : 'lighter',
+          ),
+        );
+  return names.flatMap((name): CssDeclaration[] => [
+    [cssVar(`${name}-fill`), fill],
+    [cssVar(`${name}-fill-border`), border],
+  ]);
+};
 
 /** The share of its cap a lit surface takes at `level` (0 at rest). */
 const litShare = (level: number): number =>
@@ -239,14 +315,15 @@ const litShare = (level: number): number =>
  * A light card's lit surface (`tint_strength: soft | brightness`, 1.9): the role's fill washed into the card. Its cap
  * is the most of the fill at which everything on it reads in the card's own inks (`washReads`); at rest (`level` 0)
  * it takes two fifths of the cap, lit `rest + (cap − rest) × max(0.6, level)`, so a dim lamp reads lit and lit never
- * reads as rest. Its inner fills take the wash's deeper step.
+ * reads as rest. Its inner fills take the wash's deeper step, and what the role is drawn by (`names`) stands off it.
  */
 export function litSurface(
   role: RoleColors,
   colors: PaletteModeColors,
   level: number,
+  names: readonly string[] = [],
 ): readonly CssDeclaration[] {
-  return washVars(role, colors, litStep(role, colors, level));
+  return washVars(role, colors, litStep(role, colors, level), names);
 }
 
 /** The share of the role's fill a lit surface takes over the card at `level`, in fiftieths (`litSurface`). */
@@ -344,24 +421,10 @@ export function litFull(
       role,
       colors,
       washStep(role.fill, card, Math.round(soft + ((top - soft) * level) / at), reads),
+      names,
     );
   const step = at < 1 ? Math.round(bottom + ((50 - bottom) * (level - at)) / (1 - at)) : 50;
-  const fill = composite(role.fill, card, step / 50);
-  const border =
-    contrastRatio(role.fillBorder, fill) >= 1.35
-      ? role.fillBorder
-      : toHex(
-          ensureContrast(
-            fromHex(role.fillBorder),
-            fill,
-            1.35,
-            fromHex(role.fillBorder).l < fromHex(role.fill).l ? 'darker' : 'lighter',
-          ),
-        );
-  return names.flatMap((name): CssDeclaration[] => [
-    [cssVar(`${name}-fill`), fill],
-    [cssVar(`${name}-fill-border`), border],
-  ]);
+  return fillVars(role, composite(role.fill, card, step / 50), names);
 }
 
 /**

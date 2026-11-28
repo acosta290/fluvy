@@ -223,8 +223,9 @@ function litRole(
 }
 
 /**
- * What a lit surface (a light card's `tint`, 1.9) writes for what it is lit in (`litRole`) at `level` (0 at rest):
- * `litSurface`; in its light's whole colour (`FULL`), `litFull`. Kept like the rest.
+ * What a lit surface (a light card's `tint`, 1.9) writes for what it is lit in (`litRole`) at `level` (0 at rest),
+ * the names the role is drawn by with it: `litSurface`; in its light's whole colour (`FULL`), `litFull`. Kept like the
+ * rest.
  */
 export function litCss(
   paletteKey: string,
@@ -242,7 +243,7 @@ export function litCss(
   return remember(
     kept,
     key,
-    declarationsCss(full ? litFull(role, colors, level, names) : litSurface(role, colors, level)),
+    declarationsCss((full ? litFull : litSurface)(role, colors, level, names)),
   );
 }
 

@@ -26,7 +26,15 @@ import { COMMUNITY_PALETTES } from '../palettes/community/index.js';
 import { CUSTOM_BASES, customSeed, type CustomPalette } from '../palettes/custom.js';
 import { lookDeclarations } from '../runtime.js';
 import { seeds } from '../palettes/index.js';
-import { RAMP_STEPS, type Palette, type PaletteMode, type PaletteSeed } from '../types.js';
+import {
+  insetOf,
+  RAMP_STEPS,
+  SEMANTIC_ROLES,
+  STATE_KEYS,
+  type Palette,
+  type PaletteMode,
+  type PaletteSeed,
+} from '../types.js';
 
 /** Colours a card may be given that a palette has to survive: yellow on white, pure blue, grey, lime, near-black… */
 const HARD_PICKS = [
@@ -567,10 +575,56 @@ describe('an inner fill on a washed surface (`--fluvy-inset`, 1.9)', () => {
           if (wash === card) continue;
           // never a hole of the page's colour in a washed card (Volt's light page leaves a colour no room over it)
           expect(inset, at).not.toBe(page);
-          // a colour keeps at least half of its wash's colour over the page: a step of the card, not of the page
+          // a colour keeps at least half of its wash's colour over the page: a step of the card, not of the page; a
+          // plate raised over a light wash at its words' limit (a page as deep as the wash) a plate's step off it
           if (fromHex(fill).c >= COLOUR)
-            expect(deltaE(inset, page), at).toBeGreaterThanOrEqual(deltaE(wash, card) / 2);
+            expect(deltaE(inset, page), at).toBeGreaterThanOrEqual(
+              fromHex(inset).l > fromHex(wash).l
+                ? Math.min(deltaE(wash, card) / 2, GATES.feedback)
+                : deltaE(wash, card) / 2,
+            );
         }
+      }
+  });
+
+  it('stands off its wash as the page’s fill stands off a plain card, a plate’s step at the most: every palette, every tone, both modes, at rest and lit (#287)', () => {
+    for (const [name, seed, palette] of everyPalette)
+      for (const mode of PALETTE_MODES) {
+        const colors = palette[mode];
+        const { card } = colors.surface;
+        const apart = Math.min(GATES.feedback, deltaE(insetOf(colors), card));
+        // the page's fill on a plain card: what an inner fill is held to
+        expect(deltaE(insetOf(colors), card), `${name}/${mode}`).toBeGreaterThanOrEqual(apart);
+        const picks = [...HARD_PICKS, ...HA_COLOR_NAMES.map((n) => NAMED_COLORS[n](colors))];
+        const roles = [
+          ['accent', colors.accent] as const,
+          ['notice', colors.notice] as const,
+          ...SEMANTIC_ROLES.map((role) => [role, colors.semantic[role]] as const),
+          ...STATE_KEYS.map((key) => [key, colors.state[key]] as const),
+          ...[...BULBS, ...KELVIN].map((hex) => [hex, accentFamily(seed, colors, hex)] as const),
+        ];
+        const surfaces = [
+          ...picks.map((pick) => {
+            const family = accentFamily(seed, colors, pick);
+            return {
+              what: pick,
+              wash: surfaceWash(family, colors),
+              inset: surfaceInset(family, colors),
+            };
+          }),
+          ...roles.flatMap(([role, colours]) =>
+            [0, 0.12, LIT_FLOOR, 1].map((level) => {
+              const vars = new Map(litSurface(colours, colors, level));
+              return {
+                what: `lit ${role} ${level}`,
+                wash: vars.get('--fluvy-card')!,
+                inset: vars.get('--fluvy-inset')!,
+              };
+            }),
+          ),
+        ];
+        for (const { what, wash, inset } of surfaces)
+          expect(deltaE(inset, wash), `${name}/${mode} ${what}`).toBeGreaterThanOrEqual(apart);
       }
   });
 });
@@ -612,6 +666,31 @@ describe('a device card in its state’s tone (1.22, #196)', () => {
             at(colors.text.secondary, 4.5, 'the line and the state that leads it');
             at(role.ink, 3, 'the glyph, the knob and the ruler');
             if (wash !== colors.surface.card) at(role.fillBorder, 1.35, 'the card’s edge');
+          }
+      }
+  });
+
+  it('keeps what is chosen in its tone off its wash: twice the inner fill’s step, its words and its hairline read (#287)', () => {
+    for (const [name, , palette] of everyPalette)
+      for (const mode of PALETTE_MODES) {
+        const colors = palette[mode];
+        const apart = Math.min(GATES.feedback, deltaE(insetOf(colors), colors.surface.card));
+        for (const [tone, role] of ROLES(colors))
+          for (const level of [0, LIT_FLOOR, 1]) {
+            const vars = new Map(litSurface(role, colors, level, ['tone']));
+            const wash = vars.get('--fluvy-card')!;
+            const fill = vars.get('--fluvy-tone-fill') ?? role.fill;
+            const border = vars.get('--fluvy-tone-fill-border') ?? role.fillBorder;
+            const at = `${name}/${mode} ${tone} ${level}`;
+            if (wash === colors.surface.card) continue;
+            expect(deltaE(fill, wash), `${at}: the chosen fill`).toBeGreaterThanOrEqual(2 * apart);
+            expect(contrastRatio(role.onFill, fill), `${at}: its words`).toBeGreaterThanOrEqual(
+              GATES.onFill,
+            );
+            expect(contrastRatio(border, fill), `${at}: its hairline`).toBeGreaterThanOrEqual(1.35);
+            // a fill that already stands off its wash is the role's own
+            if (deltaE(role.fill, wash) >= 2 * apart)
+              expect(vars.has('--fluvy-tone-fill'), at).toBe(false);
           }
       }
   });
