@@ -858,6 +858,7 @@
     "rooms": "Rooms",
     "thermostats": "Thermostats",
     "schedule": "Heating schedule",
+    "waste": "Waste collection",
     "stack": "Stack"
   }
 }

@@ -794,6 +794,7 @@
     "rooms": "Wszystkie pomieszczenia na jednej karcie: ikona, nazwa, temperatura i wilgotność każdego z nich oraz jego szybkie akcje na końcu; dotknięcie otwiera stronę pomieszczenia.",
     "thermostats": "Wszystkie termostaty domu lub pokoju na jednej karcie: temperatura w każdym pokoju, co robi, jego ustawienie i cel, okrągłe przyciski i opcjonalnie − i +, z przyciskiem Wyłącz wszystkie i ustawieniami dla całego domu.",
     "schedule": "Tydzień ogrzewania pokoju na pomocniku Harmonogram z Home Assistant: linia na każdy dzień w kolorach ustawień, Komfort, Eko i Poza domem z ich temperaturami, edytowane godziny, dzień skopiowany na inne, harmonogram włączony lub wyłączony.",
+    "waste": "Dni, w które wystawia się pojemniki, z integracji Afvalwijzer, Waste Collection Schedule i Garbage Collection, z czujnika daty lub z kalendarza: najbliższy wywóz dużą czcionką, następne dwa tygodnie na linii, wiersz na każdy rodzaj z jego dniem i liczbą dni do wywozu oraz przypomnienie poprzedniego wieczoru.",
     "stack": "Dowolne karty jako jeden blok na jednej powierzchni: jedna pod drugą lub obok siebie, bez odstępu między nimi."
   },
   "bars": {
@@ -3547,6 +3548,7 @@
     "rooms": "Pomieszczenia",
     "thermostats": "Termostaty",
     "schedule": "Harmonogram ogrzewania",
+    "waste": "Wywóz odpadów",
     "stack": "Stos"
   },
   "weather": {
@@ -4065,6 +4067,28 @@
     "on_map_helper": "Puste: rysowane na mapie",
     "preset_tap_helper": "Puste: sprząta to, co wskazuje. Własna akcja otrzymuje jego liczby jako [[selection]], [[point_x]], [[point_y]] i [[repeats]], a gdy nic nie wskazuje, te wybrane na mapie",
     "preset_hold_helper": "Puste: pokazuje się na mapie"
+  },
+  "waste": {
+    "title": "Dni wywozu",
+    "next": "Najbliższy wywóz",
+    "next_short": "Następny",
+    "two_weeks": "Następne dwa tygodnie",
+    "tonight": "Wystaw dziś wieczorem",
+    "tonight_short": "Wieczorem",
+    "now": "Wystaw teraz",
+    "now_short": "Teraz",
+    "no_date": "Brak daty",
+    "empty": "Brak wywozów",
+    "empty_hint": "Dodaj pojemniki w ustawieniach karty",
+    "types": "Rodzaje odpadów",
+    "relative": "Dni do wywozu",
+    "sort": "Kolejność",
+    "soonest": "Najbliższe najpierw",
+    "as_written": "Jak wpisano",
+    "reminder": "Przypomnij poprzedniego wieczoru",
+    "reminder_from": "Wieczorem od",
+    "reminder_until": "W dniu wywozu do",
+    "match": "Słowa kluczowe"
   },
   "stack": {
     "editor.direction": "Kierunek",

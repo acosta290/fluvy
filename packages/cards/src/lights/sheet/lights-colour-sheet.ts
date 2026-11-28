@@ -33,6 +33,7 @@ import { clamp255, tripletOf, type Rgb } from '../../light/swatches.js';
 import { COLOURED, hexOf } from '../../shared/light.js';
 import { FontsSettled } from '../../shared/fonts.js';
 import { LaidWidth } from '../../shared/laid.js';
+import { namesOf } from '../../shared/names-list.js';
 import { sheetDialog, sheetInsets } from '../../shared/sheet-insets.js';
 import { ringSize, type HueRingChangeDetail } from './hue-ring.js';
 
@@ -137,15 +138,6 @@ export function roomBulb(lamps: readonly SheetLamp[], held: HeldColour | null): 
     minK: warm.length ? Math.min(...warm) : 2000,
     maxK: cool.length ? Math.max(...cool) : 6500,
   };
-}
-
-/** Names as a list in the house's language ("Ceiling and Reading lamp"); commas where the engine has no list words. */
-function namesOf(hass: HomeAssistant | undefined, names: readonly string[]): string {
-  try {
-    return new Intl.ListFormat(hass?.language ?? 'en', { type: 'conjunction' }).format(names);
-  } catch {
-    return names.join(', ');
-  }
 }
 
 /** A tap must clear the scrim's own opening tap; how long the sheet takes to leave; how long a choice is held. */

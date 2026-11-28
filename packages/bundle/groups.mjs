@@ -225,6 +225,15 @@ const ROOMS =
   /\/packages\/(cards\/src\/(rooms-cards\.ts|rooms\/)|core\/src\/i18n\/locales\/en\/rooms-card\.json)/;
 
 /**
+ * The Waste collection card (1.27, #282: its card, what it reads of a type's sensor or calendar, the kinds of waste
+ * and their glyphs, and its English; its editor goes with the forms, the calendars' events with the calendar card):
+ * fetched as the bundle starts and defined as it lands, as the Rounds card is (`waste-family.ts` stays in core: the
+ * tag, the height).
+ */
+const WASTE =
+  /\/packages\/(cards\/src\/(waste-cards\.ts|waste\/)|core\/src\/i18n\/locales\/en\/waste\.json)/;
+
+/**
  * The web page card (its card, what it decides of an address and a plate's rounds, and its English): fetched as the
  * bundle starts and defined as it lands, as the template card is (`web-family.ts` stays in core: the tag, the height).
  */
@@ -563,10 +572,11 @@ const GLYPH_SETS = /\/packages\/ui\/src\/glyph-sets\/([\w-]+)\.ts/;
  * settings panel both draw, what checks a config's own icon (1.26), which the sidebar and the remote card both read,
  * and a level across with its sheet (`across`, 1.26, #258: a figure beside the ruler that sets it), which the Cover
  * card and the details sheets both draw. And a colour said in words (`colour-word`, 1.27, #272), which the template
- * card's answers and the Items card's values both give.
+ * card's answers and the Items card's values both give, and names said as a list (`names-list`, 1.27, #282), which
+ * the light colour sheet and the Waste collection card both say.
  */
 const SHARED =
-  /\/packages\/(cards\/src\/shared\/(dates|days|ticker|laid|sheet-insets|picture|side-glyph|pair|icon-name|across|colour-word)|core\/src\/plain|ui\/src\/styles\/(generated\/)?across)\.ts/;
+  /\/packages\/(cards\/src\/shared\/(dates|days|ticker|laid|sheet-insets|picture|side-glyph|pair|icon-name|names-list|across|colour-word)|core\/src\/plain|ui\/src\/styles\/(generated\/)?across)\.ts/;
 
 /** The cards' visual editor (the rows editor every card's `getConfigElement` builds): fetched the first time a card is edited. */
 const EDITOR = /\/packages\/cards\/src\/shared\/rows-editor\.ts/;
@@ -602,7 +612,7 @@ const FORMS =
  * naming words, the strategy and the heights it counts with the house, the wall, the forms of the cards every page carries, the weather
  * card, the calendar card, the media, the chart engine, the Chart card, the Energy period card, energy (the history
  * bars' readings on their own), devices (the cameras' sheet on its own), appliances (their pictures on their own),
- * automations and alerts families (each sheet on its own), the template card, the web page card, the Rounds card, the Thermostats card, the Rooms card, what each card is, the
+ * automations and alerts families (each sheet on its own), the template card, the web page card, the Rounds card, the Thermostats card, the Rooms card, the Waste collection card, what each card is, the
  * Expander card (its editor on its own, before the forms, with the Swipe card's and the Stack card's), the Swipe card,
  * the Stack card, a dashboard's own sidebar, the Slider card, the ring, the Cover card, the drive pad, the robot's map, the Vacuum card, the Thermostat card, the platforms' logos, the
  * remote card, the Vehicle card, the Heating schedule card (its sheet on its own), Fluvy's own details, the items card (its sheet on its own), the light card's colours,
@@ -650,6 +660,7 @@ export const GROUPS = [
   { name: 'rounds', test: ROUNDS },
   { name: 'thermostats', test: THERMOSTATS },
   { name: 'rooms', test: ROOMS },
+  { name: 'waste', test: WASTE },
   { name: 'about', test: ABOUT },
   { name: 'expander', test: EXPANDER },
   { name: 'swipe', test: SWIPE },

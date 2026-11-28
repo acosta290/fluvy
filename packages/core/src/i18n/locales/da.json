@@ -858,6 +858,7 @@
     "rooms": "Rum",
     "thermostats": "Termostater",
     "schedule": "Varmeplan",
+    "waste": "Affaldstømning",
     "stack": "Stak"
   },
   "activity": {
@@ -1584,6 +1585,7 @@
     "rooms": "Alle rum i ét kort: hvert rums ikon, navn, temperatur og luftfugtighed og dets hurtighandlinger til sidst; et tryk åbner rummets side.",
     "thermostats": "Alle termostater i huset eller et rum på ét kort: hvert rums temperatur, hvad det gør, dets forudindstilling og dets mål, runde knapper og efter ønske − og +, med Sluk alle og forudindstillingerne for hele huset.",
     "schedule": "Et rums varmeuge på Home Assistants tidsplan-hjælper: en linje pr. dag i forindstillingernes farver, Komfort, Øko og Ude med deres temperaturer, tider redigeret, en dag kopieret til andre, planen til eller fra.",
+    "waste": "Dagene, hvor skraldespandene skal ud, fra Afvalwijzer, Waste Collection Schedule, Garbage Collection, en datosensor eller en kalender: næste tømning med stor skrift, de næste to uger på en linje, en række pr. type med dens dag og dagene tilbage samt en påmindelse aftenen før.",
     "stack": "Alle slags kort som én blok på én flade: under hinanden eller side om side, uden afstand imellem."
   },
   "chart-card": {
@@ -3932,6 +3934,28 @@
     "on_map_helper": "Tom: tegnes på kortet",
     "preset_tap_helper": "Tom: den rengør det, den nævner. Din egen handling får dens tal som [[selection]], [[point_x]], [[point_y]] og [[repeats]], eller dem, der er valgt på kortet, hvis den ikke nævner noget",
     "preset_hold_helper": "Tom: den vises på kortet"
+  },
+  "waste": {
+    "title": "Tømmedage",
+    "next": "Næste tømning",
+    "next_short": "Næste",
+    "two_weeks": "De næste to uger",
+    "tonight": "Stil ud i aften",
+    "tonight_short": "I aften",
+    "now": "Stil ud nu",
+    "now_short": "Nu",
+    "no_date": "Ingen dato",
+    "empty": "Ingen tømninger",
+    "empty_hint": "Tilføj skraldespande i kortets indstillinger",
+    "types": "Affaldstyper",
+    "relative": "Dage tilbage",
+    "sort": "Rækkefølge",
+    "soonest": "Førstkommende først",
+    "as_written": "Som indtastet",
+    "reminder": "Påmind aftenen før",
+    "reminder_from": "Aften fra",
+    "reminder_until": "På dagen indtil",
+    "match": "Søgeord"
   },
   "stack": {
     "editor.direction": "Retning",

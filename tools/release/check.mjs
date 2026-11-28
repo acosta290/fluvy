@@ -155,6 +155,9 @@ const BUDGETS = {
   // the Rooms card (1.23, #225): its card, where the house's rooms open and its English; its rounds are the quick
   // actions', the rooms' glyphs it draws their set's (`glyphs-rooms`). Measured at 4.4 KB
   rooms: 8192,
+  // the Waste collection card (1.27, #282): its card, what it reads of a type's sensor or calendar, the kinds of waste
+  // and their glyphs, and its English; the calendars' events are the calendar card's
+  waste: 8192,
   // what each card is (1.22, #193): the line the card picker's search reads and Customise's list says under each name,
   // in English, which left core; measured at 3.6 KB. 5 KB since 2026-11-20 (1.23: the Compass, Rounds, Heating schedule,
   // Thermostats and Rooms cards' lines): measured at 4.0 KB

@@ -741,6 +741,7 @@
     "rooms": "Všetky miestnosti v jednej karte: ikona, názov, teplota a vlhkosť každej z nich a jej rýchle akcie na konci; ťuknutie otvorí stránku miestnosti.",
     "thermostats": "Všetky termostaty domu alebo miestnosti na jednej karte: teplota každej miestnosti, čo práve robí, jeho predvoľba a cieľ, okrúhle tlačidlá a voliteľne − a +, s tlačidlom Vypnúť všetko a predvoľbami pre celý dom.",
     "schedule": "Týždeň kúrenia miestnosti na pomocníkovi Rozvrh v Home Assistant: čiara na každý deň vo farbách predvolieb, Komfort, Eko a Preč s ich teplotami, upravené časy, deň skopírovaný na ďalšie, plán zapnutý alebo vypnutý.",
+    "waste": "Dni, keď sa vykladajú smetné nádoby, z integrácií Afvalwijzer, Waste Collection Schedule a Garbage Collection, zo snímača dátumu alebo z kalendára: najbližší vývoz veľkým písmom, ďalšie dva týždne na čiare, riadok pre každý druh s jeho dňom a zostávajúcimi dňami a tiež pripomienka večer vopred.",
     "stack": "Ľubovoľné karty ako jeden blok na jednej ploche: pod sebou alebo vedľa seba, bez medzery medzi nimi."
   },
   "chart-card": {
@@ -1992,6 +1993,7 @@
     "rooms": "Miestnosti",
     "thermostats": "Termostaty",
     "schedule": "Plán kúrenia",
+    "waste": "Vývoz odpadu",
     "stack": "Zásobník"
   },
   "alarm": {
@@ -3996,6 +3998,28 @@
     "on_map_helper": "Prázdne: kreslí sa na mape",
     "preset_tap_helper": "Prázdne: uprace to, čo uvádza. Vlastná akcia dostane jej čísla ako [[selection]], [[point_x]], [[point_y]] a [[repeats]], prípadne čísla vybrané na mape, ak neuvádza nič",
     "preset_hold_helper": "Prázdne: zobrazí sa na mape"
+  },
+  "waste": {
+    "title": "Dni vývozu",
+    "next": "Najbližší vývoz",
+    "next_short": "Najbližší",
+    "two_weeks": "Ďalšie dva týždne",
+    "tonight": "Vyložiť dnes večer",
+    "tonight_short": "Dnes večer",
+    "now": "Vyložiť teraz",
+    "now_short": "Teraz",
+    "no_date": "Bez dátumu",
+    "empty": "Žiadne vývozy",
+    "empty_hint": "Pridajte smetné nádoby v nastaveniach karty",
+    "types": "Druhy odpadu",
+    "relative": "Zostávajúce dni",
+    "sort": "Poradie",
+    "soonest": "Najbližšie prvé",
+    "as_written": "Ako je zapísané",
+    "reminder": "Pripomenúť večer vopred",
+    "reminder_from": "Večer od",
+    "reminder_until": "V deň vývozu do",
+    "match": "Kľúčové slová"
   },
   "stack": {
     "editor.direction": "Smer",

@@ -741,6 +741,7 @@
     "rooms": "Všechny místnosti v jedné kartě: ikona, název, teplota a vlhkost každé z nich a její rychlé akce na konci; klepnutí otevře stránku místnosti.",
     "thermostats": "Všechny termostaty domu nebo místnosti na jedné kartě: teplota každé místnosti, co právě dělá, jeho předvolba a cíl, kulatá tlačítka a volitelně − a +, s tlačítkem Vypnout vše a předvolbami pro celý dům.",
     "schedule": "Týden vytápění místnosti na pomocníkovi Časový plán v Home Assistant: čára pro každý den v barvách předvoleb, Komfort, Eko a Pryč s jejich teplotami, upravené časy, den zkopírovaný na další, plán zapnutý nebo vypnutý.",
+    "waste": "Dny, kdy se vystavují popelnice, z integrací Afvalwijzer, Waste Collection Schedule a Garbage Collection, ze senzoru data nebo z kalendáře: příští svoz velkým písmem, příští dva týdny na čáře, řádek pro každý druh s jeho dnem a zbývajícími dny a také připomínka večer předem.",
     "stack": "Libovolné karty jako jeden blok na jedné ploše: pod sebou nebo vedle sebe, bez mezery mezi nimi."
   },
   "chart-card": {
@@ -1992,6 +1993,7 @@
     "rooms": "Místnosti",
     "thermostats": "Termostaty",
     "schedule": "Plán vytápění",
+    "waste": "Svoz odpadu",
     "stack": "Zásobník"
   },
   "alarm": {
@@ -3996,6 +3998,28 @@
     "on_map_helper": "Prázdné: kreslí se na mapě",
     "preset_tap_helper": "Prázdné: uklidí to, co uvádí. Vlastní akce dostane její čísla jako [[selection]], [[point_x]], [[point_y]] a [[repeats]], případně čísla vybraná na mapě, pokud neuvádí nic",
     "preset_hold_helper": "Prázdné: zobrazí se na mapě"
+  },
+  "waste": {
+    "title": "Dny svozu",
+    "next": "Příští svoz",
+    "next_short": "Příští",
+    "two_weeks": "Příští dva týdny",
+    "tonight": "Vystavit dnes večer",
+    "tonight_short": "Dnes večer",
+    "now": "Vystavit nyní",
+    "now_short": "Nyní",
+    "no_date": "Žádné datum",
+    "empty": "Žádné svozy",
+    "empty_hint": "Přidejte popelnice v nastavení karty",
+    "types": "Druhy odpadu",
+    "relative": "Zbývající dny",
+    "sort": "Pořadí",
+    "soonest": "Nejbližší první",
+    "as_written": "Jak je zapsáno",
+    "reminder": "Připomenout večer předem",
+    "reminder_from": "Večer od",
+    "reminder_until": "V den svozu do",
+    "match": "Klíčová slova"
   },
   "stack": {
     "editor.direction": "Směr",

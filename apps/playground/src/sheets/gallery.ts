@@ -44,6 +44,7 @@ import { sheet as thermostats } from './thermostats.js';
 import { sheet as usage } from './usage.js';
 import { sheet as vacuumMap } from './vacuum-map.js';
 import { sheet as vehicle } from './vehicle.js';
+import { sheet as waste } from './waste.js';
 import { sheet as web } from './web.js';
 
 /**
@@ -131,6 +132,7 @@ export const sheet: SheetSpec = {
     roomsCard,
     vacuumMap,
     stack,
+    waste,
     // last: its own answers to the Energy dashboard's questions are the balance sheet's, which must not come first
     swipe,
   ],

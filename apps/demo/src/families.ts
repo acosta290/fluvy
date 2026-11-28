@@ -66,7 +66,7 @@ export const FAMILIES: readonly Family[] = [
     sheets: ['chart-styles', 'animated', 'chart', 'chart-states'],
   },
   { key: 'media', label: 'family.media', glyph: 'speaker', sheets: ['media', 'remote'] },
-  { key: 'time', label: 'family.time', glyph: 'clock', sheets: ['clocks', 'calendar'] },
+  { key: 'time', label: 'family.time', glyph: 'clock', sheets: ['clocks', 'calendar', 'waste'] },
   {
     key: 'helpers',
     label: 'family.helpers',
@@ -184,6 +184,7 @@ export const CARD_GROUPS: readonly CardGroup[] = [
       'actions',
       'clock',
       'calendar',
+      'waste',
       'readouts',
       'helpers',
       'updates',

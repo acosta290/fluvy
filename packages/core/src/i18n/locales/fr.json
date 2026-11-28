@@ -2171,6 +2171,7 @@
     "rooms": "Toutes les pièces dans une carte : l’icône, le nom, la température et l’humidité de chacune, et ses actions rapides au bout ; un appui ouvre la page de la pièce.",
     "thermostats": "Tous les thermostats de la maison ou d’une pièce sur une carte : la température de chaque pièce, ce que fait chacun, son préréglage et sa consigne, des boutons ronds et, au choix, − et +, avec Tout éteindre et les préréglages pour toute la maison.",
     "schedule": "La semaine de chauffage d’une pièce sur l’entrée Planification de Home Assistant : une ligne par jour aux couleurs de ses préréglages, Confort, Éco et Absent avec leurs températures, ses horaires modifiés, un jour copié sur d’autres, le programme activé ou non.",
+    "waste": "Les jours où sortir les poubelles, depuis Afvalwijzer, Waste Collection Schedule, Garbage Collection, un capteur de date ou un calendrier : la prochaine collecte en grand, les deux prochaines semaines sur une ligne, une ligne par type avec son jour et les jours restants, et un rappel la veille au soir.",
     "stack": "N’importe quelles cartes en un seul bloc sur une seule surface : l’une sous l’autre ou côte à côte, sans espace entre elles."
   },
   "time": {
@@ -2652,6 +2653,7 @@
     "rooms": "Pièces",
     "thermostats": "Thermostats",
     "schedule": "Programme de chauffage",
+    "waste": "Collecte des déchets",
     "stack": "Pile"
   },
   "appliance": {
@@ -3932,6 +3934,28 @@
     "on_map_helper": "Vide : tracé sur la carte",
     "preset_tap_helper": "Vide : il nettoie ce qu’il nomme. Une action à vous reçoit ses nombres dans [[selection]], [[point_x]], [[point_y]] et [[repeats]], ou ceux choisis sur la carte s’il ne nomme rien",
     "preset_hold_helper": "Vide : il est montré sur la carte"
+  },
+  "waste": {
+    "title": "Jours de collecte",
+    "next": "Prochaine collecte",
+    "next_short": "Prochaine",
+    "two_weeks": "Deux prochaines semaines",
+    "tonight": "À sortir ce soir",
+    "tonight_short": "Ce soir",
+    "now": "À sortir maintenant",
+    "now_short": "Maintenant",
+    "no_date": "Aucune date",
+    "empty": "Aucune collecte",
+    "empty_hint": "Ajoutez les bacs dans les réglages de la carte",
+    "types": "Types de déchets",
+    "relative": "Les jours restants",
+    "sort": "Ordre",
+    "soonest": "Les plus proches d’abord",
+    "as_written": "Dans l’ordre saisi",
+    "reminder": "Rappeler la veille au soir",
+    "reminder_from": "Le soir à partir de",
+    "reminder_until": "Le jour même jusqu’à",
+    "match": "Mots-clés"
   },
   "stack": {
     "editor.direction": "Direction",

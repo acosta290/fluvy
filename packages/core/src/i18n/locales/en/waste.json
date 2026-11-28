@@ -1,0 +1,24 @@
+{
+  "waste": {
+    "title": "Collection days",
+    "next": "Next collection",
+    "next_short": "Next",
+    "two_weeks": "Next two weeks",
+    "tonight": "Put out tonight",
+    "tonight_short": "Tonight",
+    "now": "Put out now",
+    "now_short": "Now",
+    "no_date": "No date",
+    "empty": "No collections",
+    "empty_hint": "Add the bins in the card’s settings",
+    "types": "Types",
+    "relative": "Days to go",
+    "sort": "Order",
+    "soonest": "Soonest first",
+    "as_written": "As written",
+    "reminder": "Remind the evening before",
+    "reminder_from": "Evening from",
+    "reminder_until": "On the day until",
+    "match": "Matching words"
+  }
+}

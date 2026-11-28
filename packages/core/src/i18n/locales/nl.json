@@ -2171,6 +2171,7 @@
     "rooms": "Alle kamers in één kaart: van elke kamer het pictogram, de naam, de temperatuur en de luchtvochtigheid, en aan het eind de snelle acties; een tik opent de pagina van de kamer.",
     "thermostats": "Alle thermostaten van het huis of een ruimte op één kaart: de temperatuur van elke kamer, wat hij doet, zijn preset en zijn doel, ronde knoppen en naar keuze − en +, met Alles uit en de presets voor het hele huis.",
     "schedule": "De verwarmingsweek van een kamer op de schemahelper van Home Assistant: een lijn per dag in de kleuren van de voorinstellingen, Comfort, Eco en Afwezig met hun temperaturen, tijden bewerkt, een dag naar andere gekopieerd, het schema aan of uit.",
+    "waste": "De dagen dat de containers aan de straat gaan, uit Afvalwijzer, Waste Collection Schedule, Garbage Collection, een datumsensor of een agenda: de volgende ophaaldag in grote letters, de komende twee weken op een lijn, een rij per afvalsoort met de dag en de dagen te gaan, en een herinnering de avond ervoor.",
     "stack": "Willekeurige kaarten als één blok op één vlak: onder elkaar of naast elkaar, zonder ruimte ertussen."
   },
   "time": {
@@ -2652,6 +2653,7 @@
     "rooms": "Kamers",
     "thermostats": "Thermostaten",
     "schedule": "Verwarmingsschema",
+    "waste": "Afvalinzameling",
     "stack": "Stapel"
   },
   "appliance": {
@@ -3932,6 +3934,28 @@
     "on_map_helper": "Leeg: wordt op de kaart getekend",
     "preset_tap_helper": "Leeg: maakt schoon wat hij noemt. Een eigen actie krijgt zijn getallen als [[selection]], [[point_x]], [[point_y]] en [[repeats]], of die op de kaart zijn gekozen als hij niets noemt",
     "preset_hold_helper": "Leeg: wordt op de kaart getoond"
+  },
+  "waste": {
+    "title": "Ophaaldagen",
+    "next": "Volgende ophaaldag",
+    "next_short": "Volgende",
+    "two_weeks": "Komende twee weken",
+    "tonight": "Vanavond buitenzetten",
+    "tonight_short": "Vanavond",
+    "now": "Nu buitenzetten",
+    "now_short": "Nu",
+    "no_date": "Geen datum",
+    "empty": "Geen ophaaldagen",
+    "empty_hint": "Voeg containers toe in de instellingen van de kaart",
+    "types": "Afvalsoorten",
+    "relative": "Dagen te gaan",
+    "sort": "Volgorde",
+    "soonest": "Eerstvolgende bovenaan",
+    "as_written": "Zoals ingevoerd",
+    "reminder": "De avond ervoor herinneren",
+    "reminder_from": "Avond vanaf",
+    "reminder_until": "Op de dag tot",
+    "match": "Zoekwoorden"
   },
   "stack": {
     "editor.direction": "Richting",

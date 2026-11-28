@@ -2171,6 +2171,7 @@
     "rooms": "Todos os cômodos em um cartão: o ícone, o nome, a temperatura e a umidade de cada um e suas ações rápidas no fim; um toque abre a página do cômodo.",
     "thermostats": "Todos os termostatos da casa ou de um cômodo em um cartão: a temperatura de cada cômodo, o que está fazendo, sua predefinição e seu alvo, botões redondos e, se quiser, − e +, com Desligar todos e as predefinições para a casa toda.",
     "schedule": "A semana de aquecimento de um cômodo no auxiliar de agendamento do Home Assistant: uma linha por dia nas cores das suas predefinições, Conforto, Eco e Ausente com suas temperaturas, horários editados, um dia copiado para outros, a agenda ligada ou desligada.",
+    "waste": "Os dias em que o lixo vai para a rua, a partir de Afvalwijzer, Waste Collection Schedule, Garbage Collection, um sensor de data ou um calendário: a próxima coleta em letras grandes, as próximas duas semanas em uma linha, uma linha por tipo com o seu dia e os dias restantes, e um lembrete na noite anterior.",
     "stack": "Quaisquer cartões como um só bloco numa só superfície: um embaixo do outro ou lado a lado, sem espaço entre eles."
   },
   "time": {
@@ -2652,6 +2653,7 @@
     "rooms": "Cômodos",
     "thermostats": "Termostatos",
     "schedule": "Agenda de aquecimento",
+    "waste": "Coleta de lixo",
     "stack": "Pilha"
   },
   "appliance": {
@@ -3932,6 +3934,28 @@
     "on_map_helper": "Vazio: desenhada no mapa",
     "preset_tap_helper": "Vazio: limpa o que ela nomeia. Uma ação sua recebe os números dela como [[selection]], [[point_x]], [[point_y]] e [[repeats]], ou os escolhidos no mapa se ela não nomear nada",
     "preset_hold_helper": "Vazio: é mostrada no mapa"
+  },
+  "waste": {
+    "title": "Dias de coleta",
+    "next": "Próxima coleta",
+    "next_short": "Próxima",
+    "two_weeks": "Próximas duas semanas",
+    "tonight": "Colocar hoje à noite",
+    "tonight_short": "Hoje à noite",
+    "now": "Colocar agora",
+    "now_short": "Agora",
+    "no_date": "Sem data",
+    "empty": "Sem coletas",
+    "empty_hint": "Adicione as lixeiras nas configurações do cartão",
+    "types": "Tipos de lixo",
+    "relative": "Os dias restantes",
+    "sort": "Ordem",
+    "soonest": "Primeiro as mais próximas",
+    "as_written": "Na ordem escrita",
+    "reminder": "Lembrar na noite anterior",
+    "reminder_from": "À noite a partir de",
+    "reminder_until": "No dia até",
+    "match": "Palavras-chave"
   },
   "stack": {
     "editor.direction": "Direção",

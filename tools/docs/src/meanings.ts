@@ -690,6 +690,20 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'todo.entity': 'The to-do list the card shows.',
   'timer.entity': 'The timer the card shows and controls.',
   'updates.entities': 'The update entities the card lists; left out, every one of the house.',
+  'waste.days': 'How many days the line ahead spans.',
+  'waste.label':
+    'What ends each row: the days to go ("In 4 days"), or the date, the days to go then under the name.',
+  'waste.reminder':
+    'Says to put a type out the evening before its collection, and on the day until `reminder_until`.',
+  'waste.reminder_from': 'When the evening before a collection begins.',
+  'waste.reminder_until':
+    'Until when the reminder stays on the collection’s own day; left out, the evening before alone.',
+  'waste.show_next': 'Shows the next collection in large type, with its day and the days to go.',
+  'waste.show_rows': 'Shows a row a type, with its day and the days to go.',
+  'waste.show_timeline': 'Shows the days ahead as a line, a marker on each day with a collection.',
+  'waste.sort': 'Orders the rows by their next collection, the soonest first, or as written.',
+  'waste.subtitle':
+    'The line under the title: your own words, an entity’s state or a template. Left out, the house’s name.',
   'vacuum.show_battery': 'Shows the robot’s battery.',
   'vacuum.show_suction': 'Shows the suction’s chips.',
   'vacuum.map':
@@ -844,6 +858,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'thermostats.thermostats[]':
     'The thermostats, in this order; left out, every climate of the area, else of the house.',
   'scenes.scenes[]': 'The scenes, in the order they are drawn.',
+  'waste.types[]':
+    'The types of waste, each a sensor that says its next collection (a date, or the days to it), a date helper or a calendar.',
   'schedule.presets[]': 'How a preset looks on this card: its name, icon and colour, by its key.',
   'sensor.entities[]': 'Up to two more sensors drawn on the same chart.',
   'stat-tiles.rows[]': 'Rows under the tiles.',
@@ -1104,6 +1120,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'Shows this round’s state under its icon, or hides it, whatever the layout says.',
   'schedule.presets[].preset':
     'The preset’s key: comfort, eco, away, home, sleep, boost, activity, or the name of one of your own.',
+  'waste.types[].match':
+    'Where one calendar or one sensor says several types: the words that tell this one (`Paper`). Left out, all of them.',
   'thermostats.thermostats[].rounds':
     'Rounds of its own after the one that opens it, each an entity with its own icon and actions: a schedule’s view, a window.',
   'vehicle.controls[].control':

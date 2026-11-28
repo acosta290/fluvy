@@ -204,10 +204,14 @@ export function optionsOf(
     Object.entries(own).filter(([key, value]) => !automatic(key, value) && !spare(key, value)),
   );
 
-  const fields = new Map(fieldsOf(form.schema).map((field) => [field.name, field]));
+  // the fields the editor shows it: of a key two layouts each have their own (a tile's tap, a head's), the one it acts
+  const asked = { ...defaults, ...own };
+  const fields = new Map(
+    fieldsOf(visibleFields(form.schema, asked, hass)).map((field) => [field.name, field]),
+  );
   const unset = new Set<string>();
   const full: Record<string, unknown> = { type: own['type'] };
-  for (const key of shownKeys(form, lists, { ...defaults, ...own }, hass)) {
+  for (const key of shownKeys(form, lists, asked, hass)) {
     if (key in own) full[key] = own[key];
     else if (empty(defaults[key])) {
       unset.add(key);

@@ -2171,6 +2171,7 @@
     "rooms": "Todas as divisões num cartão: o ícone, o nome, a temperatura e a humidade de cada uma e as suas ações rápidas no fim; um toque abre a página da divisão.",
     "thermostats": "Todos os termóstatos da casa ou de uma divisão num cartão: a temperatura de cada divisão, o que está a fazer, a sua predefinição e o seu alvo, botões redondos e, se quiser, − e +, com Desligar todos e as predefinições para a casa toda.",
     "schedule": "A semana de aquecimento de uma divisão no auxiliar de horário do Home Assistant: uma linha por dia nas cores das suas predefinições, Conforto, Eco e Ausente com as suas temperaturas, horas editadas, um dia copiado para outros, o horário ligado ou desligado.",
+    "waste": "Os dias em que o lixo vai para a rua, a partir de Afvalwijzer, Waste Collection Schedule, Garbage Collection, um sensor de data ou um calendário: a próxima recolha em letra grande, as próximas duas semanas numa linha, uma linha por tipo com o seu dia e os dias que faltam, e um lembrete na noite anterior.",
     "stack": "Quaisquer cartões como um só bloco numa só superfície: uns por baixo dos outros ou lado a lado, sem espaço entre eles."
   },
   "time": {
@@ -2652,6 +2653,7 @@
     "rooms": "Divisões",
     "thermostats": "Termóstatos",
     "schedule": "Horário de aquecimento",
+    "waste": "Recolha de resíduos",
     "stack": "Pilha"
   },
   "appliance": {
@@ -3932,6 +3934,28 @@
     "on_map_helper": "Vazio: desenhada no mapa",
     "preset_tap_helper": "Vazio: limpa o que ela indica. Uma ação sua recebe os números dela como [[selection]], [[point_x]], [[point_y]] e [[repeats]], ou os escolhidos no mapa se ela não indicar nada",
     "preset_hold_helper": "Vazio: é mostrada no mapa"
+  },
+  "waste": {
+    "title": "Dias de recolha",
+    "next": "Próxima recolha",
+    "next_short": "Próxima",
+    "two_weeks": "Próximas duas semanas",
+    "tonight": "Pôr na rua esta noite",
+    "tonight_short": "Esta noite",
+    "now": "Pôr na rua agora",
+    "now_short": "Agora",
+    "no_date": "Sem data",
+    "empty": "Sem recolhas",
+    "empty_hint": "Adicione os contentores nas definições do cartão",
+    "types": "Tipos de resíduo",
+    "relative": "Os dias que faltam",
+    "sort": "Ordem",
+    "soonest": "Primeiro as mais próximas",
+    "as_written": "Pela ordem escrita",
+    "reminder": "Lembrar na noite anterior",
+    "reminder_from": "À noite a partir das",
+    "reminder_until": "No próprio dia até às",
+    "match": "Palavras-chave"
   },
   "stack": {
     "editor.direction": "Direção",

@@ -3661,6 +3661,56 @@ through the rounds' row (§ Rounds), as the room lights' rounds are drawn, its p
 - **Its height is its config's** (and the house's where it lists none): 20 and the head, the chips' rows, the rows or
   the tiles' rows, 20; a row never stacks, so the stepper and the rounds change nothing.
 
+## Waste collection (1.27, #282)
+
+The days the bins go out, as @Gnomi2's picture draws them (`fluvy-waste-card`): a type of waste is an entity that
+says its next collection, and the card says when, in days the house counts.
+
+- **The head** is the header pattern: the bin in the card's tone (quiet while no type can be read), "Collection days"
+  (the card's `title`), and under it the person's own line (`subtitle`) or the house's name.
+- **The next collection** is a well (the inner tiles' fill, radius 16, 16 in): its label (`.fv-label`, "Next
+  collection"; untracked, then "Next" where its words would not hold), the types collected then in large type (40/600
+  on a 44 line, -0.02 em; 32, then 24 where their names would not hold, a name's ellipsis past that; two of a day said
+  as the language lists them, "Residual and Organic"), and 4 under it its day with the days to go on a 20 line
+  ("Monday 30 November · in 4 days", then "Monday 30 Nov", "Mon 30 Nov", "30 Nov", then the days alone). 120 tall.
+- **The days ahead** (`days`, 14 by default, 7 to 31): their words ("Next two weeks", else "Next 21 days"), 8 under
+  them the line (4 tall, the hairline's colour, radius 2) with a marker on each day that has a collection (16, radius
+  6, its type's colour, the neutral types' in the secondary ink; several types of one day side by side in one marker;
+  a ring of the card's fill sets a marker off its neighbour), its ends half a marker in; under it "today", the middle
+  day and the last (12/500, secondary). A type its entity lists several days of (a calendar, Waste Collection Schedule's
+  list) has a marker on each. 64 tall; read aloud as the days it marks.
+- **A row a type**: an inner tile 60 tall (radius 16; its 44 circle 8 in, its end 12 from its end, 8 between two),
+  its glyph in its colour on the colour's fill (a type of no colour: the card's fill on the well, the inner tiles'
+  rule), its name over its day, and the days to go at its end (16/600) in its colour's text ink ("In 4 days";
+  "Today", "Tomorrow" capitalised there, in lower case after a date); the row washed in its colour at rest with the
+  fill's hairline (the `tint: always` wash of an inner tile). `label: date` swaps them: the date at the end, the days
+  to go under the name. Every row's day takes one form, the longest each line holds; where an end would leave a name
+  under 96 the circles give way, then the ends join their lines ("In 4 days · 21 Sep"). The rows are the soonest first
+  (`sort: none`: as written), a type with no day after them.
+- **A type's look** is its own `icon` and `color`, else the person's icon in Home Assistant, else its kind's, told by
+  its name's words in the languages Fluvy speaks (`waste/kinds.ts`, the longest of overlapping words winning): residual
+  the bin in no colour, organic the leaf in green, paper a newspaper in blue, packaging a bottle in yellow, glass a
+  stemmed glass in teal (three glyphs of the set's hand, added by the card's chunk), recycling the outdoors' arrows in
+  blue (`fluvy:recycle`, outlined as Home Assistant fetches it); of two kinds' words the first listed wins ("paper
+  recycling" is paper).
+- **The reminder** (`reminder`, off): from `reminder_from` (18:00) the evening before a collection, and on its day
+  until `reminder_until` where one is set, the panel's label says "Put out tonight" ("Put out now"; "Tonight", "Now"
+  in a narrow well) in the type's text ink, the well washed in its colour with its hairline; the next collection
+  hidden, the head's line says it ("**Put out tonight** · Organic"); a tile's line says it on the tile's wash.
+- **What it reads, never guessed** (`waste/sources.ts`): a sensor's state as a date or a date and time (a timestamp's
+  UTC read on the house's wall), its `next_date`, the dates it lists (Waste Collection Schedule's details, each type by
+  its `match`), the days it counts (`days_until_collection_date`, `daysTo`, `days`), a whole number of days; a
+  calendar's events from yesterday to a year on (the calendar card's reads, shared), a type by its events' words. A
+  day is the house's (`time_zone`), counted from the start of today. A type that says nothing it can read keeps its
+  row: "No date" and a dash; out of reach the row is dashed ("Unavailable", "Not found" and the ban glyph), quiet where
+  the card is.
+- **Compact** (`variant: compact`): the head and the next collection, 220 at a 360 column. **Tile** (`tile`): the
+  compact tile (76), the next type's glyph in its colour, its name, the days to go and its day ("In 4 days · Mon 30
+  Nov", giving way from its end); its circle gives its room to the words where they would not hold beside it.
+- **Heights from the config alone**: 20, the head's 44, then each part shown 16 under the one before (the well's 120,
+  the days ahead's 64, the rows' 60 a type and 8 between), 20; the empty panel and its hint where no type is listed.
+  Out of reach, unread or empty, the same parts at the same size.
+
 ## Template (1.10)
 
 The template card (#59) is the tile card's tile — compact (76, the default), mini (108) or large (168), the same

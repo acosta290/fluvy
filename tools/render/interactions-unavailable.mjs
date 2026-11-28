@@ -139,6 +139,8 @@ const SOURCES = {
   // a moving gauge in a half card, and the wind's at full width (18 km/h, its day's figures): its window's row and its
   // signed ring laid out by what the card can write, never by what it writes now
   'fluvy-gauge-card': ['stub', ['animated', 'Moving · tiles', 0], ['animated', 'Moving · air', 1]],
+  // its stub finds the house's collection sensors (#282); his three with the place, and a calendar's types
+  'fluvy-waste-card': ['stub', ['waste', 'Collection days', 0], ['waste', 'A calendar', 0]],
 };
 
 /**

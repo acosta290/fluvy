@@ -40,6 +40,7 @@ import type vacuum from './locales/en/vacuum.json';
 import type vacuumEditor from './locales/en/vacuum-editor.json';
 import type vacuumMap from './locales/en/vacuum-map.json';
 import type vehicle from './locales/en/vehicle.json';
+import type waste from './locales/en/waste.json';
 import type web from './locales/en/web.json';
 
 /**
@@ -92,6 +93,7 @@ export type Catalogue = typeof core &
   typeof vacuumEditor &
   typeof vacuumMap &
   typeof vehicle &
+  typeof waste &
   typeof web;
 
 export type Namespace = keyof Catalogue;

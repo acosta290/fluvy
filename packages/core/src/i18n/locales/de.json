@@ -2171,6 +2171,7 @@
     "rooms": "Alle Räume in einer Karte: Symbol, Name, Temperatur und Luftfeuchtigkeit jedes Raums und seine Schnellaktionen am Ende; Antippen öffnet die Seite des Raums.",
     "thermostats": "Alle Thermostate des Hauses oder eines Raums auf einer Karte: die Temperatur jedes Raums, was jedes gerade tut, seine Voreinstellung und sein Ziel, runde Tasten und auf Wunsch − und +, dazu „Alle aus“ und die Voreinstellungen für das ganze Haus.",
     "schedule": "Die Heizwoche eines Raums auf dem Zeitplan-Helfer von Home Assistant: eine Zeitleiste pro Tag in den Farben der Voreinstellungen, Komfort, Eco und Abwesend mit ihren Temperaturen, Zeiten bearbeiten, einen Tag auf andere kopieren, den Plan ein- oder ausschalten.",
+    "waste": "Die Tage, an denen die Tonnen rausgestellt werden, aus Afvalwijzer, Waste Collection Schedule, Garbage Collection, einem Datumssensor oder einem Kalender: die nächste Abfuhr in großer Schrift, die nächsten zwei Wochen auf einer Linie, eine Zeile je Abfallart mit ihrem Tag und den verbleibenden Tagen sowie eine Erinnerung am Vorabend.",
     "stack": "Beliebige Karten als ein Block auf einer Fläche: untereinander oder nebeneinander, ohne Abstand dazwischen."
   },
   "time": {
@@ -2652,6 +2653,7 @@
     "rooms": "Räume",
     "thermostats": "Thermostate",
     "schedule": "Heizplan",
+    "waste": "Müllabfuhr",
     "stack": "Stapel"
   },
   "appliance": {
@@ -3932,6 +3934,28 @@
     "on_map_helper": "Leer: wird auf der Karte gezeichnet",
     "preset_tap_helper": "Leer: reinigt, was sie nennt. Eine eigene Aktion erhält ihre Zahlen als [[selection]], [[point_x]], [[point_y]] und [[repeats]], oder die auf der Karte gewählten, wenn sie nichts nennt",
     "preset_hold_helper": "Leer: wird auf der Karte gezeigt"
+  },
+  "waste": {
+    "title": "Abfuhrtermine",
+    "next": "Nächste Abfuhr",
+    "next_short": "Nächste",
+    "two_weeks": "Nächste zwei Wochen",
+    "tonight": "Heute Abend rausstellen",
+    "tonight_short": "Heute Abend",
+    "now": "Jetzt rausstellen",
+    "now_short": "Jetzt",
+    "no_date": "Kein Datum",
+    "empty": "Keine Abfuhrtermine",
+    "empty_hint": "Tonnen in den Karteneinstellungen hinzufügen",
+    "types": "Abfallarten",
+    "relative": "Verbleibende Tage",
+    "sort": "Reihenfolge",
+    "soonest": "Nächste zuerst",
+    "as_written": "Wie eingetragen",
+    "reminder": "Am Vorabend erinnern",
+    "reminder_from": "Abends ab",
+    "reminder_until": "Am Abfuhrtag bis",
+    "match": "Suchbegriffe"
   },
   "stack": {
     "editor.direction": "Richtung",

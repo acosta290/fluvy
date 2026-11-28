@@ -99,6 +99,7 @@ To write a card’s configuration, read its page: it has the card’s picture, t
 
 - [Clock](https://raw.githubusercontent.com/acosta290/fluvy/main/docs/cards/clock.md): `custom:fluvy-clock-card`. Analog or digital, hero, side or tile, with or without weather.
 - [Calendar](https://raw.githubusercontent.com/acosta290/fluvy/main/docs/cards/calendar.md): `custom:fluvy-calendar-card`. Agenda, month, week, month + day, timeline, upcoming or tile.
+- [Waste collection](https://raw.githubusercontent.com/acosta290/fluvy/main/docs/cards/waste.md): `custom:fluvy-waste-card`. The days the bins go out, from Afvalwijzer, Waste Collection Schedule, Garbage Collection, a date sensor or a calendar: the next collection in large type, the next two weeks on a line, a row a type with its day and the days to go, and a reminder the evening before.
 
 ## Guides
 

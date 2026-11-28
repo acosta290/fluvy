@@ -858,6 +858,7 @@
     "rooms": "房間總覽",
     "thermostats": "溫控器總覽",
     "schedule": "暖氣排程",
+    "waste": "垃圾清運",
     "stack": "堆疊"
   },
   "activity": {
@@ -1584,6 +1585,7 @@
     "rooms": "所有房間集中在一張卡片：每個房間的圖示、名稱、溫度與濕度，以及列尾的快速操作；輕觸即開啟該房間的頁面。",
     "thermostats": "全屋或某個房間的所有溫控器集中在一張卡片：每個房間的溫度、運作狀態、預置與目標溫度、圓形按鈕及可選的 − 與 +，並有全屋的「全部關閉」與預置。",
     "schedule": "房間的一週暖氣排程，使用 Home Assistant 原生的排程輔助項目：每天一條以預置顏色標示的時間軸，舒適、節能與離家各附溫度，可編輯時段、把某天複製到其他天，並可開啟或關閉排程。",
+    "waste": "垃圾該拿出去的日子，資料來自 Afvalwijzer、Waste Collection Schedule、Garbage Collection、日期感測器或行事曆：以大字顯示下次清運，在一條線上顯示未來兩週，每種類型一列並附日期與剩餘天數，以及前一晚的提醒。",
     "stack": "把任意卡片合成一塊，放在同一個底面上：上下排列或並排，中間不留間隙。"
   },
   "chart-card": {
@@ -3932,6 +3934,28 @@
     "on_map_helper": "留空：繪製在地圖上",
     "preset_tap_helper": "留空：清掃其指定的位置。自訂操作會以 [[selection]]、[[point_x]]、[[point_y]] 與 [[repeats]] 取得其數值；未指定時則使用在地圖上選取的數值",
     "preset_hold_helper": "留空：顯示在地圖上"
+  },
+  "waste": {
+    "title": "垃圾清運日",
+    "next": "下次清運",
+    "next_short": "下次",
+    "two_weeks": "未來兩週",
+    "tonight": "今晚拿出去",
+    "tonight_short": "今晚",
+    "now": "現在拿出去",
+    "now_short": "現在",
+    "no_date": "沒有日期",
+    "empty": "沒有清運",
+    "empty_hint": "在卡片設定中新增垃圾桶",
+    "types": "垃圾類型",
+    "relative": "剩餘天數",
+    "sort": "順序",
+    "soonest": "最近的優先",
+    "as_written": "依輸入順序",
+    "reminder": "前一晚提醒",
+    "reminder_from": "前一晚開始時間",
+    "reminder_until": "當天截止時間",
+    "match": "比對關鍵字"
   },
   "stack": {
     "editor.direction": "方向",

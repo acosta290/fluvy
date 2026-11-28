@@ -723,6 +723,7 @@
     "rooms": "一张卡片显示所有房间：每个房间的图标、名称、温度和湿度，末尾是它的快捷操作；轻点打开房间页面。",
     "thermostats": "将全屋或某个房间的所有温控器放在一张卡片中：每个房间的温度、运行状态、预设与目标温度、圆形按钮和可选的 − 与 +，以及全屋的“全部关闭”和预设。",
     "schedule": "基于 Home Assistant 计划辅助元素的房间供暖周计划：每天一条按预设着色的时间线，舒适、节能和离开及其温度，编辑时段，将某天复制到其他日子，开启或关闭计划。",
+    "waste": "垃圾桶该拿出去的日子，数据来自 Afvalwijzer、Waste Collection Schedule、Garbage Collection、日期传感器或日历：用大字显示下次收运，一条线上显示未来两周，每种类型一行并附日期和剩余天数，以及前一晚的提醒。",
     "stack": "把任意卡片合成一块，放在同一个底面上：上下排列或并排，中间不留间隙。"
   },
   "chart-card": {
@@ -1651,6 +1652,7 @@
     "rooms": "房间",
     "thermostats": "温控器列表",
     "schedule": "供暖计划",
+    "waste": "垃圾收运",
     "stack": "堆叠"
   },
   "alarm": {
@@ -3932,6 +3934,28 @@
     "on_map_helper": "留空：绘制在地图上",
     "preset_tap_helper": "留空：清扫其指定的位置。自定义动作会以 [[selection]]、[[point_x]]、[[point_y]] 和 [[repeats]] 获得其数值；未指定时则使用在地图上选定的数值",
     "preset_hold_helper": "留空：在地图上显示"
+  },
+  "waste": {
+    "title": "垃圾收运日",
+    "next": "下次收运",
+    "next_short": "下次",
+    "two_weeks": "未来两周",
+    "tonight": "今晚投放",
+    "tonight_short": "今晚",
+    "now": "现在投放",
+    "now_short": "现在",
+    "no_date": "无日期",
+    "empty": "暂无收运",
+    "empty_hint": "在卡片设置中添加垃圾桶",
+    "types": "垃圾类型",
+    "relative": "剩余天数",
+    "sort": "顺序",
+    "soonest": "最近的在前",
+    "as_written": "按填写顺序",
+    "reminder": "前一晚提醒",
+    "reminder_from": "前一晚开始时间",
+    "reminder_until": "当天截止时间",
+    "match": "匹配关键词"
   },
   "stack": {
     "editor.direction": "方向",

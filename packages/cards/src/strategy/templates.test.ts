@@ -255,8 +255,8 @@ describe('the dashboard templates', () => {
     // card, whose wind speed and its matching bearing sensor are a pairing only the person can name; and the Rounds
     // card (#224), whose picks are the person's own; the Heating schedule card (#229), whose week the person makes on
     // it, written into Home Assistant from its sheet; the Thermostats card (#230), new and the person's to place; the
-    // Rooms card (#225), whose rooms the dashboards draw as a Room card each; and the Stack card (#275), whose cards
-    // the person joins
+    // Rooms card (#225), whose rooms the dashboards draw as a Room card each; the Stack card (#275), whose cards the
+    // person joins; and the Waste collection card (#282), whose types are the person's to name
     const byHand = new Set([
       'custom:fluvy-scene-card',
       'custom:fluvy-automations-card',
@@ -276,6 +276,7 @@ describe('the dashboard templates', () => {
       'custom:fluvy-thermostats-card',
       'custom:fluvy-rooms-card',
       'custom:fluvy-stack-card',
+      'custom:fluvy-waste-card',
     ]);
     expect(
       CATALOGUE.map(([tag]) => `custom:${tag}`).filter(

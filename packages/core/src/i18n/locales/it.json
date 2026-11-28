@@ -2171,6 +2171,7 @@
     "rooms": "Tutte le stanze in una scheda: l’icona, il nome, la temperatura e l’umidità di ciascuna e le sue azioni rapide in fondo; un tocco apre la pagina della stanza.",
     "thermostats": "Tutti i termostati della casa o di una stanza in una scheda: la temperatura di ogni stanza, cosa sta facendo, la sua preimpostazione e il suo obiettivo, pulsanti tondi e, a scelta, − e +, con Spegni tutto e le preimpostazioni per tutta la casa.",
     "schedule": "La settimana di riscaldamento di una stanza sull’aiutante Programmazione di Home Assistant: una linea al giorno nei colori dei suoi preset, Comfort, Eco e Fuori casa con le loro temperature, orari modificati, un giorno copiato su altri, il programma acceso o spento.",
+    "waste": "I giorni in cui esporre i bidoni, da Afvalwijzer, Waste Collection Schedule, Garbage Collection, un sensore di data o un calendario: la prossima raccolta in grande, le prossime due settimane su una linea, una riga per tipo con il suo giorno e i giorni mancanti, e un promemoria la sera prima.",
     "stack": "Qualsiasi scheda come un unico blocco su un’unica superficie: una sotto l’altra o affiancate, senza spazio tra loro."
   },
   "time": {
@@ -2652,6 +2653,7 @@
     "rooms": "Stanze",
     "thermostats": "Termostati",
     "schedule": "Programma riscaldamento",
+    "waste": "Raccolta rifiuti",
     "stack": "Pila"
   },
   "appliance": {
@@ -3932,6 +3934,28 @@
     "on_map_helper": "Vuoto: disegnata sulla mappa",
     "preset_tap_helper": "Vuoto: pulisce ciò che indica. Una tua azione riceve i suoi numeri come [[selection]], [[point_x]], [[point_y]] e [[repeats]], o quelli scelti sulla mappa se non indica nulla",
     "preset_hold_helper": "Vuoto: viene mostrata sulla mappa"
+  },
+  "waste": {
+    "title": "Giorni di raccolta",
+    "next": "Prossima raccolta",
+    "next_short": "Prossima",
+    "two_weeks": "Prossime due settimane",
+    "tonight": "Da esporre stasera",
+    "tonight_short": "Stasera",
+    "now": "Da esporre ora",
+    "now_short": "Ora",
+    "no_date": "Nessuna data",
+    "empty": "Nessuna raccolta",
+    "empty_hint": "Aggiungi i bidoni nelle impostazioni della scheda",
+    "types": "Tipi di rifiuto",
+    "relative": "I giorni mancanti",
+    "sort": "Ordine",
+    "soonest": "Prima le più vicine",
+    "as_written": "Nell’ordine inserito",
+    "reminder": "Ricorda la sera prima",
+    "reminder_from": "La sera dalle",
+    "reminder_until": "Il giorno stesso fino alle",
+    "match": "Parole chiave"
   },
   "stack": {
     "editor.direction": "Direzione",

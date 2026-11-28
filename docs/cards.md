@@ -168,6 +168,6 @@ In YAML a card is `type: custom:fluvy-<name>-card` plus the entity or entities i
 <tbody><tr>
 <td align="center" valign="top" width="33%"><a href="cards/clock.md"><picture><source media="(prefers-color-scheme: dark)" srcset="images/cards/thumbs/clock-dark.webp"><img src="images/cards/thumbs/clock-light.webp" width="280" alt=""></picture><br><b>Clock</b></a><br>Analog or digital, hero, side or tile, with or without weather.</td>
 <td align="center" valign="top" width="33%"><a href="cards/calendar.md"><picture><source media="(prefers-color-scheme: dark)" srcset="images/cards/thumbs/calendar-dark.webp"><img src="images/cards/thumbs/calendar-light.webp" width="280" alt=""></picture><br><b>Calendar</b></a><br>Agenda, month, week, month + day, timeline, upcoming or tile.</td>
-<td align="center" valign="top" width="33%"></td>
+<td align="center" valign="top" width="33%"><a href="cards/waste.md"><picture><source media="(prefers-color-scheme: dark)" srcset="images/cards/thumbs/waste-dark.webp"><img src="images/cards/thumbs/waste-light.webp" width="280" alt=""></picture><br><b>Waste collection</b></a><br>The days the bins go out, from Afvalwijzer, Waste Collection Schedule, Garbage Collection, a date sensor or a calendar: the next collection in large type, the next two weeks on a line, a row a type with its day and the days to go, and a reminder the evening before.</td>
 </tr></tbody>
 </table>

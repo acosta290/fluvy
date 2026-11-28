@@ -2171,6 +2171,7 @@
     "rooms": "Todas las habitaciones en una tarjeta: el icono, el nombre, la temperatura y la humedad de cada una y sus acciones rápidas al final; un toque abre la página de la habitación.",
     "thermostats": "Todos los termostatos de la casa o de una habitación en una tarjeta: la temperatura de cada habitación, qué está haciendo, su preajuste y su objetivo, botones redondos y, si quieres, − y +, con Apagar todo y los preajustes para toda la casa.",
     "schedule": "La semana de calefacción de una habitación en el ayudante de horario de Home Assistant: una línea por día en los colores de sus preajustes, Confort, Eco y Ausente con sus temperaturas, sus horas editadas, un día copiado a otros, el horario encendido o apagado.",
+    "waste": "Los días en que se sacan los cubos, desde Afvalwijzer, Waste Collection Schedule, Garbage Collection, un sensor de fecha o un calendario: la próxima recogida en grande, las próximas dos semanas en una línea, una fila por tipo con su día y los días que faltan, y un aviso la noche anterior.",
     "stack": "Cualquier tarjeta como un solo bloque en una sola superficie: una debajo de otra o lado a lado, sin espacio entre ellas."
   },
   "time": {
@@ -2652,6 +2653,7 @@
     "rooms": "Habitaciones",
     "thermostats": "Termostatos",
     "schedule": "Calendario de calefacción",
+    "waste": "Recogida de residuos",
     "stack": "Pila"
   },
   "appliance": {
@@ -3932,6 +3934,28 @@
     "on_map_helper": "Vacío: se dibuja en el mapa",
     "preset_tap_helper": "Vacío: limpia lo que nombra. Una acción propia recibe sus números como [[selection]], [[point_x]], [[point_y]] y [[repeats]], o los elegidos en el mapa si no nombra nada",
     "preset_hold_helper": "Vacío: se muestra en el mapa"
+  },
+  "waste": {
+    "title": "Días de recogida",
+    "next": "Próxima recogida",
+    "next_short": "Próxima",
+    "two_weeks": "Próximas dos semanas",
+    "tonight": "Sacar esta noche",
+    "tonight_short": "Esta noche",
+    "now": "Sacar ahora",
+    "now_short": "Ahora",
+    "no_date": "Sin fecha",
+    "empty": "Sin recogidas",
+    "empty_hint": "Añade los cubos en los ajustes de la tarjeta",
+    "types": "Tipos de residuo",
+    "relative": "Los días que faltan",
+    "sort": "Orden",
+    "soonest": "Primero las más próximas",
+    "as_written": "Tal como se escribió",
+    "reminder": "Avisar la noche anterior",
+    "reminder_from": "Por la noche desde",
+    "reminder_until": "El mismo día hasta",
+    "match": "Palabras clave"
   },
   "stack": {
     "editor.direction": "Dirección",

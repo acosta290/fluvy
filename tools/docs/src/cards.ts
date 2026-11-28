@@ -236,7 +236,7 @@ export const SECTIONS: ReadonlyArray<readonly [title: string, tags: readonly str
       'fluvy-humidity-card',
     ],
   ],
-  ['Time', ['fluvy-clock-card', 'fluvy-calendar-card']],
+  ['Time', ['fluvy-clock-card', 'fluvy-calendar-card', 'fluvy-waste-card']],
 ];
 
 /** A card's name and what it is, as English says them (the catalogue's `cards` and `cards-about`). */

@@ -22341,6 +22341,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -35795,6 +35803,469 @@
         {
           "from": "entities",
           "to": "calendars"
+        },
+        {
+          "from": "layout",
+          "to": "variant"
+        },
+        {
+          "from": "view",
+          "to": "variant"
+        },
+        {
+          "from": "accent",
+          "to": "color"
+        }
+      ]
+    },
+    {
+      "type": "custom:fluvy-waste-card",
+      "name": "Waste collection",
+      "description": "The days the bins go out, from Afvalwijzer, Waste Collection Schedule, Garbage Collection, a date sensor or a calendar: the next collection in large type, the next two weeks on a line, a row a type with its day and the days to go, and a reminder the evening before.",
+      "section": "Time",
+      "page": "cards/waste.md",
+      "demo": "https://acosta290.github.io/fluvy/?card=waste",
+      "pictures": {
+        "light": "images/cards/waste-light.webp",
+        "dark": "images/cards/waste-dark.webp",
+        "width": 784,
+        "height": 1088
+      },
+      "example": {
+        "type": "custom:fluvy-waste-card",
+        "subtitle": "Adegeest",
+        "types": [
+          {
+            "entity": "sensor.afvalwijzer_restafval",
+            "name": "Residual"
+          },
+          {
+            "entity": "sensor.afvalwijzer_gft",
+            "name": "Organic"
+          },
+          {
+            "entity": "sensor.afvalwijzer_papier",
+            "name": "Paper"
+          }
+        ]
+      },
+      "layout": {
+        "key": "variant",
+        "values": [
+          "full",
+          "compact",
+          "tile"
+        ],
+        "default": "full"
+      },
+      "layouts": {
+        "compact": {
+          "type": "custom:fluvy-waste-card",
+          "subtitle": "Adegeest",
+          "types": [
+            {
+              "entity": "sensor.afvalwijzer_restafval",
+              "name": "Residual"
+            },
+            {
+              "entity": "sensor.afvalwijzer_gft",
+              "name": "Organic"
+            },
+            {
+              "entity": "sensor.afvalwijzer_papier",
+              "name": "Paper"
+            }
+          ],
+          "variant": "compact"
+        },
+        "tile": {
+          "type": "custom:fluvy-waste-card",
+          "subtitle": "Adegeest",
+          "types": [
+            {
+              "entity": "sensor.afvalwijzer_restafval",
+              "name": "Residual"
+            },
+            {
+              "entity": "sensor.afvalwijzer_gft",
+              "name": "Organic"
+            },
+            {
+              "entity": "sensor.afvalwijzer_papier",
+              "name": "Paper"
+            }
+          ],
+          "variant": "tile"
+        }
+      },
+      "layout_pictures": {
+        "compact": {
+          "light": "images/cards/waste.compact-light.webp",
+          "dark": "images/cards/waste.compact-dark.webp",
+          "width": 784,
+          "height": 504
+        },
+        "tile": {
+          "light": "images/cards/waste.tile-light.webp",
+          "dark": "images/cards/waste.tile-dark.webp",
+          "width": 408,
+          "height": 216
+        }
+      },
+      "keys": [
+        {
+          "key": "title",
+          "label": "Title",
+          "does": "The title at the top of the card.",
+          "type": "text"
+        },
+        {
+          "key": "icon",
+          "label": "Icon",
+          "does": "The card’s icon, in place of the entity’s own.",
+          "type": "icon"
+        },
+        {
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template. Left out, the house’s name.",
+          "type": "text"
+        },
+        {
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "full",
+          "values": {
+            "full": "Full",
+            "compact": "Compact",
+            "tile": "Tile"
+          }
+        },
+        {
+          "key": "show_icon",
+          "label": "Show the icon",
+          "does": "Shows the icon, hides it, or lets the card decide.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "always": "Always",
+            "never": "Never"
+          }
+        },
+        {
+          "key": "name_lines",
+          "label": "Lines for the name",
+          "does": "Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line.",
+          "type": "choice",
+          "default": "1",
+          "values": {
+            "0": "0",
+            "1": "1",
+            "2": "2"
+          }
+        },
+        {
+          "key": "show_next",
+          "label": "Next collection",
+          "does": "Shows the next collection in large type, with its day and the days to go.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "show_timeline",
+          "label": "Timeline",
+          "does": "Shows the days ahead as a line, a marker on each day with a collection.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "show_rows",
+          "label": "Show the rows",
+          "does": "Shows a row a type, with its day and the days to go.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "days",
+          "label": "Days ahead",
+          "does": "How many days the line ahead spans.",
+          "type": "number",
+          "default": 14,
+          "range": "7 to 31"
+        },
+        {
+          "key": "label",
+          "label": "Label",
+          "does": "What ends each row: the days to go (\"In 4 days\"), or the date, the days to go then under the name.",
+          "type": "choice",
+          "default": "relative",
+          "values": {
+            "relative": "Days to go",
+            "date": "The date"
+          }
+        },
+        {
+          "key": "sort",
+          "label": "Order",
+          "does": "Orders the rows by their next collection, the soonest first, or as written.",
+          "type": "choice",
+          "default": "date",
+          "values": {
+            "date": "Soonest first",
+            "none": "As written"
+          }
+        },
+        {
+          "key": "reminder",
+          "label": "Remind the evening before",
+          "does": "Says to put a type out the evening before its collection, and on the day until `reminder_until`.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "reminder_from",
+          "label": "Evening from",
+          "does": "When the evening before a collection begins.",
+          "type": "time",
+          "default": "18:00"
+        },
+        {
+          "key": "reminder_until",
+          "label": "On the day until",
+          "does": "Until when the reminder stays on the collection’s own day; left out, the evening before alone.",
+          "type": "time"
+        },
+        {
+          "key": "names",
+          "label": "Names",
+          "does": "How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s.",
+          "helper": "Where no name of its own is set",
+          "type": "choice",
+          "default": "full",
+          "values": {
+            "full": "Full name",
+            "entity": "Entity name",
+            "device": "Device name"
+          }
+        },
+        {
+          "key": "tone",
+          "label": "Tone",
+          "does": "The card’s colour from the palette’s tones; left out, the tone of what it shows.",
+          "type": "choice",
+          "default_in_words": "the card’s own",
+          "values": {
+            "accent": "Accent",
+            "light": "Light",
+            "heat": "Heat",
+            "cool": "Cool",
+            "dry": "Dry",
+            "fan": "Fan",
+            "water": "Water",
+            "solar": "Solar",
+            "grid": "Grid",
+            "media": "Media",
+            "presence": "Presence",
+            "armed": "Armed",
+            "battery": "Battery",
+            "house": "House",
+            "gas": "Gas",
+            "vehicle": "Car",
+            "neutral": "Neutral",
+            "ok": "Good",
+            "warning": "Warning",
+            "danger": "Danger"
+          }
+        },
+        {
+          "key": "color",
+          "label": "Colour",
+          "does": "The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows.",
+          "type": "colour"
+        },
+        {
+          "key": "card_color",
+          "label": "Card colour",
+          "does": "Paints the card’s surface in a colour of your own.",
+          "type": "colour"
+        },
+        {
+          "key": "card_opacity",
+          "label": "Card opacity",
+          "does": "How solid the card’s surface is, in percent: under 100 the view’s background shows through. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "number",
+          "default": 100,
+          "range": "0 % to 100 %, in steps of 5"
+        },
+        {
+          "key": "card_border",
+          "label": "Card border",
+          "does": "Whether the card draws its hairline border. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "card_blur",
+          "label": "Blur what shows through",
+          "does": "Whether what shows through a see-through card is blurred. Left out, the house’s, and none at 0 %.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "exact_colors",
+          "label": "Exact colours",
+          "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
+          "helper": "Names as Home Assistant draws them, a hex as typed. Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "unavailable",
+          "label": "When unavailable",
+          "does": "How the card looks while its entity is unavailable: dashed, or quiet as when it is off. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "choice",
+          "default": "dashed",
+          "values": {
+            "dashed": "Dashed",
+            "quiet": "As when off"
+          }
+        },
+        {
+          "key": "tap_action",
+          "label": "Tap action",
+          "does": "What a tap on the card does.",
+          "type": "action",
+          "default": "none"
+        },
+        {
+          "key": "hold_action",
+          "label": "Hold action",
+          "does": "What a long press on the card does.",
+          "type": "action",
+          "default": "none"
+        },
+        {
+          "key": "double_tap_action",
+          "label": "Double tap action",
+          "does": "What two taps on the card do.",
+          "helper": "A tap waits a moment to tell it from a double tap",
+          "type": "action",
+          "default": "none"
+        },
+        {
+          "key": "icon_tap_action",
+          "label": "Icon tap action",
+          "does": "What a tap on the icon does.",
+          "type": "action",
+          "default": "none"
+        },
+        {
+          "key": "icon_hold_action",
+          "label": "Icon hold action",
+          "does": "What a long press on the icon does.",
+          "type": "action",
+          "default": "none"
+        },
+        {
+          "key": "icon_double_tap_action",
+          "label": "Icon double tap action",
+          "does": "What two taps on the icon do.",
+          "helper": "A tap waits a moment to tell it from a double tap",
+          "type": "action",
+          "default": "none"
+        }
+      ],
+      "lists": [
+        {
+          "key": "types",
+          "label": "Types",
+          "does": "The types of waste, each a sensor that says its next collection (a date, or the days to it), a date helper or a calendar.",
+          "id": "entity",
+          "item": [
+            {
+              "key": "entity",
+              "label": "Entity",
+              "does": "The entity the item shows.",
+              "type": "entity (sensor, input_datetime, calendar)",
+              "required": true
+            },
+            {
+              "key": "match",
+              "label": "Matching words",
+              "does": "Where one calendar or one sensor says several types: the words that tell this one (`Paper`). Left out, all of them.",
+              "type": "text"
+            },
+            {
+              "key": "name",
+              "label": "Name",
+              "does": "The item’s own name, in place of the one the card would give it.",
+              "type": "name"
+            },
+            {
+              "key": "icon",
+              "label": "Icon",
+              "does": "The item’s own icon, in place of the one the card would give it.",
+              "type": "icon"
+            },
+            {
+              "key": "color",
+              "label": "Colour",
+              "does": "The item’s colour, in place of the one the card gives it.",
+              "helper": "Empty: the colour the card gives it",
+              "type": "colour"
+            },
+            {
+              "key": "tap_action",
+              "label": "Tap action",
+              "does": "What a tap on the item does.",
+              "type": "action",
+              "default": "more-info"
+            },
+            {
+              "key": "hold_action",
+              "label": "Hold action",
+              "does": "What a long press on the item does.",
+              "type": "action",
+              "default": "more-info"
+            },
+            {
+              "key": "double_tap_action",
+              "label": "Double tap action",
+              "does": "What two taps on the item do.",
+              "helper": "A tap waits a moment to tell it from a double tap",
+              "type": "action",
+              "default": "none"
+            }
+          ]
+        }
+      ],
+      "older_names": [
+        {
+          "from": "entities",
+          "to": "types"
+        },
+        {
+          "from": "sub",
+          "to": "subtitle"
+        },
+        {
+          "from": "meta",
+          "to": "subtitle"
         },
         {
           "from": "layout",

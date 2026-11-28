@@ -1241,6 +1241,7 @@
     "rooms": "Szobák",
     "thermostats": "Termosztátok",
     "schedule": "Fűtési ütemterv",
+    "waste": "Hulladékszállítás",
     "stack": "Kártyablokk"
   },
   "activity": {
@@ -1967,6 +1968,7 @@
     "rooms": "Minden szoba egy kártyán: mindegyik ikonja, neve, hőmérséklete és páratartalma, a végén pedig a gyorsműveletei; koppintásra megnyílik a szoba oldala.",
     "thermostats": "A ház vagy egy szoba összes termosztátja egy kártyán: minden szoba hőmérséklete, hogy mit csinál, az előbeállítása és a célja, kerek gombok és igény szerint − és +, a Mind ki gombbal és az egész ház előbeállításaival.",
     "schedule": "Egy szoba fűtési hete a Home Assistant Ütemezés segédjén: naponta egy sáv az előbeállítások színeiben, Komfort, Eco és Távol a hőmérsékletükkel, szerkesztett időpontok, egy nap másolása más napokra, az ütemterv be- vagy kikapcsolása.",
+    "waste": "Azok a napok, amikor ki kell tenni a kukákat, az Afvalwijzer, a Waste Collection Schedule, a Garbage Collection, egy dátumérzékelő vagy egy naptár alapján: a következő szállítás nagy betűkkel, a következő két hét egy vonalon, típusonként egy sor a napjával és a hátralévő napokkal, valamint egy emlékeztető előző este.",
     "stack": "Bármilyen kártyák egy blokkban, egy felületen: egymás alatt vagy egymás mellett, köztük távolság nélkül."
   },
   "chart-card": {
@@ -3932,6 +3934,28 @@
     "on_map_helper": "Üresen: megjelenik a térképen",
     "preset_tap_helper": "Üresen: azt takarítja, amit megnevez. A saját művelet a számait [[selection]], [[point_x]], [[point_y]] és [[repeats]] formában kapja, vagy a térképen kiválasztottakat, ha semmit sem nevez meg",
     "preset_hold_helper": "Üresen: megjelenik a térképen"
+  },
+  "waste": {
+    "title": "Szállítási napok",
+    "next": "Következő szállítás",
+    "next_short": "Következő",
+    "two_weeks": "Következő két hét",
+    "tonight": "Ma este tedd ki",
+    "tonight_short": "Ma este",
+    "now": "Most tedd ki",
+    "now_short": "Most",
+    "no_date": "Nincs dátum",
+    "empty": "Nincs szállítás",
+    "empty_hint": "Add hozzá a kukákat a kártya beállításaiban",
+    "types": "Hulladéktípusok",
+    "relative": "A hátralévő napok",
+    "sort": "Sorrend",
+    "soonest": "A legközelebbi elöl",
+    "as_written": "A beírt sorrendben",
+    "reminder": "Emlékeztető előző este",
+    "reminder_from": "Este ettől",
+    "reminder_until": "Aznap eddig",
+    "match": "Kulcsszavak"
   },
   "stack": {
     "editor.direction": "Irány",
