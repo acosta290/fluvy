@@ -3511,7 +3511,11 @@
     "editor.autoplay": "自动翻页间隔（秒）",
     "editor.autoplay_helper": "0：仅由人翻页。手指、指针或焦点在其上时暂停",
     "editor.indicators": "页标显示为",
-    "editor.auto_height": "高度随当前页面"
+    "editor.auto_height": "高度随当前页面",
+    "editor.header": "页眉",
+    "editor.o_top": "页面上方",
+    "editor.o_bottom": "页面下方",
+    "editor.id_helper": "其他卡片在 YAML 中使用此动作即可打开这一页：{action}"
   },
   "web": {
     "card": "网页",

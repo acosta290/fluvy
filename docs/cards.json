@@ -22377,6 +22377,36 @@
           "default": false
         },
         {
+          "key": "header",
+          "label": "Header",
+          "does": "A row over the pages that turns them: a chip or a round a page, the one in view marked; or a card of your own, written as YAML.",
+          "type": "choice",
+          "default": "none",
+          "values": {
+            "none": "None",
+            "chips": "Chips",
+            "rounds": "Rounds"
+          }
+        },
+        {
+          "key": "header_position",
+          "label": "Position",
+          "does": "Where the header stands: over the pages, or under them.",
+          "type": "choice",
+          "default": "top",
+          "values": {
+            "top": "Over the pages",
+            "bottom": "Under the pages"
+          }
+        },
+        {
+          "key": "header_names",
+          "label": "Show the name",
+          "does": "Shows each page’s name beside its chip’s icon, or under its round.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "remember",
           "label": "Remember the page",
           "does": "Where the page it was left on is kept: this tab while it is open, or nowhere.",

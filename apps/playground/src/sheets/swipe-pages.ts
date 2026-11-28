@@ -1,5 +1,8 @@
 import { FluvyCameraCard } from '../../../../packages/cards/src/camera/camera-card.js';
 import { FluvyChartCard } from '../../../../packages/cards/src/chart/chart-card.js';
+import { FluvyChipsCard } from '../../../../packages/cards/src/chips/chips-card.js';
+import { FluvyCoverCard } from '../../../../packages/cards/src/cover/cover-card.js';
+import { FluvyOpeningsCard } from '../../../../packages/cards/src/openings/openings-card.js';
 import { FluvyRoomCard } from '../../../../packages/cards/src/room/room-card.js';
 import { FluvySwipeCard } from '../../../../packages/cards/src/swipe/swipe-card.js';
 import '../../../../packages/cards/src/swipe/english.js';
@@ -19,6 +22,9 @@ define('fluvy-swipe-card', FluvySwipeCard);
 define('fluvy-room-card', FluvyRoomCard);
 define('fluvy-camera-card', FluvyCameraCard);
 define('fluvy-chart-card', FluvyChartCard);
+define('fluvy-chips-card', FluvyChipsCard);
+define('fluvy-cover-card', FluvyCoverCard);
+define('fluvy-openings-card', FluvyOpeningsCard);
 define('fluvy-tile-card', FluvyTileCard);
 defineCardWrapper();
 
@@ -54,10 +60,10 @@ const ROOMS = [
 
 /** The four cameras round the house, each page in words of the person's own. */
 const CAMERAS = [
-  ['driveway', 'Drive', 'mdi:car'],
-  ['garden', 'Garden', 'mdi:flower'],
-  ['terrace', 'Terrace', 'mdi:table-chair'],
-  ['garage', 'Garage', 'mdi:garage'],
+  ['driveway', 'Drive', 'car'],
+  ['garden', 'Garden', 'leaf'],
+  ['terrace', 'Terrace', 'table'],
+  ['garage', 'Garage', 'garage'],
 ].map(([name, words, icon]) => ({
   type: 'custom:fluvy-camera-card',
   entity: `camera.cm_${name}`,
@@ -93,6 +99,39 @@ const STATES: readonly StateSeed[] = [
   ],
 ];
 
+const sensor = (name: string, unit: string, deviceClass: string): Attributes => ({
+  friendly_name: name,
+  unit_of_measurement: unit,
+  device_class: deviceClass,
+  state_class: 'measurement',
+});
+const BLIND = { device_class: 'blind', supported_features: 15 };
+const pane = (name: string): Attributes => ({ friendly_name: name, device_class: 'window' });
+
+/** #291's photograph: the flat's climate, its blinds and its windows, an evening in September. */
+const ROOM_STATES: readonly StateSeed[] = [
+  ['sensor.sp_indoors', '22.8', sensor('Indoors', '°C', 'temperature')],
+  ['sensor.sp_outdoors', '17.2', sensor('Outdoors', '°C', 'temperature')],
+  [
+    'cover.sp_living_blinds',
+    'open',
+    { friendly_name: 'Living room blinds', current_position: 60, ...BLIND },
+  ],
+  [
+    'cover.sp_bedroom_blinds',
+    'closed',
+    { friendly_name: 'Bedroom blinds', current_position: 0, ...BLIND },
+  ],
+  [
+    'cover.sp_study_blinds',
+    'open',
+    { friendly_name: 'Study blinds', current_position: 100, ...BLIND },
+  ],
+  ['binary_sensor.sp_kitchen_window', 'on', pane('Kitchen window')],
+  ['binary_sensor.sp_living_window', 'off', pane('Living room window')],
+  ['binary_sensor.sp_bedroom_window', 'off', pane('Bedroom window')],
+];
+
 /** Each of the house's switches as a compact tile of its own. */
 const ONE_EACH = [
   'light.sp_sofa',
@@ -122,6 +161,72 @@ const HEIGHTS = [
   },
 ];
 
+/** A day indoors and out, half an hour a reading: the heating's morning, the afternoon's sun, the night's chill. */
+const INDOORS = Array.from({ length: 44 }, (_unused, i) => {
+  const hour = i / 2;
+  return (
+    Math.round(
+      (21.2 + 1.6 * Math.exp(-((hour - 7) ** 2) / 3) + 0.9 * Math.exp(-((hour - 17) ** 2) / 8)) *
+        10,
+    ) / 10
+  );
+});
+const OUTDOORS = Array.from({ length: 44 }, (_unused, i) => {
+  const hour = i / 2;
+  return Math.round((12.5 + 7.5 * Math.exp(-((hour - 15) ** 2) / 14)) * 10) / 10;
+});
+
+/**
+ * #291's three pages, each with its id: the day's climate (the tallest, as in the photograph), the blinds, the
+ * windows.
+ */
+const CLIMATE_PAGE = {
+  type: 'custom:fluvy-chart-card',
+  _now: NOW,
+  title: 'Climate',
+  icon: 'thermo',
+  series: [
+    { entity: 'sensor.sp_indoors', name: 'Indoors' },
+    { entity: 'sensor.sp_outdoors', name: 'Outdoors' },
+  ],
+  page: { id: 'climate' },
+};
+const BLINDS_PAGE = {
+  type: 'custom:fluvy-cover-card',
+  entity: 'cover.sp_living_blinds',
+  name: 'Blinds',
+  page: { id: 'blinds' },
+};
+const WINDOWS_PAGE = {
+  type: 'custom:fluvy-openings-card',
+  title: 'Windows',
+  icon: 'window',
+  entities: [
+    'binary_sensor.sp_kitchen_window',
+    'binary_sensor.sp_living_window',
+    'binary_sensor.sp_bedroom_window',
+  ],
+  page: { id: 'windows' },
+};
+const MOCKUP = [CLIMATE_PAGE, BLINDS_PAGE, WINDOWS_PAGE];
+
+/** The Chips card as a header of the person's: each chip's tap asks for its page by its id. */
+const asks = (page: string) => ({
+  tap_action: { action: 'fire-dom-event', fluvy_swipe: { page } },
+});
+const OWN_HEADER = {
+  type: 'custom:fluvy-chips-card',
+  show_name: false,
+  chips: [
+    { name: 'Climate', icon: 'thermo', ...asks('climate') },
+    { name: 'Blinds', icon: 'blinds', ...asks('blinds') },
+    { name: 'Windows', icon: 'window', ...asks('windows') },
+  ],
+};
+
+/** The flat's rooms and its climate, a wall's carousel. */
+const WALL = [...ROOMS, CLIMATE_PAGE, BLINDS_PAGE, WINDOWS_PAGE];
+
 /** A view's background behind see-through cards: dusk over the garden. */
 const DUSK = 'linear-gradient(160deg, #1f2f4f 0%, #6f5a86 52%, #e39a72 100%)';
 
@@ -131,8 +236,12 @@ const DUSK = 'linear-gradient(160deg, #1f2f4f 0%, #6f5a86 52%, #e39a72 100%)';
  * view (`auto_height`), on a short page.
  */
 export const sheet: SheetSpec = {
-  states: [...STATES, ...climate.states, ...rooms.states, ...cameras.states],
-  history: { 'sensor.sp_living_temperature': DAY },
+  states: [...STATES, ...ROOM_STATES, ...climate.states, ...rooms.states, ...cameras.states],
+  history: {
+    'sensor.sp_living_temperature': DAY,
+    'sensor.sp_indoors': INDOORS,
+    'sensor.sp_outdoors': OUTDOORS,
+  },
   registry: {
     entities: { ...rooms.registry?.entities, ...cameras.registry?.entities },
     devices: { ...rooms.registry?.devices, ...cameras.registry?.devices },
@@ -175,6 +284,69 @@ export const sheet: SheetSpec = {
       title: 'Marks · see-through',
       backdrop: DUSK,
       cards: [swipe(ROOMS, { indicators: 'labels', card_opacity: 60 })],
+    },
+    // #291's two mockups: a round a page across the card's top, the one in view lit with its ring; a chip a page
+    // filling the row, the one in view filled; the bars under both
+    { title: 'Header · rounds', cards: [swipe(MOCKUP, { header: 'rounds' })] },
+    { title: 'Header · chips', cards: [swipe(MOCKUP, { header: 'chips' })] },
+    {
+      title: 'Header · the two mockups side by side',
+      width: 1000,
+      dashboard: false,
+      cards: [
+        { ...swipe(MOCKUP, { header: 'rounds' }), cols: 6 },
+        { ...swipe(MOCKUP, { header: 'chips' }), cols: 6 },
+      ],
+    },
+    // their names: beside a chip's icon, under a round's; under the pages, the bars left out
+    {
+      title: 'Header · chips and their names',
+      cards: [swipe(MOCKUP, { header: 'chips', header_names: true, show_indicators: false })],
+    },
+    {
+      title: 'Header · rounds and their names, under the pages',
+      cards: [
+        swipe(MOCKUP, {
+          header: 'rounds',
+          header_names: true,
+          header_position: 'bottom',
+          show_indicators: false,
+        }),
+      ],
+    },
+    // on the page, each card its own surface
+    {
+      title: 'Header · on the page',
+      cards: [
+        swipe(MOCKUP, { header: 'chips', style: 'plain', start: 2 }),
+        swipe(MOCKUP, { header: 'rounds', style: 'plain', header_names: true, start: 3 }),
+      ],
+    },
+    // a header of the person's: the Chips card, whose taps ask for a page by its id; the bars mark the page in view
+    {
+      title: 'Header · a card of your own',
+      cards: [swipe(MOCKUP, { header: OWN_HEADER })],
+    },
+    {
+      title: 'Header · see-through',
+      backdrop: DUSK,
+      cards: [swipe(MOCKUP, { header: 'chips', card_opacity: 60 })],
+    },
+    // as tall as the page in view, under the header
+    {
+      title: 'Header · as tall as the page',
+      cards: [swipe(MOCKUP, { header: 'rounds', auto_height: true, start: 3 })],
+    },
+    // a wall's carousel: the rooms and the climate, a round each and its name
+    {
+      title: 'Header · a wall',
+      width: 1400,
+      cards: [swipe(WALL, { header: 'rounds', header_names: true, show_indicators: false })],
+    },
+    // more pages than a phone's line holds: two lines, balanced
+    {
+      title: 'Header · two lines of rounds',
+      cards: [swipe([...WALL, ...ONE_EACH.slice(0, 2)], { header: 'rounds' })],
     },
   ],
 };

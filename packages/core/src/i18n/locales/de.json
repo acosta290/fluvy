@@ -3221,7 +3221,11 @@
     "editor.autoplay": "Selbst weiterblättern alle (Sekunden)",
     "editor.autoplay_helper": "0: Nur eine Person blättert. Wartet, solange ein Finger, der Zeiger oder der Fokus darauf liegt",
     "editor.indicators": "Seitenmarken als",
-    "editor.auto_height": "So hoch wie die gezeigte Seite"
+    "editor.auto_height": "So hoch wie die gezeigte Seite",
+    "editor.header": "Kopfzeile",
+    "editor.o_top": "Über den Seiten",
+    "editor.o_bottom": "Unter den Seiten",
+    "editor.id_helper": "Eine andere Karte öffnet diese Seite mit dieser Aktion in ihrem YAML: {action}"
   },
   "web": {
     "card": "Webseite",

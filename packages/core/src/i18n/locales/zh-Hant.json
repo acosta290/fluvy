@@ -3637,7 +3637,11 @@
     "editor.autoplay": "自動翻頁間隔（秒）",
     "editor.autoplay_helper": "0：只由人手動翻頁。手指、游標或焦點停留在上面時會暫停",
     "editor.indicators": "頁面指示點顯示為",
-    "editor.auto_height": "高度隨目前頁面"
+    "editor.auto_height": "高度隨目前頁面",
+    "editor.header": "頁首",
+    "editor.o_top": "頁面上方",
+    "editor.o_bottom": "頁面下方",
+    "editor.id_helper": "其他卡片在 YAML 中使用此操作，即可開啟這一頁：{action}"
   },
   "template": {
     "card": "範本",

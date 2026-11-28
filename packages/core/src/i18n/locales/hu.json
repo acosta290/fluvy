@@ -3351,7 +3351,11 @@
     "editor.autoplay": "Magától lapoz ennyi másodpercenként",
     "editor.autoplay_helper": "0: csak ember lapozza. Vár, amíg ujj, mutató vagy fókusz van rajta",
     "editor.indicators": "Oldaljelek megjelenése",
-    "editor.auto_height": "Olyan magas, mint a látható oldal"
+    "editor.auto_height": "Olyan magas, mint a látható oldal",
+    "editor.header": "Fejléc",
+    "editor.o_top": "Az oldalak felett",
+    "editor.o_bottom": "Az oldalak alatt",
+    "editor.id_helper": "Egy másik kártya a YAML-jében ezzel a művelettel nyitja meg ezt az oldalt: {action}"
   },
   "web": {
     "card": "Weboldal",

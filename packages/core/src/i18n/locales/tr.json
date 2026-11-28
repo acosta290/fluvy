@@ -3221,7 +3221,11 @@
     "editor.autoplay": "Kendiliğinden çevir, her (saniye)",
     "editor.autoplay_helper": "0: yalnızca kişi çevirir. Üzerinde parmak, imleç ya da odak varken bekler",
     "editor.indicators": "Sayfa işaretleri şöyle",
-    "editor.auto_height": "Görünen sayfa kadar yüksek"
+    "editor.auto_height": "Görünen sayfa kadar yüksek",
+    "editor.header": "Üst bilgi",
+    "editor.o_top": "Sayfaların üstünde",
+    "editor.o_bottom": "Sayfaların altında",
+    "editor.id_helper": "Başka bir kart, YAML’ındaki bu eylemle bu sayfayı açar: {action}"
   },
   "web": {
     "card": "Web sayfası",

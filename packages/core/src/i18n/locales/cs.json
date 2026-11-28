@@ -3570,7 +3570,11 @@
     "editor.autoplay": "Listovat samo každých (sekund)",
     "editor.autoplay_helper": "0: listuje jen člověk. Počká, dokud je na kartě prst, ukazatel nebo fokus",
     "editor.indicators": "Značky stránek jako",
-    "editor.auto_height": "Vysoká jako zobrazená stránka"
+    "editor.auto_height": "Vysoká jako zobrazená stránka",
+    "editor.header": "Záhlaví",
+    "editor.o_top": "Nad stránkami",
+    "editor.o_bottom": "Pod stránkami",
+    "editor.id_helper": "Jiná karta otevře tuto stránku touto akcí ve svém YAML: {action}"
   },
   "web": {
     "card": "Webová stránka",

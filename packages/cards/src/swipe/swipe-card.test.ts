@@ -481,6 +481,196 @@ describe('as tall as the page in view (auto_height, #286)', () => {
   });
 });
 
+describe('its header (#291)', () => {
+  const LAMPS = ['sofa', 'desk', 'hall', 'porch'].map((name) =>
+    state(`light.${name}`, 'on', {
+      friendly_name: `${name[0]?.toUpperCase()}${name.slice(1)} lamp`,
+    }),
+  );
+  /** The header's items: their page, whether marked, their name as a reader hears it and as it shows. */
+  const items = (root: ShadowRoot) =>
+    [...root.querySelectorAll<HTMLButtonElement>('.sw-head [data-page]')].map((item) => ({
+      page: Number(item.dataset['page']),
+      on: item.getAttribute('aria-current') === 'true',
+      label: item.getAttribute('aria-label') ?? item.textContent?.trim(),
+    }));
+  const item = (root: ShadowRoot, n: number) =>
+    root.querySelectorAll<HTMLButtonElement>('.sw-head [data-page]')[n];
+  /** A card it holds asks, as Home Assistant's `fire-dom-event` does: `ll-custom` from the card, the action its detail. */
+  const ask = (from: Element, action: unknown): CustomEvent => {
+    const event = new CustomEvent('ll-custom', { detail: action, bubbles: true, composed: true });
+    from.dispatchEvent(event);
+    return event;
+  };
+
+  it('adds its header to its height: a line of chips or rounds and the 20 round it, a card of the person’s as it declares itself', () => {
+    const cards = PAGES.slice(0, 3);
+    const bars = swipeHeight({ type: TYPE, cards });
+    const plainBars = swipeHeight({ type: TYPE, cards, style: 'plain' });
+    // on the surface the line's 44, 20 over it, 20 under it to the pages' own edge
+    expect(swipeHeight({ type: TYPE, cards, header: 'chips' })).toBe(bars + 84);
+    expect(swipeHeight({ type: TYPE, cards, header: 'rounds' })).toBe(bars + 84);
+    expect(swipeHeight({ type: TYPE, cards, header: 'rounds', header_names: true })).toBe(
+      bars + 104,
+    );
+    // under the pages, right under their marks, which keep their 20
+    expect(swipeHeight({ type: TYPE, cards, header: 'chips', header_position: 'bottom' })).toBe(
+      bars + 64,
+    );
+    const none = { type: TYPE, cards, show_indicators: false };
+    expect(swipeHeight({ ...none, header: 'chips', header_position: 'bottom' })).toBe(
+      swipeHeight(none) + 84,
+    );
+    // on the page, 16 from the cards
+    expect(swipeHeight({ type: TYPE, cards, header: 'chips', style: 'plain' })).toBe(
+      plainBars + 60,
+    );
+    // two lines of rounds where a 360 column holds six (8 apart), of chips with names where it holds three
+    const eight = [...PAGES, ...PAGES];
+    expect(swipeHeight({ type: TYPE, cards: eight, header: 'rounds' })).toBe(
+      swipeHeight({ type: TYPE, cards: eight }) + 44 + 8 + 44 + 40,
+    );
+    expect(swipeHeight({ type: TYPE, cards: PAGES, header: 'chips', header_names: true })).toBe(
+      swipeHeight({ type: TYPE, cards: PAGES }) + 44 + 44 + 40,
+    );
+    // a card of the person's: its height, two cards on one surface
+    const head = { type: 'custom:fluvy-light-card', entity: 'light.sofa', variant: 'compact' };
+    expect(swipeHeight({ type: TYPE, cards, header: head })).toBe(
+      bars + swipeHeight({ type: TYPE, cards: [head], show_indicators: false }),
+    );
+    // none for one page, nor for a word it does not know
+    expect(swipeHeight({ type: TYPE, cards: cards.slice(0, 1), header: 'chips' })).toBe(
+      swipeHeight({ type: TYPE, cards: cards.slice(0, 1) }),
+    );
+    expect(swipeHeight({ type: TYPE, cards, header: 'tabs' })).toBe(bars);
+    expect(swipeHeight({ type: TYPE, cards, header: 'none' })).toBe(bars);
+  });
+
+  it('draws a chip a page that shows, the one in view marked and the only stop of the Tab key, and turns to a page from its chip', async () => {
+    const { card, root } = await drawn({ cards: PAGES, header: 'chips' }, 360, LAMPS);
+    expect(root.querySelector('.sw-head--top.sw-chips.is-ink')).not.toBeNull();
+    expect(items(root)).toEqual([
+      { page: 0, on: true, label: 'Sofa lamp' },
+      { page: 1, on: false, label: 'Desk lamp' },
+      { page: 2, on: false, label: 'Hall lamp' },
+      { page: 3, on: false, label: 'Porch lamp' },
+    ]);
+    expect(
+      [...root.querySelectorAll<HTMLElement>('.sw-head [data-page]')].map((one) => one.tabIndex),
+    ).toEqual([0, -1, -1, -1]);
+    item(root, 1)?.click();
+    await card.updateComplete;
+    expect(card.at_).toBe(1);
+    expect(items(root).map(({ on }) => on)).toEqual([false, true, false, false]);
+    // the card's colour fills the one in view, as a tab's own colour does
+    const coloured = await drawn({ cards: PAGES, header: 'chips', color: 'teal' }, 360, LAMPS);
+    expect(coloured.root.querySelector('.sw-chips.is-ink')).toBeNull();
+  });
+
+  it('draws a round a page, the one in view lit; names under them where asked; under the pages where asked', async () => {
+    const { root } = await drawn(
+      { cards: PAGES, header: 'rounds', header_names: true, header_position: 'bottom' },
+      360,
+      LAMPS,
+    );
+    const head = root.querySelector('.sw-head');
+    expect(head?.classList.contains('sw-head--bottom')).toBe(true);
+    // under the marks, the last before what a reader hears
+    expect(head?.previousElementSibling?.classList.contains('sw-marks')).toBe(true);
+    expect([...root.querySelectorAll('.sw-round__name')].map((name) => name.textContent)).toEqual([
+      'Sofa lamp',
+      'Desk lamp',
+      'Hall lamp',
+      'Porch lamp',
+    ]);
+    expect(root.querySelectorAll('.sw-round .lt-bulb.is-on')).toHaveLength(1);
+    expect(root.querySelector('.sw-round.is-on')?.getAttribute('data-page')).toBe('0');
+    // a page with no icon: its number in its round
+    const bare = await drawn({
+      cards: [{ type: 'custom:fluvy-clock-card' }, PAGES[0]],
+      header: 'rounds',
+    });
+    expect(bare.root.querySelector('.sw-round__n')?.textContent).toBe('1');
+  });
+
+  it('draws none for one page, nor where it is asked for none', async () => {
+    expect(items((await drawn({ cards: PAGES.slice(0, 1), header: 'chips' })).root)).toEqual([]);
+    expect(
+      (await drawn({ cards: PAGES, header: 'none' })).root.querySelector('.sw-head'),
+    ).toBeNull();
+    expect((await drawn({ cards: PAGES })).root.querySelector('.sw-head')).toBeNull();
+  });
+
+  it('holds a card of the person’s as its header, told the house and the editor’s preview as its pages are', async () => {
+    const head = { type: 'custom:fluvy-chips-card', chips: [] };
+    const { card, root } = await drawn({ cards: PAGES, header: head });
+    const held = [...card.children].find((child) => child.slot === 'head') as Wrapper;
+    expect(held.config).toEqual(head);
+    expect(root.querySelector('.sw-head--card slot[name="head"]')).not.toBeNull();
+    const next = house([state('light.sofa', 'off')]);
+    card.hass = next;
+    expect(held.hass).toBe(next);
+    // hidden by its conditions, it takes its room with it
+    held.show(false);
+    await card.updateComplete;
+    expect(root.querySelector('.sw-head')).toBeNull();
+    held.show(true);
+    await card.updateComplete;
+    expect(root.querySelector('.sw-head')).not.toBeNull();
+  });
+
+  it('turns to the page a card it holds asks for: by its id, its place, or a stop on or back', async () => {
+    const cards = PAGES.map((page, at) => ({
+      ...page,
+      page: { id: ['sofa', 'desk', 'hall', 'porch'][at] },
+    }));
+    const { card } = await drawn({ cards, header: { type: 'custom:fluvy-chips-card' } });
+    const head = [...card.children].find((child) => child.slot === 'head') as Element;
+    let event = ask(head, { action: 'fire-dom-event', fluvy_swipe: { page: 'desk' } });
+    await card.updateComplete;
+    expect(card.at_).toBe(1);
+    // heard there and no further
+    expect(event.cancelBubble).toBe(true);
+    ask(head, { action: 'fire-dom-event', fluvy_swipe: { page: 'next' } });
+    await card.updateComplete;
+    expect(card.at_).toBe(2);
+    // a card inside a page asks too, by the page's place
+    ask(card.children[0] as Element, { action: 'fire-dom-event', fluvy_swipe: 2 });
+    await card.updateComplete;
+    expect(card.at_).toBe(1);
+    // a page it does not have, or another card's action: the ask goes on
+    event = ask(head, { action: 'fire-dom-event', fluvy_swipe: { page: 'attic' } });
+    expect(event.cancelBubble).toBe(false);
+    expect(ask(head, { action: 'fire-dom-event', fluvy_expander: 'toggle' }).cancelBubble).toBe(
+      false,
+    );
+    expect(card.at_).toBe(1);
+  });
+
+  it('slides to a page further than the next where it has a header: laid beside the one in view, which never moves', async () => {
+    const { card, root } = await drawn({ cards: PAGES, header: 'chips' }, 360, LAMPS);
+    const order = () =>
+      [...root.querySelectorAll<HTMLElement>('.sw-page')].map((page) => Number(page.style.order));
+    const track = root.querySelector<HTMLElement>('.sw-track') as HTMLElement;
+    const glides: ScrollToOptions[] = [];
+    track.scrollTo = ((options: ScrollToOptions) => glides.push(options)) as typeof track.scrollTo;
+    item(root, 3)?.click();
+    await card.updateComplete;
+    expect(card.at_).toBe(3);
+    // the last page beside the first, those between a place on; the one it left and the one it goes to in the page
+    expect(order()).toEqual([0, 2, 3, 1]);
+    expect(held(card)).toEqual([0, 2, 3]);
+    expect(glides.at(-1)?.behavior).toBe('smooth');
+    // with neither a header nor icons, it fades as it did
+    const today = await drawn({ cards: PAGES }, 360, LAMPS);
+    marks(today.root)[3]?.click();
+    await today.card.updateComplete;
+    expect(
+      [...today.root.querySelectorAll<HTMLElement>('.sw-page')].map((page) => page.style.order),
+    ).toEqual(['0', '1', '2', '3']);
+  });
+});
+
 describe('turning by itself (autoplay)', () => {
   afterEach(() => {
     vi.useRealTimers();

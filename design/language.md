@@ -4784,7 +4784,7 @@ pages in view and the next one on each side hold their cards.
   near its edge. A page with no icon to read keeps its bar. Its name is the mark's, read aloud and shown under the
   pointer. Where the width holds fewer of them than it has pages (a target each, a name's 64), the counter stands in,
   as for the bars. `dots`, the bars, is the default.
-- **A page's own words.** What a mark says of its page is the page's own (`page: { name, icon }` beside its card in
+- **A page's own words.** What a mark says of its page is the page's own (`page: { id, name, icon }` beside its card in
   `cards`, a key of the Swipe card's that it takes off before the card is held, so no card ever reads it), else what
   the card says where it can be read (its title or its name, its icon), else its entity's (watched, so a lamp's
   glyph follows it), else its area's; a template is its own card's to render and is not read. With none, the bar and
@@ -4797,6 +4797,36 @@ pages in view and the next one on each side hold their cards.
   (smooth scroll), and to one further fades the row out (120 ms) and in (180 ms) where it stands, never a long slide
   past pages that are not built. The page a person turns to is the one it is on at once: its mark lit, its
   neighbours built. With reduced motion every turn is at once.
+- **A slide to any page (1.27, #291).** On a card that turns by its header or by its pages' icons, one card in view,
+  a turn further than the next page slides as a swipe does: the page asked for is laid beside the one in view, on
+  its side (CSS `order`; the one in view never moves, so the row stands where it stood), its card built, and glides in
+  once the row has changed, as the next page does (#235: WebKit drops a glide begun in the frame its pages change); the
+  pages between never show and nothing fades. Once the glide has ended (never under its last pixels) the row is laid
+  out in its order again, standing on the page. The clock's turn from the last page back to the first still fades, as
+  does any far turn on a card with neither, side by side, or while a slide is under way. Chromium and WebKit alike
+  (`interactions-swipe-header.mjs`).
+- **The header (1.27, #291).** `header: chips | rounds` stands its pages over them (`header_position: bottom`: under
+  them, after their marks), an item a page that shows, each a button to its page, the ones in view marked
+  (`aria-current`) and the item of the page it is on the only stop of the Tab key, the arrows going along them as on
+  the marks. **Chips** fill their line, as a row of modes does, the page in view the Chips card's tab pill (the ink),
+  its colour's fill where the card names one; on the page a pill at rest is the card's fill inside the surfaces' edge,
+  as a tab's. **Rounds** stand from edge to edge, every line in the same columns, 8 apart (#291's mockup), the page in
+  view lit in the card's colour with its ring all the way round, as a lit round's; on the page a round at rest is a
+  small surface, as the greeting's. Their icons alone, as both mockups draw them; `header_names` adds each page's
+  name, beside a chip's icon (where the widest name does not stand beside its icon, the icons give way, `chipRow`'s
+  rule) or under a round in its cell, the cells then equal and each round in its middle, the lines 16 apart (§ Rounds).
+  A page with no icon says its name in its chip, its number in its round. As many a line as hold at the least width
+  (44, a round with its name 64, a chip with its name 96, 8 apart), the lines balanced, so the lines are the config's.
+  On the surface the header stands in its padding and 20 from the pages' own edge (a photo that reaches a card's top
+  stands 20 under it, a card's words 40, as two cards on one surface; the mockups' air); under the marks it follows
+  their row, which keeps its 20 under the bars; on the page 16 from the cards. None for one page.
+- **A header of the person's, and any card's ask.** `header: { type: … }` holds any card there, as a page is held
+  (its surface given up, its padding turned out in its own box), told the house and hidden with its conditions. Any
+  card the Swipe card holds, in a page or as its header, asks for a page with Home Assistant's `fire-dom-event`
+  action (`fluvy_swipe: { page }`, or the page alone): a page's `id` (`page: { id }`), `next` or `previous`, or its
+  place counted from 1; heard by the Swipe card that holds it and no further, an ask for a page it does not have going
+  on to one round it. Such a header turns the pages but is not told which is in view (a protocol its card would carry
+  in every page): the built-in ones mark it, and the bars stay with a card's.
 - **Going round (`loop`).** The pages are laid out round the one it is on (CSS `order`: it stands in the row's
   middle), so the next one is always beside it and a swipe from the last goes on to the first; once the row is at
   rest it is laid out again round the page it came to, the row standing where it stood against that page, so nothing
@@ -4829,10 +4859,12 @@ pages in view and the next one on each side hold their cards.
   page it starts on never kept), so a reload or a view opened again shows the same page; `remember: off` keeps
   nothing.
 - **Heights** are the config's: its tallest card as each declares itself (with the house, where the automatic
-  dashboard reads it so) and its marks (24 on the surface, 44 on the page). It stands as tall as the tallest of its
-  pages has stood at its width (a shorter page leaves room under its card, top-aligned), so turning a page never moves
-  what is under it. A card with no surface held on the surface keeps the surface's 20 round it: 40 taller than it
-  declares, the one drift a config cannot say.
+  dashboard reads it so), its marks (24 on the surface, 44 on the page; 20 more with names) and its header (a chips'
+  or rounds' line 44 and the 40 round it on the surface, 16 from the cards on the page, its lines at a 360 column; a
+  card's as it declares itself; 20 less under the marks). It stands as tall as the tallest of its pages has stood at
+  its width (a shorter page leaves room under its card, top-aligned), so turning a page never moves what is under it.
+  A card with no surface held on the surface keeps the surface's 20 round it: 40 taller than it declares, the one
+  drift a config cannot say.
 - **As tall as the page in view (`auto_height`, 1.27, #286).** The row stands as tall as the page it shows (the
   tallest of those in view, side by side), read as it comes into view and as it grows after it is drawn (a chart
   that loads), never from the house; the change is eased in the Expander's fold (240 ms), at once with reduced motion,
@@ -4841,12 +4873,14 @@ pages in view and the next one on each side hold their cards.
 - **Colour.** `color` is the lit mark's, and that of the cards of Fluvy's it holds that name none; `card_color`,
   `card_opacity` (see-through: one blur, its cards draw no box) and `card_border` are the surface's.
 - **Editor.** Fluvy's form: the style and the cards side by side; with two cards or more, the room between them, the
-  page it opens on, the marks and what they are, its height, going round, where it is remembered and its clock; the
-  colours, and the surface's own on a surface. Under it the cards in Home Assistant's stack editor, a tab a page
-  ("Cards", "One a page, in this order"), the Expander's own editor with its one list; the code field where that
-  editor is not to be had. Where something draws its pages' words, a row a page over the stack editor, numbered as
-  its tabs are, holds each page's name and icon (`page`): the stack editor never sees the key, and each card has it
-  again as it comes back, edited, moved or not.
+  page it opens on, the marks and what they are, its height, its header, where it stands and its names, going round,
+  where it is remembered and its clock; the colours, and the surface's own on a surface. A header of the person's is
+  its code field, in the select's place. Under it the cards in Home Assistant's stack editor, a tab a page ("Cards",
+  "One a page, in this order"), the Expander's own editor with its one list; the code field where that editor is not
+  to be had. Where something draws its pages' words or a header asks for them, a row a page over the stack editor,
+  numbered as its tabs are, holds each page's name, icon and id (`page`), the id's line saying the action another card
+  opens it with (by its number until it has one): the stack editor never sees the key, and each card has it again as
+  it comes back, edited, moved or not.
 - Its chunk is its own (`swipe`, which reaches the Expander's for `held.ts`), its editor with the Expander's
   (`expander-editor`): every page carries only its name, its height and the figures that height is counted with
   (`swipe-family.ts`).

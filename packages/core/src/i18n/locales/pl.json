@@ -3636,7 +3636,11 @@
     "editor.autoplay": "Przewijaj sama co (sekundy)",
     "editor.autoplay_helper": "0: przewija tylko człowiek. Czeka, dopóki jest na niej palec, kursor lub fokus",
     "editor.indicators": "Znaczniki stron jako",
-    "editor.auto_height": "Wysoka jak widoczna strona"
+    "editor.auto_height": "Wysoka jak widoczna strona",
+    "editor.header": "Nagłówek",
+    "editor.o_top": "Nad stronami",
+    "editor.o_bottom": "Pod stronami",
+    "editor.id_helper": "Inna karta otwiera tę stronę tą akcją w swoim YAML: {action}"
   },
   "web": {
     "card": "Strona WWW",

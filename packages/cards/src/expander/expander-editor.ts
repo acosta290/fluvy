@@ -140,16 +140,21 @@ const worded = (data: Data): boolean => listed(data, 'head_cards').length === 0;
 const chevroned = (data: Data): boolean => data['show_chevron'] !== false;
 
 /**
- * The action another card opens it with, as that card's YAML takes it on one line: what the `id` field says under
- * itself, with the name as it is typed (quoted where YAML would read it as anything but a word), an example's until
- * one is.
+ * A name as one line of YAML takes it: as it is typed, quoted where YAML would read it as anything but a word;
+ * `example` until one is.
  */
-function askYaml(id: unknown): string {
+export function yamlWord(id: unknown, example: string): string {
   const name =
-    (typeof id === 'string' || typeof id === 'number' ? String(id).trim() : '') || 'clock';
-  const word = /^[\w-]+$/.test(name) ? name : JSON.stringify(name);
-  return `tap_action: {action: fire-dom-event, fluvy_expander: {id: ${word}, action: toggle}}`;
+    (typeof id === 'string' || typeof id === 'number' ? String(id).trim() : '') || example;
+  return /^[\w-]+$/.test(name) ? name : JSON.stringify(name);
 }
+
+/**
+ * The action another card opens it with, as that card's YAML takes it on one line: what the `id` field says under
+ * itself, with the name as it is typed, an example's until one is.
+ */
+const askYaml = (id: unknown): string =>
+  `tap_action: {action: fire-dom-event, fluvy_expander: {id: ${yamlWord(id, 'clock')}, action: toggle}}`;
 
 const helper: FormHelper = (schema, _localize, data) =>
   schema.name === 'entities'

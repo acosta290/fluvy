@@ -47,6 +47,7 @@ show_indicators: true
 loop: false
 indicators: dots
 auto_height: false
+header: none
 remember: session
 autoplay: 0
 # color:
@@ -77,6 +78,9 @@ cards:
 | `loop` | `false` | Goes round from the last page to the first, and back. |
 | `indicators` | `dots` | What each page mark is: a bar, the page’s icon, or its icon with its name under it. `dots` (Bar) · `icons` · `labels` (Names). |
 | `auto_height` | `false` | Makes the card as tall as the page in view, following it as it turns and as it grows; off, as tall as its tallest page. |
+| `header` | `none` | A row over the pages that turns them: a chip or a round a page, the one in view marked; or a card of your own, written as YAML. `none` · `chips` · `rounds`. |
+| `header_position` | `top` | Where the header stands: over the pages, or under them. `top` (Over the pages) · `bottom` (Under the pages). |
+| `header_names` | `false` | Shows each page’s name beside its chip’s icon, or under its round. |
 | `remember` | `session` | Where the page it was left on is kept: this tab while it is open, or nowhere. `session` (While the tab is open) · `off`. |
 | `autoplay` | `0` | Turns to the next page by itself every this many seconds; 0, only a person turns it. 0 to 3600. |
 | `cards` |  | The cards it holds, one a page: any card, Fluvy’s or not. |
@@ -163,6 +167,42 @@ cards:
       icon: mdi:car
 ```
 
+```yaml
+# a chip a page over the cards, the one in view filled; a tap slides to its page
+type: custom:fluvy-swipe-card
+header: chips          # rounds: a round a page, the one in view lit
+header_position: top   # bottom: under the pages
+header_names: true     # each page's name beside its icon
+cards:
+  - type: custom:fluvy-chart-card
+    title: Climate
+    icon: mdi:thermometer
+    series: [sensor.indoor_temperature, sensor.outdoor_temperature]
+  - type: custom:fluvy-cover-card
+    entity: cover.living_room_blinds
+```
+
+```yaml
+# a header of your own: any card whose taps ask for a page by its id
+type: custom:fluvy-swipe-card
+header:
+  type: custom:fluvy-chips-card
+  show_name: false
+  chips:
+    - name: Climate
+      icon: mdi:thermometer
+      tap_action: {action: fire-dom-event, fluvy_swipe: {page: climate}}
+    - name: Cameras
+      icon: mdi:cctv
+      tap_action: {action: fire-dom-event, fluvy_swipe: {page: cameras}}
+cards:
+  - type: custom:fluvy-thermostat-card
+    entity: climate.living_room
+    page: {id: climate}
+  - type: custom:fluvy-cameras-card
+    page: {id: cameras}
+```
+
 - `style: card` (the default) holds the cards on one surface; `plain` leaves each its own.
 - `columns` shows up to four side by side, as many as the width holds (148 px each at least).
 - A drag that starts on a ruler, a dial, a map or a sideways row is theirs, as is one on anything marked
@@ -172,6 +212,11 @@ cards:
   area's; where the marks would not fit, the counter takes their place.
 - The card is as tall as its tallest page, so turning never moves what is under it; `auto_height: true` follows the
   page in view instead, easing to each.
+- Any card the Swipe card holds, in a page or as its header, turns it with `fluvy_swipe: {page: …}`: a page's `id`,
+  its place counted from 1, or `next` and `previous`. The chips and rounds header marks the page in view; a header of
+  your own turns the pages but does not know which one is in view, so keep the page marks with it.
+- On a card with a header or icon marks, a tap on a page further than the next slides it in as a swipe does; one
+  without either fades to it, as before.
 
 <details>
 <summary>Older names the card still reads</summary>

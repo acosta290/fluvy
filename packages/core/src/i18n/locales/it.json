@@ -3221,7 +3221,11 @@
     "editor.autoplay": "Sfoglia da sola ogni (secondi)",
     "editor.autoplay_helper": "0: la sfoglia solo una persona. Attende finché un dito, il puntatore o il focus è su di essa",
     "editor.indicators": "Segni di pagina come",
-    "editor.auto_height": "Alta quanto la pagina in vista"
+    "editor.auto_height": "Alta quanto la pagina in vista",
+    "editor.header": "Intestazione",
+    "editor.o_top": "Sopra le pagine",
+    "editor.o_bottom": "Sotto le pagine",
+    "editor.id_helper": "Un’altra scheda apre questa pagina con questa azione nel suo YAML: {action}"
   },
   "web": {
     "card": "Pagina web",

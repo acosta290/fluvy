@@ -3221,7 +3221,11 @@
     "editor.autoplay": "Zelf omslaan elke (seconden)",
     "editor.autoplay_helper": "0: alleen een persoon slaat om. Wacht zolang een vinger, de aanwijzer of de focus erop staat",
     "editor.indicators": "Paginamarkeringen als",
-    "editor.auto_height": "Zo hoog als de getoonde pagina"
+    "editor.auto_height": "Zo hoog als de getoonde pagina",
+    "editor.header": "Koptekst",
+    "editor.o_top": "Boven de pagina's",
+    "editor.o_bottom": "Onder de pagina's",
+    "editor.id_helper": "Een andere kaart opent deze pagina met deze actie in haar YAML: {action}"
   },
   "web": {
     "card": "Webpagina",

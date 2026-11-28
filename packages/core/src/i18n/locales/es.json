@@ -3221,7 +3221,11 @@
     "editor.autoplay": "Pasar sola cada (segundos)",
     "editor.autoplay_helper": "0: solo una persona la pasa. Espera mientras un dedo, el puntero o el foco estén sobre ella",
     "editor.indicators": "Marcas de página como",
-    "editor.auto_height": "Tan alta como la página a la vista"
+    "editor.auto_height": "Tan alta como la página a la vista",
+    "editor.header": "Encabezado",
+    "editor.o_top": "Sobre las páginas",
+    "editor.o_bottom": "Bajo las páginas",
+    "editor.id_helper": "Otra tarjeta abre esta página con esta acción en su YAML: {action}"
   },
   "web": {
     "card": "Página web",

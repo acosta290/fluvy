@@ -10,6 +10,7 @@ import {
   FluvyExpanderEditor,
   withCards,
   without,
+  yamlWord,
   type ListKey,
 } from '../expander/expander-editor.js';
 import type { BaseKey } from '../shared/base.js';
@@ -20,6 +21,7 @@ import {
   cardSurfaceFields,
   choiceField,
   editorLabels,
+  editorLanguage,
   fieldRow,
   formLabels,
   iconField,
@@ -32,9 +34,13 @@ import {
 import type { EditorDefaults } from '../shared/rows-editor.js';
 import { REMEMBER, type Remember } from './memory.js';
 import {
+  HEADERS,
   INDICATORS,
+  POSITIONS,
   STYLES,
   type SwipeCardConfig,
+  type SwipeHeaderPosition,
+  type SwipePage,
   type SwipeIndicators,
   type SwipeStyle,
 } from './swipe-card.js';
@@ -43,7 +49,8 @@ import {
  * The Swipe card's editor: fetched by its `editor()` the first time the card is edited, never by a dashboard, with the
  * Expander's, whose stack editor it shares. Its form is Fluvy's, as every card's; its cards are edited in Home
  * Assistant's own stack editor under the form, one tab a page, and in a code field where that editor is not to be had.
- * Over the stack editor each page's own words (its name and its icon, `page` on its card), where its marks draw them.
+ * Over the stack editor each page's own words (its name, its icon and its id, `page` on its card), where its marks or
+ * its header draw them or a card asks for it.
  */
 
 const s = strings('swipe');
@@ -67,6 +74,9 @@ export const keys = configKeys<SwipeCardConfig>()([
   'show_indicators',
   'indicators',
   'auto_height',
+  'header',
+  'header_position',
+  'header_names',
   'loop',
   'start',
   'remember',
@@ -87,6 +97,17 @@ const INDICATOR_WORDS: Readonly<Record<SwipeIndicators, MessageKey>> = {
   icons: 'option.icons',
   labels: 'editor.names',
 };
+/** Its header's: none, its pages as chips or rounds; a card of the person's is written in its code field. */
+const HEADS = ['none', ...HEADERS] as const;
+const HEADER_WORDS: Readonly<Record<(typeof HEADS)[number], MessageKey>> = {
+  none: 'option.none',
+  chips: 'option.chips',
+  rounds: 'cards.rounds',
+};
+const POSITION_WORDS: Readonly<Record<SwipeHeaderPosition, MessageKey>> = {
+  top: 'swipe.editor.o_top',
+  bottom: 'swipe.editor.o_bottom',
+};
 /** A select of the card's own values, each with its word. */
 const choices = <T extends string>(
   name: string,
@@ -104,9 +125,20 @@ const onSurface = (data: Data): boolean => data['style'] !== 'plain';
 const pages = (data: Data): boolean => listed(data, 'cards').length > 1;
 /** What its marks are is asked only where it draws them. */
 const marked = (data: Data): boolean => pages(data) && data['show_indicators'] !== false;
-/** A page's own words are drawn by the marks that are icons, with or without their names. */
+/** Its header is a card of the person's: its code field stands in the select's place. */
+const carded = (data: Data): boolean =>
+  typeof data['header'] === 'object' && data['header'] !== null;
+/** It draws its pages as chips or rounds (#291). */
+const drawn = (data: Data): boolean =>
+  pages(data) && (HEADERS as readonly unknown[]).includes(data['header']);
+/** It has a header, drawn or a card's. */
+const headed = (data: Data): boolean => carded(data) || drawn(data);
+/**
+ * A page's own words are drawn by the marks that are icons, with or without their names, and by a header; its id is
+ * what a card of the person's asks for it by.
+ */
 const worded = (data: Data): boolean =>
-  marked(data) && /^(icons|labels)$/.test(String(data['indicators']));
+  headed(data) || (marked(data) && /^(icons|labels)$/.test(String(data['indicators'])));
 
 /** What the editor shows where the config says nothing: what the card does then. */
 export const defaults: EditorDefaults = (config) => ({
@@ -116,6 +148,9 @@ export const defaults: EditorDefaults = (config) => ({
   show_indicators: true,
   indicators: 'dots',
   auto_height: false,
+  header: 'none',
+  header_position: 'top',
+  header_names: false,
   loop: false,
   start: 1,
   remember: 'session',
@@ -138,6 +173,13 @@ export function getConfigForm(): LovelaceConfigForm {
           boolField('auto_height'),
         ),
       ),
+      // its header: its pages' words drawn over them or under them, or a card of the person's in its code field
+      fieldRow(
+        onlyWhen((data) => pages(data) && !carded(data), choices('header', HEADS, HEADER_WORDS)),
+        onlyWhen(headed, choices('header_position', POSITIONS, POSITION_WORDS)),
+      ),
+      onlyWhen(carded, { name: 'header', selector: { object: {} } }),
+      onlyWhen(drawn, boolField('header_names')),
       onlyWhen(
         pages,
         fieldRow(choices('remember', REMEMBER, REMEMBER_WORDS), {
@@ -155,30 +197,39 @@ export function getConfigForm(): LovelaceConfigForm {
       // the code view of its cards: what edits them where Home Assistant's stack editor is not to be had
       { name: 'cards', selector: { object: {} } },
     ],
-    ...editorLabels(s, {
-      cards: 'editor.cards',
-      style: 'editor.style',
-      columns: 'editor.columns',
-      gap: 'editor.gap',
-      start: 'editor.start',
-      show_indicators: 'editor.show_indicators',
-      indicators: 'editor.indicators',
-      auto_height: 'editor.auto_height',
-      loop: 'editor.loop',
-      remember: 'editor.remember',
-      autoplay: 'editor.autoplay',
-    }),
+    ...editorLabels(
+      s,
+      {
+        cards: 'editor.cards',
+        style: 'editor.style',
+        columns: 'editor.columns',
+        gap: 'editor.gap',
+        start: 'editor.start',
+        show_indicators: 'editor.show_indicators',
+        indicators: 'editor.indicators',
+        auto_height: 'editor.auto_height',
+        header: 'editor.header',
+        loop: 'editor.loop',
+        remember: 'editor.remember',
+        autoplay: 'editor.autoplay',
+      },
+      { header_position: 'editor.position', header_names: 'editor.show_name' },
+    ),
   };
 }
 
-/** A page's own words, a row a card: its name and its icon, in the editors' words. */
-const PAGE: readonly HaFormSchemaItem[] = [fieldRow(textField('name'), iconField())];
-const PAGE_LABELS = formLabels();
+/** A page's own words, a row a card: its name and its icon, in the editors' words, and its id. */
+const PAGE: readonly HaFormSchemaItem[] = [
+  fieldRow(textField('name'), iconField()),
+  textField('id'),
+];
+const PAGE_LABELS = formLabels({ id: 'expander.editor.id' });
 
 /**
  * The Expander's editor, its one list the pages: called "Cards", the line under it saying they are one a page. Each
  * card's `page` is the swipe card's and never its card's: kept from the stack editor (`ownKey`), and edited over it, a
- * row a card under its number, where the marks draw what it says.
+ * row a card under its number, where the marks or the header draw what it says; under its id, the action another card
+ * turns to it with (its number until it has one).
  */
 class FluvySwipeEditor extends FluvyExpanderEditor {
   static override cardLists: readonly ListKey[] = ['cards'];
@@ -221,20 +272,24 @@ class FluvySwipeEditor extends FluvyExpanderEditor {
   protected override listOwn(): TemplateResult | typeof nothing {
     const config = this.config;
     if (!config || !worded({ ...defaults(config, this.hass), ...config })) return nothing;
-    return html`${listed(config, 'cards').map(
-      (card, at) =>
-        html`<div class="item page">
-          <span class="item__icon">${at + 1}</span>
-          <ha-form
-            .hass=${this.hass}
-            .data=${(card as LovelaceCardConfig | null)?.['page'] ?? {}}
-            .schema=${PAGE}
-            .computeLabel=${PAGE_LABELS.computeLabel}
-            @value-changed=${(event: CustomEvent<{ value: Readonly<Record<string, unknown>> }>) =>
-              this.onPage(at, event)}
-          ></ha-form>
-        </div>`,
-    )}`;
+    return html`${listed(config, 'cards').map((card, at) => {
+      const page = ((card as LovelaceCardConfig | null)?.['page'] ?? {}) as SwipePage;
+      // another card's tap that turns to it: by its id, by its number until it has one
+      const action = `tap_action: {action: fire-dom-event, fluvy_swipe: {page: ${yamlWord(page.id, String(at + 1))}}}`;
+      return html`<div class="item page">
+        <span class="item__icon">${at + 1}</span>
+        <ha-form
+          .hass=${this.hass}
+          .data=${page}
+          .schema=${PAGE}
+          .computeLabel=${PAGE_LABELS.computeLabel}
+          .computeHelper=${(schema: HaFormSchemaItem) =>
+            schema.name === 'id' ? s(editorLanguage(), 'editor.id_helper', { action }) : undefined}
+          @value-changed=${(event: CustomEvent<{ value: Readonly<Record<string, unknown>> }>) =>
+            this.onPage(at, event)}
+        ></ha-form>
+      </div>`;
+    })}`;
   }
 }
 

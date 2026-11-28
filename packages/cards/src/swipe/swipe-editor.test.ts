@@ -151,6 +151,9 @@ describe('the swipe card’s editor', () => {
       show_indicators: true,
       indicators: 'dots',
       auto_height: false,
+      header: 'none',
+      header_position: 'top',
+      header_names: false,
       loop: false,
       start: 1,
       remember: 'session',
@@ -227,6 +230,44 @@ describe('its pages’ own words in the editor (#286)', () => {
       CARDS[1],
       { ...lounge, entity: 'camera.porch' },
       { type: 'custom:fluvy-clock-card' },
+    ]);
+  });
+});
+
+describe('its header in the editor (#291)', () => {
+  const CHIPS = { cards: CARDS, header: 'chips' };
+  /** The helper under each page's id, as its row's form says it. */
+  const idHelpers = (editor: FluvyRowsEditor) =>
+    [
+      ...editor.shadowRoot!.querySelectorAll<
+        HTMLElement & { computeHelper: (schema: { name: string }) => string | undefined }
+      >('.page > ha-form'),
+    ].map((form) => form.computeHelper({ name: 'id' }));
+
+  it('asks for its header with two pages, where it stands and its names only with one, and a card of the person’s in its code field', () => {
+    expect(shown({ cards: CARDS })).toContain('header');
+    expect(shown({ cards: CARDS.slice(0, 1) })).not.toContain('header');
+    expect(shown({ cards: CARDS })).not.toContain('header_position');
+    expect(shown({ cards: CARDS })).not.toContain('header_names');
+    expect(shown(CHIPS)).toEqual(expect.arrayContaining(['header_position', 'header_names']));
+    expect(shown({ cards: CARDS, header: 'none' })).not.toContain('header_position');
+    const own = { cards: CARDS, header: { type: 'custom:fluvy-chips-card' } };
+    expect(shown(own)).toEqual(expect.arrayContaining(['header', 'header_position']));
+    expect(shown(own)).not.toContain('header_names');
+    const field = visibleFields(getConfigForm().schema as HaFormSchemaItem[], own)
+      .flatMap((one) => one.schema ?? [one])
+      .find((one) => one.name === 'header');
+    expect(field?.selector).toEqual({ object: {} });
+  });
+
+  it('shows each page’s id under its name and its icon, with the action another card turns to it with', async () => {
+    const { editor } = await edited({
+      ...CHIPS,
+      cards: [{ ...CARDS[0], page: { id: 'drive' } }, CARDS[1]],
+    });
+    expect(idHelpers(editor)).toEqual([
+      'Another card opens this page with this action in its YAML: tap_action: {action: fire-dom-event, fluvy_swipe: {page: drive}}',
+      'Another card opens this page with this action in its YAML: tap_action: {action: fire-dom-event, fluvy_swipe: {page: 2}}',
     ]);
   });
 });

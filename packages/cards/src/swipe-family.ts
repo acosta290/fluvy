@@ -67,23 +67,66 @@ const OTHER = 84;
 /** No card yet: one quiet line, in a card's 20 and 20 on the surface. */
 const EMPTY = 20;
 
+type HeightOf = (card: LovelaceCardConfig, fallback: number) => number;
+
+/**
+ * How many of the header's items a line holds in `width` (#291), 8 apart: a round or a chip of its icon alone 44 at
+ * the least, a round with its name under it 64, a chip with its name 96.
+ */
+export const swipeHeld = (config: LovelaceCardConfig, width: number): number =>
+  Math.max(
+    1,
+    Math.floor(
+      (width + 8) /
+        ((config['header_names'] === true ? (config['header'] === 'chips' ? 96 : 64) : 44) + 8),
+    ),
+  );
+
+/**
+ * The header over its pages, or under them (#291), from its config: a card of the person's (`header: { type }`) as
+ * it declares itself, held as a page is; or a line of chips (44), of rounds (44, 8 apart) or of rounds with their names
+ * under them (64, 16 apart) a page, in the lines its pages take at a 360 column, the surface's 20 round them past a
+ * card's. 20 parts it from the pages on the surface and 16 on the page, and none under their marks (`marked`), which
+ * keep their own under their bars. None for one page.
+ */
+function swipeHead(
+  config: LovelaceCardConfig,
+  pages: number,
+  marked: boolean,
+  heightOf: HeightOf,
+): number {
+  const head: unknown = config['header'];
+  const bare = plain(config);
+  const apart = config['header_position'] === 'bottom' && marked ? 0 : bare ? 16 : 20;
+  const card = head as LovelaceCardConfig | null;
+  if (typeof card?.type === 'string')
+    return heightOf(card, OTHER) + (bare ? 0 : onSurface(card) - 20) + apart;
+  if ((head !== 'chips' && head !== 'rounds') || pages < 2) return 0;
+  const named = head === 'rounds' && config['header_names'] === true;
+  const between = head === 'chips' ? 0 : named ? 16 : 8;
+  const lines = Math.ceil(pages / swipeHeld(config, bare ? 360 : 320));
+  return lines * ((named ? 64 : 44) + between) - between + apart + (bare ? 0 : 20);
+}
+
 /**
  * Its height at a 360 column, from its config alone: its tallest card as that card declares itself — held on the
  * surface, a card of Fluvy's keeps its height, its padding the surface's, and what stands on the page or a row has the
- * surface's padding round it past its own (`onSurface`) — and the marks under them where its row has more than one
- * stop. With no card, its quiet line. `heightOf` is what counts a card: its declaration, or the automatic dashboard's
- * reading of it with the house (`house-heights.ts`).
+ * surface's padding round it past its own (`onSurface`) — the marks under them where its row has more than one stop,
+ * and its header (`swipeHead`). With no card, its quiet line. `heightOf` is what counts a card: its declaration, or the
+ * automatic dashboard's reading of it with the house (`house-heights.ts`).
  */
 export function swipeHeight(
   config: LovelaceCardConfig,
-  heightOf: (card: LovelaceCardConfig, fallback: number) => number = layoutHeightOf,
+  heightOf: HeightOf = layoutHeightOf,
 ): number {
   const cards = swipeCards(config);
   if (!cards.length) return plain(config) ? EMPTY : EMPTY + 40;
   const held = plain(config) ? () => 0 : onSurface;
+  const marks = swipeMarks(config, swipeStops(config, cards.length, swipeColumns(config, 360)));
   return (
     Math.max(...cards.map((card) => heightOf(card, OTHER) + held(card))) +
-    swipeMarks(config, swipeStops(config, cards.length, swipeColumns(config, 360)))
+    marks +
+    swipeHead(config, cards.length, marks > 0, heightOf)
   );
 }
 

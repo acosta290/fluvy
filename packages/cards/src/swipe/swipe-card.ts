@@ -9,7 +9,7 @@ import {
   type LovelaceCardConfig,
   type LovelaceGridOptions,
 } from '@fluvy/core';
-import { glyph, icon, reducedMotion, type IconRef } from '@fluvy/ui';
+import { glyph, icon, optionGrid, reducedMotion, sheetStyles, type IconRef } from '@fluvy/ui';
 import {
   css,
   html,
@@ -22,12 +22,14 @@ import { heldStyles, hold, type Held } from '../expander/held.js';
 import { Card, type CardEditor } from '../shared/base.js';
 import type { AliasSpec } from '../shared/config.js';
 import { iconOf } from '../shared/domain.js';
+import { TextRuler } from '../shared/fit.js';
 import { isTemplate } from '../shared/templates.js';
 import {
   swipeCards,
   swipeColumns,
   swipeGap,
   swipeHeight,
+  swipeHeld,
   swipeMarks,
   swipeStops,
 } from '../swipe-family.js';
@@ -50,15 +52,31 @@ export type SwipeIndicators = 'dots' | 'icons' | 'labels';
  * is held, so no card ever reads it.
  */
 export interface SwipePage {
+  /** The name a card asks for the page by (#291: `fluvy_swipe: { page }`), compared as words. */
+  id?: string;
   /** What the page is called on its mark; left out, its card's title or name, else its entity's or its area's. */
   name?: string;
   /** Its icon there; left out, its card's, else its entity's or its area's. */
   icon?: string;
 }
 
+/**
+ * What stands over its pages, or under them (#291): a line of chips (`chips`) or of rounds (`rounds`), an item a page
+ * that turns to it, the item of the page in view marked; or a card of the person's, any card, whose taps ask for a
+ * page (`fluvy_swipe`).
+ */
+export type SwipeHeader = 'chips' | 'rounds';
+export type SwipeHeaderPosition = 'top' | 'bottom';
+
 export interface SwipeCardConfig extends FluvyCardConfig {
   /** The cards, one a page, as a stack's: any card, Fluvy's or not; each may say its page's words (`page`). */
   cards?: ReadonlyArray<LovelaceCardConfig & { page?: SwipePage }>;
+  /** Its header (#291): none (the default), its pages as chips or rounds, or a card. */
+  header?: SwipeHeader | 'none' | LovelaceCardConfig;
+  /** Where its header stands: over the pages (the default) or under them. */
+  header_position?: SwipeHeaderPosition;
+  /** Its chips' and rounds' names beside or under their icons; false (the default), their icons alone. */
+  header_names?: boolean;
   style?: SwipeStyle;
   /** Its cards in view at once, side by side, 1 (the default) to 4: as many of them as the width holds. */
   columns?: number;
@@ -88,6 +106,8 @@ export interface SwipeCardConfig extends FluvyCardConfig {
 
 export const STYLES: readonly SwipeStyle[] = ['card', 'plain'];
 export const INDICATORS: readonly SwipeIndicators[] = ['dots', 'icons', 'labels'];
+export const HEADERS: readonly SwipeHeader[] = ['chips', 'rounds'];
+export const POSITIONS: readonly SwipeHeaderPosition[] = ['top', 'bottom'];
 
 /** A card's padding, which one held by the surface turns out: its pages reach the surface's edges by it. */
 const PADDING = 20;
@@ -96,6 +116,9 @@ const TARGET = 44;
 /** A mark that says its page's name: the least it takes of the row, and the most (the rounds' cells, § Rounds). */
 const NAMED = 64;
 const NAMED_MOST = 96;
+/** A header's chip: its words as drawn, and what stands beside them (the pill's 8 a side, the icon's 20 and its 6). */
+const CHIP_WORDS = 'fv-chips fv-chips--fill > fv-chip > fv-chip__pill';
+const CHIP_SIDES = 42;
 /** The row's height easing to the page in view (`auto_height`), in ms: the Expander's fold. */
 const HEIGHT_MOTION = 240;
 /**
@@ -111,6 +134,8 @@ const FADE_OUT = 120;
 const FADE_IN = 180;
 /** Longer than any glide the browser draws to the next page: a turn it never ends lets the row say where it is. */
 const GLIDE = 1000;
+/** How often a slide come nearly to rest looks again whether its glide has ended, in ms. */
+const SETTLE = 60;
 /** The fewest seconds a page stands before the card turns it by itself: time to read it. */
 const AUTOPLAY_FLOOR = 3;
 
@@ -150,6 +175,22 @@ function apart(listed: LovelaceCardConfig): readonly [LovelaceCardConfig, SwipeP
 const marksOf = (config: SwipeCardConfig): SwipeIndicators =>
   INDICATORS.find((kind) => kind === config.indicators) ?? 'dots';
 
+/** The header it draws of its pages' words, if any (a card of the person's is held instead: `headOf`). */
+const drawnHead = (config: SwipeCardConfig): SwipeHeader | undefined =>
+  HEADERS.find((kind) => kind === config.header);
+
+/** The card its config holds as its header, if any: one with a type. */
+function headOf(config: SwipeCardConfig): LovelaceCardConfig | undefined {
+  const head = config.header as LovelaceCardConfig | null | undefined;
+  return typeof head?.type === 'string' ? head : undefined;
+}
+
+const record = (value: unknown): Readonly<Record<string, unknown>> | undefined =>
+  typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : undefined;
+
+/** The event Home Assistant's `fire-dom-event` action sends, from any card: its detail is the action. */
+const ASK_EVENT = 'll-custom';
+
 /**
  * The Swipe card (#206): any cards, one a page, side by side in a row that a finger or a trackpad turns. The row is
  * the browser's own scroll, snapped page by page (CSS scroll snap: no frame of it is drawn by script), and the page it
@@ -166,10 +207,17 @@ const marksOf = (config: SwipeCardConfig): SwipeIndicators =>
  * `start`, and where a person left it is remembered in this tab (`remember`), never written into the config. On one
  * surface (`style: card`, the default) the cards draw none of their own, held as the Expander holds them (`held.ts`);
  * `plain` leaves each its own. It declares its tallest card's height, and stands as tall as the tallest of its pages
- * has stood at its width, so turning to a shorter one never moves what is under it.
+ * has stood at its width, so turning to a shorter one never moves what is under it — or, asked (`auto_height`, #286),
+ * as tall as the page in view, easing to each.
+ *
+ * Its pages may say who they are (`page: { id, name, icon }` beside a card, else what the card itself says): its marks
+ * are then their icons, with their names where asked (`indicators`, #286), and a header over the pages or under them
+ * (#291) turns them — a line of chips or of rounds, an item a page, the one in view marked — or a card of the
+ * person's, whose taps, like those of any card it holds, ask for a page by its id (`fluvy_swipe`). On such a card a
+ * turn further than the next page slides as a swipe does, the page laid beside the one in view (`bridge_`).
  */
 export class FluvySwipeCard extends Card<SwipeCardConfig> {
-  /** The card's height at a 360 column, for the automatic dashboard's columns: its tallest card and its marks. */
+  /** The card's height at a 360 column, for the automatic dashboard's columns: its tallest card, its marks, its header. */
   static override layoutHeight(config: LovelaceCardConfig): number {
     return swipeHeight(config);
   }
@@ -178,6 +226,8 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
 
   static override styles: CSSResultGroup = [
     ...(Card.styles as CSSResultGroup[]),
+    // the rounds of its header are the room lights' (rooms.css)
+    sheetStyles.rooms,
     css`
       /* the page's inks as the card found them, for marks that stand on the page */
       :host {
@@ -393,9 +443,120 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
       .sw-plain :is(.sw-mark, .sw-turn, .sw-count) {
         color: var(--fluvy-page-ink-2, var(--fv-page-text-secondary));
       }
+      /* the header (#291): on the surface in its padding, 20 from the pages' own edge (a photo that reaches a card's
+         top stands 20 under it, a card's words 40, as two cards on one surface), the row no longer reaching into the
+         padding the header stands in; under them, right under their marks, which keep their 20, and the surface's 20
+         under it; on the page 16 from the cards. A card held there turns its padding out in its own box, as a page */
+      .sw-head--card {
+        display: flow-root;
+      }
+      .sw-card > .sw-head--top {
+        margin-bottom: ${PADDING}px;
+      }
+      .sw-card > .sw-head--top + .sw-track {
+        margin-top: 0;
+      }
+      .sw-card > .sw-track + .sw-head--bottom {
+        margin-top: ${PADDING}px;
+      }
+      .sw-card:has(> .sw-head--bottom) {
+        padding-bottom: ${PADDING}px;
+      }
+      .sw-plain > .sw-head--top {
+        margin-bottom: 16px;
+      }
+      .sw-plain > .sw-track + .sw-head--bottom {
+        margin-top: 16px;
+      }
+      /* its chips fill their lines, as a row of modes does, a line 44 */
+      .sw-chips {
+        margin: 0;
+      }
+      /* on the page, a pill at rest is the card's fill inside the surfaces' edge, as a tab's (home.css) */
+      .sw-plain .sw-chips .fv-chip:not(.is-active) .fv-chip__pill {
+        background: var(--fluvy-card);
+        box-shadow: inset 0 0 0 1px var(--fluvy-edge, var(--fluvy-border));
+      }
+      /* the page in view: the Chips card's tab pill (the ink), its colour's fill where the card names one */
+      .sw-chips.is-ink .fv-chip.is-active .fv-chip__pill {
+        background: var(--fluvy-selected, var(--fluvy-text));
+        color: var(--fluvy-on-selected, var(--fluvy-page));
+        box-shadow: none;
+      }
+      /* its rounds from edge to edge, every line in the same columns, 8 apart (#291's mockup); with their names under
+         them each in the middle of its share of the line, the lines 16 apart (§ Rounds) */
+      .sw-rounds {
+        display: grid;
+        justify-content: space-between;
+        row-gap: 8px;
+      }
+      .sw-rounds.is-named {
+        justify-content: stretch;
+        row-gap: 16px;
+      }
+      .sw-round {
+        display: grid;
+        justify-items: center;
+        row-gap: 4px;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        border-radius: var(--fluvy-radius-control);
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+      .sw-round:focus-visible {
+        outline: none;
+      }
+      .sw-round:focus-visible > .lt-bulb {
+        outline: 2px solid var(--fluvy-accent);
+        outline-offset: 2px;
+      }
+      /* the page in view lit in the card's colour with its ring all the way round, 3 to 5 inside its edge, as a lit
+         round's (rooms.css) */
+      .sw-round > .lt-bulb.is-on {
+        box-shadow:
+          inset 0 0 0 3px var(--tone-fill),
+          inset 0 0 0 5px currentColor;
+      }
+      .sw-round__n {
+        font-size: 15px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        line-height: 20px;
+      }
+      .sw-round__name {
+        max-width: 100%;
+        overflow: hidden;
+        color: var(--fluvy-text-secondary);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .sw-round.is-on > .sw-round__name {
+        color: var(--fluvy-text);
+      }
+      /* on the page a round is a small surface, as the greeting's quick actions are: the card's fill and the surfaces'
+         edge at rest, its tone's fill and hairline lit; its name in the page's inks */
+      .sw-plain .sw-round > .lt-bulb:not(.is-on) {
+        background: var(--fluvy-card);
+        box-shadow: inset 0 0 0 1px var(--fluvy-edge, var(--fluvy-border));
+      }
+      .sw-plain .sw-round__name {
+        color: var(--fluvy-page-ink-2, var(--fv-page-text-secondary));
+      }
+      .sw-plain .sw-round.is-on > .sw-round__name {
+        color: var(--fluvy-page-ink, var(--fv-page-text));
+      }
     `,
     // the cards on the surface draw none of their own, as the Expander's do
-    heldStyles(css`.sw-card .sw-page`),
+    heldStyles(css`
+      .sw-card: is(.sw-page, .sw-head--card);
+    `),
   ];
 
   static override properties = {
@@ -404,6 +565,7 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
     anchor_: { state: true },
     hidden_: { state: true },
     said_: { state: true },
+    bridge_: { state: true },
   };
   /** The page it is on: its card's place in `cards`, the first of those in view. */
   declare at_: number;
@@ -413,6 +575,11 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
   declare hidden_: ReadonlySet<number>;
   /** What a reader hears where a turn came to rest: "Page 2 of 4". */
   declare said_: string;
+  /**
+   * A turn further than the next page that slides (`slides`): the page it goes `to` laid beside the one it left
+   * (`from`), on the side it stands on, until the row comes to rest there.
+   */
+  declare bridge_: { readonly from: number; readonly to: number } | undefined;
 
   static override editor(): Promise<CardEditor> {
     return import('./swipe-editor.js');
@@ -445,6 +612,11 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
   private cards: readonly LovelaceCardConfig[] = [];
   private pages: readonly SwipePage[] = [];
   private held: (Held | undefined)[] = [];
+  /** The card it holds as its header (#291), as its config says it, and that card built, with the card. */
+  private header: LovelaceCardConfig | undefined;
+  private headed: Held | undefined;
+  /** What measures its header's chips' names. */
+  private readonly ruler = new TextRuler(() => this.renderRoot);
   /** What it is remembered by, and how its config last said it starts (its page, and whether that is kept). */
   private key = '';
   private stated = '';
@@ -482,6 +654,8 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
   private inSight = true;
   private sightline: IntersectionObserver | undefined;
   private ticked = false;
+  /** A slide's look again at whether its glide has ended (`rest`). */
+  private settling: number | undefined;
 
   constructor() {
     super();
@@ -500,7 +674,8 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
   /** The house, handed on to the cards in the page: every change, not only what the card itself watches. */
   override set hass(value: HomeAssistant | undefined) {
     super.hass = value;
-    for (const card of this.held) if (card?.element.parentElement === this) card.hass(value);
+    for (const card of [...this.held, this.headed])
+      if (card?.element.parentElement === this) card.hass(value);
   }
 
   /* ---------- the config ---------- */
@@ -518,6 +693,13 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
       this.cards = cards;
       this.hidden_ = new Set();
       this.placed = false;
+    }
+    // another card for a header: the one built leaves, and the new one is built with the row
+    const header = headOf(config);
+    if (JSON.stringify(header) !== JSON.stringify(this.header)) {
+      this.headed?.element.remove();
+      this.headed = undefined;
+      this.header = header;
     }
     this.key = swipeKey(cards, location.pathname);
     // where it starts: said anew by a config that starts it elsewhere; any other change leaves it where it stands
@@ -589,12 +771,28 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
    * Where a page stands in the row, from its start: in order; with `loop`, round the page it is laid out round
    * (`anchor_`), which stands in the row's middle, so there are pages on both sides of it.
    */
-  private placeOf(page: number): number {
+  private laidAt(page: number): number {
     const ring = this.ring;
     const at = ring.indexOf(page);
     if (!this.loops) return at;
     const middle = Math.floor((ring.length - this.columns) / 2);
     return (at - Math.max(0, ring.indexOf(this.anchor_)) + middle + ring.length) % ring.length;
+  }
+
+  /**
+   * Where a page stands now: where it is laid (`laidAt`), but while a turn slides further than the next page
+   * (`bridge_`), the page it goes to stands beside the one it left, on its side, and the pages between them one place
+   * further on — the one it left never moves, so the row stands where it stood.
+   */
+  private placeOf(page: number): number {
+    const place = this.laidAt(page);
+    const bridge = this.bridge_;
+    if (!bridge) return place;
+    const from = this.laidAt(bridge.from);
+    const to = this.laidAt(bridge.to);
+    const way = Math.sign(to - from);
+    if (page === bridge.to) return from + way;
+    return (place - from) * (place - to) < 0 ? place + way : place;
   }
 
   /** The pages `from` steps from the one it is on `to` steps from it (round the row with `loop`; none past an end). */
@@ -637,14 +835,20 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
    * A person turns it to `page`, which is the page it is on from then (its mark lit, its neighbours built, the focus
    * free to go to it): the next page glides in (at once with reduced motion) once the cards round it stand in the
    * row, since WebKit drops a glide begun in the frame its pages change and the row stayed where it was, its marks on
-   * the next page, the page it left emptied a turn later (#235); one further fades the row out, stands it there with
-   * that page and its neighbours in the page, and fades it in — never a long slide past pages that are not there.
+   * the next page, the page it left emptied a turn later (#235). One further fades the row out, stands it there with
+   * that page and its neighbours in the page, and fades it in — never a long slide past pages that are not there; or,
+   * where it slides (`slides`, and `slide` for this turn), the page is laid beside the one it leaves (`bridge_`) and
+   * glides in as the next one does, the row laid out in order again once it comes to rest (`rest`).
    */
-  private go(page: number): void {
+  private go(page: number, slide = true): void {
     if (page === this.at_ || !this.track || this.jumping) return;
     if (Math.abs(this.placeOf(page) - this.placeOf(this.at_)) !== 1) {
-      void this.jump(page);
-      return;
+      // a slide under way is not laid out anew under itself
+      if (!slide || !this.slides || this.bridge_) {
+        void this.jump(page);
+        return;
+      }
+      this.bridge_ = { from: this.at_, to: page };
     }
     this.at_ = page;
     this.head(page);
@@ -677,16 +881,64 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
       track.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FADE_IN, easing: 'ease-out' });
   }
 
-  /** One stop on or back (round with `loop`, else no further than an end), or the first or the last: the stop. */
-  private turn(to: Turn): number {
+  /**
+   * One stop on or back (round with `loop`, else no further than an end), or the first or the last: the stop. `slide`:
+   * a turn further than the next page may slide (`go`).
+   */
+  private turn(to: Turn, slide = true): number {
     const stops = this.stops;
     const next =
       to === 'first' ? 0 : to === 'last' ? stops - 1 : this.stop + (to === 'on' ? 1 : -1);
     const stop = this.loops ? (next + stops) % stops : Math.max(0, Math.min(stops - 1, next));
     const page = this.ring[stop];
-    if (page !== undefined) this.go(page);
+    if (page !== undefined) this.go(page, slide);
     return stop;
   }
+
+  /**
+   * A turn further than the next page slides where the card turns by its header or by its pages' icons (#291), one
+   * card in view: those turn to a page by what it is, and its words say where it lies. A card with neither fades as
+   * it did.
+   */
+  private get slides(): boolean {
+    const config = this.config;
+    return (
+      config !== undefined &&
+      this.columns === 1 &&
+      (this.header !== undefined || drawnHead(config) !== undefined || marksOf(config) !== 'dots')
+    );
+  }
+
+  /**
+   * The page a card asks for (#291), as its `fire-dom-event` action says it (`fluvy_swipe: { page }`, or the page
+   * alone): by its id (`page.id`), else `next` and `previous` (a stop on or back), else its place in `cards` counted
+   * from 1. None where it names no page of this card's: the ask goes on to the card round it.
+   */
+  private asked(detail: unknown): number | Turn | undefined {
+    const own = record(detail)?.['fluvy_swipe'];
+    const value = record(own)?.['page'] ?? own;
+    const word = typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '';
+    if (!word) return undefined;
+    const page = this.pages.findIndex((said) => String(said.id ?? '').trim() === word);
+    if (page >= 0) return page;
+    if (word === 'next' || word === 'previous') return word === 'next' ? 'on' : 'back';
+    const place = Number(word);
+    return Number.isInteger(place) && place >= 1 && place <= this.cards.length
+      ? place - 1
+      : undefined;
+  }
+
+  /**
+   * A card it holds, in a page or as its header, asks for a page (`asked`): the row turns to it, as a mark would.
+   * Heard here and no further; an ask for a page it does not have goes on, to a Swipe card round this one.
+   */
+  private readonly onAsk = (event: Event): void => {
+    const page = this.asked((event as CustomEvent<unknown>).detail);
+    if (page === undefined) return;
+    event.stopPropagation();
+    if (typeof page === 'number') this.show(page);
+    else this.turn(page);
+  };
 
   /** A person asks for `page` by what it is: the row turns to the stop that shows it first, its last where that is none. */
   private show(page: number): void {
@@ -743,17 +995,25 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
   };
 
   /**
-   * Come to rest on a page, no finger on the row: with `loop` it is laid out round that page again (the row standing
-   * where it stood against it, so nothing moves); on another page than the last it rested on, the page is said, and
-   * remembered (forgotten where it is the one it starts on). Where it was placed says nothing.
+   * Come to rest on a page, no finger on the row: with `loop` it is laid out round that page again, and a page laid
+   * beside the one a slide left (`bridge_`) goes back to its place — the row standing where it stood against the page
+   * it is on, so nothing moves; on another page than the last it rested on, the page is said, and remembered
+   * (forgotten where it is the one it starts on). Where it was placed says nothing.
    */
   private rest(): void {
     if (this.touching || (this.ratios.get(this.at_) ?? 0) < AT_REST) return;
-    if (this.loops && this.anchor_ !== this.at_) {
+    window.clearTimeout(this.settling);
+    if (this.bridge_ || (this.loops && this.anchor_ !== this.at_)) {
       const track = this.track;
       const left = this.leftOf(this.at_);
+      // a slide's glide ends first: laid out anew under its last pixels, the row would stop short and jump to its page
+      if (this.bridge_ && track && left !== undefined && Math.abs(track.scrollLeft - left) > 1) {
+        this.settling = window.setTimeout(() => this.rest(), SETTLE);
+        return;
+      }
       if (track && left !== undefined) this.offset = track.scrollLeft - left;
-      this.anchor_ = this.at_;
+      if (this.loops) this.anchor_ = this.at_;
+      this.bridge_ = undefined;
     }
     if (this.at_ === this.rested) return;
     const placed = this.rested === undefined;
@@ -786,7 +1046,10 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
     this.clock = window.setTimeout(this.tick, Math.max(AUTOPLAY_FLOOR, seconds) * 1000);
   }
 
-  /** The clock's turn: on (from the last back to the first), unless a person or the page holds it; then it waits on. */
+  /**
+   * The clock's turn: on (from the last back to the first, a fade: never a slide back past its pages), unless a
+   * person or the page holds it; then it waits on.
+   */
   private readonly tick = (): void => {
     const held =
       this.touching ||
@@ -798,7 +1061,8 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
       this.heading !== undefined;
     if (!held) {
       this.ticked = true;
-      this.turn(!this.loops && this.stop === this.stops - 1 ? 'first' : 'on');
+      const last = !this.loops && this.stop === this.stops - 1;
+      this.turn(last ? 'first' : 'on', !last);
     }
     this.wind();
   };
@@ -873,16 +1137,18 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
   };
 
   /**
-   * A key on its marks, or from a page whose control keeps no arrows: the row turns, and the focus goes with it — to
-   * the mark of the page it came to, or to that page itself, where it would stay behind in one leaving view.
+   * A key on its marks or its header's items, or from a page whose control keeps no arrows: the row turns, and the
+   * focus goes with it — to the item of the page it came to, or to that page itself, where it would stay behind in one
+   * leaving view.
    */
   private readonly onKey = (event: KeyboardEvent): void => {
     const asked = KEYS[event.key];
     if (!asked || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-    const marks = (event.currentTarget as HTMLElement).classList.contains('sw-marks');
-    if (!marks) {
+    const group = event.currentTarget as HTMLElement;
+    const items = group.matches('.sw-marks, .sw-head');
+    if (!items) {
       const path = event.composedPath();
-      const own = path.slice(0, path.indexOf(event.currentTarget as EventTarget));
+      const own = path.slice(0, path.indexOf(group));
       if (asked === 'first' || asked === 'last') return;
       if (own.some((target) => target instanceof Element && target.matches(KEEPS_KEYS))) return;
     }
@@ -890,8 +1156,8 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
     const rtl = getComputedStyle(this).direction === 'rtl';
     const stop = this.turn(rtl && asked === 'back' ? 'on' : rtl && asked === 'on' ? 'back' : asked);
     void this.updateComplete.then(() =>
-      (marks
-        ? this.renderRoot.querySelectorAll<HTMLElement>('.sw-mark')[stop]
+      (items
+        ? group.querySelector<HTMLElement>(`[data-page="${this.ring[stop]}"]`)
         : this.pageOf(this.at_)
       )?.focus({ preventScroll: true }),
     );
@@ -904,12 +1170,13 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
    * first time it comes near and told the house as it is now; the rest leave it, the row keeping the height it stood
    * at with them. A card with conditions of its own (`visibility`) is in the page from the first frame, so the row
    * knows whether it is one of its pages; one that hides itself stays, in its page that is no page, to show itself
-   * again.
+   * again. The page a slide leaves stays until the row comes to rest (`bridge_`); its header's card stands with them.
    */
   private stand(): void {
     const near = new Set([
       ...this.around(-1, this.columns),
       ...this.cards.flatMap((card, page) => (card['visibility'] ? [page] : [])),
+      ...(this.bridge_ ? [this.bridge_.from] : []),
     ]);
     const leaving = this.held.filter(
       (card, page) =>
@@ -917,14 +1184,18 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
     );
     if (leaving.length) this.standTall();
     for (const card of leaving) card?.element.remove();
-    this.cards.forEach((config, page) => {
-      if (!near.has(page) && !this.held[page]?.element.hidden) return;
-      const built = (this.held[page] ??= this.build(config, page));
+    const standing = this.cards.flatMap((config, page) =>
+      near.has(page) || this.held[page]?.element.hidden
+        ? [(this.held[page] ??= this.build(config, `p${page}`))]
+        : [],
+    );
+    if (this.header && this.cards.length)
+      standing.push((this.headed ??= this.build(this.header, 'head')));
+    for (const built of standing)
       if (built.element.parentElement !== this) {
         built.hass(this.rawHass);
         this.append(built.element);
       }
-    });
   }
 
   /**
@@ -939,21 +1210,21 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
     this.style.setProperty('--sw-tallest', `${height}px`);
   }
 
-  private build(config: LovelaceCardConfig, page: number): Held {
+  private build(config: LovelaceCardConfig, slot: string): Held {
     const card = hold(config, this.rawHass, this.preview);
-    card.element.slot = `p${page}`;
+    card.element.slot = slot;
     return card;
   }
 
   /**
    * A card it holds hid or showed itself: heard here and said no further (the card says its own). Its page leaves the
    * row or comes back, the row going on to the next page where its own left; every card hidden, it hides too, as a
-   * stack does.
+   * stack does. Its header's card takes its room with it.
    */
   private readonly onVisibility = (event: Event): void => {
     if (event.target === this) return;
     event.stopPropagation();
-    this.sight();
+    if (!this.sight()) this.requestUpdate();
   };
 
   /**
@@ -974,6 +1245,7 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
   override connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener(VISIBILITY_EVENT, this.onVisibility);
+    this.addEventListener(ASK_EVENT, this.onAsk);
     for (const type of HOLDS) this.addEventListener(type, this.onHold);
     // back in the page: placed again where it was, and watched from there
     this.placed = false;
@@ -983,6 +1255,7 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this.removeEventListener(VISIBILITY_EVENT, this.onVisibility);
+    this.removeEventListener(ASK_EVENT, this.onAsk);
     for (const type of HOLDS) this.removeEventListener(type, this.onHold);
     this.observer?.disconnect();
     this.observer = undefined;
@@ -992,6 +1265,7 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
     this.gauged = '';
     window.clearTimeout(this.clock);
     this.clock = undefined;
+    window.clearTimeout(this.settling);
     this.touching = false;
     this.jumping = false;
     this.head(undefined);
@@ -1014,7 +1288,8 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
 
   protected override updated(changed: PropertyValues): void {
     super.updated(changed);
-    if (changed.has('preview')) for (const card of this.held) card?.preview(this.preview);
+    if (changed.has('preview'))
+      for (const card of [...this.held, this.headed]) card?.preview(this.preview);
     if (changed.has('config') || changed.has('preview')) this.wind();
     const track = this.track;
     // brought to the page it opens on once the row has a width, and watched from there
@@ -1080,6 +1355,7 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
             class="sw-mark ${on ? 'is-on' : ''} ${said?.glyph ? 'sw-mark--icon' : ''}"
             ?data-control=${!labels}
             ?data-target=${labels}
+            data-page=${page}
             tabindex=${page === ring[stop] ? 0 : -1}
             aria-label=${said?.name ?? s(hass, 'page', { n: place + 1, count })}
             title=${said?.name ?? nothing}
@@ -1127,14 +1403,126 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
   }
 
   /**
+   * Its header where it stands (`position`, #291): the card of the person's it holds there (none while that card hides
+   * itself), or its pages that show, a chip or a round each — its icon alone, or with its name (`header_names`): beside
+   * it in a chip, under it in a round; a page with no icon its name, or its number in its round — each a button to its
+   * page, those in view marked (the chip the Chips card's tab pill, the round lit with its ring), only the item of the
+   * page it is on a stop of the Tab key (the arrows go along them). As many a line as hold (`swipeHeld`), the lines
+   * balanced: the chips fill theirs, the rounds stand from edge to edge.
+   */
+  private renderHead(
+    config: SwipeCardConfig,
+    position: SwipeHeaderPosition,
+  ): TemplateResult | typeof nothing {
+    const where = `sw-head sw-head--${position}`;
+    if ((config.header_position === 'bottom' ? 'bottom' : 'top') !== position) return nothing;
+    const headed = this.headed;
+    if (this.header)
+      return headed && !headed.element.hidden
+        ? html`<div class="${where} sw-head--card"><slot name="head"></slot></div>`
+        : nothing;
+    const kind = drawnHead(config);
+    const ring = this.ring;
+    if (!kind || ring.length < 2) return nothing;
+    const hass = this.hass;
+    const named = config.header_names === true;
+    const inView = this.around(0, this.columns - 1);
+    const current = ring[this.stop];
+    const lines = Math.ceil(
+      ring.length / swipeHeld(config, this.plain ? this.width : this.contentWidth),
+    );
+    const per = Math.ceil(ring.length / lines);
+    const items = ring.map((page, place) => {
+      const said = this.wordsOf(page);
+      return {
+        page,
+        name: said.name ?? s(hass, 'page', { n: place + 1, count: ring.length }),
+        glyph: said.glyph,
+        number: place + 1,
+        on: inView.includes(page),
+      };
+    });
+    const press = (page: number) => () => this.show(page);
+    if (kind === 'chips') {
+      const grid = optionGrid(items.length, per);
+      // with their names: where the widest does not stand beside its icon in a chip, the icons give way (`chipRow`)
+      const cell = ((this.plain ? this.width : this.contentWidth) - (per - 1) * 8) / per;
+      const icons =
+        !named ||
+        items.every(
+          ({ name, glyph: shown }) =>
+            !shown || this.ruler.width(CHIP_WORDS, name) + CHIP_SIDES <= cell,
+        );
+      return html`<div
+        class="${where} fv-chips fv-chips--fill sw-chips ${config.color ? '' : 'is-ink'}"
+        role="group"
+        aria-label=${s(hass, 'pages')}
+        style="grid-template-columns:repeat(${grid.tracks}, minmax(0, 1fr))"
+        @keydown=${this.onKey}
+      >
+        ${items.map(({ page, name, glyph: shown, on }, index) => {
+          const said = named || !shown;
+          return html`<button
+            class="fv-chip ${on ? 'is-active' : ''}"
+            data-target
+            data-page=${page}
+            style=${grid.spans[index] === 1 ? nothing : `grid-column:span ${grid.spans[index]}`}
+            tabindex=${page === current ? 0 : -1}
+            aria-current=${on ? 'true' : nothing}
+            aria-label=${said ? nothing : name}
+            title=${said ? nothing : name}
+            @click=${press(page)}
+          >
+            <span class="fv-chip__pill" data-control
+              >${shown && icons ? icon(shown) : nothing}${
+                said ? html`<span class="fv-chip__name" data-name>${name}</span>` : nothing
+              }</span
+            >
+          </button>`;
+        })}
+      </div>`;
+    }
+    return html`<div
+      class="${where} sw-rounds ${named ? 'is-named' : ''}"
+      role="group"
+      aria-label=${s(hass, 'pages')}
+      style="grid-template-columns:repeat(${per}, ${named ? 'minmax(0, 1fr)' : `${TARGET}px`})"
+      @keydown=${this.onKey}
+    >
+      ${items.map(
+        ({ page, name, glyph: shown, number, on }) =>
+          html`<button
+            class="sw-round ${on ? 'is-on' : ''}"
+            data-target
+            data-page=${page}
+            tabindex=${page === current ? 0 : -1}
+            aria-current=${on ? 'true' : nothing}
+            aria-label=${name}
+            title=${name}
+            @click=${press(page)}
+          >
+            <span class="lt-bulb fv-ico fv-ico--${on ? 'accent' : 'neutral'} ${on ? 'is-on' : ''}"
+              >${shown ? icon(shown) : html`<span class="sw-round__n">${number}</span>`}</span
+            >${
+              named
+                ? html`<span class="sw-round__name" data-name aria-hidden="true">${name}</span>`
+                : nothing
+            }
+          </button>`,
+      )}
+    </div>`;
+  }
+
+  /**
    * The row of pages, each a group a reader hears ("Page 2 of 4"), in its place (`placeOf`), those out of view inert;
-   * the marks under it, and what a reader hears where a turn came to.
+   * the marks under it, its header over it or under the marks, and what a reader hears where a turn came to.
    */
   private renderRow(config: SwipeCardConfig): TemplateResult {
     const hass = this.hass;
     const ring = this.ring;
     const inView = new Set(this.around(0, this.columns - 1));
-    return html`<div
+    return html`${this.renderHead(config, 'top')}
+      <div
         class="sw-track ${config.auto_height ? 'is-auto' : ''}"
         data-scroll-row
         style="--sw-columns:${this.columns};--sw-gap:${swipeGap(config)}px"
@@ -1160,7 +1548,7 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
           </div>`;
         })}
       </div>
-      ${this.renderMarks()}
+      ${this.renderMarks()}${this.renderHead(config, 'bottom')}
       <p class="fv-sr" aria-live="polite">${this.said_}</p>`;
   }
 

@@ -3221,7 +3221,11 @@
     "editor.autoplay": "自動でめくる間隔（秒）",
     "editor.autoplay_helper": "0：人がめくるときだけ。指、ポインター、フォーカスがある間は待ちます",
     "editor.indicators": "ページマークの形式",
-    "editor.auto_height": "表示中のページの高さに合わせる"
+    "editor.auto_height": "表示中のページの高さに合わせる",
+    "editor.header": "ヘッダー",
+    "editor.o_top": "ページの上",
+    "editor.o_bottom": "ページの下",
+    "editor.id_helper": "ほかのカードのYAMLにこのアクションを書くと、このページを開けます：{action}"
   },
   "web": {
     "card": "Webページ",

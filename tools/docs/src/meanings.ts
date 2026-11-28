@@ -663,6 +663,10 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'Turns to the next page by itself every this many seconds; 0, only a person turns it.',
   'swipe.cards': 'The cards it holds, one a page: any card, Fluvy’s or not.',
   'swipe.columns': 'How many of its cards stand side by side, as many as the width holds.',
+  'swipe.header':
+    'A row over the pages that turns them: a chip or a round a page, the one in view marked; or a card of your own, written as YAML.',
+  'swipe.header_names': 'Shows each page’s name beside its chip’s icon, or under its round.',
+  'swipe.header_position': 'Where the header stands: over the pages, or under them.',
   'swipe.indicators':
     'What each page mark is: a bar, the page’s icon, or its icon with its name under it.',
   'swipe.remember': 'Where the page it was left on is kept: this tab while it is open, or nowhere.',

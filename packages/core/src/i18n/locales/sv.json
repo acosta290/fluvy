@@ -3524,7 +3524,11 @@
     "editor.autoplay": "Bläddra automatiskt var (sekunder)",
     "editor.autoplay_helper": "0: bara en person bläddrar. Den väntar medan ett finger, pekaren eller fokus är på den",
     "editor.indicators": "Sidmarkeringar som",
-    "editor.auto_height": "Lika högt som sidan som visas"
+    "editor.auto_height": "Lika högt som sidan som visas",
+    "editor.header": "Sidhuvud",
+    "editor.o_top": "Ovanför sidorna",
+    "editor.o_bottom": "Under sidorna",
+    "editor.id_helper": "Ett annat kort öppnar den här sidan med den här åtgärden i sin YAML: {action}"
   },
   "template": {
     "card": "Mall",
