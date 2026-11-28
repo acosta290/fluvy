@@ -4673,6 +4673,27 @@ house may keep it for all (`sheets`), an action may say its own (`details`).
   one; the day in the neutral ink.
 - **Focus.** It opens on Close; Tab walks the sheet and nothing behind it; Escape, Close and a tap on the scrim close
   it and give the focus back to what was tapped; leaving the page closes it too.
+- **A device's sheet (1.27, #289).** A robot (a vacuum, a mower), a lock, an alarm, a camera, a 3D printer, an
+  appliance and a car have a sheet too, only where the house turns their kind on (a chip row under the sheets' row,
+  first among them: none until chosen) or an action asks for Fluvy's (`details: fluvy`). **Its body is the device's own
+  Fluvy card**, never a second drawing of it: the card stands on the sheet's surface as a card stands in an Expander,
+  with no surface, padding or head of its own (`_held`), in the sheet's column, 16 under the sheet's head — its parts,
+  its order, its keys, its rules for what asks first (unlocking, disarming with a code, a robot's and an oven's start)
+  all the card's, so the sheet offers nothing the card does not. A printer, an appliance and a car are found by the
+  device of whatever entity was asked for; opened from the device's own card, the sheet's card keeps what that card
+  says but how it is laid out (its name, a map, its parts in the person's order; a compact card's parts are its compact
+  layout's and stay behind). Where no such device has the entity, or its card cannot be had, Home Assistant's dialog
+  opens as before.
+  - **The head** says what the card's head would: the device's name, what it is doing in the card's words (a printer's
+    job, a car's place), its circle in the card's tone; a round the card's head ends in (an appliance's power) stands
+    before **…** and **Close**, 8 apart, and where it would cut the name the words go under the rounds. **…** opens
+    Home Assistant's details of the entity asked for; an entity's details asked from inside the card (a row's tap) are
+    Home Assistant's too, the sheet stepping aside, or another kind's sheet in this one's place with the way back.
+  - **The day**, where the kind has one worth drawing: how long the robot worked, the door stood unlocked, the alarm was
+    armed, the printer printed and the appliance ran (each in the tone its card draws that state in), a car's charge
+    (its tank's level where it burns fuel) as a line. A camera has none: its picture is its day. The house's chip row
+    of the last 24 hours offers a device's kind while its sheet is on.
+  - A sheet is never taller than the screen: a robot's map and a printer's picture scroll with the rest, as one.
 - **A light group's lights (1.27, #280).** Where the house asks (a switch under the sheets' chip rows: off until
   chosen) or an action does (`members`), a light that is a group (its `entity_id` attribute) lists its lamps under its
   own controls: a label (the rooms' "Lights") and a row of 60 for each, in the group's order — the lamp's circle, its

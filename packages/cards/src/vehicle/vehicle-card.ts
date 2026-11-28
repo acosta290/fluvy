@@ -46,6 +46,7 @@ import { HeadFit, ROW_NAME_MIN } from '../energy/head.js';
 import type { QuickStatePosition } from '../room/room-card.js';
 import { MARK_LABEL, markedRuler } from '../energy/marked-ruler.js';
 import { Card, MORE_INFO, type CardEditor, type HeadConfig, type Press } from '../shared/base.js';
+import type { Said } from '../details-devices/said.js';
 import { toneOf } from '../shared/colour.js';
 import type { AliasSpec } from '../shared/config.js';
 import { spanText, unitWord, withUnit } from '../shared/duration.js';
@@ -2685,11 +2686,15 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
 
   /* ---------- render ---------- */
 
+  /** Whether the card has no car to draw: no role of one, no door, no window. */
+  private get carless(): boolean {
+    const { roles, doors, windows } = this.car();
+    return !Object.keys(roles).length && !doors.length && !windows.length;
+  }
+
   protected renderCard(): TemplateResult {
     const c = this.config;
-    const { roles, doors, windows } = this.car();
-    if (!Object.keys(roles).length && !doors.length && !windows.length)
-      return this.renderEmpty(s(this.hass, 'no_vehicle'));
+    if (this.carless) return this.renderEmpty(s(this.hass, 'no_vehicle'));
     const now = this.now();
     const r = this.reading(now);
     this.timed = r.charge === 'charging' || Boolean(r.stale) || Boolean(this.view('updated'));
@@ -2831,6 +2836,29 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
   /** What the head and the strip open: the battery, or a lone tank. */
   private leadEntity(r: Reading): string | undefined {
     return r.energy === 'fuel' ? this.tankEntity() : this.car().roles.battery;
+  }
+
+  /**
+   * What its head says, for the details sheet that holds the card (#289): the car, what it does (its badge), where it
+   * is and how long it has said nothing, in its head's tone; its day, its battery's charge (a lone tank's level).
+   */
+  sheetHead(): Said | undefined {
+    if (this.carless) return undefined;
+    const r = this.reading(this.now());
+    const lead = this.leadEntity(r);
+    return {
+      name: r.name,
+      glyph: this.config?.icon ?? 'car',
+      tone: r.unavailable ? 'off' : r.tone,
+      parts: [r.badge?.text ?? '', r.address || r.place, r.stale],
+      entity: lead,
+      day: lead
+        ? {
+            spec: { kind: 'value', unit: '', digits: 0 },
+            tone: r.energy === 'fuel' ? toneOf(this.config, 'gas') : toneOf(this.config, 'accent'),
+          }
+        : undefined,
+    };
   }
 
   /** A gauge's figure as a reader hears it: its level, what is in the tank, or the dash. */

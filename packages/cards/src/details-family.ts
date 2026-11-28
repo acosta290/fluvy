@@ -3,7 +3,9 @@ import {
   isEntityId,
   moreInfo,
   runAction,
+  type AnySheetKind,
   type DetailsSheetsOpener,
+  type DeviceSheetKind,
   type HomeAssistant,
   type SheetKind,
   type Sheets,
@@ -16,6 +18,11 @@ import {
 
 /** The kinds with a sheet of their own: each built round one control, as its card is. */
 const KINDS = /^(light|climate|water_heater|humidifier|cover|valve|media_player|fan)\./;
+/**
+ * The kinds whose sheet is their own card (1.27, #289), told by their domain: a robot, a mower, a lock, an alarm, a
+ * camera. A printer, an appliance and a car are told by the device of whatever entity is asked for.
+ */
+const DEVICES = /^(vacuum|lawn_mower|lock|alarm_control_panel|camera)\./;
 
 /**
  * Who opens the details of a Fluvy card (`setDetailsSheets`): Fluvy's sheet for an entity that has one, where the action
@@ -24,18 +31,28 @@ const KINDS = /^(light|climate|water_heater|humidifier|cover|valve|media_player|
  * shows its last 24 hours as the action says (`history`, #243), else where the house shows them for its kind (`days`:
  * its `sheetsHistory`; none said, every kind), and keeps its dial as the action says (`dial`, #258), else as the card
  * that opens it does, else where the house keeps it for its kind (`dials`: its `sheetsDial`; none said, every kind).
- * A light group's sheet lists its lights as the action says (`members`, #280), else as the house does (`groups`: its
- * `sheetsMembers`; none said, not).
+ * A device's sheet (#289) opens for the kinds the house turned on (`devices`: its `sheetsDevices`; none said, none),
+ * for every kind where the action asks for Fluvy's: an entity of such a kind, or one with a device, which the sheets
+ * read — Home Assistant's dialog where it is no such device's. A light group's sheet lists its lights as the action
+ * says (`members`, #280), else as the house does (`groups`: its `sheetsMembers`; none said, not).
  */
 export const detailsSheets =
   (
     house: () => Sheets | undefined,
-    days: () => readonly SheetKind[] | undefined = () => undefined,
+    days: () => readonly AnySheetKind[] | undefined = () => undefined,
     dials: () => readonly SheetKind[] | undefined = () => undefined,
+    devices: () => readonly DeviceSheetKind[] | undefined = () => undefined,
     groups: () => boolean | undefined = () => undefined,
   ): DetailsSheetsOpener =>
   (node, hass, entityId, own) => {
-    if ((own.details ?? house()) !== 'fluvy' || !KINDS.test(entityId)) return false;
+    if ((own.details ?? house()) !== 'fluvy') return false;
+    const kinds = own.details ? true : (devices() ?? []);
+    if (
+      !KINDS.test(entityId) &&
+      ((kinds !== true && !kinds.length) ||
+        !(DEVICES.test(entityId) || hass.entities?.[entityId]?.device_id))
+    )
+      return false;
     import('./details/open.js').then(
       ({ openDetails }) =>
         openDetails(
@@ -45,6 +62,7 @@ export const detailsSheets =
           own.history ?? days(),
           own.dial ?? dials(),
           own.members ?? groups(),
+          kinds,
         ),
       () => moreInfo(node, entityId),
     );

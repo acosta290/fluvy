@@ -32,6 +32,8 @@ import {
   type RoomOrder,
   type Scope,
   SHEET_KINDS,
+  DEVICE_SHEET_KINDS,
+  type AnySheetKind,
   chromeOf,
   HA_LOGO_URL,
   SLIDER_STYLES,
@@ -123,6 +125,7 @@ import {
   lookTitle,
   paletteTitle,
   SHEET_WORD,
+  daysOffered,
   SLIDER_WORD,
   TINT_WORD,
   STATUS_STARTS,
@@ -1036,23 +1039,29 @@ function backgroundCard(ctx: PanelContext): TemplateResult {
 /** The opacity ruler's figures under it, as a light's brightness has them. */
 const OPACITY_MARKS = [0, 25, 50, 75, 100] as const;
 
+/** Every kind of sheet, in the order the house's lists keep them. */
+const EVERY_SHEET: readonly AnySheetKind[] = [...SHEET_KINDS, ...DEVICE_SHEET_KINDS];
+
 /**
- * A choice of the sheets' kinds, under the sheets' row while the house opens them: a chip a kind, each chosen or not,
- * every one at first, as before. Which kinds' sheets show their last 24 hours at their foot (`sheetsHistory`, #243:
- * none chosen, no sheet asks the recorder for a day), and which keep their dial (`sheetsDial`, #258: one left out
- * opens its sheets with a ruler in the dial's place).
+ * A choice of the sheets' kinds, under the sheets' row while the house opens them: a chip a kind of `offered`, each
+ * chosen or not. Which kinds of device open a sheet of Fluvy's too (`sheetsDevices`, #289: none at first, as before);
+ * which kinds' sheets show their last 24 hours at their foot (`sheetsHistory`, #243: every one at first; none chosen,
+ * no sheet asks the recorder for a day), a device's offered while the house opens its sheet and it has a day to show;
+ * and which keep their dial (`sheetsDial`, #258: one left out opens its sheets with a ruler in the dial's place). A
+ * kind not offered keeps what it was.
  */
 function sheetKinds(
   ctx: PanelContext,
-  key: 'sheetsHistory' | 'sheetsDial',
+  key: 'sheetsDevices' | 'sheetsHistory' | 'sheetsDial',
   label: StringKey,
+  offered: readonly AnySheetKind[],
 ): TemplateResult {
   const { shown, admin } = ctx;
-  const kinds = shown[key];
+  const kinds: readonly AnySheetKind[] = shown[key];
   return html`<p class="fv-label pn-label">${ctx.t(label)}</p>
     ${choice(
       ctx,
-      SHEET_KINDS.map((kind) => ({
+      offered.map((kind) => ({
         key: kind,
         label: localize(ctx.hass, SHEET_WORD[kind]),
         active: kinds.includes(kind),
@@ -1060,7 +1069,7 @@ function sheetKinds(
       admin
         ? (tapped) =>
             ctx.editHouse({
-              [key]: SHEET_KINDS.filter((kind) =>
+              [key]: EVERY_SHEET.filter((kind) =>
                 kind === tapped ? !kinds.includes(kind) : kinds.includes(kind),
               ),
             })
@@ -1074,13 +1083,14 @@ function sheetKinds(
  * blurred — said always, as a card may be see-through of its own on a solid house — whether Home Assistant's dialogs
  * and Fluvy's sheets are as see-through as the cards (1.27, #289: said only where it can act, the look covering the app
  * and the cards under 100 %), whether it draws its border (1.19, #171), whether it is as tall as its row in a section
- * of Home Assistant's grid (1.27, #276: off, as before), whether a card opens Fluvy's details sheets, which kinds' show
- * their last 24 hours (1.25, #243), which keep their dial (1.26, #258: every one, as before) and whether a light
- * group's lists its lights (1.27, #280: off, as before), whether its icons show their level (1.23, #226), whether it
- * wears the colours it names as they are named (1.25, #250: off, the palette's tones, as before), how a card out of
- * reach looks (1.16, #126: dashed, or as when off) and when a device card shows its state's colour beyond its circle
- * (1.22, #196: never, as before; while it is active; at rest too) and, while it does, as what (a wash, its edge, its
- * control). The house's, an administrator's to set; shown on the preview and the page while it is chosen.
+ * of Home Assistant's grid (1.27, #276: off, as before), whether a card opens Fluvy's details sheets, which kinds of
+ * device open one too (1.27, #289: none, as before), which kinds' show their last 24 hours (1.25, #243), which keep
+ * their dial (1.26, #258: every one, as before) and whether a light group's lists its lights (1.27, #280: off, as
+ * before), whether its icons show their level (1.23, #226), whether it wears the colours it names as they are named
+ * (1.25, #250: off, the palette's tones, as before), how a card out of reach looks (1.16, #126: dashed, or as when off)
+ * and when a device card shows its state's colour beyond its circle (1.22, #196: never, as before; while it is active;
+ * at rest too) and, while it does, as what (a wash, its edge, its control). The house's, an administrator's to set;
+ * shown on the preview and the page while it is chosen.
  */
 function cardsCard(ctx: PanelContext): TemplateResult {
   const { shown, admin } = ctx;
@@ -1178,8 +1188,9 @@ function cardsCard(ctx: PanelContext): TemplateResult {
     </div>
     ${
       shown.sheets === 'fluvy'
-        ? html`${sheetKinds(ctx, 'sheetsHistory', 'cards.sheets_history')}
-          ${sheetKinds(ctx, 'sheetsDial', 'cards.sheets_dial')}`
+        ? html`${sheetKinds(ctx, 'sheetsDevices', 'cards.sheets_devices', DEVICE_SHEET_KINDS)}
+          ${sheetKinds(ctx, 'sheetsHistory', 'cards.sheets_history', daysOffered(shown))}
+          ${sheetKinds(ctx, 'sheetsDial', 'cards.sheets_dial', SHEET_KINDS)}`
         : nothing
     }
     <div class="pn-rows">

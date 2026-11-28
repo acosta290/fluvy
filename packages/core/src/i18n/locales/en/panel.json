@@ -513,6 +513,7 @@
     "dashboard.first_view": "On the first view only",
     "dashboard.greeting_hidden": "Hidden",
     "cards.sheets_dial": "Sheets with a dial",
+    "cards.sheets_devices": "Devices with a sheet",
     "cards.sheets_members": "A group’s sheet lists its lights",
     "cards.sheets_members_sub": "Each with its switch; a tap opens its own sheet",
     "sliders.reading": "A reading is drawn as",

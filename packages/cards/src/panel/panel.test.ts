@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BACKGROUND_DEFAULTS,
+  DEVICE_SHEET_KINDS,
   HOUSE_DEFAULTS,
   paletteOf,
   readDevice,
@@ -15,6 +16,7 @@ import {
   TABS_DEFAULTS,
   CHROME_DEFAULTS,
   CHART_DEFAULTS,
+  SHEET_KINDS,
   WALL_DEFAULTS,
 } from '@fluvy/core';
 import { exportSettings, importPalette, importSettings } from './actions.js';
@@ -1940,7 +1942,13 @@ describe('the settings panel', () => {
     );
     button('Save')!.click();
     await settle();
-    expect(handle.settings().sheetsHistory).toEqual(['light', 'climate', 'cover']);
+    // the devices' days kept as they were, their sheets not opened: no chip of theirs was offered
+    expect(handle.settings().sheetsHistory).toEqual([
+      'light',
+      'climate',
+      'cover',
+      ...DEVICE_SHEET_KINDS,
+    ]);
     // the sheets off: Home Assistant's dialog has no such day to choose
     row('Fluvy’s details sheets')?.querySelector<HTMLElement>('.fv-hit')?.click();
     await settle();
@@ -1993,7 +2001,7 @@ describe('the settings panel', () => {
     button('Save')!.click();
     await settle();
     expect(handle.settings().sheetsDial).toEqual(['light', 'climate', 'media', 'fan']);
-    expect(handle.settings().sheetsHistory).toEqual(['light', 'climate', 'cover', 'media', 'fan']);
+    expect(handle.settings().sheetsHistory).toEqual([...SHEET_KINDS, ...DEVICE_SHEET_KINDS]);
     // none chosen is every sheet on a ruler
     for (const word of ['Lights', 'Climate', 'Media', 'Fans']) {
       chips()!
@@ -2034,6 +2042,85 @@ describe('the settings panel', () => {
     // someone who is not an administrator reads it, and changes nothing
     const guest = await mount(false);
     guest.row(members)?.querySelector<HTMLElement>('.fv-hit')?.click();
+    await guest.settle();
+    expect(guest.root.querySelector('.pn-bar')).toBeNull();
+    guest.panel.remove();
+  });
+
+  it('lets the house choose which kinds of device open a sheet, none until chosen, each one’s day offered while it opens (1.27, #289)', async () => {
+    const { panel, root, row, button, handle, settle } = await mount();
+    /** The chips under a label, each with its words and whether it is chosen; none while the sheets are off. */
+    const chips = (label: string) => {
+      const title = [...root.querySelectorAll('.pn-label')].find(
+        (p) => p.textContent?.trim() === label,
+      );
+      return title
+        ? [...title.nextElementSibling!.querySelectorAll<HTMLElement>('.fv-chip')]
+        : null;
+    };
+    const kinds = (label: string) =>
+      chips(label)?.map((chip) => [
+        chip.textContent?.trim(),
+        chip.classList.contains('is-active'),
+      ]) ?? null;
+    const tap = (label: string, word: string) =>
+      chips(label)!
+        .find((chip) => chip.textContent?.trim() === word)!
+        .click();
+    const devices = 'Devices with a sheet';
+    const days = 'Sheets show their last 24 hours';
+    // none, by default: nothing changes on upgrade; the devices first, the days offered the five alone
+    expect(kinds(devices)).toEqual([
+      ['Vacuum', false],
+      ['Lock', false],
+      ['Alarm', false],
+      ['Camera', false],
+      ['3D printer', false],
+      ['Appliance', false],
+      ['Vehicle', false],
+    ]);
+    const labels = [...root.querySelectorAll('.pn-label')].map((p) => p.textContent?.trim());
+    expect(labels.indexOf(devices)).toBe(labels.indexOf(days) - 1);
+    expect(kinds(days)?.map(([word]) => word)).toEqual([
+      'Lights',
+      'Climate',
+      'Blinds',
+      'Media',
+      'Fans',
+    ]);
+    // a car's sheet and a camera's: the car's day offered, on as every day is; a camera's has none
+    tap(devices, 'Vehicle');
+    await settle();
+    tap(devices, 'Camera');
+    await settle();
+    expect(kinds(days)?.slice(5)).toEqual([['Vehicle', true]]);
+    const bar = () => root.querySelector('.pn-bar__text')?.textContent?.trim();
+    expect(bar()).toBe('Cards · Devices with a sheet · Camera, Vehicle');
+    button('Save')!.click();
+    await settle();
+    expect(handle.settings().sheetsDevices).toEqual(['camera', 'vehicle']);
+    // its day taken away, said among the days offered; the rest of the devices' kept as they were
+    tap(days, 'Vehicle');
+    await settle();
+    expect(bar()).toBe(
+      'Cards · Sheets show their last 24 hours · Lights, Climate, Blinds, Media, Fans',
+    );
+    button('Save')!.click();
+    await settle();
+    expect(handle.settings().sheetsHistory).toEqual([
+      ...SHEET_KINDS,
+      ...DEVICE_SHEET_KINDS.filter((kind) => kind !== 'vehicle'),
+    ]);
+    // the sheets off: Home Assistant's dialog opens for every kind
+    row('Fluvy’s details sheets')?.querySelector<HTMLElement>('.fv-hit')?.click();
+    await settle();
+    expect(kinds(devices)).toBeNull();
+    panel.remove();
+    // someone who is not an administrator reads them, and changes nothing
+    const guest = await mount(false);
+    [...guest.root.querySelectorAll<HTMLElement>('.fv-chip')]
+      .find((chip) => chip.textContent?.trim() === 'Lock')
+      ?.click();
     await guest.settle();
     expect(guest.root.querySelector('.pn-bar')).toBeNull();
     guest.panel.remove();
@@ -3517,9 +3604,10 @@ describe('the settings panel', () => {
       // whose details a card opens (1.20, #162), which kinds' show their last 24 hours (1.25, #243) and which keep
       // their dial (1.26, #258)
       sheets: 'home-assistant',
-      sheetsHistory: ['climate', 'cover'],
+      sheetsHistory: ['climate', 'cover', 'vehicle'],
       sheetsDial: ['light', 'fan'],
-      // whether a light group's sheet lists its lights (1.27, #280)
+      // which kinds of device open a sheet of Fluvy's and whether a light group's lists its lights (1.27, #289, #280)
+      sheetsDevices: ['lock', 'vehicle'],
       sheetsMembers: true,
       // the order every list by room reads the rooms in (1.21, #189)
       rooms: { sort: 'home_assistant', order: ['kitchen', 'hall'] },
@@ -3578,8 +3666,9 @@ describe('the settings panel', () => {
       sliders: { style: 'bar', words: 'none', reading: 'bar' },
       background,
       sheets: 'home-assistant',
-      sheetsHistory: ['climate', 'cover'],
+      sheetsHistory: ['climate', 'cover', 'vehicle'],
       sheetsDial: ['light', 'fan'],
+      sheetsDevices: ['lock', 'vehicle'],
       sheetsMembers: true,
       rooms: { sort: 'home_assistant', order: ['kitchen', 'hall'] },
       stateTint: 'always',
@@ -3621,6 +3710,7 @@ describe('the settings panel', () => {
       sheets: 'fluvy',
       sheetsHistory: ['light', 'climate', 'cover', 'media', 'fan'],
       sheetsDial: ['light', 'climate', 'cover', 'media', 'fan'],
+      sheetsDevices: [],
       sheetsMembers: false,
       rooms: { sort: 'auto', order: [] },
       stateTint: 'off',
@@ -3663,8 +3753,9 @@ describe('the settings panel', () => {
     expect(readDevice()).toMatchObject({ dock: true, zoom: 125 });
     localStorage.removeItem('fluvy:device');
     expect(handle.settings().sheets).toBe('home-assistant');
-    expect(handle.settings().sheetsHistory).toEqual(['climate', 'cover']);
+    expect(handle.settings().sheetsHistory).toEqual(['climate', 'cover', 'vehicle']);
     expect(handle.settings().sheetsDial).toEqual(['light', 'fan']);
+    expect(handle.settings().sheetsDevices).toEqual(['lock', 'vehicle']);
     expect(handle.settings().sheetsMembers).toBe(true);
     expect(handle.settings().rooms).toEqual({ sort: 'home_assistant', order: ['kitchen', 'hall'] });
     expect([handle.settings().stateTint, handle.settings().stateTintStyle]).toEqual([

@@ -184,6 +184,7 @@ import {
   MAINTENANCE_KEYS,
   type MaintenanceKey,
 } from './maintenance.js';
+import type { Said } from '../details-devices/said.js';
 import { rememberUnloaded, unloadedAt, UNLOADED_EVENT } from './memory.js';
 import { noticeTriggers, phoneOf } from './notice.js';
 import { Nudges } from './nudge.js';
@@ -227,7 +228,7 @@ import {
   type ApplianceRole,
   type ApplianceRoles,
 } from './roles.js';
-import { busy, stepsOf, wordOf } from './status.js';
+import { busy, statusOfWord, stepsOf, wordOf } from './status.js';
 import {
   attentionText,
   durationText,
@@ -734,6 +735,36 @@ function namesHead(names: readonly string[], device: string): string {
 }
 
 /**
+ * The power round's tints, by what the appliance does (`powerRound`): quiet while off, the accent while it works, the
+ * success's while it is on at rest, the warning's where it asks, dashed out of reach. The details sheet that holds the
+ * card (#289) draws the round in its own head, with them.
+ */
+export const powerTints = css`
+  .ap-power--quiet {
+    color: var(--fluvy-text-secondary);
+  }
+  .ap-power--accent {
+    background: var(--fluvy-accent-fill);
+    color: var(--fluvy-accent);
+  }
+  .ap-power--ok,
+  .ap-ok {
+    background: var(--fluvy-success-fill);
+    color: var(--fluvy-success);
+  }
+  .ap-power--warning {
+    background: var(--fluvy-warning-fill);
+    color: var(--fluvy-warning);
+  }
+  .ap-power--off {
+    background: transparent;
+    color: var(--fluvy-unavailable);
+    outline: 1px dashed var(--fluvy-unavailable-border);
+    outline-offset: -1px;
+  }
+`;
+
+/**
  * An appliance: a washer, a dryer, a dishwasher, an oven, a microwave, a hob, a hood, a fridge, a freezer, a wine
  * cooler, a coffee machine, a kettle, an air fryer, or one on a smart plug. One anatomy for all — a head that says what
  * it is doing, a hero for its kind (a cycle's progress and its steps, a temperature on its way, a hob's plates, a
@@ -759,6 +790,7 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
     ...(Card.styles as CSSResultGroup[]),
     sheetStyles.devices,
     pictureStyles,
+    powerTints,
     css`
       .ap-card {
         width: 100%;
@@ -1087,7 +1119,7 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
       .ap-head__under > .ap-head__sub {
         margin-top: 4px;
       }
-      /* the power round: 48, tinted by what the appliance does */
+      /* the power round: 48, tinted by what the appliance does (powerTints) */
       .ap-power {
         flex: 0 0 48px;
         width: 48px;
@@ -1097,28 +1129,6 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
         flex-basis: 44px;
         width: 44px;
         height: 44px;
-      }
-      .ap-power--quiet {
-        color: var(--fluvy-text-secondary);
-      }
-      .ap-power--accent {
-        background: var(--fluvy-accent-fill);
-        color: var(--fluvy-accent);
-      }
-      .ap-power--ok,
-      .ap-ok {
-        background: var(--fluvy-success-fill);
-        color: var(--fluvy-success);
-      }
-      .ap-power--warning {
-        background: var(--fluvy-warning-fill);
-        color: var(--fluvy-warning);
-      }
-      .ap-power--off {
-        background: transparent;
-        color: var(--fluvy-unavailable);
-        outline: 1px dashed var(--fluvy-unavailable-border);
-        outline-offset: -1px;
       }
       /* the hero: 108 where it holds, so a dashboard's row of appliances keeps its hairlines level */
       .ap-region {
@@ -2491,7 +2501,7 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
       class="fv-card dv-card ap-card ap-card--full ${view.unavailable ? 'is-unavailable is-off' : ''}"
       data-card
     >
-      ${this.renderPictureHead(view, alarm)}
+      ${this.headless ? html`<h3 class="fv-sr">${view.title}</h3>` : this.renderPictureHead(view, alarm)}
       ${
         region === nothing
           ? nothing
@@ -2613,6 +2623,40 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
     if (view.hero === 'cold' && shown.status === 'idle')
       return { parts: [{ text: s(this.hass, 'in_operation') }], briefs: [], warn: false };
     return { ...this.stateWords(view), warn: false };
+  }
+
+  /**
+   * What its head says, for the details sheet that holds the card (#289): the appliance, what it is doing (what asks
+   * for attention first) in its head's glyph and tone, the round its whole card's head ends in, and its day — how long
+   * it ran — where a state says what it does.
+   */
+  sheetHead(): Said | undefined {
+    const view = this.read();
+    if (!view) return undefined;
+    const { r } = view;
+    const round = this.powerRound(view);
+    return {
+      name: view.title,
+      glyph: view.glyph,
+      tone: view.unavailable ? 'off' : view.headTone,
+      parts: this.headWords(view, false).parts.map((part) => part.text),
+      entity: view.entity,
+      day:
+        view.entity && view.entity === r.roles.state
+          ? {
+              spec: {
+                kind: 'state',
+                active: (state) => {
+                  const status = statusOfWord(state, r.platform, r.kind);
+                  return status !== undefined && busy(status);
+                },
+                word: s(this.hass, 'status_running'),
+              },
+              tone: view.tone,
+            }
+          : undefined,
+      round: round === nothing ? undefined : round,
+    };
   }
 
   /**

@@ -1717,6 +1717,7 @@
     "dashboard.first_view": "Nur in der ersten Ansicht",
     "dashboard.greeting_hidden": "Ausgeblendet",
     "cards.sheets_dial": "Ansichten mit Drehregler",
+    "cards.sheets_devices": "Geräte mit Detailansicht",
     "cards.sheets_members": "Die Ansicht einer Gruppe listet ihre Lichter",
     "cards.sheets_members_sub": "Jedes mit seinem Schalter; Tippen öffnet seine eigene Ansicht",
     "sliders.reading": "Messwerte anzeigen als",

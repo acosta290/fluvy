@@ -52,11 +52,14 @@ export const SETTINGS_KEY = 'fluvy';
 /**
  * 11 since 1.27: the house says whether its cards are as tall as their row in a section of Home Assistant's grid
  * (`cards.stretch`, #276), whether Home Assistant's dialogs and Fluvy's sheets wear the cards' surface where the look
- * covers the app (`seeThroughDialogs`, #289), how a reading nobody can move is drawn (`sliders.reading`, #271) and
- * whether a light group's sheet lists its lights (`sheetsMembers`, #280): off, off, its needle and off where a 10
- * stored none, every card as tall as it is, every dialog solid, every reading as 1.26 drew it and every group's sheet
- * its own controls alone, so nothing changes on upgrade (a 1.26 bundle reads an 11's as its own, and a save from it
- * writes the defaults back).
+ * covers the app (`seeThroughDialogs`, #289), how a reading nobody can move is drawn (`sliders.reading`, #271), which
+ * kinds of device open a sheet of Fluvy's too (`sheetsDevices`, #289: a robot, a lock, an alarm, a camera, a printer,
+ * an appliance, a car) and whether a light group's sheet lists its lights (`sheetsMembers`, #280): off, off, its
+ * needle, none and off where a 10 stored none, every card as tall as it is, every dialog solid, every reading as 1.26
+ * drew it and every card opening what it did, so nothing changes on upgrade. The kinds whose sheets show their last 24
+ * hours (`sheetsHistory`) are those kinds' too from here on: a list a 10 stored knew the five alone and reads as it
+ * did, the devices' days on beside it, as where none is stored (a 1.26 bundle reads an 11's as its own and keeps the
+ * new fields on a save; its list of days goes back to the five, which is read as a 10's again).
  * 10 since 1.26: the house says which kinds' details sheets keep their dial (`sheetsDial`, #258): every kind where a 9
  * stored none, every sheet built round its dial as before, so nothing changes on upgrade (a 1.25 bundle reads a 10's
  * as its own, and keeps the field on a save).
@@ -138,6 +141,24 @@ export type Sheets = 'fluvy' | 'home-assistant';
  */
 export const SHEET_KINDS = ['light', 'climate', 'cover', 'media', 'fan'] as const;
 export type SheetKind = (typeof SHEET_KINDS)[number];
+
+/**
+ * The kinds of device whose details sheet is their own card (1.27, #289): a robot's (a mower's), a lock's, an alarm's,
+ * a camera's, and a 3D printer's, an appliance's and a car's, found by the device of the entity asked for. Each opens
+ * Home Assistant's dialog until the house turns its sheet on, or an action asks for it.
+ */
+export const DEVICE_SHEET_KINDS = [
+  'vacuum',
+  'lock',
+  'alarm',
+  'camera',
+  'printer',
+  'appliance',
+  'vehicle',
+] as const;
+export type DeviceSheetKind = (typeof DEVICE_SHEET_KINDS)[number];
+/** Every kind of sheet: what the kinds that show their last 24 hours are chosen among. */
+export type AnySheetKind = SheetKind | DeviceSheetKind;
 
 /** When a light card shows its light's colour on its surface: never, while the light is on, or at rest too. */
 export const LIGHT_TINTS = ['off', 'on', 'always'] as const;
@@ -251,9 +272,11 @@ export interface HouseSettings {
   /** Whose details a Fluvy card opens where its action says none of its own (1.20, #162). */
   readonly sheets: Sheets;
   /** The kinds whose sheet shows its last 24 hours where an action says nothing of its own (1.25, #243). */
-  readonly sheetsHistory: readonly SheetKind[];
+  readonly sheetsHistory: readonly AnySheetKind[];
   /** The kinds whose sheet keeps its dial where neither an action nor its card says (1.26, #258); the rest, a ruler. */
   readonly sheetsDial: readonly SheetKind[];
+  /** The kinds of device that open a sheet of Fluvy's where an action says nothing of its own (1.27, #289). */
+  readonly sheetsDevices: readonly DeviceSheetKind[];
   /** A light group's sheet lists its lights where an action says nothing of its own (1.27, #280). */
   readonly sheetsMembers: boolean;
   /** The order every list by room reads the house's rooms in (1.21, #189). */
@@ -322,8 +345,9 @@ export interface EffectiveSettings {
   readonly sliders: SliderSettings;
   readonly background: PageBackground;
   readonly sheets: Sheets;
-  readonly sheetsHistory: readonly SheetKind[];
+  readonly sheetsHistory: readonly AnySheetKind[];
   readonly sheetsDial: readonly SheetKind[];
+  readonly sheetsDevices: readonly DeviceSheetKind[];
   readonly sheetsMembers: boolean;
   readonly rooms: RoomOrder;
   readonly levelIcons: boolean;
@@ -383,10 +407,11 @@ export const HOUSE_DEFAULTS: HouseSettings = {
   // Fluvy's own details sheets from 1.20 on, where Home Assistant's dialog opened before
   sheets: 'fluvy',
   // every sheet with its last 24 hours, as before 1.25
-  sheetsHistory: SHEET_KINDS,
+  sheetsHistory: [...SHEET_KINDS, ...DEVICE_SHEET_KINDS],
   // every sheet round its dial, as before 1.26
   sheetsDial: SHEET_KINDS,
-  // a group's sheet its own controls alone, as before 1.27
+  // a device's details Home Assistant's dialog and a group's sheet its own controls alone, as before 1.27
+  sheetsDevices: [],
   sheetsMembers: false,
   // every list by room in its own order, as before 1.21
   rooms: { sort: 'auto', order: [] },
@@ -489,12 +514,18 @@ export function parseIcons(raw: unknown): MenuIcons {
   };
 }
 
+/** The kinds a list names among `kinds`, each once, in their order; `unsaid` where it is no list. */
+const kindsOf = <K extends string>(
+  raw: unknown,
+  kinds: readonly K[],
+  unsaid: readonly K[] = kinds,
+): readonly K[] => (Array.isArray(raw) ? kinds.filter((kind) => raw.includes(kind)) : unsaid);
+
 /**
  * The kinds a house chose for its sheets (those that show their last 24 hours, those that keep their dial): the ones it
  * knows, each once, in their order; no list is every kind.
  */
-export const parseSheetKinds = (raw: unknown): readonly SheetKind[] =>
-  Array.isArray(raw) ? SHEET_KINDS.filter((kind) => raw.includes(kind)) : SHEET_KINDS;
+export const parseSheetKinds = (raw: unknown): readonly SheetKind[] => kindsOf(raw, SHEET_KINDS);
 
 /** The house's order of its rooms: a sort it knows, and the area ids that come first, each once. */
 export function parseRooms(raw: unknown): RoomOrder {
@@ -543,8 +574,16 @@ export function parseHouse(raw: unknown): HouseSettings {
     sliders: parseSliderSettings(value['sliders']),
     background: parseBackground(value['background']),
     sheets: value['sheets'] === 'home-assistant' ? 'home-assistant' : d.sheets,
-    sheetsHistory: parseSheetKinds(value['sheetsHistory']),
+    // a list stored before 11 knew the five kinds alone: the devices' days are on beside it, as where none is stored
+    sheetsHistory: [
+      ...parseSheetKinds(value['sheetsHistory']),
+      ...kindsOf(
+        Number(value['version']) >= 11 ? value['sheetsHistory'] : undefined,
+        DEVICE_SHEET_KINDS,
+      ),
+    ],
     sheetsDial: parseSheetKinds(value['sheetsDial']),
+    sheetsDevices: kindsOf(value['sheetsDevices'], DEVICE_SHEET_KINDS, []),
     sheetsMembers: value['sheetsMembers'] === true,
     rooms: parseRooms(value['rooms']),
     levelIcons: value['levelIcons'] === true,
@@ -617,6 +656,7 @@ export function resolveSettings(
     sheets: house.sheets,
     sheetsHistory: house.sheetsHistory,
     sheetsDial: house.sheetsDial,
+    sheetsDevices: house.sheetsDevices,
     sheetsMembers: house.sheetsMembers,
     rooms: house.rooms,
     levelIcons: house.levelIcons,

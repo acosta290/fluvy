@@ -1485,3 +1485,6 @@ export const sheet: SheetSpec = {
     ),
   ],
 };
+
+/** The house as the appliances' frames see it, in Home Assistant's words: for an appliance's details sheet (#289). */
+export { speaking };

@@ -84,9 +84,10 @@ export const plainHead = (config: LovelaceCardConfig | undefined): boolean =>
  * whatever trails its head all switched off. Never from what the house says, as a card's height follows its config: an
  * Appliances count left empty while nothing runs keeps its head while `show_count` is on. Such a head is not drawn:
  * the card's first part sits at its 20 all round, the card says its title aloud, and its height drops the head and the
- * gap under it (`headlessOf`).
+ * gap under it (`headlessOf`). Nor is the head of a card a details sheet holds (`_held`, 1.27, #289), whose own says it.
  */
 export const headless = (config: LovelaceCardConfig | undefined, quiet: boolean): boolean =>
+  config?.['_held'] === true ||
   (config?.['show_head'] === false && plainHead(config)) ||
   (quiet && config?.['show_icon'] === 'never' && hidesName(config));
 

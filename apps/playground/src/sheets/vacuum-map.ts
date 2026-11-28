@@ -568,3 +568,6 @@ export const sheet: SheetSpec = {
     },
   ],
 };
+
+/** The map and its presets, and the house with the robot's actions listed: for the robot's details sheet (#289). */
+export { MAP, PRESETS, withServices };

@@ -221,6 +221,26 @@ A sheet opened from a Cover card reads the cover as that card does, with its dia
 turned round (`invert_position`) or counted as the blind comes down (`direction: down`), a tilt turned round or in
 degrees (`invert_tilt`, `tilt_angle`).
 
+### A device's sheet
+
+A robot vacuum or mower, a lock, an alarm, a camera, a 3D printer, an appliance and a car open Home Assistant's dialog
+until the house turns their sheet on (*Devices with a sheet* in the settings panel, Appearance → Cards, each off until
+chosen) or an action asks for it with `details: fluvy`. Their sheet is the device's own Fluvy card under the sheet's
+head: the robot's map, commands and suction, the lock's slide, the alarm's modes and keypad, the camera's picture, the
+printer's, the appliance's and the car's readings and controls, each asking first where its card asks. A printer, an
+appliance and a car open theirs from any entity of their device; opened from the device's own card, the sheet keeps
+what that card says (its name, its map, its parts in your order). Its foot shows the last 24 hours where the kind has
+one worth showing: how long the robot worked, the door stood unlocked, the alarm was armed, the printer printed and the
+appliance ran, the car's charge.
+
+```yaml
+type: custom:fluvy-tile-card
+entity: lock.front_door
+tap_action:
+  action: more-info
+  details: fluvy # the lock's sheet, whatever the house says
+```
+
 ### A light group's lights
 
 A light that is a group can list its lights in its sheet, under the group's own controls: each with its name, its

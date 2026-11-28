@@ -32,9 +32,12 @@ export type DaySpec =
       readonly word: string;
     }
   | {
-      /** A number among its attributes (a room's temperature): the line is it, the words its lowest and highest. */
+      /**
+       * A number among its attributes (a room's temperature), or its state where it names none (a battery's charge):
+       * the line is it, the words its lowest and highest.
+       */
       readonly kind: 'value';
-      readonly attribute: string;
+      readonly attribute?: string;
       readonly unit: string;
       readonly digits: number;
     };
@@ -60,7 +63,8 @@ const CHEVRON = 20;
 /** What a row is worth on the line; none where it says nothing of it (a temperature while out of reach). */
 function levelOf(spec: DaySpec, row: Row): number | null {
   if (spec.kind === 'state') return spec.active(row.s) ? 1 : 0;
-  const value = row.a?.[spec.attribute];
+  // a state that is no number (out of reach, unknown) says nothing: an empty one is not a nought
+  const value = spec.attribute ? row.a?.[spec.attribute] : row.s.trim() ? Number(row.s) : null;
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
@@ -106,12 +110,12 @@ export class DayStrip {
   constructor(private readonly host: { requestUpdate(): void }) {}
 
   private read({ hass, entityId, spec }: DayOptions): readonly Timed[] | null | undefined {
-    const key = `${entityId}|${spec.kind}`;
+    const key = `${entityId}|${spec.kind}|${spec.kind === 'value' ? (spec.attribute ?? '') : ''}`;
     if (key === this.key || !hass) return this.readings;
     this.key = key;
     this.readings = undefined;
     this.end = Date.now();
-    const plain = spec.kind === 'state';
+    const plain = spec.kind === 'state' || !spec.attribute;
     hass
       .callWS<Record<string, Row[]>>({
         type: 'history/history_during_period',

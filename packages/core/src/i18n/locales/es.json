@@ -1717,6 +1717,7 @@
     "dashboard.first_view": "Solo en la primera vista",
     "dashboard.greeting_hidden": "Oculto",
     "cards.sheets_dial": "Detalles con dial",
+    "cards.sheets_devices": "Dispositivos con detalles",
     "cards.sheets_members": "Los detalles de un grupo listan sus luces",
     "cards.sheets_members_sub": "Cada una con su interruptor; un toque abre sus propios detalles",
     "sliders.reading": "Una lectura se dibuja como",

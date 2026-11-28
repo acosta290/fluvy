@@ -12,7 +12,14 @@ import {
   type FluvyCardConfig,
   type HomeAssistant,
 } from '@fluvy/core';
-import { ico, round, type RulerChangeDetail, type RulerWindowDetail, type Tone } from '@fluvy/ui';
+import {
+  ico,
+  round,
+  type IconRef,
+  type RulerChangeDetail,
+  type RulerWindowDetail,
+  type Tone,
+} from '@fluvy/ui';
 import { acrossStyles } from '@fluvy/ui/styles/across';
 import { html, nothing, type CSSResultGroup, type PropertyValues, type TemplateResult } from 'lit';
 import { chartStyles } from '../chart/engine/index.js';
@@ -67,6 +74,8 @@ const LEAVE_MS = 200;
 /** The head's circle and its gap; its two rounds, 8 apart, and the gap before them; a name's least beside them. */
 const CIRCLE = 56;
 const ROUNDS = 108;
+/** A round of the kind's own before them, and its gap. */
+const OWN_ROUND = 52;
 const NAME_MIN = 96;
 /** A screen this wide and this tall, in the sheet's own pixels, holds the sheet as a dialog in its middle. */
 const WIDE = 600;
@@ -156,10 +165,10 @@ const keepTouch = { handleEvent: (event: Event): void => event.stopPropagation()
  * settings, its history, what it relates to) and one to close; then the kind's one control, a dial — or, asked
  * (`show_dial: false`, #258), a ruler across the sheet, its figure beside it (`across`) — the keys and the rows under
  * it (`renderBody`); and at the foot its last 24 hours, a tap from Fluvy's History page, where they are not turned off
- * (`show_history`, #243). Opened from another sheet (`back`, #280), its circle is the way back to that one. It is a card
- * in all but where it stands: it reads the look, speaks the person's language, shows a change at once and calls Home
- * Assistant as a card does. Opened on the page's body, it follows Home Assistant through the card that opened it and
- * reads at that card's size (#190).
+ * (`show_history`, #243) and the kind has a day to show. Opened from another sheet (`back`, #280), its circle is the
+ * way back to that one. It is a card in all but where it stands: it reads the look, speaks the person's language,
+ * shows a change at once and calls Home Assistant as a card does. Opened on the page's body, it follows Home Assistant
+ * through the card that opened it and reads at that card's size (#190).
  * Escape, the scrim and Close close it, the focus going back where it came from; so does leaving the page. `_docked`
  * draws it in the flow (the playground).
  */
@@ -236,8 +245,8 @@ export abstract class DetailsSheet extends Card<DetailsConfig> {
   protected abstract status(view: EntityView): Status;
   /** The kind's one control and what stands under it. */
   protected abstract renderBody(view: EntityView, unusable: boolean): TemplateResult;
-  /** What the day at the foot draws: how long the entity spent in a state, or a number it measures. */
-  protected abstract daySpec(view: EntityView): DaySpec;
+  /** What the day at the foot draws: how long the entity spent in a state, or a number it measures; none, no day. */
+  protected abstract daySpec(view: EntityView): DaySpec | undefined;
   /** What the entity reads now on its day's line. */
   protected abstract dayLevel(view: EntityView): number | null;
   /** A picture in the circle's place, where a kind has one (a player's artwork); none: the circle. */
@@ -245,9 +254,37 @@ export abstract class DetailsSheet extends Card<DetailsConfig> {
   /** The entity's own colour, where a kind has one (a lamp's), keyed by the sheet's accent sheet: what wears its tone wears it. */
   protected accent?(view: EntityView): string | undefined;
 
+  /**
+   * The entity the sheet is about (its head's state, its area, its day): the one it was opened for; a device's sheet
+   * says its device's own (#289).
+   */
+  protected subject(): string | undefined {
+    return this.config?.entity;
+  }
+
+  /** The name the head says: the entity's; a device's sheet says its device's. */
+  protected headName(view: EntityView): string {
+    return this.nameFor(view, undefined);
+  }
+
+  /** The glyph in the head's circle: the entity's; a device's sheet draws its kind's. */
+  protected glyph(view: EntityView): IconRef | string {
+    return iconOf(view);
+  }
+
+  /** The tone its day's line is drawn in: its own; a device's, the tone of the state its day counts. */
+  protected dayTone(view: EntityView): Tone {
+    return this.tone(view);
+  }
+
+  /** A round of the kind's own before the head's two (an appliance's power); none for most. */
+  protected ownRound(): TemplateResult | undefined {
+    return undefined;
+  }
+
   /** The name its head says now: what a sheet opened from it names as the way back (#280). */
   get heading(): string {
-    return this.nameFor(this.entity(), undefined);
+    return this.headName(this.entity(this.subject()));
   }
 
   /* ---------- the sheet's own life ---------- */
@@ -301,8 +338,8 @@ export abstract class DetailsSheet extends Card<DetailsConfig> {
   }
 
   /**
-   * What it was opened with, for the sheet that takes its place (a lamp of its group, the way back): the same card
-   * behind it, the same size.
+   * What it was opened with, for the sheet that takes its place (a lamp of its group, the way back, a card it holds
+   * asking for another's details): the same card behind it, the same size.
    */
   get opener(): readonly [HTMLElement | undefined, LiveHass | undefined, number] {
     return [this.openedBy, this.source, this.zoom];
@@ -509,20 +546,29 @@ export abstract class DetailsSheet extends Card<DetailsConfig> {
     return this.ruler.width('fv-dial__sub', words) <= disc - 16 ? words : '';
   }
 
-  /** Home Assistant's own details of the entity (its settings, its history, what it relates to): the sheet steps aside. */
-  private more(): void {
-    const entity = this.config?.entity;
-    // the dialog is Home Assistant's root's to open: asked from the card that opened the sheet, else from the root
-    const from = this.source?.isConnected
+  /**
+   * What Home Assistant's root hears, the sheet standing on the page's body outside it: the card that opened the sheet,
+   * else the root itself.
+   */
+  protected get root(): EventTarget {
+    return this.source?.isConnected
       ? this.source
       : (document.querySelector('home-assistant') ?? this);
+  }
+
+  /**
+   * Home Assistant's own details of the entity (its settings, its history, what it relates to), or of another the
+   * sheet shows (a device's, #289): the sheet steps aside.
+   */
+  protected more(entity = this.config?.entity): void {
+    const from = this.root;
     this.finishClose();
     if (entity) moreInfo(from, entity);
   }
 
   /** Fluvy's History page on the entity's last day, with the way back (Home Assistant's "Show more" goes there too). */
   private history(): void {
-    const entity = this.config?.entity;
+    const entity = this.subject();
     if (!entity) return;
     const start = new Date(Date.now() - 86_400_000).toISOString();
     this.finishClose();
@@ -536,9 +582,10 @@ export abstract class DetailsSheet extends Card<DetailsConfig> {
   /**
    * The head: the entity's circle in its tone (a picture of its own in its place; the way back, in a sheet opened from
    * another), its name over its line — its area, where that says more than the name, and what it says of itself — and
-   * its two rounds. The line is fitted by measure: what the state adds gives way first, then the area, never the
-   * state's own word. In a column that would leave the name under its least beside the circle and the rounds, or the
-   * state's word no room, the words go under them and have the whole column.
+   * its two rounds, a round of the kind's own before them where it has one. The line is fitted by measure: what the
+   * state adds gives way first, then the area, never the state's own word. In a column that would leave the name under
+   * its least beside the circle and the rounds (under itself, beside a round of the kind's own), or the state's word no
+   * room, the words go under them and have the whole column.
    */
   private renderHead(view: EntityView, name: string, unusable: boolean): TemplateResult {
     const tone: Tone = unusable ? 'off' : this.active(view) ? this.tone(view) : 'neutral';
@@ -547,12 +594,15 @@ export abstract class DetailsSheet extends Card<DetailsConfig> {
     const status: Status = unusable ? { parts: [stateText(this.hass, view)] } : this.status(view);
     const measure = (text: string): number => this.ruler.width('fv-card__sub', text);
     const [state = '', ...more] = status.parts.filter(Boolean);
+    const own = this.ownRound();
     const back =
       this.back ??
       (this.config?._back ? { name: this.config._back, go: () => undefined } : undefined);
-    const beside = this.room - CIRCLE - ROUNDS;
-    // a name keeps 96 (or itself, when shorter); a state's word is never cut
-    const nameNeeds = Math.min(NAME_MIN, this.ruler.width('fv-sheet__title', name));
+    const beside = this.room - CIRCLE - ROUNDS - (own ? OWN_ROUND : 0);
+    // a name keeps 96 (or itself, when shorter), itself whole beside a round of the kind's own, which would cut it
+    // first; a state's word is never cut
+    const title = this.ruler.width('fv-sheet__title', name);
+    const nameNeeds = own ? title : Math.min(NAME_MIN, title);
     const stateNeeds = status.name ? Math.min(NAME_MIN, measure(state)) : measure(state);
     const stacked = beside < Math.max(nameNeeds, stateNeeds);
     const line = fitLine(
@@ -585,27 +635,34 @@ export abstract class DetailsSheet extends Card<DetailsConfig> {
                     this.broken_ = picture;
                   }}
               /></span>`
-            : ico(iconOf(view), tone)
+            : ico(this.glyph(view), tone)
       }
       <div class="fv-card__titles">
         <h2 class="fv-sheet__title" id="dt-title" data-name>${name}</h2>
         <p class="fv-card__sub" data-name=${status.name ? '' : nothing}>${line}</p>
       </div>
       <div class="dt-rounds">
+        ${own ?? nothing}
         ${round('dots', 'quiet', this.t('sheets.more'), () => this.more(), false, 'dt-more')}
         ${round('close', 'quiet', this.t('keypad.close'), () => this.close(), false, 'dt-close')}
       </div>
     </div>`;
   }
 
-  /** The entity's last 24 hours. */
-  private renderDay(view: EntityView, name: string, unusable: boolean): TemplateResult {
+  /** The entity's last 24 hours, where its kind has a day to show. */
+  private renderDay(
+    view: EntityView,
+    name: string,
+    unusable: boolean,
+  ): TemplateResult | typeof nothing {
+    const spec = this.daySpec(view);
+    if (!spec) return nothing;
     return this.day.render({
       hass: this.hass,
       entityId: view.id,
-      spec: this.daySpec(view),
+      spec,
       width: this.room,
-      tone: unusable ? 'neutral' : this.tone(view),
+      tone: unusable ? 'neutral' : this.dayTone(view),
       accent: unusable ? undefined : this.accent?.(view),
       live: unusable ? null : this.dayLevel(view),
       ruler: this.ruler,
@@ -615,8 +672,8 @@ export abstract class DetailsSheet extends Card<DetailsConfig> {
   }
 
   private renderSheet(): TemplateResult {
-    const view = this.entity();
-    const name = this.nameFor(view, undefined);
+    const view = this.entity(this.subject());
+    const name = this.headName(view);
     // out of reach, the sheet keeps its anatomy, its controls still and faded: its head and its day still answer
     const unusable = !isUsable(view);
     return html`<div

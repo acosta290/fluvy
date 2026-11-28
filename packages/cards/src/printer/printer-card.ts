@@ -74,6 +74,7 @@ import {
   type PrinterEntities,
   type PrinterRole,
 } from './roles.js';
+import type { Said } from '../details-devices/said.js';
 import { busy, printerPhase, type PrinterPhase } from './state.js';
 
 const s = strings('printer');
@@ -1251,15 +1252,15 @@ export class FluvyPrinterCard extends Card<PrinterCardConfig> {
     return name.trim().replace(/\.(gcode|bgcode|3mf|gco|g)$/i, '');
   }
 
-  protected renderCard(): TemplateResult {
-    const roles = this.roles();
-    if (!Object.keys(roles).length) return this.renderEmpty(s(this.hass, 'no_printer'));
+  /** What the card reads of its printer once, for its render and for the sheet that holds it; none without one. */
+  private read(): Reading | undefined {
+    if (!Object.keys(this.roles()).length) return undefined;
     const phase = this.phase();
     const status = this.view('status');
     const now = this.now();
     const time = timeLeft(this.seconds('remaining'), this.moment('finish'), now);
     const changed = status?.stateObj ? Date.parse(status.stateObj.last_changed) : NaN;
-    const reading: Reading = {
+    return {
       title: this.printerName(),
       word: status ? stateText(this.hass, status) : s(this.hass, `phase_${phase}`),
       job: busy(phase) || phase === 'finished' || phase === 'error' ? this.job() : '',
@@ -1285,7 +1286,41 @@ export class FluvyPrinterCard extends Card<PrinterCardConfig> {
       failure: phase === 'error' ? this.failure() : '',
       unavailable: phase === 'offline',
     };
+  }
+
+  protected renderCard(): TemplateResult {
+    const reading = this.read();
+    if (!reading) return this.renderEmpty(s(this.hass, 'no_printer'));
     return this.variant === 'row' ? this.renderRow(reading) : this.renderFull(reading);
+  }
+
+  /**
+   * What its head says, for the details sheet that holds the card (#289): the printer, its state and what it prints (or
+   * the stage it prepares at), in its head's glyph and tone; its day, how long it printed.
+   */
+  sheetHead(): Said | undefined {
+    const r = this.read();
+    if (!r) return undefined;
+    const { status, printing } = this.roles();
+    const entity = status ?? printing;
+    return {
+      name: r.title,
+      glyph: this.headGlyph(r),
+      tone: this.headTone(r),
+      parts: [r.word, r.phase === 'preparing' ? this.stage(r.word) || r.job : r.job],
+      entity,
+      day: entity
+        ? {
+            spec: {
+              kind: 'state',
+              active: (state) =>
+                busy(status ? printerPhase(state) : printerPhase(undefined, state === 'on')),
+              word: s(this.hass, 'phase_printing'),
+            },
+            tone: toneOf(this.config, 'accent'),
+          }
+        : undefined,
+    };
   }
 
   /** The head's tone: neutral at rest, the phase's otherwise. */

@@ -391,6 +391,13 @@ const SCHEDULE =
  */
 const DETAILS = /\/packages\/(cards\/src\/details\/|core\/src\/i18n\/locales\/en\/sheets\.json)/;
 
+/**
+ * A device's details sheet (1.27, #289: the sheet that holds a robot's, a lock's, an alarm's, a camera's, a printer's,
+ * an appliance's or a car's own card, and what finds that card for an entity): fetched the first time one opens, after
+ * the sheets' own chunk; the cards it holds are their families', which every dashboard fetched as it started.
+ */
+const DETAILS_DEVICES = /\/packages\/cards\/src\/details-devices\//;
+
 /** The items' sheet: fetched the first time an item of an Items card is tapped, never by a dashboard that only lists. */
 const ITEMS_SHEET = /\/packages\/cards\/src\/items\/sheet\//;
 
@@ -693,6 +700,7 @@ export const GROUPS = [
   { name: 'schedule-sheet', test: SCHEDULE_SHEET },
   { name: 'schedule', test: SCHEDULE },
   { name: 'details', test: DETAILS },
+  { name: 'details-devices', test: DETAILS_DEVICES },
   { name: 'items-sheet', test: ITEMS_SHEET },
   { name: 'items', test: ITEMS },
   { name: 'lights-colour', test: LIGHTS_COLOUR },

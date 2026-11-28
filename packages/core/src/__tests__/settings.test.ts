@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BACKGROUND_DEFAULTS,
   CHART_DEFAULTS,
+  DEVICE_SHEET_KINDS,
   HOUSE_DEFAULTS,
   isPaletteRef,
   MAX_SAVED_SERIES,
@@ -93,9 +94,10 @@ describe('parsing stored settings', () => {
         statuses: { warning: '#DC630B', danger: 'red' },
         cards: { opacity: 60, blur: false, unavailable: 'quiet', border: false, stretch: false },
         sheets: 'home-assistant',
-        // a kind once, in their order, nothing that is not one
-        sheetsHistory: ['fan', 'light', 'fan', 'switch', 3],
+        // a kind once, in their order, nothing that is not one: a device's among the days, never among the dials
+        sheetsHistory: ['fan', 'light', 'vehicle', 'fan', 'switch', 3],
         sheetsDial: ['media', 'cover', 'cover', 'lock', null],
+        sheetsDevices: ['vehicle', 'lock', 'vehicle', 'light', 'mower', 3],
         sheetsMembers: true,
         // an area's id once, nothing that is not one
         rooms: { sort: 'name', order: ['kitchen', 'kitchen', 3, '', 'hall'] },
@@ -103,6 +105,8 @@ describe('parsing stored settings', () => {
         exactColors: true,
         seeThroughDialogs: true,
         extra: true,
+        // a list of days as an 11 stores it: what it names, the devices' among them
+        version: 11,
       }),
     ).toEqual({
       version: SETTINGS_VERSION,
@@ -138,8 +142,9 @@ describe('parsing stored settings', () => {
       sliders: SLIDER_DEFAULTS,
       background: BACKGROUND_DEFAULTS,
       sheets: 'home-assistant',
-      sheetsHistory: ['light', 'fan'],
+      sheetsHistory: ['light', 'fan', 'vehicle'],
       sheetsDial: ['cover', 'media'],
+      sheetsDevices: ['lock', 'vehicle'],
       sheetsMembers: true,
       rooms: { sort: 'name', order: ['kitchen', 'hall'] },
       levelIcons: true,
@@ -337,17 +342,18 @@ describe('parsing stored settings', () => {
   it('reads which kinds’ sheets show their last 24 hours: every kind where an 8 stored none (1.25, #243: nothing changes on upgrade)', () => {
     // a 1.24 house stored none: every sheet shows its day, as before
     const upgraded = parseHouse({ version: 8, palette: 'volt' });
-    expect(upgraded.sheetsHistory).toEqual(['light', 'climate', 'cover', 'media', 'fan']);
+    expect(upgraded.sheetsHistory).toEqual([...SHEET_KINDS, ...DEVICE_SHEET_KINDS]);
     expect(upgraded.version).toBe(SETTINGS_VERSION);
     expect(SETTINGS_VERSION).toBe(11);
-    expect(HOUSE_DEFAULTS.sheetsHistory).toEqual(SHEET_KINDS);
+    expect(HOUSE_DEFAULTS.sheetsHistory).toEqual([...SHEET_KINDS, ...DEVICE_SHEET_KINDS]);
     // none chosen is none; anything but a list is every kind
     expect(parseSheetKinds([])).toEqual([]);
     for (const broken of ['light', null, { light: true }, 3])
       expect(parseSheetKinds(broken)).toEqual(SHEET_KINDS);
     // the house's, whoever looks
     expect(
-      resolveSettings(parseHouse({ sheetsHistory: ['climate'] }), PERSONAL_DEFAULTS).sheetsHistory,
+      resolveSettings(parseHouse({ version: 11, sheetsHistory: ['climate'] }), PERSONAL_DEFAULTS)
+        .sheetsHistory,
     ).toEqual(['climate']);
   });
 
@@ -355,7 +361,7 @@ describe('parsing stored settings', () => {
     // a 1.25 house stored none: every sheet is built round its dial, as before
     const upgraded = parseHouse({ version: 9, palette: 'volt', sheetsHistory: ['light'] });
     expect(upgraded.sheetsDial).toEqual(['light', 'climate', 'cover', 'media', 'fan']);
-    expect(upgraded.sheetsHistory).toEqual(['light']);
+    expect(upgraded.sheetsHistory).toEqual(['light', ...DEVICE_SHEET_KINDS]);
     expect(upgraded.version).toBe(SETTINGS_VERSION);
     expect(SETTINGS_VERSION).toBe(11);
     expect(HOUSE_DEFAULTS.sheetsDial).toEqual(SHEET_KINDS);
@@ -399,6 +405,40 @@ describe('parsing stored settings', () => {
     expect(
       resolveSettings(parseHouse({ sheetsMembers: true }), PERSONAL_DEFAULTS).sheetsMembers,
     ).toBe(true);
+  });
+
+  it('reads which kinds of device open a sheet: none where a 10 stored none, its lists of days as they were (1.27, #289: nothing changes on upgrade)', () => {
+    // a 1.26 house stored none: every device's details Home Assistant's dialog, as before
+    const upgraded = parseHouse({
+      version: 10,
+      palette: 'volt',
+      sheetsHistory: ['light', 'fan'],
+      sheetsDial: ['cover'],
+    });
+    expect(upgraded.sheetsDevices).toEqual([]);
+    expect(upgraded.version).toBe(SETTINGS_VERSION);
+    expect(SETTINGS_VERSION).toBe(11);
+    expect(HOUSE_DEFAULTS.sheetsDevices).toEqual([]);
+    // the lists a 10 stored read as they did, its kinds alone: the devices' days are on beside them, as where it
+    // stored none
+    expect(upgraded.sheetsHistory).toEqual(['light', 'fan', ...DEVICE_SHEET_KINDS]);
+    expect(upgraded.sheetsDial).toEqual(['cover']);
+    // an 11's list of days is what it names, a device's left out off
+    expect(parseHouse({ version: 11, sheetsHistory: ['light', 'lock'] }).sheetsHistory).toEqual([
+      'light',
+      'lock',
+    ]);
+    expect(parseHouse({ version: 11, sheetsHistory: [] }).sheetsHistory).toEqual([]);
+    // the kinds of device it knows, each once, in their order; anything but a list is none
+    expect(parseHouse({ sheetsDevices: [...DEVICE_SHEET_KINDS].reverse() }).sheetsDevices).toEqual(
+      DEVICE_SHEET_KINDS,
+    );
+    for (const broken of ['lock', null, { lock: true }, 1])
+      expect(parseHouse({ sheetsDevices: broken }).sheetsDevices).toEqual([]);
+    // the house's, whoever looks
+    expect(
+      resolveSettings(parseHouse({ sheetsDevices: ['printer'] }), PERSONAL_DEFAULTS).sheetsDevices,
+    ).toEqual(['printer']);
   });
 
   it('reads the cards’ surface, each broken field as solid and blurred (1.15: nothing changes on upgrade)', () => {

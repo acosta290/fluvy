@@ -3071,6 +3071,7 @@
     "dashboard.first_view": "最初のビューのみ",
     "dashboard.greeting_hidden": "非表示",
     "cards.sheets_dial": "ダイヤルを表示するシート",
+    "cards.sheets_devices": "シートを開くデバイス",
     "cards.sheets_members": "グループのシートに照明を一覧表示",
     "cards.sheets_members_sub": "それぞれにスイッチ。タップでその照明のシートを開きます",
     "sliders.reading": "計測値の表示",

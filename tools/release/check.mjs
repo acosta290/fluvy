@@ -223,6 +223,10 @@ const BUDGETS = {
   // what they share (the sheet, its keys and rows, its day) and their English, fetched the first time a card opens
   // one. Measured at 11.5 KB
   details: 16_384,
+  // a device's details sheet (1.27, #289): the sheet that holds a robot's, a lock's, an alarm's, a camera's, a
+  // printer's, an appliance's or a car's own card, and what finds that card for an entity, fetched the first time one
+  // opens. Measured at 2.4 KB
+  'details-devices': 3072,
   // the items family: the card, its fields and presets, its English (1.11, #66)
   items: 12_288,
   // the items' sheet: fetched when an item is tapped

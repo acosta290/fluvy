@@ -1,4 +1,13 @@
-import { domainOf, SHEET_KINDS, type HomeAssistant, type SheetKind } from '@fluvy/core';
+import {
+  DEVICE_SHEET_KINDS,
+  domainOf,
+  moreInfo,
+  SHEET_KINDS,
+  type AnySheetKind,
+  type DeviceSheetKind,
+  type HomeAssistant,
+  type SheetKind,
+} from '@fluvy/core';
 import { zoomOf } from '@fluvy/ui';
 import './climate.js';
 import './cover.js';
@@ -30,6 +39,9 @@ const SHEETS: Readonly<
   fan: ['fluvy-details-fan', 'fan', 'fluvy-fan-card'],
 };
 
+/** Every kind of sheet: the kinds that show their last 24 hours where nobody says. */
+const EVERY_KIND: readonly AnySheetKind[] = [...SHEET_KINDS, ...DEVICE_SHEET_KINDS];
+
 /** The sheet open now: one at a time, as a dialog is. */
 let current: DetailsSheet | undefined;
 
@@ -57,9 +69,9 @@ function cardDial(node: HTMLElement, entityId: string, card: string): boolean | 
  * Puts a sheet of `tag` on the page's body for the card that asked (`node`) — over the dashboard, the sidebar and
  * whatever popup the card stands in — which reads at the size that card reads at (a view a device reads larger, an
  * edit mode or a panel that does not), follows Home Assistant through that card, gives the focus back to what was
- * tapped in it, and goes from the page as it closes. Asked from the sheet open now (a lamp of its group, #280), the new
- * one takes its place before the same card, its circle the way back (`back`: that sheet, as it was opened; `null`,
- * none), and that way back opens it again with its own.
+ * tapped in it, and goes from the page as it closes. Asked from the sheet open now (a lamp of its group, #280; a card
+ * it holds asking for another's details, #289), the new one takes its place before the same card, its circle the way
+ * back (`back`: that sheet, as it was opened; `null`, none), and that way back opens it again with its own.
  */
 function show(
   node: HTMLElement,
@@ -123,25 +135,39 @@ function show(
  * built round its dial as `dial` says (#258): an action's yes or no; else as the card that asked says of its own
  * entity's sheet; else for the kinds the house keeps the dial for; a ruler across the sheet where it is not. A light
  * group's lists its lights where `members` says so (#280: an action's, else the house's).
+ *
+ * Any other entity is a device's (#289), its sheet that device's own card, read by a chunk of its own: of the kinds
+ * `devices` names (every kind where an action asks for Fluvy's; the house's otherwise). Home Assistant's dialog opens
+ * where the entity is no such device's, and where that chunk cannot be fetched.
  */
 export function openDetails(
   node: HTMLElement,
   hass: HomeAssistant,
   entityId: string,
-  history: boolean | readonly SheetKind[] = SHEET_KINDS,
+  history: boolean | readonly AnySheetKind[] = EVERY_KIND,
   dial: boolean | readonly SheetKind[] = SHEET_KINDS,
   members = false,
+  devices: true | readonly DeviceSheetKind[] = [],
 ): void {
   const [tag, kind, own] = SHEETS[domainOf(entityId)] ?? [];
-  if (!tag || !kind || !own) return;
-  const day = typeof history === 'boolean' ? history : history.includes(kind);
-  const dialled =
-    typeof dial === 'boolean' ? dial : (cardDial(node, entityId, own) ?? dial.includes(kind));
-  show(node, hass, tag, {
-    type: `custom:${tag}`,
-    entity: entityId,
-    ...(day ? {} : { show_history: false }),
-    ...(dialled ? {} : { show_dial: false }),
-    ...(members ? { show_members: true } : {}),
-  });
+  if (tag && kind && own) {
+    const day = typeof history === 'boolean' ? history : history.includes(kind);
+    const dialled =
+      typeof dial === 'boolean' ? dial : (cardDial(node, entityId, own) ?? dial.includes(kind));
+    show(node, hass, tag, {
+      type: `custom:${tag}`,
+      entity: entityId,
+      ...(day ? {} : { show_history: false }),
+      ...(dialled ? {} : { show_dial: false }),
+      ...(members ? { show_members: true } : {}),
+    });
+    return;
+  }
+  const dialog = (): void => moreInfo(node, entityId);
+  import('../details-devices/sheet.js')
+    .then(({ deviceSheet }) => deviceSheet(node, hass, entityId, devices, history))
+    .then((config) => {
+      if (config) show(node, hass, 'fluvy-details-device', config);
+      else dialog();
+    }, dialog);
 }

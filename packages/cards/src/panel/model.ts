@@ -17,7 +17,8 @@ import {
   type EffectiveSettings,
   type LightTint,
   type MessageKey,
-  type SheetKind,
+  type AnySheetKind,
+  SHEET_KINDS,
   type SliderStyle,
   type WallSettings,
   type HomeAssistant,
@@ -87,14 +88,33 @@ export const TINT_WORD: Readonly<Record<LightTint, 'never' | 'active' | 'always'
   always: 'always',
 };
 
-/** A details sheet's kind as a room names its set (#243): a cover's sheet is its blinds', a thermostat's its climate. */
-export const SHEET_WORD: Readonly<Record<SheetKind, MessageKey>> = {
+/**
+ * A details sheet's kind as a room names its set (#243): a cover's sheet is its blinds', a thermostat's its climate; a
+ * device's (#289) as its card is named, the card it is.
+ */
+export const SHEET_WORD: Readonly<Record<AnySheetKind, MessageKey>> = {
   light: 'room.lights',
   climate: 'room.climate',
   cover: 'room.covers',
   media: 'room.media',
   fan: 'room.fans',
+  vacuum: 'cards.vacuum',
+  lock: 'cards.lock',
+  alarm: 'cards.alarm',
+  camera: 'cards.camera',
+  printer: 'cards.printer',
+  appliance: 'cards.appliance',
+  vehicle: 'cards.vehicle',
 };
+
+/**
+ * The kinds whose last 24 hours the house chooses among (#243): every kind of sheet's own, and a device's while the
+ * house opens its sheet and it has a day to show (#289: a camera's has none, its picture is what it shows).
+ */
+export const daysOffered = (shown: EffectiveSettings): readonly AnySheetKind[] => [
+  ...SHEET_KINDS,
+  ...shown.sheetsDevices.filter((kind) => kind !== 'camera'),
+];
 
 /** A page background's word (#155): plain as the wall says it, the gradient as a chart's fill does. */
 export const backgroundWord = (
@@ -135,6 +155,7 @@ export type HouseEdit = Partial<
     | 'sheets'
     | 'sheetsHistory'
     | 'sheetsDial'
+    | 'sheetsDevices'
     | 'sheetsMembers'
     | 'rooms'
     | 'levelIcons'
@@ -593,7 +614,11 @@ export function changeLines(ctx: PanelContext): string[] {
   if (house.sheets)
     lines.push(`${t('cards.title')} · ${t('cards.sheets')} · ${onOff(house.sheets === 'fluvy')}`);
   for (const [kinds, label] of [
-    [house.sheetsHistory, 'cards.sheets_history'],
+    [house.sheetsDevices, 'cards.sheets_devices'],
+    [
+      house.sheetsHistory?.filter((kind) => daysOffered(shown).includes(kind)),
+      'cards.sheets_history',
+    ],
     [house.sheetsDial, 'cards.sheets_dial'],
   ] as const)
     if (kinds)

@@ -3237,6 +3237,7 @@
     "dashboard.first_view": "Только на первом виде",
     "dashboard.greeting_hidden": "Скрыто",
     "cards.sheets_dial": "Подробности с регулятором",
+    "cards.sheets_devices": "Устройства с подробностями",
     "cards.sheets_members": "Подробности группы перечисляют её светильники",
     "cards.sheets_members_sub": "Каждый со своим выключателем; нажатие открывает его подробности",
     "sliders.reading": "Показание рисуется как",
