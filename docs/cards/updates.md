@@ -30,6 +30,7 @@ type: custom:fluvy-updates-card
 # title:
 # subtitle:
 # icon:
+show_head: true
 show_icon: auto
 show_badge: true
 name_lines: 1
@@ -74,6 +75,7 @@ hide_empty: false
 | `title` |  | The title at the top of the card. |
 | `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
+| `show_head` | `true` | Shows the head; off, the card is its list alone, its name still read aloud. |
 | `show_up_to_date` | `false` | Keeps the entities that are already up to date in the list. |
 | `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | `entities` | **required** | The update entities the card lists; left out, every one of the house. A list of `update` entities. |

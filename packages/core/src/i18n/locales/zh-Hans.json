@@ -2059,6 +2059,7 @@
     "head_end_helper": "自动：房间的开关；多行样式下为显示开启数量的徽章",
     "sheet_dial": "详情面板中的表盘",
     "sheet_dial_helper": "未设置：沿用 Fluvy 设置中所有详情面板的设置",
+    "show_head": "显示标题栏",
     "sections": "组成部分及顺序",
     "section_head": "标题栏",
     "buttons": "按钮",

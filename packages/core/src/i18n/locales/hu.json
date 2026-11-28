@@ -647,6 +647,7 @@
     "head_end_helper": "Automatikus: a szoba kapcsolója; soroknál jelvény a bekapcsoltak számával",
     "sheet_dial": "Tárcsa a részleteknél",
     "sheet_dial_helper": "Érintetlenül: az összes részleté, a Fluvy beállításaiból",
+    "show_head": "Fejléc megjelenítése",
     "sections": "Részek, sorrendben",
     "section_head": "Fejléc",
     "buttons": "Gombok",

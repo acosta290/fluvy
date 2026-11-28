@@ -22,7 +22,7 @@ import { softIn, type ChartKeys } from '../shared/chart-config.js';
 import { baseOf, figureText, scaleFor, toBase } from '../gauge/units.js';
 
 import { Card, type CardEditor } from '../shared/base.js';
-import { headlessOf, noBadge, noLine } from '../shared/head-lines.js';
+import { headlessOf, noBadge, noLine, type ShowsHead } from '../shared/head-lines.js';
 import type { Own } from '../shared/own-values.js';
 
 import { iconOf, stateWord } from '../shared/domain.js';
@@ -94,7 +94,7 @@ export interface BarRowConfig {
  * one condition for every row that names none.
  */
 export interface BarsCardConfig
-  extends FluvyCardConfig, EmptyList, ConditionalRows, Folded, Pick<ChartKeys, 'chart'> {
+  extends FluvyCardConfig, EmptyList, ConditionalRows, Folded, ShowsHead, Pick<ChartKeys, 'chart'> {
   title?: string;
   subtitle?: string;
   /** The entities, with a section's label or a hairline between them where the list is in parts (`SectionEntry`). */

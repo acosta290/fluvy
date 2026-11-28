@@ -235,6 +235,62 @@ describe('a head with nothing in it (#259)', () => {
 });
 
 /*
+ * #283: a card of many whose head holds only its circle, its name and its count takes its head away whole with one
+ * choice (`show_head: false`), as an emptied one draws none (#259): its title read aloud alone, its height without it.
+ * Every other card keeps its head, whatever the key says (the Chart's, the History bars', the Rooms', the Heating
+ * schedule's and the Vehicle card's own `show_head` stand apart).
+ */
+describe('a head taken away (#283)', () => {
+  const AWAY = new Set([
+    'actions',
+    'alerts',
+    'appliances',
+    'bars',
+    'entities',
+    'helpers',
+    'items',
+    'openings',
+    'rounds',
+    'thermostats',
+    'updates',
+  ]);
+  const OWN = new Set(['history-bars']);
+
+  it.each(
+    EMPTIED.filter(([card]) => AWAY.has(card)).map(([card, layout, , drop]) => ({
+      card,
+      layout,
+      drop,
+    })),
+  )(
+    '$card $layout: draws none, says its title, and declares its height without it',
+    async ({ card, layout, drop }) => {
+      const base = stubbed(card, layout);
+      const away = { ...base, show_head: false };
+      const headed = await drawn(base);
+      expect(headed.head).toBe(true);
+      const bare = await drawn(away);
+      expect(bare.head).toBe(false);
+      expect(bare.said).toBe(headed.title);
+      expect(bare.marked).toBe(true);
+      expect(houseHeightOf(base, -1) - houseHeightOf(away, -1)).toBe(drop);
+    },
+  );
+
+  it.each(
+    EMPTIED.filter(([card]) => !AWAY.has(card) && !OWN.has(card)).map(([card, layout]) => ({
+      card,
+      layout,
+    })),
+  )('$card $layout: keeps its head', async ({ card, layout }) => {
+    const base = stubbed(card, layout);
+    const asked = { ...base, show_head: false };
+    expect((await drawn(asked)).head).toBe(true);
+    expect(houseHeightOf(asked, -1)).toBe(houseHeightOf(base, -1));
+  });
+});
+
+/*
  * The same sweep (#259): a head drawn by hand asks the card whether its circle shows (`show_icon`), as a fitted head
  * does — the calendar's views, the upcoming days' too, with a badge beside the title or none, and a room with no lights.
  */

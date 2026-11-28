@@ -83,10 +83,11 @@ import {
 import { repairsFor, type RepairsStore } from './repairs.js';
 import type { FluvyAlertsSheet, SheetHost } from './sheet/alerts-sheet.js';
 import { CulpritWords } from './words.js';
+import type { ShowsHead } from '../shared/head-lines.js';
 
 const s = strings('alerts');
 
-export interface AlertsCardConfig extends FluvyCardConfig, HeadConfig, EmptyList {
+export interface AlertsCardConfig extends FluvyCardConfig, HeadConfig, EmptyList, ShowsHead {
   /** The head's title (rows), and the overview's: "Needs attention" unless said. */
   title?: string;
   subtitle?: string;
@@ -328,11 +329,13 @@ export class FluvyAlertsCard extends Card<AlertsCardConfig> {
     'order',
     'rotate',
     'snooze',
+    'show_head',
     ...EMPTY_KEYS,
   ]);
   static override lists: readonly RowsListSpec[] = [ALERTS_LIST];
   /** What the editor shows where the config says nothing: what the card does then. */
   static override defaults: EditorDefaults = (config) => ({
+    show_head: true,
     variant: 'tiles',
     columns: config['variant'] === 'mini' ? '3' : '2',
     compact: false,
@@ -359,7 +362,7 @@ export class FluvyAlertsCard extends Card<AlertsCardConfig> {
           selectField('columns', ['1', '2', '3', '4', 'auto']),
         ),
         iconField(),
-        headFields(),
+        headFields({ head: ({ variant }) => variant === 'rows' }),
         fieldRow(boolField('show_count'), boolField('show_culprit')),
         fieldRow(boolField('show_duration'), boolField('compact')),
         fieldRow(

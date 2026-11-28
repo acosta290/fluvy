@@ -12,6 +12,7 @@ import {
   holdsDevice,
   iconField,
   headFields,
+  headShown,
   namesField,
   numberField,
   onlyWhen,
@@ -53,20 +54,21 @@ export const keys = configKeys<UpdatesCardConfig>()([
   'subtitle',
   'show_up_to_date',
   'max_rows',
+  'show_head',
   'toggle',
   'toggle_secondary',
   ...EMPTY_KEYS,
 ]);
 
 /** What the editor shows where the config says nothing: what the card does then. */
-export const defaults: EditorDefaults = () => ({ show_up_to_date: false });
+export const defaults: EditorDefaults = () => ({ show_head: true, show_up_to_date: false });
 
 export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
       titleFields(),
       iconField(),
-      headFields({ badge: true }),
+      headFields({ badge: true, head: true }),
       ...colourFields(),
       // the updates that are current too, and the rows before the rest folds away (#290)
       fieldRow(boolField('show_up_to_date'), numberField('max_rows', 1)),
@@ -78,7 +80,8 @@ export function getConfigForm(): LovelaceConfigForm {
         textField('toggle_secondary'),
       ),
       emptyFields(),
-      actionFields({ icon: true, many: true }),
+      // the head's taps, where it shows one: each update answers its own
+      onlyWhen(headShown, actionFields({ icon: true, many: true })),
     ],
     // this card's own options are worded by its own strings
     ...editorLabels(

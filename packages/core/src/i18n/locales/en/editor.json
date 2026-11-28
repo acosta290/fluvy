@@ -286,6 +286,7 @@
     "head_end_helper": "Automatic: the room’s switch; over rows, a badge that says how many are on",
     "sheet_dial": "Dial in the details sheet",
     "sheet_dial_helper": "Untouched: every sheet’s, from Fluvy’s settings",
+    "show_head": "Show the head",
     "sections": "Parts, in order",
     "section_head": "Head",
     "buttons": "Buttons",

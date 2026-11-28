@@ -155,12 +155,17 @@ describe('the editors (#191)', () => {
       expect(shown).toContain('name_lines');
       // a room's and its lights' are their tiles', on a row of their own
       if (tag === 'fluvy-lights-card' || tag === 'fluvy-room-card') return;
-      // the badge's switch between them where the head carries a badge of its own (#203)
-      expect(rows(form.schema as Field[])).toContainEqual(
-        shown.includes('show_badge')
-          ? ['show_icon', 'show_badge', 'name_lines']
-          : ['show_icon', 'name_lines'],
-      );
+      // the badge's switch between them where the head carries a badge of its own (#203), and first, where the head
+      // may be taken away whole, its own switch (#283)
+      const head = [
+        'show_icon',
+        ...(shown.includes('show_badge') ? ['show_badge'] : []),
+        'name_lines',
+      ];
+      const all = rows(form.schema as Field[]);
+      // the head's own switch where it leads them (#283); a card's other `show_head` stands elsewhere
+      const led = all.some((names) => names[0] === 'show_head' && names[1] === 'show_icon');
+      expect(all).toContainEqual(led ? ['show_head', ...head] : head);
     },
   );
 

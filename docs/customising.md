@@ -32,6 +32,7 @@ entity: light.living_room_lamp
 | `show_icon` | The head's circle: `auto`, `always` or `never`. | `show_icon: never` |
 | `name_lines` | `2`: the name may take two lines; the head is a line taller whatever the name. `0` hides the name; the head keeps its circle and its line, and a head with nothing left in it (`show_icon: never`, its line and its badge off) is not drawn. | `name_lines: 2` |
 | `show_badge` | `false` hides the badge (a state or a count). Your own `badge` still shows. | `show_badge: false` |
+| `show_head` | `false` takes the whole head away (1.27) on a card whose head holds only its circle, its name and its count: the Entities, Bars, Helpers, Actions, Updates, Openings, Items, Appliances, Alerts (rows), Thermostats and Rounds cards. Its name is still read aloud. The Entities, Bars, Openings and Thermostats cards' rows then take the card's own tap and hold, as the Alerts card's do; the others' rows each answer their own. | `show_head: false` |
 | `names` | How a list names items with no `name`: `full`, `entity`, `device`, or Home Assistant's parts. | `names: entity` |
 | `slider_style`, `slider_words` | `ruler`, `bar`, `liquid`, `fill` (a tile) or `house`; the figures under the slider: `ends` or `none`. | `slider_style: bar` |
 | `empty_text`, `hide_empty` | What an empty list says; `hide_empty: true` hides the card until something is listed. | `empty_text: All closed` |

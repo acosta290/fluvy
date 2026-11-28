@@ -48,6 +48,7 @@ import {
   numberField,
   onlyWhen,
   headFields,
+  headShown,
   textField,
   titleFields,
   toneField,
@@ -111,6 +112,7 @@ import {
 } from './view.js';
 import { entityOf, refState } from './refs.js';
 import { setpointOf } from './zones.js';
+import type { ShowsHead } from '../shared/head-lines.js';
 
 const s = strings('appliance');
 
@@ -143,7 +145,7 @@ const itemConfig = (item: ApplianceItem): ApplianceConfig => ({
   ...(item['scan'] === false ? { scan: false } : {}),
 });
 
-export interface AppliancesCardConfig extends FluvyCardConfig, HeadConfig {
+export interface AppliancesCardConfig extends FluvyCardConfig, HeadConfig, ShowsHead {
   title?: string;
   /** The head's line, in place of its count. */
   subtitle?: string;
@@ -427,6 +429,7 @@ export class FluvyAppliancesCard extends Card<AppliancesCardConfig> {
     'show',
     'sort',
     'show_count',
+    'show_head',
     'empty_text',
     'hide_empty',
   ]);
@@ -464,6 +467,7 @@ export class FluvyAppliancesCard extends Card<AppliancesCardConfig> {
     },
   ];
   static override defaults: EditorDefaults = (config) => ({
+    show_head: true,
     variant: 'rows',
     picture: 'art',
     picture_min: 'auto',
@@ -479,7 +483,7 @@ export class FluvyAppliancesCard extends Card<AppliancesCardConfig> {
       schema: [
         onlyWhen(headed, titleFields()),
         onlyWhen(headed, iconField()),
-        onlyWhen(headed, headFields()),
+        onlyWhen(headed, headFields({ head: true })),
         fieldRow(
           choiceField('variant', [
             option('rows'),
@@ -520,7 +524,11 @@ export class FluvyAppliancesCard extends Card<AppliancesCardConfig> {
         onlyWhen(headed, accentField('card_color', { none: true })),
         ...cardSurfaceFields(),
         unavailableField(),
-        onlyWhen(headed, actionFields({ icon: true, many: true })),
+        // the head's taps, where it shows one: each appliance opens its own
+        onlyWhen(
+          (form) => headed(form) && headShown(form),
+          actionFields({ icon: true, many: true }),
+        ),
       ],
       ...editorLabels(s, {
         show: 'editor_show',

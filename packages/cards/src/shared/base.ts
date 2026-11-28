@@ -18,7 +18,7 @@ import type { HeadFit, ShowIcon } from '../energy/head.js';
 import { loadChartEngine } from './chart-load.js';
 import { COMMON_ALIASES, normaliseConfig, type AliasSpec, type KnownKeys } from './config.js';
 import { FontsSettled } from './fonts.js';
-import { headless, headLines, hidesName } from './head-lines.js';
+import { headless, headLines, hidesName, plainHead } from './head-lines.js';
 import { listedRows, type HeadNameLines } from './heights.js';
 import type { EditorChoices, EditorDefaults, RowsListSpec } from './rows-editor.js';
 import { readFigure, type Own, type OwnHost } from './own-values.js';
@@ -563,7 +563,9 @@ export abstract class Card<C extends FluvyCardConfig = FluvyCardConfig> extends 
    * its own (a scene runs) — and its double tap (none), the tap waiting for a second where that is set (`tapper`, by
    * that double, the part, the entity it runs for and its `place`: where a list's copies of one entity take the card's
    * double, which of them it is); each where it can run, so a surface is never a button that does nothing. `part`
-   * reads a part's own instead (`icon_`: its circle's).
+   * reads a part's own instead (`icon_`: its circle's). A card of many whose head is taken away (#283: `plainHead`,
+   * `headless`) hands what its head answered to each of its rows that names none, as the Alerts card does: a tap of
+   * the card's own that does something, run for the row's entity, in place of its details.
    */
   protected pressOf(
     own: object | undefined,
@@ -573,10 +575,18 @@ export abstract class Card<C extends FluvyCardConfig = FluvyCardConfig> extends 
     part = '',
     place = '',
   ): Press {
-    const action = (kind: string): ActionConfig | undefined =>
-      (own as Readonly<Record<string, ActionConfig | undefined>> | undefined)?.[
+    const said = (from: object | undefined, kind: string): ActionConfig | undefined =>
+      (from as Readonly<Record<string, ActionConfig | undefined>> | undefined)?.[
         `${part}${kind}_action`
       ];
+    const card =
+      !part && own !== this.config && this.headless && plainHead(this.config)
+        ? this.config
+        : undefined;
+    const action = (kind: string): ActionConfig | undefined => {
+      const handed = said(card, kind);
+      return said(own, kind) ?? (handed?.action === 'none' ? undefined : handed);
+    };
     const double = action('double_tap');
     const first = action('tap') ?? tap;
     return {

@@ -36,6 +36,7 @@ entity: sensor.it_flights
 # title:
 # subtitle:
 # icon:
+show_head: true
 show_icon: auto
 name_lines: 1
 attribute: auto
@@ -88,6 +89,7 @@ hide_empty: false
 | `title` |  | The title at the top of the card. |
 | `subtitle` |  | The line under the title. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
+| `show_head` | `true` | Shows the head; off, the card is its list alone, its name still read aloud. |
 | `attribute` | `auto` | The attribute of the sensor that holds the list of items. `auto`, or your own. |
 | `preset` | `auto` | Reads the items as a known kind of list (flights), or by the fields below. `auto` · `none` · `flights`. |
 | `item_name` |  | Where each item’s name comes from. |

@@ -118,6 +118,7 @@ alerts:
 | `variant` | `tiles` | The card’s layout. `tiles` · `mini` · `chips` · `rows` · `banner`. |
 | `columns` | `2` | How many tiles stand in a row. `1` · `2` · `3` · `4` · `auto`. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
+| `show_head` | `true` | Shows the head; off, the card is its list alone, its name still read aloud. |
 | `show_count` | `true` | Shows how many each alert matches. |
 | `show_culprit` | `true` | Names what each alert is about ("Hall sensor, Porch +1"). |
 | `show_duration` | `true` | Says how long each alert has held ("Front door · 6 min"). |

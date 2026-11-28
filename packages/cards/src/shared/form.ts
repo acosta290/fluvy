@@ -1001,26 +1001,42 @@ export const showIconField = (): HaFormSchemaItem =>
 const namesCard = (data: Readonly<Record<string, unknown>>): boolean =>
   namesHead({ ...data, type: String(data['type']) });
 
+/** Whether a card's head shows: unless it is taken away (`show_head: false`, #283). */
+export const headShown = (data: Readonly<Record<string, unknown>>): boolean =>
+  data['show_head'] !== false;
+
 /**
- * A card's head: whether it shows its circle (`icon`: where it draws one, on a card whose layouts do not all), whether
- * it shows its own badge where it carries one (`badge`: `show_badge`, #203, or where it does), and — where its layout
- * draws a head that names it — its name in one line (the default), two where one would cut it (`name_lines`, #191: the
- * head a line taller) or none (#237), on one row.
+ * A card's head: on a card that may take it away whole (`head`, #283: `plainHead`; a layout's alone where it says
+ * which), whether it shows at all, and while it does, whether it shows its circle (`icon`: where it draws one, on a
+ * card whose layouts do not all), whether it shows its own badge where it carries one (`badge`: `show_badge`, #203, or
+ * where it does), and — where its layout draws a head that names it — its name in one line (the default), two where
+ * one would cut it (`name_lines`, #191: the head a line taller) or none (#237), on one row.
  */
 export const headFields = ({
   badge = false,
+  head,
   icon,
 }: {
   badge?: boolean | NonNullable<HaFormSchemaItem['when']>;
+  head?: true | NonNullable<HaFormSchemaItem['when']>;
   icon?: NonNullable<HaFormSchemaItem['when']>;
-} = {}): HaFormSchemaItem =>
-  fieldRow(
-    icon ? onlyWhen(icon, showIconField()) : showIconField(),
+} = {}): HaFormSchemaItem => {
+  const shown = (field: HaFormSchemaItem): HaFormSchemaItem =>
+    head ? onlyWhen(headShown, field) : field;
+  const away = boolField('show_head');
+  return fieldRow(
+    ...(head ? [head === true ? away : onlyWhen(head, away)] : []),
+    shown(icon ? onlyWhen(icon, showIconField()) : showIconField()),
     ...(badge === false
       ? []
-      : [badge === true ? boolField('show_badge') : onlyWhen(badge, boolField('show_badge'))]),
+      : [
+          shown(
+            badge === true ? boolField('show_badge') : onlyWhen(badge, boolField('show_badge')),
+          ),
+        ]),
     onlyWhen(namesCard, nameLinesField(true)),
   );
+};
 
 /** What a card of a list says while the list has nothing to show, and whether it hides then (`EmptyList`). */
 export const emptyFields = (): HaFormSchemaItem =>

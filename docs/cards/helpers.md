@@ -39,6 +39,7 @@ title: Helpers
 subtitle: Living room · 4 inputs
 # icon:
 options_style: full
+show_head: true
 show_icon: auto
 name_lines: 1
 slider_style: house
@@ -88,6 +89,7 @@ tap_action:
 | `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `options_style` | `full` | Draws a select’s options as chips that fill the row, or as content-sized chips. `full` · `chips`. |
+| `show_head` | `true` | Shows the head; off, the card is its list alone, its name still read aloud. |
 | `slider_style` | `house` | The slider’s style; left out, the style set for every slider. `house` · `ruler` · `bar` · `liquid`. |
 | `slider_words` | `ends` | Writes the words at the slider’s ends, or none. `ends` · `none`. |
 | `number_entry` | `false` | Makes a number’s value a button that opens the keypad to type one. |

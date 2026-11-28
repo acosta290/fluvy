@@ -33,7 +33,7 @@ import { Card, type CardEditor } from '../shared/base.js';
 
 import { iconOf } from '../shared/domain.js';
 import { byState, ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
-import { headlessOf, noBadge, noLine } from '../shared/head-lines.js';
+import { headlessOf, noBadge, noLine, type ShowsHead } from '../shared/head-lines.js';
 import { EMPTY, entryCount, HEAD, ROW } from '../shared/heights.js';
 import { emptyPanel, itemsOf, listOf, type EmptyList } from '../shared/lists.js';
 import { fitValue, valueFitStyles, wrapsInWords } from '../shared/row-end.js';
@@ -71,7 +71,7 @@ export interface OpeningItem {
 
 export const OPENINGS_VARIANTS = ['rows', 'compact', 'tiles'] as const;
 
-export interface OpeningsCardConfig extends FluvyCardConfig, EmptyList {
+export interface OpeningsCardConfig extends FluvyCardConfig, EmptyList, ShowsHead {
   title?: string;
   subtitle?: string;
   /** The sensors, in order: ids, or entries with their own name, icon, colour and tap (`entities` reads too). */

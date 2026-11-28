@@ -517,3 +517,42 @@ describe('a circle’s own actions (#179)', () => {
     expect(root.querySelector('.fv-card__head > .fv-ico')!.localName).toBe('span');
   });
 });
+
+/*
+ * #283 (the 1.26 Later list): a card of many whose head is taken away hands what its head answered to each of its rows
+ * that names none, as the Alerts card does, run for the row's entity; with its head, its rows open their details.
+ */
+describe('a card whose head is taken away', () => {
+  const ROWS = ['switch.kettle', { entity: 'sensor.office', tap_action: FIRE }];
+
+  it.each(['fluvy-entities-card', 'fluvy-bars-card'])(
+    '%s: its rows take its tap and hold, a row’s own first',
+    async (tag) => {
+      const own = { tap_action: TOGGLE, hold_action: FIRE };
+      const away = await drawn({ type: `custom:${tag}`, show_head: false, ...own, rows: ROWS });
+      const [kettle, office] = away.root.querySelectorAll('.fv-row--tap');
+      tap(kettle!);
+      hold(kettle!);
+      tap(office!);
+      vi.advanceTimersByTime(300);
+      expect(away.heard).toEqual(['switch.turn_on', 'dom event', 'dom event']);
+      // with its head, the head is the card's button and the rows open their details
+      const headed = await drawn({ type: `custom:${tag}`, title: 'Kitchen', ...own, rows: ROWS });
+      tap(headed.root.querySelector('.fv-row--tap')!);
+      vi.advanceTimersByTime(300);
+      expect(headed.heard).toEqual(['details switch.kettle']);
+    },
+  );
+
+  it('keeps a row’s details where the card’s tap does nothing', async () => {
+    const { root, heard } = await drawn({
+      type: 'custom:fluvy-entities-card',
+      show_head: false,
+      tap_action: { action: 'none' },
+      rows: ['switch.kettle'],
+    });
+    tap(root.querySelector('.fv-row--tap')!);
+    vi.advanceTimersByTime(300);
+    expect(heard).toEqual(['details switch.kettle']);
+  });
+});

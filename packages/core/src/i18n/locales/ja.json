@@ -647,6 +647,7 @@
     "head_end_helper": "自動：部屋のスイッチ。行ではオンの数を示すバッジ",
     "sheet_dial": "詳細シートにダイヤルを表示",
     "sheet_dial_helper": "変更しないときは Fluvy の設定のすべてのシートの値",
+    "show_head": "ヘッダーを表示",
     "sections": "パーツと順序",
     "section_head": "ヘッダー",
     "buttons": "ボタン",

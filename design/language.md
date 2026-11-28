@@ -257,6 +257,14 @@ key hold.
   selection) runs nothing; a finger's pan is the browser's to cancel. A keyboard's click is never swallowed.
 - **A head with nothing to run is no button**: `none`, or more-info and toggle with no entity to act on (a card of
   many has no details of its own) — no tab stop, no pointer, no hover, the plain heading.
+- **A head taken away (1.27, #283):** a card of many whose head holds only its circle, its name and its count
+  (Entities, Bars, Helpers, Actions, Updates, Openings, Items, Appliances, Alerts' rows, Thermostats, Rounds) draws
+  none with `show_head: false`, as a head left with nothing in it draws none: its first part at the card's 20, its name
+  read aloud alone, its height without the head and the gap under it. A head that holds a control (a "+", a round, the
+  room's switch) or a reading said nowhere else (a total, a device's state) is never offered it. What the head answered
+  goes to the rows that open their details where they name none (Entities, Bars, Openings, Thermostats, as the Alerts
+  card's rows take it); where every row answers its own (a helper's control, an action that runs, an update to install,
+  an item's sheet, an appliance's, a round's own tap), the card's own taps leave its editor with the head.
 - **The circle may give way; the tap never does.** The fitting order is unchanged (badge, the sub's trailing segments,
   the circle), but the circle now goes only where its room makes the name whole, or where the name would otherwise
   end before it had begun (under 96, a row's rule) — a circle that would leave the name cut anyway stays, the name

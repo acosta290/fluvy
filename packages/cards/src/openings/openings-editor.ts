@@ -64,6 +64,7 @@ export const keys = configKeys<OpeningsCardConfig>()([
   'show_time',
   'since_pattern',
   'alert_classes',
+  'show_head',
   ...EMPTY_KEYS,
 ]);
 
@@ -193,6 +194,7 @@ export const choices: EditorChoices = (config, hass) => ({
 
 /** What the editor shows where the config says nothing: what the card does then. */
 export const defaults: EditorDefaults = () => ({
+  show_head: true,
   variant: 'rows',
   max_rows: 4,
   show_count: true,
@@ -206,7 +208,7 @@ export function getConfigForm(): LovelaceConfigForm {
       onlyWhen(holdsDevice('rows', 'entities'), namesField()),
       titleFields(),
       iconField(),
-      headFields(),
+      headFields({ head: true }),
       ...colourFields(),
       // as many rows as asked for, past twenty too (an automatic dashboard in full asks for every one)
       fieldRow(selectField('variant', OPENINGS_VARIANTS), numberField('max_rows', 1)),

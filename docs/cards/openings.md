@@ -55,6 +55,7 @@ names: full
 # title:
 # subtitle:
 # icon:
+show_head: true
 show_icon: auto
 name_lines: 1
 # tone:
@@ -95,6 +96,7 @@ hide_empty: false
 | `title` |  | The title at the top of the card. |
 | `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
+| `show_head` | `true` | Shows the head; off, the card is its list alone, its name still read aloud. |
 | `variant` | `rows` | The card’s layout. `rows` · `compact` · `tiles`. |
 | `max_rows` | `4` | How many rows the card shows before "All sensors". 1 or more. |
 | `show_count` | `true` | Says on the head’s line how many are open. |

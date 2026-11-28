@@ -61,7 +61,25 @@ export const hidesName = (config: LovelaceCardConfig | undefined): boolean =>
   String(config?.['name_lines']) === '0' && namesHead(config);
 
 /**
- * Whether a card's head is left with nothing in it (#259): no circle (`show_icon: never`), its name hidden
+ * The cards of many whose head holds only their circle, their name and a count of what they list (#283), by
+ * `cardLayout`: their head can be taken away whole (`show_head: false`). One whose head holds a control (a "+", a
+ * round, the room's switch) or a reading said nowhere else (a total, a device's state) keeps it.
+ */
+const PLAIN_HEADS =
+  /^(entities|bars|helpers|actions|updates|openings|items|appliances|alerts|thermostats|rounds):/;
+
+/** What such a card adds to its keys: its head shown (the default), or taken away whole (`false`). */
+export interface ShowsHead {
+  show_head?: boolean;
+}
+
+/** Whether a card is one of them (`PLAIN_HEADS`): its head may be taken away, and its rows answer for it then. */
+export const plainHead = (config: LovelaceCardConfig | undefined): boolean =>
+  PLAIN_HEADS.test(cardLayout(config) ?? '');
+
+/**
+ * Whether a card's head is left with nothing in it: taken away (`show_head: false`, #283) on a card whose head holds
+ * only its circle, its name and its count (`plainHead`); or (#259) no circle (`show_icon: never`), its name hidden
  * (`hidesName`) and `quiet`, the card's own answer read from its config alone (`Card.quiet`): its line, its badge and
  * whatever trails its head all switched off. Never from what the house says, as a card's height follows its config: an
  * Appliances count left empty while nothing runs keeps its head while `show_count` is on. Such a head is not drawn:
@@ -69,7 +87,8 @@ export const hidesName = (config: LovelaceCardConfig | undefined): boolean =>
  * gap under it (`headlessOf`).
  */
 export const headless = (config: LovelaceCardConfig | undefined, quiet: boolean): boolean =>
-  quiet && config?.['show_icon'] === 'never' && hidesName(config);
+  (config?.['show_head'] === false && plainHead(config)) ||
+  (quiet && config?.['show_icon'] === 'never' && hidesName(config));
 
 /** What a head left with nothing in it (`headless`) takes off its card's height: its 44 and the `gap` under it. */
 export const headlessOf = (

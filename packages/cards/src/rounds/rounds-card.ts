@@ -29,6 +29,7 @@ import {
   type RoundSpec,
   type RoundsHost,
 } from '../shared/rounds.js';
+import type { ShowsHead } from '../shared/head-lines.js';
 
 /** `rounds` (default): the rounds in lines. `row`: a list row each. `labels`: each round a key that says its state. */
 export type RoundsVariant = 'rounds' | 'row' | 'labels';
@@ -43,7 +44,7 @@ export const ROUNDS_ALIGNS: readonly RoundsAlign[] = ['fill', 'start', 'center',
 /** One round: an entity, its own name, icon, tone and colour, its actions, and whether it says its state. */
 export type RoundItem = Omit<RoundSpec, 'group' | 'entity'> & { entity: string };
 
-export interface RoundsCardConfig extends FluvyCardConfig, LightColours {
+export interface RoundsCardConfig extends FluvyCardConfig, LightColours, ShowsHead {
   /** The rounds, in their order: entity ids, or items with their own name, icon, colour, actions and say. */
   items?: readonly (string | RoundItem)[];
   /** A head over the rounds; none, the rounds stand alone. */

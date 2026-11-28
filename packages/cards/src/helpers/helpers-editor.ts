@@ -21,6 +21,7 @@ import {
   selectRowChoices,
   selectRowFields,
   headFields,
+  headShown,
   sinceChoices,
   sinceField,
   sliderFields,
@@ -63,6 +64,7 @@ export const keys = configKeys<HelpersCardConfig>()([
   'options_style',
   'number_entry',
   'max_rows',
+  'show_head',
   ...EMPTY_KEYS,
 ]);
 
@@ -107,14 +109,18 @@ export const lists: readonly RowsListSpec[] = [
 export const choices: EditorChoices = sinceChoices;
 
 /** What the editor shows where the config says nothing: what the card does then. */
-export const defaults: EditorDefaults = () => ({ options_style: 'full', number_entry: false });
+export const defaults: EditorDefaults = () => ({
+  show_head: true,
+  options_style: 'full',
+  number_entry: false,
+});
 
 export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
       titleFields(),
       fieldRow(iconField(), selectField('options_style', ['full', 'chips'])),
-      headFields(),
+      headFields({ head: true }),
       // its numbers' rulers in a style
       ...sliderFields(),
       // a number's figure typed (#218): while the rows hold one that takes a figure (a counter is stepped)
@@ -128,7 +134,8 @@ export function getConfigForm(): LovelaceConfigForm {
       numberField('max_rows', 1),
       onlyWhen(holdsDevice('rows', 'entities'), namesField()),
       emptyFields(),
-      actionFields({ icon: true, many: true }),
+      // the head's taps, where it shows one: each helper answers its own
+      onlyWhen(headShown, actionFields({ icon: true, many: true })),
     ],
     // a select row's `display` is the card's `options_style` said of one select: its options as chips or a dropdown
     ...formLabels({ options_style: 'editor.options_style', display: 'editor.options_style' }),

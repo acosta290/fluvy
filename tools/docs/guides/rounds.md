@@ -20,6 +20,7 @@ items:
 - A hold opens the details.
 - `variant`: `rounds` (in lines), `labels` (each with its state under it) or `row` (a list row each, the row its tap).
 - `columns` caps the rounds a line; `align` stands them from the start, in the middle or from edge to edge.
+- `show_head: false` takes the head away and keeps its title for a screen reader to say.
 
 ### A gauge on a round
 

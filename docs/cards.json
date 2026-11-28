@@ -4184,6 +4184,13 @@
           }
         },
         {
+          "key": "show_head",
+          "label": "Show the head",
+          "does": "Shows the head; off, the card is its list alone, its name still read aloud.",
+          "type": "boolean",
+          "default": true
+        },
+        {
           "key": "show_icon",
           "label": "Show the icon",
           "does": "Shows the icon, hides it, or lets the card decide.",
@@ -4812,6 +4819,13 @@
           "default": true
         },
         {
+          "key": "show_head",
+          "label": "Show the head",
+          "does": "Shows the head; off, the card is its list alone, its name still read aloud.",
+          "type": "boolean",
+          "default": true
+        },
+        {
           "key": "show_icon",
           "label": "Show the icon",
           "does": "Shows the icon, hides it, or lets the card decide.",
@@ -5319,6 +5333,13 @@
           "default": false
         },
         {
+          "key": "show_head",
+          "label": "Show the head",
+          "does": "Shows the head; off, the card is its list alone, its name still read aloud.",
+          "type": "boolean",
+          "default": true
+        },
+        {
           "key": "show_icon",
           "label": "Show the icon",
           "does": "Shows the icon, hides it, or lets the card decide.",
@@ -5732,6 +5753,13 @@
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
           "type": "icon"
+        },
+        {
+          "key": "show_head",
+          "label": "Show the head",
+          "does": "Shows the head; off, the card is its list alone, its name still read aloud.",
+          "type": "boolean",
+          "default": true
         },
         {
           "key": "show_icon",
@@ -14041,6 +14069,13 @@
           "type": "icon"
         },
         {
+          "key": "show_head",
+          "label": "Show the head",
+          "does": "Shows the head; off, the card is its list alone, its name still read aloud.",
+          "type": "boolean",
+          "default": true
+        },
+        {
           "key": "show_icon",
           "label": "Show the icon",
           "does": "Shows the icon, hides it, or lets the card decide.",
@@ -17720,6 +17755,13 @@
           "type": "icon"
         },
         {
+          "key": "show_head",
+          "label": "Show the head",
+          "does": "Shows the head; off, the card is its list alone, its name still read aloud.",
+          "type": "boolean",
+          "default": true
+        },
+        {
           "key": "show_icon",
           "label": "Show the icon",
           "does": "Shows the icon, hides it, or lets the card decide.",
@@ -18373,6 +18415,13 @@
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
           "type": "icon"
+        },
+        {
+          "key": "show_head",
+          "label": "Show the head",
+          "does": "Shows the head; off, the card is its list alone, its name still read aloud.",
+          "type": "boolean",
+          "default": true
         },
         {
           "key": "show_icon",
@@ -22968,6 +23017,13 @@
           "range": "1 or more"
         },
         {
+          "key": "show_head",
+          "label": "Show the head",
+          "does": "Shows the head; off, the card is its list alone, its name still read aloud.",
+          "type": "boolean",
+          "default": true
+        },
+        {
           "key": "show_icon",
           "label": "Show the icon",
           "does": "Shows the icon, hides it, or lets the card decide.",
@@ -23293,6 +23349,13 @@
             "full": "Full",
             "chips": "Chips"
           }
+        },
+        {
+          "key": "show_head",
+          "label": "Show the head",
+          "does": "Shows the head; off, the card is its list alone, its name still read aloud.",
+          "type": "boolean",
+          "default": true
         },
         {
           "key": "show_icon",
@@ -24147,6 +24210,13 @@
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
           "type": "icon"
+        },
+        {
+          "key": "show_head",
+          "label": "Show the head",
+          "does": "Shows the head; off, the card is its list alone, its name still read aloud.",
+          "type": "boolean",
+          "default": true
         },
         {
           "key": "show_icon",
@@ -33340,6 +33410,13 @@
             "full": "Full",
             "compact": "Compact"
           }
+        },
+        {
+          "key": "show_head",
+          "label": "Show the head",
+          "does": "Shows the head; off, the card is its list alone, its name still read aloud.",
+          "type": "boolean",
+          "default": true
         },
         {
           "key": "show_icon",

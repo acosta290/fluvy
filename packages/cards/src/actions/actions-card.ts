@@ -17,7 +17,7 @@ import { Card, type CardEditor } from '../shared/base.js';
 import { iconOf } from '../shared/domain.js';
 import { ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
 import { toneOf } from '../shared/colour.js';
-import { headlessOf, noLine } from '../shared/head-lines.js';
+import { headlessOf, noLine, type ShowsHead } from '../shared/head-lines.js';
 import { EMPTY, entryCount, HEAD, rowsOf } from '../shared/heights.js';
 import {
   emptyPanel,
@@ -39,7 +39,7 @@ export interface ActionRowConfig {
   secondary?: string;
 }
 
-export interface ActionsCardConfig extends FluvyCardConfig, EmptyList, Folded {
+export interface ActionsCardConfig extends FluvyCardConfig, EmptyList, Folded, ShowsHead {
   title?: string;
   subtitle?: string;
   /** The same actions as `entities`, with a name, an icon or a context line each (YAML). */

@@ -75,6 +75,7 @@ export const keys = configKeys<BarsCardConfig>()([
   'chart',
   'show_rows_when',
   'max_rows',
+  'show_head',
   ...EMPTY_KEYS,
 ]);
 
@@ -121,6 +122,7 @@ export const lists: readonly RowsListSpec[] = [
 ];
 
 export const defaults: EditorDefaults = (config) => ({
+  show_head: true,
   variant: 'full',
   chart: softIn(config) ? 'soft' : 'classic',
 });
@@ -130,7 +132,7 @@ export function getConfigForm(): LovelaceConfigForm {
     schema: [
       titleFields(),
       fieldRow(iconField(), selectField('variant', VARIANTS)),
-      headFields({ badge: true }),
+      headFields({ badge: true, head: true }),
       // the bars' style, and the rows before the rest folds away (#290)
       fieldRow(selectField('chart', ['classic', 'soft']), numberField('max_rows', 1)),
       ...colourFields(),

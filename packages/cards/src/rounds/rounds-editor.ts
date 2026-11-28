@@ -10,6 +10,7 @@ import {
   fieldRow,
   formLabels,
   headFields,
+  headShown,
   holdsDevice,
   holdsLight,
   iconField,
@@ -60,6 +61,7 @@ export const keys = configKeys<RoundsCardConfig>()([
   'align',
   'light_colors',
   'light_whites',
+  'show_head',
 ]);
 
 /** The rounds, each an entity with its own name, icon, colour, state and actions (the room's rounds' form). */
@@ -67,6 +69,7 @@ export const lists: readonly RowsListSpec[] = [roundsList('items', 'rounds.round
 
 /** What the editor shows where the config says nothing: what the card does then. */
 export const defaults: EditorDefaults = () => ({
+  show_head: true,
   variant: 'rounds',
   show_count: true,
   show_names: false,
@@ -92,7 +95,7 @@ export function getConfigForm(): LovelaceConfigForm {
         ),
         onlyWhen(titled, boolField('show_count')),
       ),
-      onlyWhen(titled, headFields()),
+      onlyWhen(titled, headFields({ head: true })),
       // their names under them, how many a line, where they stand on it: the lines' alone
       onlyWhen(inLines, fieldRow(boolField('show_names'), numberField('columns', 1, 12))),
       onlyWhen(
@@ -109,7 +112,7 @@ export function getConfigForm(): LovelaceConfigForm {
       // a light's colours where the rounds hold a light
       onlyWhen(holdsLight('items', 'entities'), lightColourFields()),
       // the head's taps, where there is one: each round answers its own
-      onlyWhen(titled, actionFields({ icon: true, many: true })),
+      onlyWhen((data) => titled(data) && headShown(data), actionFields({ icon: true, many: true })),
     ],
     ...formLabels({
       show_names: 'rounds.show_names',

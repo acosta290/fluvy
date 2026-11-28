@@ -697,6 +697,7 @@
     "head_end_helper": "Automatique : l’interrupteur de la pièce ; avec des lignes, un badge qui indique combien sont allumées",
     "sheet_dial": "Cadran dans les détails",
     "sheet_dial_helper": "Inchangé, celui de tous les détails dans les réglages de Fluvy",
+    "show_head": "Afficher l’en-tête",
     "sections": "Parties, dans l’ordre",
     "section_head": "En-tête",
     "buttons": "Boutons",

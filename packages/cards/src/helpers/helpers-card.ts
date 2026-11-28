@@ -24,7 +24,7 @@ import { rowStyles } from './styles.js';
 
 import { textBlocks } from './text.js';
 import { offered, ownLabel, SELECTS } from '../shared/dropdown.js';
-import { headlessOf, noLine } from '../shared/head-lines.js';
+import { headlessOf, noLine, type ShowsHead } from '../shared/head-lines.js';
 import { rowEndStyles, rowsKeepIcon, type RowEnd } from '../shared/row-end.js';
 import { sinceIds } from '../shared/since.js';
 import { ITEM_ALIASES, type AliasSpec, type RowStyle } from '../shared/config.js';
@@ -46,7 +46,7 @@ const s = strings('helpers');
 
 export type { HelperRowConfig } from './context.js';
 
-export interface HelpersCardConfig extends FluvyCardConfig, EmptyList, Folded {
+export interface HelpersCardConfig extends FluvyCardConfig, EmptyList, Folded, ShowsHead {
   title?: string;
   subtitle?: string;
   /** The same helpers as `entities`, with a name, an icon, a context line or quick-set times per row (YAML). */

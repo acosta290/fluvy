@@ -47,6 +47,7 @@ type: custom:fluvy-appliances-card
 # title:
 # subtitle:
 # icon:
+show_head: true
 show_icon: auto
 name_lines: 1
 variant: rows
@@ -94,6 +95,7 @@ appliances:
 | `title` |  | The title at the top of the card. |
 | `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
+| `show_head` | `true` | Shows the head; off, the card is its list alone, its name still read aloud. |
 | `variant` | `rows` | The card’s layout. `rows` · `compact` · `tiles` · `cards` (Whole cards). |
 | `max_rows` | `6` | How many rows the card shows before a "more" row takes the rest. 1 to 30. |
 | `picture` | `art` | The picture each appliance shows: its drawing, its icon, or none. `art` (Picture) · `icon` · `none`. |

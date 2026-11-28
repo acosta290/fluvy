@@ -59,6 +59,7 @@ import {
   onlyWhen,
   selectField,
   headFields,
+  headShown,
   textField,
   titleFields,
 } from '../shared/form.js';
@@ -97,12 +98,13 @@ import {
   type ShownValue,
 } from './presets.js';
 import type { FluvyItemsSheet, ItemsSheetHost, SheetItem } from './sheet/items-sheet.js';
+import type { ShowsHead } from '../shared/head-lines.js';
 
 const s = strings('items');
 
 export type ItemsVariant = 'rows' | 'compact' | 'tiles';
 
-export interface ItemsCardConfig extends FluvyCardConfig, HeadConfig, EmptyList {
+export interface ItemsCardConfig extends FluvyCardConfig, HeadConfig, EmptyList, ShowsHead {
   title?: string;
   subtitle?: string;
   /** The list attribute (`auto`, the default: the first that holds a list of items). */
@@ -458,10 +460,12 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
     'show_count',
     'show_image',
     'item_tap',
+    'show_head',
     ...EMPTY_KEYS,
   ]);
   /** What the editor shows where the config says nothing: what the card does then. */
   static override defaults: EditorDefaults = () => ({
+    show_head: true,
     attribute: 'auto',
     preset: 'auto',
     sort_order: 'ascending',
@@ -518,7 +522,7 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
         entityField(['sensor']),
         titleFields(),
         iconField(),
-        headFields(),
+        headFields({ head: true }),
         fieldRow(
           selectField('attribute', ['auto'], { custom: true }),
           choiceField('preset', [
@@ -552,7 +556,8 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
         ]),
         ...colourFields(),
         emptyFields(),
-        actionFields({ icon: true }),
+        // the head's taps, where it shows one: each item opens its own
+        onlyWhen(headShown, actionFields({ icon: true })),
       ],
       ...editorLabels(s, {
         attribute: 'editor.attribute',

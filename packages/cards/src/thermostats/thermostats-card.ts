@@ -69,6 +69,7 @@ import {
   type HouseAction,
 } from '../thermostats-family.js';
 import { houseThermostats, presetLabel, presetsOffered } from './house.js';
+import type { ShowsHead } from '../shared/head-lines.js';
 
 // the rooms' glyphs, drawn as the set's own strokes: an area's icon (`mdi:sofa`) is its room's (`fluvy:living-room`)
 addGlyphs(ROOM_GLYPHS);
@@ -97,7 +98,7 @@ export interface ThermostatItem {
 }
 
 /** `max_rows`: the thermostats shown before the rest folds behind "N more" (#290). */
-export interface ThermostatsCardConfig extends FluvyCardConfig, Folded {
+export interface ThermostatsCardConfig extends FluvyCardConfig, Folded, ShowsHead {
   /** The thermostats, in their order; none, the climates of `area`, else of the house, in the house's order. */
   thermostats?: readonly (string | ThermostatItem)[];
   area?: string;

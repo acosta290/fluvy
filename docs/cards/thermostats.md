@@ -47,6 +47,7 @@ title: Heating
 # icon:
 show_count: true
 show_average: true
+show_head: true
 show_icon: auto
 name_lines: 1
 variant: rows
@@ -94,6 +95,7 @@ names: area
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `show_count` | `false` | Says on the head’s line how many heat (or cool, else are on) of those that can be read. |
 | `show_average` | `false` | Says on the head’s line the average of what the rooms measure. |
+| `show_head` | `true` | Shows the head; off, the card is its list alone, its name still read aloud. |
 | `variant` | `rows` | The card’s layout. `rows` · `compact` · `tiles`. |
 | `control` | `none` | What each row ends in: the room’s temperature, or the target between − and + (the room’s temperature then leads its line). `none` (The room’s temperature) · `stepper` (The target, with − and +). |
 | `show_round` | `true` | Ends each row in a round that opens its details, before the row’s own rounds. |

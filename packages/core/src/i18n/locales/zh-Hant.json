@@ -2183,6 +2183,7 @@
     "head_end_helper": "自動：房間的開關；多列樣式下為顯示開啟數量的徽章",
     "sheet_dial": "詳細資訊彈出視窗中的圓盤",
     "sheet_dial_helper": "未設定：沿用 Fluvy 設定中所有彈出視窗的設定",
+    "show_head": "顯示標題列",
     "sections": "組成部分與順序",
     "section_head": "標題列",
     "buttons": "按鈕",

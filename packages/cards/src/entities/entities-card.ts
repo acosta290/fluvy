@@ -33,7 +33,7 @@ import type { RowConfig } from '../lock/rows.js';
 import { ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
 import { onBadge } from '../shared/counted.js';
 import { statusToneOf, toneOf, type LightColours } from '../shared/colour.js';
-import { headless, noBadge, noLine } from '../shared/head-lines.js';
+import { headless, noBadge, noLine, type ShowsHead } from '../shared/head-lines.js';
 import { lightLook, litColour, withMembers } from '../shared/light.js';
 import { stateLook } from '../shared/state-tint.js';
 import {
@@ -97,7 +97,7 @@ export type EntityRowConfig = RowConfig &
 
 /** `show_rows_when`: one condition for every row that names none; the state as an icon for every row that says none. */
 export interface EntitiesCardConfig
-  extends FluvyCardConfig, EmptyList, ConditionalRows, Folded, LightColours, StateIcons {
+  extends FluvyCardConfig, EmptyList, ConditionalRows, Folded, ShowsHead, LightColours, StateIcons {
   title?: string;
   subtitle?: string;
   /** The entities, with a section's label or a hairline between them where the list is in parts (`SectionEntry`). */

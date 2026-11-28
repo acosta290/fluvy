@@ -13,7 +13,7 @@ import { head, icon, listRow, sheetStyles, type Tone } from '@fluvy/ui';
 
 import { css, html, nothing, type CSSResultGroup, type TemplateResult } from 'lit';
 
-import { headlessOf, muted } from '../shared/head-lines.js';
+import { headlessOf, muted, type ShowsHead } from '../shared/head-lines.js';
 import {
   rowButton,
   rowEndStyles,
@@ -34,7 +34,7 @@ import { hideEmpty, idsOf, listOf, type EmptyList, type Folded } from '../shared
 
 const s = strings('updates');
 
-export interface UpdatesCardConfig extends FluvyCardConfig, EmptyList, Folded {
+export interface UpdatesCardConfig extends FluvyCardConfig, EmptyList, Folded, ShowsHead {
   title?: string;
   subtitle?: string;
   /** Keep the entities that are already current in the list instead of hiding them. */

@@ -63,6 +63,7 @@ export const keys = configKeys<EntitiesCardConfig>()([
   'more',
   'more_path',
   'max_rows',
+  'show_head',
   'show_rows_when',
   'number_control',
   'state_display',
@@ -159,6 +160,7 @@ export const lists: readonly RowsListSpec[] = [
 
 /** What the editor shows where the config says nothing: what the card does then. */
 export const defaults: EditorDefaults = () => ({
+  show_head: true,
   variant: 'rows',
   show_count: false,
   light_colors: lightDefaults().colors,
@@ -172,7 +174,7 @@ export function getConfigForm(): LovelaceConfigForm {
     schema: [
       titleFields(),
       fieldRow(iconField(), selectField('variant', ['rows', 'compact'])),
-      headFields(),
+      headFields({ head: true }),
       ...colourFields(),
       entitiesField('entities', undefined, true),
       whenField('show_rows_when'),

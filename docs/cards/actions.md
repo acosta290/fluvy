@@ -37,6 +37,7 @@ type: custom:fluvy-actions-card
 # icon:
 # columns:
 # max_rows:
+show_head: true
 show_icon: auto
 name_lines: 1
 # tone:
@@ -83,6 +84,7 @@ tap_action:
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `columns` |  | How many items stand side by side in a row. 1 to 3. |
 | `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
+| `show_head` | `true` | Shows the head; off, the card is its list alone, its name still read aloud. |
 | `names` | `full` | How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
 | `empty_text` |  | What the card says while it has nothing to show. |
 | `hide_empty` | `false` | Hides the whole card while it has nothing to show. |

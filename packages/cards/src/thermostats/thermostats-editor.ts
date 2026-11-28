@@ -76,6 +76,7 @@ export const keys = configKeys<ThermostatsCardConfig>()([
   'show_round',
   'house_actions',
   'max_rows',
+  'show_head',
 ]);
 
 /**
@@ -120,6 +121,7 @@ export const lists: readonly RowsListSpec[] = [
 
 /** What the editor shows where the config says nothing: what the card does then. */
 export const defaults: EditorDefaults = () => ({
+  show_head: true,
   names: 'area',
   variant: 'rows',
   control: 'none',
@@ -136,7 +138,7 @@ export function getConfigForm(): LovelaceConfigForm {
       onlyWhen(unlisted, area),
       fieldRow(textField('title'), iconField()),
       fieldRow(boolField('show_count'), boolField('show_average')),
-      onlyWhen(headed, headFields()),
+      onlyWhen(headed, headFields({ head: true })),
       fieldRow(
         choiceField(
           'variant',

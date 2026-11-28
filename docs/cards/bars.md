@@ -67,6 +67,7 @@ title: Strings & inverter
 subtitle: SolarEdge · 3 strings
 icon: sliders
 variant: full
+show_head: true
 show_icon: auto
 show_badge: true
 name_lines: 1
@@ -136,6 +137,7 @@ hide_empty: false
 | `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `full` | The card’s layout. `full` · `compact`. |
+| `show_head` | `true` | Shows the head; off, the card is its list alone, its name still read aloud. |
 | `chart` | `classic` | The bars’ style. `classic` · `soft`. |
 | `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | `show_rows_when` |  | A condition for the rows: while it holds they show, else only the rows that ask to. |

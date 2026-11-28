@@ -14,11 +14,12 @@ import {
   namesField,
   numberField,
   headFields,
+  headShown,
   onlyWhen,
   textField,
   titleFields,
 } from '../shared/form.js';
-import type { RowsListSpec } from '../shared/rows-editor.js';
+import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { configKeys } from '../shared/config.js';
 import { EMPTY_KEYS } from '../shared/lists.js';
 import { ACTION_DOMAINS, type ActionsCardConfig } from './actions-card.js';
@@ -51,6 +52,7 @@ export const keys = configKeys<ActionsCardConfig>()([
   'rows',
   'columns',
   'max_rows',
+  'show_head',
   ...EMPTY_KEYS,
 ]);
 
@@ -67,6 +69,9 @@ export const lists: readonly RowsListSpec[] = [
   },
 ];
 
+/** What the editor shows where the config says nothing: what the card does then. */
+export const defaults: EditorDefaults = () => ({ show_head: true });
+
 export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
@@ -74,12 +79,13 @@ export function getConfigForm(): LovelaceConfigForm {
       iconField(),
       // the actions a line, and the actions before the rest folds away (#290)
       fieldRow(numberField('columns', 1, 3), numberField('max_rows', 1)),
-      headFields(),
+      headFields({ head: true }),
       ...colourFields(),
       entitiesField('entities', ACTION_DOMAINS, true),
       onlyWhen(holdsDevice('rows', 'entities'), namesField()),
       emptyFields(),
-      actionFields({ icon: true, many: true }),
+      // the head's taps, where it shows one: each action runs itself
+      onlyWhen(headShown, actionFields({ icon: true, many: true })),
     ],
     ...formLabels({}),
   };

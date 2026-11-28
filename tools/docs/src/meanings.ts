@@ -285,6 +285,7 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   show_fullscreen: 'Shows the button that opens it full screen.',
   show_gauge: 'Shows the elapsed time’s gauge.',
   show_grid: 'Draws gridlines across the chart.',
+  show_head: 'Shows the head; off, the card is its list alone, its name still read aloud.',
   show_hero: 'Shows the large figures: the time left, the temperature, the compartments.',
   show_house: 'Draws the house’s use as a line over the sources.',
   show_icon: 'Shows the icon, hides it, or lets the card decide.',
