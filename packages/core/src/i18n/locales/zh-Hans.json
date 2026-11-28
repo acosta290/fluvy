@@ -2509,7 +2509,11 @@
     "editor.descending": "降序",
     "editor.show_image": "显示图片",
     "editor.item_tap": "点击项目时",
-    "editor.sheet": "打开其详情"
+    "editor.sheet": "打开其详情",
+    "editor.item_values": "数值列",
+    "editor.show_columns": "显示列标题",
+    "editor.value_name_helper": "其列标题，以及详情中的标签",
+    "editor.value_color_helper": "留空：无颜色；在 YAML 中也可为色调（warning）、{field} 或模板"
   },
   "flights": {
     "title": "附近航班",

@@ -30,7 +30,11 @@
     "editor.descending": "Descending",
     "editor.show_image": "Show pictures",
     "editor.item_tap": "Tap on an item",
-    "editor.sheet": "Opens its details"
+    "editor.sheet": "Opens its details",
+    "editor.item_values": "Values",
+    "editor.show_columns": "Show the column headings",
+    "editor.value_name_helper": "Its column’s heading, and its label in the details",
+    "editor.value_color_helper": "Empty: no colour; in YAML also a tone (warning), {field} or a template"
   },
   "flights": {
     "title": "Flights nearby",

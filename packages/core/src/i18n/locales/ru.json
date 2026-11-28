@@ -2630,7 +2630,11 @@
     "editor.descending": "По убыванию",
     "editor.show_image": "Показывать изображения",
     "editor.item_tap": "Нажатие на элемент",
-    "editor.sheet": "Открывает подробности"
+    "editor.sheet": "Открывает подробности",
+    "editor.item_values": "Значения",
+    "editor.show_columns": "Показывать заголовки столбцов",
+    "editor.value_name_helper": "Заголовок столбца и подпись в подробностях",
+    "editor.value_color_helper": "Пусто: без цвета; в YAML также тон (warning), {field} или шаблон"
   },
   "flights": {
     "title": "Самолёты рядом",

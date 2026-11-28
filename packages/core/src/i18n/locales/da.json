@@ -2646,7 +2646,11 @@
     "editor.descending": "Faldende",
     "editor.show_image": "Vis billeder",
     "editor.item_tap": "Tryk på et element",
-    "editor.sheet": "Åbner dets detaljer"
+    "editor.sheet": "Åbner dets detaljer",
+    "editor.item_values": "Værdier",
+    "editor.show_columns": "Vis kolonneoverskrifterne",
+    "editor.value_name_helper": "Kolonnens overskrift og dens etiket i detaljerne",
+    "editor.value_color_helper": "Tom: ingen farve; i YAML også en tone (warning), {field} eller en skabelon"
   },
   "flights": {
     "title": "Fly i nærheden",

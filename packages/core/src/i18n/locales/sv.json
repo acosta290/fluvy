@@ -2646,7 +2646,11 @@
     "editor.descending": "Fallande",
     "editor.show_image": "Visa bilder",
     "editor.item_tap": "Tryck på ett objekt",
-    "editor.sheet": "Öppnar dess detaljer"
+    "editor.sheet": "Öppnar dess detaljer",
+    "editor.item_values": "Värden",
+    "editor.show_columns": "Visa kolumnrubrikerna",
+    "editor.value_name_helper": "Kolumnens rubrik och dess etikett i detaljerna",
+    "editor.value_color_helper": "Tomt: ingen färg; i YAML även en färgton (warning), {field} eller en mall"
   },
   "flights": {
     "title": "Flyg i närheten",

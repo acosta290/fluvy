@@ -3257,7 +3257,11 @@
     "editor.descending": "Descendente",
     "editor.show_image": "Mostrar imágenes",
     "editor.item_tap": "Tocar un elemento",
-    "editor.sheet": "Abre sus detalles"
+    "editor.sheet": "Abre sus detalles",
+    "editor.item_values": "Valores",
+    "editor.show_columns": "Mostrar los títulos de las columnas",
+    "editor.value_name_helper": "El título de su columna y su etiqueta en los detalles",
+    "editor.value_color_helper": "Vacío, sin color; en YAML también un tono (warning), {field} o una plantilla"
   },
   "flights": {
     "title": "Vuelos cercanos",

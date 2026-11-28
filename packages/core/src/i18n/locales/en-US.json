@@ -140,6 +140,9 @@
   "template": {
     "editor.color_helper": "In YAML, a template may give a color or a tone"
   },
+  "items": {
+    "editor.value_color_helper": "Empty: no color; in YAML also a tone (warning), {field} or a template"
+  },
   "vehicle": {
     "trunk": "Trunk",
     "frunk": "Frunk",

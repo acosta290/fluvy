@@ -123,6 +123,52 @@ const PARCELS = [
   { item: 'Desk lamp', carrier: 'UPS', status: 'In transit', eta: '2026-09-19T12:00:00+02:00' },
 ];
 
+/**
+ * The house's appliances as a table (#272): what each draws now, what it has used today and what that cost, and the
+ * tone its power is said in (the template that gives such a list works it out: past 1.5 kW, the warning's).
+ */
+const APPLIANCES = [
+  { name: 'Washing machine', room: 'Utility', power: 412.4, energy: 1.24, cost: 0.37 },
+  { name: 'Dishwasher', room: 'Kitchen', power: 1820.6, energy: 0.8, cost: 0.24, tone: 'warning' },
+  { name: 'Heat pump', room: 'Garden', power: 1265, energy: 6.42, cost: 1.93 },
+  { name: 'Fridge freezer', room: 'Kitchen', power: 86.2, energy: 0.61, cost: 0.18 },
+  { name: 'Tumble dryer', room: 'Utility', power: 0, energy: 0, cost: 0 },
+];
+
+/** A station's departures board (#272): where each train goes, its platform, when it is due and when it is expected. */
+const TRAINS = [
+  {
+    destination: 'London Paddington',
+    operator: 'GWR',
+    platform: '4',
+    due: '12:42',
+    expected: 'On time',
+  },
+  {
+    destination: 'Bristol Temple Meads',
+    operator: 'GWR',
+    platform: '2',
+    due: '12:51',
+    expected: '12:58',
+    late: 'warning',
+  },
+  {
+    destination: 'Cardiff Central',
+    operator: 'GWR',
+    platform: '3',
+    due: '13:05',
+    expected: 'On time',
+  },
+  {
+    destination: 'Oxford',
+    operator: 'CrossCountry',
+    platform: '1',
+    due: '13:12',
+    expected: 'Cancelled',
+    late: 'danger',
+  },
+];
+
 const sensor = (
   id: string,
   state: string,
@@ -151,6 +197,44 @@ const BOARD = {
   sort: 'due',
 };
 
+/** The appliances' table (#272): three values a row, in their columns under their headings, the power in its tone. */
+const TABLE = {
+  type: 'custom:fluvy-items-card',
+  entity: 'sensor.it_appliances',
+  title: 'Appliances',
+  icon: 'mdi:washing-machine',
+  attribute: 'appliances',
+  preset: 'none',
+  item_secondary: 'room',
+  item_values: [
+    { value: 'power', name: 'Power', unit: 'W', decimals: 0, color: '{tone}' },
+    { value: 'energy', name: 'Today', unit: 'kWh', decimals: 2 },
+    { value: '£{cost}', name: 'Cost', decimals: 2 },
+  ],
+  show_columns: true,
+  sort: 'power',
+  sort_order: 'descending',
+};
+
+/** The departures board as a table (#272): the time due, the one expected (late in its tone) and the platform. */
+const DEPARTURES_TABLE = {
+  type: 'custom:fluvy-items-card',
+  entity: 'sensor.it_trains',
+  title: 'Reading departures',
+  icon: 'mdi:train',
+  attribute: 'departures',
+  preset: 'none',
+  item_name: 'destination',
+  item_secondary: 'operator',
+  item_values: [
+    { value: 'due', name: 'Due' },
+    { value: 'expected', name: 'Expected', color: '{late}' },
+    { value: 'platform', name: 'Plat.' },
+  ],
+  show_columns: true,
+  max_rows: 4,
+};
+
 export const sheet: SheetSpec = {
   states: [
     sensor('sensor.it_flights', '3', 'FlightRadar24 Current in area', { flights: FLIGHTS }),
@@ -159,6 +243,9 @@ export const sheet: SheetSpec = {
     ['sensor.it_gone', 'unavailable', { friendly_name: 'FlightRadar24 Current in area' }],
     ['sensor.it_departures', '4', { friendly_name: 'Sants station', departures: DEPARTURES }],
     ['sensor.it_parcels', '2', { friendly_name: 'Parcels', parcels: PARCELS }],
+    ['sensor.it_appliances', '5', { friendly_name: 'Appliances', appliances: APPLIANCES }],
+    ['sensor.it_trains', '4', { friendly_name: 'Reading station', departures: TRAINS }],
+    ['sensor.it_appliances_gone', 'unavailable', { friendly_name: 'Appliances' }],
   ],
   frames: [
     // the issue's card: the three aircraft, nearest first, their photos (one never loads) and their arrows
@@ -224,5 +311,40 @@ export const sheet: SheetSpec = {
     },
     // a row's sheet: the flight's fields in order and the link to flightradar24.com (docked, at the sheet's 392)
     { title: 'Items · sheet', width: 392, cards: [card({ _sheet: true })] },
+    // several values a row (#272): their columns at the row's end under their headings, each as wide as its widest
+    // value over the list, the figures tabular, the power past 1.5 kW in the warning's tone
+    { title: 'Items · columns', cards: [TABLE] },
+    // the words a column holds take its width too; a late train and a cancelled one in their tones
+    { title: 'Items · columns · departures', cards: [DEPARTURES_TABLE] },
+    // without headings, five rows of the plain list
+    {
+      title: 'Items · columns · no headings',
+      cards: [{ ...TABLE, show_columns: false, max_rows: 3 }],
+    },
+    // a third of a section and half of one: the circles go first, then the names to 64, then the columns from the
+    // last; one left is a row of one value, which goes under its name where it would leave the name under 96
+    {
+      title: 'Items · columns · narrow',
+      heights: [152, 172, 211, 266],
+      cards: [
+        { ...TABLE, cols: 6, max_rows: 3 },
+        { ...DEPARTURES_TABLE, cols: 6, max_rows: 3 },
+      ],
+    },
+    // compact rows and tiles say the first value, in its tone
+    {
+      title: 'Items · columns · compact and tiles',
+      cards: [
+        { ...TABLE, variant: 'compact', max_rows: 3 },
+        { ...TABLE, variant: 'tiles', max_rows: 4 },
+      ],
+    },
+    // out of reach: the headings stay, a dash in every column
+    {
+      title: 'Items · columns · out of reach',
+      cards: [{ ...TABLE, entity: 'sensor.it_appliances_gone', max_rows: 3 }],
+    },
+    // an item's sheet: the named values first as the row says them, then the item's other fields
+    { title: 'Items · columns · sheet', width: 392, cards: [{ ...TABLE, _sheet: true }] },
   ],
 };

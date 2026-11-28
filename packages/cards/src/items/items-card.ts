@@ -29,7 +29,7 @@ import {
   type TemplateResult,
 } from 'lit';
 import { HeadFit, ROW_NAME_MIN, type FittedHead } from '../energy/head.js';
-import { itemsHeight, itemsList, itemsQuiet, maxRows, TILE_GAP } from '../items-family.js';
+import { headed, itemsHeight, itemsList, itemsQuiet, maxRows, TILE_GAP } from '../items-family.js';
 import {
   ACTIONS_BASE,
   Card,
@@ -38,9 +38,11 @@ import {
   type HeadConfig,
 } from '../shared/base.js';
 import { toneOf } from '../shared/colour.js';
+import { colourOf } from '../shared/colour-word.js';
 import { configKeys } from '../shared/config.js';
 import { lineCount } from '../shared/fit.js';
 import {
+  accentField,
   actionFields,
   boolField,
   choiceField,
@@ -52,6 +54,7 @@ import {
   entityField,
   fieldRow,
   iconField,
+  listed,
   numberField,
   onlyWhen,
   selectField,
@@ -61,7 +64,12 @@ import {
 } from '../shared/form.js';
 import { EMPTY } from '../shared/heights.js';
 import { EMPTY_KEYS, emptyPanel, type EmptyList } from '../shared/lists.js';
-import type { EditorChoices, EditorDefaults, FormHelper } from '../shared/rows-editor.js';
+import type {
+  EditorChoices,
+  EditorDefaults,
+  FormHelper,
+  RowsListSpec,
+} from '../shared/rows-editor.js';
 import { isTemplate, PENDING_LINE, TemplateTexts } from '../shared/templates.js';
 import {
   asItems,
@@ -75,14 +83,18 @@ import {
   type SortOrder,
 } from './fields.js';
 import {
+  listedValues,
   mappingOf,
   presetOf,
   rowOf,
   sheetOf,
+  type ItemValue,
+  type Mapping,
   type Preset,
   type PresetName,
   type SheetRow,
   type Shown,
+  type ShownValue,
 } from './presets.js';
 import type { FluvyItemsSheet, ItemsSheetHost, SheetItem } from './sheet/items-sheet.js';
 
@@ -102,6 +114,13 @@ export interface ItemsCardConfig extends FluvyCardConfig, HeadConfig, EmptyList 
   item_secondary?: string;
   item_value?: string;
   item_unit?: string;
+  /**
+   * The values a row ends in, each in a column of its own (#272): a pattern of the item's fields, or one with its
+   * heading, unit, decimals and colour. Where it lists any, `item_value` and `item_unit` are not read.
+   */
+  item_values?: ReadonlyArray<string | ItemValue>;
+  /** The columns' headings over the rows (the values' names), where they end in `item_values`. */
+  show_columns?: boolean;
   item_icon?: string;
   item_image?: string;
   item_url?: string;
@@ -150,10 +169,49 @@ const TILE_NAME = 'fv-tile fv-tile--compact > fv-tile__name';
 const TILE_STATE = 'fv-tile fv-tile--compact > fv-tile__state';
 /** A value's glyph (16) and the gap after it. */
 const GLYPH = 20;
+/**
+ * The least the names keep beside several columns (#272) before the last gives way, the circles gone: their first
+ * letters and the ellipsis. Beside one, the rows' own 96 (`ROW_NAME_MIN`), under which the value goes under the name.
+ */
+const COLUMN_NAME = 64;
+/** The gap between two columns: the row's own. */
+const COLUMN_GAP = 12;
+/** A value out of reach. */
+const DASH: ShownValue = { value: '—' };
 /** The empty panel: its 16 on either side, its 44 ring and the 8 under it, a line of its words. */
 const PANEL_SIDES = 32;
 const PANEL_RING = 52;
 const PANEL_LINE = 20;
+
+/** The mapped fields act only where no preset draws the items. */
+const mapped = (data: Readonly<Record<string, unknown>>, hass?: HomeAssistant): boolean =>
+  found(data, hass) === undefined;
+
+/**
+ * A row's values (#272), each a column at its end: a pattern of the item's fields, its heading (and its label in the
+ * sheet), its unit and decimals, its colour — Home Assistant's picker, a tone, a field or a template in YAML.
+ */
+const VALUES: RowsListSpec = {
+  key: 'item_values',
+  idKey: 'value',
+  title: 'items.editor.item_values',
+  keys: ['value', 'name', 'unit', 'decimals', 'color'],
+  schema: [
+    textField('value'),
+    fieldRow(textField('name'), textField('unit')),
+    fieldRow(numberField('decimals', 0, 3), accentField('color', { item: 'own' })),
+  ],
+  fields: ['show_columns'],
+  when: mapped,
+  computeLabel: (schema) =>
+    schema.name === 'value' ? s(editorLanguage(), 'editor.item_value') : undefined,
+  computeHelper: (schema) => {
+    const lang = editorLanguage();
+    if (schema.name === 'value') return s(lang, 'editor.field_helper');
+    if (schema.name === 'name') return s(lang, 'editor.value_name_helper');
+    return schema.name === 'color' ? s(lang, 'editor.value_color_helper') : undefined;
+  },
+};
 
 /** An item as the card draws it, with where it came from. */
 interface Drawn {
@@ -209,6 +267,27 @@ const UNDER: RowShare = { glyphs: true, units: true, under: true };
 const keyOf = ({ item, shown }: Drawn): string => {
   const id = valueAt(item, 'id');
   return present(id) ? String(id) : shown.name;
+};
+
+/** The room a row's columns take (#272), the row's gap between each two. */
+const spanOf = (columns: readonly number[]): number =>
+  columns.reduce((sum, column) => sum + column, 0) + COLUMN_GAP * Math.max(0, columns.length - 1);
+
+/**
+ * What a reader hears for a row of several values, or of a named one (#272): its words, then each value after its
+ * name, those its columns gave way to too.
+ */
+const spoken = (one: Shown, names: readonly string[]): string | undefined => {
+  const values = one.values ?? [one];
+  return values.length > 1 || names[0]
+    ? [
+        one.name,
+        one.secondary,
+        ...values.map(({ value }, j) => (value ? [names[j], value].filter(Boolean).join(' ') : '')),
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : undefined;
 };
 
 /**
@@ -292,6 +371,38 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
         max-width: 100%;
         text-align: start;
       }
+      /* a row's values in their columns (#272): each as wide as its column's widest, its figures at its end, all
+         centred on the name and its line as the first is */
+      .it-col {
+        flex: none;
+        text-align: end;
+      }
+      .fv-row__text:has(.fv-row__sub) ~ .it-col {
+        top: 0;
+      }
+      /* the columns' headings over the rows, each over its column, as wide; over values under their names, at the
+         row's start */
+      .it-heads {
+        display: flex;
+        justify-content: flex-end;
+        gap: ${COLUMN_GAP}px;
+      }
+      .it-heads--under {
+        justify-content: flex-start;
+      }
+      .it-heads > .fv-label {
+        flex: none;
+        margin: 0;
+        white-space: nowrap;
+        text-align: end;
+      }
+      .it-heads--under > .fv-label {
+        text-align: start;
+      }
+      /* a tile's value in its colour, as a row's is */
+      .fv-tile__state[data-ink] {
+        color: var(--fv-ink);
+      }
     `,
   ];
 
@@ -337,6 +448,8 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
     'attribute',
     'preset',
     ...FIELD_KEYS,
+    'item_values',
+    'show_columns',
     'items_template',
     'sort',
     'sort_order',
@@ -356,6 +469,7 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
     max_rows: 5,
     show_count: true,
     show_image: true,
+    show_columns: false,
     item_tap: 'sheet',
   });
   /** The attribute's choices: the sensor's lists, after `auto`. */
@@ -370,12 +484,17 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
         }
       : {};
   };
+  /** The values a row ends in (#272), value by value, where no preset draws the items. */
+  static override lists: readonly RowsListSpec[] = [VALUES];
   static override getConfigForm(): LovelaceConfigForm {
-    // the mapped fields act only where no preset draws the items
-    const mapped = (data: Readonly<Record<string, unknown>>, hass?: HomeAssistant): boolean =>
-      found(data, hass) === undefined;
     const notCompact = (data: Readonly<Record<string, unknown>>): boolean =>
       data['variant'] !== 'compact';
+    // one value of the mapping's own, where the config lists none (`item_values` wins); the columns' headings over
+    // rows that end in the values it lists
+    const single = (data: Readonly<Record<string, unknown>>, hass?: HomeAssistant): boolean =>
+      mapped(data, hass) && !listed(data, 'item_values').length;
+    const columns = (data: Readonly<Record<string, unknown>>): boolean =>
+      data['variant'] === 'rows' && listed(data, 'item_values').length > 0;
     const helper: FormHelper = (schema, _localize, data, hass) => {
       const lang = editorLanguage();
       if (schema.name === 'attribute') return s(lang, 'editor.attribute_helper');
@@ -409,9 +528,11 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
           ]),
         ),
         onlyWhen(mapped, fieldRow(textField('item_name'), textField('item_secondary'))),
-        onlyWhen(mapped, fieldRow(textField('item_value'), textField('item_unit'))),
+        onlyWhen(single, fieldRow(textField('item_value'), textField('item_unit'))),
         onlyWhen(mapped, fieldRow(textField('item_icon'), textField('item_image'))),
         onlyWhen(mapped, textField('item_url')),
+        // drawn over the values' list, at the head of its section
+        onlyWhen(columns, boolField('show_columns')),
         textField('items_template'),
         fieldRow(
           textField('sort'),
@@ -443,6 +564,8 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
         item_icon: 'editor.item_icon',
         item_image: 'editor.item_image',
         item_url: 'editor.item_url',
+        item_values: 'editor.item_values',
+        show_columns: 'editor.show_columns',
         items_template: 'editor.items_template',
         sort: 'editor.sort',
         sort_order: 'editor.sort_order',
@@ -516,9 +639,25 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
   private drawn(listing: Listing, items: readonly Item[]): Drawn[] {
     const { preset } = listing;
     if (preset) return items.map((item) => ({ item, shown: preset.row(item, this.hass) }));
-    const mapping = mappingOf(this.config ?? { type: '' });
+    const mapping = this.mapping();
     const glyph = this.glyph(preset);
     return items.map((item) => ({ item, shown: rowOf(item, mapping, this.hass, glyph) }));
+  }
+
+  /** The config's mapping, a value's colour that is a template answered live (with the card's sensor). */
+  private mapping(): Mapping {
+    const config = this.config ?? { type: '' };
+    return mappingOf(config, (template) => this.texts.text(template, config.entity));
+  }
+
+  /**
+   * A value's colour as its words' ink (#272, `data-ink`): a tone of the palette, or a colour as the card's palette
+   * draws it; none for the neutral, or a word no colour answers to.
+   */
+  private inkOf(colour: string | undefined): string | undefined {
+    const { tone, color } = colour ? colourOf(colour, (choice) => this.accents.pick(choice)) : {};
+    const source = tone === 'neutral' ? undefined : (tone ?? color);
+    return source ? this.accents.ink(source) : undefined;
   }
 
   /** The card's glyph: its own, else the preset's, else the list. */
@@ -548,7 +687,10 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
   }
 
   /** What ends a row: its value (bare where its unit gave way), and the glyph before it where it keeps it. */
-  private valueEnd(shown: Shown, { glyphs, units }: RowShare = WHOLE): number {
+  private valueEnd(
+    shown: ShownValue & Pick<Shown, 'glyph'>,
+    { glyphs, units }: RowShare = WHOLE,
+  ): number {
     const value = units ? shown.value : (shown.bare ?? shown.value);
     return value
       ? this.headFit.ruler.width('fv-row__value', value) + (glyphs && shown.glyph ? GLYPH : 0)
@@ -586,7 +728,7 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
     const { item, shown } = drawn;
     const rows: SheetRow[] = listing.preset
       ? listing.preset.sheet(item, this.hass)
-      : sheetOf(item, this.hass);
+      : sheetOf(item, this.hass, mappingOf(this.config ?? { type: '' }).values);
     const picture = this.config?.show_image === false ? '' : this.picture(shown.image);
     return {
       name: shown.name || s(this.hass, 'details'),
@@ -656,19 +798,31 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
    * its circle gives the names their room from its value, every row's together — the arrow, then the unit ("12,500"),
    * then the value goes under the name, whole again, the row keeping its 48 — until each name keeps itself (up to 96,
    * as `rowNameRoom` asks) and never less than 48: three callsigns whole in half a section.
+   *
+   * A row of several values (#272) ends in their columns, each as wide as its widest value over the whole list (or
+   * its heading), its figures at its end: the circles give way first, then the names down to 64, then the columns
+   * from the last; one left is a row of one value, which goes under its name as above. The columns' headings stand
+   * over them where asked (`headings`: the values' names).
    */
   private renderRows(
     items: readonly Drawn[],
     widest: readonly Shown[],
     compact: boolean,
     dead: boolean,
+    names: readonly string[],
+    headings: boolean,
   ): TemplateResult {
     const width = this.contentWidth;
     const shown = items.map(({ shown }) => shown);
     const ends = (share: RowShare): number =>
       Math.max(0, ...[...shown, ...widest].map((one) => this.valueEnd(one, share)));
-    const end = ends(WHOLE);
-    const stack = !compact && this.headFit.rowRoom(width, '', { icon: false, end }) < ROW_NAME_MIN;
+    const widths = compact
+      ? [ends(WHOLE)]
+      : this.columnWidths([...shown, ...widest], headings ? names : []);
+    const count = compact ? 1 : this.columnsBeside(width, widths, [...shown, ...widest]);
+    const stack = count === 0;
+    const columns = widths.slice(0, Math.max(1, count));
+    const end = spanOf(columns);
     const keepIcon =
       !stack &&
       this.headFit.rowsKeepIcon(
@@ -691,22 +845,89 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
           ) ?? UNDER)
         : WHOLE;
     const taps = !dead && this.config?.item_tap !== 'none';
-    return html`${shown.map((one, i) =>
-      listRow({
+    return html`${
+      headings
+        ? html`<div class="it-heads ${stack ? 'it-heads--under' : ''}" aria-hidden="true">
+            ${columns.map(
+              (column, j) =>
+                html`<span class="fv-label" style="width:${column}px">${names[j]}</span>`,
+            )}
+          </div>`
+        : nothing
+    }${shown.map((one, i) => {
+      const label = dead ? undefined : spoken(one, names);
+      return listRow({
         icon: keepIcon ? (compact ? one.icon : this.circle(one, dead ? 'off' : 'neutral')) : null,
         tone: dead ? 'off' : 'neutral',
         title: one.name,
         name: true,
         sub: compact || stack ? '' : this.headFit.fitRowSub(one.secondary, room),
-        trailing: 'value',
+        trailing: count > 1 ? this.cells(one, columns, dead) : 'value',
         value: share.units ? one.value : (one.bare ?? one.value),
         valueGlyph: share.glyphs ? one.glyph : undefined,
+        valueInk: dead ? undefined : this.inkOf(one.colour),
         ...(one.quiet ? { quiet: true } : {}),
+        ...(label ? { label } : {}),
         compact,
         stack: stack || share.under,
         unavailable: dead,
         onTap: taps ? () => void this.openSheet(keyOf(items[i]!)) : undefined,
-      }),
+      });
+    })}`;
+  }
+
+  /**
+   * The columns' widths (#272), every row's alike: each its widest value over the whole list (a preset's widest and
+   * its glyph too), or its heading where that is wider — so a figure never moves as the list changes, nor is a
+   * heading cut.
+   */
+  private columnWidths(rows: readonly Shown[], headings: readonly string[]): number[] {
+    const n = Math.max(1, headings.length, ...rows.map((one) => one.values?.length ?? 1));
+    return Array.from({ length: n }, (_, j) =>
+      Math.max(
+        headings[j] ? this.headFit.ruler.width('fv-label', headings[j]) : 0,
+        ...rows.map((one) => {
+          const cell = (one.values ?? [one])[j];
+          return cell ? this.valueEnd(cell) : 0;
+        }),
+      ),
+    );
+  }
+
+  /**
+   * How many columns stand beside the names (#272): the most that leave them their least without the circle — beside
+   * several, 64 and the first part of each line over the whole list whole (the circles' rule, `rowsKeepIcon`); beside
+   * one, the rows' 96 — the last giving way first; none where not even the first does, and the value goes under its
+   * name.
+   */
+  private columnsBeside(width: number, widths: readonly number[], rows: readonly Shown[]): number {
+    const line = Math.max(
+      0,
+      ...rows.map((one) =>
+        this.headFit.ruler.width('fv-row__sub', one.secondary.split(' · ')[0] ?? ''),
+      ),
+    );
+    for (let k = widths.length; k > 0; k--) {
+      const room = this.headFit.rowRoom(width, '', {
+        icon: false,
+        end: spanOf(widths.slice(0, k)),
+      });
+      if (room >= (k > 1 ? Math.max(COLUMN_NAME, line) : ROW_NAME_MIN)) return k;
+    }
+    return 0;
+  }
+
+  /** A row's values in their columns (#272): each as wide as its column, its figures at its end, in its colour. */
+  private cells(one: Shown, columns: readonly number[], dead: boolean): TemplateResult {
+    const values = one.values ?? [one];
+    return html`${columns.map(
+      (column, j) =>
+        html`<span
+          class="fv-row__value it-col"
+          style="width:${column}px"
+          data-ink=${(dead ? undefined : this.inkOf(values[j]?.colour)) ?? nothing}
+          >${values[j]?.value ?? ''}</span
+        >`,
     )}`;
   }
 
@@ -751,12 +972,14 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
   /**
    * A tile an item (76): its circle, its name over its value (its line where it has no value, its segments giving way
    * from the end); two a row from 288. The tiles share their room as `tileLayout` says: in half a section the words
-   * take the whole tile, as a compact tile squeezed gives its name the circle's room.
+   * take the whole tile, as a compact tile squeezed gives its name the circle's room. A tile of several values says
+   * the first, and a reader hears them all (`names`: theirs).
    */
   private renderTiles(
     items: readonly Drawn[],
     widest: readonly Shown[],
     dead: boolean,
+    names: readonly string[],
   ): TemplateResult {
     const taps = !dead && this.config?.item_tap !== 'none';
     const { circles, glyphs } = this.tileLayout([...items.map(({ shown }) => shown), ...widest]);
@@ -772,7 +995,10 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
         }"
         role=${tap ? 'button' : nothing}
         tabindex=${tap ? 0 : nothing}
-        aria-label=${[shown.name, shown.value || shown.secondary].filter(Boolean).join(' · ')}
+        aria-label=${
+          (dead ? undefined : spoken(shown, names)) ??
+          [shown.name, shown.value || shown.secondary].filter(Boolean).join(' · ')
+        }
         .fvTap=${tap}
         @pointerdown=${tap ? startPress : nothing}
         @click=${tap ? clickPress : nothing}
@@ -781,7 +1007,10 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
         ${circles ? this.circle(shown, dead ? 'off' : 'neutral') : nothing}
         <div class="fv-tile__text">
           <h3 class="fv-tile__name" data-name>${shown.name}</h3>
-          <p class="fv-tile__state">
+          <p
+            class="fv-tile__state"
+            data-ink=${(dead || !shown.value ? undefined : this.inkOf(shown.colour)) ?? nothing}
+          >
             ${glyphs && shown.glyph && shown.value ? icon(shown.glyph) : nothing}${state}
           </p>
         </div>
@@ -804,10 +1033,22 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
     return Math.max(EMPTY, PANEL_SIDES + PANEL_RING + PANEL_LINE * count);
   }
 
-  /** Out of reach, the card keeps its rows: dashes in the resting rings, as many as it declares. */
+  /**
+   * Out of reach, the card keeps its rows: dashes in the resting rings, as many as it declares, and in each of its
+   * columns where its rows end in several values (#272).
+   */
   private resting(listing: Listing): Drawn[] {
     const glyph = this.glyph(listing.preset);
-    const shown: Shown = { name: '—', secondary: '', value: '—', icon: glyph, image: '', url: '' };
+    const columns = listing.preset ? 0 : listedValues(this.config ?? { type: '' }).length;
+    const shown: Shown = {
+      name: '—',
+      secondary: '',
+      ...DASH,
+      icon: glyph,
+      image: '',
+      url: '',
+      ...(columns > 1 ? { values: Array.from({ length: columns }, () => DASH) } : {}),
+    };
     return Array.from({ length: maxRows(this.config ?? { type: '' }) }, () => ({
       item: {},
       shown,
@@ -854,6 +1095,10 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
     // the box the config declares at this column, whatever the list holds: its tiles' rows as many a row as it lays
     const min = itemsList(config ?? { type: '' }, this.tileColumns);
     const widest = this.widest(listing);
+    // the values' names, where no preset draws the rows: their columns' headings, and what a reader hears with them
+    const names = listing.preset ? [] : this.mapping().values.map(({ name }) => name);
+    const headings =
+      !tiles && variant !== 'compact' && !listing.preset && headed(config ?? { type: '' });
     const tall = panel ? this.panelHeight(config?.empty_text ?? localize(this.hass, emptyKey)) : 0;
     const short = panel !== undefined && min < tall;
     const inset = panel && !short ? Math.floor((min - tall) / 8) * 4 : 0;
@@ -872,7 +1117,7 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
         class="it-list ${tiles && !panel ? 'it-tiles' : ''} ${panel ? 'is-empty' : ''} ${short ? 'is-short' : ''}"
         style="--it-min:${min}px;--it-inset:${inset}px;--it-cols:${this.tileColumns}"
       >
-        ${panel ?? (tiles ? this.renderTiles(items, widest, dead) : this.renderRows(items, widest, variant === 'compact', dead))}
+        ${panel ?? (tiles ? this.renderTiles(items, widest, dead, names) : this.renderRows(items, widest, variant === 'compact', dead, names, headings))}
       </div>
       ${
         this.sheetReady_

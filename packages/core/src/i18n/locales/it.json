@@ -3257,7 +3257,11 @@
     "editor.descending": "Decrescente",
     "editor.show_image": "Mostra le immagini",
     "editor.item_tap": "Tocco su un elemento",
-    "editor.sheet": "Apre i dettagli"
+    "editor.sheet": "Apre i dettagli",
+    "editor.item_values": "Valori",
+    "editor.show_columns": "Mostra le intestazioni delle colonne",
+    "editor.value_name_helper": "L’intestazione della colonna e la sua etichetta nei dettagli",
+    "editor.value_color_helper": "Vuoto, nessun colore; in YAML anche un tono (warning), {field} o un template"
   },
   "flights": {
     "title": "Voli nelle vicinanze",

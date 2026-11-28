@@ -3257,7 +3257,11 @@
     "editor.descending": "Aflopend",
     "editor.show_image": "Afbeeldingen tonen",
     "editor.item_tap": "Tikken op een item",
-    "editor.sheet": "Opent de details"
+    "editor.sheet": "Opent de details",
+    "editor.item_values": "Waarden",
+    "editor.show_columns": "Kolomkoppen tonen",
+    "editor.value_name_helper": "De kop van de kolom en het label in de details",
+    "editor.value_color_helper": "Leeg: geen kleur; in YAML ook een toon (warning), {field} of een sjabloon"
   },
   "flights": {
     "title": "Vluchten in de buurt",

@@ -39,3 +39,36 @@ variant: compact
 - `sort` orders by a field (`sort_order: descending` to turn it); items without the field go last.
 - `max_rows` (1 to 20) is the card's height, not the list's length: fewer items keep the size.
 - `item_tap: none` makes the rows still; the head's tap opens the sensor's details.
+
+### Several values: a table
+
+`item_values` ends each row in several values, each in a column of its own: as wide as its widest value over the
+list, the figures lined up at its end. `show_columns: true` draws the values' names over them as headings.
+
+```yaml
+type: custom:fluvy-items-card
+entity: sensor.appliances
+attribute: appliances
+preset: none
+item_secondary: room
+item_values:
+  - value: power        # a field, or words with {field}
+    name: Power         # its heading, and its label in the item's details
+    unit: W
+    decimals: 0
+    color: "{tone}"     # a tone, a colour, a field of the item or a template
+  - value: energy
+    name: Today
+    unit: kWh
+    decimals: 2
+  - value: "£{cost}"
+    name: Cost
+    decimals: 2
+show_columns: true
+```
+
+- Where the row is narrow the circles go first, then the names shorten, then the columns go from the last; the item's
+  details still list every value. Compact rows and tiles show the first.
+- `decimals` writes every digit (`0.80`), so the figures line up. `unit` and `color` are words as written, a field
+  of the item in braces (`{unit}`), and `color` may be a template too.
+- Where a config has both, `item_values` wins over `item_value` and `item_unit`.

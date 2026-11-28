@@ -21,12 +21,13 @@ import {
 } from '../tile/tile-card.js';
 import type { CardEditor } from '../shared/base.js';
 import type { Tint } from '../shared/colour.js';
+import { colourOf, type WordColour } from '../shared/colour-word.js';
 import type { AliasSpec, Secondary } from '../shared/config.js';
 import type { OptionWord } from '../shared/form.js';
 import { changedAt } from '../shared/since.js';
 import { iconRefOf, isTemplate, PENDING_LINE, TemplateTexts } from '../shared/templates.js';
 import { templateHeight } from '../template-family.js';
-import { activeOf, colourOf, type TemplateColour } from './values.js';
+import { activeOf } from './values.js';
 
 const s = strings('template');
 
@@ -240,7 +241,7 @@ export class FluvyTemplateCard extends FluvyTileCard {
   }
 
   /** The card's colour: as written, or what its template answers — a tone, or a colour on the card's palette. */
-  private colour(): TemplateColour {
+  private colour(): WordColour {
     const written = this.own.color;
     const color = this.answer('color', written);
     if (!isTemplate(written ?? '')) return color ? { color } : {};

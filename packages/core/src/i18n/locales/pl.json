@@ -1934,7 +1934,11 @@
     "editor.descending": "Malejąco",
     "editor.show_image": "Pokaż obrazy",
     "editor.item_tap": "Dotknięcie pozycji",
-    "editor.sheet": "Otwiera szczegóły"
+    "editor.sheet": "Otwiera szczegóły",
+    "editor.item_values": "Wartości",
+    "editor.show_columns": "Pokaż nagłówki kolumn",
+    "editor.value_name_helper": "Nagłówek kolumny i etykieta w szczegółach",
+    "editor.value_color_helper": "Puste: bez koloru; w YAML także odcień (warning), {field} lub szablon"
   },
   "job": {
     "progress": "Postęp",

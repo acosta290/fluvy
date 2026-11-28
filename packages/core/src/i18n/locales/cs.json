@@ -2566,7 +2566,11 @@
     "editor.descending": "Sestupně",
     "editor.show_image": "Zobrazit obrázky",
     "editor.item_tap": "Klepnutí na položku",
-    "editor.sheet": "Otevře její podrobnosti"
+    "editor.sheet": "Otevře její podrobnosti",
+    "editor.item_values": "Hodnoty",
+    "editor.show_columns": "Zobrazit záhlaví sloupců",
+    "editor.value_name_helper": "Záhlaví sloupce a popisek v podrobnostech",
+    "editor.value_color_helper": "Prázdné: bez barvy; v YAML také tón (warning), {field} nebo šablona"
   },
   "flights": {
     "title": "Lety v okolí",

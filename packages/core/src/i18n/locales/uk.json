@@ -2630,7 +2630,11 @@
     "editor.descending": "За спаданням",
     "editor.show_image": "Показувати зображення",
     "editor.item_tap": "Натискання на елемент",
-    "editor.sheet": "Відкриває деталі"
+    "editor.sheet": "Відкриває деталі",
+    "editor.item_values": "Значення у стовпцях",
+    "editor.show_columns": "Показувати заголовки стовпців",
+    "editor.value_name_helper": "Заголовок стовпця та підпис у деталях",
+    "editor.value_color_helper": "Порожньо: без кольору; у YAML також тон (warning), {field} або шаблон"
   },
   "flights": {
     "title": "Літаки поруч",

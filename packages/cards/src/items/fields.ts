@@ -25,9 +25,13 @@ export type Item = Readonly<Record<string, unknown>>;
  */
 export type Pattern = ReadonlyArray<string | readonly string[]>;
 
-/** What a field may ask of its formatting: the digits a number is written with, and a number that is a Unix time. */
+/**
+ * What a field may ask of its formatting: the digits a number is written with — at most, or every one (`exact`: a
+ * value's `decimals`, so a column's figures line up) — and a number that is a Unix time.
+ */
 export interface FieldFormat {
   readonly digits?: number;
+  readonly exact?: boolean;
   readonly epoch?: boolean;
 }
 
@@ -104,9 +108,8 @@ export function formatValue(
 ): string {
   if (typeof value === 'number') {
     if (format.epoch) return formatWhen(hass, new Date(value * 1000));
-    return formatNumber(hass, value, {
-      digits: format.digits ?? (Number.isInteger(value) ? 0 : 1),
-    });
+    const digits = format.digits ?? (Number.isInteger(value) ? 0 : 1);
+    return formatNumber(hass, value, { digits, ...(format.exact ? { minDigits: digits } : {}) });
   }
   if (typeof value === 'string') {
     const text = value.trim();

@@ -5796,6 +5796,13 @@
           "type": "text"
         },
         {
+          "key": "show_columns",
+          "label": "Show the column headings",
+          "does": "Draws the values’ names over their columns, as a table’s headings.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "items_template",
           "label": "Items template",
           "does": "Makes the list from a template, so that any sensor can be a list of items.",
@@ -6015,6 +6022,50 @@
           "helper": "A tap waits a moment to tell it from a double tap",
           "type": "action",
           "default": "none"
+        }
+      ],
+      "lists": [
+        {
+          "key": "item_values",
+          "label": "Values",
+          "does": "The values that end each row, a column each, in this order; where it lists any, `item_value` and `item_unit` are not read.",
+          "id": "value",
+          "item": [
+            {
+              "key": "value",
+              "label": "Value",
+              "does": "A field of the item, or words with {field} in them.",
+              "helper": "A field of the item (altitude, airport.city) or words with {field}; {a|b} takes b where a is empty",
+              "type": "text"
+            },
+            {
+              "key": "name",
+              "label": "Name",
+              "does": "Its column’s heading, and its label in the item’s details.",
+              "helper": "Its column’s heading, and its label in the details",
+              "type": "text"
+            },
+            {
+              "key": "unit",
+              "label": "Unit",
+              "does": "The unit after it: words, or a field of the item in braces.",
+              "type": "text"
+            },
+            {
+              "key": "decimals",
+              "label": "Decimals",
+              "does": "How many decimals its figures have, every one written.",
+              "type": "number",
+              "range": "0 to 3"
+            },
+            {
+              "key": "color",
+              "label": "Colour",
+              "does": "The value’s colour: a tone, a colour of your own, a field of the item in braces or a template.",
+              "helper": "Empty: no colour; in YAML also a tone (warning), {field} or a template",
+              "type": "colour"
+            }
+          ]
         }
       ],
       "older_names": [

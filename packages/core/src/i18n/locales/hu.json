@@ -2590,7 +2590,11 @@
     "editor.descending": "Csökkenő",
     "editor.show_image": "Képek megjelenítése",
     "editor.item_tap": "Koppintás egy elemen",
-    "editor.sheet": "Megnyitja a részleteit"
+    "editor.sheet": "Megnyitja a részleteit",
+    "editor.item_values": "Értékek",
+    "editor.show_columns": "Oszlopfejlécek megjelenítése",
+    "editor.value_name_helper": "Az oszlop fejléce és a címkéje a részletekben",
+    "editor.value_color_helper": "Üresen: nincs szín; YAML-ben színárnyalat (warning), {field} vagy sablon is lehet"
   },
   "flights": {
     "title": "Járatok a közelben",

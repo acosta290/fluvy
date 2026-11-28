@@ -77,6 +77,7 @@ hide_empty: false
 #   action: none
 # icon_double_tap_action:
 #   action: none
+# item_values:
 ```
 
 ## Options
@@ -96,6 +97,7 @@ hide_empty: false
 | `item_icon` |  | Where each item’s icon comes from. |
 | `item_image` |  | Where each item’s picture comes from. |
 | `item_url` |  | Where each item’s link comes from. |
+| `show_columns` | `false` | Draws the values’ names over their columns, as a table’s headings. |
 | `items_template` |  | Makes the list from a template, so that any sensor can be a list of items. |
 | `sort` |  | Sorts the items by one of their fields. |
 | `sort_order` | `ascending` | Sorts the items up or down. `ascending` · `descending`. |
@@ -106,6 +108,7 @@ hide_empty: false
 | `item_tap` | `sheet` | What a tap on an item does: open its sheet, or nothing. `sheet` (Opens its details) · `none`. |
 | `empty_text` |  | What the card says while it has nothing to show. |
 | `hide_empty` | `false` | Hides the whole card while it has nothing to show. |
+| [`item_values`](#item_values) |  | The values that end each row, a column each, in this order; where it lists any, `item_value` and `item_unit` are not read. A list: [its items](#item_values). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
@@ -134,6 +137,20 @@ hide_empty: false
 More about them in [Options every card takes](../customising.md#options-every-card-takes).
 
 </details>
+
+## Lists
+
+### `item_values`
+
+An item is a map with `value` and any of these fields.
+
+| Field | What it does |
+| --- | --- |
+| `value` | A field of the item, or words with {field} in them. |
+| `name` | Its column’s heading, and its label in the item’s details. |
+| `unit` | The unit after it: words, or a field of the item in braces. |
+| `decimals` | How many decimals its figures have, every one written. 0 to 3. |
+| `color` | The value’s colour: a tone, a colour of your own, a field of the item in braces or a template. |
 
 ## Guide
 
@@ -178,6 +195,39 @@ variant: compact
 - `sort` orders by a field (`sort_order: descending` to turn it); items without the field go last.
 - `max_rows` (1 to 20) is the card's height, not the list's length: fewer items keep the size.
 - `item_tap: none` makes the rows still; the head's tap opens the sensor's details.
+
+### Several values: a table
+
+`item_values` ends each row in several values, each in a column of its own: as wide as its widest value over the
+list, the figures lined up at its end. `show_columns: true` draws the values' names over them as headings.
+
+```yaml
+type: custom:fluvy-items-card
+entity: sensor.appliances
+attribute: appliances
+preset: none
+item_secondary: room
+item_values:
+  - value: power        # a field, or words with {field}
+    name: Power         # its heading, and its label in the item's details
+    unit: W
+    decimals: 0
+    color: "{tone}"     # a tone, a colour, a field of the item or a template
+  - value: energy
+    name: Today
+    unit: kWh
+    decimals: 2
+  - value: "£{cost}"
+    name: Cost
+    decimals: 2
+show_columns: true
+```
+
+- Where the row is narrow the circles go first, then the names shorten, then the columns go from the last; the item's
+  details still list every value. Compact rows and tiles show the first.
+- `decimals` writes every digit (`0.80`), so the figures line up. `unit` and `color` are words as written, a field
+  of the item in braces (`{unit}`), and `color` may be a template too.
+- Where a config has both, `item_values` wins over `item_value` and `item_unit`.
 
 <details>
 <summary>Older names the card still reads</summary>

@@ -542,10 +542,11 @@ const GLYPH_SETS = /\/packages\/ui\/src\/glyph-sets\/([\w-]+)\.ts/;
  * editors' fields the families fetch too. And the dashboard sidebar's glyph (1.21, #187), which the sidebar and the
  * settings panel both draw, what checks a config's own icon (1.26), which the sidebar and the remote card both read,
  * and a level across with its sheet (`across`, 1.26, #258: a figure beside the ruler that sets it), which the Cover
- * card and the details sheets both draw.
+ * card and the details sheets both draw. And a colour said in words (`colour-word`, 1.27, #272), which the template
+ * card's answers and the Items card's values both give.
  */
 const SHARED =
-  /\/packages\/(cards\/src\/shared\/(dates|days|ticker|laid|sheet-insets|picture|side-glyph|pair|icon-name|across)|core\/src\/plain|ui\/src\/styles\/(generated\/)?across)\.ts/;
+  /\/packages\/(cards\/src\/shared\/(dates|days|ticker|laid|sheet-insets|picture|side-glyph|pair|icon-name|across|colour-word)|core\/src\/plain|ui\/src\/styles\/(generated\/)?across)\.ts/;
 
 /** The cards' visual editor (the rows editor every card's `getConfigElement` builds): fetched the first time a card is edited. */
 const EDITOR = /\/packages\/cards\/src\/shared\/rows-editor\.ts/;

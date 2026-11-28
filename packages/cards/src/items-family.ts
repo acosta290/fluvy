@@ -19,11 +19,20 @@ export const maxRows = (config: LovelaceCardConfig): number => {
   return Number.isFinite(asked) ? Math.min(20, Math.max(1, Math.round(asked))) : 5;
 };
 
+/** The columns' headings over the rows: a label's line. */
+export const HEADINGS = 20;
+
+/** Whether the rows draw their columns' headings (`show_columns`, #272): where they end in values of the config's own. */
+export const headed = (config: LovelaceCardConfig): boolean =>
+  config['show_columns'] === true &&
+  Array.isArray(config['item_values']) &&
+  config['item_values'].length > 0;
+
 /**
  * The list's box under the head, from the config alone: `max_rows` rows of 60 (`rows`, a value that would not hold
- * beside its name going under it in the same 60), of 48 (`compact`), or tiles of 76 `columns` a row, 8 apart
- * (`tiles`: two in a column of 288 or more, one under it) — whatever the list holds: fewer items, the empty panel and
- * a sensor out of reach keep the size.
+ * beside its name going under it in the same 60; their columns' headings 20 over them where asked), of 48
+ * (`compact`), or tiles of 76 `columns` a row, 8 apart (`tiles`: two in a column of 288 or more, one under it) —
+ * whatever the list holds: fewer items, the empty panel and a sensor out of reach keep the size.
  */
 export function itemsList(config: LovelaceCardConfig, columns = 2): number {
   const n = maxRows(config);
@@ -33,7 +42,7 @@ export function itemsList(config: LovelaceCardConfig, columns = 2): number {
     const rows = rowsOf(n, columns);
     return rows * TILE + (rows - 1) * TILE_GAP;
   }
-  return ROW * n;
+  return ROW * n + (headed(config) ? HEADINGS : 0);
 }
 
 /** What leaves the head with nothing in it besides its circle and its name (#259): its line, the count's. */

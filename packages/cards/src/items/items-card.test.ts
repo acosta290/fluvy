@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { familiesDefined } from '../index.js';
 import { itemsHeight, itemsList } from '../items-family.js';
 import { TextRuler } from '../shared/fit.js';
-import { cardForm, drawEditor, shownNames } from '../shared/fixtures/editor.js';
+import { cardForm, drawEditor, listTitles, shownNames } from '../shared/fixtures/editor.js';
 import type { FormHelper } from '../shared/rows-editor.js';
 import { FluvyItemsCard, type ItemsCardConfig } from './items-card.js';
 
@@ -56,8 +56,16 @@ const DEPARTURES = [
   { line: 'L5', destination: 'Cornellà', due: 2 },
 ];
 
+/** Appliances as a table (#272): what each draws, has used today and cost, the power in its tone past 1.5 kW. */
+const APPLIANCES = [
+  { name: 'Dishwasher', room: 'Kitchen', power: 1820.6, energy: 0.8, cost: 0.24, tone: 'warning' },
+  { name: 'Heat pump', room: 'Garden', power: 1265, energy: 6.42, cost: 1.93 },
+  { name: 'Fridge', room: 'Kitchen', power: 86.2, energy: 0.61, cost: 0.18 },
+];
+
 const STATES = [
   state('sensor.flights', '3', { flights: FLIGHTS }),
+  state('sensor.appliances', '3', { appliances: APPLIANCES }),
   state('sensor.departures', '2', { departures: DEPARTURES }),
   // a list whose state is no count: the head counts the whole list
   state('sensor.board', 'updated', {
@@ -473,6 +481,143 @@ describe('the Items card drawn', () => {
   });
 });
 
+describe('several values a row (#272)', () => {
+  const TABLE = {
+    entity: 'sensor.appliances',
+    preset: 'none',
+    item_secondary: 'room',
+    item_values: [
+      { value: 'power', name: 'Power', unit: 'W', decimals: 0, color: '{tone}' },
+      { value: 'energy', name: 'Today', unit: 'kWh', decimals: 2 },
+      { value: '£{cost}', name: 'Cost', decimals: 2 },
+    ],
+    show_columns: true,
+  };
+  /** Each row's values, and the widths of its columns. */
+  const values = (card: Inner): string[][] =>
+    [...root(card).querySelectorAll('.fv-row')].map((row) =>
+      [...row.querySelectorAll('.fv-row__value')].map((value) => value.textContent?.trim() ?? ''),
+    );
+  const widths = (card: Inner): string[][] =>
+    [...root(card).querySelectorAll('.fv-row')].map((row) =>
+      [...row.querySelectorAll<HTMLElement>('.it-col')].map((value) => value.style.width),
+    );
+  /** happy-dom lays nothing out: words of 7 a letter, so the columns are 49, 56 and 35 (164 with their gaps). */
+  const letters = () =>
+    vi
+      .spyOn(TextRuler.prototype, 'width')
+      .mockImplementation((_cls: string, text: string) => text.length * 7);
+
+  it('declares a heading row more where its rows end in the values it lists and asks for their headings', () => {
+    const height = (config: Record<string, unknown>) =>
+      itemsHeight({ type: 'custom:fluvy-items-card', max_rows: 3, ...config });
+    expect(height({ item_values: ['power'], show_columns: true })).toBe(300);
+    expect(height({ item_values: ['power'] })).toBe(280);
+    expect(height({ item_value: 'power', show_columns: true })).toBe(280);
+    expect(height({ item_values: ['power'], show_columns: true, variant: 'compact' })).toBe(244);
+    expect(height({ item_values: ['power'], show_columns: true, variant: 'tiles' })).toBe(260);
+  });
+
+  it('ends each row in its values, each column as wide as its widest over the list, under its heading, in its colour', async () => {
+    const width = letters();
+    const card = await draw(TABLE, 440);
+    expect(values(card)).toEqual([
+      ['1,821 W', '0.80 kWh', '£0.24'],
+      ['1,265 W', '6.42 kWh', '£1.93'],
+      ['86 W', '0.61 kWh', '£0.18'],
+    ]);
+    expect(widths(card)).toEqual(Array.from({ length: 3 }, () => ['49px', '56px', '35px']));
+    expect(texts(card, '.it-heads > .fv-label')).toEqual(['Power', 'Today', 'Cost']);
+    expect(
+      [...root(card).querySelectorAll<HTMLElement>('.it-heads > .fv-label')].map(
+        (h) => h.style.width,
+      ),
+    ).toEqual(['49px', '56px', '35px']);
+    // the dishwasher's power in the warning's ink, the rest in the value's
+    const inks = [...root(card).querySelectorAll('.it-col')].map((cell) =>
+      cell.hasAttribute('data-ink'),
+    );
+    expect(inks).toEqual([true, false, false, false, false, false, false, false, false]);
+    // room enough for the circles; a reader hears each value after its name
+    expect(root(card).querySelectorAll('.fv-row > .fv-ico')).toHaveLength(3);
+    expect(root(card).querySelector('.fv-row')!.getAttribute('aria-label')).toBe(
+      'Dishwasher · Kitchen · Power 1,821 W · Today 0.80 kWh · Cost £0.24',
+    );
+    width.mockRestore();
+  });
+
+  it('gives way: the circles, the names down to 64, the columns from the last, then the value under the name', async () => {
+    const width = letters();
+    const laid = async (content: number, config: Record<string, unknown> = {}) => {
+      const card = await draw({ ...TABLE, ...config }, content + 40);
+      return {
+        columns: values(card)[0],
+        heads: texts(card, '.it-heads > .fv-label'),
+        circles: root(card).querySelectorAll('.fv-row > .fv-ico').length,
+        under: root(card).querySelectorAll('.fv-row--stack').length,
+      };
+    };
+    // 260: three columns leave the names 84 without their circles
+    expect(await laid(260)).toEqual({
+      columns: ['1,821 W', '0.80 kWh', '£0.24'],
+      heads: ['Power', 'Today', 'Cost'],
+      circles: 0,
+      under: 0,
+    });
+    // 210: three would leave 34, two leave 81
+    expect(await laid(210)).toMatchObject({
+      columns: ['1,821 W', '0.80 kWh'],
+      heads: ['Power', 'Today'],
+    });
+    // 170: one, beside names of 109 (a row of one value, as `item_value` draws it)
+    const one = await laid(170);
+    expect(one).toMatchObject({ columns: ['1,821 W'], heads: ['Power'], under: 0 });
+    // 140: one would leave the names 79, under the rows' 96: the value under the name
+    expect(await laid(140)).toMatchObject({ columns: ['1,821 W'], heads: ['Power'], under: 3 });
+    // a line's first part is never cut for a column: "Kitchen and garage" (126) keeps two at 260
+    expect(await laid(260, { item_secondary: '{room} and garage' })).toMatchObject({
+      columns: ['1,821 W', '0.80 kWh'],
+    });
+    width.mockRestore();
+  });
+
+  it('says its first value on compact rows and tiles, in its colour, with no headings', async () => {
+    const compact = await draw({ ...TABLE, variant: 'compact' });
+    expect(texts(compact, '.fv-row__value')).toEqual(['1,821 W', '1,265 W', '86 W']);
+    expect(root(compact).querySelector('.fv-row__value')!.hasAttribute('data-ink')).toBe(true);
+    expect(root(compact).querySelector('.it-heads')).toBeNull();
+    const tiles = await draw({ ...TABLE, variant: 'tiles' });
+    expect(texts(tiles, '.fv-tile__state')).toEqual(['1,821 W', '1,265 W', '86 W']);
+    expect(
+      [...root(tiles).querySelectorAll('.fv-tile__state')].map((state) =>
+        state.hasAttribute('data-ink'),
+      ),
+    ).toEqual([true, false, false]);
+  });
+
+  it('keeps its headings out of reach, a dash in every column', async () => {
+    const card = await draw({ ...TABLE, entity: 'sensor.gone', max_rows: 2 }, 440);
+    expect(values(card)).toEqual([
+      ['—', '—', '—'],
+      ['—', '—', '—'],
+    ]);
+    expect(texts(card, '.it-heads > .fv-label')).toEqual(['Power', 'Today', 'Cost']);
+    expect(root(card).querySelector('[data-ink]')).toBeNull();
+  });
+
+  it('says the named values first in an item’s sheet', async () => {
+    const card = await draw(TABLE);
+    root(card).querySelector<HTMLElement>('.fv-row--tap')!.click();
+    const labels = (): string[] =>
+      [
+        ...(root(card)
+          .querySelector('fluvy-items-sheet')
+          ?.shadowRoot?.querySelectorAll('.is-field__label') ?? []),
+      ].map((label) => label.textContent?.trim() ?? '');
+    await vi.waitFor(() => expect(labels()).toEqual(['Power', 'Today', 'Cost', 'Name', 'Room']));
+  });
+});
+
 describe('the Items card’s editor', () => {
   const shown = async (config: Record<string, unknown>): Promise<string[]> =>
     shownNames(
@@ -490,6 +635,32 @@ describe('the Items card’s editor', () => {
     expect(await shown({})).toContain('item_url');
     expect(await shown({ variant: 'compact' })).not.toContain('show_image');
     expect(await shown({ variant: 'tiles' })).toContain('show_image');
+  });
+
+  it('edits the values value by value, the columns’ headings at their head, where no preset draws the items (#272)', async () => {
+    const editor = async (config: Record<string, unknown>) =>
+      drawEditor(await FluvyItemsCard.getConfigElement(), {
+        type: 'custom:fluvy-items-card',
+        preset: 'none',
+        ...config,
+      });
+    const heads = (drawn: Awaited<ReturnType<typeof editor>>): string[] =>
+      shownNames(
+        drawn.shadowRoot!.querySelector<HTMLElement & { schema: [] }>('.list .list__fields')
+          ?.schema ?? [],
+      );
+    const listed = await editor({ item_values: ['power', 'energy'] });
+    expect(listTitles(listed)).toEqual(['Values']);
+    expect(heads(listed)).toEqual(['show_columns']);
+    // the list wins: the single value and its unit have nothing to do beside it
+    expect(shownNames(cardForm(listed).schema)).not.toContain('item_value');
+    expect(shownNames(cardForm(listed).schema)).not.toContain('show_columns');
+    expect(await shown({ preset: 'none' })).toContain('item_value');
+    // the headings stand over rows alone, and only over values listed
+    expect(heads(await editor({ item_values: ['power'], variant: 'compact' }))).toEqual([]);
+    expect(heads(await editor({}))).toEqual([]);
+    // a preset draws its own rows
+    expect(listTitles(await editor({ preset: 'flights' }))).toEqual([]);
   });
 
   it('offers the sensor’s lists as the attribute, and says what automatic found', async () => {

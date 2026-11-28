@@ -531,6 +531,7 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'humidity.temperature_entity': 'The room’s temperature: with it the card can say the dew point.',
   'items.entity': 'The sensor whose attribute holds the list of items.',
   'items.max_rows': 'How many rows the card has room for.',
+  'items.show_columns': 'Draws the values’ names over their columns, as a table’s headings.',
   'items.show_count': 'Says on the head’s line how many items there are.',
   'items.show_image': 'Shows each item’s picture in its circle.',
   'items.sort': 'Sorts the items by one of their fields.',
@@ -791,6 +792,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'Sensors added up bar by bar, such as several arrays, or statistics an integration imports.',
   'history-bars.facts[]': 'The facts under the chart, in this order.',
   'history-bars.head[]': 'The figures in the head, in this order.',
+  'items.item_values[]':
+    'The values that end each row, a column each, in this order; where it lists any, `item_value` and `item_unit` are not read.',
   'lights.lights[]': 'The lights, in the order they are drawn; left out, the area’s.',
   'lock.rows[]':
     'Rows of other entities under the lock, such as the door’s sensor or an auto-lock switch.',
@@ -1020,6 +1023,12 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'history-bars.facts[].name': 'The fact’s name.',
   'history-bars.head[].kind': 'What the figure says.',
   'history-bars.head[].name': 'The figure’s name.',
+  'items.item_values[].color':
+    'The value’s colour: a tone, a colour of your own, a field of the item in braces or a template.',
+  'items.item_values[].decimals': 'How many decimals its figures have, every one written.',
+  'items.item_values[].name': 'Its column’s heading, and its label in the item’s details.',
+  'items.item_values[].unit': 'The unit after it: words, or a field of the item in braces.',
+  'items.item_values[].value': 'A field of the item, or words with {field} in them.',
   'light.colors[].color': 'The quick colour: a named one, or any colour of your own.',
   'light.colors[].name': 'What the round says.',
   'lights.colors[].color': 'The quick colour: a named one, or any colour of your own.',

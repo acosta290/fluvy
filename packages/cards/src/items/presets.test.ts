@@ -182,3 +182,81 @@ describe('a list mapped field by field', () => {
     ]);
   });
 });
+
+describe('several values a row (#272)', () => {
+  const appliance = {
+    name: 'Dishwasher',
+    power: 1820.6,
+    energy: 0.8,
+    cost: 0.24,
+    unit: 'kWh',
+    tone: 'warning',
+  };
+  const config = {
+    item_values: [
+      { value: 'power', name: 'Power', unit: 'W', decimals: 0, color: '{tone}' },
+      { value: 'energy', name: 'Today', unit: '{unit}', decimals: 2 },
+      { value: '£{cost}', decimals: 2 },
+    ],
+  };
+
+  it('draws every value in its column, its digits each one written, its unit, its colour as its field says', () => {
+    const row = rowOf(appliance, mappingOf(config), hass, 'list');
+    expect(row.values).toEqual([
+      { value: '1,821 W', bare: '1,821', colour: 'warning' },
+      { value: '0.80 kWh', bare: '0.80' },
+      { value: '£0.24' },
+    ]);
+    // the first is the row's own: what compact rows and tiles say
+    expect([row.value, row.bare, row.colour]).toEqual(['1,821 W', '1,821', 'warning']);
+  });
+
+  it('takes a colour as written, or as its template answers, a field only in braces', () => {
+    const colour = (color: string, answer?: (template: string) => string) =>
+      rowOf(
+        appliance,
+        mappingOf({ item_values: [{ value: 'power', color }] }, answer),
+        hass,
+        'list',
+      ).colour;
+    expect(colour('red')).toBe('red');
+    expect(colour('tone')).toBe('tone');
+    expect(colour('{tone}')).toBe('warning');
+    expect(colour("{{ 'danger' if is_state('switch.x', 'on') else 'ok' }}", () => ' danger ')).toBe(
+      'danger',
+    );
+    // a template Home Assistant has not answered yet says no colour
+    expect(colour('{{ states("sensor.x") }}')).toBeUndefined();
+  });
+
+  it('wins over item_value, which is a list of one; a value without its pattern is left out', () => {
+    const both = mappingOf({
+      item_value: 'cost',
+      item_unit: '€',
+      item_values: ['power', { name: 'x' }, ' '],
+    });
+    expect(both.values.map((one) => one.value)).toEqual([[['power']]]);
+    const one = mappingOf({ item_value: 'cost', item_unit: '€' });
+    expect(one.values).toEqual([
+      { value: [['cost']], unit: ['€'], format: {}, colour: [], name: '' },
+    ]);
+    // a list of one draws as `item_value` does: no columns of its own
+    expect(
+      rowOf(appliance, mappingOf({ item_values: ['power'] }), hass, 'list').values,
+    ).toBeUndefined();
+    // decimals between 0 and 3, every digit written
+    expect(
+      rowOf(appliance, mappingOf({ item_values: [{ value: 'cost', decimals: 9 }] }), hass, 'list')
+        .value,
+    ).toBe('0.240');
+  });
+
+  it('says the named values first in the sheet, as their rows do, and leaves out the fields they and the colours read', () => {
+    expect(sheetOf(appliance, hass, mappingOf(config).values)).toEqual([
+      { label: 'Power', value: '1,821 W' },
+      { label: 'Today', value: '0.80 kWh' },
+      { label: 'Name', value: 'Dishwasher' },
+      { label: 'Cost', value: '0.2' },
+    ]);
+  });
+});

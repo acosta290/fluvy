@@ -3745,6 +3745,19 @@ The Items card (#66) lists the items of one sensor's list attribute — the airc
   room the same way, every tile together: the circle where each name keeps 48 beside it and each value the card can
   show holds whole — the value's arrow gives way first, then the circle, and the arrows are back once the circles
   have gone (half a section).
+- **Several values a row (1.27, #272):** `item_values` lists them, each a pattern of the item's fields with its `name`,
+  its `unit`, its `decimals` (every digit written, so a column's figures line up) and its `color` (a tone, a colour,
+  a field of the item in braces or a template's answer, its figure's `data-ink`); where a config has both it wins
+  over `item_value`, which is a list of one. They end the row in columns 12 apart (the row's gap), each as wide as its
+  widest value over the whole list or its heading, its figures tabular at its end, centred on the name and its line
+  as one value is. What gives way, every row's together: the circles (as for one value), then the names down to 64
+  (their first letters and the ellipsis) with each line's first part whole, then the columns from the last; one
+  left is a row of one value, drawn and given way as 1.26 draws `item_value` (under its name below 96). The columns'
+  headings (`show_columns`) are a row of labels (`.fv-label`, 20) 16 under the head, each over its column and as
+  wide, at the row's start over values under their names; they count in the declared height (rows only), and stay
+  out of reach over a dash in every column. Compact rows and tiles say the first value, in its colour; the item's
+  sheet lists the named values first as the row says them, then its other fields (those the values read, and those
+  that only say a colour, left out); a reader hears each value after its name, those given way too.
 - **The value's glyph** is a `listRow` option of its own (`valueGlyph`): a 16 glyph before the figure, the two centred
   on the value's line 4 apart (`.fv-row__value--glyph`), weighed with the value wherever a row fits its words.
 - **A state as its icon (1.24, #234):** an entities row whose end is its state may say it as the icon its state names
@@ -3787,7 +3800,7 @@ The Items card (#66) lists the items of one sensor's list attribute — the airc
   listed".
 - **No per-item tone**: the rows are what the sensor lists, live; their circles rest in the neutral, the card's
   colours are its head's and its sheet's.
-- Its chunks are its own (`items`, 6.9 KB of 12; `items-sheet`, 2.7 KB of 8): every page carries only its tag and
+- Its chunks are its own (`items`, 8.9 KB of 12; `items-sheet`, 2.3 KB of 8): every page carries only its tag and
   height (`items-family.ts`) and the value's glyph.
 
 ## Slider (1.11.1)

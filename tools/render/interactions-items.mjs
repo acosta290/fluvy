@@ -9,7 +9,9 @@
  * in half a section (152, 172) keep the three callsigns whole in every language, each name's box 48 at least, the
  * value giving way (its arrow, its unit, then under the name, the row its 48); the lines under the names are never
  * cut at 211 in German, Japanese and Portuguese (their segments give way, or the values go under the names); a tap
- * opens the item's sheet, which keeps its flight, and Close, Escape and the scrim close it.
+ * opens the item's sheet, which keeps its flight, and Close, Escape and the scrim close it. Several values a row
+ * (#272): a table's columns end under their headings at every width from half a section to a desktop's and in every
+ * language, each value whole, the names 64 at least beside several columns, the declared height kept.
  * Real cards on the playground's simulated hass.
  * Exit code 1 on any failure.
  *   PLAYGROUND=http://127.0.0.1:5183/ node interactions-items.mjs
@@ -468,6 +470,115 @@ const atRest = async (page) => {
     )) === 'KLM1412',
   );
   await page.close();
+}
+
+/* ---------- several values a row (#272): columns lined up under their headings, never a value cut ---------- */
+{
+  const WIDTHS = [152, 172, 211, 266, 328, 380, 440];
+  const faults = [];
+  const shown = new Map();
+  let seen = 0;
+  for (const lang of await everyLanguage()) {
+    const page = await atRest(await suite.sheet('items', { lang }));
+    // the appliances' table and the departures board as their frames write them, at every width
+    const configs = await page.evaluate(() =>
+      ['Items · columns', 'Items · columns · departures'].map(
+        (title) => document.querySelector(`[data-frame$="/${title}"] fluvy-items-card`).config,
+      ),
+    );
+    const drawn = await page.evaluate(
+      async ({ widths, configs }) => {
+        const stage = document.createElement('div');
+        document.body.append(stage);
+        const cards = [];
+        for (const width of widths)
+          for (const config of configs) {
+            const box = document.createElement('div');
+            box.style.width = `${width}px`;
+            const card = document.createElement('fluvy-items-card');
+            card.setConfig({ ...config, max_rows: 4 });
+            card.hass = window.fluvyMock.hass();
+            box.append(card);
+            stage.append(box);
+            cards.push({ card, width, entity: config.entity });
+          }
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+        const cut = (el) => el.scrollWidth > el.clientWidth + 0.5;
+        return cards.map(({ card, width, entity }) => {
+          const root = card.shadowRoot;
+          const heads = [...root.querySelectorAll('.it-heads > .fv-label')].map((head) => {
+            const box = head.getBoundingClientRect();
+            return { left: box.left, right: box.right, cut: cut(head) };
+          });
+          const under = Boolean(root.querySelector('.it-heads--under'));
+          const rows = [...root.querySelectorAll('.fv-row')].map((row) => {
+            const name = row.querySelector('.fv-row__title');
+            return {
+              name: Math.round(name.getBoundingClientRect().width),
+              own: Math.ceil(name.scrollWidth),
+              line: row.querySelector('.fv-row__sub')
+                ? cut(row.querySelector('.fv-row__sub'))
+                : false,
+              cells: [...row.querySelectorAll('.fv-row__value')].map((cell) => {
+                const box = cell.getBoundingClientRect();
+                const ink = document.createRange();
+                ink.selectNodeContents(cell);
+                const text = ink.getBoundingClientRect();
+                return { left: text.left, right: text.right, edge: box.right, cut: cut(cell) };
+              }),
+            };
+          });
+          return {
+            width,
+            entity,
+            under,
+            heads,
+            rows,
+            drawn: Math.round(root.querySelector('[data-card]').getBoundingClientRect().height),
+            declared: card.constructor.layoutHeight(card.config),
+          };
+        });
+      },
+      { widths: WIDTHS, configs },
+    );
+    seen += drawn.length;
+    for (const one of drawn) {
+      const at = `${lang} ${one.entity.slice(10)} @ ${one.width}`;
+      shown.set(
+        `${one.entity.slice(10)} @ ${one.width}`,
+        `${one.rows[0]?.cells.length}${one.under ? ' under' : ''}`,
+      );
+      if (one.width >= 328 && one.drawn !== one.declared)
+        faults.push(`${at}: ${one.drawn}/${one.declared}`);
+      if (
+        one.heads.length !== (one.rows[0]?.cells.length ?? 0) ||
+        one.heads.some((head) => head.cut)
+      )
+        faults.push(`${at}: headings ${JSON.stringify(one.heads)}`);
+      for (const row of one.rows) {
+        if (row.line || row.cells.some((cell) => cell.cut))
+          faults.push(`${at}: cut ${JSON.stringify(row)}`);
+        // several columns leave a name 64 at least, or its own width
+        if (row.cells.length > 1 && row.name < Math.min(64, row.own))
+          faults.push(`${at}: name ${row.name}`);
+        // each column's figures end where its heading ends (under the names: start where it starts)
+        row.cells.forEach((cell, j) => {
+          const head = one.heads[j];
+          const off = one.under
+            ? Math.abs(cell.left - head.left)
+            : Math.abs(cell.edge - head.right);
+          if (!head || off > 0.5)
+            faults.push(`${at}: column ${j} ${off.toFixed(1)} off its heading`);
+        });
+      }
+    }
+    await page.close();
+  }
+  check(
+    'items: a table’s columns stand under their headings at every width and in every language, each value whole, the names 64 at least beside several, the declared height kept',
+    faults.length === 0 && seen > 0,
+    faults.slice(0, 6).join(' | ') || [...shown].map(([at, n]) => `${at}: ${n}`).join(', '),
+  );
 }
 
 await suite.finish();

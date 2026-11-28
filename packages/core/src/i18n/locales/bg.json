@@ -2667,7 +2667,11 @@
     "editor.descending": "Низходящо",
     "editor.show_image": "Показване на изображенията",
     "editor.item_tap": "Докосване на елемент",
-    "editor.sheet": "Отваря подробностите"
+    "editor.sheet": "Отваря подробностите",
+    "editor.item_values": "Стойности",
+    "editor.show_columns": "Показване на заглавията на колоните",
+    "editor.value_name_helper": "Заглавието на колоната и етикетът в подробностите",
+    "editor.value_color_helper": "Празно: без цвят; в YAML също тон (warning), {field} или шаблон"
   },
   "flights": {
     "title": "Полети наблизо",

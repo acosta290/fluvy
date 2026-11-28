@@ -3257,7 +3257,11 @@
     "editor.descending": "降順",
     "editor.show_image": "画像を表示",
     "editor.item_tap": "項目のタップ",
-    "editor.sheet": "詳細を開く"
+    "editor.sheet": "詳細を開く",
+    "editor.item_values": "値の列",
+    "editor.show_columns": "列の見出しを表示",
+    "editor.value_name_helper": "列の見出しと、詳細でのラベル",
+    "editor.value_color_helper": "空のときは色なし。YAMLではトーン（warning）、{field}、テンプレートも使えます"
   },
   "flights": {
     "title": "付近のフライト",

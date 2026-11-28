@@ -3257,7 +3257,11 @@
     "editor.descending": "Décroissant",
     "editor.show_image": "Afficher les images",
     "editor.item_tap": "Toucher un élément",
-    "editor.sheet": "Ouvre ses détails"
+    "editor.sheet": "Ouvre ses détails",
+    "editor.item_values": "Valeurs",
+    "editor.show_columns": "Afficher les en-têtes des colonnes",
+    "editor.value_name_helper": "L’en-tête de sa colonne et son libellé dans les détails",
+    "editor.value_color_helper": "Vide, aucune couleur ; en YAML, aussi une tonalité (warning), {field} ou un modèle"
   },
   "flights": {
     "title": "Vols à proximité",
