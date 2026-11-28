@@ -1652,6 +1652,7 @@ describe('the appliance card’s editor', () => {
         'card_color',
         'card_opacity',
         'card_border',
+        'stretch',
         'exact_colors',
         'unavailable',
       ],
