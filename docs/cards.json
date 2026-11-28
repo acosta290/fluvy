@@ -30898,6 +30898,28 @@
           }
         },
         {
+          "key": "range",
+          "label": "What it shows",
+          "does": "What the bars span: the last days, weeks or months (`days` and `period`), this month or this year so far (the one in progress among them), last month or last year whole, or a chosen `year`.",
+          "type": "choice",
+          "default": "rolling",
+          "values": {
+            "rolling": "Last days, weeks or months",
+            "this_month": "This month",
+            "this_year": "This year",
+            "last_month": "Last month",
+            "last_year": "Last year",
+            "year": "A chosen year"
+          }
+        },
+        {
+          "key": "year",
+          "label": "Year",
+          "does": "The year `range: year` shows, its twelve months. Left out, last year; this year is the year so far.",
+          "type": "number",
+          "range": "2000 or more"
+        },
+        {
           "key": "days",
           "label": "Bars",
           "does": "How many bars the card draws.",

@@ -2402,7 +2402,13 @@
     "read_failed": "無法讀取記錄器",
     "read_failed_hint": "一分鐘後重試",
     "no_history": "尚無歷史紀錄",
-    "no_history_hint": "卡片會讀取此感測器最近的歷史紀錄，但目前尚無任何紀錄"
+    "no_history_hint": "卡片會讀取此感測器最近的歷史紀錄，但目前尚無任何紀錄",
+    "this_year": "今年",
+    "last_month": "上個月",
+    "last_year": "去年",
+    "range_rolling": "過去幾天、幾週或幾個月",
+    "range_year": "指定年份",
+    "editor_year": "年份"
   },
   "energy-balance": {
     "title": "能源平衡",

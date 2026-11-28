@@ -666,6 +666,30 @@ describe('the history bars’ editor', () => {
     expect(selector([parts.pickerOf!({ source: 'history' })])).toBe('entity');
   });
 
+  it('shows only the fields that act on the range chosen, and what the card does by default (#279)', () => {
+    const fields = (items: readonly HaFormSchemaItem[], data: Record<string, unknown>): string[] =>
+      items
+        .filter((item) => !item.when || item.when(data))
+        .flatMap((item) => (item.schema ? fields(item.schema, data) : [item.name]));
+    const spans = (data: Record<string, unknown>): string[] =>
+      fields(form.getConfigForm().schema, data).filter((name) =>
+        ['range', 'year', 'days', 'period', 'include_today'].includes(name),
+      );
+    expect(spans({})).toEqual(['range', 'days', 'period', 'include_today']);
+    expect(spans({ range: 'rolling' })).toEqual(['range', 'days', 'period', 'include_today']);
+    for (const range of ['this_month', 'this_year', 'last_month', 'last_year'])
+      expect(spans({ range })).toEqual(['range']);
+    expect(spans({ range: 'year' })).toEqual(['range', 'year']);
+    const defaults = (config: Record<string, unknown>) =>
+      form.defaults({ type: 'x', entity: 'sensor.a', ...config }, undefined);
+    expect(defaults({})).toMatchObject({ range: 'rolling', date_format: 'date' });
+    // a month's days read by their number
+    expect(defaults({ range: 'this_month' })).toMatchObject({ date_format: 'short' });
+    expect(defaults({ range: 'last_month' })).toMatchObject({ date_format: 'short' });
+    expect(defaults({ range: 'year' })).toMatchObject({ date_format: 'date' });
+    expect(defaults({})).not.toHaveProperty('year');
+  });
+
   it('shows what the card reads of an imported statistic: a sum’s change, a mean’s mean, once the recorder says (#274)', async () => {
     const metadata: Record<string, unknown> = {
       'waterkotte:we1_consumption_monthly': { has_sum: true, mean_type: 0 },
@@ -725,6 +749,16 @@ describe('the history bars’ height at a 360 column', () => {
         facts: [{ kind: 'share', of: 'sensor.x', name: 'Share of production' }, 'money', 'co2'],
       }),
     ).toBe(484 + 56);
+  });
+
+  it('counts a range’s bars by what they are: a month’s days, a year’s months (#279)', () => {
+    expect(height({ range: 'this_month' })).toBe(484);
+    expect(height({ range: 'last_month', period: 'month' })).toBe(484);
+    // a year's months figure in thousands, a row each, as a card of months does
+    for (const range of ['this_year', 'last_year', 'year'] as const)
+      expect(height({ range })).toBe(height({ period: 'month' }));
+    expect(height({ range: 'this_year' })).toBe(484 + 56);
+    expect(height({ range: 'rolling', period: 'week' })).toBe(484 + 56);
   });
 
   it('gives the head’s row to the readouts when the head is off, and knows the other layouts', () => {
@@ -828,6 +862,117 @@ describe('the history bars of a meter that counts a lifetime', () => {
     ]);
     expect(readouts(card)).toEqual(['Total 595.7kWh', 'Daily avg 82.1kWh']);
     expect(card.watched()).toEqual(['sensor.solar', 'sensor.house']);
+  });
+});
+
+describe('a range of its own (#279)', () => {
+  beforeEach(() => clearBarsCache());
+  afterEach(() => document.body.replaceChildren());
+
+  /** October so far, a day each (today's 12.3 so far), and each month of 2025 and of this year by its first. */
+  const OCTOBER = [21.4, 18.2, 35.4, 34.4, 28.6, 26.5, 30.2, 9.5, 26.9, 12.3];
+  const MONTHS_2025 = [210, 290, 520, 640, 780, 830, 860, 790, 610, 420, 230, 180];
+  const MONTHS_2026 = [220, 310, 540, 660, 760, 850, 880, 800, 590, 240];
+  const SEPTEMBER = Array.from({ length: 30 }, (_, i) => 20 + (i % 7));
+  const recorder = (message: Record<string, unknown>): unknown => ({
+    'sensor.solar':
+      message['period'] === 'month'
+        ? [
+            ...MONTHS_2025.map((change, m) => ({ start: new Date(2025, m, 1).getTime(), change })),
+            ...MONTHS_2026.map((change, m) => ({ start: new Date(2026, m, 1).getTime(), change })),
+          ]
+        : [
+            ...SEPTEMBER.map((change, i) => ({ start: midnight(1 + i, 8), change })),
+            ...OCTOBER.map((change, i) => ({ start: midnight(1 + i), change })),
+          ],
+  });
+  const sum = (values: readonly number[]): number => values.reduce((a, b) => a + b, 0);
+
+  it('this month: a bar a day so far, today’s among them and read as today, each by its day', async () => {
+    const { hass, asked } = house(recorder);
+    const card = await mount({ range: 'this_month', head: ['total', 'average', 'today'] }, hass);
+    expect(asked[0]).toMatchObject({ period: 'day' });
+    expect(new Date(asked[0]!['start_time'] as string).getTime()).toBe(midnight(1));
+    expect(asked[0]).not.toHaveProperty('end_time');
+    const bars = card.shadowRoot!.querySelectorAll('.hb-bar');
+    expect(bars.length).toBe(10);
+    expect(bars[9]!.classList.contains('is-current')).toBe(true);
+    expect(texts(card, '.fv-card__sub')).toEqual(['This month']);
+    expect(texts(card, '.hb-date')[0]).toBe('1');
+    // the total adds today; the daily average is the finished days'
+    expect(readouts(card)).toEqual([
+      `Total ${sum(OCTOBER).toFixed(1)}kWh`,
+      `Daily avg ${(sum(OCTOBER.slice(0, 9)) / 9).toFixed(1)}kWh`,
+      'Today 12.3kWh',
+    ]);
+    await press(card, 'End');
+    expect(readouts(card)).toEqual(['Today 12.3kWh']);
+    await press(card, 'Home');
+    expect(readouts(card)).toEqual(['Oct 01 21.4kWh']);
+  });
+
+  it('this year: a bar a month so far, this month’s among them; nothing asks for today’s bar', async () => {
+    const card = await mount(
+      { range: 'this_year', include_today: false, head: ['total', 'today'] },
+      house(recorder).hass,
+    );
+    expect(card.shadowRoot!.querySelectorAll('.hb-bar').length).toBe(10);
+    expect(texts(card, '.fv-card__sub')).toEqual(['This year']);
+    expect(texts(card, '.hb-date')[0]).toBe('Jan');
+    expect(readouts(card)).toEqual(['Total 5,850.0kWh', 'This month 240.0kWh']);
+    expect(facts(card)[2]).toBe(`Monthlyavg${(sum(MONTHS_2026.slice(0, 9)) / 9).toFixed(1)}kWh`);
+  });
+
+  it('a year gone by: its twelve months, asked up to its end, said by its number, nothing in progress', async () => {
+    const { hass, asked } = house(recorder);
+    const card = await mount(
+      { range: 'year', year: 2025, include_today: true, head: ['total', 'today'] },
+      hass,
+    );
+    expect(asked[0]).toMatchObject({ period: 'month' });
+    expect(new Date(asked[0]!['start_time'] as string).getTime()).toBe(
+      new Date(2025, 0, 1).getTime(),
+    );
+    expect(new Date(asked[0]!['end_time'] as string).getTime()).toBe(
+      new Date(2026, 0, 1).getTime(),
+    );
+    expect(card.shadowRoot!.querySelectorAll('.hb-bar').length).toBe(12);
+    expect(card.shadowRoot!.querySelector('.hb-bar.is-current')).toBeNull();
+    expect(texts(card, '.fv-card__sub')).toEqual(['2025']);
+    expect(readouts(card)).toEqual(['Total 6,360.0kWh', 'This month —']);
+    // left out, last year; the year in course, this year so far
+    expect(texts(await mount({ range: 'year' }, house(recorder).hass), '.fv-card__sub')).toEqual([
+      '2025',
+    ]);
+    expect(
+      texts(await mount({ range: 'year', year: 2026 }, house(recorder).hass), '.fv-card__sub'),
+    ).toEqual(['This year']);
+  });
+
+  it('last month whole, its days by their number, said by its name (its year where it is not this one)', async () => {
+    const card = await mount({ range: 'last_month' }, house(recorder).hass);
+    expect(card.shadowRoot!.querySelectorAll('.hb-bar').length).toBe(30);
+    expect(texts(card, '.fv-card__sub')).toEqual(['September']);
+    expect(readouts(card)[0]).toBe(`Total ${sum(SEPTEMBER).toFixed(1)}kWh`);
+    expect(texts(card, '.hb-date').at(-1)).toBe('30');
+    // its own date format kept
+    const dated = await mount({ range: 'last_month', date_format: 'date' }, house(recorder).hass);
+    expect(texts(dated, '.hb-date').at(-1)).toBe('Sep 30');
+    const january = await mount(
+      { range: 'last_month', _now: '2027-01-10T12:00:00' },
+      house({}).hass,
+    );
+    expect(texts(january, '.fv-card__sub')).toEqual(['December 2026']);
+  });
+
+  it('left out, the last days exactly as before: the same question, the same bars and words', async () => {
+    const { hass, asked } = house(week());
+    const card = await mount({ range: 'rolling' }, hass);
+    expect(asked[0]).toMatchObject({ period: 'day' });
+    expect(asked[0]).not.toHaveProperty('end_time');
+    expect(card.shadowRoot!.querySelectorAll('.hb-bar').length).toBe(7);
+    expect(texts(card, '.fv-card__sub')).toEqual(['Last 7 days']);
+    expect(texts(card, '.hb-date')[0]).toBe('Oct 03');
   });
 });
 

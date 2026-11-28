@@ -64,6 +64,7 @@ import {
 import { HeadFit } from '../energy/head.js';
 import type { ChartCaps, ChartKeys } from '../shared/chart-config.js';
 import { currencySymbol } from '../energy-model/costs.js';
+import { rangeWords } from '../energy-model/range-words.js';
 import type { Period } from '../energy-model/period.js';
 import { RecordedSensors } from '../energy-model/recorded.js';
 import { Card, MORE_INFO, type CardEditor } from '../shared/base.js';
@@ -80,17 +81,22 @@ import {
   barsKey,
   bucketStarts,
   CAPS,
+  daysOfMonth,
   defaultStat,
   fetchBars,
   fetchBarsOf,
   kindOf,
   questionFor,
+  RANGES,
   RESETS,
   STATS,
   sumOf,
   sumRecords,
+  windowOf,
+  type BarsRange,
   type BarsRecord,
   type BarsRequest,
+  type BarsWindow,
   type Bucket,
   type Reset,
   type Source,
@@ -131,6 +137,13 @@ export interface HistoryBarsCardConfig
    * The card's `entity` names it and is what a tap opens.
    */
   entities?: readonly EntityEntry[];
+  /**
+   * What the bars span (#279): the last days, weeks or months (`rolling`, the default: `days` and `period`), the month
+   * or the year in course so far (the one in progress among them), last month or last year whole, or a `year` gone by.
+   */
+  range?: BarsRange;
+  /** The year a `range: year` shows, its twelve months (2025); left out, last year, and this year's is the year in course. */
+  year?: number;
   /** How many bars (days, weeks or months by `period`): 1–92, 7 by default. */
   days?: number;
   /** What a bar is: a day (default), a week or a month. */
@@ -167,7 +180,7 @@ export interface HistoryBarsCardConfig
   show_grid?: boolean;
   show_dates?: boolean;
   show_facts?: boolean;
-  /** How a bar's date reads: "Oct 03", "Fri", or "3". */
+  /** How a bar's date reads: "Oct 03", "Fri", or "3" (a month's days' by default). */
   date_format?: DateStyle;
   /** The readouts beside the title, in order; empty, the total and the average (a measurement's average and highest). */
   head?: ReadonlyArray<FactKind | FactItem>;
@@ -593,6 +606,9 @@ export class FluvyHistoryBarsCard extends Card<HistoryBarsCardConfig> {
   private readonly texts = new TemplateTexts(this);
   private readonly ruler: TextRuler;
   private plot: Plot = { inset: 0, slot: 1, count: 0 };
+  /** The range's buckets as last read, for the config and the minute they were read at. */
+  private spanned:
+    { readonly config: unknown; readonly minute: number; readonly span: BarsWindow } | undefined;
   private readonly gradient = `hb-g${++gradients}`;
   /** Where a press on the chart began and when: a still, short one is a tap (the card's, when it has no head). */
   private press: { x: number; y: number; at: number; moved: boolean } | null = null;
@@ -659,13 +675,47 @@ export class FluvyHistoryBarsCard extends Card<HistoryBarsCardConfig> {
   private get chartStyle(): ResolvedStyle {
     return styleOf(this.config, this.variant === 'mini' ? MINI_CAPS : BARS_CAPS);
   }
+  /** What the bars span: the card's range, else its last days, weeks or months. */
+  private get range(): BarsRange {
+    const r = this.config?.range;
+    return r && RANGES.includes(r) ? r : 'rolling';
+  }
+  /**
+   * The range's buckets now: what a bar is, how many finished ones, and the bucket it ends on (#279). A range's are
+   * read on the house's calendar once a minute (they roll on a midnight, every bar's date asks them), its end at now.
+   */
+  private span(): BarsWindow {
+    const now = this.now();
+    const range = this.range;
+    const minute = Math.floor(now.getTime() / 60_000);
+    const kept = this.spanned;
+    if (range === 'rolling' || !kept || kept.config !== this.config || kept.minute !== minute) {
+      const p = this.config?.period;
+      const period: Period = p === 'week' || p === 'month' ? p : 'day';
+      const asked = Number(this.config?.days ?? 7);
+      const span = windowOf(this.hass, now, range, {
+        period,
+        count: Math.max(1, Math.min(CAPS[period], Number.isFinite(asked) ? Math.round(asked) : 7)),
+        year: this.config?.year,
+      });
+      this.spanned = { config: this.config, minute, span };
+      return span;
+    }
+    return kept.span.current === 'none' ? kept.span : { ...kept.span, at: now };
+  }
   private get period(): Period {
-    const p = this.config?.period;
-    return p === 'week' || p === 'month' ? p : 'day';
+    return this.span().period;
   }
   private get count(): number {
-    const asked = Number(this.config?.days ?? 7);
-    return Math.max(1, Math.min(CAPS[this.period], Number.isFinite(asked) ? Math.round(asked) : 7));
+    return this.span().count;
+  }
+  /**
+   * The bucket in progress is drawn as the last bar: in a range in course always, in the last days where asked, and
+   * never after a span gone by.
+   */
+  private get drawn(): boolean {
+    const current = this.span().current;
+    return current === 'drawn' || (current === 'asked' && Boolean(this.config?.include_today));
   }
   private statOf(view: EntityView): Stat {
     const s = this.config?.stat;
@@ -686,7 +736,11 @@ export class FluvyHistoryBarsCard extends Card<HistoryBarsCardConfig> {
   }
   private get dateStyle(): DateStyle {
     const s = this.config?.date_format;
-    return s === 'weekday' || s === 'short' ? s : 'date';
+    return s === 'weekday' || s === 'short' || s === 'date'
+      ? s
+      : daysOfMonth(this.range)
+        ? 'short'
+        : 'date';
   }
   private shows(
     key: 'show_head' | 'show_values' | 'show_axis' | 'show_grid' | 'show_dates' | 'show_facts',
@@ -771,27 +825,32 @@ export class FluvyHistoryBarsCard extends Card<HistoryBarsCardConfig> {
     return own && convertible(view.unit, own) ? own : view.unit;
   }
 
-  /** The bucket in progress counts: drawn, or a readout or a fact says it. */
+  /** The bucket in progress counts: drawn, or a readout or a fact says it; a span gone by has none. */
   private readsCurrent(view: EntityView): boolean {
     return (
-      Boolean(this.config?.include_today) ||
-      [...this.headItems(view), ...this.factItems()].some((item) => item.kind === 'today')
+      this.span().current !== 'none' &&
+      (this.drawn ||
+        [...this.headItems(view), ...this.factItems()].some((item) => item.kind === 'today'))
     );
   }
 
-  /** How a sensor's bars are asked: by what it is, the card's stat and window, its counter's reset and the unit. */
-  private requestOf(view: EntityView, reset: Reset, now: Date, unit: string): BarsRequest {
+  /**
+   * How a sensor's bars are asked: by what it is, the card's stat and window (a span gone by up to its end), its
+   * counter's reset and the unit.
+   */
+  private requestOf(view: EntityView, reset: Reset, span: BarsWindow, unit: string): BarsRequest {
     return {
       id: view.id,
-      period: this.period,
-      count: this.count,
+      period: span.period,
+      count: span.count,
       stat: this.statOf(this.entity()),
       reset,
       source: this.config?.source === 'history' ? 'history' : 'auto',
       kind: kindOf(view.attr<string>('state_class')),
       unit,
       own: view.unit,
-      now,
+      now: span.at,
+      ...(span.current === 'none' ? { ended: true } : {}),
     };
   }
 
@@ -808,7 +867,9 @@ export class FluvyHistoryBarsCard extends Card<HistoryBarsCardConfig> {
     // a sensor out of reach, even one no longer there, keeps what the recorder holds of it; an imported statistic is
     // asked once the recorder has said what it keeps of it
     if (!hass || ![view, ...parts].every((of) => this.recorded.ready(of))) return [];
-    const now = this.now();
+    // the bucket in progress is asked at now, which a span gone by ends before
+    const span = this.span();
+    const now = span.at;
     const live = !this.config?._now;
     const out: Array<{ due: () => boolean; run: () => void }> = [];
     const sensor = (
@@ -852,7 +913,7 @@ export class FluvyHistoryBarsCard extends Card<HistoryBarsCardConfig> {
     if (!parts.length)
       sensor(
         view,
-        this.requestOf(view, reset, now, this.unitOf(view)),
+        this.requestOf(view, reset, span, this.unitOf(view)),
         this.own,
         counts,
         (record) => {
@@ -863,7 +924,7 @@ export class FluvyHistoryBarsCard extends Card<HistoryBarsCardConfig> {
         () => (this.failed_ = true),
       );
     // the sensors it sums, in the card's unit where theirs converts to it: their rows asked in one question
-    const requests = parts.map((of) => this.requestOf(of, reset, now, this.shareUnit(of)));
+    const requests = parts.map((of) => this.requestOf(of, reset, span, this.shareUnit(of)));
     parts.forEach((of, i) =>
       sensor(
         of,
@@ -880,13 +941,13 @@ export class FluvyHistoryBarsCard extends Card<HistoryBarsCardConfig> {
         () => fetchBarsOf(hass, requests).then((records) => records[i] ?? null),
       ),
     );
-    const drawn = Boolean(this.config?.include_today);
+    const drawn = this.drawn;
     for (const id of this.shareIds(view)) {
       const of = this.entity(id);
       if (of.status === 'missing') continue;
       sensor(
         of,
-        this.requestOf(of, 'auto', now, this.shareUnit(of)),
+        this.requestOf(of, 'auto', span, this.shareUnit(of)),
         memoryOf(this.shareSensors, id),
         drawn,
         (record) => (this.shares_ = { ...this.shares_, [id]: { ...this.shares_[id], record } }),
@@ -908,8 +969,12 @@ export class FluvyHistoryBarsCard extends Card<HistoryBarsCardConfig> {
   private loadBars(): void {
     const view = this.entity();
     if (!this.hass || !this.recorded.ready(view)) return;
-    const request = this.requestOf(view, this.resetOf(), this.now(), this.unitOf(view));
-    const window = `${[view.id, ...this.partIds()].join(',')}|${this.period}|${this.count}|${request.stat}|${request.reset}|${request.source}|${request.unit}`;
+    const request = this.requestOf(view, this.resetOf(), this.span(), this.unitOf(view));
+    // a range keeps its bars on screen as its days roll (this month's grows a bar at midnight)
+    const range = this.range;
+    const shape =
+      range === 'rolling' ? `${this.period}|${this.count}` : `${range}|${this.config?.year ?? ''}`;
+    const window = `${[view.id, ...this.partIds()].join(',')}|${shape}|${request.stat}|${request.reset}|${request.source}|${request.unit}`;
     if (window !== this.window) {
       if (this.window) {
         this.record_ = undefined;
@@ -955,11 +1020,22 @@ export class FluvyHistoryBarsCard extends Card<HistoryBarsCardConfig> {
     return dateFormat(this.hass?.language ?? 'en', opts).format(new Date(start + 12 * HOUR));
   }
 
-  /** The default sub: "Last 7 days", "Last week", and "· Today" when the bucket in progress is drawn. */
+  /**
+   * The default sub, the range in words (#279): "Last 7 days", "Last week", and "· Today" when the bucket in progress is
+   * drawn; "This month", "This year"; a span gone by as a card following a date picker names it, "September" (its year
+   * where it is not this one) or "2025".
+   */
   private periodLine(): string {
-    const n = this.count;
-    const line = plural(this.hass, `history-bars.last_${this.period}s`, n, { count: n });
-    return this.config?.include_today ? `${line} · ${this.currentWord()}` : line;
+    const span = this.span();
+    if (span.current === 'drawn')
+      return strings(this.hass, span.period === 'day' ? 'this_month' : 'this_year');
+    if (span.current === 'none') {
+      const [first] = bucketStarts(this.hass, span.at, span.period, span.count).finished;
+      return rangeWords(this.hass, { start: new Date(first ?? span.at), end: span.at }, this.now());
+    }
+    const n = span.count;
+    const line = plural(this.hass, `history-bars.last_${span.period}s`, n, { count: n });
+    return this.drawn ? `${line} · ${this.currentWord()}` : line;
   }
 
   /** "Today", "This week", "This month". */
@@ -1124,20 +1200,23 @@ export class FluvyHistoryBarsCard extends Card<HistoryBarsCardConfig> {
     const record = sumRecords(sources.map(({ bars }) => bars.record));
     const failed = record === undefined && this.failed_;
     const loading = record === undefined && !failed;
-    const drawn = Boolean(this.config?.include_today);
+    const span = this.span();
+    const drawn = this.drawn;
 
-    // the bucket in progress, live (each sensor's carried on to its reading now); the buckets drawn in the unit shown
-    // (a Wh series reads in kWh when its figures ask for it), the one in progress last where it is drawn
+    // the bucket in progress, live (each sensor's carried on to its reading now; none after a span gone by); the buckets
+    // drawn in the unit shown (a Wh series reads in kWh when its figures ask for it), the one in progress last where it
+    // is drawn
     const asked = this.unitOf(view);
-    const live = record
-      ? sumOf(
-          sources.map(({ view: of, bars }) =>
-            bars.record
-              ? this.liveCurrent(bars.record, of, bars.counted, this.shareUnit(of))
-              : null,
-          ),
-        )
-      : null;
+    const live =
+      record && span.current !== 'none'
+        ? sumOf(
+            sources.map(({ view: of, bars }) =>
+              bars.record
+                ? this.liveCurrent(bars.record, of, bars.counted, this.shareUnit(of))
+                : null,
+            ),
+          )
+        : null;
     const buckets: readonly Bucket[] = record
       ? [...record.buckets, ...(drawn ? [{ ...record.current, value: live }] : [])]
       : [];
@@ -1195,8 +1274,11 @@ export class FluvyHistoryBarsCard extends Card<HistoryBarsCardConfig> {
     // "Last 7 days" is "7 days" where half a section cannot hold it (nl "Afgelopen 7 dagen"); a missing sensor's
     // "Entity not found" is "Not found" (ja エンティティが見つかりません → 見つかりません)
     const shorter =
-      sub === this.periodLine() && this.period === 'day' && this.count > 1
-        ? [plural(this.hass, 'page.days', this.count)]
+      sub === this.periodLine() &&
+      span.current === 'asked' &&
+      span.period === 'day' &&
+      span.count > 1
+        ? [plural(this.hass, 'page.days', span.count)]
         : unusable && view.status === 'missing'
           ? [`${this.t('state.not_found')} · ${period}`]
           : [];

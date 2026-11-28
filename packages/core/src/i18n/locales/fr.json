@@ -1957,7 +1957,13 @@
     "read_failed": "Impossible de lire l’enregistreur",
     "read_failed_hint": "Nouvel essai dans une minute",
     "no_history": "Pas encore d’historique",
-    "no_history_hint": "La carte lit l’historique récent de ce capteur, et rien n’est encore enregistré"
+    "no_history_hint": "La carte lit l’historique récent de ce capteur, et rien n’est encore enregistré",
+    "this_year": "Cette année",
+    "last_month": "Le mois dernier",
+    "last_year": "L’année dernière",
+    "range_rolling": "Derniers jours, semaines ou mois",
+    "range_year": "Une année au choix",
+    "editor_year": "Année"
   },
   "readouts": {
     "rising": "en hausse",

@@ -91,6 +91,8 @@ const SENSORS: Record<
   // the hot water's steady the year round
   'heatpump:we1_heating': { daily: (k) => seasonal(k, 38, 1.5) },
   'heatpump:we1_water': { daily: (k) => seasonal(k, 4.2, 3.1) },
+  // a roof's year (#279): short winter days, long summer ones
+  'sensor.hb_roof': { daily: (k) => seasonal(k, 6.5, 34) },
   // a lifetime meter in Wh: the same solar days a thousand times over, read in kWh by the card
   'sensor.hb_wh': {
     daily: series([35.4, 34.4, 28.6, 26.5, 30.2, 9.5, 26.9], 24, 12, 12.3),
@@ -446,6 +448,7 @@ export const sheet: SheetSpec = {
     ['sensor.hb_broken', '120.4', { friendly_name: 'Garage meter', ...KWH }],
     ['sensor.hb_tank', '396', { friendly_name: 'Rain tank', unit_of_measurement: 'L' }],
     ['sensor.hb_live', String(LIVE_NOW), { friendly_name: 'House meter', ...KWH }],
+    ['sensor.hb_roof', '41285.3', { friendly_name: 'Roof solar', ...KWH }],
   ],
 
   statistics: {
@@ -720,6 +723,38 @@ export const sheet: SheetSpec = {
           days: 6,
           _now: NOW,
         },
+      ],
+    },
+    // 1.27, #279: the month in course (a bar a day so far, today's among them), the year in course (a bar a month),
+    // a year gone by and last month whole; the month on its last day, 31 bars in a phone's column
+    { title: 'This month (#279)', cards: [{ ...solar, range: 'this_month' }] },
+    {
+      title: 'This year (#279)',
+      cards: [{ ...plain, entity: 'sensor.hb_roof', color: 'amber', range: 'this_year' }],
+    },
+    {
+      title: 'A year gone by, 2025 (#279)',
+      cards: [
+        {
+          ...plain,
+          entity: 'sensor.hb_roof',
+          color: 'amber',
+          range: 'year',
+          year: 2025,
+          facts: ['highest', 'lowest', 'co2'],
+        },
+      ],
+    },
+    { title: 'Last month (#279)', cards: [{ ...house, range: 'last_month' }] },
+    {
+      title: 'This month on its last day, 31 bars (#279)',
+      cards: [{ ...solar, range: 'this_month', _now: '2026-08-31T20:00:00' }],
+    },
+    {
+      title: 'This year · compact and mini (#279)',
+      cards: [
+        { ...plain, entity: 'sensor.hb_roof', range: 'this_year', variant: 'compact' },
+        { ...plain, entity: 'sensor.hb_roof', range: 'this_year', variant: 'mini' },
       ],
     },
   ],

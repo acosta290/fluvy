@@ -2094,6 +2094,16 @@ matched by default; every element the person's).
   5 km a kWh, money at the house's price) are rough, named "est." where they are money, each factor editable, and
   only shown when asked for; a kind without its ground (no kWh, no price, no other sensor) reads "—". Money is the
   figure then the symbol, two decimals; a share whole percent; CO₂ and trees one decimal; kilometres none.
+- **Ranges** (1.27, #279): `range` spans the month in course (a bar a day so far, today's among them, drawn as the
+  bucket in progress whatever `include_today` says), the year in course (a bar a month so far, this month's among
+  them), last month or last year whole, or a chosen `year`'s twelve months (one that has not gone by yet is the year in
+  course; left out, last year); unset or `rolling`, the last days, weeks or months as before. A span gone by has no
+  bucket in progress (a `today` readout reads "—") and is asked of the recorder up to its end. The head's line says the
+  range in words: "This month", "This year", a span gone by as a card following a date picker names it ("September",
+  its year where it is not this one; "2025"). A month's days read by their number alone ("3", `date_format` by
+  default), thinned as every row of dates is (31 bars at a phone's column every fourth, the last always read); the
+  scrub reads a bar by its date ("Oct 03") and the one in progress by its word. The editor shows only the fields
+  that act on the range chosen. The declared height counts a year's bars as months.
 - **Heights** (360): full 40 + 44 + 60 + 20 + 20 + 120 + 24 + 24 + 32 + 44 × rows + 12 × (rows − 1) = 484 by default
   (two rows of facts); compact 272; mini 148 (the head and one 48 row of readouts beside a sparkline, a readout giving
   way before the sparkline, the sparkline before the last readout). The declared height counts the strip's rows by its

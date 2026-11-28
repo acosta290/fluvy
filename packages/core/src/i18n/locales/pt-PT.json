@@ -1957,7 +1957,13 @@
     "read_failed": "Não foi possível ler o gravador",
     "read_failed_hint": "Nova tentativa dentro de um minuto",
     "no_history": "Ainda sem histórico",
-    "no_history_hint": "O cartão lê o histórico recente deste sensor, que ainda não tem registos."
+    "no_history_hint": "O cartão lê o histórico recente deste sensor, que ainda não tem registos.",
+    "this_year": "Este ano",
+    "last_month": "Mês passado",
+    "last_year": "Ano passado",
+    "range_rolling": "Últimos dias, semanas ou meses",
+    "range_year": "Um ano à escolha",
+    "editor_year": "Ano"
   },
   "readouts": {
     "rising": "a subir",

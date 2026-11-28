@@ -1957,7 +1957,13 @@
     "read_failed": "Kan de recorder niet lezen",
     "read_failed_hint": "Over een minuut opnieuw",
     "no_history": "Nog geen geschiedenis",
-    "no_history_hint": "De kaart leest de recente geschiedenis van deze sensor, en er is nog niets opgenomen"
+    "no_history_hint": "De kaart leest de recente geschiedenis van deze sensor, en er is nog niets opgenomen",
+    "this_year": "Dit jaar",
+    "last_month": "Vorige maand",
+    "last_year": "Vorig jaar",
+    "range_rolling": "Afgelopen dagen, weken of maanden",
+    "range_year": "Een gekozen jaar",
+    "editor_year": "Jaar"
   },
   "readouts": {
     "rising": "stijgend",

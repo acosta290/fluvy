@@ -1957,7 +1957,13 @@
     "read_failed": "Recorder konnte nicht gelesen werden",
     "read_failed_hint": "Neuer Versuch in einer Minute",
     "no_history": "Noch kein Verlauf",
-    "no_history_hint": "Die Karte liest den jüngsten Verlauf dieses Sensors, es wurde aber noch keiner aufgezeichnet"
+    "no_history_hint": "Die Karte liest den jüngsten Verlauf dieses Sensors, es wurde aber noch keiner aufgezeichnet",
+    "this_year": "Dieses Jahr",
+    "last_month": "Letzter Monat",
+    "last_year": "Letztes Jahr",
+    "range_rolling": "Letzte Tage, Wochen oder Monate",
+    "range_year": "Ein bestimmtes Jahr",
+    "editor_year": "Jahr"
   },
   "readouts": {
     "rising": "steigend",

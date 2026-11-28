@@ -2359,7 +2359,13 @@
     "read_failed": "Nem sikerült beolvasni a rögzítőt",
     "read_failed_hint": "Egy perc múlva újrapróbálja",
     "no_history": "Még nincs előzmény",
-    "no_history_hint": "A kártya az érzékelő friss előzményeit olvassa, de még egyet sem rögzítettek"
+    "no_history_hint": "A kártya az érzékelő friss előzményeit olvassa, de még egyet sem rögzítettek",
+    "this_year": "Ez az év",
+    "last_month": "Múlt hónap",
+    "last_year": "Múlt év",
+    "range_rolling": "Elmúlt napok, hetek vagy hónapok",
+    "range_year": "Választott év",
+    "editor_year": "Év"
   },
   "energy-balance": {
     "title": "Energiamérleg",

@@ -162,6 +162,76 @@ export function bucketStarts(
   return { finished: starts.slice(0, n), current, next };
 }
 
+/**
+ * What the bars span (#279): the last days, weeks or months by the card's `days` and `period` (`rolling`, the bucket
+ * in progress drawn where asked); the month or the year in course, a bar a day or a month so far, the one in progress
+ * among them; last month or last year whole; or a year gone by, its twelve months.
+ */
+export type BarsRange =
+  'rolling' | 'this_month' | 'this_year' | 'last_month' | 'last_year' | 'year';
+export const RANGES: readonly BarsRange[] = [
+  'rolling',
+  'this_month',
+  'this_year',
+  'last_month',
+  'last_year',
+  'year',
+];
+
+/** A range whose bars are the days of one month: their dates read as the day alone ("3"). */
+export const daysOfMonth = (range: unknown): boolean =>
+  range === 'this_month' || range === 'last_month';
+
+/** A range's buckets: `count` finished ones before the bucket `at` falls in, and what that bucket is to the bars. */
+export interface BarsWindow {
+  readonly period: Period;
+  readonly count: number;
+  /** Now, or the first moment after a span gone by. */
+  readonly at: Date;
+  /**
+   * The bucket `at` falls in: in progress and drawn where asked (`asked`), in progress and drawn (`drawn`, a range in
+   * course), or the one after a span gone by, neither (`none`).
+   */
+  readonly current: 'asked' | 'drawn' | 'none';
+}
+
+/** The house's midnight on 1 January of `year`, counted back on the calendar from `now` (a clock change on the way kept). */
+const yearStart = (hass: HomeAssistant | undefined, now: Date, year: number): Date => {
+  const wall = wallClock(now, houseZone(hass));
+  return daysBack(
+    hass,
+    now,
+    (Date.UTC(wall.year, wall.month - 1, wall.day) - Date.UTC(year, 0, 1)) / DAY,
+  );
+};
+
+/**
+ * A range's buckets at `now` on the house's calendar, from the card's own `period` and `count` (rolling) and `year` (a
+ * year gone by: one that has not gone by yet is the year in course, and one left out last year).
+ */
+export function windowOf(
+  hass: HomeAssistant | undefined,
+  now: Date,
+  range: BarsRange,
+  own: { readonly period: Period; readonly count: number; readonly year?: unknown },
+): BarsWindow {
+  if (range === 'rolling')
+    return { period: own.period, count: own.count, at: now, current: 'asked' };
+  const wall = wallClock(now, houseZone(hass));
+  if (range === 'this_month')
+    return { period: 'day', count: wall.day - 1, at: now, current: 'drawn' };
+  if (range === 'last_month') {
+    const first = monthStart(hass, now);
+    const days = wallClock(new Date(first.getTime() - DAY / 2), houseZone(hass)).day;
+    return { period: 'day', count: days, at: first, current: 'none' };
+  }
+  const asked = Number(own.year ?? NaN);
+  const year = range === 'year' && Number.isInteger(asked) && asked > 1970 ? asked : wall.year - 1;
+  if (range === 'this_year' || year >= wall.year)
+    return { period: 'month', count: wall.month - 1, at: now, current: 'drawn' };
+  return { period: 'month', count: 12, at: yearStart(hass, now, year + 1), current: 'none' };
+}
+
 /** The spans of the buckets, each ending where the next begins. */
 export function bucketSpans(
   hass: HomeAssistant | undefined,
@@ -346,6 +416,8 @@ export interface BarsRequest {
   /** The sensor's own unit: its history is in it. */
   readonly own: string;
   readonly now: Date;
+  /** A span gone by (last month, a year): asked up to its end, `now` (the first moment after it). */
+  readonly ended?: boolean;
 }
 
 const cache = new Map<string, { at: number; promise: Promise<BarsRecord | null> }>();
@@ -359,11 +431,15 @@ export const COMPILED = 60_000;
  * the hour that ended a minute ago — so the window rolls at midnight and an hour is asked for once it is compiled.
  */
 export function barsKey(hass: HomeAssistant | undefined, request: BarsRequest): string {
-  const { id, period, count, stat, reset, source, unit, now } = request;
+  const { id, period, count, stat, reset, source, unit, now, ended } = request;
   const current = bucketStarts(hass, now, period, 0).current;
   const hour = Math.floor((now.getTime() - COMPILED) / HOUR);
-  return `${id}|${period}|${count}|${stat}|${reset}|${source}|${unit}|${current}|${hour}`;
+  return `${id}|${period}|${count}|${stat}|${reset}|${source}|${unit}|${current}|${hour}${ended ? '|ended' : ''}`;
 }
+
+/** The end a question about a span gone by asks up to: none for a window that runs to now. */
+export const endOf = (request: BarsRequest): { end_time?: string } =>
+  request.ended ? { end_time: request.now.toISOString() } : {};
 
 /** Remembers a question for five minutes — unless it fails: a recorder that could not be read is asked again. */
 function remember(key: string, promise: Promise<BarsRecord | null>): Promise<BarsRecord | null> {
@@ -456,6 +532,7 @@ async function fetchRows(
   const result = await hass.callWS<Record<string, Row[]>>({
     type: 'recorder/statistics_during_period',
     start_time: new Date(from).toISOString(),
+    ...(first ? endOf(first) : {}),
     statistic_ids: requests.map((request) => request.id),
     period: first?.period,
     types: [stat],

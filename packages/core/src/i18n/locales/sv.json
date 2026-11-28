@@ -2382,7 +2382,13 @@
     "read_failed": "Kunde inte läsa inspelaren",
     "read_failed_hint": "Försöker igen om en minut",
     "no_history": "Ingen historik än",
-    "no_history_hint": "Kortet läser sensorns senaste historik, och ingen har spelats in än"
+    "no_history_hint": "Kortet läser sensorns senaste historik, och ingen har spelats in än",
+    "this_year": "I år",
+    "last_month": "Förra månaden",
+    "last_year": "Förra året",
+    "range_rolling": "Senaste dagarna, veckorna eller månaderna",
+    "range_year": "Ett valt år",
+    "editor_year": "År"
   },
   "energy-balance": {
     "title": "Energibalans",

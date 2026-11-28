@@ -2328,7 +2328,13 @@
     "read_failed": "Nepodařilo se načíst recorder",
     "read_failed_hint": "Zkusím to znovu za minutu",
     "no_history": "Zatím žádná historie",
-    "no_history_hint": "Karta čte nedávnou historii tohoto senzoru a žádná zatím není zaznamenaná"
+    "no_history_hint": "Karta čte nedávnou historii tohoto senzoru a žádná zatím není zaznamenaná",
+    "this_year": "Tento rok",
+    "last_month": "Minulý měsíc",
+    "last_year": "Minulý rok",
+    "range_rolling": "Poslední dny, týdny nebo měsíce",
+    "range_year": "Zvolený rok",
+    "editor_year": "Rok"
   },
   "energy-balance": {
     "title": "Energetická bilance",

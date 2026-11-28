@@ -1957,7 +1957,13 @@
     "read_failed": "No se pudo leer el registro",
     "read_failed_hint": "Se vuelve a intentar en un minuto",
     "no_history": "Aún sin historial",
-    "no_history_hint": "La tarjeta lee el historial reciente de este sensor y aún no hay ninguno"
+    "no_history_hint": "La tarjeta lee el historial reciente de este sensor y aún no hay ninguno",
+    "this_year": "Este año",
+    "last_month": "El mes pasado",
+    "last_year": "El año pasado",
+    "range_rolling": "Últimos días, semanas o meses",
+    "range_year": "Un año concreto",
+    "editor_year": "Año"
   },
   "readouts": {
     "rising": "subiendo",

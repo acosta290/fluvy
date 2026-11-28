@@ -1957,7 +1957,13 @@
     "read_failed": "Impossibile leggere il registratore",
     "read_failed_hint": "Nuovo tentativo tra un minuto",
     "no_history": "Ancora nessuna cronologia",
-    "no_history_hint": "La scheda legge la cronologia recente di questo sensore, e non c’è ancora nulla di registrato"
+    "no_history_hint": "La scheda legge la cronologia recente di questo sensore, e non c’è ancora nulla di registrato",
+    "this_year": "Quest’anno",
+    "last_month": "Il mese scorso",
+    "last_year": "L’anno scorso",
+    "range_rolling": "Ultimi giorni, settimane o mesi",
+    "range_year": "Un anno a scelta",
+    "editor_year": "Anno"
   },
   "readouts": {
     "rising": "in aumento",

@@ -2,6 +2,7 @@ import { houseZone, wallClock, type HomeAssistant } from '@fluvy/core';
 import {
   bucketSpans,
   daysBack,
+  endOf,
   finite,
   houseWeekday,
   midnightOf,
@@ -340,6 +341,7 @@ export async function readBars(
   const result = await hass.callWS<Record<string, Row[]>>({
     type: 'recorder/statistics_during_period',
     start_time: new Date(stepBefore(hass, step, first)).toISOString(),
+    ...endOf(request),
     statistic_ids: [request.id],
     period: step,
     types: ['state'],

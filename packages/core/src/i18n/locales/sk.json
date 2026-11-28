@@ -2328,7 +2328,13 @@
     "read_failed": "Nepodarilo sa načítať záznamy",
     "read_failed_hint": "Opätovný pokus o minútu",
     "no_history": "Zatiaľ bez histórie",
-    "no_history_hint": "Karta číta nedávnu históriu tohto snímača, no zatiaľ nebola zaznamenaná"
+    "no_history_hint": "Karta číta nedávnu históriu tohto snímača, no zatiaľ nebola zaznamenaná",
+    "this_year": "Tento rok",
+    "last_month": "Minulý mesiac",
+    "last_year": "Minulý rok",
+    "range_rolling": "Posledné dni, týždne alebo mesiace",
+    "range_year": "Zvolený rok",
+    "editor_year": "Rok"
   },
   "energy-balance": {
     "title": "Energetická bilancia",

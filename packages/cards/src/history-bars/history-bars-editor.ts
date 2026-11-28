@@ -43,12 +43,16 @@ import {
 import type { EditorDefaults, FormHelper, RowsListSpec } from '../shared/rows-editor.js';
 import {
   additive,
+  daysOfMonth,
   defaultStat,
   kindOf,
   meterCycle,
+  RANGES,
   RESETS,
   SOURCES,
   STATS,
+  windowOf,
+  type BarsRange,
   type Reset,
   type Source,
   type Stat,
@@ -249,6 +253,27 @@ const SOURCE_WORDS: Readonly<Record<Source, MessageKey>> = {
   auto: 'history-bars.source_auto',
   history: 'history-bars.source_history',
 };
+const RANGE_WORDS: Readonly<Record<BarsRange, MessageKey>> = {
+  rolling: 'history-bars.range_rolling',
+  this_month: 'history-bars.this_month',
+  this_year: 'history-bars.this_year',
+  last_month: 'history-bars.last_month',
+  last_year: 'history-bars.last_year',
+  year: 'history-bars.range_year',
+};
+
+/** The range the editor's card shows (#279): its own, else its last days, weeks or months. */
+const rangeOf = (data: Readonly<Record<string, unknown>>): BarsRange =>
+  RANGES.includes(data['range'] as BarsRange) ? (data['range'] as BarsRange) : 'rolling';
+/** Whether the card shows its last days, weeks or months: what its bars' number, their period and today's bar act on. */
+const rolling = (data: Readonly<Record<string, unknown>>): boolean => rangeOf(data) === 'rolling';
+/** What a bar is: the card's own period, or its range's (a day of a month, a month of a year). */
+const periodOf = (data: Readonly<Record<string, unknown>>, hass?: HomeAssistant): Period =>
+  windowOf(hass, new Date(), rangeOf(data), {
+    period: PERIODS.includes(data['period'] as Period) ? (data['period'] as Period) : 'day',
+    count: 1,
+    year: data['year'],
+  }).period;
 
 /** A choice of the card's own, each value by its word in the editor's language. */
 const wordsField = <V extends string>(
@@ -287,7 +312,7 @@ const formHelpers: FormHelper = (schema, _localize, data, hass) => {
         : strings(language, 'editor_reset_help');
     }
     case 'stat': {
-      const period = (data['period'] ?? 'day') as Period;
+      const period = periodOf(data, hass);
       return data['stat'] === 'state' &&
         kindOf(stateClassOf(hass, id)) === 'counter' &&
         data['reset'] !== period
@@ -310,6 +335,8 @@ export const base: readonly BaseKey[] = [...HEAD_BASE, 'entities'];
 
 export const keys = configKeys<HistoryBarsCardConfig>()([
   'subtitle',
+  'range',
+  'year',
   'days',
   'period',
   'stat',
@@ -382,11 +409,10 @@ export const defaults: EditorDefaults = (config, hass) => {
   // the head the card draws: by the stat and the reset it reads with, as given or by default
   const shown = STATS.includes(config['stat'] as Stat) ? (config['stat'] as Stat) : stat;
   const resets = RESETS.includes(config['reset'] as Reset) ? (config['reset'] as Reset) : 'auto';
-  const period = PERIODS.includes(config['period'] as Period)
-    ? (config['period'] as Period)
-    : 'day';
+  const period = periodOf(config, hass);
   return {
     variant: 'full',
+    range: 'rolling',
     period: 'day',
     days: 7,
     stat,
@@ -395,7 +421,8 @@ export const defaults: EditorDefaults = (config, hass) => {
     include_today: false,
     decimals: '1',
     unit: 'auto',
-    date_format: 'date',
+    // a month's days by their number alone ("3"), every other bar by its date or its month
+    date_format: daysOfMonth(rangeOf(config)) ? 'short' : 'date',
     show_head: true,
     show_values: true,
     show_axis: true,
@@ -422,7 +449,12 @@ export function getConfigForm(): LovelaceConfigForm {
       fieldRow(iconField(), selectField('variant', ['full', 'compact', 'mini'])),
       headFields(),
       ...colourFields(),
-      fieldRow(numberField('days', 1, 92), selectField('period', PERIODS)),
+      // what the bars span (#279): the fields that act on it alone
+      fieldRow(
+        wordsField('range', RANGES, RANGE_WORDS),
+        onlyWhen((data) => rangeOf(data) === 'year', numberField('year', 2000)),
+      ),
+      onlyWhen(rolling, fieldRow(numberField('days', 1, 92), selectField('period', PERIODS))),
       fieldRow(wordsField('stat', STATS, STAT_WORDS), wordsField('reset', RESETS, RESET_WORDS)),
       fieldRow(
         wordsField('source', SOURCES, SOURCE_WORDS),
@@ -432,7 +464,7 @@ export function getConfigForm(): LovelaceConfigForm {
         accentField('negative_color', { item: 'card' }),
         accentField('current_color', { item: 'card' }),
       ),
-      fieldRow(boolField('include_today'), boolField('show_head')),
+      fieldRow(onlyWhen(rolling, boolField('include_today')), boolField('show_head')),
       fieldRow(boolField('show_values'), boolField('show_axis')),
       fieldRow(boolField('show_grid'), boolField('show_dates')),
       boolField('show_facts'),
@@ -468,8 +500,9 @@ export function getConfigForm(): LovelaceConfigForm {
         date_format: 'editor_date_format',
         co2_factor: 'editor_co2_factor',
         price: 'editor_price',
+        year: 'editor_year',
       },
-      {},
+      { range: 'energy-flow.editor_period' },
     ),
     computeHelper: formHelpers,
   };

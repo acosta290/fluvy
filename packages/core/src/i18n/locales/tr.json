@@ -1957,7 +1957,13 @@
     "read_failed": "Kaydedici okunamadı",
     "read_failed_hint": "Bir dakika içinde yeniden denenecek",
     "no_history": "Henüz geçmiş yok",
-    "no_history_hint": "Kart bu sensörün yakın geçmişini okur ve henüz kayıtlı bir şey yok"
+    "no_history_hint": "Kart bu sensörün yakın geçmişini okur ve henüz kayıtlı bir şey yok",
+    "this_year": "Bu yıl",
+    "last_month": "Geçen ay",
+    "last_year": "Geçen yıl",
+    "range_rolling": "Son günler, haftalar veya aylar",
+    "range_year": "Seçilen yıl",
+    "editor_year": "Yıl"
   },
   "readouts": {
     "rising": "yükseliyor",

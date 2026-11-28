@@ -2382,7 +2382,13 @@
     "read_failed": "Kunne ikke læse optageren",
     "read_failed_hint": "Spørger igen om et minut",
     "no_history": "Ingen historik endnu",
-    "no_history_hint": "Kortet læser sensorens seneste historik, og der er ikke registreret noget endnu"
+    "no_history_hint": "Kortet læser sensorens seneste historik, og der er ikke registreret noget endnu",
+    "this_year": "Dette år",
+    "last_month": "Sidste måned",
+    "last_year": "Sidste år",
+    "range_rolling": "Seneste dage, uger eller måneder",
+    "range_year": "Et valgt år",
+    "editor_year": "År"
   },
   "energy-balance": {
     "title": "Energibalance",

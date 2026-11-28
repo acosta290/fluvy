@@ -1874,7 +1874,13 @@
     "read_failed": "Nie udało się odczytać rejestratora",
     "read_failed_hint": "Ponowna próba za minutę",
     "no_history": "Brak historii",
-    "no_history_hint": "Karta czyta najnowszą historię tego czujnika, a nic jeszcze nie zapisano"
+    "no_history_hint": "Karta czyta najnowszą historię tego czujnika, a nic jeszcze nie zapisano",
+    "this_year": "Ten rok",
+    "last_month": "Poprzedni miesiąc",
+    "last_year": "Poprzedni rok",
+    "range_rolling": "Ostatnie dni, tygodnie lub miesiące",
+    "range_year": "Wybrany rok",
+    "editor_year": "Rok"
   },
   "humidity": {
     "dry": "Sucho",

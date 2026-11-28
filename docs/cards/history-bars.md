@@ -49,6 +49,7 @@ color: '#C9A063'
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
+range: rolling
 days: 7
 period: day
 stat: state
@@ -101,6 +102,8 @@ decimals: 1
 | `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `full` | The card’s layout. `full` · `compact` · `mini`. |
+| `range` | `rolling` | What the bars span: the last days, weeks or months (`days` and `period`), this month or this year so far (the one in progress among them), last month or last year whole, or a chosen `year`. `rolling` (Last days, weeks or months) · `this_month` · `this_year` · `last_month` · `last_year` · `year` (A chosen year). |
+| `year` |  | The year `range: year` shows, its twelve months. Left out, last year; this year is the year so far. 2000 or more. |
 | `days` | `7` | How many bars the card draws. 1 to 92. |
 | `period` | `day` | What one bar stands for: a day, a week, or a month. `day` · `week` · `month`. |
 | `stat` | `state` | What each bar shows: what the meter gained, its reading, the mean, the highest or the lowest. `change` (What it gained) · `state` (The reading at the end) · `mean` (The mean) · `max` (The highest reading) · `min` (The lowest reading). |

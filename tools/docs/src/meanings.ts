@@ -514,10 +514,14 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'history-bars.highlight': 'Marks out a bar: the lowest, the highest, both, or the current one.',
   'history-bars.period': 'What one bar stands for: a day, a week, or a month.',
   'history-bars.price': 'The price per unit the money is worked out with.',
+  'history-bars.range':
+    'What the bars span: the last days, weeks or months (`days` and `period`), this month or this year so far (the one in progress among them), last month or last year whole, or a chosen `year`.',
   'history-bars.show_grid': 'Draws gridlines behind the bars.',
   'history-bars.show_head': 'Shows the head’s figures over the bars.',
   'history-bars.source':
     'Reads the bars from Home Assistant’s statistics, or from the sensor’s history.',
+  'history-bars.year':
+    'The year `range: year` shows, its twelve months. Left out, last year; this year is the year so far.',
   'humidity.entity': 'The humidity sensor the card reads.',
   'humidity.temperature_entity': 'The room’s temperature: with it the card can say the dew point.',
   'items.entity': 'The sensor whose attribute holds the list of items.',

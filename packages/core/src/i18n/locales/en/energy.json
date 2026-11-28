@@ -171,7 +171,13 @@
     "read_failed": "Couldn’t read the recorder",
     "read_failed_hint": "Asking again in a minute",
     "no_history": "No history yet",
-    "no_history_hint": "The card reads this sensor’s recent history, and none is recorded yet"
+    "no_history_hint": "The card reads this sensor’s recent history, and none is recorded yet",
+    "this_year": "This year",
+    "last_month": "Last month",
+    "last_year": "Last year",
+    "range_rolling": "Last days, weeks or months",
+    "range_year": "A chosen year",
+    "editor_year": "Year"
   },
   "energy-balance": {
     "title": "Energy balance",

@@ -14,6 +14,8 @@ import {
   kindOf,
   meterCycle,
   questionFor,
+  windowOf,
+  type BarsRange,
   type BarsRequest,
   type Period,
   type Plan,
@@ -110,6 +112,99 @@ describe('the buckets of a period, on the house’s calendar', () => {
     expect(bucketStarts(madrid, now, 'week', 60).finished.length).toBe(52);
     expect(bucketStarts(madrid, now, 'month', 30).finished.length).toBe(24);
     expect(bucketStarts(madrid, now, 'day', 0).finished.length).toBe(0);
+  });
+});
+
+describe('a range’s buckets (#279)', () => {
+  /** Saturday 10 October 2026 in the afternoon, in Madrid. */
+  const now = new Date('2026-10-10T14:00:00Z');
+  const of = (range: BarsRange, year?: unknown, at = now) => {
+    const window = windowOf(madrid, at, range, { period: 'week', count: 5, year });
+    const { finished, current } = bucketStarts(madrid, window.at, window.period, window.count);
+    return {
+      period: window.period,
+      current: window.current,
+      first: finished.length ? ymd(finished[0]!) : null,
+      last: finished.length ? ymd(finished[finished.length - 1]!) : null,
+      count: finished.length,
+      at: ymd(current),
+    };
+  };
+
+  it('rolling: the card’s own days, weeks or months, the one in progress drawn where asked', () => {
+    expect(windowOf(madrid, now, 'rolling', { period: 'week', count: 5 })).toEqual({
+      period: 'week',
+      count: 5,
+      at: now,
+      current: 'asked',
+    });
+  });
+
+  it('this month: a bar a day so far, today’s among them; on the first, today’s alone', () => {
+    expect(of('this_month')).toEqual({
+      period: 'day',
+      current: 'drawn',
+      first: '2026-10-01 00:00',
+      last: '2026-10-09 00:00',
+      count: 9,
+      at: '2026-10-10 00:00',
+    });
+    expect(of('this_month', undefined, new Date('2026-09-30T22:30:00Z'))).toMatchObject({
+      count: 0,
+      at: '2026-10-01 00:00',
+    });
+  });
+
+  it('this year: a bar a month so far, this month’s among them', () => {
+    expect(of('this_year')).toEqual({
+      period: 'month',
+      current: 'drawn',
+      first: '2026-01-01 00:00',
+      last: '2026-09-01 00:00',
+      count: 9,
+      at: '2026-10-01 00:00',
+    });
+  });
+
+  it('last month whole, as long as it was, and nothing in progress after it', () => {
+    expect(of('last_month')).toEqual({
+      period: 'day',
+      current: 'none',
+      first: '2026-09-01 00:00',
+      last: '2026-09-30 00:00',
+      count: 30,
+      at: '2026-10-01 00:00',
+    });
+    // a leap February, and the month before a clock change
+    expect(of('last_month', undefined, new Date('2028-03-15T12:00:00Z'))).toMatchObject({
+      first: '2028-02-01 00:00',
+      count: 29,
+    });
+    expect(of('last_month', undefined, new Date('2026-11-02T12:00:00Z'))).toMatchObject({
+      first: '2026-10-01 00:00',
+      last: '2026-10-31 00:00',
+      count: 31,
+      at: '2026-11-01 00:00',
+    });
+  });
+
+  it('a year gone by: its twelve months; left out, last year; this year or one to come, the year in course', () => {
+    const year2025 = {
+      period: 'month',
+      current: 'none',
+      first: '2025-01-01 00:00',
+      last: '2025-12-01 00:00',
+      count: 12,
+      at: '2026-01-01 00:00',
+    };
+    expect(of('year', 2025)).toEqual(year2025);
+    expect(of('year', '2025')).toEqual(year2025);
+    expect(of('last_year')).toEqual(year2025);
+    expect(of('year')).toEqual(year2025);
+    expect(of('year', 2019)).toMatchObject({ first: '2019-01-01 00:00', at: '2020-01-01 00:00' });
+    expect(of('year', 2026)).toEqual(of('this_year'));
+    expect(of('year', 2031)).toEqual(of('this_year'));
+    expect(of('year', 'last')).toEqual(year2025);
   });
 });
 
@@ -328,6 +423,28 @@ describe('asking the recorder', () => {
     expect(barsKey(madrid, { ...request, unit: 'kWh', now: before })).not.toBe(
       barsKey(madrid, { ...request, unit: 'kWh', now: after }),
     );
+  });
+
+  it('asks a span gone by up to its end, and keeps it apart from a window that runs to now (#279)', async () => {
+    const { hass, asked } = recorder({ 'sensor.solar': [] });
+    const jan = new Date('2025-12-31T23:00:00Z');
+    await fetchBars(hass, {
+      ...request,
+      period: 'month',
+      count: 12,
+      unit: 'kWh',
+      now: jan,
+      ended: true,
+    });
+    expect(asked[0]).toMatchObject({
+      start_time: '2024-12-31T23:00:00.000Z',
+      end_time: '2025-12-31T23:00:00.000Z',
+      period: 'month',
+    });
+    const rolling = { ...request, period: 'month' as const, count: 12, unit: 'kWh', now: jan };
+    expect(barsKey(madrid, rolling)).not.toBe(barsKey(madrid, { ...rolling, ended: true }));
+    await fetchBars(hass, rolling);
+    expect(asked[1]).not.toHaveProperty('end_time');
   });
 
   it('answers null for a sensor the recorder knows nothing of', async () => {

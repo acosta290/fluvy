@@ -2251,7 +2251,13 @@
     "read_failed": "レコーダーを読み取れませんでした",
     "read_failed_hint": "1分後に再試行します",
     "no_history": "履歴はまだありません",
-    "no_history_hint": "このカードはセンサーの直近の履歴を読みますが、まだ何も記録されていません"
+    "no_history_hint": "このカードはセンサーの直近の履歴を読みますが、まだ何も記録されていません",
+    "this_year": "今年",
+    "last_month": "先月",
+    "last_year": "昨年",
+    "range_rolling": "過去の日・週・月",
+    "range_year": "指定した年",
+    "editor_year": "年"
   },
   "energy-balance": {
     "title": "エネルギー収支",

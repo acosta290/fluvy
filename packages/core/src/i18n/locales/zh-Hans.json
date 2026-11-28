@@ -2278,7 +2278,13 @@
     "read_failed": "无法读取记录器",
     "read_failed_hint": "一分钟后重试",
     "no_history": "暂无历史",
-    "no_history_hint": "卡片读取该传感器最近的历史，但尚无记录"
+    "no_history_hint": "卡片读取该传感器最近的历史，但尚无记录",
+    "this_year": "今年",
+    "last_month": "上月",
+    "last_year": "去年",
+    "range_rolling": "近几天、几周或几个月",
+    "range_year": "指定年份",
+    "editor_year": "年份"
   },
   "energy-balance": {
     "title": "能量平衡",

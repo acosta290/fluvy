@@ -309,7 +309,8 @@ const factLabel = (fact: unknown): number => {
 /**
  * What a fact's figure runs to (20/600 tabular digits about 13.5 px each, the decimal point 6.5, as measured; its
  * unit 13/500 about 8 px a character, 4 after the figure): a bucket's whole digits by the bar's period (a day's tens,
- * a week's hundreds, a month's thousands; a total one more), the kind's decimals and unit, or the item's own.
+ * a week's hundreds, a month's thousands; a total one more; a month's range is days, a year's months, #279), the
+ * kind's decimals and unit, or the item's own.
  */
 const BARS_DIGIT = 13.5;
 const BARS_POINT = 6.5;
@@ -329,7 +330,13 @@ const factFigure = (fact: unknown, config: LovelaceCardConfig): number => {
     unknown
   >;
   const kind = String(item['kind']);
-  const bucket = BARS_WHOLE[String(config['period'] ?? 'day')] ?? 2;
+  const range = String(config['range']);
+  const period = range.includes('month')
+    ? 'day'
+    : range.includes('year')
+      ? 'month'
+      : config['period'];
+  const bucket = BARS_WHOLE[String(period ?? 'day')] ?? 2;
   const unit = typeof config['unit'] === 'string' ? config['unit'].length : 3;
   const [whole, decimals, chars] =
     BARS_FIGURES[kind] ??
