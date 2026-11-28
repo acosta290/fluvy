@@ -108,8 +108,9 @@ export interface ActionConfig {
 /** A call to Home Assistant: a service of a domain, and its data where it takes any. */
 export type HassCall = readonly [domain: string, service: string, data?: Record<string, unknown>];
 
-/** The bits of `supported_features` a toggle reads: a climate that turns off, a water heater on and off, a player on. */
+/** The bits of `supported_features` a toggle reads: a climate off and on, a water heater on and off, a player on. */
 const CLIMATE_TURN_OFF = 128;
+const CLIMATE_TURN_ON = 256;
 const WATER_HEATER_ON_OFF = 8;
 const MEDIA_TURN_ON = 128;
 
@@ -143,11 +144,28 @@ export function offCall(view: EntityView): HassCall | undefined {
 }
 
 /**
+ * The call that turns a thermostat that is off on: its domain's `turn_on`, but for a climate that says it has none
+ * (Home Assistant refuses it there), which goes to the mode Home Assistant's own `turn_on` would set — the other of
+ * its two modes where one is Off, else heat and cool, heat, cool — and has none where it offers none of them. One that
+ * cannot be read keeps `turn_on`, its control disabled as it was.
+ */
+function onCall(view: EntityView): HassCall | undefined {
+  if (view.domain !== 'climate' || view.status !== 'ok' || view.supports(CLIMATE_TURN_ON))
+    return [view.domain, 'turn_on'];
+  const modes = view.attr<unknown[]>('hvac_modes') ?? [];
+  const mode =
+    modes.length === 2 && modes.includes('off')
+      ? modes.find((other) => other !== 'off')
+      : ['heat_cool', 'heat', 'cool'].find((other) => modes.includes(other));
+  return typeof mode === 'string' ? ['climate', 'set_hvac_mode', { hvac_mode: mode }] : undefined;
+}
+
+/**
  * The call a toggle is, as Home Assistant's own cards decide it: what is off, closed or locked comes on, anything else
  * goes off (a state not known comes on), each by its domain's own service — a cover or a valve opens, a lock unlocks,
- * a running thermostat goes off as it takes it (`offCall`), a vacuum and a mower start or pause, a player asleep wakes
- * where it can, else plays or pauses — never a blind `homeassistant.toggle`. None where nothing turns it off: a
- * thermostat with neither its own off nor an Off mode.
+ * a thermostat comes on and goes off as it takes it (`onCall`, `offCall`), a vacuum and a mower start or pause, a
+ * player asleep wakes where it can, else plays or pauses — never a blind `homeassistant.toggle`. None where nothing
+ * turns it off: a thermostat with neither its own off nor an Off mode; nor where nothing turns it on.
  */
 export function toggleService(hass: HomeAssistant, entityId: string): HassCall | undefined {
   const view = resolveEntity(hass, entityId);
@@ -171,7 +189,7 @@ export function toggleService(hass: HomeAssistant, entityId: string): HassCall |
       ];
     case 'climate':
     case 'water_heater':
-      return comesOn ? [domain, onOff] : offCall(view);
+      return comesOn ? onCall(view) : offCall(view);
     case 'scene':
     case 'script':
       return [domain, 'turn_on'];

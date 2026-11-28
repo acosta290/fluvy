@@ -599,6 +599,54 @@ describe('a toggle, as Home Assistant’s own cards decide it (#252)', () => {
     ).toBe(true);
   });
 
+  it('turns on a climate that says it has no turn_on as Home Assistant’s own turn_on would, else not at all', async () => {
+    const on = (hvac_modes: readonly string[], supported_features = 128) =>
+      toggleService(
+        house({ 'climate.den': ['off', { hvac_modes, supported_features }] }),
+        'climate.den',
+      );
+    // the other of its two modes, one of them Off
+    expect(on(['off', 'cool'])).toEqual(['climate', 'set_hvac_mode', { hvac_mode: 'cool' }]);
+    expect(on(['off', 'dry'])).toEqual(['climate', 'set_hvac_mode', { hvac_mode: 'dry' }]);
+    // else heat and cool, heat, cool, in that order
+    expect(on(['off', 'auto', 'cool', 'heat', 'heat_cool'])).toEqual([
+      'climate',
+      'set_hvac_mode',
+      { hvac_mode: 'heat_cool' },
+    ]);
+    expect(on(['off', 'auto', 'cool', 'heat'])).toEqual([
+      'climate',
+      'set_hvac_mode',
+      { hvac_mode: 'heat' },
+    ]);
+    expect(on(['off', 'fan_only', 'cool'])).toEqual([
+      'climate',
+      'set_hvac_mode',
+      { hvac_mode: 'cool' },
+    ]);
+    // nothing of those: no call, and no button
+    expect(on(['off', 'auto', 'dry'])).toBeUndefined();
+    const fan = house({ 'climate.den': ['off', { hvac_modes: ['off', 'auto', 'fan_only'] }] });
+    expect(actionRuns({ action: 'toggle' }, 'climate.den', fan)).toBe(false);
+    // one that says it turns on still does, and one out of reach keeps it, disabled as it was
+    expect(on(['off', 'heat'], 128 + 256)).toEqual(['climate', 'turn_on']);
+    expect(
+      toggleService(house({ 'climate.den': ['unavailable', { hvac_modes: [] }] }), 'climate.den'),
+    ).toEqual(['climate', 'turn_on']);
+    await runAction(
+      card,
+      house({ 'climate.den': ['off', MODES] }),
+      { action: 'toggle' },
+      'climate.den',
+    );
+    expect(callService).toHaveBeenCalledExactlyOnceWith(
+      'climate',
+      'set_hvac_mode',
+      { hvac_mode: 'heat' },
+      { entity_id: 'climate.den' },
+    );
+  });
+
   it('a tap on a cooling unit turns it off, not on', async () => {
     await runAction(
       card,
