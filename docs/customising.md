@@ -109,9 +109,10 @@ tap_action:
 
 A row's switch (the Entities and Water & gas cards) and a round of the [Rounds](cards/rounds.md) card, where it names
 no tap, flip only what a second tap undoes: lights, switches, fans, blinds, valves, humidifiers, sirens, automations,
-remotes, groups (and a lock, as above). A vacuum, a player, a scene, a script and a button open their details there; a
-room's quick action, a [greeting](cards/hello.md)'s, and an entity among a [Vehicle](cards/vehicle.md) card's controls
-or quick actions, runs what it stands for (a scene, a vacuum, a player, a script).
+remotes, groups (and a lock, as above), as the quick actions of the Vacuum, Lock and Alarm cards do. A vacuum, a
+player, a scene, a script and a button open their details there; a room's quick action, a
+[greeting](cards/hello.md)'s, an entity among a [Vehicle](cards/vehicle.md) card's controls or quick actions, and a
+card's own `buttons`, runs what it stands for (a scene, a vacuum, a player, a script).
 
 **The greeting's parts** answer on their own once an action is set: `weather_tap_action`, `weather_hold_action` and
 `weather_double_tap_action` run for its weather entity, `date_tap_action` and its kin for what needs none (a calendar's
@@ -462,6 +463,40 @@ rows:
 - A button, a script or a scene opens its details until its row's `tap_action` says `toggle`, so a slip never runs it.
 - The compact Light, Fan and Cover cards and the mini player draw no rows. With `when_off: essentials`, a fan's and a
   thermostat's rows wait for it to run, as its presets do.
+
+## Parts in your own order, buttons and small icons
+
+The Vehicle, Vacuum, Lock and Alarm cards take three more keys, each changing nothing until it is written:
+
+```yaml
+type: custom:fluvy-vacuum-card
+entity: vacuum.robot
+sections: [head, battery, readouts, suction, controls, buttons, drive, quick_actions]
+buttons:
+  - entity: button.robot_empty_bin # pressed
+    name: Empty bin
+  - entity: switch.robot_do_not_disturb # switched
+  - entity: script.clean_the_kitchen # run
+    confirm: true # asks first
+  - name: Hallway
+    icon: mdi:door
+    tap_action: { action: navigate, navigation_path: /dashboard-home/hallway }
+quick_actions:
+  - sensor.robot_filter_left
+  - binary_sensor.robot_bin_full
+show_quick_states: true
+```
+
+- `sections` lists the card's parts in the order they are drawn; a part left out is not drawn. The Vacuum card's are
+  `head`, `map`, `presets`, `readouts`, `battery`, `controls`, `buttons`, `suction`, `rows`, `quick_actions` and
+  `drive` (the drive pad in a place of its own, its first press starting remote control); the Lock card's `head`,
+  `controls` (its slide), `open` (the latch), `buttons`, `rows`, `quick_actions`; the Alarm card's `head`, `modes`,
+  `buttons`, `rows`, `quick_actions`. The Vehicle card's are in [its page](cards/vehicle.md).
+- `buttons` are keys under the card's commands, each a round with its name: an entity is pressed, switched or run by
+  what it is, an action runs as it says. Each takes `name`, `icon`, `color`, `confirm` and its own actions.
+- `quick_actions` are small rounds across the card, lit while on: a tap switches what is safe to switch, a hold opens
+  the details. They take what a [Rounds](cards/rounds.md) card's rounds take, and `show_quick_states` and
+  `quick_state_position` say their states, as a room's do.
 
 ## Sections and rows on a condition
 

@@ -4226,6 +4226,45 @@ Return to dock are in the row), the compact card's pad in a sheet.
   playground's `vacuum` sheet draws the mode held (`_drive`) and the sheet docked (`_sheet`), and
   `interactions-vacuum.mjs` drives it in a browser: the card's height before and in the mode, a held arrow, Done.
 
+## A card's parts in its own order, its own keys and small icons (1.27, #284)
+
+Asked by @SentinelXS: the Vehicle card's three options on every card of one device. Each is off until a config writes
+it, and the card without them is the card of 1.26 to the pixel. One engine for all of them: what every page carries
+(`shared/parts.ts`: the parts a config draws, what they add to its height, from the config alone), what draws the keys
+and the rounds (`shared/buttons.ts`, with the rounds' chunk, fetched by the first card that names one) and their
+editor (`shared/parts-editor.ts`, with the forms).
+
+- **The parts** (`sections`): the card's parts as a list, drawn in its order, each once; a part left out is not drawn,
+  a name the card does not know is dropped, an empty list names none. A `show_…: false` still hides a part the list
+  names. Every part stands 16 under the one before and the first at the card's padding, whatever it holds over its own
+  top (a label, a row of chips: the card's own rule says it), a head that is not first 16 under what it follows as any
+  part (`is-ordered`, `orderedStyles`): the height is the parts' own sum in any order (`partsHeight`), a head left
+  with nothing in it adding nothing. In the editor the list is dragged into order and offers the parts the card can
+  draw for its config, today's order shown until one is chosen; a part's own switch steps aside while the list is
+  set, and stays while it is off.
+- **The keys** (`buttons`): under the card's commands, the Vehicle card's control cell — a 44 round and its name 4
+  under it in 12/500, equal cells across the column, touching, rows as even as they come and the shorter last row
+  centred (`keysRow`; the Vehicle card's controls are this drawing). An entity's key is drawn as every round is: lit in
+  its tone or its colour while on, the dashed circle out of reach, a tap that presses a button, runs a script or a
+  scene and switches what switches, else its details; `confirm: true` asks first. An action's key (no entity) is never
+  lit: its colour is its glyph's at rest, its tap and hold its own. The name is a person's own text: it ends in an
+  ellipsis where its cell is narrower, never widening a cell (five a row at a 360 column, 64 tall, 12 between rows).
+- **The small icons** (`quick_actions`): the Vehicle card's line of rounds across the column (`roundsAcross`), 16 under
+  what they follow, 44 tall or 64 with their states under them, lit by their state; a tap switches what is safe to
+  switch (a round's own rule, a lock asking before it unlocks), a hold opens the details.
+- **Vacuum**: `head`, `map`, `presets`, `readouts`, `battery`, `controls`, `buttons`, `suction`, `rows`,
+  `quick_actions`, `drive`; the compact card's are its head, its commands, the keys and the small icons. The battery, the
+  commands, the keys and the suction that follow one another are the robot's body (`.vc-body`): the Drive command's pad
+  takes the room of the battery and the suction of the body its commands stand in, the commands and the keys stepping
+  under it, else opens in its sheet. **`drive` named is the pad in a place of its own**: the ring at the column's
+  width (176 at most, 192 with its 16), at rest, the focus never taken: its first press starts remote control and is
+  one step once the robot has answered, and ten seconds after the last it rests again; still while the robot is out of
+  reach; in a column too narrow for its 144 the Drive command across it opens the sheet. The Drive command leaves the
+  row: the pad is there.
+- **Lock**: `head`, `controls` (the slide), `open` (the latch's Open door, where the lock has one), `buttons`, `rows`,
+  `quick_actions`. **Alarm**: `head`, `modes` (their label and tiles, the compact card's chips), `buttons`, `rows`,
+  `quick_actions`. The keypad is a sheet, never a part.
+
 ## A remote's controller buttons (1.26, #255)
 
 The TV remote card's `gamepad` group, for a console (an Xbox; Android TV Remote takes the same keys as its gamepad

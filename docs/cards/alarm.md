@@ -43,6 +43,10 @@ show_badge: true
 name_lines: 1
 # subtitle:
 variant: tiles
+# sections:
+#   - head
+#   - modes
+#   - rows
 # modes:
 show_rows: true
 rows:
@@ -70,6 +74,8 @@ rows:
 #   action: none
 # icon_double_tap_action:
 #   action: none
+# buttons:
+# quick_actions:
 ```
 
 ## Options
@@ -81,12 +87,17 @@ rows:
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `variant` | `tiles` | The card’s layout. `tiles` · `compact`. |
+| `sections` | `head`, `modes` | The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand. Any of `head` · `modes` (Mode) · `buttons` · `rows` · `quick_actions`. |
 | `modes` | what the device offers | The modes the card offers, in this order; left out, every mode the device has. Any of `disarm` · `arm_home` (Home) · `arm_away` (Away) · `arm_night` (Night) · `arm_vacation` (Vacation) · `arm_custom_bypass` (Custom). |
 | `show_rows` | `true` | Shows the rows under the main control. |
+| `show_quick_states` | `false` | Shows every quick action’s state in its round, unless the action says otherwise. |
+| `quick_state_position` | `under` | Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider. `under` · `beside`. |
 | `tint` | `off` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `off` (Never) · `on` (When active) · `always`. |
 | `tint_style` | `wash` | How the colour is shown: a wash over the card, the card’s edge, or the control alone. `wash` · `edge` · `control`. |
 | `state_colors` |  | A colour for each of the device’s states, held under this key: a tone, none, or a colour of your own. Its keys: `disarmed` · `armed_home` · `armed_away` · `armed_night` · `armed_vacation` · `armed_custom_bypass` · `arming` · `pending` · `triggered`. |
 | [`rows`](#rows) |  | Rows of other entities under the alarm’s modes, such as its sensors. A list: [its items](#rows). |
+| [`buttons`](#buttons) |  | Keys of your own under the card’s commands, each a round with its name: an entity pressed, switched or run by what it is, or an action. A list: [its items](#buttons). |
+| [`quick_actions`](#quick_actions) |  | Small rounds across the card, each an entity with its own icon, colour and actions, lit while on: a tap switches what is safe to switch, a hold opens its details. A list: [its items](#quick_actions). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
@@ -134,6 +145,45 @@ An item is an entity id, or a map with `entity` and any of these fields.
 | `labels` | Names of your own for the options. |
 | `tone` | The item’s colour from the palette’s tones. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` | The item’s colour, in place of the one the card gives it. |
+| **Interactions** |  |
+| `tap_action` | What a tap on the item does. |
+| `hold_action` | What a long press on the item does. |
+| `double_tap_action` | What two taps on the item do. |
+
+### `buttons`
+
+An item is an entity id, or a map with `entity` and any of these fields.
+
+| Field | What it does |
+| --- | --- |
+| `entity` | The entity the item shows. |
+| `name` | The item’s own name, in place of the one the card would give it. |
+| `icon` | The item’s own icon, in place of the one the card would give it. |
+| `color` | The item’s colour, in place of the one the card gives it. |
+| `confirm` | Asks before the control acts. `true` or `false`. |
+| **Interactions** |  |
+| `tap_action` | What a tap on the item does. |
+| `hold_action` | What a long press on the item does. |
+| `double_tap_action` | What two taps on the item do. |
+
+### `quick_actions`
+
+An item is an entity id, or a map with `entity` and any of these fields.
+
+| Field | What it does |
+| --- | --- |
+| `entity` | The entity the item shows. |
+| `name` | The item’s own name, in place of the one the card would give it. |
+| `icon` | The item’s own icon, in place of the one the card would give it. |
+| `tone` | The item’s colour from the palette’s tones. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
+| `color` | The item’s colour, in place of the one the card gives it. |
+| `show_state` | Empty: the card’s. `true` (On) · `false` (Off). |
+| `gauge` | Draws the round’s reading on it as a gauge: an arc round its edge, an arc from zero, a sector or a flood. `arc` · `zero` (From zero) · `sector` · `fill`. |
+| `min` | The bottom of the row’s bar: a figure, an entity or a template. |
+| `max` | The top of the row’s bar: a figure, an entity or a template. |
+| `attribute` | The attribute that is compared, in place of the state. |
+| `decimals` | How many decimals the figure has. 0 to 3. |
+| `thresholds` | Thresholds of the item’s own: values past which its reading takes a colour. |
 | **Interactions** |  |
 | `tap_action` | What a tap on the item does. |
 | `hold_action` | What a long press on the item does. |

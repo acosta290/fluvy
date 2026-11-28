@@ -24,12 +24,13 @@ describe('the lock card’s editor', () => {
     });
 
   it('offers its rows on the full card, and none on the compact one, which draws none', async () => {
+    // the person's own keys and the quick actions on both (#284)
     const full = await editor({ rows: ['binary_sensor.door'] });
     expect(shownNames(cardForm(full).schema)).toContain('show_rows');
-    expect(listTitles(full)).toEqual(['Rows']);
+    expect(listTitles(full)).toEqual(['Rows', 'Buttons', 'Quick actions']);
     const compact = await editor({ variant: 'compact', rows: ['binary_sensor.door'] });
     expect(shownNames(cardForm(compact).schema)).not.toContain('show_rows');
-    expect(listTitles(compact)).toEqual([]);
+    expect(listTitles(compact)).toEqual(['Buttons', 'Quick actions']);
   });
 
   it('offers a colour for each of its states, in Home Assistant’s words, and writes those chosen alone (1.22, #196)', async () => {

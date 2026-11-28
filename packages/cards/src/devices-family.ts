@@ -1,17 +1,8 @@
 import type { LovelaceCardConfig } from '@fluvy/core';
 import type { FamilyEntry } from './energy-family.js';
 import { columnsOf } from './shared/config.js';
-import { headlessOf, muted } from './shared/head-lines.js';
-import {
-  COLUMN,
-  COMPACT,
-  EMPTY,
-  HEAD,
-  optionBlock,
-  ROW,
-  rowsOf,
-  rowsUnder,
-} from './shared/heights.js';
+import { COLUMN, EMPTY, HEAD, optionBlock, ROW, rowsOf, rowsUnder } from './shared/heights.js';
+import { deviceHeights, deviceParts, partsHeight, partsOf } from './shared/parts.js';
 
 /**
  * The security and devices family (the lock, the alarm and its keypad, the camera, the cameras, the 3D printer), announced at start and defined
@@ -20,13 +11,45 @@ import {
  */
 
 /**
- * The lock: the compact head and its slide, the latch's row (16 + 44) where the lock has one (`latch`: `lock.open`,
- * as the house describes it — `house-heights.ts`; none where it is not there to say), then its rows; a head left with
- * nothing in it goes, with the 16 under it (#259).
+ * The Lock card's parts (#284), as `sections` names them, in the order it draws them where a config names none: its
+ * head, its slide (`controls`), the latch's Open door (`open`, where the lock has one), the person's own keys, its extra
+ * rows, the quick actions.
+ */
+export const LOCK_SECTIONS = [
+  'head',
+  'controls',
+  'open',
+  'buttons',
+  'rows',
+  'quick_actions',
+] as const;
+export type LockSection = (typeof LOCK_SECTIONS)[number];
+
+/**
+ * The parts a lock's config draws, in its order (#284): the ones `sections` names, each once, else its head, its slide,
+ * the latch, the keys under them, its rows and the quick actions; the compact card has no latch and no rows.
+ */
+export function lockSections(config: LovelaceCardConfig): LockSection[] {
+  const full = config['variant'] !== 'compact';
+  return partsOf(config, LOCK_SECTIONS, {
+    ...deviceParts(config, full),
+    controls: true,
+    open: full,
+  });
+}
+
+/**
+ * The lock: its parts (`lockSections`), 16 apart, in any order (#284): the head and its slide (44 each), the latch's
+ * row (44) where the lock has one (`latch`: `lock.open`, as the house describes it — `house-heights.ts`; none where it
+ * is not there to say), its rows, the keys, the quick actions; a head left with nothing in it goes, with the 16 under
+ * it (#259).
  */
 export const lockHeight = (config: LovelaceCardConfig, latch = false): number =>
-  (config['variant'] === 'compact' ? COMPACT : COMPACT + (latch ? 60 : 0) + rowsUnder(config)) -
-  headlessOf(config, muted(config), 16);
+  partsHeight(lockSections(config), {
+    ...deviceHeights(config),
+    controls: 44,
+    open: latch ? 44 : null,
+  });
 
 /** A panel's arm modes by their `supported_features` bits; disarm every panel has. */
 const ARM_BITS: Readonly<Record<string, number>> = {
@@ -53,17 +76,38 @@ const alarmModes = (config: LovelaceCardConfig, features: number): number => {
 };
 
 /**
- * The alarm: the head, then the modes as option tiles under their label (a row of three; two rows for a panel
- * that arms four ways or more), then its rows; the compact card is one row. The panel's `features` are the house's
- * (`house-heights.ts`). A head left with nothing in it goes, with the 16 under it (#259).
+ * The Alarm card's parts (#284), as `sections` names them, in the order it draws them where a config names none: its
+ * head, its modes (`modes`: the tiles under their label, the compact card's chips), the person's own keys, its extra
+ * rows, the quick actions.
+ */
+export const ALARM_SECTIONS = ['head', 'modes', 'buttons', 'rows', 'quick_actions'] as const;
+export type AlarmSection = (typeof ALARM_SECTIONS)[number];
+
+/**
+ * The parts an alarm's config draws, in its order (#284): the ones `sections` names, each once, else its head, its
+ * modes, the keys under them, its rows and the quick actions; the compact card has no rows.
+ */
+export function alarmSections(config: LovelaceCardConfig): AlarmSection[] {
+  return partsOf(config, ALARM_SECTIONS, {
+    ...deviceParts(config, config['variant'] !== 'compact'),
+    modes: true,
+  });
+}
+
+/**
+ * The alarm: its parts (`alarmSections`), 16 apart, in any order (#284): the head; the modes as option tiles under
+ * their label (a row of three; two rows for a panel that arms four ways or more), the compact card's one row of chips;
+ * its rows, the keys, the quick actions. The panel's `features` are the house's (`house-heights.ts`). A head left with
+ * nothing in it goes, with the 16 under it (#259).
  */
 export const alarmHeight = (config: LovelaceCardConfig, features = 0): number =>
-  (config['variant'] === 'compact'
-    ? COMPACT
-    : 64 +
-      optionBlock(rowsOf(Math.max(1, alarmModes(config, features)), 3)) +
-      rowsUnder(config) +
-      20) - headlessOf(config, muted(config), 16);
+  partsHeight(alarmSections(config), {
+    ...deviceHeights(config),
+    modes:
+      config['variant'] === 'compact'
+        ? 44
+        : optionBlock(rowsOf(Math.max(1, alarmModes(config, features)), 3)) - 16,
+  });
 
 /** The shapes a camera's picture can take (`aspect_ratio`): width over height; `native` is the camera's own. */
 export const CAMERA_RATIOS = ['16:9', '4:3', '3:2', '1:1', '2:1', '21:9', 'native'] as const;

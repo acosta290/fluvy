@@ -376,10 +376,12 @@ describe('the editors (#204)', () => {
         for (const field of Object.values(own)) expect(field.helper).toBeUndefined();
       }
     // a round's gauge takes thresholds too (1.26, #257): the rounds' one form, on the cards that list them, the
-    // greeting among them (#260)
+    // greeting among them (#260), and the cards of one device's quick actions (#284)
     expect(taken.sort()).toEqual([
+      'fluvy-alarm-card quick_actions',
       'fluvy-chart-card series',
       'fluvy-hello-card quick_actions',
+      'fluvy-lock-card quick_actions',
       'fluvy-readouts-card rows',
       'fluvy-room-card quick_actions',
       'fluvy-room-card tiles',
@@ -387,6 +389,7 @@ describe('the editors (#204)', () => {
       'fluvy-stat-tiles-card rows',
       'fluvy-stat-tiles-card tiles',
       'fluvy-tiles-card tiles',
+      'fluvy-vacuum-card quick_actions',
       'fluvy-vehicle-card quick_actions',
     ]);
   });

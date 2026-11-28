@@ -4,7 +4,6 @@ import {
   stateText,
   strings,
   type EntityView,
-  type LovelaceConfigForm,
   type LovelaceGridOptions,
 } from '@fluvy/core';
 
@@ -35,38 +34,35 @@ import { keyed } from 'lit/directives/keyed.js';
 
 import '../alarm/keypad.js';
 import type { FluvyKeypad } from '../alarm/keypad.js';
-import { BADGE_BASE, Card } from '../shared/base.js';
-
+import { Card, type CardEditor } from '../shared/base.js';
 import {
-  actionFields,
-  colourFields,
-  entityField,
-  fieldRow,
-  formLabels,
-  nameIconFields,
-  ownTextField,
-  rowsFields,
-  rowsList,
-  selectField,
-  headFields,
-  stateLabels,
-  stateTintFields,
-} from '../shared/form.js';
+  buttonsPart,
+  orderedStyles,
+  partsEntities,
+  quickPart,
+  roundsHost,
+  type PartsConfig,
+} from '../shared/buttons.js';
 
 import { changedLine, changedShort, RowsCard, type RowsCardConfig } from './rows.js';
 import { muted } from '../shared/head-lines.js';
-import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
-import { configKeys, ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
+import { ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
+import { ordersParts } from '../shared/parts.js';
 import { rowEndStyles } from '../shared/row-end.js';
-import { stateLook, STATE_TINT_KEYS, tintOf, type StateTintConfig } from '../shared/state-tint.js';
-import { lockHeight } from '../devices-family.js';
+import { stateLook, tintOf, type StateTintConfig } from '../shared/state-tint.js';
+import { lockHeight, lockSections, type LockSection } from '../devices-family.js';
 
 const s = strings('lock');
 
-export interface LockCardConfig extends RowsCardConfig, StateTintConfig {
+export interface LockCardConfig extends RowsCardConfig, StateTintConfig, PartsConfig {
   subtitle?: string;
   /** `full` (default): the slide and the rows. `compact`: the head and the slide. */
   variant?: 'full' | 'compact';
+  /**
+   * The card's parts in an order of its own (#284): its head, its slide (`controls`), the latch's Open door (`open`),
+   * its rows, the person's own keys and the quick actions; those named are drawn, in that order, the rest are not.
+   */
+  sections?: readonly LockSection[];
 }
 
 type LockService = 'lock' | 'unlock' | 'open';
@@ -83,11 +79,6 @@ const CONFIRM_MS = 2000;
 const KNOB_BOX = 44;
 /** A `code_format` that only admits digits: `^\d{4}$`, `\d+`, `^[0-9]{4,8}$`. Anything else needs a real text field. */
 const NUMERIC = /^\^?(?:\\d|\[0-9\])(?:\{(\d+)(?:,(\d*))?\}|[+*])?\$?$/;
-/** A lock's states, as Home Assistant writes them: what the editor offers a colour for. */
-const STATES = ['locked', 'unlocked', 'locking', 'unlocking', 'open', 'opening', 'jammed'];
-/** Whether the card draws rows at all (the editor offers them only then): the compact card draws none. */
-const drawsRows = ({ variant }: Readonly<Record<string, unknown>>): boolean =>
-  variant !== 'compact';
 
 /**
  * The lock: one deliberate gesture and nothing else. The knob starts at the true start of a 44 px
@@ -107,6 +98,7 @@ export class FluvyLockCard extends RowsCard<LockCardConfig> {
     ...(Card.styles as CSSResultGroup[]),
     sheetStyles.devices,
     rowEndStyles,
+    orderedStyles,
     css`
       .dv-card {
         width: auto;
@@ -208,32 +200,11 @@ export class FluvyLockCard extends RowsCard<LockCardConfig> {
     this.confirming_ = false;
   }
 
-  static override base = BADGE_BASE;
-  static override keys = configKeys<LockCardConfig>()([
-    'rows',
-    'show_rows',
-    'subtitle',
-    'variant',
-    ...STATE_TINT_KEYS,
-  ]);
-  static override lists: readonly RowsListSpec[] = [rowsList(drawsRows)];
   static override aliases: AliasSpec = { items: { rows: ITEM_ALIASES } };
-  /** What the editor shows where the config says nothing: what the card does then. */
-  static override defaults: EditorDefaults = () => ({ variant: 'full', show_rows: true });
-  static override getConfigForm(): LovelaceConfigForm {
-    return {
-      schema: [
-        entityField(['lock']),
-        nameIconFields(),
-        headFields({ badge: true }),
-        fieldRow(ownTextField('subtitle'), selectField('variant', ['full', 'compact'])),
-        ...rowsFields(drawsRows),
-        ...colourFields(),
-        ...stateTintFields(STATES),
-        actionFields({ icon: true }),
-      ],
-      ...stateLabels(formLabels({}), STATES, 'lock'),
-    };
+
+  /** The card's editor (its parts', its keys' and its rounds' lists among it): fetched with the visual editor. */
+  static override editor(): Promise<CardEditor> {
+    return import('./lock-editor.js');
   }
 
   static getStubConfig(_hass: unknown, entities: readonly string[]): LockCardConfig {
@@ -241,6 +212,11 @@ export class FluvyLockCard extends RowsCard<LockCardConfig> {
       type: 'custom:fluvy-lock-card',
       entity: entities.find((id) => id.startsWith('lock.')) ?? '',
     };
+  }
+
+  /** The card's entity, its rows', and its keys' and its quick actions' (#284). */
+  protected override watched(): readonly string[] {
+    return [...super.watched(), ...(this.config ? partsEntities(this.config) : [])];
   }
 
   protected override prepare(config: LockCardConfig): LockCardConfig {
@@ -583,14 +559,14 @@ export class FluvyLockCard extends RowsCard<LockCardConfig> {
       ...this.subtitle(changedLine(this.hass, view), changedShort(this.hass, view)),
       badge: { text: shown, tone, lead: true },
     });
-    return html`<article
-        class="fv-card dv-card ${unusable ? 'is-unavailable is-off' : ''} ${tinted.cls}"
-        data-card
-        data-accent=${colour.accent ?? nothing}
-        data-surface=${tinted.surface}
-        data-edge=${tinted.edge}
-      >
-        ${head({
+    const host = {
+      ...roundsHost(this, this.controlHost, this.headFit.ruler),
+      width: this.contentWidth,
+    };
+    // what each part draws (#284): the slide is the lock's control, the latch's Open door its own where it has one
+    const parts: Readonly<Record<LockSection, () => TemplateResult | typeof nothing>> = {
+      head: () =>
+        head({
           icon: fitted.icon ? (this.config?.icon ?? (atStart ? 'lock' : 'unlock')) : null,
           tone,
           title: name,
@@ -599,39 +575,53 @@ export class FluvyLockCard extends RowsCard<LockCardConfig> {
           trailing: fitted.badge,
           cut: fitted.cut,
           ...this.headActions(view.id),
-        })}
-        <div
-          class="dv-slide ${atStart ? '' : 'dv-slide--reverse'} ${state === 'jammed' && !tinted.shown ? 'dv-slide--warning' : ''} ${frozen ? 'is-inert' : ''} ${moving ? 'is-moving' : ''}"
-          data-control
-          data-target
-          role="button"
-          tabindex=${frozen ? -1 : 0}
-          aria-label=${s(this.hass, atStart ? 'unlock_label' : 'lock_label', { name })}
-          aria-disabled=${frozen ? 'true' : 'false'}
-          @keydown=${(event: KeyboardEvent) => this.onKeydown(event)}
-          @click=${(event: MouseEvent) => {
-            if (event.detail === 0)
-              this.press(); /* a screen reader's activation; a finger has to slide */
-          }}
-          @blur=${() => this.resetConfirm()}
-        >
-          <span
-            class="fv-knob fv-knob--${tinted.shown ? tone : 'accent'} dv-slide__knob"
-            data-measure="value"
-            style="left:4px;top:4px;width:36px;height:36px"
-          ></span>
-          <span class="dv-slide__hint ${hintShown ? '' : 'is-hidden'}">${hint}</span>
-          ${keyed(atStart, html`<span class="dv-slide__end">${glyph(atStart ? 'unlock' : 'lock')}</span>`)}
-        </div>
-        <span class="fv-sr" role="status" data-measure="skip">${this.confirming_ ? hint : ''}</span>
-        ${
-          latch && !compact
-            ? html`<div class="dv-open">
-                ${button(s(this.hass, 'open'), 'quiet', () => void this.request('open'), true, unusable)}
-              </div>`
-            : nothing
-        }
-        ${compact ? nothing : this.renderRows()}
+        }),
+      controls: () =>
+        html`<div
+            class="dv-slide ${atStart ? '' : 'dv-slide--reverse'} ${state === 'jammed' && !tinted.shown ? 'dv-slide--warning' : ''} ${frozen ? 'is-inert' : ''} ${moving ? 'is-moving' : ''}"
+            data-control
+            data-target
+            role="button"
+            tabindex=${frozen ? -1 : 0}
+            aria-label=${s(this.hass, atStart ? 'unlock_label' : 'lock_label', { name })}
+            aria-disabled=${frozen ? 'true' : 'false'}
+            @keydown=${(event: KeyboardEvent) => this.onKeydown(event)}
+            @click=${(event: MouseEvent) => {
+              if (event.detail === 0)
+                this.press(); /* a screen reader's activation; a finger has to slide */
+            }}
+            @blur=${() => this.resetConfirm()}
+          >
+            <span
+              class="fv-knob fv-knob--${tinted.shown ? tone : 'accent'} dv-slide__knob"
+              data-measure="value"
+              style="left:4px;top:4px;width:36px;height:36px"
+            ></span>
+            <span class="dv-slide__hint ${hintShown ? '' : 'is-hidden'}">${hint}</span>
+            ${keyed(atStart, html`<span class="dv-slide__end">${glyph(atStart ? 'unlock' : 'lock')}</span>`)}
+          </div>
+          <span class="fv-sr" role="status" data-measure="skip"
+            >${this.confirming_ ? hint : ''}</span
+          >`,
+      open: () =>
+        latch && !compact
+          ? html`<div class="dv-open">
+              ${button(s(this.hass, 'open'), 'quiet', () => void this.request('open'), true, unusable)}
+            </div>`
+          : nothing,
+      rows: () => (compact ? nothing : this.renderRows()),
+      buttons: () => (this.config ? buttonsPart(host, this.config) : nothing),
+      quick_actions: () => (this.config ? quickPart(host, this.config) : nothing),
+    };
+    const ordered = this.config !== undefined && ordersParts(this.config);
+    return html`<article
+        class="fv-card dv-card ${unusable ? 'is-unavailable is-off' : ''} ${ordered ? 'is-ordered' : ''} ${tinted.cls}"
+        data-card
+        data-accent=${colour.accent ?? nothing}
+        data-surface=${tinted.surface}
+        data-edge=${tinted.edge}
+      >
+        ${this.config ? lockSections(this.config).map((key) => parts[key]()) : nothing}
       </article>
       <fluvy-keypad
         ?dark=${this.dark}

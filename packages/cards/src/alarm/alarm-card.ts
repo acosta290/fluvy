@@ -7,9 +7,7 @@ import {
   type EntityView,
   type HassEntity,
   type HomeAssistant,
-  type LovelaceConfigForm,
   type LovelaceGridOptions,
-  type MessageKey,
 } from '@fluvy/core';
 
 import {
@@ -33,56 +31,51 @@ import {
 
 import { changedLine, changedShort, RowsCard, type RowsCardConfig } from '../lock/rows.js';
 
-import { BADGE_BASE, Card } from '../shared/base.js';
+import { Card, type CardEditor } from '../shared/base.js';
+import {
+  buttonsPart,
+  orderedStyles,
+  partsEntities,
+  quickPart,
+  roundsHost,
+  type PartsConfig,
+} from '../shared/buttons.js';
 
 import { iconOf } from '../shared/domain.js';
-
-import {
-  actionFields,
-  colourFields,
-  editorWord,
-  entityField,
-  fieldRow,
-  formLabels,
-  nameIconFields,
-  orderedField,
-  ownTextField,
-  rowsFields,
-  rowsList,
-  selectField,
-  headFields,
-  stateLabels,
-  stateTintFields,
-} from '../shared/form.js';
 
 import './keypad.js';
 import type { FluvyKeypad, KeypadAction } from './keypad.js';
 import { muted } from '../shared/head-lines.js';
-import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
-import { configKeys, ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
+import { ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
+import { ordersParts } from '../shared/parts.js';
 import { chipRow, fitsOneRow } from '../shared/chips.js';
 import { optionCell, optionColumnsFor, optionsHold, valuesHold } from '../shared/options.js';
 import { TextRuler } from '../shared/fit.js';
 import { FontsSettled } from '../shared/fonts.js';
 import { rowEndStyles } from '../shared/row-end.js';
-import { stateLook, STATE_TINT_KEYS, tintOf, type StateTintConfig } from '../shared/state-tint.js';
-import { alarmHeight } from '../devices-family.js';
+import { stateLook, tintOf, type StateTintConfig } from '../shared/state-tint.js';
+import { alarmHeight, alarmSections, type AlarmSection } from '../devices-family.js';
 
 const s = strings('alarm');
 
-export interface AlarmCardConfig extends RowsCardConfig, StateTintConfig {
+export interface AlarmCardConfig extends RowsCardConfig, StateTintConfig, PartsConfig {
   subtitle?: string;
   /** The modes to offer, in this order (`['disarm', 'arm_home', 'arm_away']`). Default: every mode the panel has. */
   modes?: readonly string[];
   /** `tiles` (default): the modes as option tiles, then the rows. `compact`: the head and the modes as chips. */
   variant?: 'tiles' | 'compact';
+  /**
+   * The card's parts in an order of its own (#284): its head, its modes, its rows, the person's own keys and the quick
+   * actions; those named are drawn, in that order, the rest are not.
+   */
+  sections?: readonly AlarmSection[];
 }
 
 type SKey = Parameters<typeof s>[1];
-type ModeKey =
+export type ModeKey =
   'disarm' | 'arm_home' | 'arm_away' | 'arm_night' | 'arm_vacation' | 'arm_custom_bypass';
 
-interface Mode {
+export interface Mode {
   readonly key: ModeKey;
   /** The state the panel reports once this mode is in force. */
   readonly state: string;
@@ -103,7 +96,7 @@ const DISARM: Mode = {
   tile: 'disarmed',
   value: 'v_off',
 };
-const MODES: readonly Mode[] = [
+export const MODES: readonly Mode[] = [
   DISARM,
   {
     key: 'arm_home',
@@ -152,9 +145,6 @@ const MODES: readonly Mode[] = [
   },
 ];
 
-/** A panel's states, as Home Assistant writes them: what the editor offers a colour for. */
-const STATES = [...MODES.map((mode) => mode.state), 'arming', 'pending', 'triggered'];
-
 /** A panel that reports no features at all still arms home and away — the two every integration has. */
 const DEFAULT_FEATURES = 1 | 2;
 
@@ -162,7 +152,7 @@ const DEFAULT_FEATURES = 1 | 2;
  * The modes a panel has, in the card's order: what it draws by default and what its editor offers. Read from its
  * features, which Home Assistant writes whatever the state (a panel gone missing: as this page last read them).
  */
-const panelModes = (view: EntityView): Mode[] => {
+export const panelModes = (view: EntityView): Mode[] => {
   const features = Number(view.attr('supported_features')) || DEFAULT_FEATURES;
   return MODES.filter((mode) => mode.bit === 0 || (features & mode.bit) !== 0);
 };
@@ -210,6 +200,7 @@ export class FluvyAlarmCard extends RowsCard<AlarmCardConfig> {
     ...(Card.styles as CSSResultGroup[]),
     sheetStyles.devices,
     rowEndStyles,
+    orderedStyles,
     css`
       .dv-card {
         width: auto;
@@ -252,62 +243,11 @@ export class FluvyAlarmCard extends RowsCard<AlarmCardConfig> {
     });
   }
 
-  static override base = BADGE_BASE;
-  static override keys = configKeys<AlarmCardConfig>()([
-    'rows',
-    'show_rows',
-    'subtitle',
-    'modes',
-    'variant',
-    ...STATE_TINT_KEYS,
-  ]);
-  static override lists: readonly RowsListSpec[] = [rowsList()];
   static override aliases: AliasSpec = { items: { rows: ITEM_ALIASES } };
-  /** What the editor shows where the config says nothing: what the card does then (every mode the panel has). */
-  static override defaults: EditorDefaults = (config, hass) => {
-    const entity = config['entity'];
-    const view = resolveEntity(hass, typeof entity === 'string' ? entity : undefined);
-    return {
-      variant: 'tiles',
-      show_rows: true,
-      ...(view.stateObj ? { modes: panelModes(view).map((mode) => mode.key) } : {}),
-    };
-  };
-  /** The modes the editor offers are the panel's own. */
-  static override choices: EditorChoices = (config, hass) => {
-    const entity = config['entity'];
-    const view = resolveEntity(hass, typeof entity === 'string' ? entity : undefined);
-    return view.stateObj
-      ? {
-          modes: panelModes(view).map((mode) => ({
-            value: mode.key,
-            label: s(hass, mode.tile),
-          })),
-        }
-      : {};
-  };
-  static override getConfigForm(): LovelaceConfigForm {
-    return {
-      schema: [
-        entityField(['alarm_control_panel']),
-        nameIconFields(),
-        headFields({ badge: true }),
-        fieldRow(ownTextField('subtitle'), selectField('variant', ['tiles', 'compact'])),
-        // every mode until the panel is known, then its own (`choices`), dragged into the order they show in
-        orderedField(
-          'modes',
-          MODES.map((mode) => ({
-            value: mode.key,
-            label: editorWord(`alarm.${mode.tile}` as MessageKey),
-          })),
-        ),
-        ...rowsFields(),
-        ...colourFields(),
-        ...stateTintFields(STATES),
-        actionFields({ icon: true }),
-      ],
-      ...stateLabels(formLabels({}), STATES, 'alarm_control_panel'),
-    };
+
+  /** The card's editor (its parts', its keys' and its rounds' lists among it): fetched with the visual editor. */
+  static override editor(): Promise<CardEditor> {
+    return import('./alarm-editor.js');
   }
 
   static getStubConfig(_hass: unknown, entities: readonly string[]): AlarmCardConfig {
@@ -321,6 +261,11 @@ export class FluvyAlarmCard extends RowsCard<AlarmCardConfig> {
     const hass = this.hass;
     if (id !== PREVIEW_ENTITY || !hass || hass.states[id]) return super.entity(id);
     return resolveEntity({ ...hass, states: { ...hass.states, [id]: previewState(hass) } }, id);
+  }
+
+  /** The card's entity, its rows', and its keys' and its quick actions' (#284). */
+  protected override watched(): readonly string[] {
+    return [...super.watched(), ...(this.config ? partsEntities(this.config) : [])];
   }
 
   protected override prepare(config: AlarmCardConfig): AlarmCardConfig {
@@ -576,14 +521,27 @@ export class FluvyAlarmCard extends RowsCard<AlarmCardConfig> {
         lead: true,
       },
     });
-    return html`<article
-        class="fv-card dv-card ${unusable ? 'is-unavailable is-off' : ''} ${narrow ? 'is-compact' : ''} ${tinted.cls}"
-        data-card
-        data-accent=${colour.accent ?? nothing}
-        data-surface=${tinted.surface}
-        data-edge=${tinted.edge}
-      >
-        ${head({
+    // the modes as chips that give way in their order and never cut a word: the compact card's, and the full card's
+    // where a mode's word would not hold its tile
+    const chips = (): TemplateResult =>
+      html`<div class="dv-alarm__row">
+        ${chipRow(
+          this.chips(tiles),
+          (key) => {
+            if (!unusable) this.choose(view, key);
+          },
+          'full',
+          { ruler: this.ruler, width: this.contentWidth },
+        )}
+      </div>`;
+    const host = {
+      ...roundsHost(this, this.controlHost, this.headFit.ruler),
+      width: this.contentWidth,
+    };
+    // what each part draws (#284)
+    const parts: Readonly<Record<AlarmSection, () => TemplateResult | typeof nothing>> = {
+      head: () =>
+        head({
           icon: fitted.icon ? iconOf(view, this.config?.icon) : null,
           tone,
           title: name,
@@ -592,36 +550,25 @@ export class FluvyAlarmCard extends RowsCard<AlarmCardConfig> {
           trailing: fitted.badge,
           cut: fitted.cut,
           ...this.headActions(view.id),
-        })}
-        ${
-          compact
-            ? html`<div class="dv-alarm__row">
-                ${chipRow(
-                  this.chips(tiles),
-                  (key) => {
-                    if (!unusable) this.choose(view, key);
-                  },
-                  'full',
-                  { ruler: this.ruler, width: this.contentWidth },
-                )}
-              </div>`
-            : html`${label(s(this.hass, 'mode'))}
-              ${
-                tiled
-                  ? options(tiles, (key) => this.choose(view, key), gap, narrow ? 64 : 84, columns)
-                  : html`<div class="dv-alarm__row">
-                      ${chipRow(
-                        this.chips(tiles),
-                        (key) => {
-                          if (!unusable) this.choose(view, key);
-                        },
-                        'full',
-                        { ruler: this.ruler, width: this.contentWidth },
-                      )}
-                    </div>`
-              }
-              ${this.renderRows()}`
-        }
+        }),
+      modes: () =>
+        compact
+          ? chips()
+          : html`${label(s(this.hass, 'mode'))}
+            ${tiled ? options(tiles, (key) => this.choose(view, key), gap, narrow ? 64 : 84, columns) : chips()}`,
+      rows: () => (compact ? nothing : this.renderRows()),
+      buttons: () => (this.config ? buttonsPart(host, this.config) : nothing),
+      quick_actions: () => (this.config ? quickPart(host, this.config) : nothing),
+    };
+    const ordered = this.config !== undefined && ordersParts(this.config);
+    return html`<article
+        class="fv-card dv-card ${unusable ? 'is-unavailable is-off' : ''} ${narrow ? 'is-compact' : ''} ${ordered ? 'is-ordered' : ''} ${tinted.cls}"
+        data-card
+        data-accent=${colour.accent ?? nothing}
+        data-surface=${tinted.surface}
+        data-edge=${tinted.edge}
+      >
+        ${this.config ? alarmSections(this.config).map((key) => parts[key]()) : nothing}
       </article>
       <fluvy-keypad
         ?dark=${this.dark}
