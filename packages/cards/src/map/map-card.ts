@@ -22,6 +22,7 @@ import { mapHead, mapRow } from '../shared/map-head.js';
 import { Card, type CardEditor } from '../shared/base.js';
 import { EMPTY, entryCount, HEAD, ROW } from '../shared/heights.js';
 import type { HaMap } from '../shared/ha-map.js';
+import { askMap } from '../shared/map-plate.js';
 import { emptyPanel, idsOf, listOf, type EmptyList, type EntityEntry } from '../shared/lists.js';
 import {
   distanceFromHome,
@@ -95,10 +96,9 @@ export class FluvyMapCard extends Card<MapCardConfig> {
   private readonly head = new HeadFit(this);
   /**
    * Home Assistant's map on the plate (`shared/ha-map.ts`, a chunk of its own): asked for by the first card drawn as a
-   * map, which draws it as it lands; where it cannot be made, the zones stand in, silently.
+   * map, which draws it as it lands (`askMap`); where it cannot be made, the zones stand in, silently.
    */
   private map: HaMap | undefined;
-  private mapAsked = false;
 
   static override editor(): Promise<CardEditor> {
     return import('./map-editor.js');
@@ -241,9 +241,8 @@ export class FluvyMapCard extends Card<MapCardConfig> {
   /** The first plate drawn fetches what makes Home Assistant's map on it, for someone to show there. */
   protected override updated(changed: PropertyValues): void {
     super.updated(changed);
-    if (this.mapAsked || !this.renderRoot.querySelector('.mp-plate')) return;
-    this.mapAsked = true;
-    void import('../shared/ha-map.js').then(({ HaMap }) => {
+    if (this.map || !this.renderRoot.querySelector('.mp-plate')) return;
+    askMap(this, (HaMap) => {
       this.map = new HaMap(this, '.mp-plate', () =>
         idsOf(this.config?.entities).length ? this.mapConfig() : undefined,
       );

@@ -2,8 +2,8 @@
  * Home Assistant's own map on a plate of ours (1.26, #266) is a chunk of its own: what makes it through Home
  * Assistant's card helpers, fits it again as its plate's size settles, tells it the house and the page's mode, and
  * hides the keys of Home Assistant's a card asks it to (the Vehicle card's word) is fetched by the first Map card drawn
- * as a map and the first Vehicle card asked for one — and each reaches it by a dynamic import alone, or the bundler
- * would fold it back into the chunk that asks (the Map card's is core, which every page loads).
+ * as a map and the first Vehicle card asked for one, through the one module that asks for it (`askMap`, in core) — by
+ * a dynamic import alone, or the bundler would fold it back into core, which every page loads.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,6 +20,8 @@ const statics = (path: string): string[] =>
     (found) => found[1] as string,
   );
 
+/** What asks for it (`askMap`), and the cards that draw a plate for it. */
+const ASKER = 'cards/src/shared/map-plate.ts';
 const ASKING = ['cards/src/map/map-card.ts', 'cards/src/vehicle/vehicle-card.ts'];
 
 describe('the map’s chunk', () => {
@@ -41,13 +43,14 @@ describe('the map’s chunk', () => {
       expect(readFileSync(at(path), 'utf8'), path).not.toMatch(/maplibregl|leaflet-|#buttons/);
   });
 
-  it('is reached by a dynamic import alone', () => {
-    for (const path of ASKING) {
-      expect(readFileSync(at(path), 'utf8'), path).toContain("import('../shared/ha-map.js')");
+  it('is reached by a dynamic import alone, of the one module that asks for it', () => {
+    expect(chunkOf(at(ASKER))).toBe('core');
+    expect(readFileSync(at(ASKER), 'utf8')).toContain("import('./ha-map.js')");
+    for (const path of [ASKER, ...ASKING])
       expect(
         statics(path).filter((from) => /ha-map\.js$/.test(from)),
         path,
       ).toEqual([]);
-    }
+    for (const path of ASKING) expect(statics(path), path).toContain('../shared/map-plate.js');
   });
 });

@@ -50,6 +50,7 @@ import type { AliasSpec } from '../shared/config.js';
 import { spanText, unitWord, withUnit } from '../shared/duration.js';
 import { firstFit, fitLine, type Segment } from '../shared/fit.js';
 import type { HaMap } from '../shared/ha-map.js';
+import { askMap } from '../shared/map-plate.js';
 import { durationSeconds, when } from '../shared/job-time.js';
 import { BrokenPictures, imageEntity, imageOf } from '../shared/picture.js';
 import { Ticker, MINUTE } from '../shared/ticker.js';
@@ -1075,10 +1076,9 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
   private readonly pictures = new BrokenPictures(this);
   /**
    * Home Assistant's map on the mini map's plate (`shared/ha-map.ts`, a chunk of its own, #266): asked for by the first
-   * card drawn with a map, which draws it as it lands.
+   * card drawn with a map, which draws it as it lands (`askMap`).
    */
   private map: HaMap | undefined;
-  private mapAsked = false;
 
   static override editor(): Promise<CardEditor> {
     return import('./vehicle-editor.js');
@@ -2606,9 +2606,8 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
   /** The first map drawn fetches what makes Home Assistant's own on its plate. */
   protected override updated(changed: PropertyValues): void {
     super.updated(changed);
-    if (this.mapAsked || !this.renderRoot.querySelector('.vh-map')) return;
-    this.mapAsked = true;
-    void import('../shared/ha-map.js').then(({ HaMap }) => {
+    if (this.map || !this.renderRoot.querySelector('.vh-map')) return;
+    askMap(this, (HaMap) => {
       // it fits itself to its trackers: Home Assistant's fit key goes, and on a still map its zoom keys too
       this.map = new HaMap(
         this,
