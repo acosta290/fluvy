@@ -553,10 +553,10 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
         color: var(--fluvy-page-ink, var(--fv-page-text));
       }
     `,
-    // the cards on the surface draw none of their own, as the Expander's do
-    heldStyles(css`
-      .sw-card: is(.sw-page, .sw-head--card);
-    `),
+    // the cards on the surface draw none of their own, as the Expander's do: its pages and a header of the person's
+    // own card (the selector kept on one line, where a formatter would read it as a declaration and break it)
+    // prettier-ignore
+    heldStyles(css`.sw-card :is(.sw-page, .sw-head--card)`),
   ];
 
   static override properties = {

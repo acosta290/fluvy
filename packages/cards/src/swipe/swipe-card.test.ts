@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import type { HassEntity, HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
+import type { CSSResult, CSSResultGroup } from 'lit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { houseHeightOf } from '../house-heights.js';
 import { familiesDefined } from '../index.js';
@@ -357,6 +358,20 @@ describe('the card', () => {
         entity,
       })),
     });
+  });
+
+  it('holds the cards on its surface, its pages and its own header, as the Expander does', () => {
+    const element = customElements.get('fluvy-swipe-card') as unknown as {
+      styles?: CSSResultGroup;
+    };
+    const text = ([element.styles ?? []].flat(Infinity as 1) as CSSResult[])
+      .map((sheet) => sheet.cssText)
+      .join('\n')
+      .replace(/\s+/g, ' ');
+    // a selector a formatter read as a declaration (`.sw-card: is(…);`) holds nothing: every card drew its own surface
+    expect(text).toContain('.sw-card :is(.sw-page, .sw-head--card) { --fv-held: none;');
+    expect(text).toContain('.sw-card :is(.sw-page, .sw-head--card) ::slotted(.ex-other)');
+    expect(text).not.toMatch(/\.sw-card:\s*is\(/);
   });
 });
 
