@@ -278,8 +278,8 @@ export type Opening = 'windows' | 'doors' | 'trunk' | 'frunk';
 /**
  * What the line under the battery (or the tank) says, the most pressing first: why charging failed; while it charges,
  * when it is done; a range that is low; a tank that is low, AdBlue that runs low, oil to check, a service that is due;
- * a tyre that is low; something left open; done at its limit; plugged in and waiting (for its time, or for nothing); a cabin too cold or
- * too hot to get into; else where its limit stands, or that it is unplugged.
+ * a tyre that is low, or a warning of one on; something left open; done at its limit; plugged in and waiting (for its
+ * time, or for nothing); a cabin too cold or too hot to get into; else where its limit stands, or that it is unplugged.
  */
 export type LineKind =
   | 'error'
@@ -303,7 +303,7 @@ export function lineOf(o: {
   readonly low: boolean;
   readonly open: Opening | null;
   readonly cabin: Cabin;
-  /** A tyre is low: its integration's warning, or its pressure under the card's `tyre_low`. */
+  /** A tyre warns: its pressure under the card's `tyre_low`, or a warning on (its integration's, or one named, #288). */
   readonly tyre?: boolean;
   /** A tank's: low, its AdBlue low, its oil to check, its service due. */
   readonly tank?: {

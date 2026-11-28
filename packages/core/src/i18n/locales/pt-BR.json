@@ -3521,7 +3521,8 @@
     "editor.map_theme": "Cores do mapa",
     "editor.map_light": "Claro",
     "editor.show_address": "Mostrar onde está no mapa",
-    "editor.map_interactive": "Mover e ampliar o mapa"
+    "editor.map_interactive": "Mover e ampliar o mapa",
+    "tyre_check": "Verificar os pneus"
   },
   "remote": {
     "key.power": "Liga/desliga",

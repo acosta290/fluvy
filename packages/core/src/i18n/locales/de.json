@@ -3521,7 +3521,8 @@
     "editor.map_theme": "Kartenfarben",
     "editor.map_light": "Hell",
     "editor.show_address": "Standort auf der Karte anzeigen",
-    "editor.map_interactive": "Karte verschieben und zoomen"
+    "editor.map_interactive": "Karte verschieben und zoomen",
+    "tyre_check": "Reifen prüfen"
   },
   "remote": {
     "key.power": "Ein/Aus",

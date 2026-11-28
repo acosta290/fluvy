@@ -3701,7 +3701,8 @@
     "editor.map_theme": "Цветове на картата",
     "editor.map_light": "Светъл",
     "editor.show_address": "Показване на мястото върху картата",
-    "editor.map_interactive": "Местене и мащабиране на картата"
+    "editor.map_interactive": "Местене и мащабиране на картата",
+    "tyre_check": "Проверете гумите"
   },
   "web": {
     "card": "Уеб страница",

@@ -3701,7 +3701,8 @@
     "editor.map_theme": "Kortets farver",
     "editor.map_light": "Lys",
     "editor.show_address": "Vis hvor den er på kortet",
-    "editor.map_interactive": "Flyt og zoom kortet"
+    "editor.map_interactive": "Flyt og zoom kortet",
+    "tyre_check": "Tjek dækkene"
   },
   "web": {
     "card": "Webside",

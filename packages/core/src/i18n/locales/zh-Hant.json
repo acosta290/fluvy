@@ -3841,7 +3841,8 @@
     "editor.map_theme": "地圖配色",
     "editor.map_light": "淺色",
     "editor.show_address": "在地圖上顯示位置",
-    "editor.map_interactive": "平移與縮放地圖"
+    "editor.map_interactive": "平移與縮放地圖",
+    "tyre_check": "請檢查輪胎"
   },
   "web": {
     "card": "網頁",

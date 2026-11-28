@@ -3521,7 +3521,8 @@
     "editor.map_theme": "Kaartkleuren",
     "editor.map_light": "Licht",
     "editor.show_address": "Tonen waar hij is op de kaart",
-    "editor.map_interactive": "Kaart verschuiven en zoomen"
+    "editor.map_interactive": "Kaart verschuiven en zoomen",
+    "tyre_check": "Banden controleren"
   },
   "remote": {
     "key.power": "Aan/uit",

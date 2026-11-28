@@ -640,6 +640,119 @@ describe('the vehicle card', () => {
     expect(line(fine)).toBe('Unplugged · Limit 80 %');
   });
 
+  describe('a tyre’s warnings named by hand, a pressure’s and a temperature’s (#288)', () => {
+    /** The Model Y parked, its own warning off, and a GWM's four pairs of warnings beside it, all off but `on`. */
+    const parked = (on: readonly string[] = []) => {
+      const hass = house({
+        'binary_sensor.model_y_tire_pressure_warning_rear_right': { state: 'off' },
+        'sensor.model_y_charging': { state: 'disconnected' },
+        'binary_sensor.model_y_charge_cable': { state: 'off' },
+        'sensor.model_y_charger_power': { state: '0' },
+      });
+      for (const wheel of ['fl', 'fr', 'rl', 'rr'])
+        for (const kind of ['pressure', 'temp']) {
+          const id = `binary_sensor.gwm_tire_${wheel}_${kind}_alarm`;
+          (hass.states as Record<string, HassEntity>)[id] = {
+            entity_id: id,
+            state: on.includes(id) ? 'on' : 'off',
+            attributes: { device_class: 'problem' },
+          } as HassEntity;
+        }
+      return hass;
+    };
+    /** Each wheel's warnings as the reporter names them: a list of two in a map. */
+    const roles = Object.fromEntries(
+      ['fl', 'fr', 'rl', 'rr'].map((wheel) => [
+        `tyre_${wheel}_warning`,
+        [
+          `binary_sensor.gwm_tire_${wheel}_pressure_alarm`,
+          `binary_sensor.gwm_tire_${wheel}_temp_alarm`,
+        ],
+      ]),
+    );
+    const read = async (config: Record<string, unknown>, on: readonly string[]) => {
+      const card = await mount(
+        { device: TESLA.device, show_tyres: true, roles, ...config },
+        parked(on),
+      );
+      const seen = {
+        tyres: [...root(card).querySelectorAll('.vh-tyre')].map((tyre) => text(tyre)),
+        low: [...root(card).querySelectorAll('.vh-tyre')].map((tyre) =>
+          tyre.classList.contains('is-low'),
+        ),
+        line: line(card),
+      };
+      document.body.replaceChildren();
+      return seen;
+    };
+
+    it('draws a tyre whose pressure’s warning is on low, and says it on the line', async () => {
+      // the front right and the rear left have no pressure of their own: they say their warnings in a word
+      expect(await read({}, ['binary_sensor.gwm_tire_rl_pressure_alarm'])).toEqual({
+        tyres: ['2.9bar', 'OK', 'Low', '2.3bar'],
+        low: [false, false, true, false],
+        line: 'Low tyre pressure',
+      });
+    });
+
+    it('draws a tyre too hot in the warning’s ink, and asks for the tyres to be checked, never says low', async () => {
+      expect(await read({}, ['binary_sensor.gwm_tire_fl_temp_alarm'])).toEqual({
+        tyres: ['2.9bar', 'OK', 'OK', '2.3bar'],
+        low: [true, false, false, false],
+        line: 'Check the tyres',
+      });
+      // a pressure low beside it is what the line says
+      expect(
+        (
+          await read({}, [
+            'binary_sensor.gwm_tire_fl_temp_alarm',
+            'binary_sensor.gwm_tire_rr_pressure_alarm',
+          ])
+        ).line,
+      ).toBe('Low tyre pressure');
+    });
+
+    it('says in a word what a tyre with no pressure of its own warns of', async () => {
+      const alone = { scan: false, roles: { battery: 'sensor.model_y_battery_level', ...roles } };
+      expect(
+        await read(alone, [
+          'binary_sensor.gwm_tire_fr_pressure_alarm',
+          'binary_sensor.gwm_tire_rr_temp_alarm',
+        ]),
+      ).toEqual({
+        tyres: ['OK', 'Low', 'OK', 'Check'],
+        low: [false, true, false, true],
+        line: 'Low tyre pressure',
+      });
+    });
+
+    it('says those words by their glyphs where a column of their own would not hold the widest', async () => {
+      const alone = {
+        scan: false,
+        show_tyres: true,
+        roles: { battery: 'sensor.model_y_battery_level', ...roles },
+      };
+      const on = [
+        'binary_sensor.gwm_tire_fr_pressure_alarm',
+        'binary_sensor.gwm_tire_rr_temp_alarm',
+      ];
+      // at 14 a letter "Check" is 70: a 211 card's columns are 63.5, a 360's beside the car 116
+      const drawn = async (width: number) => {
+        const card = await mount(alone, parked(on), width, 14);
+        const tyres = [...root(card).querySelectorAll('.vh-tyre')];
+        const seen = {
+          glyphs: tyres.map((tyre) => tyre.querySelector('svg') !== null),
+          said: tyres.map((tyre) => tyre.getAttribute('aria-label')),
+        };
+        document.body.replaceChildren();
+        return seen;
+      };
+      const said = ['Front left · OK', 'Front right · Low', 'Rear left · OK', 'Rear right · Check'];
+      expect(await drawn(211)).toEqual({ glyphs: [true, true, true, true], said });
+      expect(await drawn(360)).toEqual({ glyphs: [false, false, false, false], said });
+    });
+  });
+
   it('draws its quick actions at its foot, each acting as a room’s does, the line declared by its config (#251)', async () => {
     const quick = [
       { entity: 'binary_sensor.model_y_status', name: 'GSM', icon: 'mdi:signal' },
@@ -964,6 +1077,19 @@ describe('the vehicle card', () => {
         ],
       })['roles'],
     ).toEqual([{ role: 'tyre_fl', entity: 'sensor.a' }]);
+    // a tyre's warnings (#288) gather: both spellings kept, an entry that names several an entry each
+    expect(
+      read({
+        roles: [
+          { role: 'tire_fl_warning', entity: 'binary_sensor.a' },
+          { role: 'tyre_fl_warning', entity: ['binary_sensor.b', 'binary_sensor.c'] },
+        ],
+      })['roles'],
+    ).toEqual([
+      { role: 'tyre_fl_warning', entity: 'binary_sensor.a' },
+      { role: 'tyre_fl_warning', entity: 'binary_sensor.b' },
+      { role: 'tyre_fl_warning', entity: 'binary_sensor.c' },
+    ]);
     // a config in the card's own words comes back as it was
     const own = { type, show_tyres: true, roles: [{ role: 'tyre_fl', entity: 'sensor.fl' }] };
     expect(normaliseConfig(own, FluvyVehicleCard.aliases!)).toBe(own);
@@ -1228,6 +1354,24 @@ describe('the controls in the editor (#248)', () => {
       JSON.stringify(controls?.schemaOf?.(item)).match(/"name":"\w+"/g);
     expect(fields({ control: 'entity' })).toContain('"name":"entity"');
     expect(fields({ control: 'lock' })).not.toContain('"name":"entity"');
+  });
+
+  it('offers a tyre’s warnings among the parts named by hand, each by its wheel’s word (#288)', async () => {
+    const { lists } = await import('./vehicle-editor.js');
+    const { selector } = lists.find((list) => list.key === 'roles')?.picker ?? {};
+    const { options = [] } =
+      (
+        selector as {
+          select?: { options?: readonly { readonly value: string; readonly label: string }[] };
+        }
+      ).select ?? {};
+    expect(options.slice(-5).map((option) => [option.value, option.label])).toEqual([
+      ['tyre_rr', 'Rear right'],
+      ['tyre_fl_warning', 'Front left · Warning'],
+      ['tyre_fr_warning', 'Front right · Warning'],
+      ['tyre_rl_warning', 'Rear left · Warning'],
+      ['tyre_rr_warning', 'Rear right · Warning'],
+    ]);
   });
 });
 

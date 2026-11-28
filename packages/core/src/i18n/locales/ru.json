@@ -3668,7 +3668,8 @@
     "editor.map_theme": "Цвета карты",
     "editor.map_light": "Светлый",
     "editor.show_address": "Показывать место на карте",
-    "editor.map_interactive": "Двигать и масштабировать карту"
+    "editor.map_interactive": "Двигать и масштабировать карту",
+    "tyre_check": "Проверьте шины"
   },
   "expander": {
     "card": "Раскрывающийся блок",

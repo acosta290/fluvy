@@ -3449,7 +3449,8 @@
     "editor.map_theme": "Kolory mapy",
     "editor.map_light": "Jasny",
     "editor.show_address": "Pokaż na mapie, gdzie jest",
-    "editor.map_interactive": "Przesuwaj i powiększaj mapę"
+    "editor.map_interactive": "Przesuwaj i powiększaj mapę",
+    "tyre_check": "Sprawdzić opony"
   },
   "wall": {
     "paused": "Tryb ściany wstrzymany",

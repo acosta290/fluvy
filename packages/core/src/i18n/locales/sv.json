@@ -3701,7 +3701,8 @@
     "editor.map_theme": "Kartans färger",
     "editor.map_light": "Ljus",
     "editor.show_address": "Visa var den är på kartan",
-    "editor.map_interactive": "Flytta och zooma kartan"
+    "editor.map_interactive": "Flytta och zooma kartan",
+    "tyre_check": "Kontrollera däcken"
   },
   "web": {
     "card": "Webbsida",

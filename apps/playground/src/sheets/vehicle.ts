@@ -29,8 +29,10 @@ if (!customElements.get('fluvy-vehicle-card'))
  *
  * Then 1.25's (#248, #251, #254), on a Haval H6 hybrid on GWM's integration: the whole card; its engine named by hand
  * and controls of the person's own (a heated seat, a script that finds it); its tyres in their decimals, the rear right
- * under its threshold; a badge of its own; small icons at its foot, and saying their states; compact; half a section;
- * and the picture at half the card's width, and alone, at a 360 column and in half a section.
+ * under its threshold; its tyres' errors (1.27, #288) — the rear left's pressure, the front right too hot, both found
+ * by their ids, then named by hand two a wheel with no pressures, and too hot in half a section; a badge of its own;
+ * small icons at its foot, and saying their states; compact; half a section; and the picture at half the card's width,
+ * and alone, at a 360 column and in half a section.
  *
  * Then 1.26's (#256, #266): the tank and the battery as a liquid — a petrol car's, an electric one's charging to its
  * limit (its bubbles, the limit's hairline), a plug-in hybrid's two, a tank running low, the card's own colour, a car
@@ -637,11 +639,20 @@ const CLIO: readonly StateSeed[] = [
   ['device_tracker.clio_location', 'home', { friendly_name: 'Clio Location' }],
 ];
 
+/** A wheel as GWM's names say it. */
+const WHEEL_WORDS = {
+  fl: 'front left',
+  fr: 'front right',
+  rl: 'rear left',
+  rr: 'rear right',
+} as const;
+
 /**
  * #248, #251 and #254's car: a Haval H6 hybrid on GWM's integration (one the card does not know), parked at home, read
  * by the ends of its ids: its tank, its range on it, its mileage, its lock, its tailgate, its next service and its tyres
- * (the rear right soft, under the threshold its integration gives); its engine a switch, named by hand; a heated seat,
- * its GPS and its GSM beside them, and a script of the person's own that finds it in a car park.
+ * (the rear right soft, under the threshold its integration gives) and their errors, a pressure's and a temperature's
+ * a wheel (#288); its engine a switch, named by hand; a heated seat, its GPS and its GSM beside them, and a script of
+ * the person's own that finds it in a car park.
  */
 const HAVAL: readonly StateSeed[] = [
   ['sensor.haval_h6_fuel_level', '58', percent('Haval H6 Fuel level', false)],
@@ -656,6 +667,22 @@ const HAVAL: readonly StateSeed[] = [
   ['sensor.haval_h6_tyre_pressure_rear_left', '2.3', bar('Haval H6 Tyre pressure rear left')],
   ['sensor.haval_h6_tyre_pressure_rear_right', '1.9', bar('Haval H6 Tyre pressure rear right')],
   ['sensor.haval_h6_tyre_threshold', '2.1', bar('Haval H6 Tyre threshold')],
+  // a pressure's error and a temperature's a wheel (#288), all fine: found by the ends of their ids
+  ...(['fl', 'fr', 'rl', 'rr'] as const).flatMap((wheel): StateSeed[] => {
+    const where = WHEEL_WORDS[wheel];
+    return [
+      [
+        `binary_sensor.haval_h6_tire_${wheel}_pressure_alarm`,
+        'off',
+        flag(`Haval H6 Tyre pressure error ${where}`, 'problem'),
+      ],
+      [
+        `binary_sensor.haval_h6_tire_${wheel}_temp_alarm`,
+        'off',
+        flag(`Haval H6 Tyre temperature error ${where}`, 'problem'),
+      ],
+    ];
+  }),
   ['binary_sensor.haval_h6_gps', 'on', flag('Haval H6 GPS', 'connectivity')],
   ['sensor.haval_h6_gsm_signal', '4', { friendly_name: 'Haval H6 GSM signal' }],
   ['sensor.haval_h6_next_service', '3200', km('Haval H6 Next service')],
@@ -919,6 +946,24 @@ const HAVAL_BADGE =
   "{{ 'GPS ok' if is_state('binary_sensor.haval_h6_gps', 'on') else 'No GPS' }} · GSM {{ states('sensor.haval_h6_gsm_signal') }}/5";
 /** Its tyres' threshold, the integration's own (#251). */
 const HAVAL_LOW = 'sensor.haval_h6_tyre_threshold';
+/**
+ * The car named by hand, as #288's reporter names his (`scan: false`): its tank, its range on it, its lock, and each
+ * wheel's two errors in a list — no pressures.
+ */
+const HAVAL_NAMED = {
+  fuel: 'sensor.haval_h6_fuel_level',
+  fuel_range: 'sensor.haval_h6_fuel_range',
+  lock: 'lock.haval_h6_doors',
+  ...Object.fromEntries(
+    (['fl', 'fr', 'rl', 'rr'] as const).map((wheel) => [
+      `tyre_${wheel}_warning`,
+      [
+        `binary_sensor.haval_h6_tire_${wheel}_pressure_alarm`,
+        `binary_sensor.haval_h6_tire_${wheel}_temp_alarm`,
+      ],
+    ]),
+  ),
+};
 /** The picture alone (#254): no head, no battery, no line, no controls, no rows. */
 const PICTURE_ALONE = {
   image: PICTURE,
@@ -1284,6 +1329,43 @@ export const sheet: SheetSpec = {
     {
       title: 'GWM · its tyres, one under its threshold',
       cards: [haval({ show_tyres: true, tyre_low: HAVAL_LOW, show_rows: false })],
+    },
+    // #288: a tyre's errors, found by the ends of their ids: the rear left's pressure, the front right too hot
+    {
+      title: 'GWM · a tyre’s pressure error',
+      hass: said({ 'binary_sensor.haval_h6_tire_rl_pressure_alarm': 'on' }),
+      cards: [haval({ show_tyres: true, show_rows: false })],
+    },
+    {
+      title: 'GWM · a tyre too hot',
+      hass: said({ 'binary_sensor.haval_h6_tire_fr_temp_alarm': 'on' }),
+      cards: [haval({ show_tyres: true, show_rows: false })],
+    },
+    // …named by hand, two a wheel, as the reporter's YAML names them: its tyres with no pressure say them in a word
+    {
+      title: 'GWM · its tyres’ errors named by hand, no pressures',
+      hass: said({
+        'binary_sensor.haval_h6_tire_fr_pressure_alarm': 'on',
+        'binary_sensor.haval_h6_tire_rr_temp_alarm': 'on',
+      }),
+      cards: [
+        card('d-haval', {
+          scan: false,
+          roles: HAVAL_NAMED,
+          show_tyres: true,
+          show_rows: false,
+          controls: ['lock'],
+        }),
+      ],
+    },
+    {
+      title: 'GWM · a tyre too hot, half a section',
+      width: 360,
+      hass: said({ 'binary_sensor.haval_h6_tire_fr_temp_alarm': 'on' }),
+      cards: [
+        haval({ show_tyres: true, show_rows: false, show_controls: false, cols: 6 }),
+        haval({ variant: 'compact', controls: ['lock', 'engine'], cols: 6 }),
+      ],
     },
     {
       title: 'GWM · a badge of its own',

@@ -156,6 +156,7 @@
     "editor.map_theme": "Map colours",
     "editor.map_light": "Light",
     "editor.show_address": "Show where it is on the map",
-    "editor.map_interactive": "Pan and zoom the map"
+    "editor.map_interactive": "Pan and zoom the map",
+    "tyre_check": "Check the tyres"
   }
 }

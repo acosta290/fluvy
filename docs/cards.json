@@ -15425,7 +15425,11 @@
                 "tyre_fl": "Front left",
                 "tyre_fr": "Front right",
                 "tyre_rl": "Rear left",
-                "tyre_rr": "Rear right"
+                "tyre_rr": "Rear right",
+                "tyre_fl_warning": "Front left · Warning",
+                "tyre_fr_warning": "Front right · Warning",
+                "tyre_rl_warning": "Rear left · Warning",
+                "tyre_rr_warning": "Rear right · Warning"
               }
             },
             {

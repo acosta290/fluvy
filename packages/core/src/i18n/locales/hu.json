@@ -3521,7 +3521,8 @@
     "editor.map_theme": "A térkép színei",
     "editor.map_light": "Világos",
     "editor.show_address": "A hely megjelenítése a térképen",
-    "editor.map_interactive": "A térkép mozgatása és nagyítása"
+    "editor.map_interactive": "A térkép mozgatása és nagyítása",
+    "tyre_check": "Gumiellenőrzés"
   },
   "remote": {
     "key.power": "Be/ki",

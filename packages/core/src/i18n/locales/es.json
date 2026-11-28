@@ -3521,7 +3521,8 @@
     "editor.map_theme": "Colores del mapa",
     "editor.map_light": "Claro",
     "editor.show_address": "Mostrar dónde está sobre el mapa",
-    "editor.map_interactive": "Mover y ampliar el mapa"
+    "editor.map_interactive": "Mover y ampliar el mapa",
+    "tyre_check": "Revisar los neumáticos"
   },
   "remote": {
     "key.power": "Encendido",

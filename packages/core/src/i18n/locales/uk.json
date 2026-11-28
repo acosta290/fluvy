@@ -3668,7 +3668,8 @@
     "editor.map_theme": "Кольори мапи",
     "editor.map_light": "Світлий",
     "editor.show_address": "Показувати місце на мапі",
-    "editor.map_interactive": "Рухати й масштабувати мапу"
+    "editor.map_interactive": "Рухати й масштабувати мапу",
+    "tyre_check": "Перевірте шини"
   },
   "expander": {
     "card": "Розгортний блок",

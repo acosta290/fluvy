@@ -63,6 +63,8 @@ type: custom:fluvy-vehicle-card
 device: 9b2d… # a Haval H6 on GWM's integration
 roles:
   - { role: engine, entity: switch.haval_h6_engine }
+  - role: tyre_fl_warning # a pressure's error and a temperature's, each wheel
+    entity: [binary_sensor.haval_h6_tyre_fl_pressure, binary_sensor.haval_h6_tyre_fl_temperature]
 controls:
   - lock
   - engine # asks before it starts, and before it stops
@@ -84,8 +86,11 @@ show_quick_states: true
   script, a scene), else opens it; `confirm: true` asks first.
 - `tyre_low` is in the tyres' unit (an entity in another unit of pressure is converted). A tyre under it, or the car's
   own tyre warning, says Low tyre pressure on the line.
-- The tyres read as an American writes them too: `show_tires`, `tire_low`, `tire_decimals`, and the roles `tire_fl`,
-  `tire_fr`, `tire_rl` and `tire_rr`.
+- A tyre's warnings are found where their ids name a wheel and end in `warning`, `problem`, `alert`, `alarm`, `fault`
+  or `error`, else named as `tyre_fl_warning` … `tyre_rr_warning`, one entity or a list. On, the tyre is drawn as a low
+  one; a temperature's warning alone says Check the tyres. A tyre with no pressure says OK, Low or Check.
+- The tyres read as an American writes them too: `show_tires`, `tire_low`, `tire_decimals`, and the roles `tire_fl` …
+  `tire_rr` and `tire_fl_warning` … `tire_rr_warning`.
 - `badge` takes the place of what the car is doing, in the head and on the mini strip; Unavailable still shows.
 - `quick_actions` sit at the foot as a room's quick actions do, as many as one line holds.
 

@@ -21,7 +21,7 @@ import {
   XC60,
   type CarFixture,
 } from './fixtures.js';
-import { vehicleDevice, vehicleDevices, vehicleEntities, wheelOf } from './roles.js';
+import { rolesOfMap, vehicleDevice, vehicleDevices, vehicleEntities, wheelOf } from './roles.js';
 
 const hass = carHouse();
 const found = (device: string) => vehicleEntities(hass, device);
@@ -37,6 +37,9 @@ const custom = (seeds: CarFixture['seeds']) => {
   return vehicleEntities(carHouse([car]), car.device);
 };
 const BATTERY = { unit_of_measurement: '%', device_class: 'battery' };
+/** A tyre's warning of its pressure, and one of its temperature (#288). */
+const pressure = (id: string) => ({ id, temperature: false });
+const heat = (id: string) => ({ id, temperature: true });
 
 describe('a car’s entities', () => {
   it('finds a Tesla’s by its keys: one key a sensor, a switch and a binary sensor; the rated range over the estimate', () => {
@@ -118,13 +121,18 @@ describe('a car’s entities', () => {
     };
     const ex30 = vehicleEntities(carHouse([volvo]), VOLVO.device);
     expect(ex30.doors).toEqual(['binary_sensor.ex30_door_rear_left']);
-    expect(ex30.warnings).toEqual({ fr: 'binary_sensor.ex30_tire_front_right' });
+    expect(ex30.warnings).toEqual({ fr: [pressure('binary_sensor.ex30_tire_front_right')] });
   });
 
   it('never makes a control of what sounds, wakes or opens a garage', () => {
     const all = (device: string) => {
       const { roles, doors, windows, warnings } = found(device);
-      return [...Object.values(roles), ...doors, ...windows, ...Object.values(warnings)];
+      return [
+        ...Object.values(roles),
+        ...doors,
+        ...windows,
+        ...Object.values(warnings).flatMap((list) => list.map((warning) => warning.id)),
+      ];
     };
     expect(all(TESLA.device)).not.toContain('button.model_y_honk_horn');
     expect(all(TESLA.device)).not.toContain('button.model_y_wake');
@@ -157,7 +165,9 @@ describe('a car’s entities', () => {
   it('gathers a Tesla’s doors and its tyres’ warnings by their wheel', () => {
     const { doors, warnings } = found(TESLA.device);
     expect(doors).toEqual(['binary_sensor.model_y_front_driver_door']);
-    expect(warnings).toEqual({ rr: 'binary_sensor.model_y_tire_pressure_warning_rear_right' });
+    expect(warnings).toEqual({
+      rr: [pressure('binary_sensor.model_y_tire_pressure_warning_rear_right')],
+    });
   });
 
   it('reads a Kia’s own battery, never its 12 V one; its lock over the sensor that says it; its AC limit', () => {
@@ -181,7 +191,7 @@ describe('a car’s entities', () => {
     expect(Object.values(roles)).not.toContain('sensor.ev6_set_temperature');
     expect(doors).toEqual(['binary_sensor.ev6_front_left_door']);
     expect(windows).toEqual(['binary_sensor.ev6_front_left_window']);
-    expect(warnings).toEqual({ all: 'binary_sensor.ev6_tire_all' });
+    expect(warnings).toEqual({ all: [pressure('binary_sensor.ev6_tire_all')] });
   });
 
   it('reads Renault’s battery, cable, charge and lock by what they are, its charge and climate by their buttons', () => {
@@ -211,7 +221,7 @@ describe('a car’s entities', () => {
       trunk: 'binary_sensor.ex30_tailgate',
       state: 'sensor.ex30_availability',
     });
-    expect(warnings).toEqual({ fr: 'binary_sensor.ex30_tire_front_right' });
+    expect(warnings).toEqual({ fr: [pressure('binary_sensor.ex30_tire_front_right')] });
   });
 
   it('reads MG’s, Volkswagen’s and BMW’s by the ends of their ids, without the device’s name', () => {
@@ -379,6 +389,83 @@ describe('a car’s entities', () => {
   it('lists a car with a tank and no battery among the house’s cars', () => {
     const house = carHouse([OCTAVIA, CLIO]);
     expect(vehicleDevices(house)).toEqual([OCTAVIA.device, CLIO.device]);
+  });
+
+  it('finds a tyre’s warnings by the ends of their ids: a pressure’s and a temperature’s a wheel, one of every tyre (#288)', () => {
+    const problem = { device_class: 'problem' };
+    const { warnings } = custom([
+      // GWM's keys, as an integration in English would end its ids
+      ['binary_sensor.model_3_tire_fl_pressure_alarm', 'off', undefined, problem],
+      ['binary_sensor.model_3_tire_fl_temp_alarm', 'on', undefined, problem],
+      ['binary_sensor.model_3_front_right_tyre_problem', 'off', undefined, problem],
+      ['binary_sensor.model_3_tpms_rl_fault', 'off'],
+      ['binary_sensor.model_3_tyre_pressure_warning_rear_right', 'off', undefined, problem],
+      // a heat's sensor says its temperature whatever its id
+      ['binary_sensor.model_3_tyre_alarm_rr', 'off', undefined, { device_class: 'heat' }],
+      ['binary_sensor.model_3_tire_warning', 'off', undefined, problem],
+      // never a pressure, nor what says nothing of a warning
+      ['sensor.model_3_tire_fl_temp_alarm', 'off'],
+      ['binary_sensor.model_3_tire_pressure_front_left', 'off', undefined, problem],
+    ]);
+    expect(warnings).toEqual({
+      fl: [
+        pressure('binary_sensor.model_3_tire_fl_pressure_alarm'),
+        heat('binary_sensor.model_3_tire_fl_temp_alarm'),
+      ],
+      fr: [pressure('binary_sensor.model_3_front_right_tyre_problem')],
+      rl: [pressure('binary_sensor.model_3_tpms_rl_fault')],
+      rr: [
+        pressure('binary_sensor.model_3_tyre_pressure_warning_rear_right'),
+        heat('binary_sensor.model_3_tyre_alarm_rr'),
+      ],
+      all: [pressure('binary_sensor.model_3_tire_warning')],
+    });
+  });
+
+  it('takes a tyre’s warnings named by hand beside the ones it finds, several a wheel, each once (#288)', () => {
+    const named = [
+      { role: 'tyre_rr_warning', entity: 'binary_sensor.model_y_rear_right_tyre_temperature' },
+      { role: 'tyre_rr_warning', entity: 'binary_sensor.model_y_tire_pressure_warning_rear_right' },
+      {
+        role: 'tyre_fl_warning',
+        entity: 'binary_sensor.gwm_oshibka_davleniia_perednei_levoi_shiny',
+      },
+      {
+        role: 'tyre_fl_warning',
+        entity: 'binary_sensor.gwm_oshibka_temperatury_perednei_levoi_shiny',
+      },
+    ];
+    expect(vehicleEntities(hass, TESLA.device, named).warnings).toEqual({
+      rr: [
+        pressure('binary_sensor.model_y_tire_pressure_warning_rear_right'),
+        heat('binary_sensor.model_y_rear_right_tyre_temperature'),
+      ],
+      fl: [
+        pressure('binary_sensor.gwm_oshibka_davleniia_perednei_levoi_shiny'),
+        heat('binary_sensor.gwm_oshibka_temperatury_perednei_levoi_shiny'),
+      ],
+    });
+    // with scan off, those alone
+    expect(
+      vehicleEntities(hass, TESLA.device, named, undefined, false).warnings.rr?.map((w) => w.id),
+    ).toEqual([
+      'binary_sensor.model_y_rear_right_tyre_temperature',
+      'binary_sensor.model_y_tire_pressure_warning_rear_right',
+    ]);
+  });
+
+  it('reads a map of roles, a role to an entity or to a list of them, an entry each', () => {
+    expect(
+      rolesOfMap({
+        fuel: 'sensor.fuel',
+        tyre_fl_warning: ['binary_sensor.a', 'binary_sensor.b', 7, ''],
+        range: '',
+      }),
+    ).toEqual([
+      { role: 'fuel', entity: 'sensor.fuel' },
+      { role: 'tyre_fl_warning', entity: 'binary_sensor.a' },
+      { role: 'tyre_fl_warning', entity: 'binary_sensor.b' },
+    ]);
   });
 
   it('knows a wheel by its key or its id', () => {

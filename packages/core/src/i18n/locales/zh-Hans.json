@@ -3443,7 +3443,8 @@
     "editor.map_theme": "地图配色",
     "editor.map_light": "浅色",
     "editor.show_address": "在地图上显示位置",
-    "editor.map_interactive": "平移和缩放地图"
+    "editor.map_interactive": "平移和缩放地图",
+    "tyre_check": "请检查轮胎"
   },
   "expander": {
     "card": "折叠面板",

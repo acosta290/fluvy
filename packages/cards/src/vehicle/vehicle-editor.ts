@@ -48,7 +48,7 @@ import {
   vehicleSections,
   type VehicleSection,
 } from '../vehicle-family.js';
-import { VEHICLE_PLATFORMS, VEHICLE_ROLES, type VehicleRole } from './roles.js';
+import { TYRE_WARNINGS, VEHICLE_PLATFORMS, VEHICLE_ROLES, type VehicleRole } from './roles.js';
 import {
   controlWord,
   STALE_AFTER,
@@ -140,8 +140,25 @@ const ROLE_WORDS: Readonly<Record<VehicleRole, MessageKey>> = {
   tyre_rl: 'vehicle.tyre_rl',
   tyre_rr: 'vehicle.tyre_rr',
 };
-const rolePicker = (): HaFormSchemaItem =>
-  keyPicker('role', VEHICLE_ROLES, (role) => ROLE_WORDS[role]);
+/** The parts a person names, each by its word; a tyre's warnings (#288) by their wheel's: "Front left · Warning". */
+const rolePicker = (): HaFormSchemaItem => {
+  const warning = editorWord('tone.warning');
+  return {
+    name: 'role',
+    selector: {
+      select: {
+        mode: 'dropdown',
+        options: [
+          ...VEHICLE_ROLES.map((value) => ({ value, label: editorWord(ROLE_WORDS[value]) })),
+          ...TYRE_WARNINGS.map((value) => ({
+            value,
+            label: `${editorWord(ROLE_WORDS[value.replace('_warning', '') as VehicleRole])} · ${warning}`,
+          })),
+        ],
+      },
+    },
+  };
+};
 
 /** A control's colour, whether its tap asks first, and its actions: the car's do what they do where they name no tap. */
 const CONTROL_OWN: readonly HaFormSchemaItem[] = [

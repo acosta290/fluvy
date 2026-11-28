@@ -3521,7 +3521,8 @@
     "editor.map_theme": "Harita renkleri",
     "editor.map_light": "Açık",
     "editor.show_address": "Haritada nerede olduğunu göster",
-    "editor.map_interactive": "Haritayı kaydır ve yakınlaştır"
+    "editor.map_interactive": "Haritayı kaydır ve yakınlaştır",
+    "tyre_check": "Lastikleri kontrol edin"
   },
   "remote": {
     "key.power": "Güç",

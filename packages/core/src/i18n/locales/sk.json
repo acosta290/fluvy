@@ -3502,7 +3502,8 @@
     "editor.map_theme": "Farby mapy",
     "editor.map_light": "Svetlé",
     "editor.show_address": "Zobraziť na mape, kde je",
-    "editor.map_interactive": "Posúvať a približovať mapu"
+    "editor.map_interactive": "Posúvať a približovať mapu",
+    "tyre_check": "Skontrolujte pneumatiky"
   },
   "expander": {
     "card": "Rozbaľovacia sekcia",

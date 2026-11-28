@@ -3521,7 +3521,8 @@
     "editor.map_theme": "地図の配色",
     "editor.map_light": "ライト",
     "editor.show_address": "地図に現在地を表示",
-    "editor.map_interactive": "地図を動かして拡大・縮小"
+    "editor.map_interactive": "地図を動かして拡大・縮小",
+    "tyre_check": "タイヤ要点検"
   },
   "remote": {
     "key.power": "電源",

@@ -253,6 +253,24 @@ export type Gathered = 'doors' | 'windows' | 'warnings';
 export type Wheel = 'fl' | 'fr' | 'rl' | 'rr';
 
 /**
+ * A tyre's warnings named by hand (#288): each wheel's, one entity or several (a pressure's and a temperature's), on
+ * while something is wrong with it.
+ */
+export type TyreWarningRole = `tyre_${Wheel}_warning`;
+export const TYRE_WARNINGS: readonly TyreWarningRole[] = [
+  'tyre_fl_warning',
+  'tyre_fr_warning',
+  'tyre_rl_warning',
+  'tyre_rr_warning',
+];
+
+/** A tyre's warning: its entity, and whether it is its temperature's rather than its pressure's. */
+export interface TyreWarning {
+  readonly id: string;
+  readonly temperature: boolean;
+}
+
+/**
  * What a gathering may be: the domains whose state the card reads as open or shut (a cover's, a binary sensor's, a
  * sensor's word; the cover of every window plays their role), a warning's on or off. Never a button or a switch that
  * acts on them: a button's state is when it was last pressed, and would read shut for ever.
@@ -852,6 +870,11 @@ const SUFFIXES: Ends = [
   [/(^|_)(tpms|tyre_pressure|tire_pressure)_(front_right|fr)$/, 'tyre_fr'],
   [/(^|_)(tpms|tyre_pressure|tire_pressure)_(rear_left|rl)$/, 'tyre_rl'],
   [/(^|_)(tpms|tyre_pressure|tire_pressure)_(rear_right|rr)$/, 'tyre_rr'],
+  // a tyre's warning (#288), its wheel's where its id says one (`wheelOf`): its pressure's or its temperature's
+  [
+    /(^|_)(tyre|tire|tpms)_(.+_)?(warning|problem|alert|alarm|fault|error)(_is_on|_(front|rear|back)_(left|right)|_[fr][lr])?$/,
+    'warnings',
+  ],
 ];
 
 /**
@@ -980,6 +1003,19 @@ export function wheelOf(text: string): Wheel | 'all' {
   return 'all';
 }
 
+/**
+ * A tyre's warning as the card reads it (#288): its temperature's where its key or its id says so (GWM's
+ * `tire_fl_temp_alarm`, a transliterated "temperatury") or where it is a heat's or a cold's binary sensor, else its
+ * pressure's.
+ */
+const warningOf = ({ id, key, object, deviceClass }: Candidate): TyreWarning => ({
+  id,
+  temperature:
+    [key ?? '', object].some((text) => /(^|_)temp/.test(text)) ||
+    deviceClass === 'heat' ||
+    deviceClass === 'cold',
+});
+
 /* ---------- the device ---------- */
 
 /** The house as discovery reads it: the registries, and the states for what the registry does not say. */
@@ -1040,7 +1076,7 @@ export interface VehicleEntities {
   readonly roles: VehicleRoles;
   readonly doors: readonly string[];
   readonly windows: readonly string[];
-  readonly warnings: Readonly<Partial<Record<Wheel | 'all', string>>>;
+  readonly warnings: Readonly<Partial<Record<Wheel | 'all', readonly TyreWarning[]>>>;
   /** The integration the car is of, as the registry says. */
   readonly platform: string | undefined;
 }
@@ -1066,19 +1102,19 @@ export interface NamedRole {
 }
 
 /**
- * Roles written as a map, each role to its entity (`roles: { fuel: sensor.x }`, as YAML writes them as readily): the
- * list they mean, an entry that names no entity left out.
+ * Roles written as a map, each role to its entity or to a list of them (`roles: { fuel: sensor.x }`, as YAML writes
+ * them as readily; a tyre's warnings, #288): the list they mean, an entry each, one that names no entity left out.
  */
 export const rolesOfMap = (map: Readonly<Record<string, unknown>>): NamedRole[] =>
   Object.entries(map).flatMap(([role, entity]) =>
-    typeof entity === 'string' && entity ? [{ role, entity }] : [],
+    [entity].flat().flatMap((id) => (typeof id === 'string' && id ? [{ role, entity: id }] : [])),
   );
 
 /**
  * Every role the car's device fills — by the entity known most surely to play it, its integration's own over a helper
  * a person attached to it — its doors, windows and tyres' warnings gathered; then the roles named by hand over them
- * (with `scan: false`, those alone). Hidden entities are left out of the search. The entity the card names plays the
- * part it is known by, where nothing of the car's own plays it.
+ * (with `scan: false`, those alone), a tyre's warnings named by hand beside its own (#288). Hidden entities are left
+ * out of the search. The entity the card names plays the part it is known by, where nothing of the car's own plays it.
  */
 export function vehicleEntities(
   hass: House | undefined,
@@ -1090,20 +1126,24 @@ export function vehicleEntities(
   const held: Partial<Record<VehicleRole, Holder>> = {};
   const doors: string[] = [];
   const windows: string[] = [];
-  const warnings: Partial<Record<Wheel | 'all', string>> = {};
+  const warnings: Partial<Record<Wheel | 'all', TyreWarning[]>> = {};
   const entries = device
     ? Object.values(hass?.entities ?? {}).filter((entry) => entry.device_id === device)
     : [];
   const platform = platformOf(entries);
   const objects = entries.map((entry) => entry.entity_id.slice(entry.entity_id.indexOf('.') + 1));
   const slug = deviceSlug(objects, deviceNameOf(device ? hass?.devices?.[device] : undefined));
+  /** A tyre's warning by its wheel, each entity once. */
+  const warn = (wheel: Wheel | 'all', candidate: Candidate): void => {
+    const list = (warnings[wheel] ??= []);
+    if (!list.some((warning) => warning.id === candidate.id)) list.push(warningOf(candidate));
+  };
   const take = (candidate: Candidate): void => {
     const part = partOf(candidate);
     if (!part) return;
     if (part.role === 'doors') doors.push(candidate.id);
     else if (part.role === 'windows' && candidate.domain !== 'cover') windows.push(candidate.id);
-    else if (part.role === 'warnings')
-      warnings[wheelOf(candidate.key ?? candidate.object)] ??= candidate.id;
+    else if (part.role === 'warnings') warn(wheelOf(candidate.key ?? candidate.object), candidate);
     else {
       const role = part.role;
       const next = { id: candidate.id, rank: part.rank, own: candidate.platform === platform };
@@ -1143,10 +1183,21 @@ export function vehicleEntities(
     )
       roles[part.role as VehicleRole] = entity;
   }
-  for (const { role, entity: id } of named)
-    if ((VEHICLE_ROLES as readonly string[]).includes(role) && id) roles[role as VehicleRole] = id;
-    else if ((role === 'doors' || role === 'windows') && id)
-      (role === 'doors' ? doors : windows).push(id);
+  for (const { role, entity: id } of named) {
+    if (!id) continue;
+    const wheel = /^tyre_(fl|fr|rl|rr)_warning$/.exec(role)?.[1] as Wheel | undefined;
+    if ((VEHICLE_ROLES as readonly string[]).includes(role)) roles[role as VehicleRole] = id;
+    else if (role === 'doors' || role === 'windows') (role === 'doors' ? doors : windows).push(id);
+    else if (wheel)
+      warn(
+        wheel,
+        candidateOf(
+          hass?.entities?.[id] ?? ({ entity_id: id } as EntityRegistryDisplayEntry),
+          hass?.states?.[id],
+          withoutSlug(id.slice(id.indexOf('.') + 1), slug),
+        ),
+      );
+  }
   return { roles, doors, windows, warnings, platform };
 }
 

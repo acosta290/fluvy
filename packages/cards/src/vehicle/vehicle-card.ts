@@ -25,6 +25,7 @@ import {
   listRow,
   pressCover,
   sheetStyles,
+  type GlyphName,
   type Tone,
 } from '@fluvy/ui';
 import { energyStyles } from '@fluvy/ui/styles/energy';
@@ -81,6 +82,7 @@ import {
   vehicleEntities,
   rolesOfMap,
   type NamedRole,
+  type TyreWarning,
   type VehicleEntities,
   type VehicleRole,
   type Wheel,
@@ -234,7 +236,8 @@ export interface VehicleCardConfig extends FluvyCardConfig, HeadConfig {
   scan?: boolean;
   /**
    * Entities named by hand for a part the card does not find, or plays otherwise: `{ role, entity }` (a map of each role
-   * to its entity reads as that list).
+   * to its entity reads as that list); a tyre's warnings (`tyre_fl_warning` …, #288) one entity or several, each its
+   * own entry.
    */
   roles?: readonly NamedRole[];
   /**
@@ -318,7 +321,8 @@ export interface VehicleCardConfig extends FluvyCardConfig, HeadConfig {
   tyre_decimals?: number | string;
   /**
    * Under this pressure a tyre is low (#251): a figure in the tyres' unit, an entity (its reading, in its own unit), or
-   * a template; its figure in the warning's ink, its wheel in the drawing, and "Low tyre pressure" on the line.
+   * a template; its figure in the warning's ink, its wheel in the drawing, and "Low tyre pressure" on the line, as a
+   * tyre's warning on does (a temperature's alone says "Check the tyres", #288).
    */
   tyre_low?: number | string;
   /** Under this range (in the range's unit) it is low; without it, a charge of 20 % or less is. */
@@ -360,14 +364,30 @@ interface ControlView {
   readonly entry: ControlEntry;
 }
 
-/** A tyre as the card draws it: its wheel, its pressure and unit (or its warning's word), whether it is low, what it opens. */
+/**
+ * A tyre as the card draws it: its wheel, its pressure and unit (or its warning's word), what it warns of (in the
+ * warning's ink: its pressure, low or warned of; else its temperature's warning, #288), what it opens.
+ */
 interface Tyre {
   readonly wheel: Wheel;
   readonly value: string;
   readonly unit: string;
-  readonly low: boolean;
+  readonly warns: 'pressure' | 'temperature' | null;
+  /** The word it says where it has no pressure of its own (its `value`): fine, low, or to be checked (#288). */
+  readonly word?: TyreWord;
   readonly id: string | undefined;
 }
+
+/** What a tyre with no pressure of its own says of its warnings. */
+type TyreWord = 'tyre_ok' | 'tyre_low' | 'check';
+/** …by its glyph, where its column would not hold the words (#288): a check, a warning, a thermometer. */
+const TYRE_GLYPHS: Readonly<Record<TyreWord, GlyphName>> = {
+  tyre_ok: 'check',
+  tyre_low: 'warn',
+  check: 'thermo',
+};
+/** A tyre's glyph, in its row's 20 line. */
+const TYRE_GLYPH = 20;
 
 /** A distance as the card writes it, in its unit, and its number (null where it cannot be read). */
 interface Distance {
@@ -551,9 +571,10 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
   }
 
   /**
-   * `roles` written as a map (`{ fuel: sensor.x }`) reads as the list it means, in the card and in its editor; the tyres
-   * as an American writes them (`show_tires`, `tire_decimals`, `tire_low`, a role `tire_fl`) read as the card's own
-   * where it names them no other way (#267).
+   * `roles` written as a map (`{ fuel: sensor.x }`) reads as the list it means, in the card and in its editor, an entry
+   * that names several entities (a tyre's warnings, #288) as one entry for each; the tyres as an American writes them
+   * (`show_tires`, `tire_decimals`, `tire_low`, a role `tire_fl` or `tire_fl_warning`) read as the card's own where it
+   * names them no other way (#267), a tyre's warnings, which gather, either way.
    */
   static override aliases: AliasSpec = {
     keys: ['show_tires', 'tire_decimals', 'tire_low'].map((from) => ({
@@ -570,18 +591,33 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
       const roleOf = (item: unknown): unknown => (item as { role?: unknown } | null)?.role;
       const tyre = (item: unknown): string | undefined => {
         const role = roleOf(item);
-        return typeof role === 'string' && /^tire_(fl|fr|rl|rr)$/.test(role)
+        return typeof role === 'string' && /^tire_(fl|fr|rl|rr)(_warning)?$/.test(role)
           ? role.replace('tire', 'tyre')
           : undefined;
       };
-      if (listed === roles && !listed.some(tyre)) return config;
+      const ids = (item: unknown): unknown => (item as { entity?: unknown } | null)?.entity;
+      if (listed === roles && !listed.some((item) => tyre(item) || Array.isArray(ids(item))))
+        return config;
       const named = new Set(listed.map(roleOf));
       return {
         ...config,
-        roles: listed.flatMap((item: unknown) => {
-          const own = tyre(item);
-          return !own ? [item] : named.has(own) ? [] : [{ ...(item as NamedRole), role: own }];
-        }),
+        roles: listed
+          .flatMap((item: unknown) => {
+            const several = ids(item);
+            return Array.isArray(several)
+              ? several.flatMap((id) =>
+                  typeof id === 'string' && id ? [{ ...(item as NamedRole), entity: id }] : [],
+                )
+              : [item];
+          })
+          .flatMap((item: unknown) => {
+            const own = tyre(item);
+            if (!own) return [item];
+            // the card's own spelling of a role wins over the American; a tyre's warnings gather both
+            return named.has(own) && !own.endsWith('_warning')
+              ? []
+              : [{ ...(item as NamedRole), role: own }];
+          }),
       };
     },
   };
@@ -939,6 +975,11 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
         font-weight: 500;
         color: var(--fluvy-text-secondary);
       }
+      .vh-tyre > svg {
+        width: ${TYRE_GLYPH}px;
+        height: ${TYRE_GLYPH}px;
+        vertical-align: top;
+      }
       .vh-tyre.is-left {
         text-align: right;
       }
@@ -1094,7 +1135,7 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
       ...Object.values(roles),
       ...doors,
       ...windows,
-      ...Object.values(warnings),
+      ...Object.values(warnings).flatMap((list) => list.map((warning) => warning.id)),
       ...this.rowEntries().flatMap((entry) => (entry.entity ? [entry.entity] : [])),
       ...this.controlEntries().flatMap((entry) => (entry.control ? [] : [entry.entity])),
       ...this.quickActions().map((item) => item.entity),
@@ -1555,7 +1596,7 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
       low: r.low,
       open: r.open,
       cabin: r.cabin,
-      tyre: r.tyres.some((tyre) => tyre.low),
+      tyre: r.tyres.some((tyre) => tyre.warns),
       ...(r.tank ? { tank: r.tank } : {}),
     });
     const words = (text: string, ink: Line['ink'] = '', short?: string): Line => ({
@@ -1620,8 +1661,16 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
       case 'service':
         return words(s(this.hass, 'service_due'), 'warning');
       case 'tyre':
-        // a line too short for it names the tyres alone, in the warning's ink
-        return words(s(this.hass, 'tyre_pressure_low'), 'warning', s(this.hass, 'tyres'));
+        // a pressure that is low, else a temperature's warning alone (#288): "Check the tyres"; a line too short for
+        // it names the tyres alone, in the warning's ink
+        return words(
+          s(
+            this.hass,
+            r.tyres.some((tyre) => tyre.warns === 'pressure') ? 'tyre_pressure_low' : 'tyre_check',
+          ),
+          'warning',
+          s(this.hass, 'tyres'),
+        );
       case 'open': {
         // an engine's car opens a bonnet where an electric one opens its front boot; a line too short for "Boot open"
         // names the part alone, in the warning's ink, as a car's own display does ("Багажник" at 152)
@@ -2346,39 +2395,54 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
 
   /**
    * The four tyres, front left to rear right: each one's pressure, all four in the same decimals (`tyreDigits`), or
-   * where it has none what its warning says; low where its integration's warning is on (or its warning of every
-   * tyre), or where it reads under `tyre_low` (said in another unit of pressure, brought to the tyre's).
+   * where it has none what its warnings say; what it warns of: its pressure where a warning of its own or of every tyre
+   * is on (its integration's, or one named by hand, #288), or where it reads under `tyre_low` (said in another unit of
+   * pressure, brought to the tyre's); else its temperature, where only a temperature's warning is on.
    */
   private tyres(unavailable: boolean): Tyre[] {
     const { warnings } = this.car();
-    const on = (id: string | undefined): boolean => Boolean(id) && this.entity(id).state === 'on';
-    const all = on(warnings.all);
+    const lit = (list: readonly TyreWarning[] = []): readonly TyreWarning[] =>
+      unavailable ? [] : list.filter((warning) => this.entity(warning.id).state === 'on');
+    const all = lit(warnings.all);
     const views = WHEELS.map((wheel) => this.view(`tyre_${wheel}`));
     const decimals = this.tyreDigits(views);
     const under = this.tyreLow();
     return WHEELS.map((wheel, index) => {
       const v = views[index];
       const read = v?.status === 'ok' && !unavailable ? v.number : null;
+      const own = warnings[wheel] ?? [];
+      const on = lit(own);
       const low =
-        !unavailable &&
-        (on(warnings[wheel]) ||
-          all ||
-          (read !== null &&
-            under !== null &&
-            read < convertPressure(under.value, under.unit || (v?.unit ?? ''), v?.unit ?? '')));
-      // a tyre with no pressure of its own says what its warning says
-      const value =
-        read !== null
-          ? formatNumber(this.hass, read, { digits: decimals, minDigits: decimals })
-          : !v && warnings[wheel]
-            ? s(this.hass, low ? 'tyre_low' : 'tyre_ok')
-            : '—';
+        read !== null &&
+        under !== null &&
+        read < convertPressure(under.value, under.unit || (v?.unit ?? ''), v?.unit ?? '');
+      const warns =
+        low || [...on, ...all].some((warning) => !warning.temperature)
+          ? 'pressure'
+          : on.length || all.length
+            ? 'temperature'
+            : null;
+      // a tyre with no pressure of its own says what its warnings say: low, to be checked (its temperature), or fine
+      const word: TyreWord | undefined =
+        read === null && !v && own.length
+          ? warns === 'pressure'
+            ? 'tyre_low'
+            : warns
+              ? 'check'
+              : 'tyre_ok'
+          : undefined;
       return {
         wheel,
-        value,
+        value:
+          read !== null
+            ? formatNumber(this.hass, read, { digits: decimals, minDigits: decimals })
+            : word
+              ? s(this.hass, word)
+              : '—',
         unit: read !== null && v ? v.unit : '',
-        low,
-        id: v?.id ?? warnings[wheel],
+        warns,
+        ...(word ? { word } : {}),
+        id: v?.id ?? (on[0] ?? own[0])?.id,
       };
     });
   }
@@ -2394,8 +2458,10 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
       digits: decimals,
       minDigits: decimals,
     });
-    const widest = Math.max(
-      ...tyres.map((t) => this.head.ruler.width('vh-tyre', t.value, 'fv-unit', t.unit)),
+    const figures = Math.max(
+      ...tyres.flatMap((t) =>
+        t.word ? [] : [this.head.ruler.width('vh-tyre', t.value, 'fv-unit', t.unit)],
+      ),
       this.head.ruler.width(
         'vh-tyre',
         sample,
@@ -2403,26 +2469,45 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
         views.find((v) => v?.unit)?.unit ?? 'bar',
       ),
     );
-    const bare = (this.contentWidth - 32 - CAR_WIDTH - 24) / 2 < widest;
-    // …then, where two columns would not hold it either (half a section), each unit goes under its figure
-    const stacked = bare && (this.contentWidth - 32 - 12) / 2 < widest;
-    const low = Object.fromEntries(tyres.map((t) => [t.wheel, t.low]));
+    // …and where a tyre with no pressure says its warnings' word, the widest of the words it can say (#288): where a
+    // column of its own would not hold that, each tyre says its word by its glyph
+    const { warnings } = this.car();
+    const words = Math.max(
+      0,
+      ...WHEELS.flatMap((wheel, index) => {
+        const own = views[index] ? [] : (warnings[wheel] ?? []);
+        const can = [...own, ...(own.length ? (warnings.all ?? []) : [])];
+        return [
+          ...(can.length ? ['tyre_ok' as const] : []),
+          ...(can.some((warning) => !warning.temperature) ? ['tyre_low' as const] : []),
+          ...(can.some((warning) => warning.temperature) ? ['check' as const] : []),
+        ].map((key) => this.head.ruler.width('vh-tyre', s(this.hass, key)));
+      }),
+    );
+    const column = (this.contentWidth - 32 - 12) / 2;
+    const glyphs = words > column;
+    const bare =
+      (this.contentWidth - 32 - CAR_WIDTH - 24) / 2 <
+      Math.max(figures, glyphs ? TYRE_GLYPH : words);
+    // …then, where two columns would not hold a pressure either (half a section), each unit goes under its figure
+    const stacked = bare && column < figures;
+    const low = Object.fromEntries(tyres.map((t) => [t.wheel, t.warns !== null]));
     const label = (t: Tyre): string =>
       `${s(this.hass, `tyre_${t.wheel}`)} · ${t.value}${t.unit ? ` ${t.unit}` : ''}`;
     return html`<div
       class="vh-tyres ${bare ? 'is-bare' : ''} ${stacked ? 'is-stacked' : ''}"
       role="group"
       aria-label=${s(this.hass, 'tyres')}
-      @click=${() => this.tap(tyres.find((t) => t.low)?.id ?? tyres[0]?.id, { action: 'more-info' })}
+      @click=${() => this.tap(tyres.find((t) => t.warns)?.id ?? tyres[0]?.id, { action: 'more-info' })}
     >
       ${bare ? nothing : carFromAbove(low)}
       ${tyres.map(
         (t, index) =>
           html`<span
-            class="vh-tyre ${index % 2 ? '' : 'is-left'} ${t.low ? 'is-low' : ''}"
+            class="vh-tyre ${index % 2 ? '' : 'is-left'} ${t.warns ? 'is-low' : ''}"
             style="grid-row:${index < 2 ? 1 : 2};grid-column:${bare ? (index % 2) + 1 : index % 2 ? 3 : 1}"
             aria-label=${label(t)}
-            >${t.value}${t.unit ? html`<span class="fv-unit">${t.unit}</span>` : nothing}</span
+            >${t.word && glyphs ? glyph(TYRE_GLYPHS[t.word]) : t.value}${t.unit ? html`<span class="fv-unit">${t.unit}</span>` : nothing}</span
           >`,
       )}
     </div>`;
