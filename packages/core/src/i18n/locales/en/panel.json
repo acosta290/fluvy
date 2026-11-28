@@ -513,6 +513,8 @@
     "dashboard.first_view": "On the first view only",
     "dashboard.greeting_hidden": "Hidden",
     "cards.sheets_dial": "Sheets with a dial",
+    "cards.dialogs": "See-through dialogs",
+    "cards.dialogs_sub": "Home Assistant’s dialogs and Fluvy’s sheets, never under {opacity}",
     "cards.stretch": "As tall as their row",
     "cards.stretch_sub": "Cards side by side in a section"
   }

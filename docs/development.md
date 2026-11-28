@@ -141,7 +141,7 @@ budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 | `fields` | 10 KB | the fields every card's editor is built of: the schema's helpers, a list's row form, the editors' English |
 | `forms` | 26 KB | the editors of the cards every page carries and of the template, Slider, Cover, Vacuum, Thermostat, remote and Heating schedule cards: their forms, lists and defaults |
 | `view-icons` | 6 KB | a view's icon from its name |
-| `glass` | 4 KB | what a see-through card wears: its sheet's writer (every fill at its opacity) and its rules (its solid overlays, its blur) |
+| `glass` | 4 KB | what a see-through card wears: its sheet's writer (every fill at its opacity) and its rules (its solid overlays, its blur); and what draws Home Assistant's dialogs see-through (1.27, #289), fetched by the look where the house asks for them |
 | `quiet` | 4 KB | what a card quiet out of reach wears: the rules that give the unavailable skin's paint back, one sheet every such card adopts |
 | `exact` | 2 KB | the colours worn as they are named (1.25, #250): Home Assistant's own value for each of its colour names and the family a colour wears exactly; fetched by the first card that asks, its first frame waiting for it, or a house that asks, and with the light card's colours, whose bulbs glow those values |
 | `thresholds` | 2 KB | what reads a card's thresholds (1.22, #204): their values (a figure, an entity's reading, a template's answer), the band a reading is in and the stretches a chart colours; fetched by the first card that names one, its first frame waiting for it |

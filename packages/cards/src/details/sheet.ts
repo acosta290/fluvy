@@ -235,7 +235,10 @@ export abstract class DetailsSheet extends Card<DetailsConfig> {
     return Boolean(this.config?._docked);
   }
 
-  /** A sheet draws no card's surface: nothing of it is see-through, and it has no border to lose. */
+  /**
+   * A sheet draws no card's surface: it is see-through only where the house makes its dialogs so (#289, every sheet's
+   * `sheetInsets`), and it has no border to lose.
+   */
   protected override get surface(): boolean {
     return false;
   }

@@ -138,6 +138,7 @@ export type HouseEdit = Partial<
     | 'rooms'
     | 'levelIcons'
     | 'exactColors'
+    | 'seeThroughDialogs'
   >
 >;
 /** A person's preferences, their own to save. */
@@ -586,6 +587,8 @@ export function changeLines(ctx: PanelContext): string[] {
         `${t('cards.title')} · ${t('cards.unavailable')} · ${localize(ctx.hass, `option.${unavailable}`)}`,
       );
   }
+  if (house.seeThroughDialogs !== undefined)
+    lines.push(`${t('cards.title')} · ${t('cards.dialogs')} · ${onOff(house.seeThroughDialogs)}`);
   if (house.sheets)
     lines.push(`${t('cards.title')} · ${t('cards.sheets')} · ${onOff(house.sheets === 'fluvy')}`);
   for (const [kinds, label] of [

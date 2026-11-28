@@ -77,13 +77,24 @@ export const resizableSheetCss =
  * dashboard. The dialog's surface is its part `dialog`; the bottom sheet's, its drawer's part `body` (the drawer's own
  * dialog is see-through on purpose), in the variable every holder of Home Assistant's sets on it (its adaptive dialog,
  * a picker): one that sets none stands on the look's colour, which is the same surface.
+ *
+ * Where the house makes them see-through (#289), the colour is said with their opacity and their blur
+ * (`#28241d 75 16`), and what the glass chunk draws of them (`look/glass.ts`, handed over by `setSeeThrough` once it
+ * has landed) is laid over that base; until then, or where it draws nothing, the base alone.
  */
+type SeeThrough = (part: string, hex: string, glass: string, blur: string) => string;
+let seeThrough: SeeThrough | undefined;
+export const setSeeThrough = (draw: SeeThrough): void => {
+  seeThrough = draw;
+};
 const surfaceCss =
   (part: string, surface: string) =>
-  (hex: string): string =>
-    /^#[0-9a-f]{6}$/i.test(hex)
-      ? `${part} { background-color: ${hex}; background-image: linear-gradient(${surface}, ${surface}); }`
-      : '';
+  (value: string): string => {
+    const [hex = '', glass = '', blur = ''] = value.split(' ');
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) return '';
+    const solid = `${part} { background-color: ${hex}; background-image: linear-gradient(${surface}, ${surface}); }`;
+    return solid + (seeThrough?.(part, hex, glass, blur) ?? '');
+  };
 export const dialogSurfaceCss = surfaceCss(
   'wa-dialog::part(dialog)',
   'var(--wa-color-surface-raised)',

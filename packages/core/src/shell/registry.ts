@@ -468,7 +468,7 @@ export const SHEETS: readonly ShellSheet[] = [
   { id: 'generic-picker', target: 'ha-generic-picker', css: genericPickerCss },
   { id: 'dialog', target: 'ha-dialog', css: dialogCss },
   { id: 'bottom-sheet', target: 'ha-bottom-sheet', css: bottomSheetCss },
-  // their surfaces on the look's plain colour, the theme's laid over it (#242)
+  // their surfaces on the look's plain colour, the theme's laid over it (#242), or see-through as the house asks (#289)
   ...(
     [
       ['dialog-surface', 'ha-dialog', dialogSurfaceCss],

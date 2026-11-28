@@ -7,7 +7,8 @@ import { colorsOf } from './accent.js';
  * a dashboard of solid cards never pays for it — what writes its own sheet (`AccentSheet`): every fill in the card's
  * and the page's colours at the card's opacity (`--fv-glass`), its solid colour kept beside it (`--fv-solid-…`) for
  * what lies over the card and what a finger holds on it, then the rules of a see-through card (`ui/styles/glass.css`:
- * those solid ones, its blur).
+ * those solid ones, its blur). And Home Assistant's dialogs as see-through as the cards (1.27, #289), fetched by the
+ * look where the house asks for them (`engine.ts`).
  */
 
 /** A palette's own surfaces and quiet inks, per palette × mode, kept (the last 32). */
@@ -49,6 +50,29 @@ function surfacesCss(paletteKey: string, mode: PaletteMode): string {
     if (kept.size > 32) kept.delete(kept.keys().next().value as string);
   }
   return css;
+}
+
+/** A surface's own shadow, kept beside the hairline: a dialog's (a bottom sheet has none of its own). */
+const SHADOWS: Readonly<Record<string, string>> = {
+  'wa-dialog::part(dialog)': ', var(--dialog-box-shadow, var(--wa-shadow-l))',
+};
+
+/**
+ * Home Assistant's dialog or bottom sheet as see-through as the house's cards (1.27, #289), over the solid base the
+ * shell paints under it (`shell/css/dialogs.ts`, #242): in a browser that blurs what lies behind and mixes colours, the
+ * look's colour `hex` at the opacity `glass` (from the floor of 75 up), written as figures (no variable that could fail
+ * to resolve), what shows through blurred by `blur` pixels (0: Lite), closed by the hairline of what opens from a card
+ * beside the surface's own shadow (`SHADOWS`), and its secondary words taken towards the main ink as a see-through
+ * card's quiet inks are; a browser that blurs nothing keeps the base, and so does a value that is not one.
+ */
+export function seeThroughSurface(part: string, hex: string, glass: string, blur: string): string {
+  if (!/^(7[5-9]|[89]\d) \d\d?$/.test(`${glass} ${blur}`)) return '';
+  const rgb = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(' ');
+  const filter = blur === '0' ? 'none' : `blur(${blur}px)`;
+  return `
+@supports ((backdrop-filter: none) or (-webkit-backdrop-filter: none)) and (color: color-mix(in srgb, red, red)) {
+${part} { background: rgb(${rgb} / ${glass}%); -webkit-backdrop-filter: ${filter}; backdrop-filter: ${filter}; box-shadow: 0 0 0 1px var(--fluvy-edge, var(--fluvy-border))${SHADOWS[part] ?? ''}; --secondary-text-color: color-mix(in srgb, var(--fluvy-text-secondary) ${Number(glass) * 2 - 100}%, var(--fluvy-text)); --ha-dialog-header-subtitle-color: var(--secondary-text-color); }
+}`;
 }
 
 /** The fills a see-through card takes at its opacity, wherever its sheet writes one. */

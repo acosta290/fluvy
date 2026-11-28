@@ -1710,6 +1710,8 @@
     "dashboard.first_view": "Sur la première vue seulement",
     "dashboard.greeting_hidden": "Masqué",
     "cards.sheets_dial": "Détails avec cadran",
+    "cards.dialogs": "Dialogues translucides",
+    "cards.dialogs_sub": "Boîtes de dialogue de Home Assistant et détails de Fluvy, jamais sous {opacity}",
     "cards.stretch": "Aussi hautes que leur rangée",
     "cards.stretch_sub": "Cartes côte à côte dans une section"
   },

@@ -89,6 +89,7 @@ export type LookPreview = Partial<
     | 'rooms'
     | 'levelIcons'
     | 'exactColors'
+    | 'seeThroughDialogs'
   >
 >;
 
@@ -207,7 +208,7 @@ export function startLook(): LookHandle | undefined {
   /** The mode the page is in: the wall's, else Home Assistant's, else the system's. */
   const dark = (): boolean => wall.dark ?? appHass()?.themes?.darkMode ?? prefersDark();
   const apply = (): void => {
-    const changed = engine.apply(current(), dark(), wall.dark !== undefined);
+    const changed = engine.apply(current(), dark(), wall.dark !== undefined, lite);
     if (changed) resyncCardThemes();
     frame();
     // Inter, once Fluvy is in use on the page (the theme on, the look covering the app, a wall, a dashboard that

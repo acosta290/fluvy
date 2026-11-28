@@ -17,7 +17,15 @@ export {
   tabsOf,
   type Look,
 } from './css.js';
-export { EARLY_KEY, fallbackCss, LookEngine, type EarlyLook } from './engine.js';
+export {
+  DIALOG_FLOOR,
+  dialogGlass,
+  EARLY_KEY,
+  fallbackCss,
+  LookEngine,
+  sheetGlass,
+  type EarlyLook,
+} from './engine.js';
 export { PALETTE_ACCENT, WHITE } from './accent.js';
 export { appHass, lookHandle, startLook, type LookHandle, type LookPreview } from './start.js';
 export { themedMode, themedRule, watchThemes } from './themed.js';

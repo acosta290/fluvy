@@ -1710,6 +1710,8 @@
     "dashboard.first_view": "Alleen in de eerste weergave",
     "dashboard.greeting_hidden": "Verborgen",
     "cards.sheets_dial": "Details met draaiknop",
+    "cards.dialogs": "Doorschijnende vensters",
+    "cards.dialogs_sub": "Dialoogvensters van Home Assistant en details van Fluvy, nooit onder {opacity}",
     "cards.stretch": "Even hoog als hun rij",
     "cards.stretch_sub": "Kaarten naast elkaar in een sectie"
   },

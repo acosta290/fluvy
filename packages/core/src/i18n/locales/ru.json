@@ -3211,6 +3211,8 @@
     "dashboard.first_view": "Только на первом виде",
     "dashboard.greeting_hidden": "Скрыто",
     "cards.sheets_dial": "Подробности с циферблатом",
+    "cards.dialogs": "Прозрачные диалоги",
+    "cards.dialogs_sub": "Диалоги Home Assistant и подробности Fluvy, не ниже {opacity}",
     "cards.stretch": "По высоте ряда",
     "cards.stretch_sub": "Карточки рядом в разделе"
   },

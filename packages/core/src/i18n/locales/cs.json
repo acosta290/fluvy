@@ -3144,6 +3144,8 @@
     "dashboard.first_view": "Jen v prvním pohledu",
     "dashboard.greeting_hidden": "Skrytý",
     "cards.sheets_dial": "Panely s číselníkem",
+    "cards.dialogs": "Průsvitné dialogy",
+    "cards.dialogs_sub": "Dialogy Home Assistanta a panely Fluvy, nikdy pod {opacity}",
     "cards.stretch": "Vysoké jako řádek",
     "cards.stretch_sub": "Karty vedle sebe v sekci"
   },

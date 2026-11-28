@@ -1,9 +1,12 @@
-import type {
-  HomeAssistant,
-  LovelaceCard,
-  LovelaceCardConfig,
-  LovelaceGridOptions,
-  PageBackground,
+import {
+  cardDefaults,
+  dialogGlass,
+  sheetGlass,
+  type HomeAssistant,
+  type LovelaceCard,
+  type LovelaceCardConfig,
+  type LovelaceGridOptions,
+  type PageBackground,
 } from '@fluvy/core';
 import type { PaletteChoice, StatusColours } from '@fluvy/tokens/runtime';
 import type { MockPeriod } from './collection.js';
@@ -173,6 +176,18 @@ export function mountFrame(
   if (frame.palette) options.wearPalette?.(el, frame.palette);
   if (frame.statuses) options.wearStatuses?.(el, frame.statuses);
   if (frame.background) options.wearBackground?.(el, frame.background);
+  // the house's see-through dialogs, said on the frame as the look says them on the page's root (#289)
+  const glass =
+    frame.dialogs &&
+    dialogGlass(
+      {
+        scope: 'everywhere',
+        cards: { ...cardDefaults(), opacity: frame.dialogs.opacity },
+        seeThroughDialogs: true,
+      },
+      frame.dialogs.lite ?? false,
+    );
+  if (glass) el.style.cssText += sheetGlass(glass);
   const total = frame.columns ?? 12;
   if (frame.columns) el.style.gridTemplateColumns = `repeat(${total}, minmax(0, 1fr))`;
   const cards: MountedCard[] = [];

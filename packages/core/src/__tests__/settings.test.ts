@@ -100,6 +100,7 @@ describe('parsing stored settings', () => {
         rooms: { sort: 'name', order: ['kitchen', 'kitchen', 3, '', 'hall'] },
         levelIcons: true,
         exactColors: true,
+        seeThroughDialogs: true,
         extra: true,
       }),
     ).toEqual({
@@ -141,6 +142,7 @@ describe('parsing stored settings', () => {
       rooms: { sort: 'name', order: ['kitchen', 'hall'] },
       levelIcons: true,
       exactColors: true,
+      seeThroughDialogs: true,
     });
   });
 
@@ -341,6 +343,22 @@ describe('parsing stored settings', () => {
     expect(
       resolveSettings(parseHouse({ sheetsDial: ['light', 'fan'] }), PERSONAL_DEFAULTS).sheetsDial,
     ).toEqual(['light', 'fan']);
+  });
+
+  it('reads whether the dialogs are see-through: off where a 10 stored none (1.27, #289: nothing changes on upgrade)', () => {
+    // a 1.26 house stored none: every dialog and sheet solid, as before
+    const upgraded = parseHouse({ version: 10, palette: 'volt', cards: { opacity: 60 } });
+    expect(upgraded.seeThroughDialogs).toBe(false);
+    expect(upgraded.version).toBe(SETTINGS_VERSION);
+    expect(SETTINGS_VERSION).toBe(11);
+    expect(HOUSE_DEFAULTS.seeThroughDialogs).toBe(false);
+    // only a true turns it on
+    for (const broken of ['true', 1, null, {}])
+      expect(parseHouse({ seeThroughDialogs: broken }).seeThroughDialogs).toBe(false);
+    // the house's, whoever looks
+    expect(
+      resolveSettings(parseHouse({ seeThroughDialogs: true }), PERSONAL_DEFAULTS).seeThroughDialogs,
+    ).toBe(true);
   });
 
   it('reads the cards’ surface, each broken field as solid and blurred (1.15: nothing changes on upgrade)', () => {

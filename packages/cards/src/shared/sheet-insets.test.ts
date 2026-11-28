@@ -80,6 +80,47 @@ describe('where a modal sheet stands on a phone', () => {
     expect(frame).toMatch(/dialog \.fv-sheet \{[^}]*touch-action: pan-y;/);
   });
 
+  it('is its colour whole, as before, unless the house makes the dialogs see-through, and then readable (#289)', () => {
+    const rule = line(sheetInsets.cssText);
+    // only where the browser blurs what lies behind and mixes colours: elsewhere the sheet stays solid
+    expect(rule).toContain(
+      '@supports ((backdrop-filter: none) or (-webkit-backdrop-filter: none)) and (color: color-mix(in srgb, red, red))',
+    );
+    // the opacity and the blur the look says on the page's root; said nothing, the colour whole and nothing blurred
+    expect(rule).toContain(
+      'background: color-mix(in srgb, var(--fluvy-card) var(--fv-dialog-glass, 100%), transparent);',
+    );
+    expect(rule).toContain('backdrop-filter: var(--fv-dialog-blur, none);');
+    // while it is see-through, the quiet words towards the main ink as far as the sheet lets the page through, as a
+    // see-through card's, from the colours the sheet stands in
+    expect(rule).toMatch(
+      /@container style\(--fv-dialog-glass\) \{ \.fv-sheet \{ --fv-sheet-quiet: clamp\(0%, var\(--fv-dialog-glass\) \* 2 - 100%, 100%\); --fv-sheet-secondary: var\(--fluvy-text-secondary\);/,
+    );
+    expect(rule).toMatch(
+      /\.fv-sheet > \* \{ --fluvy-text-secondary: color-mix\( ?in srgb, var\(--fv-sheet-secondary\) var\(--fv-sheet-quiet\), var\(--fluvy-text\) ?\);/,
+    );
+  });
+
+  it('fades its scrim by its colour and the sheet by itself: no dialog cuts a see-through sheet off from the page (#289)', () => {
+    for (const text of [line(sheetDialog.cssText), line(customiseStyles.cssText)]) {
+      const keyframes = new Map(
+        [...text.matchAll(/@keyframes ([\w-]+) \{(.*?\}) ?\}/g)].map(([, name, body]) => [
+          name!,
+          body!,
+        ]),
+      );
+      const dialogs = [...text.matchAll(/(?<![\w.-])dialog(?:\.[\w-]+)* \{([^}]*)\}/g)].map(
+        ([, body]) => body!,
+      );
+      expect(dialogs.length).toBeGreaterThan(1);
+      for (const body of dialogs)
+        for (const [, name] of body.matchAll(/animation: ([\w-]+)/g)) {
+          expect(keyframes.get(name!)).toContain('background-color: transparent');
+          expect(keyframes.get(name!)).not.toContain('opacity');
+        }
+    }
+  });
+
   it.each(SHEETS)('%s stands in it, with no dialog of its own', (_, sheet) => {
     const styles = sheetsOf(sheet.styles);
     expect(styles).toContain(sheetDialog);

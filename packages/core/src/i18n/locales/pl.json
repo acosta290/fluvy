@@ -2818,6 +2818,8 @@
     "dashboard.first_view": "Tylko w pierwszym widoku",
     "dashboard.greeting_hidden": "Ukryte",
     "cards.sheets_dial": "Szczegóły z tarczą",
+    "cards.dialogs": "Przezroczyste okna",
+    "cards.dialogs_sub": "Okna Home Assistant i szczegóły Fluvy, nigdy poniżej {opacity}",
     "cards.stretch": "Tak wysokie jak rząd",
     "cards.stretch_sub": "Karty obok siebie w sekcji"
   },

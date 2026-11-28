@@ -140,6 +140,46 @@ describe('the look engine', () => {
     expect(base()).toBeNull();
   });
 
+  it('makes the dialogs and the sheets see-through where the house asks it, the look covers the app and its cards are (#289)', async () => {
+    const { look, page, text, stored } = engine();
+    const linen = { palette: 'linen', shape: 'soft', pills: 'round' } as const;
+    const base = (): string | null => document.documentElement.getAttribute('fluvy-dialog-base');
+    const glassy = (patch: Partial<EffectiveSettings> = {}): EffectiveSettings =>
+      settings({
+        look: linen,
+        scope: 'everywhere',
+        seeThroughDialogs: true,
+        cards: { ...HOUSE_DEFAULTS.cards, opacity: 60 },
+        ...patch,
+      });
+    // cards at 60 %: the dialogs at the floor, 75 %, blurred as the cards are, said once what draws them has landed
+    // (solid until then); the sheets read both on the root at once
+    look.apply(glassy(), true);
+    expect(base()).toBe('#28241d');
+    await vi.waitFor(() => expect(base()).toBe('#28241d 75 16'));
+    expect(text(page())).toMatch(/--fv-dialog-glass: ?75%;/);
+    expect(text(page())).toMatch(/--fv-dialog-blur: ?blur\(16px\);/);
+    expect(JSON.parse(stored.get('fluvy:look') ?? '{}').css).toContain('--fv-dialog-glass:75%');
+    // over the floor, the cards' own opacity; in light, the light surface
+    look.apply(glassy({ cards: { ...HOUSE_DEFAULTS.cards, opacity: 90 } }), false);
+    expect(base()).toBe('#ffffff 90 16');
+    // a device that draws Lite blurs nothing behind them
+    look.apply(glassy(), false, false, true);
+    expect(base()).toBe('#ffffff 75 0');
+    expect(text(page())).toMatch(/--fv-dialog-glass: ?75%/);
+    expect(text(page())).not.toContain('--fv-dialog-blur');
+    // solid as before: the house's switch off, solid cards, or a look on the dashboards alone
+    for (const patch of [
+      { seeThroughDialogs: false },
+      { cards: HOUSE_DEFAULTS.cards },
+      { scope: 'dashboards' as const },
+    ]) {
+      look.apply(glassy(patch), true);
+      expect(base()).toBe('#28241d');
+      expect(text(page())).not.toContain('--fv-dialog');
+    }
+  });
+
   it('follows the mode, and does nothing again for the same look', () => {
     const { look, page, text } = engine();
     const volt = settings({

@@ -3166,6 +3166,8 @@
     "dashboard.first_view": "Csak az első nézetben",
     "dashboard.greeting_hidden": "Rejtett",
     "cards.sheets_dial": "Részletek tárcsával",
+    "cards.dialogs": "Áttetsző párbeszédablakok",
+    "cards.dialogs_sub": "A Home Assistant párbeszédablakai és a Fluvy részletei, sosem {opacity} alatt",
     "cards.stretch": "Olyan magasak, mint a soruk",
     "cards.stretch_sub": "Egymás melletti kártyák egy szakaszban"
   },

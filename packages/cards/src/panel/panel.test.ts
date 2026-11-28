@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BACKGROUND_DEFAULTS,
+  HOUSE_DEFAULTS,
   paletteOf,
   readDevice,
   SETTINGS_VERSION,
@@ -1859,6 +1860,36 @@ describe('the settings panel', () => {
     guest.panel.remove();
   });
 
+  it('lets the house make the dialogs as see-through as its cards, off until chosen and said only where it can act (1.27, #289)', async () => {
+    const { panel, root, row, button, handle, previews, settle } = await mount();
+    const name = 'See-through dialogs';
+    // solid cards, or the look on the dashboards alone: nothing for the dialogs to wear, no row
+    expect(row(name)).toBeUndefined();
+    await handle.store.saveHouse({ cards: { ...HOUSE_DEFAULTS.cards, opacity: 60 } });
+    await settle();
+    expect(row(name)).toBeUndefined();
+    await handle.store.saveHouse({ scope: 'everywhere' });
+    await settle();
+    // off, by default: nothing changes on upgrade; its floor said in its words, the figure held to its sign
+    const glass = () => row(name)?.querySelector('.fv-switch');
+    expect(row(name)?.textContent).toContain(
+      'Home Assistant’s dialogs and Fluvy’s sheets, never under 75 %',
+    );
+    expect(glass()?.getAttribute('aria-checked')).toBe('false');
+    row(name)?.querySelector<HTMLElement>('.fv-hit')?.click();
+    await settle();
+    expect(glass()?.getAttribute('aria-checked')).toBe('true');
+    expect(root.querySelector('.pn-bar__text')?.textContent?.trim()).toBe(
+      'Cards · See-through dialogs · On',
+    );
+    // shown on the page at once, saved only from the bar
+    expect(previews.at(-1)).toEqual({ seeThroughDialogs: true });
+    button('Save')!.click();
+    await settle();
+    expect(handle.settings().seeThroughDialogs).toBe(true);
+    panel.remove();
+  });
+
   it('lets the house choose which sheets show their last 24 hours, every kind until chosen (1.25, #243)', async () => {
     const { panel, root, row, button, handle, settle } = await mount();
     const label = 'Sheets show their last 24 hours';
@@ -3358,7 +3389,7 @@ describe('the settings panel', () => {
     panel.remove();
   });
 
-  it('exports every setting and the automatic dashboard’s options, and imports them back — the charts and their sets too (1.11), the cards’ surface (1.15), their look out of reach (1.16), their border, a person’s hold to slide and the page’s background, the house’s and a dashboard’s own (1.19), whether the details dialog’s history is ours (1.20), the order of the house’s rooms (1.21), the devices’ state colour (1.22), the icons’ levels and a wall with no way back from a subview (1.23), whether the cards are as tall as their row (1.27)', async () => {
+  it('exports every setting and the automatic dashboard’s options, and imports them back — the charts and their sets too (1.11), the cards’ surface (1.15), their look out of reach (1.16), their border, a person’s hold to slide and the page’s background, the house’s and a dashboard’s own (1.19), whether the details dialog’s history is ours (1.20), the order of the house’s rooms (1.21), the devices’ state colour (1.22), the icons’ levels and a wall with no way back from a subview (1.23), whether the cards are as tall as their row and the see-through dialogs (1.27)', async () => {
     const saved: { type: string; url_path?: string; config?: unknown }[] = [];
     // the long lists' caps travel too, list by list (#78)
     const caps = { lights: 12, humidity: 'none' };
@@ -3459,6 +3490,8 @@ describe('the settings panel', () => {
       activityWho: true,
       // whether the cards wear their colours as named (1.25, #250)
       exactColors: true,
+      // whether Home Assistant's dialogs and Fluvy's sheets are as see-through as the cards (1.27, #289)
+      seeThroughDialogs: true,
       // a wall's subviews with no way back (1.23, #222)
       wall: { ...WALL_DEFAULTS, subview: 'none' },
     });
@@ -3511,6 +3544,7 @@ describe('the settings panel', () => {
       levelIcons: true,
       activityWho: true,
       exactColors: true,
+      seeThroughDialogs: true,
       wall: { subview: 'none' },
     });
     expect(exported['personal']).toMatchObject({
@@ -3549,6 +3583,7 @@ describe('the settings panel', () => {
       stateTintStyle: 'wash',
       levelIcons: false,
       exactColors: false,
+      seeThroughDialogs: false,
       wall: WALL_DEFAULTS,
     });
     await handle.store.savePersonal({ language: 'auto', haptics: true, holdToSlide: false });
@@ -3593,6 +3628,7 @@ describe('the settings panel', () => {
     ]);
     expect(handle.settings().levelIcons).toBe(true);
     expect(handle.settings().exactColors).toBe(true);
+    expect(handle.settings().seeThroughDialogs).toBe(true);
     expect(handle.settings().wall.subview).toBe('none');
     expect(saved.at(-1)?.config).toEqual({
       strategy: {

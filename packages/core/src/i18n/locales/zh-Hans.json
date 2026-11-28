@@ -3085,6 +3085,8 @@
     "dashboard.first_view": "仅第一个视图",
     "dashboard.greeting_hidden": "隐藏",
     "cards.sheets_dial": "带表盘的详情面板",
+    "cards.dialogs": "半透明对话框",
+    "cards.dialogs_sub": "Home Assistant 的对话框和 Fluvy 的详情面板，不低于 {opacity}",
     "cards.stretch": "与所在行等高",
     "cards.stretch_sub": "同一分节中并排的卡片"
   },

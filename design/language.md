@@ -148,8 +148,9 @@ through, blurred by default.
 - **Solid** — what says a state in its colour (a lit tile, a light card lit whole: the light's colour is the
   information, and over a blue picture it would turn another), what a finger holds (a switch's thumb, a knob: see-through,
   a thumb takes its lit track's colour and vanishes at 0), what sits on a picture (a room's name pill and quick actions
-  on its photo) and what lies over the card (sheets, the keypad, menus, dialogs, a chart's bubble). Their colours are
-  the card's own as they were (`--fv-solid-…`, written beside the see-through ones).
+  on its photo) and what lies over the card (sheets, the keypad, menus, dialogs, a chart's bubble; a sheet and a dialog
+  see-through only as the house's see-through dialogs make them, below). Their colours are the card's own as they were
+  (`--fv-solid-…`, written beside the see-through ones).
 - **A knob's halo** stays the card's material: at 50 % it reads as a soft frosted ring that still cuts the tick or the
   line under it; transparent, the arc's ticks would touch the knob.
 - **Quiet inks** go towards the main ink as the background comes through: the secondary, the disabled and the
@@ -198,6 +199,39 @@ off, so a dashboard looks as it did) is as tall as its row:
   row taller, so a row that shrinks takes its cards down with it.
 - **Only in a section**: a masonry or panel view, a stack, an Expander's or a Swipe's card and the columns of a view
   are left as they are, and a card with no surface of its own (a heading, the greeting) has nothing to stretch.
+
+## See-through dialogs (1.27, #289)
+
+A house whose cards are see-through may ask the same of what opens over them (*Appearance › Cards › See-through
+dialogs*, off until chosen): Home Assistant's dialogs and bottom sheets, and Fluvy's own sheets (a device's details,
+the alerts', the cameras', the keypad, Customise's options…). It acts only where the look covers the app and the
+cards are under 100 %; anywhere else, and off, every dialog is solid as before.
+
+- **The material** — each surface's own colour as when solid (Home Assistant's the lifted card in dark, a sheet of
+  ours the card's) at the cards' opacity, what lies behind blurred by the cards' 16 px, closed by the hairline of what
+  opens from a card (a sheet keeps its hairline whatever the cards' border, as before). Its fields, keys, wells and the
+  dial's disc stay solid on it: at 75 % a well's own layer would read 94 % dense anyway, and what a finger holds or
+  reads is its colour whole.
+- **The floor: 75 %.** A dialog holds forms and long text over anything: under the cards' opacity it never goes below
+  75 %. Measured over a bright photograph (snow under a white sky), a dark one (a city at night) and a white kitchen,
+  each under the dialog's scrim, every palette in both modes, against the 1st percentile and the worst pixel behind
+  the words: at 75 % the main ink reads at 7.4:1 or more (AAA) and the secondary at 4.86:1 or more (AA), blurred or
+  not; at 70 % the main ink falls to 6.6:1. That holds because its **quiet words** go towards the main ink as a
+  see-through card's do (half way at 75 %, a fifth at 90 %): left as they are, the secondary ink read 3.05:1 at 75 %
+  and still under 4.5:1 at 90 %. Home Assistant's own secondary text (`--secondary-text-color`, a dialog header's
+  subtitle) is taken the same way inside its dialog; a sheet of ours takes its own where the browser answers a style
+  query (Chrome, Edge, Safari, the companion apps) and keeps them as they are elsewhere.
+- **Lite** blurs nothing behind a dialog, as behind a card; the floor holds its words at the same contrast against the
+  worst pixel, and what shows through is sharper.
+- **Never empty (#242).** Home Assistant's surface keeps the look's plain colour under it as a base: the see-through
+  surface is written over it as figures (`rgb(40 36 29 / 75%)`, never a variable that could fail to resolve), only in a
+  browser that blurs what lies behind and mixes colours, and only once the see-through cards' chunk that draws it has
+  landed (a house of see-through cards fetches it anyway); anywhere else the solid base is what paints, and a value
+  under the floor or that is not figures draws the base alone. Fluvy's sheets mix their own colour with the opacity
+  the look says on the page's root, its fallback the colour whole.
+- **A dialog fades by its scrim, a sheet by itself.** A dialog that faded whole would hold an opacity that cuts the
+  sheet inside it off from the page it blurs (a Backdrop Root): the scrim fades by its colour, and the sheet rises and
+  fades on its own.
 
 ## Header pattern (every card except the weather hero)
 

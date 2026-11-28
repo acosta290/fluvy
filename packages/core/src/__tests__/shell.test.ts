@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { startShell, type ShellEnv, type ShellHandle } from '../shell/index.js';
 import { SHEETS } from '../shell/registry.js';
+import { setSeeThrough } from '../shell/css/dialogs.js';
+import { seeThroughSurface } from '../look/glass.js';
 import { WALL_BACK_ATTRIBUTE, WALL_HEADER_ATTRIBUTE } from '../look/attributes.js';
 
 /* A page in miniature: roots with light children, elements with open shadow roots, Lit-like classes. */
@@ -259,6 +261,54 @@ describe('shell lifecycle', () => {
     expect(drawn('ha-dialog')).toBe('');
     mark('fluvy-dialog-base', false);
     expect(drawn('ha-bottom-sheet')).toBe('');
+  });
+
+  it('makes a dialog and a bottom sheet see-through over that base where the house asks it, never under the floor (#289)', async () => {
+    const { env, classes, theme, mark } = page();
+    classes.set('ha-dialog', { elementStyles: [] });
+    classes.set('ha-bottom-sheet', { elementStyles: [] });
+    running = startShell(env)!;
+    await settle();
+    const drawn = (tag: string): string =>
+      (classes.get(tag)?.elementStyles ?? [])
+        .map((sheet) => (sheet as FakeSheet).css)
+        .find((css) => css.includes('background-image')) ?? '';
+    const solid =
+      'wa-dialog::part(dialog) { background-color: #28241d; background-image: linear-gradient(var(--wa-color-surface-raised), var(--wa-color-surface-raised)); }';
+    const gate =
+      '@supports ((backdrop-filter: none) or (-webkit-backdrop-filter: none)) and (color: color-mix(in srgb, red, red)) {';
+    theme(true);
+    mark('fluvy-dialog-base', true, '#28241d 75 16');
+    // until the glass chunk has landed, the solid base alone
+    expect(drawn('ha-dialog')).toBe(solid);
+    setSeeThrough(seeThroughSurface);
+    mark('fluvy-dialog-base', true, '#28241d');
+    mark('fluvy-dialog-base', true, '#28241d 75 16');
+    // the solid base first, for a browser that blurs nothing; then the look's colour at 75 % in figures, blurred, the
+    // hairline beside the dialog's own shadow, and the secondary words half way to the main ink
+    expect(drawn('ha-dialog')).toBe(
+      `${solid}\n${gate}\nwa-dialog::part(dialog) { background: rgb(40 36 29 / 75%); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 0 0 1px var(--fluvy-edge, var(--fluvy-border)), var(--dialog-box-shadow, var(--wa-shadow-l)); --secondary-text-color: color-mix(in srgb, var(--fluvy-text-secondary) 50%, var(--fluvy-text)); --ha-dialog-header-subtitle-color: var(--secondary-text-color); }\n}`,
+    );
+    // the bottom sheet: its body, the hairline alone
+    expect(drawn('ha-bottom-sheet')).toContain(
+      'wa-drawer::part(body) { background: rgb(40 36 29 / 75%); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 0 0 1px var(--fluvy-edge, var(--fluvy-border)); --secondary-text-color:',
+    );
+    // over the floor, its quiet words nearer their own ink; Lite, nothing blurred
+    mark('fluvy-dialog-base', true, '#ffffff 90 0');
+    expect(drawn('ha-dialog')).toContain(
+      'background: rgb(255 255 255 / 90%); -webkit-backdrop-filter: none;',
+    );
+    expect(drawn('ha-dialog')).toContain('var(--fluvy-text-secondary) 80%');
+    // under the floor, or anything that is not figures, stands on the solid base alone
+    for (const value of [
+      '#28241d 40 16',
+      '#28241d 100 16',
+      '#28241d 75 16px;}*{display:none',
+      '#28241d x y',
+    ]) {
+      mark('fluvy-dialog-base', true, value);
+      expect(drawn('ha-dialog')).toBe(solid);
+    }
   });
 
   it('fills a wall’s way back from a subview on the house’s choice, and only on a wall', async () => {

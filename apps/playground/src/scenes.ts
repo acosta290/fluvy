@@ -69,6 +69,11 @@ export interface FrameSpec {
    * page's look in it, scoped to the frame.
    */
   readonly palette?: PaletteChoice;
+  /**
+   * The house's see-through dialogs on this frame alone (1.27, #289): Fluvy's sheets in it as the look makes them where
+   * the house's cards are at `opacity` (never under the floor), unblurred where the device draws `lite`.
+   */
+  readonly dialogs?: { readonly opacity: number; readonly lite?: boolean };
 }
 
 export interface SheetSpec {

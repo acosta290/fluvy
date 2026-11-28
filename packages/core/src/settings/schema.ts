@@ -51,8 +51,10 @@ export type { CardLanguage };
 export const SETTINGS_KEY = 'fluvy';
 /**
  * 11 since 1.27: the house says whether its cards are as tall as their row in a section of Home Assistant's grid
- * (`cards.stretch`, #276): off where a 10 stored none, every card as tall as it is, so nothing changes on upgrade (a
- * 1.26 bundle reads an 11's as its own, and a save of the cards from it writes the default back).
+ * (`cards.stretch`, #276), and whether Home Assistant's dialogs and Fluvy's sheets wear the cards' surface where the
+ * look covers the app (`seeThroughDialogs`, #289): both off where a 10 stored none, every card as tall as it is and
+ * every dialog solid as before, so nothing changes on upgrade (a 1.26 bundle reads an 11's as its own, and a save of
+ * the cards from it writes the default back).
  * 10 since 1.26: the house says which kinds' details sheets keep their dial (`sheetsDial`, #258): every kind where a 9
  * stored none, every sheet built round its dial as before, so nothing changes on upgrade (a 1.25 bundle reads a 10's
  * as its own, and keeps the field on a save).
@@ -259,6 +261,11 @@ export interface HouseSettings {
    * own value for a name, a hex as given, where it wears the palette's tone of each.
    */
   readonly exactColors: boolean;
+  /**
+   * Home Assistant's dialogs and bottom sheets and Fluvy's own sheets wear the cards' surface (1.27, #289): where the
+   * look covers the app and the cards are see-through, at their opacity (never under a floor), blurred, with a hairline.
+   */
+  readonly seeThroughDialogs: boolean;
 }
 
 /** What each person may choose for themselves. */
@@ -316,6 +323,7 @@ export interface EffectiveSettings {
   readonly rooms: RoomOrder;
   readonly levelIcons: boolean;
   readonly exactColors: boolean;
+  readonly seeThroughDialogs: boolean;
 }
 
 export const HOUSE_DEFAULTS: HouseSettings = {
@@ -379,6 +387,8 @@ export const HOUSE_DEFAULTS: HouseSettings = {
   levelIcons: false,
   // every colour a card names in the palette's tone of it, as before 1.25
   exactColors: false,
+  // every dialog and sheet solid, as before 1.27
+  seeThroughDialogs: false,
 };
 export const WALL_DEFAULTS: WallSettings = HOUSE_DEFAULTS.wall;
 
@@ -531,6 +541,7 @@ export function parseHouse(raw: unknown): HouseSettings {
     rooms: parseRooms(value['rooms']),
     levelIcons: value['levelIcons'] === true,
     exactColors: value['exactColors'] === true,
+    seeThroughDialogs: value['seeThroughDialogs'] === true,
   };
 }
 
@@ -601,6 +612,7 @@ export function resolveSettings(
     rooms: house.rooms,
     levelIcons: house.levelIcons,
     exactColors: house.exactColors,
+    seeThroughDialogs: house.seeThroughDialogs,
   };
 }
 

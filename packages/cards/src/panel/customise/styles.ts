@@ -267,10 +267,22 @@ export const customiseStyles = css`
     background: color-mix(in srgb, var(--fluvy-neutral-05) 48%, transparent);
     color: var(--fluvy-text);
     overscroll-behavior: contain;
-    animation: fv-fade 240ms var(--fv-ease) both;
+    animation: cz-scrim-in 240ms var(--fv-ease) both;
   }
   dialog.cz-dialog::backdrop {
     background: none;
+  }
+  /* the scrim fades by its colour and the sheet by itself: a dialog that faded whole would cut a see-through sheet off
+     from the page it blurs (#289) */
+  @keyframes cz-scrim-in {
+    from {
+      background-color: transparent;
+    }
+  }
+  @keyframes cz-scrim-out {
+    to {
+      background-color: transparent;
+    }
   }
   @keyframes cz-up {
     from {
@@ -304,7 +316,9 @@ export const customiseStyles = css`
     margin-inline: auto;
     overflow: hidden;
     outline: none;
-    animation: cz-up 320ms var(--fv-ease-out) both;
+    animation:
+      cz-up 320ms var(--fv-ease-out) both,
+      fv-fade 240ms var(--fv-ease) both;
   }
   ${sheetInsets}
   .cz-sheet__body {
@@ -321,10 +335,12 @@ export const customiseStyles = css`
     scrollbar-width: thin;
   }
   dialog.cz-dialog.is-leaving {
-    animation: cz-out 200ms var(--fv-ease) both;
+    animation: cz-scrim-out 200ms var(--fv-ease) both;
   }
   dialog.cz-dialog.is-leaving .cz-sheet {
-    animation: cz-down 200ms var(--fv-ease) both;
+    animation:
+      cz-down 200ms var(--fv-ease) both,
+      cz-out 200ms var(--fv-ease) both;
   }
   .cz-sheet > .fv-sheet__grabber {
     margin-bottom: -12px;

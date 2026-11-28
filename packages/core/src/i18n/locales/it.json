@@ -1710,6 +1710,8 @@
     "dashboard.first_view": "Solo nella prima vista",
     "dashboard.greeting_hidden": "Nascosto",
     "cards.sheets_dial": "Dettagli con manopola",
+    "cards.dialogs": "Finestre trasparenti",
+    "cards.dialogs_sub": "Le finestre di Home Assistant e i dettagli di Fluvy, mai sotto il {opacity}",
     "cards.stretch": "Alte quanto la loro riga",
     "cards.stretch_sub": "Schede affiancate in una sezione"
   },

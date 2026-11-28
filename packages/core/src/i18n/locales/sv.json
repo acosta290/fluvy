@@ -3222,6 +3222,8 @@
     "dashboard.first_view": "Bara i den första vyn",
     "dashboard.greeting_hidden": "Dold",
     "cards.sheets_dial": "Ark med ratt",
+    "cards.dialogs": "Genomskinliga dialoger",
+    "cards.dialogs_sub": "Home Assistants dialoger och Fluvys ark, aldrig under {opacity}",
     "cards.stretch": "Lika höga som raden",
     "cards.stretch_sub": "Kort sida vid sida i en sektion"
   },

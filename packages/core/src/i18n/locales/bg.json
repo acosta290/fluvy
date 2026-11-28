@@ -3243,6 +3243,8 @@
     "dashboard.first_view": "Само в първия изглед",
     "dashboard.greeting_hidden": "Скрит",
     "cards.sheets_dial": "Подробности с циферблат",
+    "cards.dialogs": "Прозрачни диалози",
+    "cards.dialogs_sub": "Диалозите на Home Assistant и подробностите на Fluvy, никога под {opacity}",
     "cards.stretch": "Високи колкото реда",
     "cards.stretch_sub": "Карти една до друга в раздел"
   },

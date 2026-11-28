@@ -33,6 +33,7 @@ export const WALL_TOP_VAR = '--fluvy-wall-top';
 
 /**
  * On `<html>` (and a panel frame's): the plain colour of Home Assistant's dialogs and sheets in the look and the mode
- * on the page (a hex), which the shell paints under the theme's own surface (#242).
+ * on the page (a hex), which the shell paints under the theme's own surface (#242); where the house makes them
+ * see-through, followed by their opacity and their blur (#289: `#28241d 75 16`).
  */
 export const DIALOG_BASE_ATTRIBUTE = 'fluvy-dialog-base';

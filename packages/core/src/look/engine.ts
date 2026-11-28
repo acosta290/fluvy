@@ -9,6 +9,7 @@ import {
 import { setFallbackTokens } from '@fluvy/ui';
 import type { EffectiveSettings } from '../settings/schema.js';
 import { ORIGINAL_ICONS } from '../shell/css/chrome.js';
+import { setSeeThrough } from '../shell/css/dialogs.js';
 import { inUse } from '../shell/patches.js';
 import { declarationsOf, lookKey, type Look } from './css.js';
 import { DIALOG_BASE_ATTRIBUTE, PAGE_ATTRIBUTE, PANEL_ATTRIBUTE } from './attributes.js';
@@ -16,6 +17,36 @@ import { themedRule } from './themed.js';
 
 /** The last page rule, for the loader to apply before the app renders (the websocket answers later). */
 export const EARLY_KEY = 'fluvy:look';
+
+/**
+ * The least opacity of a see-through dialog or sheet (#289): from 75 % up, its quiet words taken towards its main ink
+ * as a see-through card's are, every palette's main ink keeps 7:1 and its secondary 4.5:1 in both modes, over the
+ * brightest and the darkest of a photograph under the dialog's scrim, blurred or not (`design/language.md`).
+ */
+export const DIALOG_FLOOR = 75;
+/** What shows through a see-through dialog is blurred as it is behind a see-through card (`ui/styles/glass.css`). */
+const DIALOG_BLUR = 16;
+
+/**
+ * How see-through Home Assistant's dialogs and Fluvy's sheets are where the house makes them so (1.27, #289), the look
+ * covering the app and its cards see-through: the cards' opacity, never under the floor, and the blur behind them in
+ * pixels, none on a device that draws Lite (#165): `75 16`, `75 0`; '' where they are solid.
+ */
+export function dialogGlass(
+  settings: Pick<EffectiveSettings, 'scope' | 'cards' | 'seeThroughDialogs'>,
+  lite: boolean,
+): string {
+  const { opacity } = settings.cards;
+  return settings.seeThroughDialogs && settings.scope === 'everywhere' && opacity < 100
+    ? `${Math.max(opacity, DIALOG_FLOOR)} ${lite ? 0 : DIALOG_BLUR}`
+    : '';
+}
+
+/** What Fluvy's own sheets read of it on the page's root (`cards/src/shared/sheet-insets.ts`): its opacity, its blur. */
+export function sheetGlass(glass: string): string {
+  const [opacity, blur] = glass.split(' ');
+  return `--fv-dialog-glass:${opacity}%;${blur === '0' ? '' : `--fv-dialog-blur:blur(${blur}px);`}`;
+}
 
 /**
  * A look as the cards' own tokens, used where no look reaches them (`:host([no-theme])`): both of its modes, in the
@@ -55,7 +86,8 @@ interface HassElement extends Element {
  *   (`themed.ts`);
  * - always: the cards' token fallback becomes this look, so a fluvy card anywhere else follows it; and `<html>` says
  *   the plain colour of Home Assistant's dialogs in it (`DIALOG_BASE_ATTRIBUTE`), which the shell paints under their
- *   surface (#242).
+ *   surface (#242) — followed, where the house makes them see-through (#289), by their opacity and their blur once the
+ *   glass chunk that draws them has landed; Fluvy's own sheets read both on the page's root (`sheetGlass`).
  * Then, as Home Assistant does after it applies a theme, the page background, the browser's theme colour
  * and the companion app (status bar) are brought up to date — while Fluvy is in use on the page, and once more
  * when Fluvy leaves it.
@@ -77,6 +109,12 @@ export class LookEngine {
   private kept = '';
   /** The dialogs' plain colour in the look and mode applied last, as every document is told it ('' none yet). */
   private base = '';
+  /**
+   * Where the house makes the dialogs see-through, their opacity and their blur (`dialogGlass`), told after that colour
+   * once the glass chunk that draws them has landed (`landed`).
+   */
+  private glass = '';
+  private landed = false;
 
   /** `early`: the sheet the loader applied from this browser's cache before the build arrived, taken over as is. */
   constructor(
@@ -113,25 +151,45 @@ export class LookEngine {
     const root = document.documentElement;
     if (this.kept) root.setAttribute(ORIGINAL_ICONS, this.kept);
     else root.removeAttribute(ORIGINAL_ICONS);
-    if (this.base) root.setAttribute(DIALOG_BASE_ATTRIBUTE, this.base);
+    if (this.base)
+      root.setAttribute(
+        DIALOG_BASE_ATTRIBUTE,
+        this.landed && this.glass ? `${this.base} ${this.glass}` : this.base,
+      );
     else root.removeAttribute(DIALOG_BASE_ATTRIBUTE);
   }
 
   /**
    * Applies the look; true when anything changed (the cards then look for the theme again). `held`: the page's mode is
-   * held (a wall's), and an element in Fluvy Light or Fluvy Dark follows it too.
+   * held (a wall's), and an element in Fluvy Light or Fluvy Dark follows it too. `lite`: this device draws Lite, and
+   * nothing is blurred behind a see-through dialog.
    */
-  apply(settings: EffectiveSettings, dark: boolean, held = false): boolean {
+  apply(settings: EffectiveSettings, dark: boolean, held = false, lite = false): boolean {
     const mode: PaletteMode = dark ? 'dark' : 'light';
     const { look, scope, statuses } = settings;
-    const key = `${lookKey(look)}${statusesKey(statuses)}|${scope}|${mode}|${held}`;
+    const glass = dialogGlass(settings, lite);
+    const key = `${lookKey(look)}${statusesKey(statuses)}|${scope}|${mode}|${held}|${glass}`;
     if (key === this.applied) return false;
     this.applied = key;
 
     const declarations = declarationsOf(look, mode, statuses);
     this.base = declarations.find(([name]) => name === '--ha-dialog-surface-background')?.[1] ?? '';
+    // see-through, the plain colour goes on with the opacity and the blur once what draws them has landed; a chunk
+    // that cannot land leaves the dialogs solid
+    this.glass = glass;
+    if (glass && !this.landed)
+      void import('./glass.js').then(
+        ({ seeThroughSurface }) => {
+          setSeeThrough(seeThroughSurface);
+          this.landed = true;
+          for (const { document } of this.targets) this.say(document);
+        },
+        () => undefined,
+      );
     const everywhere = scope === 'everywhere';
-    this.pageCss = everywhere ? `:root{${declarationsCss(declarations, true)}}` : '';
+    this.pageCss = everywhere
+      ? `:root{${declarationsCss(declarations, true)}${glass && sheetGlass(glass)}}`
+      : '';
     this.targets.splice(
       0,
       this.targets.length,
