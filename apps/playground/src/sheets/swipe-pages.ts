@@ -62,7 +62,7 @@ const ROOMS = [
 const CAMERAS = [
   ['driveway', 'Drive', 'car'],
   ['garden', 'Garden', 'leaf'],
-  ['terrace', 'Terrace', 'table'],
+  ['terrace', 'Terrace', 'mdi:umbrella-outline'],
   ['garage', 'Garage', 'garage'],
 ].map(([name, words, icon]) => ({
   type: 'custom:fluvy-camera-card',

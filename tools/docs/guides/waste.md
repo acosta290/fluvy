@@ -1,3 +1,5 @@
+![The Waste collection card in light and dark: the next collection in large type with its day and the days to go, the next two weeks as a line with a marker on each collection, and a row a bin in its own colour](../images/1.27/waste.webp)
+
 The days the bins go out: the next collection in large type with its day and the days to go, the next two weeks as a
 line with a marker on each collection, and a row a type, each in its own colour. Days are the house's calendar days:
 at 22:43 a collection at midnight four days on is "in 4 days".

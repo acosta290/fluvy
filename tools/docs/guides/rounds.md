@@ -22,6 +22,8 @@ items:
 - `columns` caps the rounds a line; `align` stands them from the start, in the middle or from edge to edge.
 - `show_head: false` takes the head away and keeps its title for a screen reader to say.
 
+![Four quick picks with their head and without it, in light and dark](../images/1.27/heads-away.webp)
+
 ### A gauge on a round
 
 ![Five rounds, each drawing its reading as an arc, an arc from zero, a sector or a fill, and in dark four batteries as keys with their levels](../images/1.26/round-gauges.webp)

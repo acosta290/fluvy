@@ -167,6 +167,8 @@ cards:
       icon: mdi:car
 ```
 
+![Page marks with their icons and names under a room's card, and in dark a camera's pages marked by their own words](../images/1.27/swipe-marks.webp)
+
 ```yaml
 # a chip a page over the cards, the one in view filled; a tap slides to its page
 type: custom:fluvy-swipe-card
@@ -181,6 +183,8 @@ cards:
   - type: custom:fluvy-cover-card
     entity: cover.living_room_blinds
 ```
+
+![The two headers over a chart, light over dark: a round a page with the one in view lit, and a chip a page with the one in view filled](../images/1.27/swipe-header.webp)
 
 ```yaml
 # a header of your own: any card whose taps ask for a page by its id

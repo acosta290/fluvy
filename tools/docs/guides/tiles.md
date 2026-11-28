@@ -17,6 +17,8 @@ tiles:
     quick_actions: controls # play or pause, and next
 ```
 
+![A living room on four lines in light and dark: the ceiling light and the floor lamp each its own slider, the lamp with a scene's round, the blind with open, stop and close, the speaker with play and next](../images/1.27/tile-line.webp)
+
 - `slider`: a drag along the tile sets a light's brightness, a blind's position, a fan's speed, a player's volume or a
   number, its line saying the figure as the finger moves; a tap still switches it and a hold opens its details. A tile
   may say otherwise (`slider: false`), and "Hold to slide" in Fluvy's preferences holds here too.

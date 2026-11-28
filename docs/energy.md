@@ -359,6 +359,15 @@ Every card below works with nothing but its type — it reads the Energy dashboa
 say more. Its every option is in [the cards](cards.md).
 
 ```yaml
+type: custom:fluvy-energy-flow-card
+home_name: Heat pump        # the node the flows end in, in place of "House"
+home_icon: mdi:heat-pump
+ways: icon                  # words (default): "in", "charging" · icon: its lane's arrowhead · none
+```
+
+![Four sources into the house, each way in words, then into a heat pump, each way its lane's arrowhead, and in dark with no words at all](images/1.27/energy-flow-house.webp)
+
+```yaml
 type: custom:fluvy-energy-balance-card
 period: day                 # live (default) · day · week · month
 show_cost: true             # over a period: cost, feed-in and net, from the Energy dashboard's prices

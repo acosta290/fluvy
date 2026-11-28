@@ -81,6 +81,8 @@ before:
 | **Icons show their level** | on · off (off by default) | where a card draws Fluvy's own glyph for an entity (no `icon` of its own, none set in Home Assistant), what it reads: a battery sensor's charge (empty to 10 %, low to 35, half to 70, full above), a low battery (a battery binary sensor on) and one charging, a signal's bars (in dBm or %), a valve open or shut — see [Fluvy's icons](theme.md#fluvys-icons). Off, each is its kind's one glyph, as before 1.23. Stored as `levelIcons` |
 | **Exact colours** | on · off (off by default) | `exact_colors`: every colour a card names worn as named, Home Assistant's own value for a name (`amber` is `#ffc107`) and a hex as typed, where off each is your palette's tone of it — see [exact colours](theme.md#exact-colours). The palette's own colours (its accent, its statuses, a device's state) stay the palette's. Stored as `exactColors` |
 
+![A light's sheet over a dusk picture with See-through dialogs on and the cards at 60 %: the sheet at 75 %, what lies behind it blurred, in light and dark](images/1.27/see-through.webp)
+
 A change shows on every card of the page at once, before it is saved, and the preview stands its cards on a picture
 while they are see-through; a card that sets `card_opacity` or `card_border` keeps its own (its editor shows the
 house's until a value is chosen, and never writes it). It applies to every Fluvy card on a dashboard, a wall included, and to its preview in

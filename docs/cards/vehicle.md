@@ -334,6 +334,8 @@ quick_actions:
 show_quick_states: true
 ```
 
+![A car whose rear left tyre reports a pressure error, Low tyre pressure on its line, and in dark a front tyre too hot, Check the tyres](../images/1.27/vehicle-tyres.webp)
+
 - `engine` is never found: name it in `roles`. A switch starts and stops it, a button starts it; `confirm: false` on
   its control stops it asking.
 - An `entity` in `controls` sits in the car's row under its name: lit while on, a tap turns it on and off (a switch, a

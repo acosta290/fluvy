@@ -86,3 +86,5 @@ readouts:       # what they say, in order, under the photo too
     name: CO₂
     icon: mdi:molecule-co2
 ```
+
+![A room's readouts alone, its temperature, humidity and devices on, over the photo card they come from, in dark and light](../images/1.27/room-readouts.webp)

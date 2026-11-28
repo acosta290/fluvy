@@ -172,6 +172,8 @@ More about them in [Options every card takes](../customising.md#options-every-ca
 
 ## Guide
 
+![An Electricity block in light and dark: the house's flow from the grid, and the voltage at the meter and in the house on two gauges, joined on one surface](../images/1.27/stack.webp)
+
 The Stack card joins any cards into one block, with no gap of the page between them: one under another, or side by
 side.
 

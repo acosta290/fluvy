@@ -153,6 +153,8 @@ series: [sensor.electricity_price]
 stretch: true # level with the thermostat beside it, the chart taking the room
 ```
 
+![A row of two voltage gauges beside the house's electricity in a section: ragged as before, then level with stretch, in light and in dark](images/1.27/stretch.webp)
+
 ## Details sheets
 
 A `more-info` on a Fluvy card (a head's tap, a row's tap, a tile's hold) opens Fluvy's own sheet for these kinds. Any
@@ -241,6 +243,8 @@ tap_action:
   details: fluvy # the lock's sheet, whatever the house says
 ```
 
+![A washing machine's sheet, its card under the sheet's head and its last 24 hours at the foot, and in dark a car's sheet while it charges at home](images/1.27/device-sheets.webp)
+
 ### A light group's lights
 
 A light that is a group can list its lights in its sheet, under the group's own controls: each with its name, its
@@ -255,6 +259,8 @@ hold_action:
   action: more-info
   members: true # this group's sheet lists its lights, whatever the house says
 ```
+
+![A light group's sheet in light and dark: its dial and colours, then its five lamps, each with its state, its level and its switch in its own colour, one out of reach](images/1.27/group-sheet.webp)
 
 A card of your own opens the same, by the house's choice: Fluvy's sheet where it has one, else Home Assistant's
 dialog. Pass your card's element as `from`, so the focus comes back to it, `history` to say whether its last 24
@@ -397,6 +403,8 @@ reading_style: bar     # needle, bar, or house (left out)
 # reading_scale: true  # the 0 · 50 · 100 under the bar
 ```
 
+![A robot vacuum's battery as a needle on its ruler, then as a thin bar that makes the card shorter, in light and in dark](images/1.27/reading-bar.webp)
+
 - On the vacuum, batteries, car charger, vehicle (each ruler of a hybrid), timer and humidity cards.
 - Left out (or `house`), the house's choice ([settings panel](settings-panel.md#sliders)), which never moves a card's
   height: the house's bar is drawn in the ruler's own room with its scale under it. Only the card's own key makes the
@@ -474,8 +482,15 @@ unit: in
 
 - `stat: state` draws each bar as the reading at its end: a monthly rain gauge with `period: month` shows each month's
   rain.
+- `range: this_month` or `this_year` shows the month or the year so far, today's bar or this month's dashed while it
+  runs; `last_month` and `last_year` show them whole, and `range: year` with `year: 2025` a year gone by, its twelve
+  months. Left out (`rolling`), the last `days`.
+- `entity`, and each sensor `entities` sums, takes a statistic an integration imports with no entity behind it
+  (`linky:consumption`): the editor picks one in Home Assistant's statistic picker.
 - The equivalents are rough and yours to set: 0.4 kg of CO₂ a kWh (`co2_factor`), 22 kg a tree a year, 5 km a kWh.
 - A sensor with no state class has no statistics: its bars come from the recorder (`source: history`).
+
+![The sun's production this month by the day, today's bar dashed, and in dark this year by the month](images/1.27/history-bars-range.webp)
 
 ## Templates in row text
 
@@ -550,6 +565,8 @@ quick_actions:
 show_quick_states: true
 ```
 
+![A robot vacuum with its keys under its commands and small rounds at its foot, and in dark a thermostat with its modes over its dial and its keys and rounds under it](images/1.27/parts.webp)
+
 - `sections` lists the card's parts in the order they are drawn; a part left out is not drawn. The Vacuum card's are
   `head`, `map`, `presets`, `readouts`, `battery`, `controls`, `buttons`, `suction`, `rows`, `quick_actions` and
   `drive` (the drive pad in a place of its own, its first press starting remote control); the Lock card's `head`,
@@ -617,6 +634,8 @@ entities:
   - switch.under_cabinet_lights
   - switch.water_softener
 ```
+
+![A kitchen's list folded after three rows behind a "4 more" row, and in dark open, every row with "Show less" at its foot](images/1.27/fold.webp)
 
 - One row over the fold is drawn as a row, never "1 more". The rows a condition hides (`show_when`) are not counted,
   a section stands over the rows it shows, and the head still counts the whole list.
@@ -687,6 +706,10 @@ state_colors:       # by Home Assistant's state: a tone, a colour or none
 
 - Active means unlocked, open or moving, armed, cleaning, on, heating or cooling.
 - Left out, `tint` and `tint_style` are the house's ([settings panel](settings-panel.md#cards)).
+- On a wash the card's resting controls (modes, presets, commands, favourites, the − and +) stand a clear step off it
+  with its hairline, and what is chosen in the wash's own colour a step deeper, so both read while the device works.
+
+![A thermostat heating in its state's wash, light and dark: its − and +, its modes and its presets each standing off the wash, Heat chosen a step deeper](images/1.27/tinted-controls.webp)
 
 ## Thresholds
 

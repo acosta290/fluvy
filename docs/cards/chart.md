@@ -290,6 +290,10 @@ readouts: true # a readout each over the chart, in place of the legend
   its column, and reads the period under the pointer.
 - `thresholds` on a series are written in its own unit and take the card's place for it.
 
+![A room's temperature beside its heating as a strip, its lowest and highest said on a line over the legend, in light and dark](../images/1.27/chart-268.webp)
+
+![Thirty days of use as columns with a line of the same statistics over them, each day's point over its column, read at the day under the pointer, in light and dark](../images/1.27/chart-273.webp)
+
 ### Window
 
 `span`: the house's window (12 hours), `<N>h` or `<N>d` rolling to now, `today`, or `today+tomorrow` (today alone until

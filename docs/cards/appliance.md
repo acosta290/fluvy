@@ -301,6 +301,8 @@ rows: [program, water, energy]
 - The editor folds its settings into sections and offers each where it acts on that appliance and layout: a fridge
   its compartments and quick modes, a coffee machine its drinks, the buttons those it can press.
 
+![The editor of a dishwasher, with its buttons and its reminders, beside a fridge freezer's, with its compartments, its quick modes and its door alert and no buttons](../images/1.27/appliance-editor.webp)
+
 ### When the card guesses wrong
 
 `kind` says what it is (`cooktop` reads as `hob`, and a quick mode `vacation` as `holiday`). `roles` names an entity
@@ -399,6 +401,8 @@ device: 7d1e… # the plug it switches: what it draws
 kind: heater
 rows: [mode, power, preset]
 ```
+
+![An air conditioner cooling, a heater on its thermostat with its target, and one on a plug read by its power, in light and dark](../images/1.27/air-heat.webp)
 
 - A tap opens the thermostat's sheet; the round switches the thermostat, never its plug. `show_stepper: false` hides
   the − and +.

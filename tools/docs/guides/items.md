@@ -67,6 +67,8 @@ item_values:
 show_columns: true
 ```
 
+![The appliances as a table in light and dark: power, today's energy and cost in columns under their headings, the dishwasher's power in its warning colour](../images/1.27/items-columns.webp)
+
 - Where the row is narrow the circles go first, then the names shorten, then the columns go from the last; the item's
   details still list every value. Compact rows and tiles show the first.
 - `decimals` writes every digit (`0.80`), so the figures line up. `unit` and `color` are words as written, a field
