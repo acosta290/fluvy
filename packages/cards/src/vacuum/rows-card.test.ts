@@ -3,6 +3,7 @@ import type { HomeAssistant } from '@fluvy/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { familiesDefined } from '../index.js';
 import { visibleFields } from '../shared/form.js';
+import { rowsUnder } from '../shared/heights.js';
 import { vacuumHeight } from '../vacuum-family.js';
 import { getConfigForm, lists } from './vacuum-editor.js';
 
@@ -104,6 +105,10 @@ describe('the height the card declares', () => {
   it('takes its rows, 16 and 60 each, unless they are hidden', () => {
     const rows = [FLOOR, { entity: 'sensor.filter' }];
     expect(vacuumHeight({ type: 'x', entity: ROBOT, rows })).toBe(base + 16 + 120);
+    // as every card of one device counts them
+    expect(vacuumHeight({ type: 'x', entity: ROBOT, rows }) - base).toBe(
+      rowsUnder({ type: 'x', rows }),
+    );
     expect(vacuumHeight({ type: 'x', entity: ROBOT, rows, show_rows: false })).toBe(base);
     expect(vacuumHeight({ type: 'x', entity: ROBOT, rows: [] })).toBe(base);
   });

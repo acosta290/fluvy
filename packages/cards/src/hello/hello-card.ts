@@ -97,8 +97,14 @@ export interface HelloCardConfig extends FluvyCardConfig {
 const quickLine = (config: HelloCardConfig | undefined): number =>
   config?.quick_actions?.length ? (statesUnder(config) ? 64 : 44) : 0;
 
-/** The keys the greeting's other chunk answers, among a config's: a part's own action, the quick actions'. */
-const MORE = /\b(weather|date|quick)_/;
+/**
+ * Whether a config asks for what the greeting's other chunk answers: a part's own tap, hold or double tap (its
+ * weather's, its date's), or its quick actions; never for another key that starts as they do.
+ */
+export const asksMore = (config: Readonly<Record<string, unknown>>): boolean =>
+  Object.keys(config).some((key) =>
+    /^((weather|date)_(tap|hold|double_tap)_action|quick_actions)$/.test(key),
+  );
 
 /**
  * What the greeting draws beyond its words (`more.ts`, a chunk of its own, #260: its date and its weather as buttons,
@@ -521,7 +527,7 @@ export class FluvyHelloCard extends Card<HelloCardConfig> {
     const weatherId = config?.show_weather === false ? undefined : config?.weather;
     const showDate = config?.show_date !== false;
     // what the config asks beyond its words (#260), drawn once its chunk is here: the greeting never waits for it
-    if (!moreChunk.settled && config && MORE.test(Object.keys(config).join()))
+    if (!moreChunk.settled && config && asksMore(config))
       void moreChunk.fetch().then(() => this.requestUpdate());
     const root = this.renderRoot as ShadowRoot;
     /** A part of the line in its class: a button of its own where it names an action (`of`: its keys' part). */

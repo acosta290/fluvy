@@ -4,6 +4,7 @@ import { render } from 'lit';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { roundsHeight } from '../rounds-family.js';
 import { roundsList } from '../room/room-editor.js';
+import { namesGauge } from './base.js';
 import { shownNames } from './fixtures/editor.js';
 import { readFigure } from './own-values.js';
 import { drawGauge, GAUGES, readGauge } from './round-gauge.js';
@@ -325,5 +326,22 @@ describe('a round’s form', () => {
     expect(say({ entity: 'sensor.battery', gauge: 'arc' })).toBe(
       'Needs a range: the entity’s own, 0 to 100 for a percentage, or the minimum and maximum below',
     );
+  });
+});
+
+describe('what names a round’s gauge, for its chunk (`namesGauge`)', () => {
+  it('an item of a list, or of a list in one of its items; never a key of the config itself', () => {
+    expect(namesGauge({ quick_actions: ['lights', { entity: 'sensor.a', gauge: 'arc' }] })).toBe(
+      true,
+    );
+    expect(
+      namesGauge({
+        rooms: [{ area: 'kitchen', quick_actions: [{ entity: 'sensor.a', gauge: 'fill' }] }],
+      }),
+    ).toBe(true);
+    // the Gauge card's own key, a preset that is no round's, words that say it
+    expect(namesGauge({ type: 'custom:fluvy-gauge-card', gauge: 'arc' })).toBe(false);
+    expect(namesGauge({ rounds: [{ entity: 'sensor.a', gauge: 'dial' }] })).toBe(false);
+    expect(namesGauge({ name: '"gauge":"arc"', rounds: ['sensor.a'] })).toBe(false);
   });
 });

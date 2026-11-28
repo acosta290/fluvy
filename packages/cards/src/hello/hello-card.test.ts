@@ -5,7 +5,7 @@ import { familiesDefined } from '../index.js';
 import { cardForm, drawEditor, shownNames, type FormStub } from '../shared/fixtures/editor.js';
 import { saidWidths } from '../shared/fixtures/widths.js';
 import type { FormLabeler } from '../shared/form.js';
-import { FluvyHelloCard, type HelloCardConfig } from './hello-card.js';
+import { asksMore, FluvyHelloCard, type HelloCardConfig } from './hello-card.js';
 
 // the index fetches the lazy families: they land before this file's page goes
 afterAll(() => familiesDefined);
@@ -186,6 +186,17 @@ describe('its weather and its date as buttons of their own', () => {
     );
     press(root.querySelector('.hm-avatar'));
     expect(opened).toEqual(['person.marta']);
+  });
+});
+
+describe('what asks for the greeting’s other chunk (`asksMore`)', () => {
+  it('a part’s own action or its quick actions, never a key that only starts as they do', () => {
+    expect(asksMore({ weather_tap_action: { action: 'more-info' } })).toBe(true);
+    expect(asksMore({ date_double_tap_action: { action: 'none' } })).toBe(true);
+    expect(asksMore({ quick_actions: ['light.hall'] })).toBe(true);
+    expect(asksMore({ weather: 'weather.home', show_weather: true, show_date: false })).toBe(false);
+    expect(asksMore({ quick_state_position: 'beside', show_quick_states: true })).toBe(false);
+    expect(asksMore({ weather_entity: 'weather.home', date_format: 'long' })).toBe(false);
   });
 });
 

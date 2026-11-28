@@ -147,6 +147,27 @@ const gaugesChunk = wornFrom(
   () => undefined,
 );
 
+/** A round's gauges (#257, `round-gauge.ts`): what a round names for the gauges' chunk to draw. */
+const GAUGES: ReadonlySet<unknown> = new Set(['arc', 'zero', 'sector', 'fill']);
+
+/**
+ * Whether a config names a round's gauge: an item of one of its lists (a Rounds card's, a room's quick actions, a
+ * thermostat's rounds), or of a list of one of those (a room of the Rooms card's); never a key of the config itself
+ * (the Gauge card's own `gauge`).
+ */
+export const namesGauge = (config: object | undefined, depth = 2): boolean =>
+  Object.values(config ?? {}).some(
+    (list) =>
+      Array.isArray(list) &&
+      list.some(
+        (item: unknown) =>
+          typeof item === 'object' &&
+          item !== null &&
+          (GAUGES.has((item as { readonly gauge?: unknown }).gauge) ||
+            (depth > 1 && namesGauge(item as object, depth - 1))),
+      ),
+  );
+
 /** Whether a config or an item names thresholds. */
 const namesThresholds = (own: unknown): own is { readonly thresholds: readonly unknown[] } => {
   const list = (own as { readonly thresholds?: unknown } | null | undefined)?.thresholds;
@@ -345,8 +366,8 @@ export abstract class Card<C extends FluvyCardConfig = FluvyCardConfig> extends 
    * A card whose config names thresholds, or an item of a list it holds, draws its first frame once their reader is
    * here (`thresholds`), never in its own colours a moment before; a card that takes rows and lists some, once their
    * engine is (`extraRows`), never without them a moment before; one whose list folds, once its fold is (#290), never
-   * whole first; one a round of which names a gauge, wherever in its config, once what draws it is (#257), never as a
-   * plain round first.
+   * whole first; one a round of which names a gauge (`namesGauge`), once what draws it is (#257), never as a plain
+   * round first.
    */
   protected override wearing(): Promise<void> | undefined {
     const config = this.config as Readonly<Record<string, unknown>> | undefined;
@@ -363,9 +384,7 @@ export abstract class Card<C extends FluvyCardConfig = FluvyCardConfig> extends 
       (folds && config?.['max_rows'] !== undefined && !foldChunk.settled
         ? foldChunk.fetch()
         : undefined) ??
-      (!gaugesChunk.settled && /"gauge":"(arc|zero|sector|fill)"/.test(JSON.stringify(config))
-        ? gaugesChunk.fetch()
-        : undefined)
+      (!gaugesChunk.settled && namesGauge(config) ? gaugesChunk.fetch() : undefined)
     );
   }
 
