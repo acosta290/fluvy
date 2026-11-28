@@ -2,18 +2,20 @@ import { noChange, type ReactiveController, type ReactiveControllerHost } from '
 import { Directive, directive, PartType, type ElementPart, type PartInfo } from 'lit/directive.js';
 
 /**
- * Where the pointer is along the element that received the event, 0..1 — a mouse scrubs by hovering,
- * a finger only while pressing (a resting finger is about to scroll). `null` = not scrubbing.
+ * Where the pointer is along the element that received the event, 0..1 — past its first `inset` px (a scale's column
+ * before the plot: over it, the plot's start) — a mouse scrubs by hovering, a finger only while pressing (a resting
+ * finger is about to scroll). `null` = not scrubbing.
  */
-export function scrubFraction(event: PointerEvent): number | null {
+export function scrubFraction(event: PointerEvent, inset = 0): number | null {
   if (event.pointerType !== 'mouse' && event.buttons === 0 && event.type !== 'pointerdown')
     return null;
   const target = event.currentTarget as HTMLElement;
   if (event.type === 'pointerdown' && event.pointerType !== 'mouse')
     target.setPointerCapture?.(event.pointerId);
   const rect = target.getBoundingClientRect();
-  if (!(rect.width > 0)) return null;
-  return Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+  const width = rect.width - inset;
+  if (!(width > 0)) return null;
+  return Math.min(1, Math.max(0, (event.clientX - rect.left - inset) / width));
 }
 
 /**
@@ -26,8 +28,9 @@ export function scrubFraction(event: PointerEvent): number | null {
  *   private readonly scrubber = new ScrubController(this);
  *   html`<div class="chart" ${scrub(this.scrubber)}>…${this.scrubber.value ?? 'now'}</div>`
  *
- * `value` is the pointer's place as a fraction of the element's width (0–1), or what `snap` makes of it (an hour's
- * index); null while nothing is scrubbed.
+ * `value` is the pointer's place as a fraction of the element's width (0–1) — of its plot, where the element names the
+ * scale's column before it (`scrub(controller, left)`, #273) — or what `snap` makes of it (an hour's index); null while
+ * nothing is scrubbed.
  */
 export class ScrubController implements ReactiveController {
   value: number | null = null;
@@ -85,8 +88,9 @@ export class ScrubController implements ReactiveController {
     return true;
   };
 
-  readonly move = (event: PointerEvent): void => {
-    const fraction = scrubFraction(event);
+  /** Reads the chart where the pointer is: along the element, past its first `inset` px (a scale's column). */
+  readonly move = (event: PointerEvent, inset = 0): void => {
+    const fraction = scrubFraction(event, inset);
     if (fraction === null) return;
     const value = this.snap ? this.snap(fraction) : fraction;
     if (value === this.value) return;
@@ -105,6 +109,7 @@ export class ScrubController implements ReactiveController {
 class ScrubDirective extends Directive {
   private element: Element | undefined;
   private controller: ScrubController | undefined;
+  private inset = 0;
 
   constructor(part: PartInfo) {
     super(part);
@@ -112,16 +117,21 @@ class ScrubDirective extends Directive {
   }
 
   /** Nothing to draw: the listeners are wired in `update`. */
-  render(controller: ScrubController): typeof noChange {
+  render(controller: ScrubController, inset?: number): typeof noChange {
     void controller;
+    void inset;
     return noChange;
   }
 
-  override update(part: ElementPart, [controller]: [ScrubController]): typeof noChange {
+  override update(
+    part: ElementPart,
+    [controller, inset = 0]: [ScrubController, number?],
+  ): typeof noChange {
     this.controller = controller;
+    this.inset = inset;
     if (this.element !== part.element) {
       this.element = part.element;
-      const move = (event: Event): void => this.controller?.move(event as PointerEvent);
+      const move = (event: Event): void => this.controller?.move(event as PointerEvent, this.inset);
       const end = (event: Event): void => this.controller?.end(event as PointerEvent);
       for (const type of ['pointerdown', 'pointermove']) part.element.addEventListener(type, move);
       for (const type of ['pointerup', 'pointercancel', 'pointerleave'])
@@ -134,5 +144,8 @@ class ScrubDirective extends Directive {
   }
 }
 
-/** Makes an element a chart's scrubbing surface for `controller` (see `ScrubController`). */
+/**
+ * Makes an element a chart's scrubbing surface for `controller` (see `ScrubController`): read along its plot, after
+ * the `inset` px of a scale's column where it draws one.
+ */
 export const scrub = directive(ScrubDirective);

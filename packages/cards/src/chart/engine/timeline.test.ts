@@ -8,9 +8,11 @@ import { resolveStyle } from './presets.js';
 import {
   everyWord,
   grainOf,
+  layBuckets,
   layLine,
   leastGap,
   midnightOf,
+  readBucket,
   readLine,
   stepOf,
   strokeFor,
@@ -329,28 +331,38 @@ describe('what a line’s readings reached around each point (#264)', () => {
 });
 
 describe('a line read where it is pointed at', () => {
-  it('reads Home Assistant’s reading at the round time nearest the pointer: the five-minute bucket, never a mean', () => {
+  it('reads a statistic’s bucket under the pointer, from its start, as Home Assistant’s 12:00 is the bucket from 12:00: never a mean, never the next (#273)', () => {
     const day = { start: at(0), end: at(24) };
     const grain = grainOf(24 * HOUR, 320, 5 * MINUTE);
     expect(grain).toBe(5 * MINUTE);
+    const pointed = (minutes: number) =>
+      readLine(
+        CLOUDY,
+        day,
+        (12 * HOUR + minutes * MINUTE) / (24 * HOUR),
+        grain,
+        MIDNIGHT,
+        5 * MINUTE,
+      );
     // pointed at 12:02, it reads 12:00 and the bucket from 12:00 to 12:05
-    const read = readLine(CLOUDY, day, (12 * HOUR + 2 * MINUTE) / (24 * HOUR), grain, MIDNIGHT);
-    expect(read?.t).toBe(at(12));
-    expect(read?.v).toBe(2.61);
-    expect(read?.fraction).toBe(0.5);
-    // pointed at 12:03, the next bucket
-    expect(readLine(CLOUDY, day, (12 * HOUR + 3 * MINUTE) / (24 * HOUR), grain, MIDNIGHT)?.v).toBe(
-      0.9,
-    );
+    expect(pointed(2)).toEqual({ t: at(12), v: 2.61, fraction: 0.5 });
+    // pointed at 12:03 and 12:04, still over that bucket: still it
+    expect(pointed(3)?.v).toBe(2.61);
+    expect(pointed(4.9)?.t).toBe(at(12));
+    // from 12:05, the next
+    expect(pointed(5)?.v).toBe(0.9);
   });
 
-  it('snaps a sensor’s history to what a pixel holds, on the house’s clock, inside the window', () => {
+  it('snaps a sensor’s history to what a pixel holds, the round time nearest the pointer, on the house’s clock, inside the window', () => {
     expect(grainOf(12 * HOUR, 280)).toBe(5 * MINUTE);
     expect(grainOf(4 * HOUR, 1360)).toBe(MINUTE);
     expect(grainOf(168 * HOUR, 280)).toBe(HOUR);
     const window = { start: at(9, 47), end: at(21, 47) };
     expect(readLine(CLOUDY, window, 0, 5 * MINUTE, MIDNIGHT)?.t).toBe(at(9, 50));
     expect(readLine(CLOUDY, window, 1, 5 * MINUTE, MIDNIGHT)?.t).toBe(at(21, 45));
+    // pointed at 12:03, 12:05: a state holds from its own moment, the round time nearest is where it is read
+    const noon = (2 * HOUR + 16 * MINUTE) / (12 * HOUR);
+    expect(readLine(CLOUDY, window, noon, 5 * MINUTE, MIDNIGHT)?.t).toBe(at(12, 5));
   });
 
   it('reads the same at 12:00 whatever the line draws there, automatic or a point every 30 minutes', () => {
@@ -366,6 +378,145 @@ describe('a line read where it is pointed at', () => {
       });
       expect(line.read((12 * HOUR) / (at(23, 55) - at(0)))?.v, every).toBe(2.61);
     }
+  });
+});
+
+describe('a statistic whose step is its bucket (#273, reported by alcohol)', () => {
+  const DAY = 24 * HOUR;
+  /** A day's midnight in Madrid in the autumn of 2026: summer time until Sunday 25 October, 25 hours long. */
+  const midnight = (month: number, day: number): number =>
+    Date.UTC(2026, month, day) - (month < 9 || (month === 9 && day <= 25) ? 2 : 1) * HOUR;
+  /** A month of a gas meter's daily `change` (m³), each at its day's start and to its end, as the recorder sends it. */
+  const GAS_BY_DAY: ReadonlyArray<readonly [number, number, number]> = [
+    [9, 27, 6.21],
+    [9, 28, 4.604],
+    [9, 29, 5.402],
+    [9, 30, 5.811],
+    [9, 31, 9.15],
+    [10, 1, 9.469],
+    [10, 2, 7.98],
+    [10, 3, 11.2],
+    [10, 4, 13.12],
+    [10, 5, 16.54],
+    ...[6, 7, 8, 9, 10, 11, 12, 13, 14].map((day) => [10, day, 12 + ((day * 7) % 9)] as const),
+    [10, 15, 19.76],
+    [10, 16, 13.696],
+    [10, 17, 16.132],
+    [10, 18, 14.3],
+    [10, 19, 12.9],
+    [10, 20, 11.8],
+    [10, 21, 10.37],
+    [10, 22, 19.65],
+    [10, 23, 22.41],
+    [10, 24, 27.732],
+    [10, 25, 28.045],
+    // today, so far
+    [10, 26, 13.296],
+  ];
+  const GAS: Timed[] = GAS_BY_DAY.map(([month, day, v]) => ({
+    t: midnight(month, day),
+    v,
+    end: midnight(month, day + 1),
+  }));
+  /** Thursday 26 November at 15:00. */
+  const NOW = midnight(10, 26) + 15 * HOUR;
+  const month = timeLine({
+    readings: GAS,
+    start: midnight(9, 27),
+    end: NOW,
+    width: 1376,
+    style: style(2.5),
+    hass,
+    finest: DAY,
+  });
+  const moment = (fraction: number): number => midnight(9, 27) + fraction * (NOW - midnight(9, 27));
+  const middle = (reading: Timed): number => (reading.t + (reading.end as number)) / 2;
+
+  it('draws each day’s own figure in its middle, where its column stands: never two days’ mean on their boundary', () => {
+    // a point a day, today's too (its noon has passed), and one on each of the window's ends: the day in force there
+    expect(month.at.slice(1, -1).map(moment)).toEqual(GAS.map(middle));
+    expect(month.values).toEqual([6.21, ...GAS.map((r) => r.v), 13.296]);
+    // where 31 October's point stood on its midnight at 7.48, the mean of the 30th and the 31st
+    expect(month.values[month.at.findIndex((f) => moment(f) === middle(GAS[4] as Timed))]).toBe(
+      9.15,
+    );
+    expect(month.mean).toBe(false);
+  });
+
+  it('reads the day under the pointer, from its midnight, its mark in the day’s middle: its left quarter, its middle, its right quarter alike', () => {
+    for (const reading of [GAS[1], GAS[5], GAS[20], GAS[28]] as Timed[])
+      for (const quarter of [0.25, 0.5, 0.75]) {
+        const pointed = reading.t + quarter * DAY;
+        const read = month.read((pointed - midnight(9, 27)) / (NOW - midnight(9, 27)));
+        expect(read?.v, `${new Date(reading.t).toISOString()} ${quarter}`).toBe(reading.v);
+        expect(read?.t).toBe(reading.t);
+        expect(moment(read?.fraction ?? 0)).toBeCloseTo(middle(reading), -1);
+      }
+    // today reads what it has so far, its mark on its noon
+    expect(month.read(1)).toMatchObject({ t: midnight(10, 26), v: 13.296 });
+  });
+
+  it('keeps a day as long as it is: the night the clocks go back, its middle is twelve and a half hours in', () => {
+    const autumn: Timed[] = [24, 25, 26].map((day, k) => ({
+      t: midnight(9, day),
+      v: 3 + k,
+      end: midnight(9, day + 1),
+    }));
+    expect(midnight(9, 26) - midnight(9, 25)).toBe(25 * HOUR);
+    const laid = timeLine({
+      readings: autumn,
+      start: midnight(9, 24),
+      end: midnight(9, 27),
+      width: 320,
+      style: style(2.5),
+      hass,
+      finest: DAY,
+    });
+    const span = midnight(9, 27) - midnight(9, 24);
+    expect(laid.at.map((f) => midnight(9, 24) + f * span)).toEqual([
+      midnight(9, 24),
+      midnight(9, 24) + 12 * HOUR,
+      midnight(9, 25) + 12.5 * HOUR,
+      midnight(9, 26) + 12 * HOUR,
+      midnight(9, 27),
+    ]);
+    expect(laid.values).toEqual([3, 3, 4, 5, 5]);
+  });
+
+  it('breaks where the recorder kept no day, from the end of the one before it', () => {
+    const missing = GAS.filter((_r, i) => i !== 10);
+    const window = { start: midnight(9, 27), end: NOW };
+    const laid = layBuckets(missing, window, 'mean', DAY);
+    const gap = laid.values.indexOf(null);
+    expect(moment(laid.at[gap] ?? 0)).toBe(midnight(10, 6));
+    expect(laid.values.filter((v) => v === null)).toHaveLength(1);
+    expect(readBucket(missing, window, laid.at[gap] ?? 0, DAY)).toBeNull();
+  });
+
+  it('draws a week’s or a month’s one point a bucket, a month as long as it is: no break on the 31st', () => {
+    expect(stepOf('auto', 112 * DAY, 320, leastGap(2.5), 7 * DAY)).toBe(7 * DAY);
+    expect(stepOf('auto', 330 * DAY, 320, leastGap(2.5), 30 * DAY)).toBe(30 * DAY);
+    // January to November, each month to the next one's first: 28, 30 and 31 days
+    const months: Timed[] = Array.from({ length: 11 }, (_unused, m) => ({
+      t: Date.UTC(2026, m, 1),
+      v: 60 - 4 * Math.abs(m - 5),
+      end: Date.UTC(2026, m + 1, 1),
+    }));
+    const year = timeLine({
+      readings: months,
+      start: Date.UTC(2026, 0, 1),
+      end: Date.UTC(2026, 10, 26),
+      width: 320,
+      style: style(2.5),
+      hass,
+      finest: 30 * DAY,
+    });
+    expect(year.values.every((v) => v !== null)).toBe(true);
+    // the eleven months' middles, November's (the 16th) inside the window, and its two ends
+    expect(year.values).toHaveLength(13);
+    expect(year.values.slice(1, -1)).toEqual(months.map((m) => m.v));
+    expect(year.read(0.08)?.t).toBe(Date.UTC(2026, 0, 1));
+    expect(year.read(0.99)?.t).toBe(Date.UTC(2026, 10, 1));
   });
 });
 

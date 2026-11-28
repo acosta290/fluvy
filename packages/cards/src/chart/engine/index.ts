@@ -25,15 +25,17 @@
  *                                             dial, ring, ruler — or a gauge that moves with what it reads
  *                                             (`scenes.ts`: liquid, thermo, tank, battery, pulse, air, sun), in its
  *                                             room; `movingFor(reads)` the ones that read a sensor
- *   ScrubController · scrub(controller)       reading a chart by pointing at it (`scrub.ts`): one owner for every
- *                                             chart that scrubs, the keys that read it without a pointer
+ *   ScrubController · scrub(controller, left?) reading a chart by pointing at it (`scrub.ts`): one owner for every
+ *                                             chart that scrubs, along its plot after a scale's `left`, the keys
+ *                                             that read it without a pointer
  *   stretchTone(domain, state)                how a stretch of a thing's states is painted (`states.ts`): on,
  *                                             quiet, nothing known or resting — the History page's state lines,
  *                                             the details dialog's band (`.fv-stretch`)
  *   timeLine(o) · pastLine(…)                 a line through time (`timeline.ts`, 1.18): the recorder's readings
  *                                             laid on the house's round times as calmly as the plot's width and
  *                                             the style's stroke allow, or every 5, 15, 30 min or hour (`points`),
- *                                             and read where it is pointed at as Home Assistant reads them; a
+ *                                             and read where it is pointed at as Home Assistant reads them (a
+ *                                             statistic whose step is its bucket bucket by bucket, #273); a
  *                                             sensor's last hours; `everyWord` · `windowWord` say a step and a window
  *   chartSection(caps, capsOf?) · chartDefaultsFor(config, caps) · chartKeysFor(caps) · gaugeField(options)
  *                                             the editor's Chart section (`fields.ts`): an editor opens once the

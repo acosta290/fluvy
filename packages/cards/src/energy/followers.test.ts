@@ -350,9 +350,10 @@ describe('a follower’s figures in the unit and decimals asked', () => {
     expect(d.split(' C')).toHaveLength(49);
     expect(d).not.toBe(line(calm).getAttribute('d'));
     await noon(halves);
-    // every 5 minutes: every bucket, 1.1 px apart, drawn as Home Assistant's hairline
+    // every 5 minutes: every bucket in its middle, its own mean (#273), 1.1 px apart, drawn as Home Assistant's
+    // hairline, and the window's two ends
     const fives = await mount('fluvy-energy-card', { ...config, points: '5m' }, hass);
-    expect(line(fives).getAttribute('d')?.split(' C')).toHaveLength(288);
+    expect(line(fives).getAttribute('d')?.split(' C')).toHaveLength(289);
     expect(line(fives).getAttribute('style')).toBe('stroke-width:1px');
     await noon(fives);
   });

@@ -71,7 +71,10 @@ export const statOf = (stateClass: unknown, named?: Stat): Statistic =>
 /** The bucket statistics are read in where the card names none: an hour through a week, a day beyond. */
 export const periodOf = (hours: number): Period => (hours <= 7 * 24 ? 'hour' : 'day');
 
-/** The length of a statistic's bucket, the reading's slot (a month is read as its 30 days). */
+/**
+ * The length of a statistic's bucket, the reading's slot: a month's 30 days where the recorder does not say where a
+ * bucket ends (it does, and `statisticsReadings` keeps it: a month as long as it is).
+ */
 export const PERIOD_MS: Readonly<Record<StatPeriod, number>> = {
   '5minute': 300_000,
   hour: 3_600_000,

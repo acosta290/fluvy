@@ -927,7 +927,7 @@ export class FluvyDetailsHistory extends LitElement {
     const cuts = resets
       .filter((t) => t > start && t <= now)
       .map((t) => (t - start) / (now - start));
-    const broken: Laid = breakAt(laid, cuts, base.style.every === 'auto');
+    const broken: Laid = breakAt(laid, cuts, laid.mean);
     const spec: ChartSpec = {
       ...base,
       style: laid.style,

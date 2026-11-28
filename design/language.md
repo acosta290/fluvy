@@ -2338,6 +2338,24 @@ and `curve: step` reads 0 or 100, never a mean between.
 its line breaks, its area under it, its columns stand empty where none of their slot was known, and the value row
 reads "—" there; a slot that knew part of its time reads that part.
 
+### A statistic's line, and the pointer on the plot (1.27, #273)
+
+- **A line of a statistic whose step is its bucket** (a day's, a week's, a month's; an hour's where the plot holds
+  them) is drawn bucket by bucket: each bucket's own value in its middle, where its column stands — never the mean of
+  two buckets on their boundary, half a bucket early — and one point on each of the window's ends, the bucket in force
+  there. A day is as long as it is (25 hours the night the clocks go back), a week from its Monday, a month to the
+  next one's first; a bucket the recorder did not keep breaks the line where the one before it ends. A finer bucket
+  than the plot holds is drawn as before: the mean around each round time, a calm line. The Energy card and the
+  details sheets draw theirs the same way.
+- **Read by the bucket.** A statistic is read by the bucket under the pointer, from its start (Home Assistant's 12:00
+  is the bucket from 12:00), its mark on its point; a sensor's own history at the round time nearest the pointer. Over
+  columns the lines are read by the slot as the columns are: the cursor stands on the slot's middle, each line's mark
+  on its point there, every series that slot's, the slot that holds now what it has so far. A slot or a bucket of a
+  day or more is said by its date ("Tue, Sep 8"), never its midnight.
+- **The pointer on the plot.** Where a scale's column stands before the plot, the pointer is read along the plot after
+  it (`scrub(controller, left)`): the cursor stands under the pointer, and a pointer over the scale reads the plot's
+  start — on the Chart card and on the Sensor card whose style draws a scale.
+
 ### A series' own thresholds, its lowest and highest points, a readout each (1.26, #264)
 
 - **Thresholds of its own.** A series may name its `thresholds`, read in the unit it is written in (its `unit`, else

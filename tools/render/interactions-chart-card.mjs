@@ -24,7 +24,11 @@
  * - four rooms: their legend under the axis in two columns at 360, the value row's lines at 266 and 211 (where the
  *   columns would cut the names), every name legible, the card at the height it declares;
  * - a series that names a colour of the palette's (`graph-4`) wears each palette's own (`?palette=`), its line and its
- *   legend's swatch.
+ *   legend's swatch;
+ * - a statistic by the day as columns and as a line (#273): each point of the line on its column's top, the pointer
+ *   past the scale's column read where it is — the hairline under it on the column's middle, both readouts that day's,
+ *   its left quarter, its middle and its right quarter alike, today's so far, the axis saying its date — at a phone's
+ *   column and across a desktop's.
  */
 import { frame, settle, startSuite } from './lib/suite.mjs';
 
@@ -733,6 +737,90 @@ await page.close();
         worn[palette].swatch === worn[palette].token,
     ) && worn.sage.token !== worn.volt.token,
     JSON.stringify(worn),
+  );
+}
+
+/* ---------- a statistic by the day as columns and as a line (#273) ---------- */
+{
+  const wrong = [];
+  for (const [width, title] of [
+    [360, 'Chart · a day’s use as columns and as a line, a phone'],
+    [900, 'Chart · a day’s use as columns and as a line'],
+  ]) {
+    const page = await suite.sheet('chart', { width });
+    const card = frame(page, title).locator('fluvy-chart-card').first();
+    const chart = card.locator('.ch-chart');
+    await chart.scrollIntoViewIfNeeded();
+    await settle(page, 1200);
+    // where each column's middle and top are, and where the line's points stand
+    const laid = await card.evaluate((card) => {
+      const [columns, lines] = card.shadowRoot.querySelectorAll('svg.fc-chart');
+      const box = columns.getBoundingClientRect();
+      const bars = [...columns.querySelectorAll('.fc-bar')].map((bar) => {
+        const r = bar.getBoundingClientRect();
+        return { x: r.left + r.width / 2 - box.left, top: r.top - box.top };
+      });
+      const d = lines.querySelector('.curve-line, .fc-line:not(.fc-run)').getAttribute('d');
+      const points = [...d.matchAll(/(?:^M| )(-?[\d.]+),(-?[\d.]+)(?= C|$)/g)].map((m) => [
+        Number(m[1]),
+        Number(m[2]),
+      ]);
+      return { left: box.left, top: box.top, bars, points: points.slice(1, -1) };
+    });
+    const off = laid.points.filter(
+      ([x, y], i) => Math.abs(x - laid.bars[i].x) > 0.6 || Math.abs(y - laid.bars[i].top) > 1.6,
+    );
+    if (laid.points.length !== laid.bars.length || off.length)
+      wrong.push(
+        `${width}: the line's points off their columns' tops ${JSON.stringify(off.slice(0, 3))}`,
+      );
+    const read = () =>
+      card.evaluate((card) => {
+        const root = card.shadowRoot;
+        const cursor = root.querySelector('svg.fc-chart .fc-cursor, svg.fc-chart .curve-cursor');
+        return {
+          values: [...root.querySelectorAll('.ch-reads .fv-readout__value')].map((v) =>
+            v.textContent.replace(/\s+/g, ''),
+          ),
+          when: root.querySelector('.ch-when')?.textContent.trim(),
+          cursor:
+            cursor &&
+            cursor.getBoundingClientRect().left + cursor.getBoundingClientRect().width / 2,
+        };
+      });
+    // the second column, one a third of the way, the one before today's and today's: each at three places
+    for (const k of [1, 10, laid.bars.length - 2, laid.bars.length - 1]) {
+      const bar = laid.bars[k];
+      const slot = laid.bars[1].x - laid.bars[0].x;
+      const said = [];
+      for (const quarter of [-0.25, 0, 0.25]) {
+        await page.mouse.move(laid.left + bar.x + quarter * slot, laid.top + 60);
+        await settle(page, 150);
+        said.push(await read());
+      }
+      const [first] = said;
+      const same = said.every((r) => JSON.stringify(r.values) === JSON.stringify(first.values));
+      const under = said.every((r) => Math.abs(r.cursor - (laid.left + bar.x)) < 1);
+      const today = k === laid.bars.length - 1;
+      const dated = today
+        ? first.when === 'Now'
+        : /^[A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}$/.test(first.when ?? '');
+      if (
+        !same ||
+        !under ||
+        !dated ||
+        first.values[0] !== first.values[1] ||
+        first.values[0] === '—'
+      )
+        wrong.push(`${width} column ${k}: ${JSON.stringify(said)}`);
+    }
+    await page.mouse.move(0, 0);
+    await page.close();
+  }
+  check(
+    'a statistic by the day as columns and as a line (#273): its points on the columns’ tops, the pointer read where it is past the scale, both readouts the day under it, today so far, the day said by its date',
+    wrong.length === 0,
+    wrong.slice(0, 4).join(' | '),
   );
 }
 

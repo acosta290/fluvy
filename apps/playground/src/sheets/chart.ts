@@ -22,6 +22,8 @@ if (!customElements.get('fluvy-chart-card'))
  * the house's power over a day with its lowest and highest points; four rooms' readouts with theirs; at half a section,
  * where the readouts give way to the legend's lines; out of reach; and the supply read every half minute, a surge and
  * a sag of half a minute each that the line's points average away, said by the figures of its lowest and highest.
+ * And #273: the house's electricity a day from the recorder's statistics, as columns and as a line (the reporter's
+ * card), beside the outside's mean of the day, and ninety days of it by the week.
  */
 
 const QUARTER = 15 * 60_000;
@@ -243,6 +245,99 @@ const OPTIMISED_VOLTAGE = HALF_MINUTES.slice(360).map(
     ) / 10,
 );
 
+/** A day before the sheets' Thursday (`k` days back): its midnight. */
+const dayBefore = (k: number): number =>
+  new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() - k).getTime();
+/** A pseudo-random fraction of a day, the same on every page. */
+const jitter = (t: number): number => (((Math.sin(t / 8.64e7) * 43758.5453) % 1) + 1) % 1;
+/** How far a day stands into the winter: 1 in mid-January, −1 in mid-July. */
+const wintry = (t: number): number => {
+  const date = new Date(t);
+  return Math.cos(((date.getMonth() + (date.getDate() - 15) / 30) / 12) * 2 * Math.PI);
+};
+/** Thursday's share of its day so far: the recorder's day is what it has compiled by 21:00. */
+const SO_FAR = (NOW.getHours() + NOW.getMinutes() / 60) / 24;
+/**
+ * The house's electricity a day (kWh), a year of it to the sheets' Thursday, today so far (#273): about 10 a weekday,
+ * more at the weekend and in the winter, a week away in August.
+ */
+const electricity = (t: number): number => {
+  const date = new Date(t);
+  const away = date.getMonth() === 7 && date.getDate() >= 10 && date.getDate() <= 16;
+  const weekend = date.getDay() === 0 || date.getDay() === 6;
+  const day = away
+    ? 2.9 + 0.6 * jitter(t)
+    : 10.1 + 2.8 * wintry(t) + (weekend ? 3.6 : 0) + 2.4 * (jitter(t) - 0.5);
+  return Math.round(day * (t === dayBefore(0) ? SO_FAR : 1) * 100) / 100;
+};
+/**
+ * The outside's mean of a day (°C): late summer's warm days cooling into September's, a spell of weather every week
+ * or so.
+ */
+const outside = (t: number): number =>
+  Math.round(
+    (12.4 - 6.8 * wintry(t) + 1.8 * Math.sin(t / (1.3 * 8.64e7)) + 1.2 * (jitter(t * 3) - 0.5)) *
+      10,
+  ) / 10;
+/** Each day's figure, by statistic id. */
+const DAILY: Readonly<Record<string, (t: number) => number>> = {
+  'sensor.ch_electricity_used': electricity,
+  'sensor.ch_outside_temperature': outside,
+};
+
+/** Where the bucket of `period` that holds a day starts and ends (Home Assistant's weeks start on Monday). */
+const bucketOf = (t: number, period: string): readonly [number, number] => {
+  const d = new Date(t);
+  const [y, m, day] = [d.getFullYear(), d.getMonth(), d.getDate()];
+  if (period === 'week') {
+    const monday = day - ((d.getDay() + 6) % 7);
+    return [new Date(y, m, monday).getTime(), new Date(y, m, monday + 7).getTime()];
+  }
+  if (period === 'month') return [new Date(y, m, 1).getTime(), new Date(y, m + 1, 1).getTime()];
+  return [new Date(y, m, day).getTime(), new Date(y, m, day + 1).getTime()];
+};
+
+/**
+ * What the recorder keeps of the meter and the outside by the day, the week or the month (`DAILY`), up to today so
+ * far: a meter's `change` added up, a measurement's `mean` the days' (their lowest and highest with it).
+ */
+const dailyStatistics = (message: Record<string, unknown>): unknown => {
+  const period = String(message['period'] ?? 'hour');
+  const ids = (message['statistic_ids'] as readonly string[]).filter((id) => id in DAILY);
+  if (!ids.length || !['day', 'week', 'month'].includes(period)) return undefined;
+  const from = bucketOf(Date.parse(String(message['start_time'])), period)[0];
+  const to = Date.parse(String(message['end_time'] ?? NOW_ISO));
+  const days = Array.from({ length: 400 }, (_unused, k) => dayBefore(399 - k));
+  return Object.fromEntries(
+    ids.map((id) => {
+      const figure = DAILY[id] as (t: number) => number;
+      const buckets = new Map<number, number[]>();
+      for (const t of days) {
+        const [start] = bucketOf(t, period);
+        if (t >= from && t < to) buckets.set(start, [...(buckets.get(start) ?? []), figure(t)]);
+      }
+      const meter = id === 'sensor.ch_electricity_used';
+      return [
+        id,
+        [...buckets].map(([start, figures]) => {
+          const sum = figures.reduce((total, v) => total + v, 0);
+          return {
+            start,
+            end: bucketOf(start, period)[1],
+            ...(meter
+              ? { change: Math.round(sum * 100) / 100 }
+              : {
+                  mean: Math.round((sum / figures.length) * 10) / 10,
+                  min: Math.min(...figures),
+                  max: Math.max(...figures),
+                }),
+          };
+        }),
+      ];
+    }),
+  );
+};
+
 const PRICE = { unit_of_measurement: 'EUR/kWh', state_class: 'measurement' };
 const TEMPERATURE = {
   unit_of_measurement: '°C',
@@ -360,6 +455,48 @@ const SURGE = card({
   chart: 'soft',
   readouts: true,
 });
+/** A statistic of `entity` by the day (#273). */
+const byDay = (entity: string, extra: Record<string, unknown>) => ({
+  entity,
+  source: 'statistics',
+  period: 'day',
+  ...extra,
+});
+/**
+ * #273, the reporter's card: the meter's days as columns and as a line, a readout each: each day's point on its
+ * column's top, read by the day under the pointer in both, today so far.
+ */
+const DAYS_TWICE = card({
+  title: 'Electricity',
+  icon: 'bolt',
+  series: [
+    byDay('sensor.ch_electricity_used', { stat: 'change', kind: 'columns', name: 'Columns' }),
+    byDay('sensor.ch_electricity_used', { stat: 'change', name: 'Line' }),
+  ],
+  span: '30d',
+  readouts: true,
+});
+/** The house's days beside the outside's: kWh as columns, the day's mean as a line on a scale of its own. */
+const DAYS_AND_WEATHER = card({
+  title: 'Electricity and weather',
+  icon: 'bolt',
+  series: [
+    byDay('sensor.ch_electricity_used', { stat: 'change', kind: 'columns', name: 'Used' }),
+    byDay('sensor.ch_outside_temperature', { stat: 'mean', name: 'Outside' }),
+  ],
+  span: '30d',
+  chart: 'soft',
+  readouts: true,
+});
+/** Ninety days of the meter by the week: a point a week, each in its week's middle. */
+const BY_WEEK = card({
+  title: 'Electricity by the week',
+  icon: 'bolt',
+  series: [byDay('sensor.ch_electricity_used', { stat: 'change', period: 'week', name: 'Used' })],
+  span: '90d',
+  chart: 'soft',
+});
+
 /** Four rooms' day, a readout each, its lowest and highest points under it. */
 const ROOMS_READ = card({
   title: 'Rooms',
@@ -443,6 +580,12 @@ export const sheet: SheetSpec = {
     sensor('sensor.ch_meter_voltage', String(METER_VOLTAGE.at(-1)), 'Meter voltage', VOLTAGE),
     // its reading now over every one the recorder has sent
     sensor('sensor.ch_optimised_voltage', '221.6', 'House voltage', VOLTAGE),
+    sensor('sensor.ch_electricity_used', '18342.61', 'Electricity used', {
+      unit_of_measurement: 'kWh',
+      device_class: 'energy',
+      state_class: 'total_increasing',
+    }),
+    sensor('sensor.ch_outside_temperature', '13.8', 'Outside temperature', TEMPERATURE),
   ],
   history: {
     'sensor.ch_living_temperature': LIVING,
@@ -472,6 +615,7 @@ export const sheet: SheetSpec = {
     },
   },
   ws: {
+    'recorder/statistics_during_period': dailyStatistics,
     'weather/subscribe_forecast': (message) =>
       message['entity_id'] === 'weather.ch_home'
         ? {
@@ -740,6 +884,24 @@ export const sheet: SheetSpec = {
           span: '3h',
           chart: 'soft',
         }),
+      ],
+    },
+    // #273: a statistic's line by the day stands each day's figure in its middle, over its column, and is read by the
+    // day under the pointer in both — the reporter's card, at a phone's column and across a desktop's
+    { title: 'Chart · a day’s use as columns and as a line', cards: [DAYS_TWICE] },
+    {
+      title: 'Chart · a day’s use as columns and as a line, a phone',
+      width: 360,
+      cards: [DAYS_TWICE],
+    },
+    { title: 'Chart · a day’s use beside the weather', cards: [DAYS_AND_WEATHER] },
+    { title: 'Chart · ninety days by the week', cards: [BY_WEEK] },
+    {
+      title: 'Chart · a day’s use at half a section',
+      heights: [152, 172, 211, 266],
+      cards: [
+        { ...DAYS_TWICE, cols: 6 },
+        { ...BY_WEEK, cols: 6 },
       ],
     },
     // a surge and a sag of half a minute, which the line's points average away: the figures are the readings' own,

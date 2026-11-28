@@ -808,7 +808,7 @@ export class FluvySensorCard extends Card<SensorCardConfig> {
         class="am-chart fv-tone--${own}"
         style="width:${width}px"
         data-ink=${said?.ink ?? nothing}
-        ${this.scrubs(engine)}
+        ${this.scrubs(engine, left)}
       >
         ${
           engine && spec
@@ -826,9 +826,12 @@ export class FluvySensorCard extends Card<SensorCardConfig> {
     </article>`;
   }
 
-  /** The chart as a surface to read by pointing at it, once the engine (and its scrub controller) is here. */
-  private scrubs(engine: ChartEngine | undefined): unknown {
-    return engine && this.scrubber ? engine.scrub(this.scrubber) : nothing;
+  /**
+   * The chart as a surface to read by pointing at it, once the engine (and its scrub controller) is here: along its
+   * plot, after the `left` px of a scale's column where its style draws one (#273; several curves draw none).
+   */
+  private scrubs(engine: ChartEngine | undefined, left = 0): unknown {
+    return engine && this.scrubber ? engine.scrub(this.scrubber, left) : nothing;
   }
 
   /** What every chart of the card shares: its keys' style for what it can draw, the scale's words and their ruler. */

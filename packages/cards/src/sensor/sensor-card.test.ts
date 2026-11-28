@@ -192,6 +192,32 @@ describe('the sensor’s chart, drawn by the engine', () => {
     expect(parseFloat(axis.style.marginInlineStart)).toBeGreaterThan(0);
   });
 
+  it('reads under the pointer where its style draws a scale: the pointer is placed on the plot, past the scale’s column (#273)', async () => {
+    for (const chart of ['step', 'bars'] as const) {
+      const card = await mount(
+        chart === 'bars' ? { entity: 'sensor.meter', chart, hours: 24 } : { chart, hours: 24 },
+      );
+      const root = card.shadowRoot!;
+      const surface = root.querySelector<HTMLElement>('.am-chart') as HTMLElement;
+      const width = Number(surface.querySelector('svg')?.getAttribute('width'));
+      const left = parseFloat(
+        (root.querySelector('.am-chart + div') as HTMLElement).style.marginInlineStart,
+      );
+      expect(left, chart).toBeGreaterThan(0);
+      surface.getBoundingClientRect = () => new DOMRect(40, 0, width, 160);
+      // a quarter of the way along the plot: a quarter of the day ago from its start
+      const x = left + (width - left) / 4;
+      surface.dispatchEvent(
+        new PointerEvent('pointermove', { clientX: 40 + x, pointerType: 'mouse' }),
+      );
+      await card.updateComplete;
+      const cursor = root.querySelector('.am-chart .fc-cursor, .am-chart .curve-cursor');
+      const at = Number(cursor?.getAttribute('x1'));
+      // under the pointer: a step's on the round time it snaps to, less than a pixel from it
+      expect(Math.abs(at - x), chart).toBeLessThan(1.5);
+    }
+  });
+
   it('draws a meter’s day as 24 bars, each what it gained in its hour, on a scale from zero', async () => {
     const card = await mount({ entity: 'sensor.meter', chart: 'bars', hours: 24 });
     const root = card.shadowRoot!;

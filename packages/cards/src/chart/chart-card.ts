@@ -306,6 +306,11 @@ const POINT_FORMS = 3;
 const down4 = (n: number): number => Math.max(4, Math.floor(n / 4) * 4);
 /** How tall `lines` legend lines stand. */
 const linesTall = (lines: number): number => lines * (LEGEND_LINE + LEGEND_GAP) - LEGEND_GAP;
+/**
+ * Whether a slot or a bucket `length` long is a day or more (23 hours the night the clocks go forward): said by its
+ * date.
+ */
+const daylong = (length: number): boolean => length > 12 * HOUR;
 
 /**
  * How many a row a legend of four series or more lays under the axis, by their count and the card's width alone: three
@@ -1785,8 +1790,12 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     );
   }
 
-  /** When a moment was: its time, with its weekday where it is not today. */
-  private when(t: number, window: Window): string {
+  /**
+   * When a moment was: its time, with its weekday where it is not today — a slot or a statistic's bucket of a day or
+   * more (`lasting`, from its start) its date alone (#273).
+   */
+  private when(t: number, window: Window, lasting = 0): string {
+    if (daylong(lasting)) return formatDate(this.hass, new Date(t), 'short');
     const time = formatTime(this.hass, new Date(t));
     return dayStart(this.hass, new Date(t)) === dayStart(this.hass, new Date(window.now))
       ? time
@@ -1978,7 +1987,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
    */
   private pointTime(t: number, length: number, slot: number): string {
     const date = new Date(t);
-    if (slot >= DAY) return formatDate(this.hass, date, 'short');
+    if (daylong(slot)) return formatDate(this.hass, date, 'short');
     const time = formatTime(this.hass, date);
     return length > DAY
       ? `${formatDate(this.hass, date, length < 7 * DAY ? 'weekday' : 'short')} ${time}`
@@ -2269,7 +2278,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
         tabindex="0"
         aria-label=${this.spoken(named, read?.time ?? null, points)}
         @keydown=${(event: KeyboardEvent) => this.scrubber.key(event, 1 / count, rest)}
-        ${scrub(this.scrubber)}
+        ${scrub(this.scrubber, left)}
       >
         ${
           loading
@@ -2735,17 +2744,19 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     fraction: number,
   ): Read {
     const count = grid.edges.length - 1;
-    // a stepped series and columns are read by their slot, which began then; so is a lone band, its mark on the slot's
-    // middle (a band is read per slot); a line where the cursor is — a line through time at the round time nearest it,
-    // as Home Assistant reads it (each line there, every reading its own)
+    // a stepped series and columns are read by their slot, which began then; so is a lone band, and lines over columns
+    // (#273), the cursor on the slot's middle where their points stand (a band is read per slot); a line where the
+    // cursor is — a line through time at the round time nearest it, as Home Assistant reads it (each line there, every
+    // reading its own)
     const banded = drawn.every((d) => d.kind === 'band' && d.at);
     const slotwise = specs.main.kind === 'bars' || banded || drawn.every((d) => d.curve === 'step');
     const timed = slotwise ? undefined : drawn.find((d) => d.line);
     // what has happened, that is: past now on a calendar day a list or a forecast is read where it is pointed at
     const hit = timed && fraction <= timed.cover ? timed.line?.read(fraction / timed.cover) : null;
-    const landed = banded
-      ? (Math.min(count - 1, Math.floor(fraction * count)) + 0.5) / count
-      : fraction;
+    const landed =
+      banded || specs.over
+        ? (Math.min(count - 1, Math.floor(fraction * count)) + 0.5) / count
+        : fraction;
     const cursor = hit && timed ? hit.fraction * timed.cover : landed;
     const read = readAt(specs.main, cursor);
     const plot = plotOf(specs.main);
@@ -2754,16 +2765,21 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     const slot = Math.min(count - 1, Math.floor(f * count + 1e-6));
     const length = window.end - window.start;
     // a slot's readings are its round period's, and the one still running is so far: it says now
+    const from = grid.edges[slot] as number;
     const slotTime =
       window.running && slot === count - 1
         ? this.t('common.now')
-        : this.when(grid.edges[slot] as number, window);
+        : this.when(from, window, (grid.edges[slot + 1] ?? window.end) - from);
     return {
       cursor,
       x: read.x,
       t: hit ? hit.t : window.start + f * length,
       time: hit
-        ? this.when(hit.t, window)
+        ? this.when(
+            hit.t,
+            window,
+            timed?.source === 'statistics' ? PERIOD_MS[this.periodFor(timed.item)] : 0,
+          )
         : slotwise
           ? slotTime
           : this.when(window.start + f * length, window),
@@ -2771,7 +2787,9 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
         if (d.kind === 'columns' || d.kind === 'band' || d.curve === 'step' || !d.points.length)
           return d.slots[slot] ?? null;
         if (!d.line) return between(d.points, f);
-        const v = cursor > d.cover ? undefined : d.line.read(cursor / d.cover)?.v;
+        // read by slot, the slot that holds now reads what it has so far, as its column does
+        const at = slotwise && slot / count < d.cover ? Math.min(cursor, d.cover) : cursor;
+        const v = at > d.cover ? undefined : d.line.read(at / d.cover)?.v;
         return v === undefined ? null : v / d.scale.divisor;
       }),
     };

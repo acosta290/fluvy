@@ -2239,3 +2239,167 @@ describe('a readout a series (#264)', () => {
     ).toBe(320 + 48);
   });
 });
+
+describe('a statistic as columns and as a line (#273, reported by alcohol)', () => {
+  const DAY = 24 * HOUR;
+  /** Thursday 26 November at 15:00 (UTC, the tests' house's clock). */
+  const AT = '2026-11-26T15:00:00Z';
+  const TODAY = Date.parse('2026-11-26T00:00:00Z');
+  /** The reporter's gas meter, a month of its daily `change` (m³): what he measured, and today so far. */
+  const MEASURED: Readonly<Record<string, number>> = {
+    '10-28': 4.604,
+    '10-29': 5.402,
+    '10-30': 5.811,
+    '10-31': 9.15,
+    '11-01': 9.469,
+    '11-02': 7.98,
+    '11-04': 13.12,
+    '11-05': 16.54,
+    '11-15': 19.76,
+    '11-16': 13.696,
+    '11-17': 16.132,
+    '11-21': 10.37,
+    '11-22': 19.65,
+    '11-24': 27.732,
+    '11-25': 28.045,
+    '11-26': 13.296,
+  };
+  const day = (t: number): string => new Date(t).toISOString().slice(5, 10);
+  const changeOf = (t: number): number => MEASURED[day(t)] ?? 11 + ((t / DAY) % 7);
+  /** A recorder keeping the meter's statistics by the day, today's so far. */
+  const recorder = (): HomeAssistant => {
+    const base = house();
+    return {
+      ...base,
+      states: {
+        ...base.states,
+        'sensor.gas_consumption': state('sensor.gas_consumption', '4521.3', {
+          unit_of_measurement: 'm³',
+          device_class: 'gas',
+          state_class: 'total_increasing',
+        }),
+      },
+      callWS: (message: Record<string, unknown>) => {
+        if (message['type'] !== 'recorder/statistics_during_period')
+          return base.callWS(message as never);
+        const start = Date.parse(String(message['start_time']));
+        const end = Date.parse(String(message['end_time']));
+        const rows = [];
+        for (let t = Math.floor(start / DAY) * DAY; t < end && t <= TODAY; t += DAY)
+          rows.push({ start: t, end: t + DAY, change: changeOf(t) });
+        return Promise.resolve({ 'sensor.gas_consumption': rows });
+      },
+    } as HomeAssistant;
+  };
+  /** The issue's card: the same daily change as columns and as a line, a readout each. */
+  const series = (['columns', 'line'] as const).map((kind) => ({
+    entity: 'sensor.gas_consumption',
+    source: 'statistics' as const,
+    stat: 'change' as const,
+    period: 'day' as const,
+    kind,
+    decimals: 3,
+  }));
+  const reporter = (): Promise<Inner> =>
+    draw({ _now: AT, span: '30d', readouts: true, show_axis: true, series }, recorder(), 1400);
+  /** The plot: where it starts after the scale's column, its slots, and each slot's day. */
+  const plotOf = (card: Inner) => {
+    const svg = root(card).querySelector('svg.fc-chart') as SVGSVGElement;
+    const left = parseFloat(
+      root(card).querySelector<HTMLElement>('.ch-axis')?.style.marginInlineStart ?? '0',
+    );
+    const count = svg.querySelectorAll('.fc-bar').length;
+    const slot = (Number(svg.getAttribute('width')) - left) / count;
+    return { left, count, slot, width: Number(svg.getAttribute('width')) };
+  };
+  const readouts = (card: Inner): string[] =>
+    texts(card, '.ch-reads .fv-readout__value').map((v) => v.replace(/\s+/g, ''));
+  const read = async (card: Inner, fraction: number): Promise<string[]> => {
+    (card as unknown as { scrubber: { set(value: number): void } }).scrubber.set(fraction);
+    await card.updateComplete;
+    return readouts(card);
+  };
+
+  it('stands each day’s point of the line over that day’s column, at that day’s own figure', async () => {
+    const card = await reporter();
+    const { left, count, slot } = plotOf(card);
+    // thirty days to today's, a column each
+    expect(count).toBe(30);
+    const svgs = [...root(card).querySelectorAll('svg.fc-chart')];
+    const line = svgs
+      .at(-1)
+      ?.querySelector('.curve-line, .fc-line:not(.fc-run)')
+      ?.getAttribute('d');
+    const points = [...(line ?? '').matchAll(/(?:^M| )(-?[\d.]+),(-?[\d.]+)(?= C|$)/g)].map(
+      (m) => [Number(m[1]), Number(m[2])] as const,
+    );
+    // the window's start, every day's middle — today's too: its noon has passed — and now
+    expect(points).toHaveLength(count + 2);
+    points.slice(1, -1).forEach(([x], i) => expect(x).toBeCloseTo(left + (i + 0.5) * slot, 1));
+    // each at its column's top (its path's start less its corner), the columns' figure on their scale: where 31
+    // October's stood at the mean of the 30th and the 31st, half a column early
+    const tops = [...(svgs[0] as Element).querySelectorAll('.fc-bar')].map((bar) => {
+      const [, y, r] = /^M[\d.]+,([\d.]+)a([\d.]+)/.exec(bar.getAttribute('d') ?? '') ?? [];
+      return Number(y) - Number(r);
+    });
+    points
+      .slice(1, -1)
+      .forEach(([, y], i) => expect(Math.abs(y - (tops[i] as number))).toBeLessThan(0.2));
+  });
+
+  it('reads the day under the hairline in both, its left quarter, its middle and its right quarter alike, and today so far', async () => {
+    const card = await reporter();
+    const { count } = plotOf(card);
+    const figure = (date: string): string => `${MEASURED[date]?.toFixed(3)}m³`;
+    for (const date of ['10-28', '11-01', '11-16', '11-24']) {
+      const k = count - 1 - Math.round((TODAY - Date.parse(`2026-${date}T00:00:00Z`)) / DAY);
+      for (const quarter of [0.25, 0.5, 0.75])
+        expect(await read(card, (k + quarter) / count), `${date} ${quarter}`).toEqual([
+          figure(date),
+          figure(date),
+        ]);
+    }
+    // a day is said by its date, not its midnight ("Wed 00:00")
+    await read(card, 0.5 / count);
+    expect(texts(card, '.ch-when')).toEqual(['Wed, Oct 28']);
+    // today's column and the line's today: what it has so far, never "—"
+    for (const quarter of [0.25, 0.5, 0.75])
+      expect(await read(card, (count - 1 + quarter) / count)).toEqual([
+        figure('11-26'),
+        figure('11-26'),
+      ]);
+    expect(texts(card, '.ch-when')).toEqual(['Now']);
+  });
+
+  it('puts the hairline under the pointer, past the scale’s column: the column the pointer is over is the one read', async () => {
+    const card = await reporter();
+    const { left, count, slot, width } = plotOf(card);
+    expect(left).toBeGreaterThan(0);
+    const chart = root(card).querySelector<HTMLElement>('.ch-chart') as HTMLElement;
+    chart.getBoundingClientRect = () => new DOMRect(100, 0, width, 160);
+    const point = async (x: number): Promise<string[]> => {
+      chart.dispatchEvent(
+        new PointerEvent('pointermove', { clientX: 100 + x, pointerType: 'mouse', bubbles: true }),
+      );
+      await card.updateComplete;
+      return readouts(card);
+    };
+    // the middle of 28 October's column, the plot's third, and 24 November's, near its end
+    for (const date of ['10-28', '11-01', '11-24']) {
+      const k = count - 1 - Math.round((TODAY - Date.parse(`2026-${date}T00:00:00Z`)) / DAY);
+      const at = left + (k + 0.5) * slot;
+      expect(await point(at), date).toEqual([
+        `${MEASURED[date]?.toFixed(3)}m³`,
+        `${MEASURED[date]?.toFixed(3)}m³`,
+      ]);
+      // the hairline stands on the column's middle, under the pointer
+      const cursor = root(card).querySelector(
+        'svg.fc-chart .fc-cursor, svg.fc-chart .curve-cursor',
+      );
+      expect(Number(cursor?.getAttribute('x1'))).toBeCloseTo(at, 1);
+    }
+    // over the scale's column, the plot's start
+    const first = `${changeOf(TODAY - (count - 1) * DAY).toFixed(3)}m³`;
+    expect(await point(left / 2)).toEqual([first, first]);
+  });
+});
