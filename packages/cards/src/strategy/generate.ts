@@ -15,6 +15,7 @@ import type {
   Part,
   StrategyContext,
   View,
+  ViewSpec,
 } from './types.js';
 
 /** How long a browser's first visit waits for the house's settings before its dashboard is built without them, in ms. */
@@ -148,39 +149,55 @@ export async function generateWith(
     (spec, index) => index === 0 || !hidden.has(spec.key),
   );
   // the view the greeting stands on where it is the first's alone (`greeting: first`): the first of the tabs in the
-  // person's order, told before they are built (one that then holds nothing gives its place, never its height)
+  // person's order, told before they are built
   const leads =
     ctx.greeting === 'first' && template.header === 'hello'
       ? pinned(specs, order)[0]?.key
       : undefined;
-  /** A view's host: what it is built on, kept for whoever asked for them. */
-  const hostOf = (path: string, title: string, icon: string): MoreHost => {
+  /**
+   * A view's host: what it is built on (the parts it takes from other views, the greeting's height over its first
+   * column where it leads), kept for whoever asked for them, a view built again as it was built last.
+   */
+  const hostOf = (
+    path: string,
+    title: string,
+    icon: string,
+    lead = false,
+    taken: readonly Part[] = takenBy(path, title, icon),
+  ): MoreHost => {
     const more = moreHost(path, title, icon, template.columns, edit, {
-      taken: takenBy(path, title, icon),
-      // the greeting on the first view alone: its height over that view's first column
-      ...(path === leads ? { lead: HELLO_HEIGHT } : {}),
+      taken,
+      ...(lead ? { lead: HELLO_HEIGHT } : {}),
     });
-    built?.push(more);
+    const at = built?.findIndex((host) => host.path === path) ?? -1;
+    if (built && at >= 0) built[at] = more;
+    else built?.push(more);
     return more;
   };
-  const kept = pinned(
+  /** A tab built on its host, under the greeting where it leads (`taken`: what it took from others already). */
+  const build = (spec: ViewSpec, lead: boolean, taken?: readonly Part[]) => {
+    const title = spec.name ?? ctx.t(spec.title);
+    const more = hostOf(spec.key, title, spec.icon, lead, taken);
+    return {
+      spec,
+      title,
+      more,
+      sections: withCards(arranged(more, spec.build({ ...ctx, more }))),
+    };
+  };
+  let kept = pinned(
     specs
-      .map((spec) => {
-        const title = spec.name ?? ctx.t(spec.title);
-        const more = hostOf(spec.key, title, spec.icon);
-        return {
-          spec,
-          title,
-          more,
-          sections: withCards(arranged(more, spec.build({ ...ctx, more }))),
-        };
-      })
+      .map((spec) => build(spec, spec.key === leads))
       .filter(
         ({ spec, sections }, index) =>
           index === 0 || (spec.when ? spec.when(ctx) : sections.length > 0),
       ),
     ({ spec }) => order(spec),
   );
+  // the tab put first held nothing and gave its place: the one that stands first now is built again under the greeting
+  const [first] = kept;
+  if (leads && first && first.spec.key !== leads)
+    kept = [build(first.spec, true, first.more.taken), ...kept.slice(1)];
   const views = kept.map(({ spec, title, sections }): View => ({
     title,
     icon: spec.icon,

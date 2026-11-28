@@ -159,8 +159,8 @@ export interface FluvyStrategyConfig {
   greeting_tabs?: 'show' | 'hide';
   /**
    * Where the greeting stands (1.26, discussion #208): at the top of every view (`show`, the default), of the first
-   * view alone (`first`: the tab the dashboard opens on), or of none (`hide`). The views as chips under it
-   * (`greeting_tabs`) stay where they are asked for.
+   * view alone (`first`: the tab the dashboard opens on), or of none (`hide`; a wall's then starts hidden, Customise's
+   * to show). The views as chips under it (`greeting_tabs`) stay where they are asked for.
    */
   greeting?: Greeting;
   /** The greeting's avatar (1.26, #260): shown (the default) or hidden, the greeting then the card's button. */

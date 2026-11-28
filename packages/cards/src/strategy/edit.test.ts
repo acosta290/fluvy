@@ -327,6 +327,22 @@ describe('a dashboard’s `edit` (#170)', () => {
     expect(lead.view('wall').sections[0]!.cards.map((c) => partOf(c))[0]).toBe('people');
   });
 
+  it('leaves the wall’s greeting out where the dashboard has it nowhere, for Customise to show again', async () => {
+    const { view, host } = await built('wall', undefined, [], { greeting: 'hide' });
+    const left = view('wall').sections[0]!.cards;
+    expect(left.some((card) => card.type.includes('hello'))).toBe(false);
+    expect(left.map((c) => partOf(c))[0]).toBe('clock');
+    // the part starts hidden, its card kept for Customise to offer
+    const hello = host('wall').parts.find((p) => p.id === 'hello');
+    expect(hello?.cards).toEqual([]);
+    expect(hello?.off?.map((card) => card.type)).toEqual(['custom:fluvy-hello-card']);
+    // shown again there, it is back
+    const shown = await built('wall', { cards: { 'wall/hello': { hidden: false } } }, [], {
+      greeting: 'hide',
+    });
+    expect(shown.view('wall').sections[0]!.cards.map((c) => partOf(c))[0]).toBe('hello');
+  });
+
   it('moves a band into the columns, and a card into a band', async () => {
     const plain = await built('home');
     expect(plain.laid('home').at(-1)).toBe('small');
@@ -831,6 +847,29 @@ describe('the greeting on the first view alone (discussion #208)', () => {
         .filter((view) => view.sections.some((s) => s.cards.some((c) => c.type.includes('hello'))))
         .map((view) => view.path),
     ).toEqual(['lights']);
+  });
+
+  it('moves, its height with it, to the tab that stands first where the one put first holds nothing', async () => {
+    // the media tab put first, its players left out of the dashboard: it holds nothing, and Home stands first
+    const players = Object.keys((house() as HomeAssistant).states).filter((id) =>
+      id.startsWith('media_player.'),
+    );
+    const moved = { views: { media: { order: 0 } } };
+    const options = { greeting: 'first', exclude: players } as const;
+    const { views, hosts } = await built('home', moved, [], options);
+    expect(tabs(views)[0]).toBe('home');
+    expect(tabs(views)).not.toContain('media');
+    // of the tabs drawn, Home alone has the greeting's height over its first column
+    expect(
+      hosts
+        .filter((host) => host.lead !== undefined && tabs(views).includes(host.path))
+        .map((host) => [host.path, host.lead]),
+    ).toEqual([['home', 76]]);
+    expect(
+      views
+        .filter((view) => view.sections.some((s) => s.cards.some((c) => c.type.includes('hello'))))
+        .map((view) => view.path),
+    ).toEqual(['home']);
   });
 });
 

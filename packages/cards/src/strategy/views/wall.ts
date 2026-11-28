@@ -47,7 +47,8 @@ function wallView(ctx: StrategyContext): Section[] {
     (ids) => byArea(ctx, ids, t('strategy.security'), (title, own) => [rows(title, own)]),
   );
   const left: Card[] = [
-    ...part(ctx, 'hello', [helloCard(ctx)]),
+    // the greeting, unless the dashboard has it nowhere (`greeting: hide`): then it starts hidden, Customise's to show
+    ...part(ctx, 'hello', [helloCard(ctx)], ctx.greeting === 'hide'),
     ...part(ctx, 'clock', [full('clock', { variant: 'side', ...(weather ? { weather } : {}) })]),
     ...part(ctx, 'readings', [
       ...readoutsCards(home, readings.shown, { variant: 'row' }),
