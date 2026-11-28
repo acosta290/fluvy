@@ -2794,6 +2794,15 @@ temperature on its way, a hob's plates, a fridge's compartments, a state and its
 - **Part by part**: `show_power`, `show_hero`, `show_progress`, `show_zones`, `show_drinks`, `show_rows`; one choice
   away: `setpoint_style: stepper`, `show_modes` (a fridge's quick modes as chips that fill the row, on in the cold's
   fill; tiles where every word holds its tile), `show_controls`, `show_programs`.
+- **Its editor, by kind (1.27, #269, with @sebfrie's work)**: under the appliance, its kind, its layout and its name,
+  seven folded sections (Head, What it shows, Buttons, Reminders, On a smart plug, Appearance, Interactions), each
+  setting offered where it acts on that appliance and that layout: a fridge its compartments, its quick modes where it
+  has some and its door, never a button it could not press; an oven its target's stepper where its integration lets a
+  card set it; a coffee machine its drinks; a cycle its steps and its unload reminder; a plug's appliance its watts;
+  the compact and ring heads their circle, badge and readouts, the row its picture and round. The buttons offered are
+  those the appliance can do and any its config names; where the editor cannot tell what the appliance is (no kind
+  named, nothing of it found), it offers everything, as before. A section keeps its title over what it has left, and
+  one left with nothing is not drawn (every card's editor).
 - **"Unloaded"** is remembered in the browser per appliance and per finish (a new finish asks again); every card on
   the page follows at once.
 - **A second drum or cavity** (`unit`): a line under the first — its unit in the text's weight, what it does, its
