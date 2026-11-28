@@ -5,11 +5,268 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Visible on upgrade
+
+One change is a choice: the Appliance card's editor offers its settings by the appliance's kind and layout, in sections
+of their own. Everything else that changes without being asked is a fix:
+
+- The Appliance card's editor folds its settings into Head, What it shows, Buttons, Reminders, On a smart plug,
+  Appearance and Interactions under the appliance, its kind, its layout and its name, and offers each only where it acts
+  on that appliance and layout: a fridge its compartments, its quick modes where it has some and its door, and no button
+  it could not press; an oven its target's stepper where its integration lets a card set it; a coffee machine its
+  drinks; the buttons it offers are those the appliance can do and any its config already names, nothing is written into
+  a config, and an appliance it cannot tell offers everything as before (#269, with @sebfrie's work).
+- A section of a card's editor keeps its title over the fields it has left where one of them cannot act, and a section
+  left with none is not drawn, where it spilled its fields into the form around it: the Appliance card's What it shows
+  and Reminders, the Chart section of the Sensor, Energy, Energy usage, Production, Chart and History bars cards, the
+  Interactions of the Light, Fan, Cover, Media and Thermostat cards, the Cover card's Position and tilt, the Thermostat
+  card's What it is doing and the Vacuum card's Drive pad (#269, with @sebfrie's work).
+- The Thermostat card (and the water heaters and humidifiers it draws), the Fan, Cover, Vacuum, Alarm, Lock and Light
+  cards tinted by their state as a wash, and a Sensor, Gauge or Compass card washed by its thresholds, keep their
+  resting controls clear of the wash: the modes, presets, commands, favourites, latch and the − and + stand a clear step
+  off it, deeper or, over a light wash at the limit of its words, lighter, with the wash's hairline round them, where a
+  strong wash left them almost the card's colour (#287, reported by @Gnomi2).
+- On those cards what is chosen in the wash's own colour (Heat on a heating thermostat, a cleaning robot's suction) and
+  the state's badge are drawn a step deeper in that colour, a chosen mode tile with its colour's hairline, so the choice
+  reads on the wash (#287).
+- A card in a colour of its own (`card_color`) keeps its chips, tiles, rounds and its − and + a clear step off its
+  colour, and a Room lights or Room card's inner tile at rest in its tone (`tint: always`) is a step deeper, so its
+  circle stands off it (#287).
+- A device card with a `color` of its own and its tint on washes and edges in that colour while it shows its accent,
+  where it took the palette's accent beside a knob and a circle in its own colour (#287).
+- The Chart card's line of statistics by the day, the week or the month stands each period's own figure in the middle of
+  its period, over its column, where it stood on the period's start at the mean of two periods; a weekly or monthly line
+  draws one point a period, and a month is as long as it is (#273, reported by @alcohol).
+- The Chart card reads a line drawn over columns by the column under the pointer: the hairline stands in its middle, the
+  line says that period's figure, today's what it has so far where it showed none, and a day or longer is said by its
+  date where it was said by its midnight (#273, reported by @alcohol).
+- Where the Chart or Sensor card draws a scale beside its plot, the hairline lands under the pointer, where it landed to
+  its right, most of all near the scale (#273, reported by @alcohol).
+- The Energy card and the details sheets stand a statistics line drawn a point a bucket on each bucket's own value in
+  its middle, as the Chart card does (#273).
+- A Chart card's series that marks its lowest and highest (`highlight`) says their figures where the card drew only its
+  dots: beside a `kind: states` series as a lone series' pills and, where the value row is the legend's lines, on one
+  line over them ("↓ 17.4 °C ↑ 21.4 °C"), in the colours of its dots, the times left out where they do not fit and the
+  card keeping its height; its points read the lowest first everywhere, as the value row's pills do (#268, requested by
+  @ramuwe).
+- The Chart card marks and says a flat series' one point once, as its highest, under `highlight: both`; the card's
+  `thresholds`, where its first series has no unit, no longer colour the series of other units; and readouts over
+  stacked columns no longer keep an empty line for points a stack never marks, the plot taking the room.
+- The History bars card adds a statistic an integration imports, listed among the sensors it sums (`entities`), to its
+  bars, where it left it out without a word (#274, requested by @Hoffmann77).
+- A ruler gauge that is only read marks its reading with a needle where it drew a knob, as every reading that is only
+  read has since 1.26: the Humidity card set to `gauge: ruler` or following a house whose gauge style is Ruler, and the
+  Ruler style in Fluvy's settings › Charts; the Humidity card's editor calls that look Ruler, where it said Classic
+  (#271).
+- A Vacuum card whose head is left with nothing in it (#259) and whose battery comes first (no map, presets or readouts
+  over it) starts its battery's label at the card's 20 and is as tall as it is planned, where it stood 16 px lower and
+  drew the card taller than its height said.
+- An Entities, Bars, Openings or Thermostats card whose head is left with nothing in it hands its own tap, hold and
+  double tap to the rows that name none, as the Alerts card's rows do, where since 1.26 they had nowhere to go.
+- An action that already asks for Fluvy's details (`details: fluvy`) on a robot vacuum or mower, a lock, an alarm, a
+  camera, a 3D printer, an appliance or a car opens that device's own sheet, where it opened Home Assistant's dialog
+  (#289).
+- A button whose action has nothing to do (`navigate` with no path, `url` with no address, `perform-action` naming no
+  service) is no longer drawn on any card, where a tap on it did nothing: the greeting's weather and date among them.
+- A thermostat that is off and has no turn_on of its own comes on in the mode Home Assistant's own turn_on would choose
+  (the other of its two modes where one is Off, else heat and cool, heat or cool), where a tap failed with an error; one
+  with none of those draws no toggle, as Home Assistant's own cards draw none.
+- The Room lights card of an area with lamps on plugs (`lamp_switches`) is planned as tall as it draws on the automatic
+  dashboards, where its height counted the area's lights alone.
+- The Appliances card keeps every word whole in half a section: a line under a name too long beside the row's value runs
+  on under it and the "more" row gives its circle way with the rows, where Ukrainian's Поповнити and German's Nachfüllen
+  were cut; European Portuguese says "a funcionar".
+- The Car charger card says the line its config gives it (`subtitle`: words, an entity's state or a template), as every
+  card's head does, where it said its status and the car's name whatever it was given, and its editor offers it beside
+  the name; with its line, badge, circle and name all off, its head is not drawn (#259).
+- The Map card and the Vehicle card's mini map ask for Home Assistant's map again on their next draw after a fetch that
+  failed (the network gone a moment), where the plate kept its glyph for good.
+- A wall whose YAML says `greeting: hide` starts with its greeting hidden, Customise's to show again, where it drew it
+  whatever it said; with `greeting: first` and nothing in the tab put first, the tab that stands first instead is built
+  under the greeting.
+- The Vehicle card's tyres with warnings and no pressure keep their words whole (OK, Low, Check), or show glyphs where a
+  column is too narrow for them (#288).
+- The Appliance card counts a door its integration says is ajar as open (#270).
+- Russian, Ukrainian and Bulgarian call a dial Регулятор (Bulgarian Регулатор), a round control, where they said
+  Циферблат, a clock's face, which a clock keeps; American English says an appliance's "Service needed", where it said
+  "Needs service".
+
 ### Added
 
+- The Stack card joins any cards (Fluvy's, Home Assistant's or another maker's) into one block: on one surface, one
+  under another or side by side by their shares of the width (`weights`), a row standing one under another where its
+  cards would be narrower than `wrap`, the room between them yours to set (`gap`) with a hairline in its middle where
+  asked (`divider`), or each card on its own surface joined to the next (`keep_cards`), under an optional head with a
+  title, the Fluvy cards in it wearing its `color` where they have none of their own (#275, requested by @SentinelXS).
+- The Waste collection card shows the days the bins go out: the next collection in large type with its day and the days
+  to go, the next two weeks on a line with a marker in each type's colour, and a row a type ending in "In 4 days",
+  "Tomorrow" or "Today"; it reads Afvalwijzer, Waste Collection Schedule, Garbage Collection, a date sensor or helper,
+  or a calendar's events, counts days on the calendar (at 22:43 a collection at midnight four days on is "In 4 days"),
+  gives each type an icon and a colour from its name, can remind you the evening before (`reminder`), and has a compact
+  layout and a tile (#282, requested by @Gnomi2).
+- `stretch: true` makes any Fluvy card as tall as its row in a sections view, so the cards side by side end level: its
+  surface reaches the row's foot and what it holds stays where it stands, while the Chart card's plot, the Map card's
+  map, the Camera and Cameras cards' pictures and the Web card's page take the room; off by default, offered with the
+  card's look in every editor, and Fluvy's settings › Appearance › Cards › As tall as their row turns it on for every
+  card, a card's own `stretch: false` winning (#276, requested by @SentinelXS).
 - `plot_height` sets the Chart card's chart height (80 to 480 px, 120 by default) in the full and compact layouts, as
-  the Energy usage card's does, and its editor offers it. Without it, a Chart card given a fixed number of rows in
-  Home Assistant's Layout tab fills them, its chart taking the room, where it kept its own height under them.
+  the Energy usage card's does, and its editor offers it; with `stretch: true` a Chart card beside a taller card, or
+  given a number of rows in Home Assistant's Layout tab, fills them, its chart taking the room and never shorter than
+  its `plot_height` (#285, by @mdkv4).
+- The Vacuum, Lock, Alarm, Thermostat, Cover, Fan, Light, Media and Humidity cards take their parts in an order of your
+  own (`sections`, a part left out not drawn), keys of your own under their controls (`buttons`: an entity pressed,
+  switched or run by what it is, or an action, each with its name, icon, colour, actions and `confirm`) and small rounds
+  across the card lit by their state (`quick_actions`), as the Vehicle card does, each in its visual editor (#284,
+  requested by @SentinelXS).
+- On the Vacuum card, `drive` among its `sections` is the drive pad in a place of its own, at rest until its first press
+  starts remote control and resting again ten seconds after the last, and in a column too narrow for its ring a Drive
+  command that opens its sheet (#284, requested by @SentinelXS).
+- In an order of your own, a Light card that opens only while the light is on (`show_brightness: when_on`) folds each
+  run of its brightness and colours where it stands, its quick colours stand as a row of their own away from the
+  colour's ruler, and a Cover card's tilt presets away from the tilt say what they set under their label (#284,
+  requested by @SentinelXS).
+- A compact tile can be its own slider (`slider: true`): a drag along it sets a light's brightness, a blind's position,
+  a fan's speed, a player's volume or a number, the lit wash reaching the level and the line saying the figure under the
+  finger, while a tap still switches it and a hold opens its details (Hold to slide holds here too); the Tile card
+  (`size: compact`), the Tiles card (for all its tiles, or one tile's own), the Template card and a Room card's tiles
+  take it, and the editor offers it where the entity can be set (discussion #262, asked by @frankchief123).
+- A compact tile can end in small rounds (`quick_actions`), as many as fit beside its name: any entity with its own
+  name, icon, colour and actions (a scene, a script, a select that steps to its next option), or `controls` for its own
+  entity's usual ones, a blind's or a valve's open, stop and close, a player's play or pause and next, a robot's or a
+  mower's start or pause and dock; the Tile, Tiles and Template cards take them, edited in the visual editor as every
+  card's quick actions are (discussion #262, asked by @frankchief123).
+- The Swipe card can show a header over its pages or under them: `header: chips` or `header: rounds` draws a chip or a
+  round for each page, the page in view filled or lit, and a tap slides to that page as a swipe does; `header_position:
+  bottom` puts it under the pages and `header_names: true` adds each page's name (#291, requested by @SentinelXS).
+- Any card can be the Swipe card's header (`header: { type: … }`), and any card the Swipe card holds turns it with
+  `tap_action: { action: fire-dom-event, fluvy_swipe: { page: … } }`, naming a page's `id` (`page: { id }`), its place
+  from 1, `next` or `previous` (#291, requested by @SentinelXS).
+- On a Swipe card with a header or with icons for its marks, a tap on a page further than the next slides it in as a
+  swipe does; a card with neither still fades to it (#291).
+- The Swipe card's page marks can be each page's icon (`indicators: icons`), or its icon with its name under it
+  (`indicators: labels`), the page in view lit; a page's name and icon come from `page: { name, icon }` beside its card,
+  else from the card, its entity or its area, and the counter takes over where they do not fit (#286, requested by
+  @SentinelXS).
+- `auto_height: true` makes the Swipe card as tall as the page in view, easing as it turns and as a page grows (a chart
+  loading); left off, it stays as tall as its tallest page (#286, requested by @SentinelXS).
+- A robot vacuum or mower, a lock, an alarm, a camera, a 3D printer, an appliance and a car can open a details sheet of
+  Fluvy's where they opened Home Assistant's dialog: Fluvy's settings › Appearance › Cards › Devices with a sheet (each
+  off until chosen), or an action's `details: fluvy`, shows the device's own Fluvy card under the sheet's head, with its
+  last 24 hours at the foot where the kind has one, a printer, an appliance and a car opening from any entity of their
+  device (#289, requested by @SentinelXS).
+- A light group's details sheet can list its lights under its own controls, each with its name, its state and level and
+  its switch, in its own colour where the house shows lights' colours, a tap opening that light's own sheet with the way
+  back: Fluvy's settings › Appearance › Cards › A group's sheet lists its lights (off until chosen), or `members: true`
+  on an action and on `__fluvy.openDetails` (#280, requested by @m3enzo).
+- Home Assistant's dialogs and bottom sheets and Fluvy's own sheets can be as see-through as the cards: Fluvy's settings
+  › Appearance › Cards › See-through dialogs, off until chosen and offered where the look covers all of Home Assistant
+  and the cards are under 100 %, gives them the cards' opacity, never under 75 % so their words read over any picture,
+  blurred as behind a card (nothing blurred on a device in Lite), with the hairline of what opens from a card and their
+  quieter words nearer their main ink; a browser that cannot blur keeps them solid (#289, requested by @SentinelXS).
+- The Vacuum, Batteries, Car charger, Vehicle, Timer and Humidity cards can draw their reading as a thin rounded bar
+  (`reading_style: bar`): a limit, a target or a reserve stays a line across it, the comfort band a pill round it, the
+  scale's figures stand under it with `reading_scale: true`, and the card is shorter (#271, requested by @sebfrie).
+- Fluvy's settings › Appearance › Sliders choose how every reading is drawn where a card says nothing, its needle or a
+  bar, and the house's bar keeps every card's height (#271, requested by @sebfrie).
+- `max_rows` on the Entities, Bars, Updates, Actions, Helpers and Thermostats cards, the Room lights card's rows and the
+  rows under a Light, Fan, Cover, Thermostat, Media, Humidity, Vacuum, Lock, Alarm or Camera card shows that many rows
+  and folds the rest behind a "3 more" row that opens them in place and then reads "Show less"; one row over is drawn as
+  a row, and rows hidden by their condition are not counted (#290, requested by @Gnomi2).
+- `show_head: false` takes the whole head away on the Entities, Bars, Helpers, Actions, Updates, Openings, Items,
+  Appliances, Alerts (rows), Thermostats and Rounds cards, the card's name still read aloud, its switch first in the
+  editor beside the circle's (#283, requested by @zokmedov).
+- The Room card's `variant: readouts` draws the room's readouts alone on the card's own surface, as tall as their row,
+  for a phone, a wall tablet or a Nest Hub: no picture, the card's tap, hold and double tap on the whole card, the
+  room's name over them with `show_name: true`, and on a narrow card the last readouts giving way rather than wrapping
+  (#292, requested by @Gnomi2).
+- The Room card's `readouts` chooses what its readouts say and in what order, under the photo or alone: the room's
+  `temperature`, `humidity`, `lights` (how many of its lights are on) and `devices_on`, or any sensor with its own name,
+  icon, unit and decimals, such as the air's CO₂ or a plug's power (#292, requested by @Gnomi2).
+- The Items card ends each row in several values (`item_values`), each in a column of its own as wide as its widest
+  value over the list, with its own name, unit, decimals and colour (a tone, a colour, a field of the item or a
+  template), and `show_columns` draws their names over the columns as a table's headings; where a row is narrow its
+  circles give way first, then its names, then the columns from the last, compact rows and tiles show the first value,
+  and an item's details list the named values first (#272, requested by @sebfrie).
+- The Appliance card reads Home Connect Local (`homeconnect_ws`), Bosch's and Siemens' appliances on the house's own
+  network, by its own keys: what each appliance is, what it is doing, its steps, times, door, problems, reminders,
+  compartments and quick modes; it starts, pauses, stops, switches and lights it as its source pins, an oven asking
+  before it starts, and reads its programme select without ever choosing it, since a choice may start it (#270,
+  requested by @sebfrie).
+- The Appliance card takes an air conditioner and a heater where a card says so (`kind: air_conditioner`, `kind:
+  heater`): its thermostat is the appliance, saying what it is doing in its own tone, the room's temperature over its
+  target with − and + (`show_stepper`), its mode, fan, power, preset and the room's humidity as rows, a round that
+  switches the thermostat and a tap that opens its sheet; on a smart plug alone it is read by its power, and no device
+  becomes one by itself (#278, requested by @fak3mailer-art).
+- The Appliances card lists an air conditioner or a heater it is given with the room's temperature at the row's end and
+  what it is doing under its name, and a tap opens its thermostat (#278, requested by @fak3mailer-art).
+- The History bars card's visual editor picks a statistic an integration imports (a heat pump's monthly consumption,
+  `waterkotte_heatpump:…`) in Home Assistant's statistic picker, for the card and for each sensor it sums, and a sensor
+  read from its history in the entity picker, and says what the card reads of such a statistic, its change or its mean
+  (#274, requested by @Hoffmann77).
+- The History bars card's `range` shows this month so far (a bar a day, today's among them), this year so far (a bar a
+  month), last month or last year whole, or a chosen `year`'s twelve months, said under the name as "This month", "This
+  year", "September" or "2025"; left out, the last days, weeks or months as before (#279, requested by @mplessis).
+- The Energy flow card names the node its flows end in and gives it an icon of its own (`home_name`, `home_icon`: a heat
+  pump, a garage), a long name ending in an ellipsis and the diagram keeping its place, and `ways` says which way a
+  figure flows in words ("in", "charging"), by its lane's head, or not at all, a source's own `way` overriding it for
+  that source alone (#277, requested by @Hoffmann77).
+- The Vehicle card reads a tyre's warnings from sensors, a pressure's and a temperature's, named as `tyre_fl_warning` …
+  `tyre_rr_warning` (one entity or several each) or found by their ids: on, the tyre is drawn as a low one, and a
+  temperature's warning says "Check the tyres" (#288, requested by @SentinelXS).
+- The automatic dashboards' `room_lights: rows`, `chips` or `rounds` draws a room's lights on its page as one Room
+  lights card in that style where the Lights heading and its tiles stood, what Customise changed still acting on it,
+  offered in the panel beside the Room lights cards' style (#281, requested by @Gnomi2).
+
+### Development
+
+- Every page's budget is 245 KB (measured at 244.6), and the forms' (32 KB), the appliances' (76 KB), the rounds'
+  (`quick-actions`, 8 KB), the Swipe card's (9 KB), the chunk of the Expander, Swipe and Stack cards' editors
+  (`expander-editor`, 5 KB) and a language's (55 KB) each rose once, measured and dated in `tools/release/check.mjs`;
+  the new chunks `stack`, `waste`, `fold`, `tile-line`, `room-strip`, `details-devices` and `glyphs-climate` each have a
+  budget of their own there and in `docs/development.md`.
+- The settings are version 11: the house's `cards.stretch`, `seeThroughDialogs`, `sliders.reading`, `sheetsDevices` and
+  `sheetsMembers`, off, off, its needle, none and off where a 10 stored none; `sheetsHistory` takes the devices' kinds
+  too, a 10's list read as it was with the devices' days on beside it.
+- A card's parts in an order of its own, its keys and its line of rounds are one engine every card of one device shares,
+  the Vehicle card's among them: what a config draws and its height on every page (`shared/parts.ts`, `deviceSections`,
+  `Card.sharedParts`), the keys and rounds with the rounds' chunk (`shared/buttons.ts`) and their editor with the forms
+  (`shared/parts-editor.ts`); the Lock, Alarm and Media cards' editors are modules of their own, fetched with the visual
+  editor (#284).
+- What a card that holds others tells the cards it holds is one shared sheet (`heldStyles` in `expander/held.ts`), used
+  by the Expander, the Swipe card, the Stack card and a dashboard's sidebar (#275).
+- A list's fold (`fold`), a compact tile's slider and rounds (`tile-line`), the Room card's readouts alone and the
+  readouts a person lists (`room-strip`), a device's sheet (`details-devices`) and the air conditioner's and heater's
+  glyphs, the icon set's `aircon` and `radiator` (`glyphs-climate`), are chunks of their own, fetched by the first card
+  that asks; a card's `controlHost` carries `run` and `tapper` for the rounds a lazy chunk draws, which the greeting's
+  quick actions use too, and the Openings card's "Show less" is `common.less`.
+- A device's sheet holds the device's own card as the Expander holds one, the Appliance, Printer and Vehicle cards
+  telling it what their head says (`sheetHead`), and a sheet opened from another takes its place with the way back on
+  its circle (#289, #280).
+- Fluvy's sheets fade their scrim by its colour and the sheet by itself, where the whole dialog faded and cut a
+  see-through sheet off from the page it blurs, and Home Assistant's see-through dialog is drawn by the see-through
+  cards' chunk over the solid base of #242 (#289).
+- The History bars card's editor left the energy chunk every page fetches at start for the forms, fetched the first time
+  the card is edited, and the rows editor takes a picker by the card's own data (`pickerOf`) (#274).
+- A statistic's line laid a point a period on each period's own value (`layBuckets`) and read by the period under the
+  pointer (`readBucket`) is one rule the Chart card, the Energy card and the details sheets share, and `scrub` measures
+  the pointer against the plot past a scale's column (#273).
+- The tokens' accent test gates a washed card's inner fill against its wash, and what is chosen in the wash's tone
+  against it, on every palette, tone and mode, at rest and lit (#287).
+- `headFields` takes where a card draws its circle and its badge (`icon`, `badge` as a `when`); `askMap`
+  (`shared/map-plate.ts`), `asksMore`, `namesGauge` and `areaLamps` are shared helpers, what fetches a chunk asking by a
+  part's own key and never by one that only starts as it does; the vacuum's height counts its rows with `rowsUnder`.
+- The Template and Items cards read a colour by one rule (`shared/colour-word.ts`), `namesOf` lives in
+  `shared/names-list.ts`, and the docs generator reads a card's actions from the layout its example shows.
+- The playground lays a frame's cards out as a section of Home Assistant's grid does (`section: true`), `&stretch=1`
+  turns on the house's As tall as their row, and a card's editor stands in a frame as Home Assistant's dialog holds it
+  (`custom:pg-editor-card`), its form's stand-in opening a folded section at a tap, or all of them at once;
+  `heights.mjs` leaves a card as tall as its row to `interactions-stretch.mjs`, which holds the `stretch` sheet's rows
+  level and never ratcheting.
+- New playground sheets `stack`, `waste`, `stretch`, `parts`, `parts-devices`, `folds`, `heads-away`, `tile-line`,
+  `swipe-pages`, `device-sheets`, `see-through`, `reading`, `tinted-controls`, `air-heat` and `room-readouts`, Home
+  Connect Local's appliances among the fixtures, and the suites `interactions-stack.mjs`, `interactions-waste.mjs`,
+  `interactions-tile-line.mjs`, `interactions-device-sheets.mjs` and `interactions-swipe-header.mjs`, the last in
+  Chromium and in WebKit (`ENGINE=webkit`).
 
 ### Changed
 
