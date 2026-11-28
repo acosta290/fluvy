@@ -45,6 +45,7 @@ export const keys = configKeys<FanCardConfig>()([
   ...STATE_TINT_KEYS,
   'rows',
   'show_rows',
+  'max_rows',
 ]);
 
 /** The rows it lists under its presets (#262), on every card but the compact one. */

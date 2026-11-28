@@ -133,6 +133,7 @@ export const keys = configKeys<ThermostatCardConfig>()([
   ...STATE_TINT_KEYS,
   'rows',
   'show_rows',
+  'max_rows',
 ]);
 
 type Data = Readonly<Record<string, unknown>>;

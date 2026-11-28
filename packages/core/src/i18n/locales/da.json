@@ -40,7 +40,8 @@
     "no_scenes": "Ingen scener",
     "no_tabs": "Ingen faner",
     "fluvy_updated": "Fluvy er blevet opdateret",
-    "reload": "Genindlæs"
+    "reload": "Genindlæs",
+    "less": "Vis færre"
   },
   "state": {
     "unavailable": "Utilgængelig",
@@ -474,7 +475,6 @@
     "all_clear": "Alt i orden",
     "all_sensors": "Alle sensorer",
     "more": "{count} flere",
-    "less": "Vis færre",
     "detected": "Registreret",
     "clear": "Ingen",
     "wet": "Fugtig",

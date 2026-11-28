@@ -17,6 +17,7 @@ import {
   idsOnly,
   nameIconFields,
   namesField,
+  numberField,
   onlyWhen,
   ownTextField,
   rowWhenField,
@@ -73,6 +74,7 @@ export const keys = configKeys<BarsCardConfig>()([
   'badge_warn',
   'chart',
   'show_rows_when',
+  'max_rows',
   ...EMPTY_KEYS,
 ]);
 
@@ -129,7 +131,8 @@ export function getConfigForm(): LovelaceConfigForm {
       titleFields(),
       fieldRow(iconField(), selectField('variant', VARIANTS)),
       headFields({ badge: true }),
-      selectField('chart', ['classic', 'soft']),
+      // the bars' style, and the rows before the rest folds away (#290)
+      fieldRow(selectField('chart', ['classic', 'soft']), numberField('max_rows', 1)),
       ...colourFields(),
       entitiesField('rows', undefined, true),
       whenField('show_rows_when'),

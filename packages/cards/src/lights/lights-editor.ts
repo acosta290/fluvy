@@ -26,6 +26,7 @@ import {
   nameIconFields,
   nameLinesField,
   namesField,
+  numberField,
   listed,
   onlyWhen,
   showIconField,
@@ -85,6 +86,7 @@ export const keys = configKeys<LightsCardConfig>()([
   'light_colors',
   'light_whites',
   'tint',
+  'max_rows',
   ...EMPTY_KEYS,
 ]);
 
@@ -190,6 +192,8 @@ export function getConfigForm(): LovelaceConfigForm {
       fieldRow(textField('name'), iconField()),
       showIconField(),
       fieldRow(choiceField('variant', VARIANTS), boolField('show_brightness')),
+      // the lights before the rest folds away, where each is a row (#290)
+      onlyWhen(({ variant }) => variant === 'rows', numberField('max_rows', 1)),
       // what ends the head (#261): the rounds stand at its end themselves
       onlyWhen(headed, {
         ...choiceField('control', [

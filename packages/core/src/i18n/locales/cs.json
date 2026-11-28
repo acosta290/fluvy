@@ -844,7 +844,8 @@
     "no_scenes": "Žádné scény",
     "no_tabs": "Žádné záložky",
     "fluvy_updated": "Fluvy byl aktualizován",
-    "reload": "Načíst znovu"
+    "reload": "Načíst znovu",
+    "less": "Zobrazit méně"
   },
   "state": {
     "unavailable": "Nedostupné",
@@ -1595,7 +1596,6 @@
     "all_clear": "Vše v pořádku",
     "all_sensors": "Všechny",
     "more": "a dalších {count}",
-    "less": "Zobrazit méně",
     "detected": "Detekováno",
     "clear": "Nedetekováno",
     "wet": "Mokro",

@@ -68,6 +68,7 @@ rows:
 # show_rows_when:
 names: full
 show_count: true
+# max_rows:
 state_display: text
 # more:
 # more_path:
@@ -98,6 +99,7 @@ hide_empty: false
 | `show_rows_when` |  | A condition for the rows: while it holds they show, else only the rows that ask to. |
 | `names` | `full` | How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
 | `show_count` | `false` | Says on the head’s line how many are on. |
+| `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | `number_control` | `value` | How a number’s row ends: its value, its value between − and +, or a value you tap to type. `value` (As a value) · `stepper` (With − and +) · `entry` (Typed). |
 | `state_display` | `text` | How a row that ends in its state says it: in words, or as the icon its state names in Icons by state. `text` (Words) · `icon`. |
 | `state_icons` |  | An icon for each state, by the state as Home Assistant writes it (ok: mdi:check-circle-outline); a state left out keeps its words. |

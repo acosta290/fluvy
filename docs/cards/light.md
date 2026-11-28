@@ -56,6 +56,7 @@ colors:
   - pink
 temperature_tint: true
 show_rows: true
+# max_rows:
 rows:
   - input_select.living_room_scene
   - sensor.living_room_light_level
@@ -101,6 +102,7 @@ light_whites: temperature
 | `show_color` | `true` | Shows the colour controls. |
 | `temperature_tint` | `true` | Tints the colour temperature ruler from warm to cool. |
 | `show_rows` | `true` | Shows the rows under the main control. |
+| `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | `tint` | `off` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `off` (Never) · `on` (When on) · `always`. |
 | `tint_strength` | `full` | How much colour the card shows: a soft wash, the whole fill, or as much as the light is bright. `soft` · `brightness` (Soft, with the brightness) · `full` · `full_brightness` (Full colour, with the brightness). |
 | `light_whites` | `temperature` | Draws a lit white by its colour temperature, or as the palette’s light. `palette` (The theme’s light) · `temperature` (The bulb’s white). |

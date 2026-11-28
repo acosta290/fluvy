@@ -4,14 +4,13 @@ import { configKeys } from '../shared/config.js';
 import {
   actionFields,
   colourFields,
-  entitiesField,
   entityField,
   fieldRow,
   formLabels,
   headFields,
   nameIconFields,
-  onlyWhen,
   ownTextField,
+  rowsFields,
   rowsList,
   selectField,
   stateLabels,
@@ -55,6 +54,7 @@ export const base = BADGE_BASE;
 export const keys = configKeys<LockCardConfig>()([
   'rows',
   'show_rows',
+  'max_rows',
   'subtitle',
   'variant',
   'sections',
@@ -93,8 +93,7 @@ export function getConfigForm(): LovelaceConfigForm {
       fieldRow(ownTextField('subtitle'), selectField('variant', ['full', 'compact'])),
       // the card's parts in an order of its own (#284): the ones it can draw, dragged into order, the rest left out
       parts.field,
-      onlyWhen(drawsRows, parts.partSwitch('show_rows')),
-      entitiesField('rows'),
+      ...rowsFields(drawsRows, parts.partSwitch('show_rows')),
       ...quickFields(always),
       ...colourFields(),
       ...stateTintFields(STATES),

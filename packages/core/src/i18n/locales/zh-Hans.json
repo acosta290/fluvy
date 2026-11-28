@@ -824,7 +824,8 @@
     "no_scenes": "无场景",
     "no_tabs": "无标签页",
     "fluvy_updated": "Fluvy 已更新",
-    "reload": "重新加载"
+    "reload": "重新加载",
+    "less": "收起"
   },
   "state": {
     "unavailable": "不可用",
@@ -1264,7 +1265,6 @@
     "all_clear": "全部正常",
     "all_sensors": "全部传感器",
     "more": "还有 {count} 个",
-    "less": "收起",
     "detected": "已触发",
     "clear": "未触发",
     "wet": "潮湿",

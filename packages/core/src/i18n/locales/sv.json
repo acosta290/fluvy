@@ -40,7 +40,8 @@
     "no_scenes": "Inga scener",
     "no_tabs": "Inga flikar",
     "fluvy_updated": "Fluvy har uppdaterats",
-    "reload": "Ladda om"
+    "reload": "Ladda om",
+    "less": "Visa färre"
   },
   "state": {
     "unavailable": "Otillgänglig",
@@ -474,7 +475,6 @@
     "all_clear": "Allt lugnt",
     "all_sensors": "Alla sensorer",
     "more": "{count} till",
-    "less": "Visa färre",
     "detected": "Detekterad",
     "clear": "Tom",
     "wet": "Blöt",

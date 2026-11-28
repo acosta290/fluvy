@@ -1,6 +1,7 @@
 import type { LovelaceCardConfig } from '@fluvy/core';
 import type { FamilyEntry } from './energy-family.js';
 import { headless } from './shared/head-lines.js';
+import { folded } from './shared/lists.js';
 import {
   chipRows,
   CHIP_GLYPH,
@@ -67,6 +68,9 @@ export function thermostatsHeight(config: LovelaceCardConfig, house?: Thermostat
   const listed = entryCount(config, ['thermostats', 'entities']);
   const count = listed || (house ? house.count : STAND_IN);
   if (!count) return 40 + (head ? head + 16 : 0) + EMPTY + 12;
+  // as many as the fold shows, and its row: a list's under the rows, a compact one 16 under the tiles (#290)
+  const shown = folded(count, config['max_rows']);
+  const fold = shown < count ? 1 : 0;
   // All off with its glyph, the presets in their words ("Eco 3/5"); where the house is not there to say, one of them
   const chipsOf = (one: HouseAction): readonly string[] =>
     one === 'all_off' ? [ALL_OFF] : (house?.presets ?? ['Comfort 3/3']);
@@ -80,10 +84,10 @@ export function thermostatsHeight(config: LovelaceCardConfig, house?: Thermostat
   // a row's circle stands 8 inside it (a compact row's 44 rounds 2): its rows start that much nearer what is above them
   const [list, inside] =
     variant === 'tiles'
-      ? [rowsOf(count, 2) * (TILE + TILE_GAP) - TILE_GAP, 0]
+      ? [rowsOf(shown, 2) * (TILE + TILE_GAP) - TILE_GAP + fold * (16 + ROW_COMPACT), 0]
       : variant === 'compact'
-        ? [count * ROW_COMPACT, 2]
-        : [count * ROW, 8];
+        ? [(shown + fold) * ROW_COMPACT, 2]
+        : [(shown + fold) * ROW, 8];
   const gap = (above ? (chips ? 12 : 16) : 0) - inside;
   return 20 + head + chips + gap + list - inside + 20;
 }

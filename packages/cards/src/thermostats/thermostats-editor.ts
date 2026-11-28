@@ -17,6 +17,7 @@ import {
   iconField,
   listed,
   nameIconFields,
+  numberField,
   onlyWhen,
   orderedField,
   textField,
@@ -74,6 +75,7 @@ export const keys = configKeys<ThermostatsCardConfig>()([
   'control',
   'show_round',
   'house_actions',
+  'max_rows',
 ]);
 
 /**
@@ -152,7 +154,8 @@ export function getConfigForm(): LovelaceConfigForm {
           ),
         ),
       ),
-      onlyWhen(inRows, boolField('show_round')),
+      // the round to each one's details, and the thermostats before the rest folds away (#290)
+      fieldRow(onlyWhen(inRows, boolField('show_round')), numberField('max_rows', 1)),
       // All off and the presets for every thermostat, in the order chosen
       orderedField(
         'house_actions',

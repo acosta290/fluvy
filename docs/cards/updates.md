@@ -42,6 +42,7 @@ name_lines: 1
 # exact_colors: false
 # unavailable: dashed
 show_up_to_date: false
+# max_rows:
 entities:
   - update.core
   - update.plug
@@ -74,6 +75,7 @@ hide_empty: false
 | `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `show_up_to_date` | `false` | Keeps the entities that are already up to date in the list. |
+| `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | `entities` | **required** | The update entities the card lists; left out, every one of the house. A list of `update` entities. |
 | `names` | `full` | How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
 | `toggle` |  | A switch shown under the list. An `input_boolean`, `switch` or `automation`. |

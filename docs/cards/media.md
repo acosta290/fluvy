@@ -46,6 +46,7 @@ controls:
   - play
   - next
 show_rows: true
+# max_rows:
 # rows:
 slider_style: house
 # tone:
@@ -82,6 +83,7 @@ slider_style: house
 | `show_power` | `true` | Shows the power button. |
 | `controls` | `play`, `next` | The rounds of the mini layout’s row, in this order. Any of `power` · `previous` · `play` · `next` · `volume`. |
 | `show_rows` | `true` | Shows the rows under the main control. |
+| `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | `slider_style` | `house` | The slider’s style; left out, the style set for every slider. `house` · `ruler` · `bar` · `liquid`. |
 | `slider_words` | `ends` | Writes the words at the slider’s ends, or none. `ends` · `none`. |
 | [`rows`](#rows) |  | The rows the card lists, in this order. A list: [its items](#rows). |

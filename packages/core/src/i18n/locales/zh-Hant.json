@@ -40,7 +40,8 @@
     "no_scenes": "無場景",
     "no_tabs": "無分頁",
     "fluvy_updated": "Fluvy 已更新",
-    "reload": "重新載入"
+    "reload": "重新載入",
+    "less": "顯示較少"
   },
   "state": {
     "unavailable": "不可用",
@@ -474,7 +475,6 @@
     "all_clear": "一切正常",
     "all_sensors": "所有感測器",
     "more": "還有 {count} 個",
-    "less": "顯示較少",
     "detected": "已觸發",
     "clear": "安全",
     "wet": "潮濕",

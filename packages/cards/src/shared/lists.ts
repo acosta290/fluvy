@@ -235,6 +235,27 @@ export const withSections = <T extends { readonly entity: string }>(
   );
 };
 
+/* ---------- a list folded behind "N more" (#290) ---------- */
+
+/**
+ * What a card of a list adds to its own keys so its list folds behind its "N more" row (`fold.ts`): the rows it shows
+ * before the rest folds away.
+ */
+export interface Folded {
+  max_rows?: number;
+  /** Test hook: the fold drawn open from its first frame (the playground). Undocumented. */
+  _unfolded?: boolean;
+}
+
+/**
+ * How many of a list's `n` rows its fold shows (`max_rows`): the first `max_rows` where more than one more follows them,
+ * the fold's row under them; else every one (one more is a row, never "1 more"), as where the config asks none.
+ */
+export const folded = (n: number, max: unknown): number => {
+  const most = Math.round(Number(max));
+  return most >= 1 && n > most + 1 ? most : n;
+};
+
 /* ---------- groups among a list's tiles (1.21, #189) ---------- */
 
 /**

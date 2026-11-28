@@ -3,6 +3,7 @@ import { listRow, type Tone } from '@fluvy/ui';
 import { html, type TemplateResult } from 'lit';
 import { SWITCH_SLOT, type HeadFit } from '../energy/head.js';
 import { onBadge } from '../shared/counted.js';
+import { cut, foldRow, type FoldHost } from '../shared/fold.js';
 import { levelOf, type Lamp, type LightsCardConfig } from './lights-card.js';
 
 /*
@@ -14,8 +15,12 @@ import { levelOf, type Lamp, type LightsCardConfig } from './lights-card.js';
 /** A row's circle and the 12 after it: what its words give up beside it. */
 const CIRCLE = 56;
 
-/** What the card hands over: its house and its config, its lights as it reads them, its head's ruler and its taps. */
+/**
+ * What the card hands over: its house and its config, its lights as it reads them, its head's ruler and its taps, and
+ * itself, whose rows fold (#290).
+ */
 export interface LightsMore {
+  readonly card: FoldHost;
   readonly hass: HomeAssistant | undefined;
   readonly config: LightsCardConfig | undefined;
   readonly lamps: readonly Lamp[];
@@ -60,7 +65,8 @@ const lineOf = ({ hass, config }: LightsMore, lamp: Lamp): string => {
  * glyph in a circle that wears its lamp's colour while it is on, its name over its line — with nothing at its end: a
  * tap on the row is its light's switch, a hold its details. Every circle gives its room to the names together where
  * one of them would end before it had begun beside it, or a state would not hold (the lists' rule, with nothing at the
- * row's end); a level gives way before its state is cut, and is read whole.
+ * row's end); a level gives way before its state is cut, and is read whole. Past `max_rows`, the rest behind their
+ * "N more" row (#290).
  */
 function rowsOf(o: LightsMore): TemplateResult {
   const { head, width, lamps } = o;
@@ -75,7 +81,7 @@ function rowsOf(o: LightsMore): TemplateResult {
   );
   const room = width - (keep ? CIRCLE : 0);
   return html`<div class="fv-rows" style="margin-top:8px">
-    ${lamps.map((lamp, i) => {
+    ${cut(o.card, lamps).map((lamp, i) => {
       const line = lines[i] ?? '';
       const sub = head.fitRowSub(line, room);
       return listRow({
@@ -93,6 +99,7 @@ function rowsOf(o: LightsMore): TemplateResult {
         onHold: () => o.hold(lamp),
       });
     })}
+    ${foldRow(o.card, head, width, false, keep)}
   </div>`;
 }
 

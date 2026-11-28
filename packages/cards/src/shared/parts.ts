@@ -1,7 +1,7 @@
 import { isEntityId, type LovelaceCardConfig } from '@fluvy/core';
 import { statesUnder } from '../room/room-card.js';
 import { headless, muted } from './head-lines.js';
-import { listedRows, ROW } from './heights.js';
+import { foldedRows, listedRows, ROW } from './heights.js';
 
 /*
  * A card's parts in an order of the person's own, keys of their own under its commands and small rounds across it
@@ -72,7 +72,7 @@ export const deviceParts = (config: LovelaceCardConfig, rows: boolean) =>
 export const deviceHeights = (config: LovelaceCardConfig) =>
   ({
     head: headPart(config),
-    rows: ROW * listedRows(config),
+    rows: ROW * foldedRows(listedRows(config), config['max_rows']),
     buttons: buttonsHeight(config),
     quick_actions: quickHeight(config),
   }) as const;

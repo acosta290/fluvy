@@ -29,12 +29,12 @@ import { Card, type CardEditor } from '../shared/base.js';
 import { iconOf } from '../shared/domain.js';
 import { toneOf } from '../shared/colour.js';
 import { HeadFit } from '../energy/head.js';
-import { HEAD, ROW } from '../shared/heights.js';
-import { hideEmpty, idsOf, listOf, type EmptyList } from '../shared/lists.js';
+import { foldedRows, HEAD, ROW } from '../shared/heights.js';
+import { hideEmpty, idsOf, listOf, type EmptyList, type Folded } from '../shared/lists.js';
 
 const s = strings('updates');
 
-export interface UpdatesCardConfig extends FluvyCardConfig, EmptyList {
+export interface UpdatesCardConfig extends FluvyCardConfig, EmptyList, Folded {
   title?: string;
   subtitle?: string;
   /** Keep the entities that are already current in the list instead of hiding them. */
@@ -56,12 +56,13 @@ const NARROW = 300;
  * The card's height at a 360 column, for the automatic dashboard's columns: the rows 16 under the head, one per
  * update `waiting` (or that cannot be read; every one with `show_up_to_date` — the house says which: every one listed
  * where it is not there to say), 76 for each of them `installing`; nothing waiting (or nothing listed) is the one
- * quiet row ("Everything is up to date"); the switch under the list is a row of its own group (16 + 60).
+ * quiet row ("Everything is up to date"), as many as the fold shows and its row (#290); the switch under the list is a
+ * row of its own group (16 + 60).
  */
 export const updatesHeight = (config: UpdatesCardConfig, waiting: number, installing = 0): number =>
   HEAD -
   headlessOf(config, muted(config), 16) +
-  ROW * Math.max(1, waiting) +
+  ROW * Math.max(1, foldedRows(waiting, config.max_rows)) +
   16 * installing +
   (config.toggle ? 16 + ROW : 0);
 
@@ -114,6 +115,7 @@ export class FluvyUpdatesCard extends Card<UpdatesCardConfig> {
   static override editor(): Promise<CardEditor> {
     return import('./updates-editor.js');
   }
+  static override folds = true;
 
   static getStubConfig(_hass: unknown, entities: readonly string[]): UpdatesCardConfig {
     return {
@@ -351,7 +353,10 @@ export class FluvyUpdatesCard extends Card<UpdatesCardConfig> {
       })}
       ${
         shown.length
-          ? html`<div class="in-rows">${shown.map((view) => this.row(view, narrow, bare))}</div>`
+          ? html`<div class="in-rows">
+              ${this.folded(shown).map((view) => this.row(view, narrow, bare))}
+              ${this.foldRow(this.head, false, !bare)}
+            </div>`
           : html`<div class="in-rows in-rows--quiet">
               ${listRow({ icon: 'check', tone: 'neutral', title: this.config?.empty_text ?? s(this.hass, 'all_up_to_date'), trailing: 'none' })}
             </div>`

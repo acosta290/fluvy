@@ -38,6 +38,8 @@ import {
   type ValueFit,
 } from '../shared/row-end.js';
 import { secondaryText } from '../shared/secondary.js';
+import { cut, foldRow } from '../shared/fold.js';
+import type { Folded } from '../shared/lists.js';
 import { changedAt, sinceIds } from '../shared/since.js';
 import { TemplateTexts } from '../shared/templates.js';
 
@@ -58,7 +60,8 @@ export interface RowConfig extends SelectRowConfig {
   color?: string;
 }
 
-export interface RowsCardConfig extends FluvyCardConfig {
+/** `max_rows`: the rows shown before the rest folds behind "N more" (#290). */
+export interface RowsCardConfig extends FluvyCardConfig, Folded {
   /** Entities shown as 60 px rows under the card's own control. */
   rows?: ReadonlyArray<string | RowConfig>;
   show_rows?: boolean;
@@ -181,13 +184,14 @@ export abstract class RowsCard<C extends RowsCardConfig = RowsCardConfig> extend
 }
 
 /**
- * The card a list of rows stands under, as its rows read it besides its helpers (`RowsHost`): its `hass`, its root, and
- * the rows its config lists.
+ * The card a list of rows stands under, as its rows read it besides its helpers (`RowsHost`): its `hass`, its root, the
+ * rows its config lists, and its drawing again (the rows' fold opened, #290).
  */
 interface RowsElement {
   readonly hass?: HomeAssistant | undefined;
   readonly renderRoot: Node;
   readonly config?: Readonly<Record<string, unknown>> | undefined;
+  requestUpdate(): void;
 }
 
 /**
@@ -229,7 +233,8 @@ function adopt(root: Node): void {
  * A list of entity rows under a card's own control: a lock's, an alarm's and a camera's (`RowsCard`), and those a card
  * of one device lists under its body (#262: a light's, a fan's, `Card.extraRows`). One trailing element per row, chosen
  * by the entity: a switch for what is safe to toggle, the value for what is measured, a select's value that opens its
- * dropdown (#96), a chevron for the rest. It reads the card through `host`: the card's own helpers are protected.
+ * dropdown (#96), a chevron for the rest. Past the card's `max_rows` the rest folds behind its "N more" row (#290). It
+ * reads the card through `host`: the card's own helpers are protected.
  */
 export class RowList {
   private rowList: readonly RowConfig[] = [];
@@ -311,8 +316,10 @@ export class RowList {
           : [],
       ),
     );
+    // past the card's `max_rows`, the rest behind their "N more" row (#290)
     return html`<div class="dv-rows" style=${word ? `--fv-word:${word}px` : nothing}>
-      ${plans.map((p, i) => this.renderRow(p, events, keep, short, placed[i] ?? null))}
+      ${cut(this.card, plans).map((p, i) => this.renderRow(p, events, keep, short, placed[i] ?? null))}
+      ${foldRow(this.card, this.headFit, this.contentWidth, false, keep)}
     </div>`;
   }
 

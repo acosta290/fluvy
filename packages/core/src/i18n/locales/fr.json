@@ -40,7 +40,8 @@
     "no_scenes": "Aucune scène",
     "no_tabs": "Aucun onglet",
     "fluvy_updated": "Fluvy a été mis à jour",
-    "reload": "Recharger"
+    "reload": "Recharger",
+    "less": "Afficher moins"
   },
   "state": {
     "unavailable": "Indisponible",
@@ -1189,7 +1190,6 @@
     "all_clear": "Tout est calme",
     "all_sensors": "Voir tout",
     "more": "{count} de plus",
-    "less": "Afficher moins",
     "detected": "Détecté",
     "clear": "Rien",
     "wet": "Humide",

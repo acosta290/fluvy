@@ -38,6 +38,7 @@ camera_view: auto
 aspect_ratio: '16:9'
 fit_mode: cover
 show_rows: true
+# max_rows:
 rows:
   - entity: binary_sensor.person
     icon: person
@@ -78,6 +79,7 @@ rows:
 | `aspect_ratio` | `16:9` | The picture’s shape, so that the card keeps its height before the picture arrives. `16:9` · `4:3` · `3:2` · `1:1` · `2:1` · `21:9` · `native` (The camera’s own), or your own. |
 | `fit_mode` | `cover` | Fills the shape and crops the picture, or shows the whole picture inside it. `cover` (Fill (crop)) · `contain` (Whole picture). |
 | `show_rows` | `true` | Shows the rows under the main control. |
+| `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | [`rows`](#rows) |  | Rows of other entities under the picture, such as what the camera detects. A list: [its items](#rows). |
 
 <details>

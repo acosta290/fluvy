@@ -39,6 +39,7 @@ export const keys = configKeys<HumidityCardConfig>()([
   'animate',
   'rows',
   'show_rows',
+  'max_rows',
 ]);
 
 /** The rows it lists under its own (#262). */

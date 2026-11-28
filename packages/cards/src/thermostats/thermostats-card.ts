@@ -34,6 +34,7 @@ import { chipRow, type Choice } from '../shared/chips.js';
 import { statusToneOf } from '../shared/colour.js';
 import type { AliasSpec } from '../shared/config.js';
 import { iconOf } from '../shared/domain.js';
+import type { Folded } from '../shared/lists.js';
 import { modeWord } from '../shared/mode-words.js';
 import {
   roundsRoom,
@@ -95,7 +96,8 @@ export interface ThermostatItem {
   double_tap_action?: ActionConfig;
 }
 
-export interface ThermostatsCardConfig extends FluvyCardConfig {
+/** `max_rows`: the thermostats shown before the rest folds behind "N more" (#290). */
+export interface ThermostatsCardConfig extends FluvyCardConfig, Folded {
   /** The thermostats, in their order; none, the climates of `area`, else of the house, in the house's order. */
   thermostats?: readonly (string | ThermostatItem)[];
   area?: string;
@@ -182,6 +184,10 @@ export class FluvyThermostatsCard extends Card<ThermostatsCardConfig> {
       .ts-list--tiles > .fv-options {
         margin-top: 0;
       }
+      /* the fold's row under the tiles (#290) */
+      .ts-list--tiles > .fv-row {
+        margin-top: 16px;
+      }
       .fv-card__head + .ts-list {
         margin-top: calc(16px - var(--ts-inside));
       }
@@ -205,6 +211,7 @@ export class FluvyThermostatsCard extends Card<ThermostatsCardConfig> {
   static override editor(): Promise<CardEditor> {
     return import('./thermostats-editor.js');
   }
+  static override folds = true;
   /** Home Assistant's own name for a card's list: a card pasted from another reads as its thermostats. */
   static override aliases: AliasSpec = { keys: [{ from: 'entities', to: 'thermostats' }] };
 
@@ -614,9 +621,9 @@ export class FluvyThermostatsCard extends Card<ThermostatsCardConfig> {
    * leading the line ("20.5° · Heating · Eco"): where any row could not hold it beside its name, every row ends in the
    * room's reading again. The circles give the stepper their room before it goes. Every row keeps as many rounds as the
    * tightest holds, so the figures and the rounds stand in columns. The whole row opens its details; out of reach it
-   * takes no tap, its hold still opens them.
+   * takes no tap, its hold still opens them. Past `max_rows`, the rest behind their "N more" row (#290).
    */
-  private renderRows(units: readonly Unit[], w: number): TemplateResult[] {
+  private renderRows(units: readonly Unit[], w: number): TemplateResult {
     const host = this.host();
     const compact = this.variant === 'compact';
     const room = this.config?.control === 'stepper' ? this.pillRoom(units) : 0;
@@ -669,16 +676,16 @@ export class FluvyThermostatsCard extends Card<ThermostatsCardConfig> {
     const held = Math.min(
       ...drawn.map((row) => roundsHeld(roundsRoom(host, w, row, compact, icon))),
     );
-    return drawn.map((row) =>
+    return html`${this.folded(drawn).map((row) =>
       roundsRow(host, w, { ...row, rounds: row.rounds.slice(0, held) }, { compact, icon }),
-    );
+    )}${this.foldRow(this.head, compact, icon)}`;
   }
 
   /**
    * Tiles (`tiles`), two a row where each keeps its 120 (one a row in a narrower column), an odd last one the whole
    * row: its room's glyph, its name, and after it what it is doing where both hold the tile whole, the room's reading
    * as its figure; filled in its tone while it does anything. The tile opens its details, its hold too; out of reach
-   * it is the dashed one, "—".
+   * it is the dashed one, "—". Past `max_rows`, the rest behind their "N more" row, 16 under the tiles (#290).
    */
   private renderTiles(units: readonly Unit[], w: number): TemplateResult {
     const two = (w - TILE_GAP) / 2 >= TILE_MIN;
@@ -703,6 +710,7 @@ export class FluvyThermostatsCard extends Card<ThermostatsCardConfig> {
         ...this.pressOf(unit.item, unit.view.id, MORE_INFO, MORE_INFO),
       };
     });
-    return options(items, null, TILE_GAP, TILE, two ? 2 : 1);
+    return html`${options(this.folded(items), null, TILE_GAP, TILE, two ? 2 : 1)}
+    ${this.foldRow(this.head, true, true)}`;
   }
 }

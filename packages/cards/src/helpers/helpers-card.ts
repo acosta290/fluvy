@@ -2,7 +2,14 @@ import { plural, sliderStyleOf, strings } from '@fluvy/core';
 import type { EntityView, FluvyCardConfig, LovelaceGridOptions } from '@fluvy/core';
 import { head, sheetStyles } from '@fluvy/ui';
 
-import { css, html, type CSSResultGroup, type PropertyValues, type TemplateResult } from 'lit';
+import {
+  css,
+  html,
+  nothing,
+  type CSSResultGroup,
+  type PropertyValues,
+  type TemplateResult,
+} from 'lit';
 
 import { Card, type CardEditor } from '../shared/base.js';
 
@@ -24,7 +31,14 @@ import { ITEM_ALIASES, type AliasSpec, type RowStyle } from '../shared/config.js
 import { HeadFit, SWITCH_SLOT } from '../energy/head.js';
 import { toneOf } from '../shared/colour.js';
 import { chipRows, EMPTY, HEAD, ROW } from '../shared/heights.js';
-import { emptyPanel, itemsOf, listOf, type EmptyList } from '../shared/lists.js';
+import {
+  emptyPanel,
+  folded,
+  itemsOf,
+  listOf,
+  type EmptyList,
+  type Folded,
+} from '../shared/lists.js';
 import { TemplateTexts } from '../shared/templates.js';
 import { numberControls, numbersLanding, NUMBERS } from '../shared/number.js';
 
@@ -32,7 +46,7 @@ const s = strings('helpers');
 
 export type { HelperRowConfig } from './context.js';
 
-export interface HelpersCardConfig extends FluvyCardConfig, EmptyList {
+export interface HelpersCardConfig extends FluvyCardConfig, EmptyList, Folded {
   title?: string;
   subtitle?: string;
   /** The same helpers as `entities`, with a name, an icon, a context line or quick-set times per row (YAML). */
@@ -63,7 +77,8 @@ export interface HelperShape {
  * switch, a button, a moment or a state as rows of 60 in one group (16 above the group, not each row), a time's quick
  * presets 56 under its row. The house says a number's range, a select's options and a moment's date (`shapeOf`, read
  * by `house-heights.ts`); where it is not there to say, a ruler (a counter its field) and the row's own options, else
- * one row of three chips.
+ * one row of three chips. As many as the fold shows, and its row in the group of rows before it, else in its own
+ * (#290).
  */
 export function helpersHeight(
   config: HelpersCardConfig,
@@ -83,7 +98,8 @@ export function helpersHeight(
     return 76;
   let height = 64 + 20 - head;
   let group = 0; // rows in the open group of list rows
-  for (const row of rows) {
+  const shown = folded(rows.length, config.max_rows);
+  for (const row of rows.slice(0, shown)) {
     const id = row.entity;
     const domain = id.slice(0, id.indexOf('.'));
     const shape = shapeOf?.(id, domain) ?? {};
@@ -111,7 +127,7 @@ export function helpersHeight(
     // a time with quick presets: the chips under its row
     if (MOMENTS.has(domain) && !shape.dated && row.presets?.length) height += 56;
   }
-  return height;
+  return height + (shown < rows.length ? (group ? 0 : 16) + ROW : 0);
 }
 
 /**
@@ -268,6 +284,7 @@ export class FluvyHelpersCard extends Card<HelpersCardConfig> {
     return import('./helpers-editor.js');
   }
   static override aliases: AliasSpec = { items: { rows: ITEM_ALIASES } };
+  static override folds = true;
 
   static getStubConfig(_hass: unknown, entities: readonly string[]): HelpersCardConfig {
     const helpers = entities.filter((id) =>
@@ -366,7 +383,7 @@ export class FluvyHelpersCard extends Card<HelpersCardConfig> {
       if (list.length) blocks.push(html`<div class="in-rows">${list}</div>`);
       list = [];
     };
-    rows.forEach((row, index) => {
+    this.folded(rows).forEach((row, index) => {
       const view = views[index] as EntityView;
       const domain = view.domain;
       const select = SELECTS.has(domain)
@@ -387,6 +404,9 @@ export class FluvyHelpersCard extends Card<HelpersCardConfig> {
       else if (BUTTONS.has(domain)) list.push(buttonRow(host, view, row));
       else list.push(plainRow(host, view, row));
     });
+    // past `max_rows`, the rest behind their "N more" row, in the group of rows before it (#290)
+    const fold = this.foldRow(this.head, false, !host.bare);
+    if (fold !== nothing) list.push(fold);
     flush();
 
     const panel = emptyPanel(this, !rows.length, 'sliders', 'common.no_helpers');

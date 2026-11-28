@@ -58,6 +58,7 @@ humidifier_entity: humidifier.so_living
 # hours:
 show_trend: true
 show_rows: true
+# max_rows:
 # rows:
 # tap_action:
 #   action: more-info
@@ -90,6 +91,7 @@ show_rows: true
 | `hours` |  | How many hours of history the card draws, up to now. 1 to 48. |
 | `show_trend` | `true` | Shows the trend row. |
 | `show_rows` | `true` | Shows the rows under the main control. |
+| `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | [`rows`](#rows) |  | The rows the card lists, in this order. A list: [its items](#rows). |
 
 <details>

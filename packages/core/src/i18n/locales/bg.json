@@ -40,7 +40,8 @@
     "no_scenes": "Няма сцени",
     "no_tabs": "Няма табове",
     "fluvy_updated": "Инсталирана е нова версия на Fluvy",
-    "reload": "Презареждане"
+    "reload": "Презареждане",
+    "less": "По-малко"
   },
   "state": {
     "unavailable": "Недостъпен",
@@ -480,7 +481,6 @@
     "all_clear": "Спокойно",
     "all_sensors": "Всички",
     "more": "Още {count}",
-    "less": "По-малко",
     "detected": "Открит",
     "clear": "Чисто",
     "wet": "Мокро",

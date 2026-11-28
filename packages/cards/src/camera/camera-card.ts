@@ -109,6 +109,7 @@ export class FluvyCameraCard extends RowsCard<CameraCardConfig> {
   static override keys = configKeys<CameraCardConfig>()([
     'rows',
     'show_rows',
+    'max_rows',
     'refresh',
     'subtitle',
     'camera_view',

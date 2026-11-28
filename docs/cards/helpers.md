@@ -61,6 +61,7 @@ rows:
   - entity: input_boolean.guest
     icon: moon
     secondary: Since Monday
+# max_rows:
 names: full
 # empty_text:
 hide_empty: false
@@ -90,6 +91,7 @@ tap_action:
 | `slider_style` | `house` | The slider’s style; left out, the style set for every slider. `house` · `ruler` · `bar` · `liquid`. |
 | `slider_words` | `ends` | Writes the words at the slider’s ends, or none. `ends` · `none`. |
 | `number_entry` | `false` | Makes a number’s value a button that opens the keypad to type one. |
+| `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | `names` | `full` | How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
 | `empty_text` |  | What the card says while it has nothing to show. |
 | `hide_empty` | `false` | Hides the whole card while it has nothing to show. |

@@ -527,6 +527,34 @@ rows:
   Every part must hold; it is plain data, never a template.
 - A section with no row showing is not drawn. The head's count reads only the rows that show.
 
+## A long list folded
+
+`max_rows` (1.27, #290) shows the first rows of a list and folds the rest behind a "3 more" row, which opens them in
+place and then reads "Show less", as the Automations card's list does. It folds the Entities, Bars, Updates, Actions,
+Helpers and Thermostats cards' lists, the Room lights card's rows, and the [extra rows](#extra-rows-on-a-card) of the
+Light, Fan, Cover, Thermostat, Media player, Humidity, Vacuum, Lock, Alarm and Camera cards.
+
+```yaml
+type: custom:fluvy-entities-card
+title: Kitchen
+max_rows: 3     # left out, every row
+entities:
+  - switch.kettle
+  - switch.coffee_machine
+  - switch.dishwasher
+  - switch.extractor_fan
+  - switch.under_cabinet_lights
+  - switch.water_softener
+```
+
+- One row over the fold is drawn as a row, never "1 more". The rows a condition hides (`show_when`) are not counted,
+  a section stands over the rows it shows, and the head still counts the whole list.
+- A list the automatic dashboards cut, which ends in its "N more" row to a page of every one (`more_path`), never
+  folds: that row is its fold.
+- The card declares the height of what it shows folded, its fold's row with it.
+- The Automations, Openings and Appliances cards fold their own way (their own `max_rows`); the Items card keeps its
+  window of rows, the rest in its sheet, and the Distribution and Energy devices cards gather the rest into "Other".
+
 ## Groups by room
 
 The Tiles and Scenes cards can show their items in groups, each under a quiet label.

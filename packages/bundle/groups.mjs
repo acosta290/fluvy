@@ -415,6 +415,13 @@ const LIGHTS_ROWS = /\/packages\/cards\/src\/lights\/rows\.ts/;
 const HELLO_MORE = /\/packages\/cards\/src\/hello\/more\.ts/;
 
 /**
+ * A list folded behind its "N more" row (1.27, #290: what cuts it and draws the row that opens the rest): fetched by
+ * the first card whose config asks for a fold, its first frame waiting for it, and with the chunks of the rows that
+ * fold (a device's, the Room lights card's); a dashboard whose lists fold none never pays for it.
+ */
+const FOLD = /\/packages\/cards\/src\/shared\/fold\.ts/;
+
+/**
  * The rounds (their sets, levels, taps, holds and states, #113, #205) and the list row that ends in them (1.23): a
  * room's quick actions, the Rounds card's and a row's; and a card's keys and its line of rounds (#284: the Vehicle
  * card's controls, the keys of the person's own and the quick actions on a card of one device, `shared/buttons.ts`).
@@ -589,7 +596,7 @@ const FORMS =
  * Expander card (its editor on its own, before the forms, with the Swipe card's), the Swipe card, a dashboard's own
  * sidebar, the Slider card, the ring, the Cover card, the drive pad, the robot's map, the Vacuum card, the Thermostat card, the platforms' logos, the
  * remote card, the Vehicle card, the Heating schedule card (its sheet on its own), Fluvy's own details, the items card (its sheet on its own), the light card's colours,
- * the Room lights card's rows, what the greeting draws beyond its words, colours worn as they are named, a room's quick actions, the cards' editor, the fields every editor is built of, the view icons, what a see-through
+ * the Room lights card's rows, what the greeting draws beyond its words, a list's fold, colours worn as they are named, a room's quick actions, the cards' editor, the fields every editor is built of, the view icons, what a see-through
  * card wears, what a quiet one wears, what reads a card's thresholds, what draws a round's gauge, what sets a number in place, Home Assistant's map on a plate, the slider styles,
  * the switch styles, the page's background, this device's sidebar beside the page, a list in groups, the icon set's
  * other part, what only the chunks fetched later share, and everything else (Fluvy's packages and Lit) in `core`. The
@@ -655,6 +662,7 @@ export const GROUPS = [
   { name: 'lights-colour', test: LIGHTS_COLOUR },
   { name: 'lights-rows', test: LIGHTS_ROWS },
   { name: 'hello-more', test: HELLO_MORE },
+  { name: 'fold', test: FOLD },
   { name: 'light-colour', test: LIGHT_COLOUR },
   { name: 'exact', test: EXACT },
   { name: 'quick-actions', test: QUICK_ACTIONS },

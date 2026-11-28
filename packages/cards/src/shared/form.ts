@@ -1116,10 +1116,21 @@ export const notCompact: DrawsRows = ({ variant }) => variant !== 'compact';
 
 /**
  * The rows a card lists under its own control (`rows`: a lock's, and a light's or a fan's, #262), as its form shows
- * them: whether they show, and the list in one picker (`rowsList` gives each its own) — where the card draws them.
+ * them: whether they show (`shown`: a card that orders its parts gives its part's switch, #284) and how many before the
+ * rest folds (`max_rows`, #290, while they show), and the list in one picker (`rowsList` gives each its own) — where the
+ * card draws them.
  */
-export const rowsFields = (draws?: DrawsRows): HaFormSchemaItem[] => [
-  draws ? onlyWhen(draws, boolField('show_rows')) : boolField('show_rows'),
+export const rowsFields = (
+  draws: DrawsRows = () => true,
+  shown: HaFormSchemaItem = boolField('show_rows'),
+): HaFormSchemaItem[] => [
+  onlyWhen(
+    draws,
+    fieldRow(
+      shown,
+      onlyWhen((data) => data['show_rows'] !== false, numberField('max_rows', 1)),
+    ),
+  ),
   entitiesField('rows'),
 ];
 

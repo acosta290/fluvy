@@ -62,6 +62,7 @@ show_battery: false
 # battery_entity:
 # humidity_entity:
 show_rows: true
+# max_rows:
 # rows:
 # tone:
 # color:
@@ -110,6 +111,7 @@ show_rows: true
 | `fan_style` | `full` | Draws the fan speeds as chips that fill the row, or as content-sized chips. `full` · `chips`. |
 | `when_off` | `all` | What the card shows while the device is off: everything, or only what turns it on. `all` · `essentials` (The essentials). |
 | `show_rows` | `true` | Shows the rows under the main control. |
+| `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | `tint` | `off` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `off` (Never) · `on` (When active) · `always`. |
 | `tint_style` | `wash` | How the colour is shown: a wash over the card, the card’s edge, or the control alone. `wash` · `edge` · `control`. |
 | `state_colors` |  | A colour for each of the device’s states, held under this key: a tone, none, or a colour of your own. Its keys: `heating` · `cooling` · `drying` · `fan` · `humidifying` · `idle` · `off`. |

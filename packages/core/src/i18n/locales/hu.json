@@ -40,7 +40,8 @@
     "no_scenes": "Nincs jelenet",
     "no_tabs": "Nincs lap",
     "fluvy_updated": "A Fluvy frissült",
-    "reload": "Újratöltés"
+    "reload": "Újratöltés",
+    "less": "Kevesebb"
   },
   "state": {
     "unavailable": "Nem elérhető",
@@ -822,7 +823,6 @@
     "all_clear": "Minden rendben",
     "all_sensors": "Összes",
     "more": "{count} további",
-    "less": "Kevesebb",
     "detected": "Észlelve",
     "clear": "Nincs észlelés",
     "wet": "Nedves",

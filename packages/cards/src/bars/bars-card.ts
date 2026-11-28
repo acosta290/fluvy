@@ -33,12 +33,14 @@ import {
   conditionIds,
   drawnOf,
   emptyPanel,
+  folded,
   isRow,
   itemsOf,
   listOf,
   withSections,
   type ConditionalRows,
   type EmptyList,
+  type Folded,
   type RowWhen,
   type SectionEntry,
 } from '../shared/lists.js';
@@ -92,7 +94,7 @@ export interface BarRowConfig {
  * one condition for every row that names none.
  */
 export interface BarsCardConfig
-  extends FluvyCardConfig, EmptyList, ConditionalRows, Pick<ChartKeys, 'chart'> {
+  extends FluvyCardConfig, EmptyList, ConditionalRows, Folded, Pick<ChartKeys, 'chart'> {
   title?: string;
   subtitle?: string;
   /** The entities, with a section's label or a hairline between them where the list is in parts (`SectionEntry`). */
@@ -182,11 +184,18 @@ export class FluvyBarsCard extends Card<BarsCardConfig> {
     // a head left with nothing in it goes, with the 16 under it (#259)
     const head = headlessOf(config, barsQuiet(config), 16);
     if (!rows.length) return HEAD + EMPTY - head;
-    // every row counted, whatever its condition says now, and the sections between them
-    return rows.reduce(
-      (height, row) => height + rowHeight(row, compact),
-      HEAD - head + sectionsHeight(list),
-    );
+    // every row counted, whatever its condition says now, and the sections between them, as far as the fold shows
+    // them, its row a list's (#290)
+    const shown = folded(rows.length, config.max_rows);
+    return rows
+      .slice(0, shown)
+      .reduce(
+        (height, row) => height + rowHeight(row, compact),
+        HEAD -
+          head +
+          sectionsHeight(list, 20, shown) +
+          (shown < rows.length ? (compact ? ROW_COMPACT : ROW) : 0),
+      );
   }
 
   static override styles: CSSResultGroup = [
@@ -199,6 +208,7 @@ export class FluvyBarsCard extends Card<BarsCardConfig> {
   static override editor(): Promise<CardEditor> {
     return import('./bars-editor.js');
   }
+  static override folds = true;
   static override aliases: AliasSpec = {
     keys: [{ from: 'entities', to: 'rows' }],
     items: { rows: ITEM_ALIASES },
@@ -380,7 +390,7 @@ export class FluvyBarsCard extends Card<BarsCardConfig> {
       })),
       compact,
     );
-    const body = withSections(drawn, (row, index) => {
+    const body = withSections(this.folded(drawn, isRow), (row, index) => {
       const { view, usable, quantity, scaled, min, max, warn, title, value } = items[index]!;
       // a row's own tone, or its colour as the accent; without either the circle stays neutral and the bar takes the measure's tone
       const own: Tone | undefined = row.tone ?? (row.color ? 'accent' : undefined);
@@ -457,7 +467,7 @@ export class FluvyBarsCard extends Card<BarsCardConfig> {
         cut: fitted.cut,
         ...this.headActions(),
       })}
-      <div class=${list}>${panel ?? body}</div>
+      <div class=${list}>${panel ?? [body, this.foldRow(this.head, compact, keepIcon)]}</div>
     </article>`;
   }
 }

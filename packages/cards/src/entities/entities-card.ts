@@ -54,6 +54,7 @@ import {
   conditionIds,
   drawnOf,
   emptyPanel,
+  folded,
   isRow,
   itemsOf,
   listOf,
@@ -61,6 +62,7 @@ import {
   type ConditionalRow,
   type ConditionalRows,
   type EmptyList,
+  type Folded,
   type SectionEntry,
 } from '../shared/lists.js';
 import { HeadFit, SWITCH_SLOT } from '../energy/head.js';
@@ -95,7 +97,7 @@ export type EntityRowConfig = RowConfig &
 
 /** `show_rows_when`: one condition for every row that names none; the state as an icon for every row that says none. */
 export interface EntitiesCardConfig
-  extends FluvyCardConfig, EmptyList, ConditionalRows, LightColours, StateIcons {
+  extends FluvyCardConfig, EmptyList, ConditionalRows, Folded, LightColours, StateIcons {
   title?: string;
   subtitle?: string;
   /** The entities, with a section's label or a hairline between them where the list is in parts (`SectionEntry`). */
@@ -108,13 +110,13 @@ export interface EntitiesCardConfig
   number_control?: NumberControl;
   /**
    * How many more the list has elsewhere: a last row, "{count} more", that opens `more_path` (the automatic
-   * dashboards end a capped list with it, #78). Both or none.
+   * dashboards end a capped list with it, #78). Both or none. A list that ends in it is cut already: it never folds.
    */
   more?: number;
   more_path?: string;
 }
 
-/** The "N more" row a card ends with: how many, and where they are; none without both. */
+/** The "N more" row a card ends with: how many, and where they are; none without both (#78). */
 const moreOf = (config: EntitiesCardConfig | undefined): { count: number; path: string } | null => {
   const count = Math.floor(Number(config?.more));
   const path = config?.more_path;
@@ -186,6 +188,18 @@ const setsNumber = (own: NumberControl | undefined): boolean =>
   own === 'stepper' || own === 'entry';
 
 /**
+ * How many of its rows the card draws, from its config: every one it lists, or the first its fold shows (`max_rows`,
+ * #290) — never where it ends in the row to the rest elsewhere (`more`), which is its fold; and whether a last row
+ * follows them, that one or the fold's.
+ */
+const rowsDrawn = (config: EntitiesCardConfig): { shown: number; last: boolean } => {
+  const listed = entryCount(config, ['rows', 'entities']);
+  const more = moreOf(config) !== null;
+  const shown = more ? listed : folded(listed, config.max_rows);
+  return { shown, last: more || shown < listed };
+};
+
+/**
  * Whether the card draws its head: it has a title, and its head holds more than that title hidden (#259): its circle,
  * its line, or its count (`show_count`, its badge). A head left with nothing in it is none, as with no title.
  */
@@ -208,16 +222,17 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
    * it (`rows: auto`); no config can say which states those are.
    */
   static override layoutHeight(config: EntitiesCardConfig): number {
-    const n = entryCount(config, ['rows', 'entities']) + (moreOf(config) ? 1 : 0);
+    const { shown, last } = rowsDrawn(config);
+    const n = shown + (last ? 1 : 0);
     // nothing to list: the panel under the head, or alone in the card (20 + 120 + 20)
     if (!n) return (headed(config) ? HEAD : 40) + EMPTY;
     // the head and 8 over the rows (20 + 44 + 8 + … + 20), else the rows alone, 8 into the padding at each end;
     // every row counted, whatever its condition says now, and the sections between them (a first one's label takes
-    // the rows' 8 too)
+    // the rows' 8 too), as far as the fold shows them
     return (
       (headed(config) ? 92 : 24) +
       (config.variant === 'compact' ? ROW_COMPACT : ROW) * n +
-      sectionsHeight(config.rows ?? config.entities, 28)
+      sectionsHeight(config.rows ?? config.entities, 28, shown)
     );
   }
 
@@ -249,6 +264,7 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
   static override editor(): Promise<CardEditor> {
     return import('./entities-editor.js');
   }
+  static override folds = true;
   static override aliases: AliasSpec = { items: { rows: ITEM_ALIASES } };
   /** A row's second line when it is a template: rendered by Home Assistant, live. */
   private readonly texts = new TemplateTexts(this);
@@ -292,7 +308,8 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
   }
 
   override getCardSize(): number {
-    return 1 + this.rows().length + (moreOf(this.config) ? 1 : 0);
+    const { shown, last } = rowsDrawn(this.config ?? { type: '' });
+    return 1 + shown + (last ? 1 : 0);
   }
 
   /** A card whose numbers are set in their rows (#218) draws its first frame once their controls are here. */
@@ -551,7 +568,7 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
       ${header}
       <div class="fv-rows ${titled ? '' : 'fv-rows--bare'}">
         ${panel}
-        ${withSections(drawn, (row, i) => {
+        ${withSections(more ? drawn : this.folded(drawn, isRow), (row, i) => {
           const { view, usable, trailing, title, value, number, glyph } = laid[i]!;
           const state = this.stateOf(view);
           const on =
@@ -668,7 +685,7 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
                 label: moreWords,
                 onTap: () => navigate(more.path),
               })
-            : nothing
+            : this.foldRow(this.head, compact, keep)
         }
       </div>
     </article>`;

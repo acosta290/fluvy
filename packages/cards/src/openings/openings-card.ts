@@ -462,7 +462,7 @@ export class FluvyOpeningsCard extends Card<OpeningsCardConfig> {
             ...(compact
               ? {}
               : {
-                  sub: open ? s(this.hass, 'less') : line,
+                  sub: open ? this.t('common.less') : line,
                   ...(open ? {} : label),
                 }),
           }),

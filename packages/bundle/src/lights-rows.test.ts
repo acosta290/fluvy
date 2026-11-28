@@ -32,13 +32,14 @@ describe('the Room lights card’s rows', () => {
     expect(
       statics('cards/src/lights/lights-card.ts').filter((from) => /\/rows\.js$/.test(from)),
     ).toEqual([]);
-    // what the rows are drawn with is core's: the chunk is their drawing and the head's ending alone
+    // what the rows are drawn with is core's, and their fold's (#290): the chunk is their drawing and the head's ending
+    // alone
     for (const from of statics('cards/src/lights/rows.ts'))
       expect(
         from.startsWith('.')
           ? chunkOf(at(join('cards/src/lights', from).replace(/\.js$/, '.ts')))
           : 'core',
         from,
-      ).toBe('core');
+      ).toBe(from === '../shared/fold.js' ? 'fold' : 'core');
   });
 });

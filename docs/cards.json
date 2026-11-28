@@ -1680,6 +1680,13 @@
           "default": true
         },
         {
+          "key": "max_rows",
+          "label": "Rows at most",
+          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
+          "type": "number",
+          "range": "1 or more"
+        },
+        {
           "key": "tone",
           "label": "Tone",
           "does": "The card’s colour from the palette’s tones; left out, the tone of what it shows.",
@@ -2548,6 +2555,13 @@
           "default": false
         },
         {
+          "key": "max_rows",
+          "label": "Rows at most",
+          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
+          "type": "number",
+          "range": "1 or more"
+        },
+        {
           "key": "control",
           "label": "The head ends in",
           "does": "What ends the head over chips, tiles and rows: the room’s switch, a badge that says how many are on, or nothing. Left out, the switch, and the badge over rows.",
@@ -3251,6 +3265,13 @@
           "does": "Shows the rows under the main control.",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "max_rows",
+          "label": "Rows at most",
+          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
+          "type": "number",
+          "range": "1 or more"
         },
         {
           "key": "tone",
@@ -4307,6 +4328,13 @@
           "default": false
         },
         {
+          "key": "max_rows",
+          "label": "Rows at most",
+          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
+          "type": "number",
+          "range": "1 or more"
+        },
+        {
           "key": "number_control",
           "label": "Numbers",
           "does": "How a number’s row ends: its value, its value between − and +, or a value you tap to type.",
@@ -5345,6 +5373,13 @@
           "default": true
         },
         {
+          "key": "max_rows",
+          "label": "Rows at most",
+          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
+          "type": "number",
+          "range": "1 or more"
+        },
+        {
           "key": "house_actions",
           "label": "For every thermostat",
           "does": "Chips over the list for every thermostat at once, in this order: All off, which asks first, and the presets they offer.",
@@ -6254,6 +6289,13 @@
           "does": "Shows the rows under the main control.",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "max_rows",
+          "label": "Rows at most",
+          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
+          "type": "number",
+          "range": "1 or more"
         },
         {
           "key": "slider_style",
@@ -7974,6 +8016,13 @@
           "default": true
         },
         {
+          "key": "max_rows",
+          "label": "Rows at most",
+          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
+          "type": "number",
+          "range": "1 or more"
+        },
+        {
           "key": "slider_style",
           "label": "Slider style",
           "does": "The slider’s style; left out, the style set for every slider.",
@@ -8524,6 +8573,13 @@
           "does": "Shows the rows under the main control.",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "max_rows",
+          "label": "Rows at most",
+          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
+          "type": "number",
+          "range": "1 or more"
         },
         {
           "key": "slider_style",
@@ -9182,6 +9238,13 @@
           "does": "Shows the rows under the main control.",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "max_rows",
+          "label": "Rows at most",
+          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
+          "type": "number",
+          "range": "1 or more"
         },
         {
           "key": "show_drive",
@@ -10036,6 +10099,13 @@
           "default": true
         },
         {
+          "key": "max_rows",
+          "label": "Rows at most",
+          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
+          "type": "number",
+          "range": "1 or more"
+        },
+        {
           "key": "show_quick_states",
           "label": "Show their states",
           "does": "Shows every quick action’s state in its round, unless the action says otherwise.",
@@ -10745,6 +10815,13 @@
           "default": true
         },
         {
+          "key": "max_rows",
+          "label": "Rows at most",
+          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
+          "type": "number",
+          "range": "1 or more"
+        },
+        {
           "key": "show_quick_states",
           "label": "Show their states",
           "does": "Shows every quick action’s state in its round, unless the action says otherwise.",
@@ -11429,6 +11506,13 @@
           "does": "Shows the rows under the main control.",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "max_rows",
+          "label": "Rows at most",
+          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
+          "type": "number",
+          "range": "1 or more"
         },
         {
           "key": "tone",
@@ -22877,6 +22961,13 @@
           "range": "1 to 3"
         },
         {
+          "key": "max_rows",
+          "label": "Rows at most",
+          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
+          "type": "number",
+          "range": "1 or more"
+        },
+        {
           "key": "show_icon",
           "label": "Show the icon",
           "does": "Shows the icon, hides it, or lets the card decide.",
@@ -23353,6 +23444,13 @@
             "dashed": "Dashed",
             "quiet": "As when off"
           }
+        },
+        {
+          "key": "max_rows",
+          "label": "Rows at most",
+          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
+          "type": "number",
+          "range": "1 or more"
         },
         {
           "key": "names",
@@ -24181,6 +24279,13 @@
           "does": "Keeps the entities that are already up to date in the list.",
           "type": "boolean",
           "default": false
+        },
+        {
+          "key": "max_rows",
+          "label": "Rows at most",
+          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
+          "type": "number",
+          "range": "1 or more"
         },
         {
           "key": "entities",
@@ -33279,6 +33384,13 @@
           }
         },
         {
+          "key": "max_rows",
+          "label": "Rows at most",
+          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
+          "type": "number",
+          "range": "1 or more"
+        },
+        {
           "key": "tone",
           "label": "Tone",
           "does": "The card’s colour from the palette’s tones; left out, the tone of what it shows.",
@@ -34322,6 +34434,13 @@
           "does": "Shows the rows under the main control.",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "max_rows",
+          "label": "Rows at most",
+          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
+          "type": "number",
+          "range": "1 or more"
         },
         {
           "key": "tap_action",

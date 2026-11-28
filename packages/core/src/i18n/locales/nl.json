@@ -40,7 +40,8 @@
     "no_scenes": "Geen scènes",
     "no_tabs": "Geen tabbladen",
     "fluvy_updated": "Fluvy is bijgewerkt",
-    "reload": "Opnieuw laden"
+    "reload": "Opnieuw laden",
+    "less": "Minder tonen"
   },
   "state": {
     "unavailable": "Offline",
@@ -1189,7 +1190,6 @@
     "all_clear": "Alles rustig",
     "all_sensors": "Alle sensoren",
     "more": "{count} meer",
-    "less": "Minder tonen",
     "detected": "Beweging",
     "clear": "Vrij",
     "wet": "Nat",

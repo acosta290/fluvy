@@ -1073,7 +1073,8 @@
     "no_scenes": "Brak scen",
     "no_tabs": "Brak zakładek",
     "fluvy_updated": "Fluvy został zaktualizowany",
-    "reload": "Odśwież"
+    "reload": "Odśwież",
+    "less": "Pokaż mniej"
   },
   "cover": {
     "position": "Pozycja",
@@ -2087,7 +2088,6 @@
     "all_clear": "Wszystko w porządku",
     "all_sensors": "Wszystkie",
     "more": "Jeszcze {count}",
-    "less": "Pokaż mniej",
     "detected": "Wykryto",
     "clear": "Brak",
     "wet": "Mokro",

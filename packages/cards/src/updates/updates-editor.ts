@@ -13,6 +13,7 @@ import {
   iconField,
   headFields,
   namesField,
+  numberField,
   onlyWhen,
   textField,
   titleFields,
@@ -51,6 +52,7 @@ export const keys = configKeys<UpdatesCardConfig>()([
   'title',
   'subtitle',
   'show_up_to_date',
+  'max_rows',
   'toggle',
   'toggle_secondary',
   ...EMPTY_KEYS,
@@ -66,7 +68,8 @@ export function getConfigForm(): LovelaceConfigForm {
       iconField(),
       headFields({ badge: true }),
       ...colourFields(),
-      boolField('show_up_to_date'),
+      // the updates that are current too, and the rows before the rest folds away (#290)
+      fieldRow(boolField('show_up_to_date'), numberField('max_rows', 1)),
       entitiesField('entities', ['update'], true),
       // how the updates are named: an update's own name says little beside its device's
       onlyWhen(holdsDevice('entities'), namesField()),

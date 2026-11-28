@@ -156,6 +156,7 @@ export const keys = configKeys<LightCardConfig>()([
   'light_whites',
   'rows',
   'show_rows',
+  'max_rows',
   'sheet_dial',
 ]);
 

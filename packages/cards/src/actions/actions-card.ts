@@ -19,7 +19,14 @@ import { ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
 import { toneOf } from '../shared/colour.js';
 import { headlessOf, noLine } from '../shared/head-lines.js';
 import { EMPTY, entryCount, HEAD, rowsOf } from '../shared/heights.js';
-import { emptyPanel, itemsOf, listOf, type EmptyList } from '../shared/lists.js';
+import {
+  emptyPanel,
+  folded,
+  itemsOf,
+  listOf,
+  type EmptyList,
+  type Folded,
+} from '../shared/lists.js';
 import { isTemplate, TemplateTexts } from '../shared/templates.js';
 
 const s = strings('actions');
@@ -32,7 +39,7 @@ export interface ActionRowConfig {
   secondary?: string;
 }
 
-export interface ActionsCardConfig extends FluvyCardConfig, EmptyList {
+export interface ActionsCardConfig extends FluvyCardConfig, EmptyList, Folded {
   title?: string;
   subtitle?: string;
   /** The same actions as `entities`, with a name, an icon or a context line each (YAML). */
@@ -95,7 +102,9 @@ export class FluvyActionsCard extends Card<ActionsCardConfig> {
     const head = headlessOf(config, noLine(config), 16);
     if (!n) return HEAD + EMPTY - head;
     const columns = Math.min(3, Math.max(1, Math.round(Number(config.columns ?? 1)) || 1));
-    return 92 - head + 68 * rowsOf(n, columns);
+    // as many as the fold shows, and its row across the grid, 8 under them as a line of actions is (#290)
+    const shown = folded(n, config.max_rows);
+    return 92 - head + 68 * (rowsOf(shown, columns) + (shown < n ? 1 : 0));
   }
 
   static override styles: CSSResultGroup = [
@@ -146,6 +155,11 @@ export class FluvyActionsCard extends Card<ActionsCardConfig> {
       .in-action__ink {
         display: inline-flex;
       }
+
+      /* the fold's row (#290): a line of its own across the grid, its circle in the actions' glyph column */
+      .in-actions > .fv-row {
+        grid-column: 1 / -1;
+      }
     `,
   ];
 
@@ -167,6 +181,7 @@ export class FluvyActionsCard extends Card<ActionsCardConfig> {
   static override editor(): Promise<CardEditor> {
     return import('./actions-editor.js');
   }
+  static override folds = true;
   static override aliases: AliasSpec = { items: { rows: ITEM_ALIASES } };
 
   static getStubConfig(_hass: unknown, entities: readonly string[]): ActionsCardConfig {
@@ -373,7 +388,8 @@ export class FluvyActionsCard extends Card<ActionsCardConfig> {
         class="in-actions ${layout.play ? '' : 'in-actions--still'} ${layout.glyph ? '' : 'in-actions--bare'}"
         style="--in-columns:${columns};--in-gap:${gap}px"
       >
-        ${panel ?? rows.map((row) => this.action(row, layout))}
+        ${panel ?? this.folded(rows).map((row) => this.action(row, layout))}
+        ${this.foldRow(this.head, false, layout.glyph)}
       </div>
     </article>`;
   }

@@ -40,7 +40,8 @@
     "no_scenes": "Sahne yok",
     "no_tabs": "Sekme yok",
     "fluvy_updated": "Fluvy güncellendi",
-    "reload": "Yeniden yükle"
+    "reload": "Yeniden yükle",
+    "less": "Daha az göster"
   },
   "state": {
     "unavailable": "Kullanılamıyor",
@@ -1189,7 +1190,6 @@
     "all_clear": "Her şey yolunda",
     "all_sensors": "Tüm sensörler",
     "more": "{count} daha",
-    "less": "Daha az göster",
     "detected": "Algılandı",
     "clear": "Temiz",
     "wet": "Islak",

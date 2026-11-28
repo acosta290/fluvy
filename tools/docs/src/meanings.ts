@@ -180,6 +180,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   max_entity: 'An entity that holds the top of the scale, such as an inverter’s rated power.',
   max_live: 'How many cameras stream at once; the rest show stills.',
   max_power: 'The house’s peak power in watts: each flow moves at its share of it.',
+  max_rows:
+    'How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row.',
   max_sources: 'How many sources keep their own name before the rest fold into "Other".',
   mode: 'A select entity of the charging mode, shown as tiles to choose from.',
   modes: 'The modes the card offers, in this order; left out, every mode the device has.',

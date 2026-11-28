@@ -52,6 +52,7 @@ name_lines: 1
 variant: rows
 control: none
 show_round: true
+# max_rows:
 house_actions:
   - all_off
   - presets
@@ -96,6 +97,7 @@ names: area
 | `variant` | `rows` | The card’s layout. `rows` · `compact` · `tiles`. |
 | `control` | `none` | What each row ends in: the room’s temperature, or the target between − and + (the room’s temperature then leads its line). `none` (The room’s temperature) · `stepper` (The target, with − and +). |
 | `show_round` | `true` | Ends each row in a round that opens its details, before the row’s own rounds. |
+| `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | `house_actions` | none | Chips over the list for every thermostat at once, in this order: All off, which asks first, and the presets they offer. Any of `all_off` · `presets` (Their presets). |
 | `names` | `area` | How a row is named where it has no name of its own: by its area where it is the card’s only one there, else as Home Assistant says it; or by the entity’s full name, its own, or its device’s. `area` · `full` · `entity` · `device`. |
 | [`thermostats`](#thermostats) |  | The thermostats, in this order; left out, every climate of the area, else of the house. A list: [its items](#thermostats). |

@@ -50,6 +50,7 @@ export const keys = configKeys<ActionsCardConfig>()([
   'subtitle',
   'rows',
   'columns',
+  'max_rows',
   ...EMPTY_KEYS,
 ]);
 
@@ -70,7 +71,9 @@ export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
       titleFields(),
-      fieldRow(iconField(), numberField('columns', 1, 3)),
+      iconField(),
+      // the actions a line, and the actions before the rest folds away (#290)
+      fieldRow(numberField('columns', 1, 3), numberField('max_rows', 1)),
       headFields(),
       ...colourFields(),
       entitiesField('entities', ACTION_DOMAINS, true),

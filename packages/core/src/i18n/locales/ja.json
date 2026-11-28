@@ -40,7 +40,8 @@
     "no_scenes": "シーンなし",
     "no_tabs": "タブなし",
     "fluvy_updated": "Fluvy が更新されました",
-    "reload": "再読み込み"
+    "reload": "再読み込み",
+    "less": "折りたたむ"
   },
   "state": {
     "unavailable": "利用不可",
@@ -822,7 +823,6 @@
     "all_clear": "異常なし",
     "all_sensors": "すべてのセンサー",
     "more": "他{count}件",
-    "less": "折りたたむ",
     "detected": "検知",
     "clear": "なし",
     "wet": "水濡れ",

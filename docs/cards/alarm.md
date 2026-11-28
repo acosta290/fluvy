@@ -49,6 +49,7 @@ variant: tiles
 #   - rows
 # modes:
 show_rows: true
+# max_rows:
 rows:
   - binary_sensor.living_motion
   - binary_sensor.back_door
@@ -90,6 +91,7 @@ rows:
 | `sections` | `head`, `modes` | The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand. Any of `head` · `modes` (Mode) · `buttons` · `rows` · `quick_actions`. |
 | `modes` | what the device offers | The modes the card offers, in this order; left out, every mode the device has. Any of `disarm` · `arm_home` (Home) · `arm_away` (Away) · `arm_night` (Night) · `arm_vacation` (Vacation) · `arm_custom_bypass` (Custom). |
 | `show_rows` | `true` | Shows the rows under the main control. |
+| `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | `show_quick_states` | `false` | Shows every quick action’s state in its round, unless the action says otherwise. |
 | `quick_state_position` | `under` | Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider. `under` · `beside`. |
 | `tint` | `off` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `off` (Never) · `on` (When active) · `always`. |

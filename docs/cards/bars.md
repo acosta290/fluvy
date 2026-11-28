@@ -71,6 +71,7 @@ show_icon: auto
 show_badge: true
 name_lines: 1
 # chart: classic
+# max_rows:
 tone: solar
 # color:
 # card_color:
@@ -136,6 +137,7 @@ hide_empty: false
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `full` | The card’s layout. `full` · `compact`. |
 | `chart` | `classic` | The bars’ style. `classic` · `soft`. |
+| `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | `show_rows_when` |  | A condition for the rows: while it holds they show, else only the rows that ask to. |
 | `names` | `full` | How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
 | `badge` |  | The head’s badge whatever the rows say: your own words, an entity’s state or a template; {count} is how many rows are outside their range. Where it says nothing, `badge_ok` or `badge_warn` does. |

@@ -357,6 +357,7 @@ export class FluvyMediaCard extends Card<MediaCardConfig> {
     'secondary',
     'rows',
     'show_rows',
+    'max_rows',
     'sheet_dial',
   ]);
   /** The rows it lists under the player and the hero (#262): the mini row has none. */

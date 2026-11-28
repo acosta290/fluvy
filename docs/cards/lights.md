@@ -90,6 +90,7 @@ lights:
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `row` | The card’s layout. `row` (Rounds) · `chips` · `tiles` · `rows`. |
 | `show_brightness` | `false` | Shows one brightness ruler for the whole room. |
+| `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | `control` | `auto` | What ends the head over chips, tiles and rows: the room’s switch, a badge that says how many are on, or nothing. Left out, the switch, and the badge over rows. `auto` · `switch` · `badge` · `none`. |
 | `show_count` | `true` | Says on the head’s line how many lights are on. |
 | `show_level` | `true` | Shows the lights’ brightness: the average, and a ring round each round. |

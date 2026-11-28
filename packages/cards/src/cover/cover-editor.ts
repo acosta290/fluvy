@@ -58,6 +58,7 @@ export const keys = configKeys<CoverCardConfig>()([
   'closed_label',
   'rows',
   'show_rows',
+  'max_rows',
   'sheet_dial',
 ]);
 

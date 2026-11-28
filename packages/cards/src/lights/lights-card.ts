@@ -54,6 +54,7 @@ import {
   chipRows,
   EMPTY,
   entryCount,
+  foldedRows,
   HEAD,
   NAME_LINE,
   ROW,
@@ -61,7 +62,7 @@ import {
   twoLines,
   type NameOf,
 } from '../shared/heights.js';
-import { hideEmpty, itemsOf, listOf, type EmptyList } from '../shared/lists.js';
+import { hideEmpty, itemsOf, listOf, type EmptyList, type Folded } from '../shared/lists.js';
 import {
   COLOURED,
   DIMMABLE,
@@ -98,7 +99,7 @@ export interface LightItem {
   color?: string;
 }
 
-export interface LightsCardConfig extends FluvyCardConfig, EmptyList, LampSwitches {
+export interface LightsCardConfig extends FluvyCardConfig, EmptyList, LampSwitches, Folded {
   /** The room: its lights, in name order, when `lights` lists none (its lamps on plugs too, `lamp_switches`). */
   area?: string;
   /** `tiles`: each lamp shows its colour at rest too (`always`), or only when on (`on`, the default). */
@@ -200,8 +201,8 @@ export function lightsHeight(config: LightsCardConfig, house?: RoomLights): numb
   if (area && !area.length) return HEAD + (config.empty_text || !house?.admin ? EMPTY : EMPTY_HINT);
   const n = listed || area?.length || 3;
   const ruler = config.show_brightness ? RULER : 0;
-  // a list's rows, 8 under the head or the ruler (20 + 44 + 8 + … + 20)
-  if (config.variant === 'rows') return 92 + ruler + n * ROW;
+  // a list's rows, 8 under the head or the ruler (20 + 44 + 8 + … + 20), as many as the fold shows and its row (#290)
+  if (config.variant === 'rows') return 92 + ruler + foldedRows(n, config.max_rows) * ROW;
   if (config.variant === 'tiles') {
     const inner = INNER + (twoLines(config) ? NAME_LINE.compact : 0);
     return 20 + 44 + ruler + 16 + rowsOf(n, 2) * (inner + 8) - 8 + 20;
@@ -514,6 +515,7 @@ export class FluvyLightsCard extends FluvyTileCard {
     // what ends the head as the card says, and its lights as rows (#261: `rows.ts`, here where a card asked for
     // either): a badge of how many are on, or nothing; else the room's switch, as ever
     const drawn = more?.drawn({
+      card: this,
       hass: this.hass,
       config: this.room,
       lamps,

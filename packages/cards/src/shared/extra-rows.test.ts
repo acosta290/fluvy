@@ -176,6 +176,29 @@ describe('the rows a card of one device lists (#262)', () => {
       card.shadowRoot!.querySelector('.dv-rows .fv-row:last-child .fv-row__value')?.textContent,
     ).toContain('240');
   });
+
+  it('fold past `max_rows` behind their "N more" row on every card, which opens the rest in place (#290)', async () => {
+    const titles = (card: CardElement) =>
+      [...card.shadowRoot!.querySelectorAll('.dv-rows > .fv-row')].map((row) =>
+        row.querySelector('.fv-row__title')?.textContent?.trim(),
+      );
+    const four = [...ROWS, 'switch.oscillation'];
+    for (const { tag, entity } of CARDS) {
+      const card = await draw(tag, { entity, rows: four, max_rows: 1 });
+      expect(titles(card), tag).toEqual(['strip scene', '3 more']);
+      card.shadowRoot!.querySelector<HTMLElement>('.dv-rows > .fv-row:last-child')!.click();
+      await card.updateComplete;
+      expect(titles(card), tag).toEqual([
+        'strip scene',
+        'oscillation',
+        'light level',
+        'oscillation',
+        'Show less',
+      ]);
+      // one over the fold is a row
+      expect(titles(await draw(tag, { entity, rows: ROWS, max_rows: 2 })), tag).toHaveLength(3);
+    }
+  });
 });
 
 /*

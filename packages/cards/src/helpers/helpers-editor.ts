@@ -15,6 +15,7 @@ import {
   isSelectRow,
   nameIconFields,
   namesField,
+  numberField,
   onlyWhen,
   selectField,
   selectRowChoices,
@@ -61,6 +62,7 @@ export const keys = configKeys<HelpersCardConfig>()([
   'rows',
   'options_style',
   'number_entry',
+  'max_rows',
   ...EMPTY_KEYS,
 ]);
 
@@ -122,6 +124,8 @@ export function getConfigForm(): LovelaceConfigForm {
       }),
       ...colourFields(),
       entitiesField('entities', undefined, true),
+      // the helpers before the rest folds away (#290)
+      numberField('max_rows', 1),
       onlyWhen(holdsDevice('rows', 'entities'), namesField()),
       emptyFields(),
       actionFields({ icon: true, many: true }),

@@ -204,6 +204,18 @@ const rowsChunk = wornFrom(
   },
 );
 
+/**
+ * What folds a card's list behind its "N more" row (`fold.ts`, #290), once the first card that folds and whose config
+ * asks for it (`max_rows`) has fetched it. One that cannot be fetched leaves the lists whole.
+ */
+let folding: typeof import('./fold.js') | undefined;
+const foldChunk = wornFrom(
+  () => import('./fold.js'),
+  (module) => {
+    folding = module;
+  },
+);
+
 /** What a card's editor shows: the contract's parts (see `Card`), all but the older names, which the card reads itself. */
 export interface CardEditor {
   readonly base: readonly BaseKey[];
@@ -243,6 +255,8 @@ export abstract class Card<C extends FluvyCardConfig = FluvyCardConfig> extends 
    * of one device (`extraRows`), whose first frame waits for their engine where it lists any.
    */
   declare static takesRows?: boolean;
+  /** Whether the card's list folds behind its "N more" row where its config asks (`max_rows`, #290: `folded`). */
+  declare static folds?: boolean;
 
   /** The fields of the card's visual editor; every card has one. */
   static getConfigForm(): LovelaceConfigForm {
@@ -330,19 +344,24 @@ export abstract class Card<C extends FluvyCardConfig = FluvyCardConfig> extends 
   /**
    * A card whose config names thresholds, or an item of a list it holds, draws its first frame once their reader is
    * here (`thresholds`), never in its own colours a moment before; a card that takes rows and lists some, once their
-   * engine is (`extraRows`), never without them a moment before; one a round of which names a gauge, wherever in its
-   * config, once what draws it is (#257), never as a plain round first.
+   * engine is (`extraRows`), never without them a moment before; one whose list folds, once its fold is (#290), never
+   * whole first; one a round of which names a gauge, wherever in its config, once what draws it is (#257), never as a
+   * plain round first.
    */
   protected override wearing(): Promise<void> | undefined {
     const config = this.config as Readonly<Record<string, unknown>> | undefined;
     const asks =
       namesThresholds(config) ||
       Object.values(config ?? {}).some((list) => Array.isArray(list) && list.some(namesThresholds));
+    const { takesRows, folds } = this.constructor as typeof Card;
     return (
       super.wearing() ??
       (asks && !readerChunk.settled ? readerChunk.fetch() : undefined) ??
-      ((this.constructor as typeof Card).takesRows && listedRows(this.config) && !rowsChunk.settled
+      (takesRows && listedRows(this.config) && !rowsChunk.settled
         ? rowsChunk.fetch()
+        : undefined) ??
+      (folds && config?.['max_rows'] !== undefined && !foldChunk.settled
+        ? foldChunk.fetch()
         : undefined) ??
       (!gaugesChunk.settled && /"gauge":"(arc|zero|sector|fill)"/.test(JSON.stringify(config))
         ? gaugesChunk.fetch()
@@ -360,6 +379,23 @@ export abstract class Card<C extends FluvyCardConfig = FluvyCardConfig> extends 
     if (rowsEngine) return rowsEngine.extraRows(this, this.controlHost, fit, this.templates);
     if (!rowsChunk.settled) void rowsChunk.fetch().then(() => this.requestUpdate());
     return nothing;
+  }
+
+  /**
+   * What the card draws of its list under its fold (`max_rows`, #290, a card that `folds`): its first rows where the
+   * rest folds away (`row` tells a row from a section among them), else every entry.
+   */
+  protected folded<T>(entries: readonly T[], row?: (entry: T) => boolean): readonly T[] {
+    return folding?.cut(this, entries, row) ?? entries;
+  }
+
+  /** The fold's row under the list (`folded`), a row of its own (`compact`), its circle where the rows keep theirs. */
+  protected foldRow(
+    fit: HeadFit,
+    compact?: boolean,
+    keep?: boolean,
+  ): TemplateResult | typeof nothing {
+    return folding?.foldRow(this, fit, this.contentWidth, compact, keep) ?? nothing;
   }
 
   /**

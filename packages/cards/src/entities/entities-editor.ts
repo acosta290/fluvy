@@ -62,6 +62,7 @@ export const keys = configKeys<EntitiesCardConfig>()([
   'light_whites',
   'more',
   'more_path',
+  'max_rows',
   'show_rows_when',
   'number_control',
   'state_display',
@@ -176,7 +177,11 @@ export function getConfigForm(): LovelaceConfigForm {
       entitiesField('entities', undefined, true),
       whenField('show_rows_when'),
       onlyWhen(holdsDevice('rows', 'entities'), namesField()),
-      boolField('show_count'),
+      // the rows before the rest folds away (#290): never on a list cut already, which ends in the row to the rest
+      fieldRow(
+        boolField('show_count'),
+        onlyWhen((data) => !data['more_path'], numberField('max_rows', 1)),
+      ),
       // how the numbers' rows end (#218): while the rows hold a number
       onlyWhen(holdsDomain(NUMBER_DOMAINS, 'rows', 'entities'), {
         ...numberControlField(),
