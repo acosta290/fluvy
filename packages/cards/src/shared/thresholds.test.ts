@@ -186,6 +186,7 @@ describe('the stretches a chart colours (#204)', () => {
         { value: 260, tone: 'none' },
       ]).bands(),
     ).toEqual([{ from: 230, to: 260, colour: 'warning', accent: undefined, unit: 'V' }]);
+    // a list read in no unit says so: it colours the series of no unit alone
     expect(
       read(
         [
@@ -195,10 +196,10 @@ describe('the stretches a chart colours (#204)', () => {
         '',
       ).bands(),
     ).toEqual([
-      { from: null, to: 10, colour: 'accent', accent: '#ff8800' },
-      { from: 10, to: 20, colour: 'ok', accent: undefined },
-      { from: 20, to: 30, colour: 'accent', accent: '#ff8800' },
-      { from: 30, to: null, colour: 'ok', accent: undefined },
+      { from: null, to: 10, colour: 'accent', accent: '#ff8800', unit: '' },
+      { from: 10, to: 20, colour: 'ok', accent: undefined, unit: '' },
+      { from: 20, to: 30, colour: 'accent', accent: '#ff8800', unit: '' },
+      { from: 30, to: null, colour: 'ok', accent: undefined, unit: '' },
     ]);
   });
 

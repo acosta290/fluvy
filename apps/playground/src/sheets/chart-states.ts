@@ -13,8 +13,9 @@ if (!customElements.get('fluvy-chart-card'))
  * mode as words, each in a colour of its own and its standby the strip's own fill; the kitchen's temperature with the
  * back door under it; the washer and the porch light as strips alone, and the front door alone, a tile too; a boiler's
  * call for heat as a template sensor's 0 and 100, read as their mean and as their highest (`stat: max`); and a sensor
- * that went unavailable for four hours, drawn as a gap in a line and in columns. The recorder answers from
- * the sheets' moment alone, so a frame is the same at every width and in either theme.
+ * that went unavailable for four hours, drawn as a gap in a line and in columns; and #268, the living room's
+ * temperature with its lowest and highest in figures, its radiators' heating as a strip under it. The recorder answers
+ * from the sheets' moment alone, so a frame is the same at every width and in either theme.
  */
 
 const MINUTE = 60_000;
@@ -37,6 +38,8 @@ const BOILER = 'sensor.chs_boiler_call';
 const BEDROOM = 'sensor.chs_bedroom_temperature';
 const DEHUMIDIFIER = 'sensor.chs_dehumidifier_power';
 const GARAGE_PLUG = 'switch.chs_garage_plug';
+const LIVING = 'sensor.chs_living_temperature';
+const LIVING_HEATING = 'binary_sensor.chs_living_heating';
 
 /** A pseudo-random fraction of an index, the same on every page. */
 const noise = (i: number): number => (((Math.sin(i * 12.9898) * 43758.5453) % 1) + 1) % 1;
@@ -226,6 +229,35 @@ const GARAGE: Changes = [
   [at(20, 40), 'unavailable'],
 ];
 
+/* ---------- the living room and its heating (#268, @ramuwe) ---------- */
+
+/** The living room's radiators: yesterday evening's, this morning's and this evening's heating. */
+const HEATING: Changes = [
+  [at(-25), 'off'],
+  [at(-7, 10), 'on'],
+  [at(-3, 20), 'off'],
+  [at(6, 15), 'on'],
+  [at(7, 40), 'off'],
+  [at(17, 30), 'on'],
+  [at(21, 25), 'off'],
+];
+
+/**
+ * The living room's temperature every five minutes: towards 21.8 while the radiators heat, slowly towards the
+ * September night's 15 while they do not, the afternoon sun through the window lifting it a little.
+ */
+const livingRoom = (() => {
+  const readings = new Map<number, number>();
+  let level = 19.4;
+  for (let t = at(-25); t <= NOW.getTime(); t += 5 * MINUTE) {
+    const hour = ((((t - TODAY) / HOUR) % 24) + 24) % 24;
+    const sun = 0.018 * Math.max(0, Math.sin(((hour - 10) / 7) * Math.PI));
+    level += stateAt(HEATING, t) === 'on' ? (21.8 - level) * 0.05 : (15 - level) * 0.0055 + sun;
+    readings.set(t, Math.round(level * 10) / 10);
+  }
+  return (t: number): number => readings.get(t) ?? level;
+})();
+
 /* ---------- the recorder ---------- */
 
 /** A thing's changes as `history/history_during_period` sends them: its state at the window's start, each change in it. */
@@ -265,6 +297,8 @@ const RECORDED: Readonly<Record<string, Changes>> = {
   [BEDROOM]: readOf(bedroom, 5 * MINUTE, AWAY),
   [DEHUMIDIFIER]: readOf(dehumidifier, 5 * MINUTE, AWAY),
   [GARAGE_PLUG]: GARAGE,
+  [LIVING]: readOf(livingRoom, 5 * MINUTE),
+  [LIVING_HEATING]: HEATING,
 };
 
 /** The state now: the last change. */
@@ -363,6 +397,21 @@ const boiler = (extra: Record<string, unknown>) =>
   });
 const HIGHEST = { stat: 'max', curve: 'step' };
 
+/**
+ * #268, the reporter's card: the living room's temperature with its lowest and highest points, its heating as a strip
+ * under it: the figures on a line over the legend's lines.
+ */
+const LIVING_POINTS = card({
+  title: 'Living room',
+  icon: 'thermo',
+  series: [
+    { entity: LIVING, name: 'Temperature', highlight: 'both' },
+    { entity: LIVING_HEATING, kind: 'states', name: 'Heating' },
+  ],
+  span: '24h',
+  chart: 'soft',
+});
+
 export const sheet: SheetSpec = {
   states: [
     seed(BATTERY, 'Hall tablet battery', {
@@ -388,6 +437,8 @@ export const sheet: SheetSpec = {
     seed(BEDROOM, 'Bedroom temperature', TEMPERATURE),
     seed(DEHUMIDIFIER, 'Dehumidifier', POWER),
     seed(GARAGE_PLUG, 'Garage plug'),
+    seed(LIVING, 'Living room temperature', TEMPERATURE),
+    seed(LIVING_HEATING, 'Living room heating'),
   ],
   ws: {
     'history/history_during_period': (message) => {
@@ -465,6 +516,42 @@ export const sheet: SheetSpec = {
       cards: [
         { ...boiler({}), title: 'The mean' },
         { ...boiler(HIGHEST), title: 'The highest' },
+      ],
+    },
+    // #268: a series' lowest and highest in figures beside a strip — on a line over the legend's lines, the lowest
+    // first in the tones of their dots; with the legend hidden, the lone series' pills; beside another room, the first
+    // series' that marks them in its colour, the plot giving what a third line takes
+    { title: 'Chart states · lowest and highest beside a strip', cards: [LIVING_POINTS] },
+    {
+      title: 'Chart states · lowest and highest beside a strip, a phone',
+      width: 360,
+      cards: [LIVING_POINTS],
+    },
+    {
+      title: 'Chart states · lowest and highest, the legend hidden',
+      cards: [{ ...LIVING_POINTS, show_legend: false }],
+    },
+    {
+      title: 'Chart states · lowest and highest beside another room',
+      cards: [
+        card({
+          title: 'Rooms',
+          series: [
+            { entity: LIVING, name: 'Living room', highlight: 'both' },
+            { entity: KITCHEN, name: 'Kitchen' },
+            { entity: LIVING_HEATING, kind: 'states', name: 'Heating' },
+          ],
+          span: '24h',
+          chart: 'soft',
+        }),
+      ],
+    },
+    {
+      title: 'Chart states · lowest and highest at half a section',
+      heights: [152, 172, 211, 266],
+      cards: [
+        { ...LIVING_POINTS, cols: 6 },
+        { ...LIVING_POINTS, show_legend: false, cols: 6 },
       ],
     },
     // a sensor unavailable from 01:40 to 05:50: a gap in its line and its columns, never its last reading carried on

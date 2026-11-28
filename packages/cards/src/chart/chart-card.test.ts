@@ -1815,7 +1815,7 @@ describe('a series’ lowest and highest points (#264)', () => {
       ],
     ]);
     expect(root(card).querySelector('.ch-chart')?.getAttribute('aria-label')).toContain(
-      'nordpool: 0.123 EUR/kWh · High 0.340 EUR/kWh · Thu 19:00 · Low 0.020 EUR/kWh · Thu 13:00',
+      'nordpool: 0.123 EUR/kWh · Low 0.020 EUR/kWh · Thu 13:00 · High 0.340 EUR/kWh · Thu 19:00',
     );
   });
 
@@ -2092,6 +2092,128 @@ describe('a series’ lowest and highest are its readings’ own (#264)', () => 
   });
 });
 
+describe('the lowest and the highest beside a series of states (#268, requested by ramuwe)', () => {
+  /** The living room's temperature with its lowest and highest points, the heat pump's mode under it. */
+  const ROOM = [
+    { entity: 'sensor.temperature', highlight: 'both' as const },
+    { entity: 'sensor.mode', kind: 'states' as const },
+  ];
+  const line = (card: Inner) => root(card).querySelector('.ch-lines > .ch-ext');
+  const parts = (card: Inner) =>
+    [...root(card).querySelectorAll('.ch-lines > .ch-ext .ch-ext__part')].map((part) => ({
+      text: [...part.querySelectorAll('span')].map((span) => span.textContent?.trim()).join(' '),
+      tone: [...part.classList].find((c) => c.startsWith('fv-tone--')),
+    }));
+
+  it('says them on one line over the legend’s lines, the lowest first, in the tones of their dots', async () => {
+    const card = await draw({ series: ROOM, span: '24h' });
+    // the legend's lines as before, the line over them
+    expect(texts(card, '.ch-lines .fc-legend__name')).toEqual(['temperature', 'mode']);
+    expect(line(card)?.nextElementSibling?.classList.contains('fc-legend')).toBe(true);
+    expect(line(card)?.classList.contains('is-toned')).toBe(true);
+    // a 360 card holds each figure with its time; its reading now, 21.4, is its highest
+    expect(parts(card)).toEqual([
+      { text: '20.0 °C 21:47', tone: 'fv-tone--ok' },
+      { text: '21.4 °C 21:47', tone: 'fv-tone--danger' },
+    ]);
+    expect(root(card).querySelectorAll('svg .curve-dot.fv-tone--ok')).toHaveLength(1);
+    // the card keeps its height, and the plot too: the line and two of the legend's stand in the row's 64
+    expect(card.getCardSize()).toBe(Math.round(chartHeight({ type: 'x', series: ROOM }) / 50));
+    expect(root(card).querySelector<HTMLElement>('.ch-top')?.style.height).toBe('');
+    expect(root(card).querySelector<HTMLElement>('.ch-chart')?.style.height).toBe('120px');
+  });
+
+  it('leaves the times out where they do not fit, then says the highest alone', async () => {
+    const measured = vi
+      .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        return (this.textContent?.length ?? 0) * 7;
+      });
+    const said = async (width: number) =>
+      parts(await draw({ series: ROOM, span: '24h' }, house(), width)).map((p) => p.text);
+    const shown = [await said(360), await said(200), await said(120)];
+    measured.mockRestore();
+    expect(shown).toEqual([
+      ['20.0 °C 21:47', '21.4 °C 21:47'],
+      ['20.0 °C', '21.4 °C'],
+      ['21.4 °C'],
+    ]);
+  });
+
+  it('are the lone series’ pills where the legend is hidden: a strip beside it is no other series', async () => {
+    const card = await draw({ series: ROOM, span: '24h', show_legend: false });
+    expect(line(card)).toBeNull();
+    expect(texts(card, '.ch-side .ch-peak')).toEqual([
+      'Low 20.0 °C · 21:47',
+      'High 21.4 °C · 21:47',
+    ]);
+    expect(texts(card, '.ch-now .fv-readout__value')[0]?.replace(/\s+/g, '')).toBe('21.4°C');
+  });
+
+  it('beside other lines, says the first series’ that marks them in its colour, the plot giving what a third line takes', async () => {
+    const card = await draw({
+      series: ['sensor.cellar', { entity: 'sensor.temperature', highlight: 'both' }, ROOM[1]!],
+      span: '24h',
+    });
+    expect(line(card)?.getAttribute('style')).toContain('graph-2');
+    expect(parts(card).map((p) => p.tone)).toEqual([undefined, undefined]);
+    // three lines and the line over them: 80, the plot 16 less, the card its height
+    expect(root(card).querySelector<HTMLElement>('.ch-top')?.style.height).toBe('80px');
+    expect(root(card).querySelector<HTMLElement>('.ch-chart')?.style.height).toBe('104px');
+    expect(card.getCardSize()).toBe(7);
+  });
+});
+
+describe('the lowest and highest points, 1.26’s loose ends', () => {
+  it('keep no room under the readouts of a stack of columns, which marks none', async () => {
+    const card = await draw({
+      chart: 'columns',
+      series: [
+        { entity: 'sensor.nordpool', highlight: 'both' },
+        { entity: 'sensor.nordpool_morning', highlight: 'both' },
+      ],
+      span: 'today+tomorrow',
+      readouts: true,
+    });
+    expect(root(card).querySelector('.ch-reads')?.classList.contains('is-tall')).toBe(false);
+    expect(root(card).querySelectorAll('.ch-ext')).toHaveLength(0);
+    expect(root(card).querySelector<HTMLElement>('.ch-chart')?.style.height).toBe('120px');
+  });
+
+  it('mark and say a flat series’ one point once, as its highest', async () => {
+    const flat = house();
+    const card = await draw(
+      { series: [{ entity: 'sensor.boiler', highlight: 'both' }], span: '4h', show_head: false },
+      {
+        ...flat,
+        callWS: (message: Record<string, unknown>) =>
+          message['type'] === 'history/history_during_period'
+            ? Promise.resolve({
+                'sensor.boiler': [{ s: '0', lu: Date.parse(NOW) / 1000 - 86_400 }],
+              })
+            : flat.callWS(message as never),
+      } as HomeAssistant,
+    );
+    expect(root(card).querySelectorAll('svg .curve-dot.fv-tone--ok')).toHaveLength(0);
+    expect(root(card).querySelectorAll('svg .curve-dot.fv-tone--danger')).toHaveLength(1);
+    expect(texts(card, '.ch-side .ch-peak')).toEqual([expect.stringMatching(/^High 0 · /)]);
+  });
+
+  it('colour with the card’s thresholds written in no unit the series of no unit alone', async () => {
+    const card = await draw({
+      series: ['sensor.boiler', 'sensor.temperature'],
+      span: '24h',
+      chart: 'soft',
+      thresholds: [{ value: 10, tone: 'warning' }],
+    });
+    const [boiler, temperature] = [...root(card).querySelectorAll('svg.fc-chart > g')].filter((g) =>
+      g.querySelector('.fc-line'),
+    );
+    expect(boiler?.querySelectorAll('.fc-run').length).toBeGreaterThan(0);
+    expect(temperature?.querySelectorAll('.fc-run')).toHaveLength(0);
+  });
+});
+
 describe('a readout a series (#264)', () => {
   const THREE = ['sensor.temperature', 'sensor.cellar', 'sensor.nordpool'];
 
@@ -2112,7 +2234,7 @@ describe('a readout a series (#264)', () => {
     expect(root(card).querySelector<HTMLElement>('.ch-chart')?.style.height).toBe('120px');
   });
 
-  it('says each series’ points under its readout, the highest first, keeping their line where it has none', async () => {
+  it('says each series’ points under its readout, the lowest first, keeping their line where it has none', async () => {
     const card = await draw({
       series: [{ entity: 'sensor.nordpool', highlight: 'both' }, 'sensor.cellar'],
       span: 'today+tomorrow',
@@ -2122,11 +2244,13 @@ describe('a readout a series (#264)', () => {
     const lines = [...root(card).querySelectorAll('.ch-reads .ch-ext')];
     expect(lines).toHaveLength(2);
     // a smooth line's points stand between its quarters: the first that reads the dear hours whole is 19:15
-    expect(texts(card, '.ch-ext__figure')).toEqual(['0.340 EUR/kWh', '0.020 EUR/kWh']);
-    expect(texts(card, '.ch-ext__time')).toEqual(['Thu 19:15', 'Thu 13:15']);
+    expect(texts(card, '.ch-ext__figure')).toEqual(['0.020 EUR/kWh', '0.340 EUR/kWh']);
+    expect(texts(card, '.ch-ext__time')).toEqual(['Thu 13:15', 'Thu 19:15']);
     expect(lines[0]?.getAttribute('aria-label')).toBe(
-      'High 0.340 EUR/kWh · Thu 19:15 · Low 0.020 EUR/kWh · Thu 13:15',
+      'Low 0.020 EUR/kWh · Thu 13:15 · High 0.340 EUR/kWh · Thu 19:15',
     );
+    // under a readout, its glyphs are the text's
+    expect(lines[0]?.classList.contains('is-toned')).toBe(false);
     expect(lines[1]?.textContent?.trim()).toBe('');
   });
 

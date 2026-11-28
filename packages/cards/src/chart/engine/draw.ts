@@ -426,7 +426,9 @@ export function extremesOf(
     asked === 'max' ? undefined : at(band?.low ?? series.extremes?.low ?? series.values, 'min');
   const max =
     asked === 'min' ? undefined : at(band?.high ?? series.extremes?.high ?? series.values, 'max');
-  return { ...(min ? { min } : {}), ...(max ? { max } : {}) };
+  // a flat series' lowest is its highest: one point, marked and said once, as its highest
+  const lowest = min && min.value !== max?.value ? min : undefined;
+  return { ...(lowest ? { min: lowest } : {}), ...(max ? { max } : {}) };
 }
 
 /** A series' group: its tone's class, its ink, or the person's own colour as the card's accent sheet keys it. */

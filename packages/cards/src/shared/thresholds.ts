@@ -58,7 +58,10 @@ export interface Band {
 export interface Thresholds {
   /** The band `reading` is in: none where it is past no threshold, or one in no colour, or cannot be read. */
   band(reading: number | null): Band | undefined;
-  /** The stretches of the scale in their colours, from the lowest up, for a chart drawn in `unit`. */
+  /**
+   * The stretches of the scale in their colours, from the lowest up, for a chart drawn in `unit`: each says it, none
+   * (`''`) too, so it colours the series written in it alone.
+   */
   bands(): ThresholdBand[];
 }
 
@@ -156,9 +159,7 @@ export function thresholdsOf(
       }
       return bands.flatMap(({ from, to, claim }): ThresholdBand[] => {
         const drawn = claim && look(claim);
-        return drawn
-          ? [{ from, to, colour: drawn.tone, accent: drawn.accent, ...(unit ? { unit } : {}) }]
-          : [];
+        return drawn ? [{ from, to, colour: drawn.tone, accent: drawn.accent, unit }] : [];
       });
     },
   };

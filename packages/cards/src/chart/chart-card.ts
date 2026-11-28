@@ -300,6 +300,8 @@ const READOUTS_GAP = 12;
 const POINT_GLYPH = 18;
 const POINT_TIME = 4;
 const POINTS_GAP = 12;
+/** The line of a series' points over the legend's lines (#268): 8 over them. */
+const POINTS_OVER = 8;
 /** Its forms: each figure with its time, the figures alone, the highest alone; this one none. */
 const POINT_FORMS = 3;
 
@@ -311,6 +313,14 @@ const linesTall = (lines: number): number => lines * (LEGEND_LINE + LEGEND_GAP) 
  * date.
  */
 const daylong = (length: number): boolean => length > 12 * HOUR;
+
+/**
+ * Whether a series of numbers marks its lowest and highest points (#264): where it asks for them, but in a stack of
+ * columns (the columns style over several series of numbers: a stack's column is no series' own). A series of states
+ * marks none, and counts for none (#268).
+ */
+const marksPoints = (d: Drawn, numbers: number, style: ResolvedStyle): boolean =>
+  extremesAsked(d.item) !== undefined && !(style.preset === 'columns' && numbers > 1);
 
 /**
  * How many a row a legend of four series or more lays under the axis, by their count and the card's width alone: three
@@ -438,6 +448,15 @@ interface Specs {
   readonly main: ChartSpec;
   readonly over: ChartSpec | null;
   readonly of: readonly [main: readonly Drawn[], over: readonly Drawn[]];
+}
+
+/**
+ * The line of a series' points over the legend's lines (#268): its points, and the colour of its glyphs and figures —
+ * its dots': the ok and the danger tones on the plot's lone line (`null`), else the series' own.
+ */
+interface PointsOver {
+  readonly points: Points | undefined;
+  readonly paint: (SeriesPaint & { readonly accent?: string | undefined }) | null;
 }
 
 /** How the value row lays a readout a series (#264): their fit (`pairFit`), how many to a line, and their points. */
@@ -798,7 +817,8 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
         min-width: 0;
       }
       /* its lowest and highest points under it, led by their glyphs: the figure 12/600 in the text's ink (its band's
-         past a threshold), the time after it in the secondary's */
+         past a threshold), the time after it in the secondary's; over the legend's lines (#268), 8 over them, the
+         glyphs and the figures in the colours of the series' dots */
       .ch-ext {
         display: flex;
         gap: ${POINTS_GAP}px;
@@ -829,6 +849,13 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
       }
       .ch-ext__time {
         margin-inline-start: 2px;
+      }
+      .ch-lines > .ch-ext {
+        margin-bottom: ${POINTS_OVER}px;
+      }
+      .ch-ext.is-toned svg,
+      .ch-ext.is-toned .ch-ext__figure:not([data-ink]) {
+        color: var(--tone-ink, var(--fluvy-accent));
       }
       /* a legend of four series or more under the axis: two or three equal columns where each holds its item (in the
          value row's lines where they would not: \`legendColumns\`) */
@@ -2148,9 +2175,10 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     const ghost = lead ? this.ghostOf(lead) : null;
     const showHead = config?.show_head !== false;
     const legendShown = several && config?.show_legend !== false;
-    // a lone series' lowest and highest points (#264) are pills in the row, as its marked windows are
-    const peaked =
-      !several && plotted && lead !== undefined && extremesAsked(lead.item) !== undefined;
+    // a series' lowest and highest points (#264): a lone series of numbers' are pills in the row, as its marked windows
+    // are — a series of states beside it is no other (#268)
+    const marking = (d: Drawn): boolean => marksPoints(d, drawn.length, style);
+    const peaked = drawn.length === 1 && plotted && lead !== undefined && marking(lead);
     // a readout a series where the card asks for them (#264), the legend they are: in equal columns, three to a line
     // at most, fitted on all each may say (`widest`) so a read never moves them; where a name would be cut, the
     // legend's lines, one a row
@@ -2160,11 +2188,13 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
       ? pairFit(this.headFit.ruler, width, this.widest(drawn, strips), { circles: false, columns })
       : null;
     const readouts = fit !== null && fit.gap !== 0;
-    const tall = readouts && drawn.some((d) => extremesAsked(d.item) !== undefined);
+    const tall = readouts && drawn.some(marking);
     // a legend of four or more under the axis in the columns that hold its items; two or three series', and one whose
-    // columns would cut its names (a narrow card), the value row's lines, one a row, each reading at its end
+    // columns would cut its names (a narrow card), the value row's lines, one a row, each reading at its end — and over
+    // them, the points of the first series that marks them, on one line (#268)
     const cols = legendColumns(total, width, showHead);
     const inRow = (legendShown && !reads && (total <= 3 || cols === 0)) || (reads && !readouts);
+    const pointed = inRow ? drawn.find(marking) : undefined;
     const row = full && (showHead || marks.length > 0 || peaked || inRow);
     const under = full && legendShown && !reads && !inRow;
     // the card's height is its config's alone (`chartHeight`): its room for four series or more (two lines of a
@@ -2176,7 +2206,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     const rowTall = readouts
       ? Math.max(TOP, lines * (READOUT + (tall ? POINTS_LINE : 0)) + (lines - 1) * READOUTS_GAP)
       : inRow
-        ? Math.max(TOP, linesTall(total))
+        ? Math.max(TOP, linesTall(total) + (pointed ? POINTS_LINE + POINTS_OVER : 0))
         : TOP;
     const legendMore = under ? UNDER + linesTall(Math.ceil(total / cols)) : row ? rowTall - TOP : 0;
     const height = this.plot() + (full && !row ? ROW : 0) + room - legendMore;
@@ -2229,7 +2259,20 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     const headline = (lead ? named.find((n) => n.index === lead.index) : named[0]) as Named;
     const points = specs ? this.points(specs, window, grid, wear) : new Map<number, Points>();
     // the row's pills, a row each way: a marked window's beside the lone series' point of its kind
-    const peaks = !several && lead ? points.get(lead.index) : undefined;
+    const peaks = drawn.length === 1 && lead ? points.get(lead.index) : undefined;
+    // the line over the legend's lines wears the colours of the series' dots: on the plot's lone line, the ok and the
+    // danger tones; beside other lines, its own
+    const among =
+      pointed && specs ? (specs.of[0].includes(pointed) ? specs.main : specs.over) : null;
+    const over: PointsOver | null = pointed
+      ? {
+          points: points.get(pointed.index),
+          paint:
+            (among?.series.length ?? 1) > 1
+              ? { ...paintOf(pointed.colour, pointed.accent), accent: pointed.accent }
+              : null,
+        }
+      : null;
     const pills = (['min', 'max'] as const)
       .map((pick): Pill[] => {
         const point = peaks?.[pick];
@@ -2268,6 +2311,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
               inRow,
               height: rowTall,
               readouts: fit && readouts ? { fit, columns, points, tall } : null,
+              over,
             })
           : nothing
       }
@@ -2572,12 +2616,10 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     const stretches: Stretch[] = marks.map((m) => ({ from: m.from, to: m.to, colour: m.tone }));
     const columned = bars ? drawn : drawn.filter((d) => d.kind === 'columns');
     const lined = bars ? [] : drawn.filter((d) => d.kind !== 'columns');
-    // the columns style stacks two series' columns or more: a stack's column is no series' own
-    const stacked = style.preset === 'columns' && columned.length > 1;
     // each series in the unit its figures are written in, its scale from zero where its quantity starts there: series of
     // one unit share a scale, another unit's stand on one of their own (the engine's)
     const asSeries = (d: Drawn, slots: boolean): ChartSeries => {
-      const highlight = slots && stacked ? undefined : extremesAsked(d.item);
+      const highlight = marksPoints(d, drawn.length, style) ? extremesAsked(d.item) : undefined;
       return {
         unit: d.scale.unit,
         zero:
@@ -2831,7 +2873,8 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
    * state) at the largest readout size that holds with what goes beside it — its change on the period before, the
    * pills at the row's end (the marked windows', a lone series' lowest and highest points: a row each way), each in
    * the longest of its forms the room holds, gone where none does — or, for two or three series, the legend's lines,
-   * each reading at its end; or a readout a series (#264).
+   * each reading at its end, a series' lowest and highest points on a line over them (#268); or a readout a series
+   * (#264).
    */
   private valueRow(
     named: readonly Named[],
@@ -2845,6 +2888,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
       readonly inRow: boolean;
       readonly height: number;
       readonly readouts: Readouts | null;
+      readonly over: PointsOver | null;
     },
   ): TemplateResult {
     const height = shown.height > TOP ? `height:${shown.height}px` : nothing;
@@ -2852,9 +2896,20 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
       return html`<div class="ch-top" style=${height}>
         ${this.readoutsRow(named, shown.readouts)}
       </div>`;
+    const over = shown.over;
     if (shown.inRow)
       return html`<div class="ch-top" style=${height}>
-        <div class="ch-lines">${this.legendOf(named, shown.showHead)}</div>
+        <div class="ch-lines">
+          ${
+            over
+              ? this.pointsLine(
+                  over.points,
+                  this.pointsForm([over.points], this.contentWidth),
+                  over.paint,
+                )
+              : nothing
+          }${this.legendOf(named, shown.showHead)}
+        </div>
       </div>`;
     const width = this.contentWidth;
     const ruler = this.headFit.ruler;
@@ -2964,7 +3019,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
   private readoutsRow(named: readonly Named[], reads: Readouts): TemplateResult {
     const { fit, columns, points, tall } = reads;
     const room = (this.contentWidth - fit.gap * (columns - 1)) / columns;
-    const form = tall ? this.pointsForm(points, room) : POINT_FORMS;
+    const form = tall ? this.pointsForm(points.values(), room) : POINT_FORMS;
     return html`<div
       class="am-pair ch-reads ${tall ? 'is-tall' : ''}"
       style="--am-pair:${columns};--am-gap:${fit.gap}px"
@@ -2993,25 +3048,28 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     </div>`;
   }
 
-  /** A readout's points, the highest first, as many as its `form` says: both, or the first alone (2). */
+  /**
+   * A series' points, the lowest first, as a range reads and the pills' rows stand (#268), as many as its `form` says:
+   * both, or the highest alone (2) — the lowest where it asks for that one alone.
+   */
   private pointsOf(
     points: Points | undefined,
     form: number,
   ): Array<readonly ['min' | 'max', Point]> {
-    const shown = (['max', 'min'] as const).flatMap((pick) => {
+    const shown = (['min', 'max'] as const).flatMap((pick) => {
       const point = points?.[pick];
       return point ? [[pick, point] as const] : [];
     });
-    return form === 2 ? shown.slice(0, 1) : shown;
+    return form === 2 ? shown.slice(-1) : shown;
   }
 
   /**
-   * The longest form of the readouts' points every readout's `room` holds, one for them all: each figure with its time
-   * (0), the figures alone (1), the highest alone (2); none (3) where not even that holds.
+   * The longest form of the series' points every one's `room` holds, one for them all: each figure with its time (0),
+   * the figures alone (1), the highest alone (2); none (3) where not even that holds.
    */
-  private pointsForm(points: ReadonlyMap<number, Points>, room: number): number {
+  private pointsForm(points: Iterable<Points | undefined>, room: number): number {
     const ruler = this.headFit.ruler;
-    const wide = (shown: Points, form: number): number =>
+    const wide = (shown: Points | undefined, form: number): number =>
       this.pointsOf(shown, form).reduce(
         (sum, [, point], k) =>
           sum +
@@ -3021,20 +3079,25 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
           (form === 0 ? POINT_TIME + ruler.width('ch-ext > ch-ext__time', point.time) : 0),
         0,
       );
-    return (
-      [0, 1, 2].find((form) => [...points.values()].every((shown) => wide(shown, form) <= room)) ??
-      POINT_FORMS
-    );
+    const all = [...points];
+    return [0, 1, 2].find((form) => all.every((shown) => wide(shown, form) <= room)) ?? POINT_FORMS;
   }
 
   /**
-   * The line under a readout of its points (#264), led by their glyphs — "↑ 5.4 kW 13:00  ↓ 0.2 kW 04:00" — each
-   * figure in its band's ink past a threshold; their words whole for a reader. Empty, it keeps its 16.
+   * The line of a series' points (#264), led by their glyphs — "↓ 0.2 kW 04:00  ↑ 5.4 kW 13:00" — each figure in its
+   * band's ink past a threshold; their words whole for a reader. Empty, it keeps its 16. Under a readout its glyphs
+   * are the text's; over the legend's lines (#268, `paint`) its glyphs and figures wear the colours of the series' dots.
    */
-  private pointsLine(points: Points | undefined, form: number): TemplateResult {
+  private pointsLine(
+    points: Points | undefined,
+    form: number,
+    paint?: PointsOver['paint'],
+  ): TemplateResult {
     const shown = form < POINT_FORMS ? this.pointsOf(points, form) : [];
     return html`<p
-      class="ch-ext"
+      class="ch-ext ${paint === undefined ? '' : 'is-toned'} ${paint?.className ?? ''}"
+      data-accent=${paint?.accent ?? nothing}
+      style=${paint?.style ?? nothing}
       aria-label=${
         shown.length
           ? this.pointsOf(points, 0)
@@ -3045,7 +3108,8 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     >
       ${shown.map(
         ([pick, point]) =>
-          html`<span class="ch-ext__part"
+          html`<span
+            class="ch-ext__part ${paint === null ? `fv-tone--${pick === 'max' ? 'danger' : 'ok'}` : ''}"
             >${glyph(pick === 'max' ? 'up' : 'down')}<span
               class="ch-ext__figure"
               data-ink=${point.ink ?? nothing}

@@ -2372,15 +2372,24 @@ reads "—" there; a slot that knew part of its time reads that part.
   On the plot, dots alone, never words (they would meet the lines and the bubble): a lone series' in the ok and the
   danger tones, each of several in its own ink (its band's where a threshold claims the point, as its line there),
   ringed in the card's colour so it reads on its line. Columns light the two (the rest go quiet) with their figures over
-  them, as a lone bar chart does; a stack of columns marks none. When a point was is said in the house's time format,
-  with its weekday on a window longer than a day, its date past a week, its date alone for a slot of a day.
+  them, as a lone bar chart does; a stack of columns marks none, and its readouts keep no room for them. A flat
+  series' lowest is its highest: one point, marked and said once, as its highest. When a point was is said in the
+  house's time format, with its weekday on a window longer than a day, its date past a week, its date alone for a slot
+  of a day.
 - **Said in the row.** A lone series says its points as pills at the row's end, a row each way: the marked window and
   the point of its kind side by side ("Cheapest …" beside "Low …"), each led by its glyph (the chevron up or down, in
   its tone's ink) where a window's pill has its dot, in one of four forms every pill shares, longest first: "High 5.4
   kW · 13:00", "5.4 kW · 13:00", "5.4 kW", "5.4". Under a readout they are a 16 line, 12/500 in the secondary ink,
-  each figure 12/600 in the text's (its band's past a threshold) after its glyph, the highest first, the times giving
-  way first, then the lowest; one form for every readout. The words whole go to a reader, and into the chart's spoken
-  label.
+  each figure 12/600 in the text's (its band's past a threshold) after its glyph, the lowest first (1.27: as a range
+  reads and the pills' rows stand), the times giving way first, then the lowest; one form for every readout. The words
+  whole go to a reader, and into the chart's spoken label.
+- **Beside a series of states** (1.27, #268). A strip is no series the points count: a lone series of numbers keeps its
+  pills beside a series of states. Where the row is the legend's lines (two or three series), the first series that
+  marks its points says them on one line over them — "↓ 18.6 °C 17:25  ↑ 21.5 °C 21:00", the 16 line of a readout's,
+  8 over the lines, the times giving way first, then the lowest — its glyphs and figures in its dots' colours: the ok
+  and the danger tones on the plot's lone line, else the series' own (a band's ink past a threshold wins). Two lines
+  and it stand in the row's 64; a third takes 16 from the plot, the card its height.
+- **The card's thresholds** colour the series written in the lead's unit — in no unit, the series of no unit alone.
 - **A readout each** (`readouts: true`, the full card with its head over two series of numbers or more): the several
   sensors' row (§ Several sensors) in the value row, in place of the legend: equal columns, three to a line at most
   (four series two lines of two, five and six two of three), a 36 hairline between two of a line, none before a
