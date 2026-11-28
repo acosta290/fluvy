@@ -45,6 +45,8 @@ gap: 40
 start: 1
 show_indicators: true
 loop: false
+indicators: dots
+auto_height: false
 remember: session
 autoplay: 0
 # color:
@@ -73,6 +75,8 @@ cards:
 | `start` | `1` | The page the card opens on, counted from 1. 1 or more. |
 | `show_indicators` | `true` | Shows the page marks under the cards, each a button to its page. |
 | `loop` | `false` | Goes round from the last page to the first, and back. |
+| `indicators` | `dots` | What each page mark is: a bar, the page’s icon, or its icon with its name under it. `dots` (Bar) · `icons` · `labels` (Names). |
+| `auto_height` | `false` | Makes the card as tall as the page in view, following it as it turns and as it grows; off, as tall as its tallest page. |
 | `remember` | `session` | Where the page it was left on is kept: this tab while it is open, or nowhere. `session` (While the tab is open) · `off`. |
 | `autoplay` | `0` | Turns to the next page by itself every this many seconds; 0, only a person turns it. 0 to 3600. |
 | `cards` |  | The cards it holds, one a page: any card, Fluvy’s or not. |
@@ -144,12 +148,30 @@ cards:
   - type: custom:fluvy-energy-flow-card
 ```
 
+```yaml
+# each page mark the page's icon and its name, the card as tall as the page in view
+type: custom:fluvy-swipe-card
+indicators: labels  # icons: the icons alone; dots (the default): the bars
+auto_height: true
+cards:
+  - type: custom:fluvy-thermostat-card
+    entity: climate.living_room  # its mark: the entity's icon and name
+  - type: custom:fluvy-camera-card
+    entity: camera.driveway
+    page:  # the page's own words, which the card never reads
+      name: Drive
+      icon: mdi:car
+```
+
 - `style: card` (the default) holds the cards on one surface; `plain` leaves each its own.
 - `columns` shows up to four side by side, as many as the width holds (148 px each at least).
 - A drag that starts on a ruler, a dial, a map or a sideways row is theirs, as is one on anything marked
   `data-swipe="off"`.
 - Autoplay waits while a finger or the pointer is on it, and never runs with reduced motion.
-- The card is as tall as its tallest page, so turning never moves what is under it.
+- A page's mark says the page's own `page` words, else its card's title or name and icon, else its entity's or its
+  area's; where the marks would not fit, the counter takes their place.
+- The card is as tall as its tallest page, so turning never moves what is under it; `auto_height: true` follows the
+  page in view instead, easing to each.
 
 <details>
 <summary>Older names the card still reads</summary>

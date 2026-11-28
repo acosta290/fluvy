@@ -266,6 +266,10 @@ let UNTITLED: CSSStyleSheet | undefined;
 
 let defining: Promise<unknown> | undefined;
 
+/** A card's config without one of its keys. */
+export const without = (card: object, key: string): LovelaceCardConfig =>
+  Object.fromEntries(Object.entries(card).filter(([name]) => name !== key)) as LovelaceCardConfig;
+
 /**
  * Home Assistant's stack editor (a tab a card, its picker, copy, cut, move and delete, the code view), defined by its
  * stack card's own `getConfigElement` once the card helpers have asked for a stack — those a page that opened on
@@ -295,13 +299,22 @@ class CardList {
   /** The stack editor, made once it is defined, and the config it was last asked to take. */
   private made: StackEditor | undefined;
   private asked: LovelaceCardConfig | undefined;
+  /** The cards as the config holds them, and as the stack editor was handed them (`own`), place by place. */
+  private whole: readonly unknown[] = [];
+  private handed: readonly unknown[] = [];
   /** It holds the cards: it took the config it was last asked to. Else the form's code field edits them. */
   holds = false;
 
+  /**
+   * `own`: a key each card carries that is its holder's and no card's (the Swipe card's `page`). The stack editor
+   * never sees it — a card's own editor would refuse the key, or drop it — and each card has it again as it comes
+   * back.
+   */
   constructor(
     readonly key: ListKey,
     private readonly write: (next: LovelaceCardConfig) => void,
     private readonly config: () => LovelaceCardConfig | undefined,
+    private readonly own?: string,
   ) {}
 
   /** The stack editor while it holds the cards. */
@@ -322,13 +335,28 @@ class CardList {
     const stack = (event as CustomEvent<{ config?: LovelaceCardConfig }>).detail?.config;
     const cards: unknown = stack?.['cards'];
     if (!config || !Array.isArray(cards)) return;
-    const next: LovelaceCardConfig = { ...config, [this.key]: cards };
+    const next: LovelaceCardConfig = { ...config, [this.key]: this.back(cards) };
     // no cards for a head is no head of cards: the key leaves the config, as a default would
     if (this.key === 'head_cards' && !cards.length) delete next[this.key];
     if (typeof stack?.['title'] === 'string' && stack['title']) next['title'] = stack['title'];
     else delete next['title'];
     this.write(next);
   };
+
+  /**
+   * The cards the stack editor hands back, each with what is its holder's (`own`) again: the card it was handed, moved
+   * or not, is the same object still, and one it wrote anew stands where the one it was edited from stood.
+   */
+  private back(cards: readonly LovelaceCardConfig[]): readonly unknown[] {
+    const { own, whole, handed } = this;
+    if (!own) return cards;
+    return cards.map((card, at) => {
+      const was = handed.indexOf(card);
+      const edited = cards.length === handed.length && !cards.includes(handed[at] as never);
+      const kept = (whole[was < 0 && edited ? at : was] as LovelaceCardConfig | undefined)?.[own];
+      return kept === undefined ? card : { ...card, [own]: kept };
+    });
+  }
 
   /** Each config is its to take or to refuse: cards it cannot hold are the code field's, until they are mended. */
   take(config: LovelaceCardConfig, hass: HomeAssistant | undefined, lovelace: unknown): void {
@@ -339,11 +367,18 @@ class CardList {
     if (config === this.asked) return;
     this.asked = config;
     const title = config['title'];
+    const { own } = this;
+    this.whole = (config[this.key] as unknown[] | undefined) ?? [];
+    this.handed = own
+      ? this.whole.map((card) =>
+          typeof card === 'object' && card && own in card ? without(card, own) : card,
+        )
+      : this.whole;
     try {
       stack.setConfig({
         type: 'vertical-stack',
         ...(typeof title === 'string' && title ? { title } : {}),
-        cards: (config[this.key] as unknown[] | undefined) ?? [],
+        cards: this.handed,
       });
       this.holds = true;
     } catch {
@@ -371,6 +406,8 @@ class CardList {
 export class FluvyExpanderEditor extends FluvyRowsEditor {
   /** The lists of cards it edits in Home Assistant's stack editor, in its order (the Swipe card's has one). */
   static cardLists: readonly ListKey[] = LISTS;
+  /** A key each of those cards carries that is the holder's own (the Swipe card's `page`): see `CardList`. */
+  static ownKey: string | undefined = undefined;
 
   static override properties = {
     ...FluvyRowsEditor.properties,
@@ -394,6 +431,7 @@ export class FluvyExpanderEditor extends FluvyRowsEditor {
         key,
         (next) => this.commit(next),
         () => this.config,
+        (this.constructor as typeof FluvyExpanderEditor).ownKey,
       ),
   );
 
@@ -455,6 +493,11 @@ export class FluvyExpanderEditor extends FluvyRowsEditor {
       : [s(this.hass, 'editor.cards')];
   }
 
+  /** What a list shows of its own over its cards, under its words (the Swipe card's: each page's own words). */
+  protected listOwn(): TemplateResult | typeof nothing {
+    return nothing;
+  }
+
   protected override render(): TemplateResult | typeof nothing {
     const form = super.render();
     const config = this.config;
@@ -468,7 +511,7 @@ export class FluvyExpanderEditor extends FluvyRowsEditor {
       const [title, helper] = this.listWords(list.key);
       return html`<div class="list">
         <p class="list__title">${title}</p>
-        ${helper ? html`<p class="list__helper">${helper}</p>` : nothing}
+        ${helper ? html`<p class="list__helper">${helper}</p>` : nothing} ${this.listOwn()}
         ${
           folded
             ? html`<div class="more">

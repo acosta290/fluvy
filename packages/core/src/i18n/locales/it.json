@@ -3219,7 +3219,9 @@
     "editor.remember": "Ricorda la pagina",
     "editor.o_session": "Per questa sessione del browser",
     "editor.autoplay": "Sfoglia da sola ogni (secondi)",
-    "editor.autoplay_helper": "0: la sfoglia solo una persona. Attende finché un dito, il puntatore o il focus è su di essa"
+    "editor.autoplay_helper": "0: la sfoglia solo una persona. Attende finché un dito, il puntatore o il focus è su di essa",
+    "editor.indicators": "Segni di pagina come",
+    "editor.auto_height": "Alta quanto la pagina in vista"
   },
   "web": {
     "card": "Pagina web",

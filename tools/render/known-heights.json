@@ -890,6 +890,13 @@
       "reason": "the Energy dashboard's batteries (live): one is declared"
     },
     {
+      "frame": "swipe-pages/As tall as the page · a short one",
+      "tag": "fluvy-swipe-card",
+      "declared": 684,
+      "drawn": 140,
+      "reason": "auto_height (#286): as tall as the page in view, the person's choice, here a compact tile; it declares its tallest page, so a column never overflows"
+    },
+    {
       "frame": "unavailable/3D printer",
       "tag": "fluvy-printer-card",
       "declared": 528,

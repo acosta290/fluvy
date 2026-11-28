@@ -3219,7 +3219,9 @@
     "editor.remember": "Lembrar a página",
     "editor.o_session": "Enquanto a aba estiver aberta",
     "editor.autoplay": "Passar sozinho a cada (segundos)",
-    "editor.autoplay_helper": "0: só uma pessoa passa. Espera enquanto um dedo, o ponteiro ou o foco estiver nele"
+    "editor.autoplay_helper": "0: só uma pessoa passa. Espera enquanto um dedo, o ponteiro ou o foco estiver nele",
+    "editor.indicators": "Marcas de página como",
+    "editor.auto_height": "Da altura da página à vista"
   },
   "web": {
     "card": "Página web",

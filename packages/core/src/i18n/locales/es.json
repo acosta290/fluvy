@@ -3219,7 +3219,9 @@
     "editor.remember": "Recordar la página",
     "editor.o_session": "Mientras la pestaña esté abierta",
     "editor.autoplay": "Pasar sola cada (segundos)",
-    "editor.autoplay_helper": "0: solo una persona la pasa. Espera mientras un dedo, el puntero o el foco estén sobre ella"
+    "editor.autoplay_helper": "0: solo una persona la pasa. Espera mientras un dedo, el puntero o el foco estén sobre ella",
+    "editor.indicators": "Marcas de página como",
+    "editor.auto_height": "Tan alta como la página a la vista"
   },
   "web": {
     "card": "Página web",

@@ -3509,7 +3509,9 @@
     "editor.remember": "记住页面",
     "editor.o_session": "标签页打开期间",
     "editor.autoplay": "自动翻页间隔（秒）",
-    "editor.autoplay_helper": "0：仅由人翻页。手指、指针或焦点在其上时暂停"
+    "editor.autoplay_helper": "0：仅由人翻页。手指、指针或焦点在其上时暂停",
+    "editor.indicators": "页标显示为",
+    "editor.auto_height": "高度随当前页面"
   },
   "web": {
     "card": "网页",

@@ -3219,7 +3219,9 @@
     "editor.remember": "ページを記憶",
     "editor.o_session": "タブを開いている間",
     "editor.autoplay": "自動でめくる間隔（秒）",
-    "editor.autoplay_helper": "0：人がめくるときだけ。指、ポインター、フォーカスがある間は待ちます"
+    "editor.autoplay_helper": "0：人がめくるときだけ。指、ポインター、フォーカスがある間は待ちます",
+    "editor.indicators": "ページマークの形式",
+    "editor.auto_height": "表示中のページの高さに合わせる"
   },
   "web": {
     "card": "Webページ",

@@ -53,11 +53,14 @@ export const swipeStops = (config: LovelaceCardConfig, cards: number, columns: n
   config['loop'] === true ? (cards > columns ? cards : 1) : Math.max(1, cards - columns + 1);
 
 /**
- * The page marks' row: on the surface 44 that take the 20 under its cards (24 more), on the page 44 under them; none
- * where it has one stop, or where `show_indicators: false`.
+ * The page marks' row: on the surface 44 that take the 20 under its cards (24 more), on the page 44 under them, and 20
+ * more where each says its page's name under its icon (`indicators: labels`, #286); none where it has one stop, or
+ * where `show_indicators: false`.
  */
 export const swipeMarks = (config: LovelaceCardConfig, stops: number): number =>
-  config['show_indicators'] === false || stops < 2 ? 0 : plain(config) ? 44 : 24;
+  config['show_indicators'] === false || stops < 2
+    ? 0
+    : (plain(config) ? 44 : 24) + (config['indicators'] === 'labels' ? 20 : 0);
 
 /** A card of another maker, which declares no height: counted as a head (the 44 in a card's 20 and 20). */
 const OTHER = 84;

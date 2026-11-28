@@ -3219,7 +3219,9 @@
     "editor.remember": "Mémoriser la page",
     "editor.o_session": "Tant que l’onglet est ouvert",
     "editor.autoplay": "Tourner seule toutes les (secondes)",
-    "editor.autoplay_helper": "0 : seule une personne la fait tourner. Attend tant qu’un doigt, le pointeur ou le focus est dessus"
+    "editor.autoplay_helper": "0 : seule une personne la fait tourner. Attend tant qu’un doigt, le pointeur ou le focus est dessus",
+    "editor.indicators": "Repères de page en",
+    "editor.auto_height": "Aussi haute que la page affichée"
   },
   "web": {
     "card": "Page web",

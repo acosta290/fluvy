@@ -76,10 +76,11 @@ type Card = FluvySwipeCard & {
 async function drawn(
   config: Record<string, unknown> = { cards: PAGES },
   width = 360,
+  states: readonly HassEntity[] = [],
 ): Promise<{ card: Card; root: ShadowRoot }> {
   const card = document.createElement('fluvy-swipe-card') as Card;
   card.setConfig({ type: TYPE, remember: 'off', ...config });
-  card.hass = house();
+  card.hass = house(states);
   card.width = width;
   document.body.append(card);
   await card.updateComplete;
@@ -356,6 +357,127 @@ describe('the card', () => {
         entity,
       })),
     });
+  });
+});
+
+describe('its pages’ own words (#286)', () => {
+  const LAMPS = ['sofa', 'desk', 'hall', 'porch'].map((name) =>
+    state(`light.${name}`, 'on', {
+      friendly_name: `${name[0]?.toUpperCase()}${name.slice(1)} lamp`,
+    }),
+  );
+  /** Each mark's icon, as its glyph's name says it (none: the bar), and its name. */
+  const said = (root: ShadowRoot) =>
+    marks(root).map((mark) => ({
+      icon: mark.classList.contains('sw-mark--icon'),
+      label: mark.getAttribute('aria-label'),
+      name: mark.querySelector('.sw-mark__name')?.textContent ?? null,
+    }));
+
+  it('adds a line of names to the marks’ height where each says its page’s, the icons alone none', () => {
+    const cards = PAGES.slice(0, 2);
+    const bars = swipeHeight({ type: TYPE, cards });
+    expect(swipeHeight({ type: TYPE, cards, indicators: 'icons' })).toBe(bars);
+    expect(swipeHeight({ type: TYPE, cards, indicators: 'labels' })).toBe(bars + 20);
+    expect(swipeHeight({ type: TYPE, cards, indicators: 'labels', style: 'plain' })).toBe(
+      swipeHeight({ type: TYPE, cards, style: 'plain' }) + 20,
+    );
+    expect(swipeHeight({ type: TYPE, cards, indicators: 'labels', show_indicators: false })).toBe(
+      swipeHeight({ type: TYPE, cards, show_indicators: false }),
+    );
+  });
+
+  it('draws a page’s icon as its mark: its own, else its card’s, else its entity’s; the bar where none is read', async () => {
+    const cards = [
+      { ...PAGES[0], page: { icon: 'mdi:sofa', name: 'Lounge' } },
+      { ...PAGES[1], icon: 'mdi:desk-lamp' },
+      PAGES[2],
+      { type: 'custom:fluvy-clock-card' },
+    ];
+    const { root } = await drawn({ cards, indicators: 'icons' }, 360, LAMPS);
+    expect(said(root)).toEqual([
+      { icon: true, label: 'Lounge', name: null },
+      { icon: true, label: 'Desk lamp', name: null },
+      { icon: true, label: 'Hall lamp', name: null },
+      { icon: false, label: 'Page 4 of 4', name: null },
+    ]);
+    expect(marks(root)[0]?.title).toBe('Lounge');
+  });
+
+  it('names a page under its icon: its own words, its card’s title or name, its entity’s, else its place', async () => {
+    const cards = [
+      { ...PAGES[0], page: { name: 'Lounge' } },
+      { ...PAGES[1], name: 'Study' },
+      { type: 'custom:fluvy-chart-card', title: 'Heat', icon: 'thermo' },
+      { type: 'custom:fluvy-clock-card' },
+    ];
+    const { root } = await drawn({ cards, indicators: 'labels' }, 360, LAMPS);
+    expect(said(root).map(({ name }) => name)).toEqual(['Lounge', 'Study', 'Heat', '4']);
+    expect(root.querySelector('.sw-marks--labels')).not.toBeNull();
+  });
+
+  it('takes a page’s own words off its card before it is held: no card ever reads `page`', async () => {
+    const { card } = await drawn({ cards: [{ ...PAGES[0], page: { name: 'Lounge' } }, PAGES[1]] });
+    expect((card.children[0] as Wrapper).config).toEqual(PAGES[0]);
+  });
+
+  it('lights the icon of each page in view, and opens a page from its icon', async () => {
+    const { card, root } = await drawn({ cards: PAGES, indicators: 'icons' }, 360, LAMPS);
+    expect(lit(root)).toBe(0);
+    expect(marks(root).map((mark) => mark.tabIndex)).toEqual([0, -1, -1, -1]);
+    marks(root)[1]?.click();
+    await card.updateComplete;
+    expect(card.at_).toBe(1);
+    expect(lit(root)).toBe(1);
+    // two side by side: both pages in view lit, a mark a page though the row has three stops
+    const pair = await drawn({ cards: PAGES, indicators: 'icons', columns: 2 }, 1000, LAMPS);
+    expect(marks(pair.root)).toHaveLength(4);
+    expect(marks(pair.root).map((mark) => mark.classList.contains('is-on'))).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ]);
+    // the last page is shown by the last stop, with the page before it
+    marks(pair.root)[1]?.click();
+    await pair.card.updateComplete;
+    marks(pair.root)[3]?.click();
+    await pair.card.updateComplete;
+    expect(pair.card.at_).toBe(2);
+  });
+
+  it('gives way to the counter where the width holds fewer of them than it has pages', async () => {
+    const { root } = await drawn({ cards: [...PAGES, ...PAGES], indicators: 'icons' }, 172, LAMPS);
+    expect(marks(root)).toHaveLength(0);
+    expect(root.querySelector('.sw-count')?.textContent?.trim()).toBe('1 / 8');
+    // a name's least share is 64: four of them in half a section's 172 do not fit
+    const named = await drawn({ cards: PAGES, indicators: 'labels' }, 172, LAMPS);
+    expect(marks(named.root)).toHaveLength(0);
+    expect(
+      marks((await drawn({ cards: PAGES, indicators: 'labels' }, 360, LAMPS)).root),
+    ).toHaveLength(4);
+  });
+
+  it('reads a word it does not know as the bars', async () => {
+    const { root } = await drawn({ cards: PAGES, indicators: 'stars' }, 360, LAMPS);
+    expect(said(root).every(({ icon }) => !icon)).toBe(true);
+    expect(marks(root)[1]?.getAttribute('aria-label')).toBe('Page 2 of 4');
+  });
+});
+
+describe('as tall as the page in view (auto_height, #286)', () => {
+  it('stands each page at its own height, never at the tallest it has shown, and declares its tallest still', async () => {
+    const { card, root } = await drawn({ cards: PAGES, auto_height: true });
+    const track = root.querySelector('.sw-track') as HTMLElement;
+    expect(track.classList.contains('is-auto')).toBe(true);
+    marks(root)[2]?.click();
+    await card.updateComplete;
+    expect(card.style.getPropertyValue('--sw-tallest')).toBe('');
+    expect(swipeHeight({ type: TYPE, cards: PAGES, auto_height: true })).toBe(
+      swipeHeight({ type: TYPE, cards: PAGES }),
+    );
+    const today = await drawn({ cards: PAGES });
+    expect(today.root.querySelector('.sw-track')?.classList.contains('is-auto')).toBe(false);
   });
 });
 

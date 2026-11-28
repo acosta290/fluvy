@@ -3522,7 +3522,9 @@
     "editor.remember": "Husk siden",
     "editor.o_session": "Mens fanen er åben",
     "editor.autoplay": "Skift side af sig selv hvert (sekunder)",
-    "editor.autoplay_helper": "0: kun en person skifter side. Den venter, mens en finger, markøren eller fokus er på den"
+    "editor.autoplay_helper": "0: kun en person skifter side. Den venter, mens en finger, markøren eller fokus er på den",
+    "editor.indicators": "Sidemarkeringer som",
+    "editor.auto_height": "Så højt som den viste side"
   },
   "template": {
     "card": "Skabelon",

@@ -3635,7 +3635,9 @@
     "editor.remember": "記住頁面",
     "editor.o_session": "分頁開啟期間",
     "editor.autoplay": "自動翻頁間隔（秒）",
-    "editor.autoplay_helper": "0：只由人手動翻頁。手指、游標或焦點停留在上面時會暫停"
+    "editor.autoplay_helper": "0：只由人手動翻頁。手指、游標或焦點停留在上面時會暫停",
+    "editor.indicators": "頁面指示點顯示為",
+    "editor.auto_height": "高度隨目前頁面"
   },
   "template": {
     "card": "範本",

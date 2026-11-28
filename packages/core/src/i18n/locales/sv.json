@@ -3522,7 +3522,9 @@
     "editor.remember": "Kom ihåg sidan",
     "editor.o_session": "Medan fliken är öppen",
     "editor.autoplay": "Bläddra automatiskt var (sekunder)",
-    "editor.autoplay_helper": "0: bara en person bläddrar. Den väntar medan ett finger, pekaren eller fokus är på den"
+    "editor.autoplay_helper": "0: bara en person bläddrar. Den väntar medan ett finger, pekaren eller fokus är på den",
+    "editor.indicators": "Sidmarkeringar som",
+    "editor.auto_height": "Lika högt som sidan som visas"
   },
   "template": {
     "card": "Mall",

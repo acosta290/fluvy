@@ -3349,7 +3349,9 @@
     "editor.remember": "Oldal megjegyzése",
     "editor.o_session": "Amíg a lap nyitva van",
     "editor.autoplay": "Magától lapoz ennyi másodpercenként",
-    "editor.autoplay_helper": "0: csak ember lapozza. Vár, amíg ujj, mutató vagy fókusz van rajta"
+    "editor.autoplay_helper": "0: csak ember lapozza. Vár, amíg ujj, mutató vagy fókusz van rajta",
+    "editor.indicators": "Oldaljelek megjelenése",
+    "editor.auto_height": "Olyan magas, mint a látható oldal"
   },
   "web": {
     "card": "Weboldal",

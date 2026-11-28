@@ -22358,6 +22358,25 @@
           "default": false
         },
         {
+          "key": "indicators",
+          "label": "Page marks as",
+          "does": "What each page mark is: a bar, the page’s icon, or its icon with its name under it.",
+          "type": "choice",
+          "default": "dots",
+          "values": {
+            "dots": "Bar",
+            "icons": "Icons",
+            "labels": "Names"
+          }
+        },
+        {
+          "key": "auto_height",
+          "label": "As tall as the page in view",
+          "does": "Makes the card as tall as the page in view, following it as it turns and as it grows; off, as tall as its tallest page.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "remember",
           "label": "Remember the page",
           "does": "Where the page it was left on is kept: this tab while it is open, or nowhere.",

@@ -657,10 +657,14 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'stat-tiles.entity': 'An entity whose value stands large over the tiles.',
   'template.name_lines':
     'Lets the tile’s name take two lines where one would cut it, the tile a line taller.',
+  'swipe.auto_height':
+    'Makes the card as tall as the page in view, following it as it turns and as it grows; off, as tall as its tallest page.',
   'swipe.autoplay':
     'Turns to the next page by itself every this many seconds; 0, only a person turns it.',
   'swipe.cards': 'The cards it holds, one a page: any card, Fluvy’s or not.',
   'swipe.columns': 'How many of its cards stand side by side, as many as the width holds.',
+  'swipe.indicators':
+    'What each page mark is: a bar, the page’s icon, or its icon with its name under it.',
   'swipe.remember': 'Where the page it was left on is kept: this tab while it is open, or nowhere.',
   'template.secondary': 'The line under the name: a keyword, your own words, or a template.',
   'thermostat.focus':

@@ -3219,7 +3219,9 @@
     "editor.remember": "Sayfayı hatırla",
     "editor.o_session": "Sekme açık kaldıkça",
     "editor.autoplay": "Kendiliğinden çevir, her (saniye)",
-    "editor.autoplay_helper": "0: yalnızca kişi çevirir. Üzerinde parmak, imleç ya da odak varken bekler"
+    "editor.autoplay_helper": "0: yalnızca kişi çevirir. Üzerinde parmak, imleç ya da odak varken bekler",
+    "editor.indicators": "Sayfa işaretleri şöyle",
+    "editor.auto_height": "Görünen sayfa kadar yüksek"
   },
   "web": {
     "card": "Web sayfası",

@@ -3219,7 +3219,9 @@
     "editor.remember": "Pagina onthouden",
     "editor.o_session": "Zolang het tabblad open is",
     "editor.autoplay": "Zelf omslaan elke (seconden)",
-    "editor.autoplay_helper": "0: alleen een persoon slaat om. Wacht zolang een vinger, de aanwijzer of de focus erop staat"
+    "editor.autoplay_helper": "0: alleen een persoon slaat om. Wacht zolang een vinger, de aanwijzer of de focus erop staat",
+    "editor.indicators": "Paginamarkeringen als",
+    "editor.auto_height": "Zo hoog als de getoonde pagina"
   },
   "web": {
     "card": "Webpagina",

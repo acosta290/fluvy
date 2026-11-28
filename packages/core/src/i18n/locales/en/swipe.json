@@ -18,6 +18,8 @@
     "editor.remember": "Remember the page",
     "editor.o_session": "While the tab is open",
     "editor.autoplay": "Turn by itself every (seconds)",
-    "editor.autoplay_helper": "0: only a person turns it. It waits while a finger, the pointer or the focus is on it"
+    "editor.autoplay_helper": "0: only a person turns it. It waits while a finger, the pointer or the focus is on it",
+    "editor.indicators": "Page marks as",
+    "editor.auto_height": "As tall as the page in view"
   }
 }

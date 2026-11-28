@@ -4776,6 +4776,19 @@ pages in view and the next one on each side hold their cards.
   surface's padding at each side, a target at its end keeping its glyph on the column's edge; on the page the row is 44 under
   them, in the ink the page's background asks for (the lit bar the page's ink over a background, the accent without
   one). `show_indicators: false` draws none, and one stop draws none.
+- **Marks that say their page (1.27, #286).** `indicators: icons` makes each mark its page's icon (20, in the
+  secondary ink; a page in view lit in the card's colour, as the lit bar), a mark a page that shows, so two side by
+  side light two, and a tap goes to the stop that shows its page first; `labels` adds the page's name under its icon,
+  4 under it in 12/500 on its 16 line (the rounds' names), to its ellipsis in its share of the column (64 to 96 a mark;
+  the lit one's name in the text's ink), the row 20 taller and kept in the column on the surface, so no name comes
+  near its edge. A page with no icon to read keeps its bar. Its name is the mark's, read aloud and shown under the
+  pointer. Where the width holds fewer of them than it has pages (a target each, a name's 64), the counter stands in,
+  as for the bars. `dots`, the bars, is the default.
+- **A page's own words.** What a mark says of its page is the page's own (`page: { name, icon }` beside its card in
+  `cards`, a key of the Swipe card's that it takes off before the card is held, so no card ever reads it), else what
+  the card says where it can be read (its title or its name, its icon), else its entity's (watched, so a lamp's
+  glyph follows it), else its area's; a template is its own card's to render and is not read. With none, the bar and
+  "Page 2 of 4".
 - **The counter.** Where the width holds fewer targets than there are stops (seven fit a phone's column, three half a
   section), the marks give way to "3 / 12" (13/600, tabular, in the secondary ink) between a turn back and a turn on:
   chevrons of 20 in targets of 44, no round of their own, in the marks' room, so the card keeps its height; a turn
@@ -4820,12 +4833,20 @@ pages in view and the next one on each side hold their cards.
   pages has stood at its width (a shorter page leaves room under its card, top-aligned), so turning a page never moves
   what is under it. A card with no surface held on the surface keeps the surface's 20 round it: 40 taller than it
   declares, the one drift a config cannot say.
+- **As tall as the page in view (`auto_height`, 1.27, #286).** The row stands as tall as the page it shows (the
+  tallest of those in view, side by side), read as it comes into view and as it grows after it is drawn (a chart
+  that loads), never from the house; the change is eased in the Expander's fold (240 ms), at once with reduced motion,
+  so what is under the card moves once a turn. A page counts as at rest by its width alone, however much of it the
+  shorter row shows on the way. It declares its tallest page still: a column planned for it never overflows.
 - **Colour.** `color` is the lit mark's, and that of the cards of Fluvy's it holds that name none; `card_color`,
   `card_opacity` (see-through: one blur, its cards draw no box) and `card_border` are the surface's.
 - **Editor.** Fluvy's form: the style and the cards side by side; with two cards or more, the room between them, the
-  page it opens on, the marks, going round, where it is remembered and its clock; the colours, and the surface's own on a
-  surface. Under it the cards in Home Assistant's stack editor, a tab a page ("Cards", "One a page, in this order"),
-  the Expander's own editor with its one list; the code field where that editor is not to be had.
+  page it opens on, the marks and what they are, its height, going round, where it is remembered and its clock; the
+  colours, and the surface's own on a surface. Under it the cards in Home Assistant's stack editor, a tab a page
+  ("Cards", "One a page, in this order"), the Expander's own editor with its one list; the code field where that
+  editor is not to be had. Where something draws its pages' words, a row a page over the stack editor, numbered as
+  its tabs are, holds each page's name and icon (`page`): the stack editor never sees the key, and each card has it
+  again as it comes back, edited, moved or not.
 - Its chunk is its own (`swipe`, which reaches the Expander's for `held.ts`), its editor with the Expander's
   (`expander-editor`): every page carries only its name, its height and the figures that height is counted with
   (`swipe-family.ts`).

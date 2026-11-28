@@ -3634,7 +3634,9 @@
     "editor.remember": "Zapamiętaj stronę",
     "editor.o_session": "Do zamknięcia karty przeglądarki",
     "editor.autoplay": "Przewijaj sama co (sekundy)",
-    "editor.autoplay_helper": "0: przewija tylko człowiek. Czeka, dopóki jest na niej palec, kursor lub fokus"
+    "editor.autoplay_helper": "0: przewija tylko człowiek. Czeka, dopóki jest na niej palec, kursor lub fokus",
+    "editor.indicators": "Znaczniki stron jako",
+    "editor.auto_height": "Wysoka jak widoczna strona"
   },
   "web": {
     "card": "Strona WWW",

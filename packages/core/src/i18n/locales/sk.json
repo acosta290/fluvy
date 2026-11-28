@@ -3568,7 +3568,9 @@
     "editor.remember": "Pamätať si stranu",
     "editor.o_session": "Kým je stránka otvorená",
     "editor.autoplay": "Listovať samo každých (sekúnd)",
-    "editor.autoplay_helper": "0: listuje iba človek. Čaká, kým je na nej prst, ukazovateľ alebo fokus"
+    "editor.autoplay_helper": "0: listuje iba človek. Čaká, kým je na nej prst, ukazovateľ alebo fokus",
+    "editor.indicators": "Značky strán ako",
+    "editor.auto_height": "Vysoká ako zobrazená strana"
   },
   "web": {
     "card": "Webová stránka",

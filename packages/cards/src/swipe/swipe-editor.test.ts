@@ -149,11 +149,84 @@ describe('the swipe card’s editor', () => {
       columns: '1',
       gap: 40,
       show_indicators: true,
+      indicators: 'dots',
+      auto_height: false,
       loop: false,
       start: 1,
       remember: 'session',
       autoplay: 0,
     });
     expect(defaults({ type: TYPE, style: 'plain' }, HOUSE)?.['gap']).toBe(16);
+  });
+});
+
+describe('its pages’ own words in the editor (#286)', () => {
+  const ICONS = { cards: CARDS, indicators: 'icons' };
+  /** The rows of the pages' own words over the stack editor, as their forms hold them. */
+  const pageRows = (editor: FluvyRowsEditor) =>
+    [
+      ...editor.shadowRoot!.querySelectorAll<HTMLElement & { data: unknown }>('.page > ha-form'),
+    ].map((form) => form.data);
+  /** A page's row says its words, as its form says them. */
+  const say = (editor: FluvyRowsEditor, at: number, value: Record<string, unknown>): void => {
+    const form = editor.shadowRoot!.querySelectorAll('.page > ha-form').item(at);
+    form.dispatchEvent(
+      new CustomEvent('value-changed', { detail: { value }, bubbles: true, composed: true }),
+    );
+  };
+
+  it('asks what its marks are only where it draws them, and its height with two cards', () => {
+    expect(shown({ cards: CARDS })).toContain('indicators');
+    expect(shown({ cards: CARDS, show_indicators: false })).not.toContain('indicators');
+    expect(shown({ cards: CARDS.slice(0, 1) })).not.toContain('indicators');
+    expect(shown({ cards: CARDS })).toContain('auto_height');
+    expect(shown({ cards: CARDS.slice(0, 1) })).not.toContain('auto_height');
+  });
+
+  it('shows a row a page for its name and its icon only where its marks draw them', async () => {
+    expect(pageRows((await edited({ cards: CARDS })).editor)).toEqual([]);
+    const { editor } = await edited({
+      ...ICONS,
+      cards: [{ ...CARDS[0], page: { name: 'Drive' } }, CARDS[1]],
+    });
+    expect(pageRows(editor)).toEqual([{ name: 'Drive' }, {}]);
+  });
+
+  it('writes a page’s words on its card, and takes them off with its last word', async () => {
+    const { editor } = await edited(ICONS);
+    let written = nextConfig(editor);
+    say(editor, 1, { name: 'Garden', icon: 'mdi:flower' });
+    expect((await written)['cards']).toEqual([
+      CARDS[0],
+      { ...CARDS[1], page: { name: 'Garden', icon: 'mdi:flower' } },
+    ]);
+    written = nextConfig(editor);
+    say(editor, 1, { name: '' });
+    expect((await written)['cards']).toEqual(CARDS);
+  });
+
+  it('never hands `page` to the stack editor, and keeps it on each card through the stack editor’s changes', async () => {
+    const lounge = { ...CARDS[0], page: { name: 'Lounge' } } as LovelaceCardConfig;
+    const { editor, stack } = await edited({ ...ICONS, cards: [lounge, CARDS[1]] });
+    const handed = stack()?.config?.['cards'] as LovelaceCardConfig[];
+    expect(handed).toEqual(CARDS);
+    // its card edited in its tab: a new object where the one it was edited from stood
+    let written = nextConfig(editor);
+    stack()?.change({ cards: [{ ...handed[0], entity: 'camera.porch' }, handed[1]] });
+    expect((await written)['cards']).toEqual([{ ...lounge, entity: 'camera.porch' }, CARDS[1]]);
+    // moved: the same object at its new place
+    const again = stack()?.config?.['cards'] as LovelaceCardConfig[];
+    written = nextConfig(editor);
+    stack()?.change({ cards: [again[1], again[0]] });
+    expect((await written)['cards']).toEqual([CARDS[1], { ...lounge, entity: 'camera.porch' }]);
+    // a card added has none of its own
+    const moved = stack()?.config?.['cards'] as LovelaceCardConfig[];
+    written = nextConfig(editor);
+    stack()?.change({ cards: [...moved, { type: 'custom:fluvy-clock-card' }] });
+    expect((await written)['cards']).toEqual([
+      CARDS[1],
+      { ...lounge, entity: 'camera.porch' },
+      { type: 'custom:fluvy-clock-card' },
+    ]);
   });
 });
