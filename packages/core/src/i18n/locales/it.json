@@ -696,6 +696,10 @@
     "head_end_helper": "Automatico: l’interruttore della stanza; con le righe, un badge che dice quante sono accese",
     "sheet_dial": "Manopola nei dettagli",
     "sheet_dial_helper": "Invariato, quello di tutti i dettagli nelle impostazioni di Fluvy",
+    "sections": "Parti, in ordine",
+    "section_head": "Intestazione",
+    "buttons": "Pulsanti",
+    "confirm": "Chiedi prima",
     "stretch": "Alta quanto la sua riga"
   },
   "strategy": {
@@ -3441,7 +3445,6 @@
     "editor.show_limit": "Segna il limite di carica",
     "editor.show_status": "Mostra la riga sotto la batteria",
     "editor.control": "Comando",
-    "editor.confirm": "Chiedi prima",
     "editor.show_tyres": "Mostra i pneumatici",
     "editor.low_range": "Autonomia bassa sotto",
     "editor.stale_after": "Segnala dati non aggiornati dopo (min)",
@@ -3510,8 +3513,6 @@
     "editor.show_hero": "Mostra la batteria",
     "editor.image_size": "Dimensione dell’immagine",
     "editor.image_size_helper": "Una parte della larghezza della scheda, come 50%, o un’altezza, come 120px",
-    "editor.sections": "Parti, in ordine",
-    "editor.section_head": "Intestazione",
     "editor.map_helper": "La mappa di Home Assistant con i tracker scelti, per primo quello dell’auto",
     "editor.map_auto": "Il tracker dell’auto",
     "editor.map_size": "Dimensione della mappa",

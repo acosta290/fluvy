@@ -696,6 +696,10 @@
     "head_end_helper": "Automatisch: de schakelaar van de kamer; bij rijen een badge met hoeveel er aan zijn",
     "sheet_dial": "Draaiknop in de details",
     "sheet_dial_helper": "Onaangeroerd: die van alle details, uit de instellingen van Fluvy",
+    "sections": "Onderdelen, op volgorde",
+    "section_head": "Kop",
+    "buttons": "Knoppen",
+    "confirm": "Eerst vragen",
     "stretch": "Even hoog als de rij"
   },
   "strategy": {
@@ -3441,7 +3445,6 @@
     "editor.show_limit": "Laadlimiet markeren",
     "editor.show_status": "Regel onder de accu tonen",
     "editor.control": "Bediening",
-    "editor.confirm": "Eerst vragen",
     "editor.show_tyres": "Banden tonen",
     "editor.low_range": "Laag bereik onder",
     "editor.stale_after": "Als verouderd tonen na (min)",
@@ -3510,8 +3513,6 @@
     "editor.show_hero": "Accu tonen",
     "editor.image_size": "Afbeeldingsgrootte",
     "editor.image_size_helper": "Een deel van de breedte van de kaart, zoals 50%, of een hoogte, zoals 120px",
-    "editor.sections": "Onderdelen, op volgorde",
-    "editor.section_head": "Kop",
     "editor.map_helper": "De kaart van Home Assistant zelf met de gekozen trackers, die van de auto eerst",
     "editor.map_auto": "De eigen tracker van de auto",
     "editor.map_size": "Kaartgrootte",

@@ -19,17 +19,12 @@ import {
 } from '@fluvy/core';
 import {
   addGlyphs,
-  clickPress,
   glyph,
   head,
-  holdKey,
   icon,
   listRow,
   pressCover,
-  preventMenu,
   sheetStyles,
-  startPress,
-  type PressTarget,
   type Tone,
 } from '@fluvy/ui';
 import { energyStyles } from '@fluvy/ui/styles/energy';
@@ -46,7 +41,7 @@ import {
 import { chartStyles, drawGauge, resolveGauge } from '../chart/engine/index.js';
 import { waterline } from '../chart/engine/scenes.js';
 import { HeadFit, ROW_NAME_MIN } from '../energy/head.js';
-import { statesUnder, type QuickStatePosition } from '../room/room-card.js';
+import type { QuickStatePosition } from '../room/room-card.js';
 import { MARK_LABEL, markedRuler } from '../energy/marked-ruler.js';
 import { Card, MORE_INFO, type CardEditor, type HeadConfig, type Press } from '../shared/base.js';
 import { toneOf } from '../shared/colour.js';
@@ -58,13 +53,16 @@ import { durationSeconds, when } from '../shared/job-time.js';
 import { BrokenPictures, imageEntity, imageOf } from '../shared/picture.js';
 import { Ticker, MINUTE } from '../shared/ticker.js';
 import {
-  roundOf,
-  roundsAcross,
-  roundsOf,
-  roundTap,
-  type RoundSpec,
-  type RoundsHost,
-} from '../shared/rounds.js';
+  keyCell,
+  keyStyles,
+  keysRow,
+  ownKey,
+  quickPart,
+  roundsHost,
+  type ButtonEntry,
+  type Key,
+} from '../shared/buttons.js';
+import { roundsOf, type RoundSpec, type RoundsHost } from '../shared/rounds.js';
 import { PENDING_LINE } from '../shared/templates.js';
 import { valueRow } from '../shared/value-row.js';
 import {
@@ -195,26 +193,19 @@ export const VEHICLE_ROWS: readonly VehicleRow[] = [
 ];
 const DEFAULT_ROWS: readonly VehicleRow[] = ['location', 'odometer'];
 
-/** A control as a list names it: one of the car's, or an entity of the person's own, and what the card may change of it. */
-export interface ControlEntry {
+/**
+ * A control as a list names it: one of the car's, or an entity of the person's own where it names none (#248: a switch,
+ * a button, a script, a scene — a key of theirs, `ButtonEntry`), and what the card may change of it.
+ */
+export interface ControlEntry extends ButtonEntry {
   /** One of the car's: what it reads and how it acts, the card knows. */
   readonly control?: VehicleControl;
-  /**
-   * An entity of the person's own where it names no control (#248: a switch, a button, a script, a scene): its round
-   * lit while it is on, a tap on and off where its kind takes one, else its details; its name under it.
-   */
-  readonly entity?: string;
   readonly name?: string;
-  readonly icon?: string;
-  readonly color?: string;
   /**
    * Whether a tap that acts asks first: by default the car's own unlocking, opening, venting and stopping a charge do;
    * an entity's own tap asks where this says so.
    */
   readonly confirm?: boolean;
-  readonly tap_action?: ActionConfig;
-  readonly hold_action?: ActionConfig;
-  readonly double_tap_action?: ActionConfig;
 }
 
 /** A row as a list names it: a reading of the car's, or any entity. */
@@ -367,12 +358,6 @@ interface ControlView {
   readonly why: string;
   readonly accent: string | undefined;
   readonly entry: ControlEntry;
-  /** An entity of the person's own: its round's tap and hold (`roundOf`), and its state for a reader. */
-  readonly own?: {
-    readonly onTap: (() => void) | undefined;
-    readonly onHold: (() => void) | undefined;
-    readonly state: string;
-  };
 }
 
 /** A tyre as the card draws it: its wheel, its pressure and unit (or its warning's word), whether it is low, what it opens. */
@@ -470,12 +455,6 @@ const RING_MIN = 56;
 const RING_TICK = 12;
 /** The strip's ring round its circle (the printer's): 2 px at r 26.5, 3.5 clear of the 44 circle. */
 const STRIP_RADIUS = 26.5;
-/**
- * The least a control's cell is: its 44 round and 6 a side. The cells touch (four of 80 at a 360 column, five of 70 on
- * a 392 card, where their words hold); a word keeps 2 of its cell clear, so two words side by side never touch.
- */
-const CELL_MIN = 56;
-const WORD_CLEAR = 2;
 /** A gauge as a liquid (#256): its band in the marked ruler's room, 12 under the value row. */
 const LIQUID = 64;
 /** How fast a battery's liquid is drawn to fill where the car does not say when it is full, in % an hour. */
@@ -612,6 +591,7 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
     energyStyles,
     chartStyles,
     sheetStyles.rooms,
+    keyStyles,
     css`
       .vh-card {
         position: relative;
@@ -892,98 +872,8 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
         width: 20px;
         height: 20px;
       }
-      /* the controls: equal cells across the column, touching, each a round and its word under it — one button; a
-         shorter last row centred under the others */
-      .vh-controls {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        row-gap: 12px;
-        margin-top: 16px;
-      }
-      .vh-control {
-        all: unset;
-        position: relative;
-        display: flex;
-        flex: 0 0 calc(100% / var(--vh-cols, 5));
-        flex-direction: column;
-        align-items: center;
-        gap: 4px;
-        min-width: 0;
-        box-sizing: border-box;
-        cursor: pointer;
-        -webkit-tap-highlight-color: transparent;
-        user-select: none;
-        -webkit-user-select: none;
-      }
-      .vh-control .fv-ico {
-        transition:
-          scale var(--fv-fast) var(--fv-ease),
-          background-color var(--fv-slow) var(--fv-ease),
-          color var(--fv-slow) var(--fv-ease);
-      }
-      .vh-control:active .fv-ico {
-        scale: 0.94;
-      }
-      .vh-control:focus-visible {
-        outline: none;
-      }
-      .vh-control:focus-visible .fv-ico {
-        outline: 2px solid var(--fluvy-accent);
-        outline-offset: 2px;
-      }
-      .vh-control[disabled] {
-        cursor: default;
-        pointer-events: none;
-      }
-      .vh-control[aria-disabled='true'] .fv-ico {
-        opacity: 0.4;
-      }
-      .vh-control__word {
-        max-width: 100%;
-        font-size: 12px;
-        font-weight: 500;
-        line-height: 16px;
-        color: var(--fluvy-text-secondary);
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-      }
-      .vh-control__word.is-warning {
-        color: var(--fluvy-warning);
-      }
-      /* an entity of the person's own says its name, cut to an ellipsis where the cell is narrower */
-      .vh-control__word.is-name {
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .vh-control__word.is-cool {
-        color: var(--fluvy-state-climate-cool);
-      }
-      .vh-control__word.is-heat {
-        color: var(--fluvy-state-climate-heat);
-      }
-      @media (hover: hover) {
-        .vh-control:hover .fv-ico--neutral {
-          background: var(--fluvy-page-alt);
-          color: var(--fluvy-text);
-        }
-      }
-      /* the compact card's rounds: the words are their titles */
-      .vh-controls--bare .vh-control {
-        gap: 0;
-      }
       .vh-rows {
         margin-top: 16px;
-      }
-      /* the quick actions: one line of rounds at the foot, across the column; 64 tall where their states stand under
-         them */
-      .vh-quick {
-        display: flex;
-        height: 44px;
-        margin-top: 16px;
-      }
-      .vh-quick.is-under {
-        height: 64px;
       }
       /* a column too narrow for a row's name and its value side by side: the value under the name, in the row's 48 */
       .vh-rows .fv-row--stack {
@@ -1850,10 +1740,17 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
     }
   }
 
-  /** A control as it stands: its round, its word, what a tap does. */
-  private control(entry: ControlEntry, r: Reading): ControlView {
+  /**
+   * A control as it is drawn: one of the car's (`carControl`), or an entity of the person's own (#248), as every card
+   * draws a key of theirs (`ownKey`): its name its word, which never widens the row.
+   */
+  private control(entry: ControlEntry, r: Reading): Key {
     const key = entry.control;
-    if (!key) return this.ownControl(entry);
+    return key ? this.keyOf(this.carControl(entry, key, r)) : ownKey(this.host(), entry);
+  }
+
+  /** One of the car's controls as it stands: its round, its word, what a tap does. */
+  private carControl(entry: ControlEntry, key: VehicleControl, r: Reading): ControlView {
     const { roles, doors, windows } = this.car();
     const name = entry.name ?? this.t(controlWord(key, r.energy));
     /** What an opening says: its name while shut (the port's short one), "Open" while open (in the warning's ink). */
@@ -2149,97 +2046,32 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
   }
 
   /**
-   * What the rounds reach of the card: its house, its names, its states as drawn, its calls and its colours; a tap on
-   * and off for what a person puts among its controls on purpose (a switch, a button, a script, a scene), as a room's
-   * quick actions take one.
+   * What the rounds reach of the card (`roundsHost`): its house, its names, its states as drawn, its calls and its
+   * colours; a tap on and off for what a person puts among its controls on purpose (a switch, a button, a script, a
+   * scene), as a room's quick actions take one.
    */
   private host(): RoundsHost {
-    return {
-      hass: this.hass,
-      toggles: TOGGLE_DOMAINS,
-      name: (view, own: EntityName | undefined) => this.nameFor(view, own),
-      state: (view) => this.stateOf(view),
-      expect: (id, state) => this.expect(id, state),
-      call: (domain, service, data) => this.call(domain, service, data, ''),
-      run: (action, entity) => this.tap(entity, action),
-      tapper: (of, at, tap, double) => this.tapper(of, at, tap, double),
-      accent: (colour) => this.accents.item(colour),
-      ruler: this.head.ruler,
-      root: this.renderRoot,
-    };
+    return roundsHost(this, this.controlHost, this.head.ruler, TOGGLE_DOMAINS);
   }
 
   /**
-   * An entity of the person's own among the controls (#248), as every card draws its round (`roundOf`): its name, its
-   * glyph, lit in its tone (its colour) while on, the dashed circle out of reach; its tap — its own, else on and off
-   * where its kind takes one, else its details — asking first where `confirm` says so (never before its details open),
-   * its hold its details. In the car's cell, its name its word (cut to an ellipsis, as a name may be), which never
-   * widens the row: a row's cells are laid out by the car's own words.
+   * One of the car's controls as a key: its tap — its own action, else what it does on the car, else its details —
+   * waiting for a second where a double tap is set, its hold its own or its details, and what a reader hears: its name,
+   * its word and why it cannot act now.
    */
-  private ownControl(entry: ControlEntry): ControlView {
-    const host = this.host();
-    const id = entry.entity ?? '';
-    const item: RoundSpec = {
-      group: 'entity',
-      entity: id,
-      ...(entry.name ? { name: entry.name } : {}),
-      ...(entry.icon ? { icon: entry.icon } : {}),
-      ...(entry.color ? { color: entry.color } : {}),
-      ...(entry.tap_action ? { tap_action: entry.tap_action } : {}),
-      ...(entry.hold_action ? { hold_action: entry.hold_action } : {}),
-      ...(entry.double_tap_action ? { double_tap_action: entry.double_tap_action } : {}),
-    };
-    const view = this.entity(id);
-    const tap = roundTap(host, item, view.domain);
-    const acts = tap.action !== 'more-info' && tap.action !== 'none';
-    const round = roundOf(
-      host,
-      acts && entry.confirm !== undefined
-        ? {
-            ...item,
-            tap_action: { ...tap, confirmation: entry.confirm && (tap.confirmation ?? true) },
-          }
-        : item,
-    );
+  private keyOf(view: ControlView): Key {
+    const double = view.entry.double_tap_action;
     return {
-      name: round.name,
-      glyph: round.glyph,
-      word: round.name,
-      words: [],
-      tone: !round.usable ? 'off' : round.on ? round.tone : 'neutral',
-      ink: '',
-      entity: view.id,
-      act: undefined,
-      disabled: !round.usable,
-      why: '',
-      accent: round.on ? round.accent : undefined,
-      entry,
-      own: { onTap: round.onTap, onHold: round.onHold, state: stateText(this.hass, view) },
+      ...view,
+      label: view.why ? `${said(view)} · ${view.why}` : said(view),
+      onTap: this.tapper(
+        double,
+        `control_${view.entry.control}`,
+        () => this.press(view),
+        this.runner(double, view.entity),
+      ),
+      onHold: () => this.hold(view.entity, view.entry.hold_action ?? { action: 'more-info' }),
     };
-  }
-
-  /**
-   * How many controls a row holds: as many cells of 56 at least as the column takes, fewer while a word (each at its
-   * widest, so a state that changes never moves the row) would not keep 2 of its cell clear — never a word cut: the
-   * words of all of them where they wrap into rows (`wrap`), of the first `n` where the rest give way. The rounds alone
-   * (compact) need their 44 and 8 between.
-   */
-  private controlColumns(views: readonly ControlView[], words: boolean, wrap: boolean): number {
-    const w = this.contentWidth;
-    const fit = (n: number): boolean => {
-      if (!words) return w / n >= 44 + 8;
-      const cell = w / n;
-      return (
-        cell >= CELL_MIN &&
-        (wrap ? views : views.slice(0, n)).every((view) =>
-          view.words.every(
-            (word) => this.head.ruler.width('vh-control__word', word) <= cell - WORD_CLEAR,
-          ),
-        )
-      );
-    };
-    for (let n = views.length; n > 1; n--) if (fit(n)) return n;
-    return 1;
   }
 
   /** Runs a control's tap: its own action, else what it does on the car, else its details. */
@@ -2265,72 +2097,21 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
     } else this.tap(view.entity, { action: 'more-info' });
   }
 
+  /**
+   * The controls as keys across the column (`keysRow`): the card's own list wraps into rows as even as they come (nine
+   * are five and four, the shorter row centred); the car's own keeps one row, those that do not hold it giving way in
+   * their order. A car with none of them keeps the row: its lock and its climate, still (1.9: a card keeps its size).
+   */
   private renderControls(r: Reading, bare: boolean): TemplateResult | typeof nothing {
     if (this.config?.show_controls === false) return nothing;
-    let views = this.controlEntries().map((entry) => this.control(entry, r));
-    // a car with none of them keeps the row: its lock and its climate, still (1.9: a card keeps its size)
-    if (!views.length)
-      views = DEFAULT_CONTROLS.slice(0, 2).map((control) => this.control({ control }, r));
-    // the card's own list wraps into rows as even as they come (nine are five and four, the shorter row centred);
-    // the car's own keeps one row, those that do not hold it giving way in their order
-    const listed = Array.isArray(this.config?.controls);
-    const most = this.controlColumns(views, !bare, listed);
-    const shown = listed ? views : views.slice(0, most);
-    const columns = Math.ceil(shown.length / Math.ceil(shown.length / most));
-    return html`<div
-      class="vh-controls ${bare ? 'vh-controls--bare' : ''}"
-      style="--vh-cols:${columns}"
-    >
-      ${shown.map((view) => this.renderControl(view, bare))}
-    </div>`;
-  }
-
-  private renderControl(view: ControlView, bare: boolean): TemplateResult {
-    const hold = view.entry.hold_action;
-    const { own } = view;
-    const onHold = own
-      ? own.onHold
-      : (): void => this.hold(view.entity, hold ?? { action: 'more-info' });
-    const label = own
-      ? `${view.name} · ${own.state}`
-      : view.why
-        ? `${said(view)} · ${view.why}`
-        : said(view);
-    return html`<button
-      class="vh-control"
-      data-target
-      data-accent=${view.accent ?? nothing}
-      aria-label=${label}
-      title=${label}
-      aria-disabled=${view.disabled ? 'true' : nothing}
-      ?disabled=${view.tone === 'off'}
-      .fvTap=${
-        own
-          ? own.onTap
-          : this.tapper(
-              view.entry.double_tap_action,
-              `control_${view.entry.control}`,
-              () => this.press(view),
-              this.runner(view.entry.double_tap_action, view.entity),
-            )
-      }
-      .fvHold=${onHold as PressTarget['fvHold']}
-      @pointerdown=${startPress}
-      @contextmenu=${preventMenu}
-      @click=${view.disabled ? (event: Event) => event.preventDefault() : clickPress}
-      @keydown=${onHold ? holdKey(onHold) : nothing}
-    >
-      <span class="fv-ico fv-ico--${view.tone}">${icon(view.glyph, 'car')}</span>
-      ${
-        bare
-          ? nothing
-          : own
-            ? html`<span class="vh-control__word is-name" data-name>${view.word}</span>`
-            : html`<span class="vh-control__word ${view.ink ? `is-${view.ink}` : ''}"
-                >${view.word}</span
-              >`
-      }
-    </button>`;
+    let keys = this.controlEntries().map((entry) => this.control(entry, r));
+    if (!keys.length)
+      keys = DEFAULT_CONTROLS.slice(0, 2).map((control) => this.control({ control }, r));
+    return keysRow({ ruler: this.head.ruler, width: this.contentWidth }, keys, {
+      bare,
+      wrap: Array.isArray(this.config?.controls),
+      fallback: 'car',
+    });
   }
 
   /* ---------- the quick actions ---------- */
@@ -2343,21 +2124,11 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
       : [];
   }
 
-  /**
-   * The quick actions at the foot (#251), a room's rounds across the column (`roundsAcross`): as many as it holds,
-   * those that do not giving way from the end, each in the middle of its share of the line, as the controls over them;
-   * each lit in its tone while on, its tap and its hold. Where one says its state every cell is a key that fills its
-   * share, flush with the column's edges, its words under its glyph (the line 64 tall) or beside it, never against an
-   * edge. The line keeps its place while none of them can be drawn: the card's height is its config's.
-   */
+  /** The quick actions at the foot (#251), a room's rounds across the column (`quickPart`). */
   private renderQuick(): TemplateResult | typeof nothing {
     const c = this.config;
-    if (!c || this.variant === 'mini' || !Array.isArray(c.quick_actions) || !c.quick_actions.length)
-      return nothing;
-    const look = { ...c, states: c.show_quick_states, beside: c.quick_state_position === 'beside' };
-    return html`<div class="vh-quick ${statesUnder(c) ? 'is-under' : ''}">
-      ${roundsAcross({ ...this.host(), look, card: this }, this.quickActions(), this.contentWidth)}
-    </div>`;
+    if (!c || this.variant === 'mini') return nothing;
+    return quickPart({ ...this.host(), width: this.contentWidth }, c);
   }
 
   /* ---------- the rows ---------- */
@@ -3223,7 +2994,7 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
         ><span class="fv-row__sub">${line}</span></span
       >
       ${onTap || onHold ? pressCover(`${r.name} · ${line}`, onTap, onHold) : nothing}
-      ${control ? this.renderControl(control, true) : nothing}
+      ${control ? keyCell(control, true, 'car') : nothing}
     </article>`;
   }
 

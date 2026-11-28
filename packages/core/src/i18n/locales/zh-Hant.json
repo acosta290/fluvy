@@ -2183,6 +2183,10 @@
     "head_end_helper": "自動：房間的開關；多列樣式下為顯示開啟數量的徽章",
     "sheet_dial": "詳細資訊彈出視窗中的圓盤",
     "sheet_dial_helper": "未設定：沿用 Fluvy 設定中所有彈出視窗的設定",
+    "sections": "組成部分與順序",
+    "section_head": "標題列",
+    "buttons": "按鈕",
+    "confirm": "先確認",
     "stretch": "與所在列等高"
   },
   "energy-period-card": {
@@ -3761,7 +3765,6 @@
     "editor.show_limit": "標示充電上限",
     "editor.show_status": "顯示電池下方的狀態列",
     "editor.control": "控制",
-    "editor.confirm": "先確認",
     "editor.show_tyres": "顯示胎壓",
     "editor.low_range": "續航偏低門檻",
     "editor.stale_after": "超過此時間視為未更新（分鐘）",
@@ -3830,8 +3833,6 @@
     "editor.show_hero": "顯示電池",
     "editor.image_size": "圖片大小",
     "editor.image_size_helper": "卡片寬度的比例，例如 50%，或高度，例如 120px",
-    "editor.sections": "組成部分與順序",
-    "editor.section_head": "標題列",
     "editor.map_helper": "Home Assistant 內建的地圖，顯示所選追蹤器，車輛排在最前",
     "editor.map_auto": "車輛本身的追蹤器",
     "editor.map_size": "地圖大小",

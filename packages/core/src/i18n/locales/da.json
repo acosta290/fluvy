@@ -2163,6 +2163,10 @@
     "head_end_helper": "Automatisk: rummets kontakt; over rækker et mærkat med, hvor mange der er tændt",
     "sheet_dial": "Skive i detaljearket",
     "sheet_dial_helper": "Uberørt: alle arks, fra Fluvys indstillinger",
+    "sections": "Dele i rækkefølge",
+    "section_head": "Hoved",
+    "buttons": "Knapper",
+    "confirm": "Spørg først",
     "stretch": "Lige så høj som rækken"
   },
   "energy-period-card": {
@@ -3621,7 +3625,6 @@
     "editor.show_limit": "Markér ladegrænsen",
     "editor.show_status": "Vis linjen under batteriet",
     "editor.control": "Betjening",
-    "editor.confirm": "Spørg først",
     "editor.show_tyres": "Vis dækkene",
     "editor.low_range": "Lav rækkevidde under",
     "editor.stale_after": "Sig, at den ikke er opdateret, efter (min)",
@@ -3690,8 +3693,6 @@
     "editor.show_hero": "Vis batteriet",
     "editor.image_size": "Billedstørrelse",
     "editor.image_size_helper": "En andel af kortets bredde, fx 50%, eller en højde, fx 120px",
-    "editor.sections": "Dele i rækkefølge",
-    "editor.section_head": "Hoved",
     "editor.map_helper": "Home Assistants eget kort med de valgte trackere, bilens først",
     "editor.map_auto": "Bilens egen tracker",
     "editor.map_size": "Kortets størrelse",

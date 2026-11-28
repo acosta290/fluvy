@@ -646,6 +646,10 @@
     "head_end_helper": "Automatikus: a szoba kapcsolója; soroknál jelvény a bekapcsoltak számával",
     "sheet_dial": "Tárcsa a részleteknél",
     "sheet_dial_helper": "Érintetlenül: az összes részleté, a Fluvy beállításaiból",
+    "sections": "Részek, sorrendben",
+    "section_head": "Fejléc",
+    "buttons": "Gombok",
+    "confirm": "Rákérdezés előtte",
     "stretch": "Olyan magas, mint a sora"
   },
   "strategy": {
@@ -3441,7 +3445,6 @@
     "editor.show_limit": "A töltési limit jelölése",
     "editor.show_status": "Az akku alatti sor megjelenítése",
     "editor.control": "Vezérlő",
-    "editor.confirm": "Rákérdezés előtte",
     "editor.show_tyres": "A gumik megjelenítése",
     "editor.low_range": "Kevés hatótáv ez alatt",
     "editor.stale_after": "Jelzés, ha nem friss ennyi idő után (perc)",
@@ -3510,8 +3513,6 @@
     "editor.show_hero": "Az akku megjelenítése",
     "editor.image_size": "A kép mérete",
     "editor.image_size_helper": "A kártya szélességének része, például 50%, vagy egy magasság, például 120px",
-    "editor.sections": "Részek, sorrendben",
-    "editor.section_head": "Fejléc",
     "editor.map_helper": "A Home Assistant saját térképe a választott nyomkövetőkkel, elsőként az autóéval",
     "editor.map_auto": "Az autó saját nyomkövetője",
     "editor.map_size": "A térkép mérete",

@@ -1398,6 +1398,10 @@
     "head_end_helper": "Automatycznie: przełącznik pomieszczenia; przy wierszach plakietka z liczbą włączonych",
     "sheet_dial": "Tarcza w szczegółach",
     "sheet_dial_helper": "Nieustawione: wspólne dla wszystkich szczegółów, z ustawień Fluvy",
+    "sections": "Części, w kolejności",
+    "section_head": "Nagłówek",
+    "buttons": "Przyciski",
+    "confirm": "Pytaj przed wykonaniem",
     "stretch": "Tak wysoka jak rząd"
   },
   "energy": {
@@ -3369,7 +3373,6 @@
     "editor.show_limit": "Zaznacz limit ładowania",
     "editor.show_status": "Pokaż wiersz pod baterią",
     "editor.control": "Sterowanie",
-    "editor.confirm": "Pytaj przed wykonaniem",
     "editor.show_tyres": "Pokaż opony",
     "editor.low_range": "Mały zasięg poniżej",
     "editor.stale_after": "Oznacz jako nieaktualne po (min)",
@@ -3438,8 +3441,6 @@
     "editor.show_hero": "Pokaż baterię",
     "editor.image_size": "Rozmiar obrazu",
     "editor.image_size_helper": "Część szerokości karty, np. 50%, lub wysokość, np. 120px",
-    "editor.sections": "Części, w kolejności",
-    "editor.section_head": "Nagłówek",
     "editor.map_helper": "Własna mapa Home Assistant z wybranymi lokalizatorami, najpierw samochodu",
     "editor.map_auto": "Własny lokalizator samochodu",
     "editor.map_size": "Rozmiar mapy",

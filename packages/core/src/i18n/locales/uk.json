@@ -2156,6 +2156,10 @@
     "head_end_helper": "Автоматично: перемикач кімнати; над рядками значок із кількістю увімкнених",
     "sheet_dial": "Циферблат у подробицях",
     "sheet_dial_helper": "Не задано: як у всіх подробиць у налаштуваннях Fluvy",
+    "sections": "Порядок частин",
+    "section_head": "Заголовок",
+    "buttons": "Кнопки",
+    "confirm": "Запитувати підтвердження",
     "stretch": "За висотою ряду"
   },
   "energy-period-card": {
@@ -3588,7 +3592,6 @@
     "editor.show_limit": "Позначати ліміт заряду",
     "editor.show_status": "Показувати рядок під батареєю",
     "editor.control": "Елемент керування",
-    "editor.confirm": "Запитувати підтвердження",
     "editor.show_tyres": "Показувати шини",
     "editor.low_range": "Поріг малого запасу ходу",
     "editor.stale_after": "Вважати застарілим через (хв)",
@@ -3657,8 +3660,6 @@
     "editor.show_hero": "Показувати батарею",
     "editor.image_size": "Розмір зображення",
     "editor.image_size_helper": "Частка ширини картки, наприклад 50%, або висота, наприклад 120px",
-    "editor.sections": "Порядок частин",
-    "editor.section_head": "Заголовок",
     "editor.map_helper": "Власна мапа Home Assistant з вибраними трекерами, трекер автомобіля першим",
     "editor.map_auto": "Власний трекер автомобіля",
     "editor.map_size": "Розмір мапи",

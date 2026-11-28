@@ -178,6 +178,20 @@ export interface RowsHost extends ControlHost {
 }
 
 /**
+ * What the keys and the rounds a card draws from a chunk of their own reach of it besides (#284, `buttons.ts`): an
+ * action run for an entity, and a tap that waits for a second where a double tap is set (`tapper`).
+ */
+export interface PartsHost extends RowsHost {
+  run(action: ActionConfig, entityId: string | undefined): void;
+  tapper(
+    of: unknown,
+    at: string,
+    tap: (() => void) | undefined,
+    double: (() => void) | undefined,
+  ): (() => void) | undefined;
+}
+
+/**
  * What draws the rows a card of one device lists under its body (`lock/rows.ts`, #262), once the first card that lists
  * one has fetched it: it travels with the devices' chunk, fetched as the bundle starts. One that cannot be fetched
  * leaves the card without them.
@@ -275,7 +289,7 @@ export abstract class Card<C extends FluvyCardConfig = FluvyCardConfig> extends 
   }
 
   /** The card as a control of a module of its own sees it (a select's dropdown, a helper's control, its rows). */
-  protected readonly controlHost: RowsHost = {
+  protected readonly controlHost: PartsHost = {
     state: (view) => this.stateOf(view),
     expect: (id, state) => this.expect(id, state),
     call: (domain, service, data, id) => this.call(domain, service, data, id),
@@ -285,6 +299,8 @@ export abstract class Card<C extends FluvyCardConfig = FluvyCardConfig> extends 
     name: (view, name) => this.nameFor(view, name),
     press: (own, id) => this.pressOf(own, id),
     follow: (id) => this.follows(id),
+    run: (action, id) => this.tap(id, action),
+    tapper: (of, at, tap, double) => this.tapper(of, at, tap, double),
   };
 
   constructor() {

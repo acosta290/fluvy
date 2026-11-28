@@ -1462,6 +1462,10 @@
     "head_end_helper": "Automaticky: prepínač miestnosti; pri riadkoch odznak s počtom zapnutých",
     "sheet_dial": "Ciferník v podrobnostiach",
     "sheet_dial_helper": "Bez zmeny: ako pri všetkých podrobnostiach v nastaveniach Fluvy",
+    "sections": "Časti, v poradí",
+    "section_head": "Hlavička",
+    "buttons": "Tlačidlá",
+    "confirm": "Najprv potvrdiť",
     "stretch": "Vysoká ako rad"
   },
   "page": {
@@ -3422,7 +3426,6 @@
     "editor.show_limit": "Označiť limit nabitia",
     "editor.show_status": "Zobraziť riadok pod batériou",
     "editor.control": "Ovládanie",
-    "editor.confirm": "Najprv potvrdiť",
     "editor.show_tyres": "Zobraziť pneumatiky",
     "editor.low_range": "Nízky dojazd pod",
     "editor.stale_after": "Označiť ako neaktuálne po (min)",
@@ -3491,8 +3494,6 @@
     "editor.show_hero": "Zobraziť batériu",
     "editor.image_size": "Veľkosť obrázka",
     "editor.image_size_helper": "Podiel šírky karty, napr. 50%, alebo výška, napr. 120px",
-    "editor.sections": "Časti, v poradí",
-    "editor.section_head": "Hlavička",
     "editor.map_helper": "Vlastná mapa Home Assistant so sledovačmi, ktoré vyberiete, prvý je sledovač auta",
     "editor.map_auto": "Vlastný sledovač auta",
     "editor.map_size": "Veľkosť mapy",

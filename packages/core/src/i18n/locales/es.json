@@ -696,6 +696,10 @@
     "head_end_helper": "Automático: el interruptor de la estancia; con filas, una insignia con cuántas están encendidas",
     "sheet_dial": "Dial en los detalles",
     "sheet_dial_helper": "Sin tocar, el de todos los detalles en los ajustes de Fluvy",
+    "sections": "Partes, en orden",
+    "section_head": "Cabecera",
+    "buttons": "Botones",
+    "confirm": "Preguntar antes",
     "stretch": "Tan alta como su fila"
   },
   "strategy": {
@@ -3441,7 +3445,6 @@
     "editor.show_limit": "Marcar el límite de carga",
     "editor.show_status": "Mostrar la línea bajo la batería",
     "editor.control": "Control",
-    "editor.confirm": "Preguntar antes",
     "editor.show_tyres": "Mostrar los neumáticos",
     "editor.low_range": "Autonomía baja por debajo de",
     "editor.stale_after": "Indicar que no está al día tras (min)",
@@ -3510,8 +3513,6 @@
     "editor.show_hero": "Mostrar la batería",
     "editor.image_size": "Tamaño de la imagen",
     "editor.image_size_helper": "Una parte del ancho de la tarjeta, como 50%, o una altura, como 120px",
-    "editor.sections": "Partes, en orden",
-    "editor.section_head": "Cabecera",
     "editor.map_helper": "El mapa de Home Assistant con los rastreadores que elijas, el del coche primero",
     "editor.map_auto": "El rastreador del coche",
     "editor.map_size": "Tamaño del mapa",

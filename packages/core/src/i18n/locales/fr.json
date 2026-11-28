@@ -696,6 +696,10 @@
     "head_end_helper": "Automatique : l’interrupteur de la pièce ; avec des lignes, un badge qui indique combien sont allumées",
     "sheet_dial": "Cadran dans les détails",
     "sheet_dial_helper": "Inchangé, celui de tous les détails dans les réglages de Fluvy",
+    "sections": "Parties, dans l’ordre",
+    "section_head": "En-tête",
+    "buttons": "Boutons",
+    "confirm": "Demander avant",
     "stretch": "Aussi haute que sa rangée"
   },
   "strategy": {
@@ -3441,7 +3445,6 @@
     "editor.show_limit": "Marquer la limite de charge",
     "editor.show_status": "Afficher la ligne sous la batterie",
     "editor.control": "Commande",
-    "editor.confirm": "Demander avant",
     "editor.show_tyres": "Afficher les pneus",
     "editor.low_range": "Autonomie faible sous",
     "editor.stale_after": "Signaler l’absence de nouvelles après (min)",
@@ -3510,8 +3513,6 @@
     "editor.show_hero": "Afficher la batterie",
     "editor.image_size": "Taille de l’image",
     "editor.image_size_helper": "Une part de la largeur de la carte, comme 50%, ou une hauteur, comme 120px",
-    "editor.sections": "Parties, dans l’ordre",
-    "editor.section_head": "En-tête",
     "editor.map_helper": "La carte de Home Assistant avec les traceurs choisis, celui de la voiture en premier",
     "editor.map_auto": "Le traceur de la voiture",
     "editor.map_size": "Taille de la carte",

@@ -696,6 +696,10 @@
     "head_end_helper": "Automático: o interruptor da divisão; com linhas, um selo com quantas estão acesas",
     "sheet_dial": "Mostrador nos detalhes",
     "sheet_dial_helper": "Sem alterar: o de todos os detalhes, nas definições do Fluvy",
+    "sections": "Partes, em ordem",
+    "section_head": "Cabeçalho",
+    "buttons": "Botões",
+    "confirm": "Perguntar antes",
     "stretch": "Da altura da sua linha"
   },
   "strategy": {
@@ -3441,7 +3445,6 @@
     "editor.show_limit": "Marcar o limite de carga",
     "editor.show_status": "Mostrar a linha sob a bateria",
     "editor.control": "Controlo",
-    "editor.confirm": "Perguntar antes",
     "editor.show_tyres": "Mostrar os pneus",
     "editor.low_range": "Autonomia baixa abaixo de",
     "editor.stale_after": "Avisar sem novidades após (min)",
@@ -3510,8 +3513,6 @@
     "editor.show_hero": "Mostrar a bateria",
     "editor.image_size": "Tamanho da imagem",
     "editor.image_size_helper": "Uma parte da largura do cartão, como 50%, ou uma altura, como 120px",
-    "editor.sections": "Partes, em ordem",
-    "editor.section_head": "Cabeçalho",
     "editor.map_helper": "O mapa do próprio Home Assistant com os localizadores escolhidos, o do carro primeiro",
     "editor.map_auto": "O localizador do próprio carro",
     "editor.map_size": "Tamanho do mapa",

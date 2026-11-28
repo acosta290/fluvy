@@ -416,10 +416,13 @@ const HELLO_MORE = /\/packages\/cards\/src\/hello\/more\.ts/;
 
 /**
  * The rounds (their sets, levels, taps, holds and states, #113, #205) and the list row that ends in them (1.23): a
- * room's quick actions, the Rounds card's and a row's. Fetched as the bundle starts, with the families, so a room card
- * draws them from its first render (`room-card.ts` asks for them itself where it is drawn first).
+ * room's quick actions, the Rounds card's and a row's; and a card's keys and its line of rounds (#284: the Vehicle
+ * card's controls, the keys of the person's own and the quick actions on a card of one device, `shared/buttons.ts`).
+ * Fetched as the bundle starts, with the families, so a room card draws them from its first render (`room-card.ts`
+ * asks for them itself where it is drawn first).
  */
-const QUICK_ACTIONS = /\/packages\/cards\/src\/(room\/quick-actions|shared\/rounds(-row)?)\.ts/;
+const QUICK_ACTIONS =
+  /\/packages\/cards\/src\/(room\/quick-actions|shared\/(rounds(-row)?|buttons))\.ts/;
 
 /** The icons a view's name says, for a tab row asked for icons whose views have none: fetched the first time it is. */
 const VIEW_ICONS = /\/packages\/core\/src\/look\/view-icons\.ts/;
@@ -562,12 +565,13 @@ const FIELDS =
 /**
  * The editors the cards every page carries keep in a module of their own (`tile/tile-editor.ts`: a card's form, its
  * lists, what it does by default — `Card.editor()`), and the template card's, which is built on the tile's, with the
- * English an editor registers of its own (the room's, and the Vacuum card's for its map and its presets): fetched
- * with the visual editor, the first time one of them is edited. Named before the families, so a family's folder
- * never keeps one.
+ * English an editor registers of its own (the room's, and the Vacuum card's for its map and its presets), and the
+ * fields of a card's parts, keys and quick actions they share (#284, `shared/parts-editor.ts`): fetched with the
+ * visual editor, the first time one of them is edited. Named before the families, so a family's folder never keeps
+ * one.
  */
 const FORMS =
-  /\/packages\/(cards\/src\/([\w-]+)\/\2-editor\.ts$|core\/src\/i18n\/locales\/en\/(room|vacuum)-editor\.json)/;
+  /\/packages\/(cards\/src\/(([\w-]+)\/\3|shared\/parts)-editor\.ts$|core\/src\/i18n\/locales\/en\/(room|vacuum)-editor\.json)/;
 
 /**
  * @typedef {object} Group

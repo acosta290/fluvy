@@ -696,6 +696,10 @@
     "head_end_helper": "Otomatik: odanın anahtarı; satırlarda kaç tanesinin açık olduğunu söyleyen rozet",
     "sheet_dial": "Ayrıntılarda kadran",
     "sheet_dial_helper": "Dokunulmazsa, Fluvy ayarlarındaki tüm ayrıntılarınki",
+    "sections": "Bölümler, sırayla",
+    "section_head": "Başlık",
+    "buttons": "Düğmeler",
+    "confirm": "Önce sor",
     "stretch": "Satırı kadar yüksek"
   },
   "strategy": {
@@ -3441,7 +3445,6 @@
     "editor.show_limit": "Şarj sınırını işaretle",
     "editor.show_status": "Bataryanın altındaki satırı göster",
     "editor.control": "Kontrol",
-    "editor.confirm": "Önce sor",
     "editor.show_tyres": "Lastikleri göster",
     "editor.low_range": "Düşük menzil sınırı",
     "editor.stale_after": "Güncel değil uyarısı (dk)",
@@ -3510,8 +3513,6 @@
     "editor.show_hero": "Bataryayı göster",
     "editor.image_size": "Resim boyutu",
     "editor.image_size_helper": "Kart genişliğinin bir payı (50% gibi) veya bir yükseklik (120px gibi)",
-    "editor.sections": "Bölümler, sırayla",
-    "editor.section_head": "Başlık",
     "editor.map_helper": "Home Assistant’ın kendi haritası, seçtiğiniz izleyicilerle; önce aracınki",
     "editor.map_auto": "Aracın kendi izleyicisi",
     "editor.map_size": "Harita boyutu",

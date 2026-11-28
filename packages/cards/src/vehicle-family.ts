@@ -1,7 +1,7 @@
 import type { LovelaceCardConfig } from '@fluvy/core';
 import type { FamilyEntry } from './energy-family.js';
-import { statesUnder } from './room/room-card.js';
 import { ROW_COMPACT, rowsOf } from './shared/heights.js';
+import { ordersParts, partsHeight, partsOf, quickHeight } from './shared/parts.js';
 
 /**
  * The Vehicle card (#84), announced at start and defined when its chunk lands (`vehicle-cards.ts`), as the web page
@@ -95,16 +95,6 @@ const TYRES = 96;
 /** The compact card's battery: its bar on its percentage's 20 line. */
 const BAR = 20;
 
-/**
- * The quick actions at the foot (#251), where the config lists any: one line of rounds, 44 tall, 64 where their states
- * stand under their glyphs (`statesUnder`, as a room's).
- */
-const quickLine = (config: LovelaceCardConfig): number => {
-  const listed = config['quick_actions'];
-  if (!Array.isArray(listed) || !listed.length) return 0;
-  return statesUnder(config as Parameters<typeof statesUnder>[0]) ? 64 : 44;
-};
-
 /** Whether a config names a map (#266): `auto`, a tracker, or a list of them. */
 const mapped = (config: LovelaceCardConfig): boolean => {
   const map: unknown = config['map'];
@@ -120,23 +110,18 @@ const mapped = (config: LovelaceCardConfig): boolean => {
  */
 export const vehicleSections = (config: LovelaceCardConfig): VehicleSection[] => {
   const full = vehicleVariant(config) === 'full';
-  const listed: unknown = config['sections'];
-  const named = Array.isArray(listed) && listed.length > 0;
-  const shows: Readonly<Record<VehicleSection, unknown>> = {
+  return partsOf(config, VEHICLE_SECTIONS, {
     head: config['show_head'] !== false,
     image: full && pictureAt(config) === 'hero',
     hero: config['show_hero'] !== false || config['show_status'] !== false,
     controls: config['show_controls'] !== false,
     rows: full && rowCount(config),
-    tyres: full && (named ? config['show_tyres'] !== false : config['show_tyres'] === true),
+    tyres:
+      full &&
+      (ordersParts(config) ? config['show_tyres'] !== false : config['show_tyres'] === true),
     map: full && mapped(config),
-    quick_actions: quickLine(config),
-  };
-  return (named ? [...new Set<unknown>(listed)] : VEHICLE_SECTIONS).filter(
-    (key): key is VehicleSection =>
-      (VEHICLE_SECTIONS as readonly unknown[]).includes(key) &&
-      Boolean(shows[key as VehicleSection]),
-  );
+    quick_actions: quickHeight(config),
+  });
 };
 
 /**
@@ -173,12 +158,9 @@ export const vehicleHeight = (config: LovelaceCardConfig): number => {
     rows: ROW_COMPACT * rowCount(config),
     tyres: TYRES,
     map: picturePlate(config, 320, config['map_size']).height,
-    quick_actions: quickLine(config),
+    quick_actions: quickHeight(config),
   };
-  return Math.max(
-    40,
-    vehicleSections(config).reduce((sum, key) => sum + 16 + heights[key], 24),
-  );
+  return Math.max(40, partsHeight(vehicleSections(config), heights));
 };
 
 export const VEHICLE_FAMILY: readonly FamilyEntry[] = [['fluvy-vehicle-card', vehicleHeight]];

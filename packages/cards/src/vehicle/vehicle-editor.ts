@@ -35,7 +35,13 @@ import {
   unitChoices,
 } from '../shared/form.js';
 import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
-import { roundsList } from '../room/room-editor.js';
+import {
+  PART_WORDS,
+  PARTS_LABELS,
+  partsEditor,
+  quickFields,
+  quickList,
+} from '../shared/parts-editor.js';
 import {
   VEHICLE_SECTIONS,
   VEHICLE_VARIANTS,
@@ -226,16 +232,17 @@ export const keys = configKeys<VehicleCardConfig>()([
 
 /** What the card draws but for its strip: its line, its controls and its quick actions (the form's data). */
 const notMini = (data: Readonly<Record<string, unknown>>): boolean => data['variant'] !== 'mini';
-/**
- * Whether the form's card names its parts itself: its list is not empty, nor the one it draws where it names none
- * (what the form shows then, `defaults`).
- */
-const ordered = (data: Readonly<Record<string, unknown>>): boolean => {
-  const named = String(data['sections'] ?? '');
-  return (
-    named !== '' && named !== String(vehicleSections({ type: '', ...data, sections: undefined }))
-  );
-};
+/** The card's parts in an order of its own (#266), each by its word. */
+const parts = partsEditor(VEHICLE_SECTIONS, vehicleSections, {
+  head: PART_WORDS.head,
+  image: 'editor.picture',
+  hero: 'vehicle.battery',
+  controls: 'editor.controls',
+  rows: PART_WORDS.rows,
+  tyres: 'vehicle.tyres',
+  map: 'option.map',
+  quick_actions: PART_WORDS.quick_actions,
+});
 /**
  * Whether the form's card draws a part: named in its `sections`, or shown where it names none (#266). The tyres'
  * switch is off where the config says nothing (`defaults`): a list that names them asks for them all the same.
@@ -247,37 +254,11 @@ const draws =
     vehicleSections({
       type: '',
       ...data,
-      ...(ordered(data) ? { show_tyres: undefined } : {}),
+      ...(parts.ordered(data) ? { show_tyres: undefined } : {}),
     }).includes(part);
-/**
- * A part's switch (`show_head` …): shown while the card names no parts of its own, where it is what shows the part —
- * and while it is off, so a part it hides can always be shown again (the tyres', off until asked, goes with the
- * list: naming them asks).
- */
+/** A part's switch (`show_head` …), stepping aside once the card orders its parts; the tyres' goes with the list. */
 const partSwitch = (name: string): HaFormSchemaItem =>
-  onlyWhen(
-    (data) => !ordered(data) || (name !== 'show_tyres' && data[name] === false),
-    boolField(name),
-  );
-/** A part's word in the list of parts. */
-const SECTION_WORDS: Readonly<Record<VehicleSection, MessageKey>> = {
-  head: 'vehicle.editor.section_head',
-  image: 'editor.picture',
-  hero: 'vehicle.battery',
-  controls: 'editor.controls',
-  rows: 'option.rows',
-  tyres: 'vehicle.tyres',
-  map: 'option.map',
-  quick_actions: 'room-editor.quick_actions',
-};
-/** …its quick actions' states (#251): every one's, or one's of its own. */
-const saysStates = (data: Readonly<Record<string, unknown>>): boolean =>
-  notMini(data) &&
-  listed(data, 'quick_actions').length > 0 &&
-  (data['show_quick_states'] === true ||
-    listed(data, 'quick_actions').some(
-      (item) => (item as { show_state?: unknown } | null)?.show_state === true,
-    ));
+  parts.partSwitch(name, name === 'show_tyres');
 
 export const lists: readonly RowsListSpec[] = [
   {
@@ -300,7 +281,7 @@ export const lists: readonly RowsListSpec[] = [
       schema.name === 'control'
         ? editorWord('vehicle.editor.control')
         : schema.name === 'confirm'
-          ? editorWord('vehicle.editor.confirm')
+          ? editorWord('editor.confirm')
           : undefined,
     picker: controlPicker(),
     // an entity of the person's own is the picker's own word in the editor, and goes back as its entity (its id alone
@@ -349,7 +330,7 @@ export const lists: readonly RowsListSpec[] = [
       actionFields({ hold: 'none' }),
     ],
   },
-  roundsList('quick_actions', 'room-editor.quick_actions', notMini),
+  quickList(notMini),
   {
     key: 'roles',
     idKey: 'role',
@@ -361,10 +342,6 @@ export const lists: readonly RowsListSpec[] = [
     schema: [rolePicker(), entityField(undefined, 'entity')],
   },
 ];
-
-/** The list of parts' choices: each by its word. */
-const sectionChoices = (parts: readonly VehicleSection[]) =>
-  parts.map((value) => ({ value, label: editorWord(SECTION_WORDS[value]) }));
 
 /**
  * What the card's selects offer in its house and for its config (#256, #266): a hybrid's two gauges are rulers or
@@ -382,7 +359,7 @@ export const choices: EditorChoices = (config, hass) => ({
         label: String(state.attributes['friendly_name'] ?? state.entity_id),
       })),
   ],
-  sections: sectionChoices(vehicleSections({ ...config, sections: VEHICLE_SECTIONS })),
+  sections: parts.choices(config),
 });
 
 /** What the editor shows where the config says nothing: what the card does then. */
@@ -392,7 +369,7 @@ export const defaults: EditorDefaults = (config) => ({
   energy: 'auto',
   hero: 'ruler',
   animate: chartDefaults().settings.animate,
-  sections: vehicleSections({ ...config, sections: undefined }),
+  sections: parts.standing(config),
   map_theme: 'auto',
   hours_to_show: 0,
   show_address: true,
@@ -447,7 +424,7 @@ export function getConfigForm(): LovelaceConfigForm {
       ownTextField('badge'),
       selectField('variant', VEHICLE_VARIANTS),
       // the card's parts in an order of its own (#266): the ones it can draw, dragged into order, the rest left out
-      onlyWhen(notMini, orderedField('sections', sectionChoices(VEHICLE_SECTIONS))),
+      onlyWhen(notMini, parts.field),
       fieldRow(
         choiceField('energy', [
           ['auto', 'option.auto'],
@@ -518,17 +495,7 @@ export function getConfigForm(): LovelaceConfigForm {
         ),
       ),
       // what the quick actions say of their state, and where (#251, as a room's)
-      onlyWhen((data) => notMini(data) && listed(data, 'quick_actions').length > 0, {
-        ...boolField('show_quick_states'),
-        helper: 'room-editor.quick_states_help',
-      }),
-      onlyWhen(
-        saysStates,
-        choiceField('quick_state_position', [
-          ['under', 'room-editor.under'],
-          ['beside', 'room-editor.beside'],
-        ]),
-      ),
+      ...quickFields(notMini),
       fieldRow(numberField('low_range', 0, 1000), numberField('stale_after', 0, 1440)),
       fieldRow(unitField('range_unit', ['km', 'mi']), selectField('range_decimals', decimals)),
       fieldRow(unitField('power_unit', ['W', 'kW']), selectField('power_decimals', decimals)),
@@ -551,7 +518,6 @@ export function getConfigForm(): LovelaceConfigForm {
         hero: 'editor.hero',
         image_position: 'editor.image_position',
         image_size: 'editor.image_size',
-        sections: 'editor.sections',
         map_size: 'editor.map_size',
         map_theme: 'editor.map_theme',
         show_address: 'editor.show_address',
@@ -575,6 +541,7 @@ export function getConfigForm(): LovelaceConfigForm {
         hero_double_tap_action: 'editor.hero_double_tap_action',
       },
       {
+        ...PARTS_LABELS,
         badge: 'gauge.badge',
         image: 'editor.picture',
         map: 'option.map',
@@ -582,8 +549,6 @@ export function getConfigForm(): LovelaceConfigForm {
         hours_to_show: 'editor.hours',
         show_controls: 'editor.show_actions',
         show_rows: 'editor.show_rows',
-        show_quick_states: 'room-editor.show_quick_states',
-        quick_state_position: 'room-editor.quick_state_position',
       },
     ),
     computeHelper: (schema) =>

@@ -2163,6 +2163,10 @@
     "head_end_helper": "Автоматично: ключът на стаята; при редове, значка с броя включени",
     "sheet_dial": "Циферблат в подробностите",
     "sheet_dial_helper": "Непроменено: като на всички подробности, от настройките на Fluvy",
+    "sections": "Части, по ред",
+    "section_head": "Заглавие",
+    "buttons": "Бутони",
+    "confirm": "Искане на потвърждение",
     "stretch": "Висока колкото реда"
   },
   "energy-period-card": {
@@ -3621,7 +3625,6 @@
     "editor.show_limit": "Отбелязване на лимита",
     "editor.show_status": "Показване на реда под батерията",
     "editor.control": "Управление",
-    "editor.confirm": "Искане на потвърждение",
     "editor.show_tyres": "Показване на гумите",
     "editor.low_range": "Малък пробег под",
     "editor.stale_after": "Неактуално след (мин)",
@@ -3690,8 +3693,6 @@
     "editor.show_hero": "Показване на батерията",
     "editor.image_size": "Размер на изображението",
     "editor.image_size_helper": "Дял от ширината на картата, например 50%, или височина, например 120px",
-    "editor.sections": "Части, по ред",
-    "editor.section_head": "Заглавие",
     "editor.map_helper": "Собствената карта на Home Assistant с избраните тракери, първо този на автомобила",
     "editor.map_auto": "Собственият тракер на автомобила",
     "editor.map_size": "Размер на картата",

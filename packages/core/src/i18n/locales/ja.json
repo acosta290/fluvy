@@ -646,6 +646,10 @@
     "head_end_helper": "自動：部屋のスイッチ。行ではオンの数を示すバッジ",
     "sheet_dial": "詳細シートにダイヤルを表示",
     "sheet_dial_helper": "変更しないときは Fluvy の設定のすべてのシートの値",
+    "sections": "パーツと順序",
+    "section_head": "ヘッダー",
+    "buttons": "ボタン",
+    "confirm": "確認する",
     "stretch": "行と同じ高さ"
   },
   "strategy": {
@@ -3441,7 +3445,6 @@
     "editor.show_limit": "充電上限を表示",
     "editor.show_status": "バッテリーの下の行を表示",
     "editor.control": "コントロール",
-    "editor.confirm": "確認する",
     "editor.show_tyres": "タイヤを表示",
     "editor.low_range": "航続距離が少ないとする値",
     "editor.stale_after": "更新なしを表示するまで（分）",
@@ -3510,8 +3513,6 @@
     "editor.show_hero": "バッテリーを表示",
     "editor.image_size": "画像のサイズ",
     "editor.image_size_helper": "カードの幅に対する割合（例: 50%）、または高さ（例: 120px）",
-    "editor.sections": "パーツと順序",
-    "editor.section_head": "ヘッダー",
     "editor.map_helper": "選んだトラッカーを Home Assistant 自身の地図に表示します（車が先頭）",
     "editor.map_auto": "車のトラッカー",
     "editor.map_size": "地図のサイズ",

@@ -2163,6 +2163,10 @@
     "head_end_helper": "Automatiskt: rummets brytare; över rader ett märke med hur många som är på",
     "sheet_dial": "Ratt i detaljarket",
     "sheet_dial_helper": "Orört: som alla ark, från Fluvys inställningar",
+    "sections": "Delar, i ordning",
+    "section_head": "Huvud",
+    "buttons": "Knappar",
+    "confirm": "Fråga först",
     "stretch": "Lika hög som raden"
   },
   "energy-period-card": {
@@ -3621,7 +3625,6 @@
     "editor.show_limit": "Markera laddningsgränsen",
     "editor.show_status": "Visa raden under batteriet",
     "editor.control": "Kontroll",
-    "editor.confirm": "Fråga först",
     "editor.show_tyres": "Visa däcken",
     "editor.low_range": "Låg räckvidd under",
     "editor.stale_after": "Säg att den inte är uppdaterad efter (min)",
@@ -3690,8 +3693,6 @@
     "editor.show_hero": "Visa batteriet",
     "editor.image_size": "Bildstorlek",
     "editor.image_size_helper": "En andel av kortets bredd, till exempel 50%, eller en höjd, till exempel 120px",
-    "editor.sections": "Delar, i ordning",
-    "editor.section_head": "Huvud",
     "editor.map_helper": "Home Assistants egen karta med de spårare du väljer, bilens först",
     "editor.map_auto": "Bilens egen spårare",
     "editor.map_size": "Kartans storlek",
