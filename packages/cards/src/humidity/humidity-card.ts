@@ -4,6 +4,7 @@ import {
   formatNumber,
   isUsable,
   plural,
+  readingOf,
   stateText,
   strings as words,
   toggleEntity,
@@ -35,7 +36,7 @@ import { headlessOf, muted } from '../shared/head-lines.js';
 import { Refresher } from '../shared/refresh.js';
 import type { AliasSpec } from '../shared/config.js';
 import { toneOf } from '../shared/colour.js';
-import { listedRows, ROW, rowsUnder } from '../shared/heights.js';
+import { listedRows, readingSaves, ROW, rowsUnder } from '../shared/heights.js';
 import { sideStacked } from '../shared/value-row.js';
 import type { RowsCardConfig } from '../lock/rows.js';
 
@@ -56,21 +57,28 @@ export interface HumidityCardConfig extends RowsCardConfig {
   /** A humidifier, dehumidifier or plain switch shown as a row with its switch. */
   humidifier_entity?: string;
   /**
-   * The comfort band's style: the ruler's ticks with the reading's marker (1.10's, `ticks`), the ruler read, lit to
-   * the reading with Fluvy's knob on it (`ruler`), or the liquid, its level the reading (`liquid`); none: the house's
-   * — any other has no room here, and reads ticks.
+   * The comfort band's style: the ruler with the reading's marker (1.10's, `ticks`; the house's `ruler` is the same
+   * one), or the liquid, its level the reading (`liquid`); none: the house's — any other has no room here, and reads
+   * ticks. On the ruler, the reading is its needle or a thin bar (`reading_style`, #271).
    */
   gauge?: GaugePreset;
   /** Whether the liquid moves; none: the house's (still, it rests on its first frame). */
   animate?: boolean;
 }
 
-/** The comfort band's style: its own `gauge`, else the house's, where it is the ruler or the liquid; else the ticks. */
+/**
+ * The comfort band's style: the liquid where its own `gauge` says so, else where the house's does and the card says
+ * nothing of its reading (a `reading_style` of its own, or no scale under it: a card that does asks for the ruler, and
+ * its height says so from its config alone; the scale said, as it is by default, asks nothing); else the ruler's ticks.
+ */
 export const bandOf = (
   config: Readonly<Record<string, unknown>> | undefined,
-): 'ticks' | 'ruler' | 'liquid' => {
-  const wanted = (config?.['gauge'] as GaugePreset | undefined) ?? chartDefaults().settings.gauge;
-  return wanted === 'ruler' || wanted === 'liquid' ? wanted : 'ticks';
+): 'ticks' | 'liquid' => {
+  const { gauge, reading_style: style, reading_scale: scale } = config ?? {};
+  const ruler = style === 'needle' || style === 'bar' || scale === false;
+  return (gauge ?? (ruler ? 'ticks' : chartDefaults().settings.gauge)) === 'liquid'
+    ? 'liquid'
+    : 'ticks';
 };
 
 /** The history cache in core lives five minutes; asking again sooner would only return the same window. */
@@ -93,19 +101,25 @@ const clampPercent = (value: number): number => Math.min(100, Math.max(0, value)
 
 /**
  * A humidity sensor on the comfort ruler: the pastel band between the two thresholds drawn behind
- * the ticks, the reading as a read-only marker riding them, the state said once in the badge, and
- * underneath where it is heading and the humidifier that answers it.
+ * the ticks, the reading as a read-only marker riding them (its needle, or a thin bar through the band:
+ * `reading_style`, #271), the state said once in the badge, and underneath where it is heading and the
+ * humidifier that answers it.
  */
 export class FluvyHumidityCard extends Card<HumidityCardConfig> {
   /**
    * The card's height at a 360 column, for the automatic dashboard's columns; a head left with nothing in it goes, with
-   * the 16 under it (#259).
+   * the 16 under it (#259), and what a reading of its own style gives up of the ruler's room (`readingSaves`; a liquid
+   * of its own stands in the whole of it).
    */
   static override layoutHeight(config: HumidityCardConfig): number {
     const trend = config.show_trend === false || config.hours === 0 ? 0 : 1;
     const rows = trend + (config.humidifier_entity ? 1 : 0);
     return (
-      236 - headlessOf(config, muted(config), 16) + (rows ? 16 + ROW * rows : 0) + rowsUnder(config)
+      236 -
+      headlessOf(config, muted(config), 16) -
+      (config.gauge === 'liquid' ? 0 : readingSaves(config)) +
+      (rows ? 16 + ROW * rows : 0) +
+      rowsUnder(config)
     );
   }
   static override takesRows = true;
@@ -141,8 +155,14 @@ export class FluvyHumidityCard extends Card<HumidityCardConfig> {
   static override editor(): Promise<CardEditor> {
     return import('./humidity-editor.js');
   }
-  /** `trend_hours` was the window's older name; `trend_hours: 0` still hides the row. */
-  static override aliases: AliasSpec = { keys: [{ from: 'trend_hours', to: 'hours' }] };
+  /**
+   * `trend_hours` was the window's older name; `trend_hours: 0` still hides the row. `gauge: ruler` was the ruler lit
+   * with a knob on it (1.11): a reading wears no knob, and it is the ticks' ruler, read so.
+   */
+  static override aliases: AliasSpec = {
+    keys: [{ from: 'trend_hours', to: 'hours' }],
+    upgrade: (config) => (config['gauge'] === 'ruler' ? { ...config, gauge: 'ticks' } : config),
+  };
 
   static getStubConfig(
     hass: { states?: Record<string, { attributes: { device_class?: string } }> } | undefined,
@@ -348,9 +368,10 @@ export class FluvyHumidityCard extends Card<HumidityCardConfig> {
     }
 
     // `dark` on the ruler: its lit ticks glow in dark mode, and nothing else tells a control which mode it is in; it
-    // is read with its marker (the classic ruler) or lit to the reading with Fluvy's knob
+    // is read with its marker, a needle or a thin bar through the band
     const parts = valueParts(this.hass, view);
     const band = bandOf(this.config);
+    const reading = readingOf(this.config);
     const engine = this.charts.engine;
     // the dew point beside the humidity in the longest of its words that leaves the dew point its room ("Humidity"
     // where "Relative humidity" would wrap), else under it: measured at the widest humidity and under both of the
@@ -435,15 +456,16 @@ export class FluvyHumidityCard extends Card<HumidityCardConfig> {
                 bare: true,
               })}
             </div>`
-          : html`<div class="so-band">
+          : html`<div class="so-band ${reading.look === 'bar' ? 'is-bar' : ''}">
                 <span
                   class="so-band__zone"
                   data-measure="value"
                   style="left:${bandLeft}px;width:${bandRight - bandLeft}px"
                 ></span>
                 <fluvy-ruler
-                  ?marker=${band === 'ticks'}
-                  ?readonly=${band === 'ruler'}
+                  marker
+                  .look=${reading.look}
+                  .band=${reading.band}
                   ?dark=${this.dark}
                   .value=${value ?? 0}
                   .min=${0}
@@ -458,7 +480,7 @@ export class FluvyHumidityCard extends Card<HumidityCardConfig> {
                   .format=${(raw: number) => formatNumber(this.hass, raw, { digits: 0 })}
                 ></fluvy-ruler>
               </div>
-              ${rulerLabels(labels)}`
+              ${reading.scale ? rulerLabels(labels) : nothing}`
       }
       ${
         this.trendHours > 0 || humidifier

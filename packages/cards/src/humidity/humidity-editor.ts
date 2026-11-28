@@ -12,6 +12,8 @@ import {
   numberField,
   onlyWhen,
   ownTextField,
+  READING_BASE,
+  readingFields,
   rowsFields,
   rowsList,
   selectField,
@@ -25,7 +27,7 @@ import { bandOf, type HumidityCardConfig } from './humidity-card.js';
 
 const strings = words('humidity');
 
-export const base = BADGE_BASE;
+export const base = [...BADGE_BASE, ...READING_BASE];
 
 export const keys = configKeys<HumidityCardConfig>()([
   'subtitle',
@@ -62,12 +64,13 @@ export function getConfigForm(): LovelaceConfigForm {
       headFields({ badge: true }),
       ...colourFields(),
       fieldRow(numberField('low', 0, 100), numberField('high', 0, 100)),
-      // the band's three looks: the ruler's ticks with the marker (the classic one), the ruler read lit with the knob,
-      // or the liquid; the liquid moves, or rests on its first frame
+      // the band's two looks: the ruler with the reading's marker, or the liquid; the liquid moves, or rests on its
+      // first frame; on the ruler the reading is its needle or a thin bar, its scale under it (#271)
       fieldRow(
-        selectField('gauge', ['ticks', 'ruler', 'liquid'], { words: { ticks: 'classic' } }),
+        selectField('gauge', ['ticks', 'liquid'], { words: { ticks: 'ruler' } }),
         onlyWhen((data) => bandOf(data) === 'liquid', boolField('animate')),
       ),
+      onlyWhen((data) => bandOf(data) !== 'liquid', readingFields()),
       {
         name: 'temperature_entity',
         selector: { entity: { domain: ['sensor'], device_class: 'temperature' } },

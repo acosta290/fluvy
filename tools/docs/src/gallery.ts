@@ -881,7 +881,7 @@ export const GALLERY: Readonly<Record<string, Example>> = {
       humidifier_entity: 'humidifier.so_living',
     },
     layout: 'gauge',
-    variants: { ruler: {}, liquid: {} },
+    variants: { liquid: {} },
   },
   'fluvy-clock-card': {
     config: { type: 'custom:fluvy-clock-card' },

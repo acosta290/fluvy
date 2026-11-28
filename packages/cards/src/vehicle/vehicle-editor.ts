@@ -30,6 +30,8 @@ import {
   optionChoices,
   orderedField,
   ownTextField,
+  READING_BASE,
+  readingFields,
   selectField,
   textField,
   unitChoices,
@@ -198,6 +200,7 @@ export const base: readonly BaseKey[] = [
   'name_lines',
   'show_badge',
   ...ICON_ACTIONS_BASE,
+  ...READING_BASE,
 ];
 
 export const keys = configKeys<VehicleCardConfig>()([
@@ -461,6 +464,16 @@ export function getConfigForm(): LovelaceConfigForm {
           (data) => full(data) && heroed(data) && data['hero'] === 'liquid',
           boolField('animate'),
         ),
+      ),
+      // the battery on its ruler, a hybrid's two alike: its needle or a thin bar, its scale under it (#271); a ring
+      // and a liquid draw no ruler
+      onlyWhen(
+        (data) =>
+          full(data) &&
+          heroed(data) &&
+          data['hero'] !== 'liquid' &&
+          (data['hero'] !== 'ring' || data['energy'] === 'hybrid'),
+        readingFields(),
       ),
       onlyWhen(notMini, textField('image')),
       onlyWhen(

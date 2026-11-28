@@ -226,6 +226,10 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider.',
   range_decimals: 'How many decimals the range has.',
   range_unit: 'The unit the range is written in.',
+  reading_scale:
+    'Writes the scale’s figures under the reading; left out, under all but a bar of the card’s own.',
+  reading_style:
+    'Draws the reading as a needle on the ruler or as a thin bar, which makes the card shorter; left out, as set for every reading.',
   readout_labels: 'How the readouts are labelled: words, icons, or nothing.',
   readout_style: 'Keeps the readouts on one row, or lets them wrap.',
   readouts_layout: 'Where a compact tile’s readouts stand: on its line, or as columns at its end.',

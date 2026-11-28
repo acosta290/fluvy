@@ -697,6 +697,8 @@
     "head_end_helper": "Otomatik: odanın anahtarı; satırlarda kaç tanesinin açık olduğunu söyleyen rozet",
     "sheet_dial": "Ayrıntılarda kadran",
     "sheet_dial_helper": "Dokunulmazsa, Fluvy ayarlarındaki tüm ayrıntılarınki",
+    "reading_style": "Okuma stili",
+    "reading_style_helper": "Dokunulmazsa, Fluvy ayarlarındaki tüm okumalarınki. Burada seçilen çubuk kartı kısaltır",
     "show_head": "Başlığı göster",
     "sections": "Bölümler, sırayla",
     "section_head": "Başlık",
@@ -1715,6 +1717,8 @@
     "dashboard.first_view": "Yalnızca ilk görünümde",
     "dashboard.greeting_hidden": "Gizli",
     "cards.sheets_dial": "Kadranlı ayrıntılar",
+    "sliders.reading": "Bir okuma şöyle çizilir",
+    "sliders.reading_note": "Bir bataryanın seviyesi, bir zamanlayıcının geçen süresi. Kartlar yüksekliğini korur: bir kartta seçilen çubuk onu kısaltır.",
     "dashboard.room_lights": "Oda sayfasındaki ışıklar",
     "cards.dialogs": "Yarı saydam pencereler",
     "cards.dialogs_sub": "Home Assistant’ın pencereleri ve Fluvy ayrıntıları, en az {opacity}",
@@ -2356,7 +2360,8 @@
     "room": "Oda",
     "card": "Kart",
     "text": "Sözcükler",
-    "icon": "Simge"
+    "icon": "Simge",
+    "needle": "İbre"
   },
   "tone": {
     "accent": "Vurgu",

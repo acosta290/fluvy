@@ -23,10 +23,10 @@ export type ChartPreset = (typeof CHART_PRESET_NAMES)[number];
 /**
  * The named styles a gauge may be drawn in: Fluvy's own controls read-only — the dial's ticks (`ticks`, the gauge
  * card's ring since 1.0), the thermostat's dial with its disc and its knob (`dial`), a ring lit to the value with the
- * knob at its end (`ring`), the ruler with its marker (`ruler`) — and the gauges that move with what they read, each
- * where it reads the sensor: a liquid (`liquid`, a percentage), the sky over the ground (`thermo`, a temperature), a
- * tank (`tank`, a level or a volume), a battery (`battery`), a pulse (`pulse`, power), the air (`air`, wind) and the
- * sun (`sun`, what the sun gives).
+ * knob at its end (`ring`), the ruler with its marker (`ruler`: a needle, or the house's bar) — and the gauges that
+ * move with what they read, each where it reads the sensor: a liquid (`liquid`, a percentage), the sky over the ground
+ * (`thermo`, a temperature), a tank (`tank`, a level or a volume), a battery (`battery`), a pulse (`pulse`, power), the
+ * air (`air`, wind) and the sun (`sun`, what the sun gives).
  */
 export const GAUGE_PRESET_NAMES = [
   'ticks',

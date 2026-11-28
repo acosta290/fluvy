@@ -80,7 +80,7 @@ const moved = (
   },
   chartSets: [],
   cards: { opacity: 60, blur: false, unavailable: 'quiet', border: false, stretch: true },
-  sliders: { style: 'bar', words: 'none' },
+  sliders: { style: 'bar', words: 'none', reading: 'bar' },
   exactColors: true,
   sheetsDial: [],
 });

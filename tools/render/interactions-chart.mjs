@@ -432,7 +432,8 @@ for (const mode of ['light', 'dark']) {
       both[1] === both[2],
     JSON.stringify(grids),
   );
-  // every gauge's knob is the thermostat's ball: its dot, its lift — never the read-only marker
+  // every dial's and ring's knob is the thermostat's ball: its dot, its lift; a ruler's is the reading's needle, as a
+  // reading wears no knob (1.27)
   const knobs = await page.evaluate(() => {
     const out = [];
     const walk = (root) => {
@@ -443,16 +444,22 @@ for (const mode of ['light', 'dark']) {
     };
     for (const gauge of document.querySelectorAll('pg-chart-gauge')) walk(gauge.shadowRoot);
     return out.map((knob) => ({
+      ruler: knob.getRootNode().host?.localName === 'fluvy-ruler',
       marker: knob.classList.contains('fv-knob--marker'),
       dot: getComputedStyle(knob, '::after').display !== 'none',
       // its ring, its lift and its halo: three shadows
       lift: (getComputedStyle(knob).boxShadow.match(/(rgba?|color|oklch)\(/g) ?? []).length >= 3,
     }));
   });
+  const whole = knobs.filter((k) => !k.ruler);
+  const needles = knobs.filter((k) => k.ruler);
   check(
-    `every gauge’s knob (${knobs.length}) is Fluvy’s whole knob: its dot and its lift, no marker`,
-    knobs.length >= 6 && knobs.every((k) => !k.marker && k.dot && k.lift),
-    JSON.stringify(knobs.filter((k) => k.marker || !k.dot || !k.lift)),
+    `every dial’s and ring’s knob (${whole.length}) is Fluvy’s whole knob, every ruler’s (${needles.length}) the needle`,
+    whole.length >= 4 &&
+      whole.every((k) => !k.marker && k.dot && k.lift) &&
+      needles.length >= 1 &&
+      needles.every((k) => k.marker),
+    JSON.stringify(knobs.filter((k) => k.marker !== k.ruler || (!k.ruler && (!k.dot || !k.lift)))),
   );
   // the read dial in a tile: the reading whole inside the disc, the knob only touching its rim
   const tile = await frame(page, 'Gauge · dial')
@@ -595,9 +602,10 @@ for (const mode of ['light', 'dark']) {
     'fluvy-ruler[marker]',
   ]);
   await ruler.close();
+  // the house's ruler is the humidity's own with its reading's needle: a reading wears no knob (1.27)
   check(
-    'the house’s ring on the gauge card, seen and still, its ruler read lit on the humidity',
-    lit === 1 && ticks === 0 && ring === '1 none' && read === 1 && marker === 0,
+    'the house’s ring on the gauge card, seen and still, its ruler on the humidity with the reading’s needle',
+    lit === 1 && ticks === 0 && ring === '1 none' && read === 0 && marker === 1,
     JSON.stringify({ lit, ticks, ring, read, marker }),
   );
   // the History page follows the house: its lines the engine's, every rule held

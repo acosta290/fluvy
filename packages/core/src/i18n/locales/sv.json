@@ -746,7 +746,8 @@
     "room": "Rummet",
     "card": "Kort",
     "text": "Ord",
-    "icon": "Ikon"
+    "icon": "Ikon",
+    "needle": "Nål"
   },
   "tone": {
     "accent": "Accent",
@@ -2165,6 +2166,8 @@
     "head_end_helper": "Automatiskt: rummets brytare; över rader ett märke med hur många som är på",
     "sheet_dial": "Ratt i detaljarket",
     "sheet_dial_helper": "Orört: som alla ark, från Fluvys inställningar",
+    "reading_style": "Mätvärdets stil",
+    "reading_style_helper": "Orört: som alla mätvärden, från Fluvys inställningar. En stapel som väljs här gör kortet lägre",
     "show_head": "Visa huvudet",
     "sections": "Delar, i ordning",
     "section_head": "Huvud",
@@ -3241,6 +3244,8 @@
     "dashboard.first_view": "Bara i den första vyn",
     "dashboard.greeting_hidden": "Dold",
     "cards.sheets_dial": "Ark med ratt",
+    "sliders.reading": "Ett mätvärde ritas som",
+    "sliders.reading_note": "Ett batteris nivå, en timers förflutna tid. Korten behåller sin höjd: en stapel som väljs på ett kort gör det lägre.",
     "dashboard.room_lights": "Lampor på ett rums sida",
     "cards.dialogs": "Genomskinliga dialoger",
     "cards.dialogs_sub": "Home Assistants dialoger och Fluvys ark, aldrig under {opacity}",

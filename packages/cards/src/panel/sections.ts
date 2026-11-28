@@ -23,6 +23,8 @@ import {
   localize,
   offeredLanguages,
   parsePalette,
+  READING_STYLES,
+  type ReadingStyle,
   registryText,
   resolveLanguage,
   ROOM_SORTS,
@@ -1251,8 +1253,10 @@ const SLIDER_GLYPH: Readonly<Record<SliderStyle, string>> = {
 /**
  * How every slider is drawn where a card says nothing of its own (1.18, #144): the style, a tile each — the ruler, the
  * house's from the first day, so nothing changes on upgrade; a bar; a liquid; the fill, a tile's, the note saying a
- * card draws the ruler for it — and, under a bar or a liquid, the words (the ends and the middle, or none). The
- * house's, an administrator's to set; shown on the preview and the page while it is chosen.
+ * card draws the ruler for it — and, under a bar or a liquid, the words (the ends and the middle, or none). Then how a
+ * reading nobody can move is drawn (1.27, #271): its needle, as in 1.26, or a thin bar, the note saying what a reading
+ * is and that the cards keep their height (the house's bar stands in the ruler's room; a card's own makes it shorter).
+ * The house's, an administrator's to set; shown on the preview and the page while it is chosen.
  */
 function slidersCard(ctx: PanelContext): TemplateResult {
   const { shown, admin } = ctx;
@@ -1287,6 +1291,17 @@ function slidersCard(ctx: PanelContext): TemplateResult {
             )}`
         : nothing
     }
+    <p class="fv-label pn-label">${ctx.t('sliders.reading')}</p>
+    ${choice(
+      ctx,
+      READING_STYLES.map((reading) => ({
+        key: reading,
+        label: localize(ctx.hass, `option.${reading}`),
+        active: sliders.reading === reading,
+      })),
+      admin ? (key) => set({ reading: key as ReadingStyle }) : null,
+    )}
+    <p class="pn-hint pn-hint--after">${ctx.t('sliders.reading_note')}</p>
   </section>`;
 }
 

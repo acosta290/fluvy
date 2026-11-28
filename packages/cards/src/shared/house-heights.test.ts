@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import {
   preloadLanguages,
+  setSliderDefaults,
+  SLIDER_DEFAULTS,
   type HassEntity,
   type HomeAssistant,
   type LovelaceCardConfig,
@@ -740,5 +742,63 @@ describe('the energy family and the lists', () => {
         readouts: ['a', 'b', 'c', 'd'],
       }),
     ).toBe(328);
+  });
+});
+
+/*
+ * A reading drawn as a bar of the card's own (#271): the ruler's 44 a 16 and its scale's 20 gone unless asked for,
+ * from the config alone; the house's bar stands in the ruler's own room, so the setting moves no card's height.
+ */
+describe('a reading as a bar', () => {
+  const bar = { reading_style: 'bar' };
+  const vacuumHeight = declare('fluvy-vacuum-card');
+  const vehicleHeight = declare('fluvy-vehicle-card');
+  const timerHeight = declare('fluvy-timer-card');
+
+  it('takes 28 off the ruler and 20 off its scale on each card that reads on one', () => {
+    const one = [{ power: 'sensor.a', level: 'sensor.l' }];
+    expect(batteriesHeight({ batteries: one, ...bar })).toBe(240 - 48);
+    expect(batteriesHeight({ batteries: one, ...bar, reading_scale: true })).toBe(240 - 28);
+    expect(batteriesHeight({ batteries: one, reading_scale: false })).toBe(240 - 20);
+    expect(chargerHeight({ entity: 'sensor.p', level: 'sensor.l', ...bar })).toBe(240 - 48);
+    // a charger told no car's level draws no ruler: nothing to take off
+    expect(chargerHeight({ entity: 'sensor.p', ...bar })).toBe(
+      chargerHeight({ entity: 'sensor.p' }),
+    );
+    const robot = { entity: 'vacuum.r', battery_entity: 'sensor.b' };
+    expect(vacuumHeight({ ...robot, ...bar })).toBe(vacuumHeight(robot) - 48);
+    expect(vehicleHeight(bar)).toBe(vehicleHeight({}) - 48);
+    // a hybrid's two rulers, each a bar
+    expect(vehicleHeight({ energy: 'hybrid', ...bar })).toBe(
+      vehicleHeight({ energy: 'hybrid' }) - 96,
+    );
+    // a liquid, a ring and the compact card's bar draw no ruler
+    for (const config of [{ hero: 'liquid' }, { hero: 'ring' }, { variant: 'compact' }])
+      expect(vehicleHeight({ ...config, ...bar })).toBe(vehicleHeight(config));
+    // the timer's elapsed time has no scale under it: the ruler's 28 alone
+    expect(timerHeight({ entity: 'timer.t', ...bar })).toBe(252 - 28);
+    expect(timerHeight({ entity: 'timer.t', ...bar, reading_scale: true })).toBe(252 - 28);
+    expect(timerHeight({ entity: 'timer.t', show_gauge: false, ...bar })).toBe(164);
+  });
+
+  it('moves no height with the house’s choice, nor with a needle said out loud', () => {
+    const one = [{ power: 'sensor.a', level: 'sensor.l' }];
+    const before = [
+      batteriesHeight({ batteries: one }),
+      vacuumHeight({ entity: 'vacuum.r', battery_entity: 'sensor.b' }),
+      vehicleHeight({}),
+      timerHeight({ entity: 'timer.t' }),
+    ];
+    setSliderDefaults({ ...SLIDER_DEFAULTS, reading: 'bar' });
+    try {
+      expect([
+        batteriesHeight({ batteries: one }),
+        vacuumHeight({ entity: 'vacuum.r', battery_entity: 'sensor.b' }),
+        vehicleHeight({ reading_style: 'house' }),
+        timerHeight({ entity: 'timer.t', reading_style: 'needle' }),
+      ]).toEqual(before);
+    } finally {
+      setSliderDefaults(SLIDER_DEFAULTS);
+    }
   });
 });

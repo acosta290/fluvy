@@ -2,6 +2,7 @@ import {
   formatDuration,
   formatTime,
   isUsable,
+  readingOf,
   stateText,
   strings,
   type EntityView,
@@ -17,6 +18,7 @@ import { Card, type CardEditor } from '../shared/base.js';
 
 import { iconOf } from '../shared/domain.js';
 import { toneOf } from '../shared/colour.js';
+import { readingSaves } from '../shared/heights.js';
 import { HeadFit } from '../energy/head.js';
 import { fitValueRow, valueRowClass } from '../shared/value-row.js';
 
@@ -26,7 +28,10 @@ const s = strings('timer');
 const COMMANDS = 96;
 
 export interface TimerCardConfig extends FluvyCardConfig {
-  /** The elapsed gauge under the readout (on by default, as the sheet draws it). */
+  /**
+   * The elapsed gauge under the readout (on by default, as the sheet draws it): its needle on the ruler, or a thin bar
+   * (`reading_style`, #271).
+   */
   show_gauge?: boolean;
   /** The start, pause and cancel buttons beside the readout (on by default). */
   show_actions?: boolean;
@@ -55,9 +60,12 @@ function parseDuration(raw: unknown): number | null {
  * idle, paused, at zero, or while the card is off the page.
  */
 export class FluvyTimerCard extends Card<TimerCardConfig> {
-  /** The card's height at a 360 column, for the automatic dashboard's columns. */
+  /**
+   * The card's height at a 360 column, for the automatic dashboard's columns: its gauge's ruler has no scale under it,
+   * and a bar of the card's own stands in less (`readingSaves`).
+   */
   static override layoutHeight(config: TimerCardConfig): number {
-    return config.show_gauge === false ? 164 : 252;
+    return config.show_gauge === false ? 164 : 252 - readingSaves(config, 0);
   }
 
   static override styles: CSSResultGroup = [
@@ -220,6 +228,7 @@ export class FluvyTimerCard extends Card<TimerCardConfig> {
     const grain = timed ? Math.max(1, duration / this.contentWidth) : 1;
     // the gauge keeps its place while the timer cannot be read or has no length yet, at rest
     const gauge = this.config?.show_gauge !== false;
+    const reading = readingOf(this.config);
 
     // the time left beside its commands, laid out for the whole length (it only counts down) and the two rounds a
     // running timer shows, never for the one it shows now: else the rounds centred under it, and in a column too
@@ -291,6 +300,8 @@ export class FluvyTimerCard extends Card<TimerCardConfig> {
                   .tone=${active || paused ? 'accent' : 'neutral'}
                   ?disabled=${unusable || !timed}
                   marker
+                  .look=${reading.look}
+                  .band=${reading.band}
                   .label=${`${name} · ${s(this.hass, 'elapsed')}`}
                   .format=${(value: number) => formatDuration(value)}
                 ></fluvy-ruler>

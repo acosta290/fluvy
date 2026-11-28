@@ -37,7 +37,8 @@ const NEEDLE = 4;
  * The styles a slider is drawn in (1.18, #144): the ruler (ticks and knob, the fine scale on a hold), the bar, the
  * liquid, or a tile's fill — the last three drawn by `controls/slider-styles.ts`, fetched by the first ruler asked
  * for one; they keep the relative drag, the slowing away from the axis, the bubble and the keys, and give up the
- * fine scale (a bar cannot zoom without lying about the level).
+ * fine scale (a bar cannot zoom without lying about the level). A read-only marker asked for the bar (1.27, #271) is
+ * a reading's thin bar, from the same module: nothing of a control's, in a band as thin as its card gives it.
  */
 export type SliderLook = 'ruler' | 'bar' | 'liquid' | 'fill';
 
@@ -176,9 +177,12 @@ export class FluvyRuler extends LitElement {
   declare minor: number;
   declare major: number;
   declare vertical: boolean;
-  /** Read-only gauge: a needle at the reading in the knob's place, no interaction (there is nothing to hold). */
+  /**
+   * Read-only gauge: a needle at the reading in the knob's place, no interaction (there is nothing to hold); with
+   * `look: bar`, a thin bar filled to the reading in its place, no ticks.
+   */
   declare marker: boolean;
-  /** Read-only, its knob whole (the thermostat's ball, lifted on its halo): a chart's ruler gauge. */
+  /** A slider shown to someone who may only look (a setting's, to a person who cannot change it): its knob whole, still. */
   declare readonly: boolean;
   /** No knob and no lit ticks (the device is off). */
   declare inactive: boolean;
@@ -657,6 +661,7 @@ export class FluvyRuler extends LitElement {
     const drawing = {
       len,
       band,
+      marker: this.marker,
       vertical: this.vertical,
       fraction,
       tint: this.tint,
@@ -739,14 +744,16 @@ export class FluvyRuler extends LitElement {
     const classes = `fv-ruler fv-ruler--${this.tone}${this.vertical ? ' fv-ruler--vertical' : ''}${this.dragging ? ' is-dragging' : ''}`;
     const valueText = `${this.text(current)}${this.unit ? ` ${this.unit}` : ''}`;
     const [min, max] = this.range;
+    // a reading's bar is as thin as its card gives it: no control's height, no finger's target
+    const read = this.marker && drawn === 'bar';
     // A read-only ruler (marker, readonly, disabled, inactive without wake) is an image whose name carries the value.
     // A tile's fill reads its level on the tile's line: no bubble over it, and the band is the tile, not a control of
     // a control's height.
     return html`<div
       class=${classes}
       style="width:${w}px;height:${h}px"
-      ?data-control=${!this.fill}
-      data-target
+      ?data-control=${!this.fill && !read}
+      ?data-target=${!read}
       ?data-interactive=${this.interactive}
       role=${this.interactive ? 'slider' : 'img'}
       tabindex=${this.interactive ? 0 : -1}

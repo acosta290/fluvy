@@ -37,6 +37,7 @@ name_lines: 1
 # unavailable: dashed
 show_gauge: true
 show_actions: true
+reading_style: house
 # tap_action:
 #   action: more-info
 # hold_action:
@@ -60,6 +61,7 @@ show_actions: true
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `show_gauge` | `true` | Shows the elapsed time’s gauge. |
 | `show_actions` | `true` | Shows the start, pause and cancel buttons. |
+| `reading_style` | `house` | Draws the reading as a needle on the ruler or as a thin bar, which makes the card shorter; left out, as set for every reading. `house` · `needle` · `bar`. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>

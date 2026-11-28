@@ -3,6 +3,7 @@ import {
   formatNumber,
   isEntityId,
   isUsable,
+  readingOf,
   relativeTime,
   stateText,
   strings,
@@ -2858,8 +2859,9 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
   }
 
   /**
-   * A gauge on the charge cards' ruler, or as a liquid in the ruler's room (`hero: liquid`, #256): its level (what is
-   * in a tank where it has no level) and its range over it, a battery's limit marked.
+   * A gauge on the charge cards' ruler (its needle, or a thin bar: `reading_style`, #271), or as a liquid in the
+   * ruler's room (`hero: liquid`, #256): its level (what is in a tank where it has no level) and its range over it, a
+   * battery's limit marked.
    */
   private renderRuler(r: Reading, g: Gauge): TemplateResult {
     const w = this.contentWidth;
@@ -2899,6 +2901,7 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
               mark: g.limit !== null ? { percent: g.limit, text: s(this.hass, 'limit') } : null,
               label: `${r.name} · ${g.label}`,
               measure: (text) => this.head.ruler.width(MARK_LABEL, text),
+              reading: readingOf(this.config),
             })
       }
       ${this.heroCover(g)}

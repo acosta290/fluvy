@@ -647,6 +647,8 @@
     "head_end_helper": "Automatikus: a szoba kapcsolója; soroknál jelvény a bekapcsoltak számával",
     "sheet_dial": "Tárcsa a részleteknél",
     "sheet_dial_helper": "Érintetlenül: az összes részleté, a Fluvy beállításaiból",
+    "reading_style": "Érték stílusa",
+    "reading_style_helper": "Érintetlenül: az összes értéké, a Fluvy beállításaiból. Az itt választott sáv alacsonyabbá teszi a kártyát",
     "show_head": "Fejléc megjelenítése",
     "sections": "Részek, sorrendben",
     "section_head": "Fejléc",
@@ -1127,7 +1129,8 @@
     "room": "A szoba",
     "card": "Kártya",
     "text": "Szavak",
-    "icon": "Ikon"
+    "icon": "Ikon",
+    "needle": "Mutató"
   },
   "tone": {
     "accent": "Kiemelés",
@@ -3185,6 +3188,8 @@
     "dashboard.first_view": "Csak az első nézetben",
     "dashboard.greeting_hidden": "Rejtett",
     "cards.sheets_dial": "Részletek tárcsával",
+    "sliders.reading": "Az érték rajza",
+    "sliders.reading_note": "Egy akku töltöttsége, egy időzítő eltelt ideje. A kártyák megtartják a magasságukat: a kártyán választott sáv alacsonyabbá teszi.",
     "dashboard.room_lights": "Világítás a szoba oldalán",
     "cards.dialogs": "Áttetsző párbeszédablakok",
     "cards.dialogs_sub": "A Home Assistant párbeszédablakai és a Fluvy részletei, sosem {opacity} alatt",

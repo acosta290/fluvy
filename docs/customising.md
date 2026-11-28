@@ -35,6 +35,7 @@ entity: light.living_room_lamp
 | `show_head` | `false` takes the whole head away (1.27) on a card whose head holds only its circle, its name and its count: the Entities, Bars, Helpers, Actions, Updates, Openings, Items, Appliances, Alerts (rows), Thermostats and Rounds cards. Its name is still read aloud. The Entities, Bars, Openings and Thermostats cards' rows then take the card's own tap and hold, as the Alerts card's do; the others' rows each answer their own. | `show_head: false` |
 | `names` | How a list names items with no `name`: `full`, `entity`, `device`, or Home Assistant's parts. | `names: entity` |
 | `slider_style`, `slider_words` | `ruler`, `bar`, `liquid`, `fill` (a tile) or `house`; the figures under the slider: `ends` or `none`. | `slider_style: bar` |
+| `reading_style`, `reading_scale` | A reading nobody can move: `needle`, `bar` or `house`; whether the scale's figures stand under it. | `reading_style: bar` |
 | `empty_text`, `hide_empty` | What an empty list says; `hide_empty: true` hides the card until something is listed. | `empty_text: All closed` |
 
 - Left out, `card_opacity`, `card_border`, `card_blur`, `stretch`, `exact_colors`, `unavailable` and `slider_style`
@@ -73,6 +74,7 @@ tiles:
   Cameras, Updates, Thermostats (whose rows are named by their room by default, `names: area`, where a room holds one
   of them).
 - `slider_style`: the light, slider, tile, tiles, lights, media, fan, cover and helpers cards.
+- `reading_style`: the vacuum, batteries, car charger, vehicle, timer and humidity cards ([below](#readings-as-a-bar)).
 - `hide_empty` helps a list filled by [auto-entities](troubleshooting.md#a-list-filled-by-auto-entities).
 - To fold a card away under a head (a [Room](cards/room.md), [Rooms](cards/rooms.md) or any other), put it in an
   [Expander](cards/expander.md): a tap opens it, and it remembers whether it was open.
@@ -316,7 +318,7 @@ stats: [max, average] # the row under it; show_stats: false leaves it out
 ```
 
 A moving gauge on a sensor it does not fit draws the ticks; `animate: false` rests it. The humidity card takes
-`ticks`, `ruler` or `liquid`.
+`ticks` (its ruler) or `liquid`; its older `ruler` is the same ruler, the reading's needle on it.
 
 ### A gauge on a round
 
@@ -341,6 +343,27 @@ quick_actions:
   percentage. `zero` runs left under zero and right over it.
 - `decimals` sets how its reading is written; `thresholds` colour it ([Thresholds](#thresholds)).
 - More in [the Rounds card](cards/rounds.md#a-gauge-on-a-round).
+
+### Readings as a bar
+
+A reading nobody can move (a battery's charge, a car's tank, a timer's elapsed time, a room's humidity) stands on a
+ruler with its needle. `reading_style: bar` draws it as a thin rounded bar filled to the reading instead, no ticks and
+nothing to hold, and the card is shorter for it: the bar takes 16 where the ruler took 44, and the scale's figures under
+it go unless `reading_scale: true` asks for them. A charge limit, a target or a reserve stays a line across the bar,
+the humidity's comfort band a pale pill round it, and a low charge keeps its warning colour.
+
+```yaml
+type: custom:fluvy-batteries-card
+reserve: 20
+reading_style: bar     # needle, bar, or house (left out)
+# reading_scale: true  # the 0 · 50 · 100 under the bar
+```
+
+- On the vacuum, batteries, car charger, vehicle (each ruler of a hybrid), timer and humidity cards.
+- Left out (or `house`), the house's choice ([settings panel](settings-panel.md#sliders)), which never moves a card's
+  height: the house's bar is drawn in the ruler's own room with its scale under it. Only the card's own key makes the
+  card shorter.
+- `reading_scale: false` takes the figures from under the needle too. The timer's elapsed time has none to show.
 
 ### Lights
 

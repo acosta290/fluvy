@@ -1372,7 +1372,9 @@ export function withoutLists(
  * (`stretch`) for every card (the blur as it falls at the card's opacity: none at 0 %); on a card with a colour
  * (`exact_colors`), whether the house wears its colours as named; on a card of entities (`unavailable`), how the house
  * draws every card out of reach; on a card with a slider (`slider_style`), the house's style and the words under it;
- * on a device card (`tint_style`), when the house's devices show their state's colour, and as what.
+ * on a card with a reading (`reading_style`, 1.27), the house's way to draw one, and its scale (`reading_scale`, where
+ * it has one) said under all but a bar of the card's own; on a device card (`tint_style`), when the house's devices
+ * show their state's colour, and as what.
  */
 export function editorDefaults(
   form: LovelaceConfigForm,
@@ -1393,8 +1395,10 @@ export function editorDefaults(
   const exact = shows('exact_colors');
   const away = shows('unavailable');
   const sliders = shows('slider_style');
+  const readings = shows('reading_style');
+  const scales = shows('reading_scale');
   const tints = shows('tint_style');
-  return Object.keys(shared).length || surface || exact || away || sliders || tints
+  return Object.keys(shared).length || surface || exact || away || sliders || readings || tints
     ? (config, hass) => ({
         ...shared,
         ...(surface
@@ -1408,6 +1412,8 @@ export function editorDefaults(
         ...(exact ? { exact_colors: exactDefault() } : {}),
         ...(away ? { unavailable: cardDefaults().unavailable } : {}),
         ...(sliders ? { slider_style: 'house', slider_words: sliderDefaults().words } : {}),
+        ...(readings ? { reading_style: 'house' } : {}),
+        ...(scales ? { reading_scale: config['reading_style'] !== 'bar' } : {}),
         ...(tints ? { tint: tintDefaults().tint, tint_style: tintDefaults().style } : {}),
         ...defaults?.(config, hass),
       })

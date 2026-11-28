@@ -39,6 +39,8 @@ name_lines: 1
 invert: false
 level: sensor.st_car_level
 target: 80
+reading_style: house
+reading_scale: true
 ready_by: '07:00'
 status: sensor.st_wallbox_status
 session_energy: sensor.st_session
@@ -80,6 +82,8 @@ mode: select.st_wallbox_mode
 | `invert` | `false` | Reads the charger’s sensor the other way round, for one that counts charging as negative. |
 | `level` |  | A sensor of the car’s state of charge. A `sensor`. |
 | `target` |  | Where the charge should stop: a percentage, or an entity that holds one. |
+| `reading_style` | `house` | Draws the reading as a needle on the ruler or as a thin bar, which makes the card shorter; left out, as set for every reading. `house` · `needle` · `bar`. |
+| `reading_scale` | `true` | Writes the scale’s figures under the reading; left out, under all but a bar of the card’s own. |
 | `ready_by` |  | When the car should be charged: a time, or an entity that holds one. |
 | `status` |  | A sensor that says whether the car is charging or connected. A `sensor` or `binary_sensor`. |
 | `session_energy` |  | A sensor of the energy this charging session has added. A `sensor`. |

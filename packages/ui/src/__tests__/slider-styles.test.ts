@@ -14,6 +14,7 @@ if (!customElements.get('fluvy-ruler')) customElements.define('fluvy-ruler', Flu
 const drawing = (more: Partial<StyleDrawing> = {}): StyleDrawing => ({
   len: 320,
   band: 44,
+  marker: false,
   vertical: false,
   fraction: 0.65,
   tint: '',
@@ -104,6 +105,42 @@ describe('the bar', () => {
     expect(handle.style.left).toBe('12px');
     expect(handle.style.width).toBe('20px');
     expect(handle.style.height).toBe('4px');
+  });
+});
+
+describe('a reading’s bar (#271)', () => {
+  it('fills a track 8 thick in the middle of its band to the reading, with no handle', () => {
+    const host = drawn(drawBar(drawing({ marker: true, band: 16 })));
+    const track = host.querySelector<HTMLElement>('.sb-read')!;
+    expect([track.style.top, track.style.height]).toEqual(['4px', '8px']);
+    expect(host.querySelector<HTMLElement>('.sb-read__fill')!.style.width).toBe('208px');
+    expect(host.querySelector('.sb-bar, .sb-bar__handle')).toBeNull();
+    // in the ruler's own 44 (the house's bar), the same 8 in its middle
+    expect(
+      drawn(drawBar(drawing({ marker: true }))).querySelector<HTMLElement>('.sb-read')!.style.top,
+    ).toBe('18px');
+  });
+
+  it('is the track alone with nothing to read, and stands vertical filled from the foot', () => {
+    expect(
+      drawn(drawBar(drawing({ marker: true, inactive: true }))).querySelector('.sb-read__fill'),
+    ).toBeNull();
+    const vertical = drawn(
+      drawBar(drawing({ marker: true, vertical: true, band: 16, len: 160, fraction: 0.5 })),
+    );
+    expect(vertical.querySelector<HTMLElement>('.sb-read')!.style.left).toBe('4px');
+    expect(vertical.querySelector<HTMLElement>('.sb-read__fill')!.style.height).toBe('80px');
+  });
+
+  it('is no control and no target on a read-only ruler: an image that says its reading', async () => {
+    const read = await ruler('bar', { marker: true, band: 16, label: 'Battery' });
+    const band = read.shadowRoot!.querySelector<HTMLElement>('.fv-ruler')!;
+    expect(band.style.height).toBe('16px');
+    expect(band.hasAttribute('data-control')).toBe(false);
+    expect(band.hasAttribute('data-target')).toBe(false);
+    expect([band.getAttribute('role'), band.tabIndex]).toEqual(['img', -1]);
+    expect(band.getAttribute('aria-label')).toBe('Battery · 65');
+    expect(read.shadowRoot!.querySelector('.fv-bubble, .fv-knob')).toBeNull();
   });
 });
 

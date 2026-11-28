@@ -5,6 +5,7 @@ import {
   isEntityId,
   isUsable,
   numberAttr,
+  readingOf,
   strings,
   valueParts,
   type EntityView,
@@ -227,11 +228,11 @@ const GAUGE: ReadonlyArray<readonly [number, number]> = [
 ];
 
 /**
- * The robot: what it is doing, the numbers the integration exposes (area, elapsed, remaining — only
- * the ones that are configured), the battery as a read-only marker gauge, the command row, and
- * suction as chips. Lawn mowers are served by the same card. Asked for (`show_drive`), a robot that can be driven by
- * hand gains a Drive command: the battery and the suction give their room to the drive pad, the card as tall as it
- * was, until Done (#178); a card with no room for the ring opens it in a sheet.
+ * The robot: what it is doing, the numbers the integration exposes (area, elapsed, remaining — only the ones that are
+ * configured), the battery as a read-only marker gauge (its needle, or a thin bar: `reading_style`, #271), the command
+ * row, and suction as chips. Lawn mowers are served by the same card. Asked for (`show_drive`), a robot that can be
+ * driven by hand gains a Drive command: the battery and the suction give their room to the drive pad, the card as tall
+ * as it was, until Done (#178); a card with no room for the ring opens it in a sheet.
  */
 export class FluvyVacuumCard extends RowsCard<VacuumCardConfig> {
   /** The card's height at a 360 column from its config alone: every part (`vacuumHeight`). */
@@ -852,6 +853,7 @@ export class FluvyVacuumCard extends RowsCard<VacuumCardConfig> {
         : undefined;
     if (scene) for (const named of maps?.coloursOf(scene) ?? []) this.accents.item(named);
     const host = { ...roundsHost(this, this.controlHost, this.head.ruler), width: w };
+    const reading = readingOf(this.config);
 
     // what each part draws; one the robot has nothing for (no battery, no suction) draws nothing
     const parts: Readonly<
@@ -878,6 +880,8 @@ export class FluvyVacuumCard extends RowsCard<VacuumCardConfig> {
               <div class="dv-gauge">
                 <fluvy-ruler
                   marker
+                  .look=${reading.look}
+                  .band=${reading.band}
                   ?inactive=${battery === null}
                   .value=${battery ?? 0}
                   .min=${0}
@@ -890,7 +894,7 @@ export class FluvyVacuumCard extends RowsCard<VacuumCardConfig> {
                   .format=${(value: number) => formatNumber(this.hass, value, { digits: 0 })}
                 ></fluvy-ruler>
               </div>
-              ${rulerLabels(GAUGE.map(([fraction, value]) => [fraction, formatNumber(this.hass, value, { digits: 0 })] as const))}
+              ${reading.scale ? rulerLabels(GAUGE.map(([fraction, value]) => [fraction, formatNumber(this.hass, value, { digits: 0 })] as const)) : nothing}
             </div>`
           : nothing,
       controls: () =>

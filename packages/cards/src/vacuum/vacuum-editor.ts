@@ -28,6 +28,8 @@ import {
   onlyWhen,
   orderedField,
   ownTextField,
+  READING_BASE,
+  readingFields,
   rowItems,
   rowsFields,
   sectionField,
@@ -109,7 +111,7 @@ const preset = (data: Data): boolean =>
 /** The calibration is written as points: YAML's to hold, where a choice holds the rest. */
 const pointed = (data: Data): boolean => Array.isArray(mapOf(data)['calibration']);
 
-export const base = BADGE_BASE;
+export const base = [...BADGE_BASE, ...READING_BASE];
 
 /** A robot's states, as Home Assistant writes them (a mower's among them): what the editor offers a colour for. */
 const STATES = ['cleaning', 'mowing', 'returning', 'paused', 'idle', 'docked', 'error'];
@@ -354,6 +356,8 @@ export function getConfigForm(): LovelaceConfigForm {
       // the card's parts in an order of its own (#284): the ones it can draw, dragged into order, the rest left out
       parts.field,
       fieldRow(parts.partSwitch('show_battery'), entityField(['sensor'], 'battery_entity', false)),
+      // the battery on its ruler: its needle or a thin bar, its scale under it (#271)
+      onlyWhen((data) => full(data) && data['show_battery'] !== false, readingFields()),
       fieldRow(
         entityField(['sensor'], 'area_entity', false),
         entityField(['sensor'], 'duration_entity', false),

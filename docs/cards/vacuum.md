@@ -77,6 +77,8 @@ variant: full
 #   - controls
 show_battery: true
 battery_entity: sensor.robot_battery
+reading_style: house
+reading_scale: true
 area_entity: sensor.robot_area
 duration_entity: sensor.robot_elapsed
 remaining_entity: sensor.robot_remaining
@@ -150,6 +152,8 @@ presets:
 | `sections` | `head`, `battery`, `controls`, `suction` | The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand. Any of `head` · `map` · `presets` · `readouts` · `battery` · `controls` · `buttons` · `suction` · `rows` · `quick_actions` · `drive`. |
 | `show_battery` | `true` | Shows the robot’s battery. |
 | `battery_entity` |  | The battery sensor the card reads its charge from. A `sensor`. |
+| `reading_style` | `house` | Draws the reading as a needle on the ruler or as a thin bar, which makes the card shorter; left out, as set for every reading. `house` · `needle` · `bar`. |
+| `reading_scale` | `true` | Writes the scale’s figures under the reading; left out, under all but a bar of the card’s own. |
 | `area_entity` |  | The robot’s sensor of the area it has cleaned, shown as a readout. A `sensor`. |
 | `duration_entity` |  | The robot’s sensor of how long it has been cleaning, shown as a readout. A `sensor`. |
 | `remaining_entity` |  | The robot’s sensor of the time left, shown as a readout. A `sensor`. |

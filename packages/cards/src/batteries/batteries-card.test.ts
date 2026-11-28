@@ -41,11 +41,12 @@ type CardElement = HTMLElement & {
   updateComplete: Promise<boolean>;
 };
 
-const mount = async (away: boolean): Promise<CardElement> => {
+const mount = async (away: boolean, more: Record<string, unknown> = {}): Promise<CardElement> => {
   const card = document.createElement('fluvy-batteries-card') as CardElement;
   card.setConfig({
     type: 'custom:fluvy-batteries-card',
     batteries: [{ power: 'sensor.battery_power', level: 'sensor.battery_level', capacity: 10 }],
+    ...more,
   });
   card.hass = house(away);
   document.body.append(card);
@@ -72,5 +73,41 @@ describe('batteries out of reach keep the figure beside their charge (1.9)', () 
 
   it('opened while the batteries are away, says "Full in —"', async () => {
     expect(side(await mount(true))).toBe('Full in —');
+  });
+});
+
+describe('the charge as a bar (#271)', () => {
+  const gauge = (card: CardElement) => {
+    const root = card.shadowRoot!;
+    const ruler = root.querySelector('.ef-gauge fluvy-ruler') as unknown as {
+      marker: boolean;
+      look: string;
+      band: number;
+    };
+    return {
+      ruler: [ruler.marker, ruler.look, ruler.band],
+      bar: root.querySelector('.ef-gauge')?.classList.contains('is-bar'),
+      mark: root.querySelector('.ef-gauge.en-mark') !== null,
+      covered: root.querySelector('.ef-gauge.is-covered') !== null,
+      labels: [...root.querySelectorAll('.en-mark-label')].map((l) => l.textContent?.trim()),
+    };
+  };
+
+  it('fills a bar of 16 to the charge, the reserve a line across it that nothing covers, no scale under it', async () => {
+    // the reserve at the charge's own 64 %: the needle stands over it, the bar has none
+    expect(gauge(await mount(false, { reading_style: 'bar', reserve: 64 }))).toEqual({
+      ruler: [true, 'bar', 16],
+      bar: true,
+      mark: true,
+      covered: false,
+      labels: [],
+    });
+    expect(gauge(await mount(false, { reserve: 64 })).covered).toBe(true);
+  });
+
+  it('says its scale under it where asked, the reserve’s word at its place', async () => {
+    expect(
+      gauge(await mount(false, { reading_style: 'bar', reading_scale: true, reserve: 20 })).labels,
+    ).toEqual(['0', 'Reserve', '50', '100']);
   });
 });

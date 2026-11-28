@@ -697,6 +697,8 @@
     "head_end_helper": "Automatique : l’interrupteur de la pièce ; avec des lignes, un badge qui indique combien sont allumées",
     "sheet_dial": "Cadran dans les détails",
     "sheet_dial_helper": "Inchangé, celui de tous les détails dans les réglages de Fluvy",
+    "reading_style": "Style de la mesure",
+    "reading_style_helper": "Inchangé, celui de toutes les mesures dans les réglages de Fluvy. Une barre choisie ici raccourcit la carte",
     "show_head": "Afficher l’en-tête",
     "sections": "Parties, dans l’ordre",
     "section_head": "En-tête",
@@ -1715,6 +1717,8 @@
     "dashboard.first_view": "Sur la première vue seulement",
     "dashboard.greeting_hidden": "Masqué",
     "cards.sheets_dial": "Détails avec cadran",
+    "sliders.reading": "Dessin d’une mesure",
+    "sliders.reading_note": "Le niveau d’une batterie, le temps écoulé d’un minuteur. Les cartes gardent leur hauteur : une barre choisie sur une carte la raccourcit.",
     "dashboard.room_lights": "Lumières sur la page d’une pièce",
     "cards.dialogs": "Dialogues translucides",
     "cards.dialogs_sub": "Boîtes de dialogue de Home Assistant et détails de Fluvy, jamais sous {opacity}",
@@ -2356,7 +2360,8 @@
     "room": "La pièce",
     "card": "Carte",
     "text": "Mots",
-    "icon": "Icône"
+    "icon": "Icône",
+    "needle": "Aiguille"
   },
   "tone": {
     "accent": "Accent",

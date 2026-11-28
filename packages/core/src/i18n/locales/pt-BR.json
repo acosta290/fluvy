@@ -697,6 +697,8 @@
     "head_end_helper": "Automático: o interruptor do cômodo; com linhas, um selo com quantas estão acesas",
     "sheet_dial": "Mostrador nos detalhes",
     "sheet_dial_helper": "Sem mexer, o de todos os detalhes nas configurações do Fluvy",
+    "reading_style": "Estilo da leitura",
+    "reading_style_helper": "Sem mexer, o de todas as leituras nas configurações do Fluvy. Uma barra escolhida aqui deixa o cartão mais baixo",
     "show_head": "Mostrar o cabeçalho",
     "sections": "Partes, em ordem",
     "section_head": "Cabeçalho",
@@ -1715,6 +1717,8 @@
     "dashboard.first_view": "Só na primeira visualização",
     "dashboard.greeting_hidden": "Oculta",
     "cards.sheets_dial": "Detalhes com mostrador",
+    "sliders.reading": "Uma leitura é desenhada como",
+    "sliders.reading_note": "O nível de uma bateria, o tempo decorrido de um temporizador. Os cartões mantêm a altura: uma barra escolhida em um cartão o deixa mais baixo.",
     "dashboard.room_lights": "Luzes na página de um cômodo",
     "cards.dialogs": "Diálogos translúcidos",
     "cards.dialogs_sub": "Caixas de diálogo do Home Assistant e detalhes do Fluvy, nunca abaixo de {opacity}",
@@ -2356,7 +2360,8 @@
     "room": "O cômodo",
     "card": "Cartão",
     "text": "Palavras",
-    "icon": "Ícone"
+    "icon": "Ícone",
+    "needle": "Ponteiro"
   },
   "tone": {
     "accent": "Destaque",

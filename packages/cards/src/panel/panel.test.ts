@@ -1491,16 +1491,27 @@ describe('the settings panel', () => {
     expect(tile('Bar')?.classList.contains('is-active')).toBe(true);
     expect(root.querySelector('.pn-bar__text')?.textContent?.trim()).toBe('Sliders · Style · Bar');
     // shown on every card at once, saved only from the bar
-    expect(previews.at(-1)).toEqual({ sliders: { style: 'bar', words: 'ends' } });
+    expect(previews.at(-1)).toEqual({
+      sliders: { style: 'bar', words: 'ends', reading: 'needle' },
+    });
     expect(chip('Ends and middle')?.classList.contains('is-active')).toBe(true);
     chip('None')!.click();
     await settle();
-    expect(previews.at(-1)).toEqual({ sliders: { style: 'bar', words: 'none' } });
+    expect(previews.at(-1)).toEqual({
+      sliders: { style: 'bar', words: 'none', reading: 'needle' },
+    });
     // two lines of the bar: the style's and the words'
     expect(root.querySelector('.pn-bar__text')?.textContent?.trim()).toBe('2 changes');
+    // how a reading nobody can move is drawn (1.27, #271): its needle until chosen, the note saying no card moves
+    expect(chip('Needle')?.classList.contains('is-active')).toBe(true);
+    expect(card().textContent).toContain('The cards keep their height');
+    chip('Bar')!.click();
+    await settle();
+    expect(previews.at(-1)).toEqual({ sliders: { style: 'bar', words: 'none', reading: 'bar' } });
+    expect(root.querySelector('.pn-bar__text')?.textContent?.trim()).toBe('3 changes');
     button('Save')!.click();
     await settle();
-    expect(handle.settings().sliders).toEqual({ style: 'bar', words: 'none' });
+    expect(handle.settings().sliders).toEqual({ style: 'bar', words: 'none', reading: 'bar' });
     panel.remove();
     // someone who is not an administrator reads it, and changes nothing
     const guest = await mount(false);
@@ -1508,6 +1519,7 @@ describe('the settings panel', () => {
       (c) => c.querySelector('.fv-card__title')?.textContent?.trim() === 'Sliders',
     )!;
     expect(theirs.querySelector('button.fv-option')).toBeNull();
+    expect(theirs.querySelector('.pn-chips--static')).not.toBeNull();
     guest.panel.remove();
   });
 
@@ -3472,7 +3484,7 @@ describe('the settings panel', () => {
       // the cards' surface travels too (1.15), how one out of reach looks (1.16), and the sliders' style (1.18); the
       // cards' border (1.19); whether they are as tall as their row (1.27, #276)
       cards: { opacity: 75, blur: false, unavailable: 'quiet', border: false, stretch: true },
-      sliders: { style: 'bar', words: 'none' },
+      sliders: { style: 'bar', words: 'none', reading: 'bar' },
       background,
       // whose details a card opens (1.20, #162), which kinds' show their last 24 hours (1.25, #243) and which keep
       // their dial (1.26, #258)
@@ -3533,7 +3545,7 @@ describe('the settings panel', () => {
       charts,
       chartSets: [sea, garden],
       cards: { opacity: 75, blur: false, unavailable: 'quiet', border: false, stretch: true },
-      sliders: { style: 'bar', words: 'none' },
+      sliders: { style: 'bar', words: 'none', reading: 'bar' },
       background,
       sheets: 'home-assistant',
       sheetsHistory: ['climate', 'cover'],
@@ -3573,7 +3585,7 @@ describe('the settings panel', () => {
       charts: CHART_DEFAULTS,
       chartSets: [],
       cards: { opacity: 100, blur: true, unavailable: 'dashed', border: true, stretch: false },
-      sliders: { style: 'ruler', words: 'ends' },
+      sliders: { style: 'ruler', words: 'ends', reading: 'needle' },
       background: BACKGROUND_DEFAULTS,
       sheets: 'fluvy',
       sheetsHistory: ['light', 'climate', 'cover', 'media', 'fan'],
@@ -3613,7 +3625,7 @@ describe('the settings panel', () => {
       border: false,
       stretch: true,
     });
-    expect(handle.settings().sliders).toEqual({ style: 'bar', words: 'none' });
+    expect(handle.settings().sliders).toEqual({ style: 'bar', words: 'none', reading: 'bar' });
     expect(handle.settings().background).toEqual(background);
     // this device's own choices stay as they were
     expect(readDevice()).toMatchObject({ dock: true, zoom: 125 });

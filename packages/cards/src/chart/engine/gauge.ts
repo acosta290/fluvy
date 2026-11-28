@@ -1,4 +1,4 @@
-import type { HomeAssistant } from '@fluvy/core';
+import { readingOf, type HomeAssistant } from '@fluvy/core';
 import { html, nothing, svg, type TemplateResult } from 'lit';
 import { GAUGE_PRESETS, type Reads, type ResolvedGauge } from './presets.js';
 import { arcDash, knobAt } from './ring.js';
@@ -10,7 +10,8 @@ import { drawScene, fitReading, reading } from './scenes.js';
  * in its opening); `dial` the thermostat's dial read (`<fluvy-dial readonly>`: the ticks, its disc with the reading,
  * its knob on the value — in a tile a knob its ring can carry, touching the disc's rim as the thermostat's does);
  * `ring` a ring of the border lit to the value in the tone, Fluvy's knob at its end and the reading in its middle;
- * `ruler` the ruler read (`<fluvy-ruler readonly>`, lit to the value, its knob whole, its reading under it). Every
+ * `ruler` the ruler read (`<fluvy-ruler marker>`, lit to the value, its reading under it): a needle where it drew a
+ * knob until 1.26 (a knob on a ruler asks to be moved), or the house's bar (1.27, #271). A dial's and a ring's
  * knob is the thermostat's ball, its dot and its lift on its halo. The gauges that move with what they read
  * (`GAUGE_PRESETS` says which) are scenes in the gauge's room (`scenes.ts`), still on their first frame when the house
  * or the card says `animate: false` or the system asks for less motion.
@@ -136,13 +137,14 @@ function ring(o: GaugeOptions): TemplateResult {
 }
 
 /**
- * The ruler read: lit to the value, its knob whole on it, and its reading under it, centred, as a mark's is (the
- * drawing alone where the card writes the reading itself: `bare`).
+ * The ruler read: lit to the value, the reading's needle on it (or the house's bar in its room: `readingOf`), and its
+ * reading under it, centred, as a mark's is (the drawing alone where the card writes the reading itself: `bare`).
  */
 function ruler(o: GaugeOptions): TemplateResult {
   const f = share(o);
   const control = html`<fluvy-ruler
-    readonly
+    marker
+    .look=${readingOf(undefined).look}
     .length=${o.size}
     .min=${o.min}
     .max=${o.max}

@@ -647,6 +647,8 @@
     "head_end_helper": "自動：部屋のスイッチ。行ではオンの数を示すバッジ",
     "sheet_dial": "詳細シートにダイヤルを表示",
     "sheet_dial_helper": "変更しないときは Fluvy の設定のすべてのシートの値",
+    "reading_style": "計測値のスタイル",
+    "reading_style_helper": "変更しないときは Fluvy の設定のすべての計測値のスタイル。ここでバーを選ぶとカードが低くなります",
     "show_head": "ヘッダーを表示",
     "sections": "パーツと順序",
     "section_head": "ヘッダー",
@@ -1127,7 +1129,8 @@
     "room": "室内",
     "card": "カード",
     "text": "文字",
-    "icon": "アイコン"
+    "icon": "アイコン",
+    "needle": "針"
   },
   "tone": {
     "accent": "アクセント",
@@ -3064,6 +3067,8 @@
     "dashboard.first_view": "最初のビューのみ",
     "dashboard.greeting_hidden": "非表示",
     "cards.sheets_dial": "ダイヤルを表示するシート",
+    "sliders.reading": "計測値の表示",
+    "sliders.reading_note": "バッテリー残量やタイマーの経過時間など。カードの高さは変わりません。カードでバーを選ぶと、そのカードが低くなります。",
     "dashboard.room_lights": "部屋のページの照明",
     "cards.dialogs": "透けるダイアログ",
     "cards.dialogs_sub": "Home AssistantのダイアログとFluvyのシート（不透明度は{opacity}以上）",

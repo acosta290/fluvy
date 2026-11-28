@@ -9,6 +9,7 @@ import {
   listLength,
   optionBlock,
   optionRows,
+  readingSaves,
   ROW,
   ROW_BAR,
   rowsOf,
@@ -428,8 +429,9 @@ export function metersHeight(config: LovelaceCardConfig): number {
 }
 
 /* the charge cards' pieces: the value row (16 + 64 under the head, the 16 counted in HEAD), a marked ruler and its
-   labels (12 + 44, 4 + 16), a readout row (16 + 44), the mode (a label 16 + 20, then rows of tiles 8 + 84 or of
-   chips 8 + 44: as many as the mode's options take, one row of three where the house is not there to say) */
+   labels (12 + 44, 4 + 16; less what a reading of the card's own style gives up, `readingSaves`: #271), a readout row
+   (16 + 44), the mode (a label 16 + 20, then rows of tiles 8 + 84 or of chips 8 + 44: as many as the mode's options
+   take, one row of three where the house is not there to say) */
 const VALUE_ROW = 64;
 const RULER = 56 + 20;
 const COLS = 60;
@@ -452,7 +454,7 @@ export function batteriesHeight(config: LovelaceCardConfig, options?: readonly s
     HEAD -
     headlessOf(config, muted(config), 16) +
     VALUE_ROW +
-    (level ? RULER : 0) +
+    (level ? RULER - readingSaves(config) : 0) +
     (count > 1 ? 16 + ROW_BAR * count : 0) +
     (config['mode'] ? chipBlock(chipRows(modeOptions(options))) : 0)
   );
@@ -467,7 +469,7 @@ export const chargerHeight = (config: LovelaceCardConfig, options?: readonly str
   HEAD -
   headlessOf(config, muted(config), 16) +
   VALUE_ROW +
-  (config['level'] ? RULER : 0) +
+  (config['level'] ? RULER - readingSaves(config) : 0) +
   (config['session_energy'] || config['solar_share'] ? COLS : 0) +
   (config['mode'] ? optionBlock(optionRows(modeOptions(options))) : 0);
 

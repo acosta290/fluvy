@@ -9,6 +9,8 @@ import {
   fieldRow,
   nameIconFields,
   headFields,
+  onlyWhen,
+  readingFields,
 } from '../shared/form.js';
 import { configKeys } from '../shared/config.js';
 import type { EditorDefaults } from '../shared/rows-editor.js';
@@ -18,7 +20,8 @@ import type { TimerCardConfig } from './timer-card.js';
 
 const s = strings('timer');
 
-export const base = BADGE_BASE;
+/** The elapsed time is a reading with no scale to say: how it is drawn alone (#271). */
+export const base = [...BADGE_BASE, 'reading_style'] as const;
 
 export const keys = configKeys<TimerCardConfig>()(['show_gauge', 'show_actions']);
 
@@ -33,6 +36,7 @@ export function getConfigForm(): LovelaceConfigForm {
       headFields({ badge: true }),
       ...colourFields(),
       fieldRow(boolField('show_gauge'), boolField('show_actions')),
+      onlyWhen(({ show_gauge }) => show_gauge !== false, readingFields({ scale: false })),
       actionFields({ icon: true }),
     ],
     ...editorLabels(s, { show_gauge: 'elapsed' }, {}),

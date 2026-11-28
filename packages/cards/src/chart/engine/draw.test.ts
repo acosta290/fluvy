@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { CHART_DEFAULTS } from '@fluvy/core';
+import { CHART_DEFAULTS, setSliderDefaults, SLIDER_DEFAULTS } from '@fluvy/core';
 import type { FluvyDial, FluvyRuler } from '@fluvy/ui';
 import { render, type TemplateResult } from 'lit';
 import { describe, expect, it } from 'vitest';
@@ -743,13 +743,24 @@ describe('the gauges, each one of Fluvy’s controls read-only', () => {
     expect(none.querySelector('.fc-gauge__value b')?.textContent).toBe('—');
   });
 
-  it('draws the ruler read, its knob whole on the value (the thermostat’s ball, not the marker)', () => {
+  it('draws the ruler read with the reading’s needle on the value, as a reading wears no knob (1.27)', () => {
     const ruler = gauge('ruler').querySelector('fluvy-ruler') as FluvyRuler;
-    expect([ruler.readonly, ruler.marker, ruler.value, ruler.length]).toEqual([
-      true,
+    expect([ruler.readonly, ruler.marker, ruler.look, ruler.value, ruler.length]).toEqual([
       false,
+      true,
+      'ruler',
       62,
       176,
     ]);
+  });
+
+  it('draws the house’s bar on the ruler where the house draws its readings so (#271), in the ruler’s room', () => {
+    setSliderDefaults({ ...SLIDER_DEFAULTS, reading: 'bar' });
+    try {
+      const ruler = gauge('ruler').querySelector('fluvy-ruler') as FluvyRuler;
+      expect([ruler.marker, ruler.look, ruler.band]).toEqual([true, 'bar', 44]);
+    } finally {
+      setSliderDefaults(SLIDER_DEFAULTS);
+    }
   });
 });

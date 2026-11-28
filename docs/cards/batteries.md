@@ -38,6 +38,8 @@ show_icon: auto
 show_badge: true
 name_lines: 1
 # mode:
+reading_style: house
+reading_scale: true
 # tone:
 # color:
 # card_color:
@@ -80,6 +82,8 @@ batteries:
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `reserve` |  | The charge kept back, in percent: where "empty in" counts down to. 0 to 100. |
 | `mode` |  | A select entity of the batteries’ mode, shown as tiles to choose from. A `select` or `input_select`. |
+| `reading_style` | `house` | Draws the reading as a needle on the ruler or as a thin bar, which makes the card shorter; left out, as set for every reading. `house` · `needle` · `bar`. |
+| `reading_scale` | `true` | Writes the scale’s figures under the reading; left out, under all but a bar of the card’s own. |
 | `unit` | `auto` | The unit the figures are written in; automatic keeps the sensor’s. `auto` · `W` · `kW` · `MW`, or your own. |
 | `decimals` | `auto` | How many decimals the figures have; automatic decides by their size. `auto` · `0` · `1` · `2` · `3`. |
 | [`batteries`](#batteries) |  | The batteries, each with its sensors; left out, the Energy dashboard’s. A list: [its items](#batteries). |

@@ -51,10 +51,11 @@ export type { CardLanguage };
 export const SETTINGS_KEY = 'fluvy';
 /**
  * 11 since 1.27: the house says whether its cards are as tall as their row in a section of Home Assistant's grid
- * (`cards.stretch`, #276), and whether Home Assistant's dialogs and Fluvy's sheets wear the cards' surface where the
- * look covers the app (`seeThroughDialogs`, #289): both off where a 10 stored none, every card as tall as it is and
- * every dialog solid as before, so nothing changes on upgrade (a 1.26 bundle reads an 11's as its own, and a save of
- * the cards from it writes the default back).
+ * (`cards.stretch`, #276), whether Home Assistant's dialogs and Fluvy's sheets wear the cards' surface where the look
+ * covers the app (`seeThroughDialogs`, #289), and how a reading nobody can move is drawn (`sliders.reading`, #271):
+ * off, off and its needle where a 10 stored none, every card as tall as it is, every dialog solid and every reading as
+ * 1.26 drew it, so nothing changes on upgrade (a 1.26 bundle reads an 11's as its own, and a save from it writes the
+ * defaults back).
  * 10 since 1.26: the house says which kinds' details sheets keep their dial (`sheetsDial`, #258): every kind where a 9
  * stored none, every sheet built round its dial as before, so nothing changes on upgrade (a 1.25 bundle reads a 10's
  * as its own, and keeps the field on a save).
@@ -371,7 +372,7 @@ export const HOUSE_DEFAULTS: HouseSettings = {
   // every card solid, as before 1.15; a see-through one blurs what shows through; one out of reach dashed, as before
   // 1.16; its border drawn, as before 1.19; as tall as it is, as before 1.27
   cards: { opacity: 100, blur: true, unavailable: 'dashed', border: true, stretch: false },
-  // every slider the ruler, as before 1.18, until the house chooses a style
+  // every slider the ruler, as before 1.18, until the house chooses a style; every reading its needle, as in 1.26
   sliders: SLIDER_DEFAULTS,
   // every page plain behind its cards, as before 1.19
   background: BACKGROUND_DEFAULTS,

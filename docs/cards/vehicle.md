@@ -116,6 +116,8 @@ power_decimals: auto
 | `tank_size` |  | The tank’s size, so that a car which says only how much is in it shows its level. 0 to 500. |
 | `hero` | `ruler` | Draws the battery or the tank on a ruler, as a ring, or as a liquid. `ruler` · `ring` · `liquid`. |
 | `animate` | `true` | Lets the liquid move, its waves and its bubbles while the battery charges; off, it rests on its first frame. |
+| `reading_style` | `house` | Draws the reading as a needle on the ruler or as a thin bar, which makes the card shorter; left out, as set for every reading. `house` · `needle` · `bar`. |
+| `reading_scale` | `true` | Writes the scale’s figures under the reading; left out, under all but a bar of the card’s own. |
 | `image` |  | A picture of the car: an address, an entity whose picture it is, or the integration’s own. |
 | `image_position` | `hero` | Where the car’s picture stands: over its battery or its tank, or in the head. `hero` (Over the battery) · `head` (The head). |
 | `image_size` |  | The picture’s size over the battery: a share of the card’s width (50%) or a height (120px), the card’s height following it. |

@@ -92,6 +92,14 @@
   --knob-halo: transparent; /* nothing to cut here; the band stays whole */
 }
 
+/* round a reading's bar (1.27, #271) the zone is a pill 16 tall, 4 past the bar's 8 on each side, in the middle of its
+   band */
+.so-band.is-bar .so-band__zone {
+  top: calc(50% - 8px);
+  height: 16px;
+  border-radius: 8px;
+}
+
 /* the gauge card's signed ring (`fluvy-gauge-card`): ticks either side of zero, lit from zero to the value */
 .en-gauge {
   position: relative;

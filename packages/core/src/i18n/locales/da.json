@@ -746,7 +746,8 @@
     "room": "Rummet",
     "card": "Kort",
     "text": "Ord",
-    "icon": "Ikon"
+    "icon": "Ikon",
+    "needle": "Nål"
   },
   "tone": {
     "accent": "Accent",
@@ -2165,6 +2166,8 @@
     "head_end_helper": "Automatisk: rummets kontakt; over rækker et mærkat med, hvor mange der er tændt",
     "sheet_dial": "Skive i detaljearket",
     "sheet_dial_helper": "Uberørt: alle arks, fra Fluvys indstillinger",
+    "reading_style": "Målingens stil",
+    "reading_style_helper": "Uberørt: alle målingers, fra Fluvys indstillinger. En bjælke valgt her gør kortet lavere",
     "show_head": "Vis hovedet",
     "sections": "Dele i rækkefølge",
     "section_head": "Hoved",
@@ -3241,6 +3244,8 @@
     "dashboard.first_view": "Kun i den første visning",
     "dashboard.greeting_hidden": "Skjult",
     "cards.sheets_dial": "Ark med skive",
+    "sliders.reading": "En måling tegnes som",
+    "sliders.reading_note": "Et batteris niveau, en timers forløbne tid. Kortene beholder deres højde: en bjælke valgt på et kort gør det lavere.",
     "dashboard.room_lights": "Lys på et rums side",
     "cards.dialogs": "Gennemsigtige dialoger",
     "cards.dialogs_sub": "Home Assistants dialoger og Fluvys ark, aldrig under {opacity}",

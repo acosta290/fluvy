@@ -60,15 +60,16 @@ describe('the humidity’s ruler, in its gauge styles', () => {
     expect(card.shadowRoot!.querySelector('.so-band__zone')).not.toBeNull();
   });
 
-  it('reads the ruler lit with Fluvy’s knob where the card or the house says ruler; a dial has no room and reads ticks', async () => {
-    expect(ruler(await mount({ gauge: 'ruler' }))?.hasAttribute('readonly')).toBe(true);
+  it('rides its needle where the card or the house says ruler, as a reading wears no knob (1.27); a dial reads ticks', async () => {
+    const own = ruler(await mount({ gauge: 'ruler' }));
+    expect([own?.hasAttribute('marker'), own?.hasAttribute('readonly')]).toEqual([true, false]);
     setChartDefaults({ settings: { ...CHART_DEFAULTS, gauge: 'ruler' }, sets: [] });
-    expect(ruler(await mount({}))?.hasAttribute('readonly')).toBe(true);
+    expect(ruler(await mount({}))?.hasAttribute('readonly')).toBe(false);
     setChartDefaults({ settings: { ...CHART_DEFAULTS, gauge: 'dial' }, sets: [] });
     expect(ruler(await mount({}))?.hasAttribute('marker')).toBe(true);
   });
 
-  it('offers its three looks, the classic one by its word, and motion beside the liquid', () => {
+  it('offers its two looks, the ruler and the liquid, and motion beside the liquid', () => {
     const row = humidityEditor
       .getConfigForm()
       .schema.find((item) => item.schema?.some((field) => field.name === 'gauge'));
@@ -77,10 +78,60 @@ describe('the humidity’s ruler, in its gauge styles', () => {
       (gauge?.selector as { select: { options: { value: string }[] } }).select.options.map(
         (o) => o.value,
       ),
-    ).toEqual(['ticks', 'ruler', 'liquid']);
+    ).toEqual(['ticks', 'liquid']);
     expect(animate?.name).toBe('animate');
     expect(animate?.when?.({ gauge: 'liquid' })).toBe(true);
-    expect(animate?.when?.({ gauge: 'ruler' })).toBe(false);
+    expect(animate?.when?.({ gauge: 'ticks' })).toBe(false);
+  });
+});
+
+describe('the humidity’s reading as a bar (#271)', () => {
+  const look = (card: FluvyHumidityCard) => {
+    const drawn = ruler(card) as unknown as { look: string; band: number } | null;
+    return {
+      look: drawn?.look,
+      band: drawn?.band,
+      bar: card.shadowRoot!.querySelector('.so-band')?.classList.contains('is-bar'),
+      scale: card.shadowRoot!.querySelector('.fv-ruler-labels') !== null,
+    };
+  };
+
+  it('draws a bar of its own in 16 through its band, no scale unless asked, the card that much shorter', async () => {
+    expect(look(await mount({ reading_style: 'bar' }))).toEqual({
+      look: 'bar',
+      band: 16,
+      bar: true,
+      scale: false,
+    });
+    expect(look(await mount({ reading_style: 'bar', reading_scale: true })).scale).toBe(true);
+    const base = {
+      type: 'custom:fluvy-humidity-card',
+      entity: 'sensor.humidity',
+      show_trend: false,
+    };
+    expect(FluvyHumidityCard.layoutHeight(base)).toBe(236);
+    expect(FluvyHumidityCard.layoutHeight({ ...base, reading_style: 'bar' })).toBe(236 - 48);
+    expect(
+      FluvyHumidityCard.layoutHeight({ ...base, reading_style: 'bar', reading_scale: true }),
+    ).toBe(236 - 28);
+    expect(FluvyHumidityCard.layoutHeight({ ...base, reading_scale: false })).toBe(236 - 20);
+    // a liquid of its own stands in the whole room, whatever is said of a reading
+    expect(FluvyHumidityCard.layoutHeight({ ...base, gauge: 'liquid', reading_style: 'bar' })).toBe(
+      236,
+    );
+  });
+
+  it('asks for the ruler in a house of liquids where it says how its reading is drawn, and only then', async () => {
+    setChartDefaults({ settings: { ...CHART_DEFAULTS, gauge: 'liquid' }, sets: [] });
+    expect(look(await mount({ reading_style: 'bar' })).look).toBe('bar');
+    expect(ruler(await mount({ reading_scale: false }))).not.toBeNull();
+    // the editor shows the scale said and the house's style: the liquid still, and its motion offered
+    expect(ruler(await mount({ reading_style: 'house', reading_scale: true }))).toBeNull();
+    const animate = humidityEditor
+      .getConfigForm()
+      .schema.flatMap((item) => item.schema ?? [item])
+      .find((field) => field.name === 'animate');
+    expect(animate?.when?.({ reading_style: 'house', reading_scale: true })).toBe(true);
   });
 });
 

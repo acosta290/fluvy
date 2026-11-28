@@ -182,14 +182,19 @@ describe('parsing stored settings', () => {
   it('reads the house’s slider settings: the ruler until the house chooses a style (1.18, #144: nothing changes on upgrade)', () => {
     // a 1.17 house stored none: every slider the ruler, as before, read in this version (a field with its default)
     const upgraded = parseHouse({ version: 3, palette: 'volt' });
-    expect(upgraded.sliders).toEqual({ style: 'ruler', words: 'ends' });
+    expect(upgraded.sliders).toEqual({ style: 'ruler', words: 'ends', reading: 'needle' });
     expect(HOUSE_DEFAULTS.sliders).toEqual(SLIDER_DEFAULTS);
     expect(upgraded.version).toBe(SETTINGS_VERSION);
     expect(parseSliderSettings({ style: 'bar', words: 'none' })).toEqual({
       style: 'bar',
       words: 'none',
+      reading: 'needle',
     });
-    expect(parseSliderSettings({ style: 'liquid' })).toEqual({ style: 'liquid', words: 'ends' });
+    expect(parseSliderSettings({ style: 'liquid' })).toEqual({
+      style: 'liquid',
+      words: 'ends',
+      reading: 'needle',
+    });
     expect(parseSliderSettings({ style: 'fill' }).style).toBe('fill');
     // a word it does not know, another case, a card's own `house`, or not a word: the default
     for (const broken of ['knob', 'Bar', 'house', true, null, 1])
@@ -197,7 +202,24 @@ describe('parsing stored settings', () => {
     expect(parseSliderSettings('bar')).toEqual(SLIDER_DEFAULTS);
     expect(
       resolveSettings(parseHouse({ sliders: { style: 'liquid' } }), PERSONAL_DEFAULTS).sliders,
-    ).toEqual({ style: 'liquid', words: 'ends' });
+    ).toEqual({ style: 'liquid', words: 'ends', reading: 'needle' });
+  });
+
+  it('reads how the house draws a reading: its needle where a 10 stored none (1.27, #271: nothing changes on upgrade)', () => {
+    // a 1.26 house stored its sliders without it: every reading its needle, as before
+    const upgraded = parseHouse({ version: 10, palette: 'volt', sliders: { style: 'bar' } });
+    expect(upgraded.sliders).toEqual({ style: 'bar', words: 'ends', reading: 'needle' });
+    expect(upgraded.version).toBe(SETTINGS_VERSION);
+    expect(SETTINGS_VERSION).toBe(11);
+    expect(HOUSE_DEFAULTS.sliders.reading).toBe('needle');
+    // only the bar is the bar; anything else, the needle
+    expect(parseSliderSettings({ reading: 'bar' }).reading).toBe('bar');
+    for (const broken of ['Bar', 'house', 'ruler', true, null, 1])
+      expect(parseSliderSettings({ reading: broken }).reading).toBe('needle');
+    // the house's, whoever looks
+    expect(
+      resolveSettings(parseHouse({ sliders: { reading: 'bar' } }), PERSONAL_DEFAULTS).sliders,
+    ).toEqual({ style: 'ruler', words: 'ends', reading: 'bar' });
   });
 
   it('reads whether a person’s sliders wait for a hold: off until they say so (1.19, #166: nothing changes on upgrade)', () => {

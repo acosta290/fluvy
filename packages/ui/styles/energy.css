@@ -766,6 +766,13 @@
   opacity: 0;
 }
 
+/* on a reading's bar (1.27, #271) the mark is a line across the bar, 4 past it on each side: the bar's 8 in the
+   middle of its band, whatever the band */
+.en-mark.is-bar::after {
+  top: calc(50% - 8px);
+  height: 16px;
+}
+
 /* the labels under a ruler with a mark: each a box of its measured width — the ends flush with the ruler's, the
    others centred on their value and kept inside it; a number the mark's word would meet gives way */
 .en-mark-labels .en-mark-label {

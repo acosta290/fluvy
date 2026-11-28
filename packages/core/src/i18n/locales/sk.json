@@ -1465,6 +1465,8 @@
     "head_end_helper": "Automaticky: prepínač miestnosti; pri riadkoch odznak s počtom zapnutých",
     "sheet_dial": "Ciferník v podrobnostiach",
     "sheet_dial_helper": "Bez zmeny: ako pri všetkých podrobnostiach v nastaveniach Fluvy",
+    "reading_style": "Štýl hodnoty",
+    "reading_style_helper": "Bez zmeny: ako pri všetkých hodnotách v nastaveniach Fluvy. Pruh zvolený tu kartu skráti",
     "show_head": "Zobraziť hlavičku",
     "sections": "Časti, v poradí",
     "section_head": "Hlavička",
@@ -1877,7 +1879,8 @@
     "room": "Miestnosť",
     "card": "Karta",
     "text": "Slová",
-    "icon": "Ikona"
+    "icon": "Ikona",
+    "needle": "Ručička"
   },
   "tone": {
     "accent": "Zvýraznenie",
@@ -3163,6 +3166,8 @@
     "dashboard.first_view": "Len v prvom zobrazení",
     "dashboard.greeting_hidden": "Skrytý",
     "cards.sheets_dial": "Podrobnosti s ciferníkom",
+    "sliders.reading": "Hodnota sa kreslí ako",
+    "sliders.reading_note": "Stav batérie, uplynutý čas časovača. Karty si ponechajú výšku: pruh zvolený na karte ju skráti.",
     "dashboard.room_lights": "Svetlá na stránke miestnosti",
     "cards.dialogs": "Priesvitné dialógy",
     "cards.dialogs_sub": "Dialógy Home Assistant a podrobnosti Fluvy, nikdy pod {opacity}",

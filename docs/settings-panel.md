@@ -118,6 +118,7 @@ lives in the ruler's slot, so no card or tile changes height with it.
 | --- | --- | --- |
 | **Style** | Ruler · Bar · Liquid · Fill | `slider_style` where a card names none (`house`): the **Ruler**, ticks by value lit from the origin to the knob, and the fine scale on a hold (1 % ticks); the **Bar**, Home Assistant's idea in the same slot, the track the inset ground, the fill the tone's ink and a 4 × 20 handle of the card's colour 8 inside its end (a colour temperature's is the gradient itself, the handle alone); the **Liquid**, the bar's slot with its fill as water, two slow waves at its edge that rest when motion is off (Charts › Motion, or the system's reduced motion); the **Fill**, a tile's: the whole tile is the slider, its lit wash reaching the level and stopping on a 2 px edge, the figure in its line and the foot free for its readouts. Fill acts on tiles (the tile card, the tiles card, the Slider card's tile); a card asked for it draws the ruler, and a card's editor offers it only where the card draws a tile |
 | **Words under a bar or a liquid** | Ends and middle · None | `slider_words`: the figures under a bar or a liquid say the ends and the middle (a ruler says its own); none leaves the row empty, so no height moves |
+| **A reading is drawn as** | Needle · Bar | `reading_style` where a card names none (`house`, 1.27, #271): a reading nobody can move (a battery's charge, a car's tank, a timer's elapsed time, a room's humidity) as the **Needle** on the ruler's ticks, the one 1.26 drew, or as a thin **Bar**, a rounded track 8 thick filled to the reading in its colour, with no ticks and nothing to hold. The house's bar is drawn in the ruler's own room with its scale under it, so **no card changes height** with this setting; a card set to `reading_style: bar` of its own is the shorter one |
 
 Every style keeps the ruler's gestures: the drag is relative (grabbing never jumps the value), a finger drifting away
 from the axis slows it to a tenth, the bubble reads the value while dragging, the keys step, page and go to the ends,
@@ -128,6 +129,13 @@ a fill) scrolls the page and leaves the slider where it was, a drag the browser 
 nothing, and the − and + of a stepper take their step as the finger lifts, so a scroll that starts on one steps nothing.
 A change shows on every card of the page at once, before it is saved; a card that sets `slider_style` keeps its own (its
 editor shows the house's until a value is chosen, and never writes it).
+
+**A reading** is not a slider: nobody moves a battery's charge, so it is never drawn with a knob. The cards that show
+one on a ruler (the Vacuum card's battery, the Batteries, Car charger and Vehicle cards' charge or tank, the Timer
+card's elapsed time and the Humidity card's comfort band) draw the house's choice, and keep whatever marks the ruler
+carries on a bar too: a charge limit, a target or a reserve is a line across it, the comfort band a pale pill round
+it, and a low charge its warning colour. A card that wants the bar whatever the house says, and the room it saves, says
+so itself ([customising](customising.md#readings-as-a-bar)).
 
 **Hold to slide** (*Preferences › Just for you*, 1.19, #166) is each person's, off from the factory, and acts on a touch
 screen alone: a slider moves only after the finger has stood still on it for 200 ms. Meanwhile a ring of the slider's

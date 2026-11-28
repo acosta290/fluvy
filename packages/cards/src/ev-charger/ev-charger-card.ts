@@ -5,6 +5,7 @@ import {
   deviceNameOf,
   formatNumber,
   formatTime,
+  readingOf,
   stateText,
   strings,
   type EntityView,
@@ -41,6 +42,9 @@ import {
   NUMBER_DEFAULTS,
   numberFields,
   headFields,
+  onlyWhen,
+  READING_BASE,
+  readingFields,
   textField,
   unitChoicesOf,
 } from '../shared/form.js';
@@ -111,7 +115,7 @@ export class FluvyEvChargerCard extends Card<EvChargerCardConfig> {
     `,
   ];
 
-  static override base: readonly BaseKey[] = BADGE_BASE;
+  static override base: readonly BaseKey[] = [...BADGE_BASE, ...READING_BASE];
   static override keys = configKeys<EvChargerCardConfig>()([
     'invert',
     'level',
@@ -139,6 +143,8 @@ export class FluvyEvChargerCard extends Card<EvChargerCardConfig> {
         headFields({ badge: true }),
         boolField('invert'),
         fieldRow(entityField(['sensor'], 'level', false), textField('target')),
+        // the car's charge is the card's one reading on a ruler: how it is drawn is a choice only where it is read
+        onlyWhen(({ level }) => Boolean(level), readingFields()),
         fieldRow(textField('ready_by'), entityField(['sensor', 'binary_sensor'], 'status', false)),
         fieldRow(
           entityField(['sensor'], 'session_energy', false),
@@ -387,6 +393,7 @@ export class FluvyEvChargerCard extends Card<EvChargerCardConfig> {
               typeof target === 'number' ? { percent: target, text: s(this.hass, 'target') } : null,
             label: `${title} · ${s(this.hass, 'kind_vehicle')}`,
             measure: (text) => this.head.ruler.width(MARK_LABEL, text),
+            reading: readingOf(this.config),
           })
         : nothing
     }`;

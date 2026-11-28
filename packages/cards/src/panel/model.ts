@@ -607,7 +607,7 @@ export function changeLines(ctx: PanelContext): string[] {
   if (house.exactColors !== undefined)
     lines.push(`${t('cards.title')} · ${t('cards.exact')} · ${onOff(house.exactColors)}`);
   if (house.sliders) {
-    const { style, words } = house.sliders;
+    const { style, words, reading } = house.sliders;
     if (style !== ctx.settings.sliders.style)
       lines.push(
         `${t('sliders.title')} · ${t('sliders.style')} · ${localize(ctx.hass, SLIDER_WORD[style])}`,
@@ -615,6 +615,10 @@ export function changeLines(ctx: PanelContext): string[] {
     if (words !== ctx.settings.sliders.words)
       lines.push(
         `${t('sliders.title')} · ${t('sliders.words')} · ${localize(ctx.hass, `option.${words}`)}`,
+      );
+    if (reading !== ctx.settings.sliders.reading)
+      lines.push(
+        `${t('sliders.title')} · ${t('sliders.reading')} · ${localize(ctx.hass, `option.${reading}`)}`,
       );
   }
   if (house.background) {

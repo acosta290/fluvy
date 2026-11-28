@@ -1,6 +1,6 @@
 import type { LovelaceCardConfig } from '@fluvy/core';
 import type { FamilyEntry } from './energy-family.js';
-import { ROW_COMPACT, rowsOf } from './shared/heights.js';
+import { readingSaves, ROW_COMPACT, rowsOf } from './shared/heights.js';
 import { ordersParts, partsHeight, partsOf, quickHeight } from './shared/parts.js';
 
 /**
@@ -127,11 +127,12 @@ export const vehicleSections = (config: LovelaceCardConfig): VehicleSection[] =>
 /**
  * The Vehicle card at a 360 column, from its config alone: the strip, 76; else its padding (20 above and below) and
  * each part it draws (`vehicleSections`) 16 under the one before, in any order (#266). Its head, 44. The battery: on
- * its ruler or as a liquid, a ring, a lone tank in its place, a hybrid's tank under it, 16 apart; the compact card's
- * bar, a hybrid's tank's 8 under it; its line (20) 8 under it, or alone. The controls (64 a row, 12 between; the
- * compact card's rounds 44), the rows (48 each), the tyres, the picture and the map on their plates (`picturePlate`),
- * the quick actions' line. What the car has never changes it: a part it cannot fill keeps its place, a dash in it (1.9:
- * a card keeps its size); `auto` draws a battery or a tank, each the same height.
+ * its ruler (less what a reading of the card's own style gives up, `readingSaves`: #271) or as a liquid, a ring, a lone
+ * tank in its place, a hybrid's tank under it, 16 apart; the compact card's bar, a hybrid's tank's 8 under it; its line
+ * (20) 8 under it, or alone. The controls (64 a row, 12 between; the compact card's rounds 44), the rows (48 each), the
+ * tyres, the picture and the map on their plates (`picturePlate`), the quick actions' line. What the car has never
+ * changes it: a part it cannot fill keeps its place, a dash in it (1.9: a card keeps its size); `auto` draws a battery
+ * or a tank, each the same height.
  */
 export const vehicleHeight = (config: LovelaceCardConfig): number => {
   const variant = vehicleVariant(config);
@@ -139,16 +140,18 @@ export const vehicleHeight = (config: LovelaceCardConfig): number => {
   const compact = variant === 'compact';
   const hybrid = config['energy'] === 'hybrid';
   const controls = controlRows(config, compact ? ROUNDS_A_ROW : CONTROLS_A_ROW);
+  // a liquid stands in the whole of the ruler's room, whatever is said of a reading
+  const ruler = RULER - (config['hero'] === 'liquid' ? 0 : readingSaves(config));
   const gauge =
     config['show_hero'] === false
       ? 0
       : compact
         ? BAR + (hybrid ? 8 + BAR : 0)
         : hybrid
-          ? RULER + 16 + RULER
+          ? ruler + 16 + ruler
           : config['hero'] === 'ring'
             ? RING
-            : RULER;
+            : ruler;
   const line = config['show_status'] === false ? 0 : 20;
   const heights: Readonly<Record<VehicleSection, number>> = {
     head: 44,

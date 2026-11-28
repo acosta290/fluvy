@@ -26,8 +26,8 @@ The picture above, on the demo house: put your own entities in place of its.
 
 <table>
 <tbody><tr>
-<td align="center" valign="top" width="50%"><code>gauge: ruler</code><br><a href="https://acosta290.github.io/fluvy/?card=humidity&amp;layout=ruler"><picture><source media="(prefers-color-scheme: dark)" srcset="../images/cards/humidity.ruler-dark.webp"><img src="../images/cards/humidity.ruler-light.webp" width="392" alt="The Humidity card in its ruler layout"></picture></a></td>
 <td align="center" valign="top" width="50%"><code>gauge: liquid</code><br><a href="https://acosta290.github.io/fluvy/?card=humidity&amp;layout=liquid"><picture><source media="(prefers-color-scheme: dark)" srcset="../images/cards/humidity.liquid-dark.webp"><img src="../images/cards/humidity.liquid-light.webp" width="392" alt="The Humidity card in its liquid layout"></picture></a></td>
+<td align="center" valign="top" width="50%"></td>
 </tr></tbody>
 </table>
 
@@ -53,6 +53,8 @@ name_lines: 1
 # low:
 # high:
 # gauge: ticks
+reading_style: house
+reading_scale: true
 temperature_entity: sensor.so_living_temperature
 humidifier_entity: humidifier.so_living
 # hours:
@@ -84,8 +86,10 @@ show_rows: true
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `low` |  | The bottom of the comfortable band, in percent. 0 to 100. |
 | `high` |  | The top of the comfortable band, in percent. 0 to 100. |
-| `gauge` | `ticks` | The gauge’s style. `ticks` (Classic) · `ruler` · `liquid`. |
+| `gauge` | `ticks` | The gauge’s style. `ticks` (Ruler) · `liquid`. |
 | `animate` | `true` | Lets the chart or the gauge move as it draws; off, it shows its resting frame at once. |
+| `reading_style` | `house` | Draws the reading as a needle on the ruler or as a thin bar, which makes the card shorter; left out, as set for every reading. `house` · `needle` · `bar`. |
+| `reading_scale` | `true` | Writes the scale’s figures under the reading; left out, under all but a bar of the card’s own. |
 | `temperature_entity` |  | The room’s temperature: with it the card can say the dew point. A `sensor`. |
 | `humidifier_entity` |  | A humidifier, a dehumidifier or a switch shown as a row with its switch. A `humidifier`, `switch`, `fan` or `input_boolean`. |
 | `hours` |  | How many hours of history the card draws, up to now. 1 to 48. |

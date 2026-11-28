@@ -513,6 +513,8 @@
     "dashboard.first_view": "On the first view only",
     "dashboard.greeting_hidden": "Hidden",
     "cards.sheets_dial": "Sheets with a dial",
+    "sliders.reading": "A reading is drawn as",
+    "sliders.reading_note": "A battery’s level, a timer’s elapsed time. The cards keep their height: a bar chosen on a card makes it shorter.",
     "dashboard.room_lights": "Lights on a room’s page",
     "cards.dialogs": "See-through dialogs",
     "cards.dialogs_sub": "Home Assistant’s dialogs and Fluvy’s sheets, never under {opacity}",

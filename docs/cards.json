@@ -9182,6 +9182,26 @@
           "type": "entity (sensor)"
         },
         {
+          "key": "reading_style",
+          "label": "Reading style",
+          "does": "Draws the reading as a needle on the ruler or as a thin bar, which makes the card shorter; left out, as set for every reading.",
+          "helper": "Untouched: every reading’s, from Fluvy’s settings. A bar chosen here makes the card shorter",
+          "type": "choice",
+          "default": "house",
+          "values": {
+            "house": "House (Needle)",
+            "needle": "Needle",
+            "bar": "Bar"
+          }
+        },
+        {
+          "key": "reading_scale",
+          "label": "Show the scale",
+          "does": "Writes the scale’s figures under the reading; left out, under all but a bar of the card’s own.",
+          "type": "boolean",
+          "default": true
+        },
+        {
           "key": "area_entity",
           "label": "Area",
           "does": "The robot’s sensor of the area it has cleaned, shown as a readout.",
@@ -14679,6 +14699,26 @@
           "key": "animate",
           "label": "Animate",
           "does": "Lets the liquid move, its waves and its bubbles while the battery charges; off, it rests on its first frame.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "reading_style",
+          "label": "Reading style",
+          "does": "Draws the reading as a needle on the ruler or as a thin bar, which makes the card shorter; left out, as set for every reading.",
+          "helper": "Untouched: every reading’s, from Fluvy’s settings. A bar chosen here makes the card shorter",
+          "type": "choice",
+          "default": "house",
+          "values": {
+            "house": "House (Needle)",
+            "needle": "Needle",
+            "bar": "Bar"
+          }
+        },
+        {
+          "key": "reading_scale",
+          "label": "Show the scale",
+          "does": "Writes the scale’s figures under the reading; left out, under all but a bar of the card’s own.",
           "type": "boolean",
           "default": true
         },
@@ -24138,6 +24178,19 @@
           "default": true
         },
         {
+          "key": "reading_style",
+          "label": "Reading style",
+          "does": "Draws the reading as a needle on the ruler or as a thin bar, which makes the card shorter; left out, as set for every reading.",
+          "helper": "Untouched: every reading’s, from Fluvy’s settings. A bar chosen here makes the card shorter",
+          "type": "choice",
+          "default": "house",
+          "values": {
+            "house": "House (Needle)",
+            "needle": "Needle",
+            "bar": "Bar"
+          }
+        },
+        {
           "key": "tap_action",
           "label": "Tap action",
           "does": "What a tap on the card does.",
@@ -27995,6 +28048,26 @@
           "type": "entity (select, input_select)"
         },
         {
+          "key": "reading_style",
+          "label": "Reading style",
+          "does": "Draws the reading as a needle on the ruler or as a thin bar, which makes the card shorter; left out, as set for every reading.",
+          "helper": "Untouched: every reading’s, from Fluvy’s settings. A bar chosen here makes the card shorter",
+          "type": "choice",
+          "default": "house",
+          "values": {
+            "house": "House (Needle)",
+            "needle": "Needle",
+            "bar": "Bar"
+          }
+        },
+        {
+          "key": "reading_scale",
+          "label": "Show the scale",
+          "does": "Writes the scale’s figures under the reading; left out, under all but a bar of the card’s own.",
+          "type": "boolean",
+          "default": true
+        },
+        {
           "key": "tone",
           "label": "Tone",
           "does": "The card’s colour from the palette’s tones; left out, the tone of what it shows.",
@@ -28347,6 +28420,26 @@
           "label": "Target: a % or an entity",
           "does": "Where the charge should stop: a percentage, or an entity that holds one.",
           "type": "text"
+        },
+        {
+          "key": "reading_style",
+          "label": "Reading style",
+          "does": "Draws the reading as a needle on the ruler or as a thin bar, which makes the card shorter; left out, as set for every reading.",
+          "helper": "Untouched: every reading’s, from Fluvy’s settings. A bar chosen here makes the card shorter",
+          "type": "choice",
+          "default": "house",
+          "values": {
+            "house": "House (Needle)",
+            "needle": "Needle",
+            "bar": "Bar"
+          }
+        },
+        {
+          "key": "reading_scale",
+          "label": "Show the scale",
+          "does": "Writes the scale’s figures under the reading; left out, under all but a bar of the card’s own.",
+          "type": "boolean",
+          "default": true
         },
         {
           "key": "ready_by",
@@ -34292,20 +34385,11 @@
         "key": "gauge",
         "values": [
           "ticks",
-          "ruler",
           "liquid"
         ],
         "default": "ticks"
       },
       "layouts": {
-        "ruler": {
-          "type": "custom:fluvy-humidity-card",
-          "entity": "sensor.so_living_humidity",
-          "subtitle": "Living room",
-          "temperature_entity": "sensor.so_living_temperature",
-          "humidifier_entity": "humidifier.so_living",
-          "gauge": "ruler"
-        },
         "liquid": {
           "type": "custom:fluvy-humidity-card",
           "entity": "sensor.so_living_humidity",
@@ -34316,12 +34400,6 @@
         }
       },
       "layout_pictures": {
-        "ruler": {
-          "light": "images/cards/humidity.ruler-light.webp",
-          "dark": "images/cards/humidity.ruler-dark.webp",
-          "width": 784,
-          "height": 808
-        },
         "liquid": {
           "light": "images/cards/humidity.liquid-light.webp",
           "dark": "images/cards/humidity.liquid-dark.webp",
@@ -34502,8 +34580,7 @@
           "type": "choice",
           "default": "ticks",
           "values": {
-            "ticks": "Classic",
-            "ruler": "Ruler",
+            "ticks": "Ruler",
             "liquid": "Liquid"
           }
         },
@@ -34511,6 +34588,26 @@
           "key": "animate",
           "label": "Animate",
           "does": "Lets the chart or the gauge move as it draws; off, it shows its resting frame at once.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "reading_style",
+          "label": "Reading style",
+          "does": "Draws the reading as a needle on the ruler or as a thin bar, which makes the card shorter; left out, as set for every reading.",
+          "helper": "Untouched: every reading’s, from Fluvy’s settings. A bar chosen here makes the card shorter",
+          "type": "choice",
+          "default": "house",
+          "values": {
+            "house": "House (Needle)",
+            "needle": "Needle",
+            "bar": "Bar"
+          }
+        },
+        {
+          "key": "reading_scale",
+          "label": "Show the scale",
+          "does": "Writes the scale’s figures under the reading; left out, under all but a bar of the card’s own.",
           "type": "boolean",
           "default": true
         },

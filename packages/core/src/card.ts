@@ -35,6 +35,7 @@ import {
   isSliderStyle,
   isSliderWords,
   SLIDER_DEFAULTS,
+  type ReadingStyle,
   type SliderSettings,
   type SliderStyle,
   type SliderWords,
@@ -78,6 +79,13 @@ export interface FluvyCardConfig extends LovelaceCardConfig {
   slider_style?: 'house' | SliderStyle;
   /** The words under a bar or a liquid of its (1.18); unset, the house's (`sliderWordsOf`). */
   slider_words?: SliderWords;
+  /**
+   * How a reading of its that nobody can move is drawn (1.27, #271: a battery's level, a timer's elapsed time): its
+   * needle or a thin bar, which makes the card shorter; unset or `house`, the house's, in the ruler's room (`readingOf`).
+   */
+  reading_style?: 'house' | ReadingStyle;
+  /** Whether the scale's figures stand under that reading; unset, under all but a bar of its own. */
+  reading_scale?: boolean;
   tap_action?: ActionConfig;
   hold_action?: ActionConfig;
   double_tap_action?: ActionConfig;
@@ -281,8 +289,13 @@ export const sliderStill = (): boolean => !houseCharts.settings.animate;
 
 /** The house's slider settings changed (saved, or previewed in the panel): every card draws again with them. */
 export function setSliderDefaults(next: SliderSettings): void {
-  if (next.style === houseSliders.style && next.words === houseSliders.words) return;
-  houseSliders = { style: next.style, words: next.words };
+  if (
+    next.style === houseSliders.style &&
+    next.words === houseSliders.words &&
+    next.reading === houseSliders.reading
+  )
+    return;
+  houseSliders = { style: next.style, words: next.words, reading: next.reading };
   // a house of bars, liquids or fills fetches what they are drawn with before the rulers draw again
   if (next.style !== 'ruler') void fetchSliderStyles();
   for (const card of live) card.requestUpdate();
@@ -300,6 +313,31 @@ export function sliderStyleOf(
   const own = config?.slider_style;
   const style = isSliderStyle(own) ? own : houseSliders.style;
   return style === 'fill' && !tile ? 'ruler' : style;
+}
+
+/** A reading as its card hands it to the ruler: the look, the band it stands in, and whether its scale is said. */
+export interface Reading {
+  readonly look: 'ruler' | 'bar';
+  readonly band: number;
+  readonly scale: boolean;
+}
+
+/**
+ * How a card draws a reading nobody can move (1.27, #271: a battery's level, a tank's, a timer's elapsed time): as its
+ * own `reading_style` says, else the house's (`house` says so out loud) — the ruler's needle, or a thin bar. A bar of
+ * the card's own stands in 16 and the card is that much shorter (`readingSaves`); the house's is drawn in the ruler's
+ * own 44, so no card's height moves with a setting. The scale's figures stand under it as `reading_scale` says, else
+ * under all but a bar of the card's own.
+ */
+export function readingOf(config: Readonly<Record<string, unknown>> | undefined): Reading {
+  const own = config?.['reading_style'];
+  const scale = config?.['reading_scale'];
+  const bar = own === 'bar';
+  return {
+    look: bar || (own !== 'needle' && houseSliders.reading === 'bar') ? 'bar' : 'ruler',
+    band: bar ? 16 : 44,
+    scale: typeof scale === 'boolean' ? scale : !bar,
+  };
 }
 
 /**

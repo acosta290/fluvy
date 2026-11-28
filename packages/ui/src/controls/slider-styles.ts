@@ -5,8 +5,8 @@ import { sliderStylesCss } from '../styles/slider-styles.js';
  * The styles a slider is drawn in besides the ruler (1.18, #144): the bar (Home Assistant's idea in the ruler's
  * slot), the liquid (the bar's slot, the fill water with two slow waves at its edge) and a tile's fill (the whole tile
  * is the slider). Each is drawn by the ruler itself in its own band (`look`), with the ruler's gestures but the fine
- * scale. A module of its own, fetched by the first ruler asked for one (`fetchSliderStyles`), so a house of rulers
- * never pays for it.
+ * scale. And a reading's bar (1.27, #271): what a ruler nobody can move draws where it is asked for the bar. A module
+ * of its own, fetched by the first ruler asked for one (`fetchSliderStyles`), so a house of rulers never pays for it.
  */
 
 /** The sheet every ruler drawn in one of the styles adopts beside its own. */
@@ -17,12 +17,16 @@ sliderStylesSheet.replaceSync(sliderStylesCss);
 const HANDLE = 20;
 /** The handle under a finger standing still on it (hold to slide, #166). */
 const HANDLE_HELD = 28;
+/** A reading's bar across its band: 8, in the middle of the 16 a card of its own gives it, or of the ruler's 44. */
+const READING = 8;
 
 /** What a style is drawn from: the band, the level as the ruler shows it, and the state the ruler is in. */
 export interface StyleDrawing {
   /** The scale's length and the thickness drawn (the band's, or its `face`), in CSS px. */
   readonly len: number;
   readonly band: number;
+  /** The ruler is a read-only marker: a bar asked of it is a reading's (`drawReading`). */
+  readonly marker: boolean;
   readonly vertical: boolean;
   /** Where the level stands, 0..1 of the length (the ruler's `shown`: the finger's while it drags). */
   readonly fraction: number;
@@ -70,6 +74,7 @@ function handle(o: StyleDrawing, size: number, onLevel: boolean): TemplateResult
  * level, so the measurer reads it as a value.
  */
 export function drawBar(o: StyleDrawing): TemplateResult {
+  if (o.marker) return drawReading(o);
   const x = Math.round(o.fraction * o.len);
   const fill =
     o.tint || o.inactive
@@ -83,6 +88,30 @@ export function drawBar(o: StyleDrawing): TemplateResult {
     class="sb-bar${o.tint ? ` sb-bar--${o.tint}` : ''}${state(o)}"
     style="height:${o.vertical ? o.len : o.band}px"
     >${fill}${o.inactive ? nothing : handle(o, o.wait ? HANDLE_HELD : HANDLE, !!o.tint)}</span
+  >`;
+}
+
+/**
+ * A reading's bar (1.27, #271: a battery's level, a tank's, a timer's elapsed time on a ruler nobody can move): a
+ * track 8 thick with round ends in the middle of its band, the inset ground, filled from its start to the reading in
+ * the tone's ink. No ticks, no handle, no bubble: nothing a finger would reach for. Vertical, filled from the foot.
+ * Without a reading, the track alone. The fill follows the level, so the measurer reads it as a value.
+ */
+function drawReading(o: StyleDrawing): TemplateResult {
+  const x = Math.round(o.fraction * o.len);
+  const at = (o.band - READING) / 2;
+  return html`<span
+    class="sb-read${state(o)}"
+    style=${o.vertical ? `left:${at}px;width:${READING}px` : `top:${at}px;height:${READING}px`}
+    >${
+      o.inactive
+        ? nothing
+        : html`<span
+            class="sb-read__fill"
+            data-measure="value"
+            style=${o.vertical ? `height:${x}px` : `width:${x}px`}
+          ></span>`
+    }</span
   >`;
 }
 

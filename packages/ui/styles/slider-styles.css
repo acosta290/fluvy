@@ -84,6 +84,40 @@
   --sb-angle: 0deg;
 }
 
+/* ---------- a reading's bar: a ruler nobody can move, asked for the bar (1.27, #271) ---------- */
+/* the track 8 thick in the middle of its band (the script's), round ends, the inset ground in its hairline — which
+   alone draws it where the card's ground is the inset's own (a card out of reach, dashed on the page's colour); the
+   fill the tone's ink from its start to the reading — no handle: there is nothing to hold */
+.sb-read {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-radius: 4px;
+  background: var(--fluvy-inset, var(--fluvy-page));
+  box-shadow: inset 0 0 0 1px var(--fluvy-border);
+  overflow: hidden;
+}
+
+.sb-read__fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: inherit;
+  background: var(--tone-ink);
+}
+
+.sb-read.sb-bar--vertical {
+  top: 0;
+  right: auto;
+  bottom: 0;
+}
+
+.sb-read.sb-bar--vertical .sb-read__fill {
+  top: auto;
+  right: 0;
+}
+
 /* ---------- the liquid: the bar's slot, the fill water ---------- */
 .sb-liq {
   position: absolute;

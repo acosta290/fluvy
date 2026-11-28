@@ -16,6 +16,7 @@ import {
   type LovelaceCardConfig,
   type LovelaceConfigForm,
   type MessageKey,
+  READING_STYLES,
   type SheetKind,
   SLIDER_STYLES,
   SLIDER_WORDS,
@@ -26,6 +27,7 @@ import {
   UNAVAILABLE_LOOKS,
 } from '@fluvy/core';
 import { TONES } from '@fluvy/ui';
+import type { BaseKey } from './base.js';
 import { namesHead } from './head-lines.js';
 import type { EditorChoices, RowsListSpec, SelectOption } from './rows-editor.js';
 import { asksGroups, statesOf } from './lists.js';
@@ -57,6 +59,7 @@ export const SHARED_LABELS: Readonly<Record<string, MessageKey>> = {
   min: 'editor.min',
   max: 'editor.max',
   show_action: 'editor.show_state',
+  reading_scale: 'editor.show_axis',
 };
 
 /** The language an editor speaks: `getConfigForm()` is static, so it comes from the document. */
@@ -722,6 +725,42 @@ export const sliderFields = (
     ? [onlyWhen(tile, row(true)), onlyWhen((data, hass) => !tile(data, hass), row(false))]
     : [row(tile)];
 };
+
+/**
+ * What a card with a reading nobody can move honours of the base besides (1.27, #271): how it is drawn, and whether
+ * its scale is said under it. Here, with the editors, where `SLIDER_BASE` is every page's: no dashboard reads it.
+ */
+export const READING_BASE: readonly BaseKey[] = ['reading_style', 'reading_scale'];
+
+/**
+ * How a card's readings are drawn (`reading_style`, 1.27, #271) and whether the scale's figures stand under them
+ * (`reading_scale`), on one row: the house's, named with what it draws ("House (Needle)"), the needle or a bar — a
+ * bar chosen here making the card shorter, as the word under it says, where the house's keeps the ruler's room. The
+ * house's, shown and never written, until one is chosen (`editorDefaults`); the scale is said under all but a bar of
+ * the card's own until it is asked otherwise. `scale: false` where the reading has no scale to say (a timer's).
+ */
+export const readingFields = ({ scale = true } = {}): HaFormSchemaItem =>
+  fieldRow(
+    {
+      name: 'reading_style',
+      selector: {
+        select: {
+          mode: 'dropdown',
+          options: [
+            {
+              value: 'house',
+              label: localize(editorLanguage(), 'option.house_style', {
+                style: editorWord(`option.${sliderDefaults().reading}`),
+              }),
+            },
+            ...optionChoices(READING_STYLES),
+          ],
+        },
+      },
+      helper: 'editor.reading_style_helper',
+    },
+    ...(scale ? [boolField('reading_scale')] : []),
+  );
 
 /**
  * A tone and a colour on one row, then the card's own surface: its colour (`card_color`, none by default), its opacity,

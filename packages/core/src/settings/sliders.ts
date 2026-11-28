@@ -2,7 +2,8 @@
  * The house's slider settings (1.18, #144): the style every slider is drawn in where a card says nothing of its own,
  * chosen once in the settings panel's Appearance tab, as the charts' style is. A card's own `slider_style` wins; the
  * ruler is the factory's, so nobody's card changes on upgrade. The drawing is the ruler's (`@fluvy/ui`, `look`); the
- * model lives here so the settings can hold it.
+ * model lives here so the settings can hold it. And how a reading nobody can move is drawn (1.27, #271: a battery's
+ * level, a timer's elapsed time): the ruler's needle, the factory's, or a thin bar.
  */
 
 /**
@@ -17,13 +18,22 @@ export type SliderStyle = (typeof SLIDER_STYLES)[number];
 export const SLIDER_WORDS = ['ends', 'none'] as const;
 export type SliderWords = (typeof SLIDER_WORDS)[number];
 
+/**
+ * How a reading is drawn on a ruler nobody can move (1.27, #271): its needle on the ticks (1.26's), or a thin bar
+ * filled to it. The house's bar stands in the ruler's own slot, so no height moves with the setting; a card's own
+ * `reading_style` makes the card shorter.
+ */
+export const READING_STYLES = ['needle', 'bar'] as const;
+export type ReadingStyle = (typeof READING_STYLES)[number];
+
 export interface SliderSettings {
   readonly style: SliderStyle;
   readonly words: SliderWords;
+  readonly reading: ReadingStyle;
 }
 
-/** The factory settings: the ruler, with the ends and the middle said under a bar or a liquid. */
-export const SLIDER_DEFAULTS: SliderSettings = { style: 'ruler', words: 'ends' };
+/** The factory settings: the ruler, with the ends and the middle said under a bar or a liquid; a reading its needle. */
+export const SLIDER_DEFAULTS: SliderSettings = { style: 'ruler', words: 'ends', reading: 'needle' };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -40,5 +50,6 @@ export function parseSliderSettings(raw: unknown): SliderSettings {
   return {
     style: isSliderStyle(value['style']) ? value['style'] : d.style,
     words: isSliderWords(value['words']) ? value['words'] : d.words,
+    reading: value['reading'] === 'bar' ? 'bar' : d.reading,
   };
 }

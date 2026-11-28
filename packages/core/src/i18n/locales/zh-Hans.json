@@ -1538,7 +1538,8 @@
     "room": "室内",
     "card": "卡片",
     "text": "文字",
-    "icon": "图标"
+    "icon": "图标",
+    "needle": "指针"
   },
   "tone": {
     "accent": "强调色",
@@ -2061,6 +2062,8 @@
     "head_end_helper": "自动：房间的开关；多行样式下为显示开启数量的徽章",
     "sheet_dial": "详情面板中的表盘",
     "sheet_dial_helper": "未设置：沿用 Fluvy 设置中所有详情面板的设置",
+    "reading_style": "读数样式",
+    "reading_style_helper": "未设置：沿用 Fluvy 设置中所有读数的样式。在此选择条形会让卡片变矮",
     "show_head": "显示标题栏",
     "sections": "组成部分及顺序",
     "section_head": "标题栏",
@@ -3104,6 +3107,8 @@
     "dashboard.first_view": "仅第一个视图",
     "dashboard.greeting_hidden": "隐藏",
     "cards.sheets_dial": "带表盘的详情面板",
+    "sliders.reading": "读数显示为",
+    "sliders.reading_note": "电池电量、计时器已用时间等。卡片高度保持不变；在卡片上选择条形会让该卡片变矮。",
     "dashboard.room_lights": "房间页面上的灯光",
     "cards.dialogs": "半透明对话框",
     "cards.dialogs_sub": "Home Assistant 的对话框和 Fluvy 的详情面板，不低于 {opacity}",

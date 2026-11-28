@@ -2,6 +2,7 @@ import { batteriesHeight } from '../energy-family.js';
 import {
   formatNumber,
   plural,
+  readingOf,
   strings,
   type FluvyCardConfig,
   type HomeAssistant,
@@ -46,6 +47,8 @@ import {
   numberField,
   numberFields,
   headFields,
+  READING_BASE,
+  readingFields,
   textField,
   titleFields,
 } from '../shared/form.js';
@@ -100,9 +103,10 @@ const kwh = (hass: HomeAssistant | undefined, value: number): string =>
 
 /**
  * The house's batteries as one: their state of charge on a read-only ruler (weighted by capacity when every battery
- * states one), when they will be full or down to the reserve at the power of now, a row per battery when there are
- * several, and their mode. With no batteries given, the Energy dashboard's are read. A charge or a power that cannot
- * be read is "—", and what depends on it is not drawn: nothing is estimated.
+ * states one; its needle, or a thin bar: `reading_style`, #271), when they will be full or down to the reserve at the
+ * power of now, a row per battery when there are several, and their mode. With no batteries given, the Energy
+ * dashboard's are read. A charge or a power that cannot be read is "—", and what depends on it is not drawn: nothing
+ * is estimated.
  */
 export class FluvyBatteriesCard extends Card<BatteriesCardConfig> {
   static override layoutHeight(config: BatteriesCardConfig): number {
@@ -136,6 +140,7 @@ export class FluvyBatteriesCard extends Card<BatteriesCardConfig> {
     'name_lines',
     'show_badge',
     ...ICON_ACTIONS_BASE,
+    ...READING_BASE,
   ];
   static override keys = configKeys<BatteriesCardConfig>()([
     'title',
@@ -186,6 +191,7 @@ export class FluvyBatteriesCard extends Card<BatteriesCardConfig> {
         fieldRow(iconField(), numberField('reserve', 0, 100, 1)),
         headFields({ badge: true }),
         entityField(['select', 'input_select'], 'mode', false),
+        readingFields(),
         ...colourFields(),
         numberFields({ units: LADDERS.power }),
         actionFields({ icon: true }),
@@ -454,6 +460,7 @@ export class FluvyBatteriesCard extends Card<BatteriesCardConfig> {
                 : null,
             label: `${title} · ${s(this.hass, 'state_of_charge')}`,
             measure: (text) => this.head.ruler.width(MARK_LABEL, text),
+            reading: readingOf(this.config),
           })
         : nothing
     }

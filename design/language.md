@@ -412,6 +412,7 @@ key hold.
 | Continuous value | ruler (lit from its origin — left, or bottom on a vertical — up to the knob; value-based ticks: minor 5 %, major 25 %; tile rulers 1/12 & 1/4, temperature tiles 1 °C / 5 °C; fine mode 1 % / 2 %) + knob | ruler 44 high (vertical: 44 wide, ticks and knob centred on the band's centre line); end ticks keep their full 2 px stroke |
 | Knob | white disc, tone ring 2 px, centre dot, drop lift (falls on the halo), and a 4 px halo of the surface colour outside the ring (`--knob-halo`); a ruler tick that would meet the halo is omitted — ticks are whole or absent | **28 compact** (tiles, seek bar, small dial) · **36 standard** (card rulers, vertical ruler, large dial) |
 | Read-only marker | a needle: the reading's own tick drawn tall and bold in the tone's ink (4 wide, 32 tall), the ticks within 4 of it giving way, standing whole inside the ruler's ends. No ring, no dot, no lift: there is nothing to hold, and a knob asks to be moved (the owner's review of 1.26; a ring without its dot until 1.25) | battery, a car's battery or tank, vacuum battery, timer elapsed |
+| Read-only bar | a reading's quieter choice (1.27, #271, § A reading as a bar): a track 8 thick with round ends, the inset ground in the hairline, filled to the reading in the tone's ink; no ticks, no knob, no bubble, no focus. The ruler's marks stay on it (a limit, a target, a reserve: a 2 × 16 line across it; a comfort band: a 16 pill round it) | a card's own: a 16 band (8 + 4 either side), the scale's figures only where asked; the house's: the ruler's 44 band, its scale under it |
 | Nudge | stepper pill 96 × 44 (− │ +); with its value (1.23, #215) − 21.5° +: its halves at 44, the value 20/600 in the accent's ink between them on a room laid out from every figure it can show | on the value row; centred under a dial |
 | Setpoint | dial: soft disc, tick ring, knob riding the ring, current-temperature dot, min/max labels, stepper below | `dial({ min, max, target | range, current })` — real units, never fractions; a range dial keeps the stepper and marks the selected knob with the focus halo (tap to select); its ring comes from the column (84 where it has 216, down to 56: twice the ring, its ticks and their 12, on the 4 grid), and its figure takes the largest size the disc holds with its unit, measured on what it says at rest (a range's two ends), so a knob under the finger never resizes it; `show_stepper: false` draws none, 56 shorter |
 | Toggle | 48 × 28 switch in a 56 × 44 hit; a group some of which is on, where a card asks (1.23, #219: the room lights' `show_mixed`), the tone's fill in its hairline with the thumb in the middle (the tone's ink in dark), `aria-checked="mixed"`, a tap turning it off | tile heads, rows, sheet heads |
@@ -3918,6 +3919,34 @@ signed range lit from zero (D), the house's tile (F); no vertical form ("too muc
   `common.volume` (the tile's).
 - Its chunk is its own (`slider`, 3.8 KB of 8, its editor with the forms): every page carries only its tag and height
   (`slider-family.ts`).
+
+## A reading as a bar (1.27, #271)
+
+A reading nobody can move draws a needle on the ruler since 1.26, so it never looks like a control. The bar is its
+quieter choice (@sebfrie's sketch: a thin rounded bar, nothing else), drawn by the read-only ruler itself
+(`<fluvy-ruler marker look="bar">`, from the slider styles' module), so each card only says which and declares the room.
+
+- **The drawing.** A track 8 thick with round ends (radius 4) on the inset ground in the hairline, so it reads on a
+  card out of reach whose ground is the page's; the fill the tone's ink from the start to the reading, with no handle,
+  no ticks and no bubble: nothing a finger would reach for. It is an image that says its reading as the needle does
+  ("Battery · 64 %"), not focusable, and no control's target. Nothing to read (a level that cannot be read): the track
+  alone. Vertical, filled from the foot.
+- **The marks a ruler carries stay on it.** A charge limit, a target or a reserve (`markedRuler`) is the mark's 2 px
+  line in the text's ink, 16 tall across the bar, 4 past it on each side, and is never hidden (there is no needle to
+  stand over it); its word stands under it where the scale is said. The humidity's comfort band is its pastel pill,
+  16 tall round the bar between the thresholds, so the band reads where the fill covers it. A low battery is its
+  warning's colour, as on the needle; the card's `color` is the fill's.
+- **Two rooms.** A card's own `reading_style: bar` stands in a 16 band, the bar in its middle, and gives its scale's
+  row up unless `reading_scale: true`: the card is 28 shorter, 48 without the scale (`readingSaves`, from the config
+  alone; the timer's elapsed time has no scale). The house's bar (Settings › Appearance › Sliders) is drawn in the
+  ruler's own 44 with its scale under it, centred where the ticks were: a setting never moves a card's height. An
+  unavailable card keeps the room it has while it reads.
+- **Where.** The Vacuum card's battery, the Batteries, Car charger and Vehicle cards' charge (each of a hybrid's two),
+  the Timer card's elapsed time and the Humidity card's comfort band; and the ruler style of the house's gauges, which
+  drew a knob on a reading until 1.27 and now draws the needle, or the house's bar. A slider a person can move is not
+  touched by any of this.
+- **The editor** offers the style as a dropdown (House (Needle), Needle, Bar), its word saying that a bar chosen there
+  makes the card shorter, beside "Show the scale"; only where the card draws a ruler (not beside a liquid or a ring).
 
 ## Rocker (1.20)
 

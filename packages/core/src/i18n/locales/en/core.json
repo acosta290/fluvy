@@ -746,7 +746,8 @@
     "room": "The room",
     "card": "Card",
     "text": "Words",
-    "icon": "Icon"
+    "icon": "Icon",
+    "needle": "Needle"
   },
   "tone": {
     "accent": "Accent",

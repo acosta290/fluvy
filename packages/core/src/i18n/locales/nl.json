@@ -697,6 +697,8 @@
     "head_end_helper": "Automatisch: de schakelaar van de kamer; bij rijen een badge met hoeveel er aan zijn",
     "sheet_dial": "Draaiknop in de details",
     "sheet_dial_helper": "Onaangeroerd: die van alle details, uit de instellingen van Fluvy",
+    "reading_style": "Stijl van de meting",
+    "reading_style_helper": "Onaangeroerd: die van alle metingen, uit de instellingen van Fluvy. Een hier gekozen balk maakt de kaart lager",
     "show_head": "Kop tonen",
     "sections": "Onderdelen, op volgorde",
     "section_head": "Kop",
@@ -1715,6 +1717,8 @@
     "dashboard.first_view": "Alleen in de eerste weergave",
     "dashboard.greeting_hidden": "Verborgen",
     "cards.sheets_dial": "Details met draaiknop",
+    "sliders.reading": "Een meting wordt getekend als",
+    "sliders.reading_note": "Het niveau van een batterij, de verstreken tijd van een timer. De kaarten houden hun hoogte: een op een kaart gekozen balk maakt die lager.",
     "dashboard.room_lights": "Verlichting op de pagina van een kamer",
     "cards.dialogs": "Doorschijnende vensters",
     "cards.dialogs_sub": "Dialoogvensters van Home Assistant en details van Fluvy, nooit onder {opacity}",
@@ -2356,7 +2360,8 @@
     "room": "De kamer",
     "card": "Kaart",
     "text": "Woorden",
-    "icon": "Icoon"
+    "icon": "Icoon",
+    "needle": "Naald"
   },
   "tone": {
     "accent": "Accent",
