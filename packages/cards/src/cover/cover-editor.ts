@@ -8,26 +8,43 @@ import {
   editorLabels,
   entityField,
   fieldRow,
+  headFields,
   nameIconFields,
   numberField,
   onlyWhen,
-  sheetDialDefault,
   orderedField,
   ownTextField,
   rowsFields,
   rowsList,
   sectionField,
   selectField,
-  headFields,
+  sheetDialDefault,
   sliderFields,
   stateLabels,
   stateTintFields,
   textField,
 } from '../shared/form.js';
 import { configKeys } from '../shared/config.js';
+import {
+  PART_WORDS,
+  PARTS_LABELS,
+  buttonsList,
+  partsEditor,
+  quickFields,
+  quickList,
+} from '../shared/parts-editor.js';
 import { STATE_TINT_KEYS } from '../shared/state-tint.js';
-import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
-import { OPEN_TILT, CLOSE_TILT, SET_POSITION, SET_TILT_POSITION, USUAL } from '../cover-family.js';
+import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
+import {
+  COVER_SECTIONS,
+  coverSections,
+  type CoverSection,
+  OPEN_TILT,
+  CLOSE_TILT,
+  SET_POSITION,
+  SET_TILT_POSITION,
+  USUAL,
+} from '../cover-family.js';
 import type { CoverCardConfig } from './cover-card.js';
 
 /** The cover card's editor: fetched by its `editor()` the first time the card is edited, never by a dashboard. */
@@ -38,6 +55,20 @@ export const base = [...BADGE_BASE, ...SLIDER_BASE];
 
 /** A cover's states, as Home Assistant writes them (a valve's are the same): what the editor offers a colour for. */
 const STATES = ['open', 'closed', 'opening', 'closing'];
+
+/** The card's parts in an order of its own (#284), each by its word. */
+const parts = partsEditor(COVER_SECTIONS, (config) => coverSections(config), {
+  head: PART_WORDS.head,
+  position: 'editor.position',
+  controls: 'editor.controls',
+  position_presets: 'editor.position_presets',
+  tilt: 'editor.tilt',
+  tilt_presets: 'editor.tilt_presets',
+  favorites: 'editor.favorites',
+  rows: PART_WORDS.rows,
+  buttons: PART_WORDS.buttons,
+  quick_actions: PART_WORDS.quick_actions,
+});
 
 export const keys = configKeys<CoverCardConfig>()([
   'subtitle',
@@ -60,6 +91,11 @@ export const keys = configKeys<CoverCardConfig>()([
   'show_rows',
   'max_rows',
   'sheet_dial',
+  'sections',
+  'buttons',
+  'quick_actions',
+  'show_quick_states',
+  'quick_state_position',
 ]);
 
 export const lists: readonly RowsListSpec[] = [
@@ -75,10 +111,16 @@ export const lists: readonly RowsListSpec[] = [
   },
   // the rows it lists under its favourites (#262), on the full and the horizontal card (`full`, read as it is asked)
   rowsList((data) => full(data)),
+  // the keys and the quick actions (#284), on every card
+  buttonsList(),
+  quickList(),
 ];
 
-/** What the editor shows where the config says nothing: what the card does then. */
-export const defaults: EditorDefaults = () => ({
+/**
+ * What the editor shows where the config says nothing: what the card does then — its parts in its order, the tilt over
+ * the commands of a cover that takes no position.
+ */
+export const defaults: EditorDefaults = (config, hass) => ({
   variant: 'full',
   favorites_style: 'full',
   show_tilt: true,
@@ -89,6 +131,16 @@ export const defaults: EditorDefaults = () => ({
   invert_tilt: false,
   show_rows: true,
   sheet_dial: sheetDialDefault('cover'),
+  sections: coverSections({ ...config, type: '', sections: undefined }, sets(config, hass)).filter(
+    (part) => coverDraws(part, config, hass),
+  ),
+  show_quick_states: false,
+  quick_state_position: 'under',
+});
+
+/** The list of parts holds the ones the card can draw for its config and what the cover does. */
+export const choices: EditorChoices = (config, hass) => ({
+  sections: parts.choices(config).filter(({ value }) => coverDraws(value, config, hass)),
 });
 
 type Data = Readonly<Record<string, unknown>>;
@@ -120,6 +172,18 @@ const tilted = (data: Data, hass?: HomeAssistant): boolean =>
 /** …to an angle: its slats and its presets need one. */
 const angled = (data: Data, hass?: HomeAssistant): boolean =>
   tilted(data, hass) && (features(data, hass) & SET_TILT_POSITION) !== 0;
+
+/**
+ * Whether the cover has something to draw in a part of the card (#284): its position and its presets where it takes
+ * one, its tilt where it tilts its slats, the tilt's presets where it sets them to an angle; the rest are the card's
+ * own.
+ */
+const coverDraws = (part: CoverSection, data: Data, hass?: HomeAssistant): boolean =>
+  part === 'position' || part === 'position_presets'
+    ? sets(data, hass)
+    : part === 'tilt'
+      ? tilted(data, hass)
+      : part !== 'tilt_presets' || angled(data, hass);
 
 /** A preset's choices: the quarters, each as the card says it; any other percent typed. */
 const PRESETS = [0, 25, 50, 75, 100].map((value) => ({
@@ -177,16 +241,24 @@ export function getConfigForm(): LovelaceConfigForm {
         ]),
         selectField('favorites_style', ['full', 'chips']),
       ),
-      fieldRow(boolField('show_tilt'), boolField('show_favorites')),
+      // the card's parts in an order of its own (#284): the ones it can draw, dragged into order, the rest left out
+      parts.field,
+      fieldRow(parts.partSwitch('show_tilt'), parts.partSwitch('show_favorites')),
       { name: 'favorites', selector: { object: {} } },
       positionTiltFields(),
-      ...rowsFields(full),
+      ...rowsFields(full, parts.partSwitch('show_rows')),
+      // what the quick actions say of their state, and where (#284, as a room's)
+      ...quickFields(),
       // its position ruler's style, where the full card draws one
       ...sliderFields().map((row) => onlyWhen(full, row)),
       ...colourFields(),
       ...stateTintFields(STATES),
       actionFields({ icon: true, dial: sets }),
     ],
-    ...stateLabels(editorLabels(coverStrings, { tilt_angle: 'tilt_angle' }, {}), STATES, 'cover'),
+    ...stateLabels(
+      editorLabels(coverStrings, { tilt_angle: 'tilt_angle' }, PARTS_LABELS),
+      STATES,
+      'cover',
+    ),
   };
 }

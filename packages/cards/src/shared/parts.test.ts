@@ -53,9 +53,37 @@ describe('the parts a config draws', () => {
     // a head with nothing in it (#259): the first part at the card's 20
     const lock = { type: 'custom:fluvy-lock-card' };
     const empty = { ...lock, show_icon: 'never', name_lines: 0, subtitle: '', show_badge: false };
-    expect(headPart(empty)).toBe(-16);
+    expect(headPart(empty)).toBeNull();
     expect(headPart(lock)).toBe(44);
-    expect(partsHeight(['head', 'body'], { head: -16, body: 100 })).toBe(20 + 100 + 20);
+    expect(partsHeight(['head', 'body'], { head: null, body: 100 })).toBe(20 + 100 + 20);
+    // a head its card says is never left empty (a light's, with its switch): its 44 whatever it hides
+    expect(headPart(empty, false)).toBe(44);
+  });
+
+  it('keeps the room a part asks over itself where it follows another, none where it starts the card (#284)', () => {
+    const heights = { head: 44, body: 100 };
+    // a cover's position keeps 24 over its ruler for its knob, past its end
+    expect(partsHeight(['head', 'body'], heights, { body: 24 })).toBe(20 + 44 + 24 + 100 + 20);
+    expect(partsHeight(['body', 'head'], heights, { body: 24 })).toBe(20 + 100 + 16 + 44 + 20);
+    // …and where it follows a head left with nothing in it, it starts the card
+    expect(partsHeight(['head', 'body'], { head: null, body: 100 }, { body: 24 })).toBe(140);
+  });
+
+  it('draws rows of one list that follow one another in it, none between them (#284)', () => {
+    type Part = 'head' | 'swing' | 'turn';
+    const heights: Record<Part, number | null> = { head: 44, swing: 60, turn: 60 };
+    const joins: Part[] = ['swing', 'turn'];
+    expect(partsHeight<Part>(['head', 'swing', 'turn'], heights, undefined, joins)).toBe(
+      20 + 44 + 16 + 120 + 20,
+    );
+    // apart, each its own list
+    expect(partsHeight<Part>(['swing', 'head', 'turn'], heights, undefined, joins)).toBe(
+      20 + 60 + 16 + 44 + 16 + 60 + 20,
+    );
+    // the first with nothing to draw: the second its own list, 16 under what it follows
+    expect(
+      partsHeight<Part>(['head', 'swing', 'turn'], { ...heights, swing: null }, undefined, joins),
+    ).toBe(20 + 44 + 16 + 60 + 20);
   });
 
   it('counts the keys and the quick actions a config lists, from the config alone', () => {

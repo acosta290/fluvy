@@ -39,15 +39,16 @@ import { chipRow, inForce } from '../shared/chips.js';
 import { modeWord, pretty } from '../shared/mode-words.js';
 import { HeadFit, SWITCH_SLOT } from '../energy/head.js';
 import { heldLabels, type Labels } from '../shared/axis.js';
+import { chipBlock, chipRows, drawnAs, listedRows, ROW } from '../shared/heights.js';
+import type { PartsConfig } from '../shared/buttons.js';
 import {
-  chipBlock,
-  chipRows,
-  COMPACT,
-  drawnAs,
-  listedRows,
-  ROW,
-  rowsUnder,
-} from '../shared/heights.js';
+  deviceHeights,
+  deviceParts,
+  deviceSections,
+  joinedRows,
+  partsHeight,
+  partsOf,
+} from '../shared/parts.js';
 import { fanPercentage } from '../shared/scale.js';
 import { toneOf } from '../shared/colour.js';
 import { stateLook, tintOf, type StateTintConfig } from '../shared/state-tint.js';
@@ -59,9 +60,14 @@ const fanStrings = strings('fan');
 /** `full` (default): the speed with its stepper and ruler, the rows and the presets. `compact`: the head and the ruler. */
 export type FanVariant = 'full' | 'compact';
 
-export interface FanCardConfig extends RowsCardConfig, StateTintConfig {
+export interface FanCardConfig extends RowsCardConfig, StateTintConfig, PartsConfig {
   subtitle?: string;
   variant?: FanVariant;
+  /**
+   * The card's parts in an order of its own (#284): its head, its speed, its oscillation, its direction, its presets,
+   * the person's own keys, its rows and the quick actions; those named are drawn, in that order, the rest are not.
+   */
+  sections?: readonly FanSection[];
   /** The − and + beside the full card's speed (default). Off: the speed is set on its ruler, and the readout is the card's tap. */
   show_stepper?: boolean;
   show_presets?: boolean;
@@ -89,28 +95,64 @@ const USUAL = SET_SPEED | OSCILLATE | DIRECTION;
 type Direction = 'forward' | 'reverse';
 
 /**
- * The card's height at a 360 column, for the automatic dashboard's columns: the head, the speed with its stepper and
- * its ruler (228), then the oscillation and direction rows (16 + 60 each) the fan has, and its presets as a row of
- * chips under their label — what it does (`features`) and its presets as the house describes them
- * (`house-heights.ts`), its speed and both rows where it is not there to say; under them, the rows it lists (#262). A
- * card that keeps to the essentials while off is reserved its height when on.
+ * The Fan card's parts (#284), as `sections` names them, in the order it draws them where a config names none: its
+ * head, its speed (the figure and its stepper over the ruler), its oscillation and its direction (rows of one list
+ * where they follow one another), its presets, the person's own keys, its extra rows, the quick actions.
+ */
+export const FAN_SECTIONS = deviceSections('speed', 'oscillation', 'direction', 'presets');
+export type FanSection = (typeof FAN_SECTIONS)[number];
+
+/** The fan's rows, which stand in one list where they follow one another. */
+export const FAN_ROWS: readonly FanSection[] = ['oscillation', 'direction'];
+
+/**
+ * The parts a fan's config draws, in its order (#284): the ones `sections` names, each once, else its head, its speed,
+ * its oscillation, its direction and its presets, the keys under them, its rows and the quick actions; each unless the
+ * config hides it. The compact card is its head and its speed's ruler, and what the person adds.
+ */
+export function fanSections(config: FanCardConfig): FanSection[] {
+  const full = config.variant !== 'compact';
+  return partsOf(config, FAN_SECTIONS, {
+    ...deviceParts(config, full),
+    speed: true,
+    oscillation: full && config.show_oscillation !== false,
+    direction: full && config.show_direction !== false,
+    presets: full && config.show_presets !== false,
+  });
+}
+
+/**
+ * The card's height at a 360 column, for the automatic dashboard's columns: its parts (`fanSections`) in their order
+ * (#284) — the head, the speed with its stepper and its ruler (128; the compact card's ruler alone, 44), the
+ * oscillation and direction rows (60 each, one list where they follow one another) the fan has, its presets as a row
+ * of chips under their label — what it does (`features`) and its presets as the house describes them
+ * (`house-heights.ts`), its speed and both rows where it is not there to say — the keys, the rows it lists (#262) and
+ * the quick actions. A card that keeps to the essentials while off is reserved its height when on.
  */
 export function fanHeight(
   config: FanCardConfig,
   features = USUAL,
   presets: readonly string[] = [],
 ): number {
-  if (config.variant === 'compact') return COMPACT;
-  const rows =
-    (config.show_oscillation !== false && features & OSCILLATE ? 1 : 0) +
-    (config.show_direction !== false && features & DIRECTION ? 1 : 0);
-  const shown = config.show_presets === false || !(features & PRESET_MODE) ? [] : presets;
   const style = config.preset_style;
-  return (
-    228 +
-    (rows ? 16 + ROW * rows : 0) +
-    chipBlock(chipRows(shown.map(pretty), style === 'chips' ? 'chips' : 'full'), style) +
-    rowsUnder(config)
+  const chips = chipBlock(
+    chipRows(
+      (features & PRESET_MODE ? presets : []).map(pretty),
+      style === 'chips' ? 'chips' : 'full',
+    ),
+    style,
+  );
+  return partsHeight(
+    fanSections(config),
+    {
+      ...deviceHeights(config, false),
+      speed: config.variant === 'compact' ? 44 : 128,
+      oscillation: features & OSCILLATE ? ROW : null,
+      direction: features & DIRECTION ? ROW : null,
+      presets: chips ? chips - 16 : null,
+    },
+    undefined,
+    FAN_ROWS,
   );
 }
 
@@ -452,42 +494,36 @@ export class FluvyFanCard extends Card<FanCardConfig> {
       ...(oscillation ? [{ title: this.t('fan.oscillate'), value: '', end: SWITCH_SLOT }] : []),
       ...(turning ? [{ title: this.t('fan.direction'), value: '', end: 44 }] : []),
     ]);
-    const rows: TemplateResult[] = [];
-    if (oscillation) {
-      rows.push(
-        listRow({
-          icon: keep ? 'swing' : null,
-          tone: unusable ? 'off' : oscillating ? own : 'neutral',
-          title: this.t('fan.oscillate'),
-          trailing: 'switch',
-          on: oscillating,
-          switchTone: own,
-          unavailable: unusable,
-          onToggle: (next) => {
-            if (unusable) return;
-            this.oscillatingHold.set(next);
-            this.call('fan', 'oscillate', { oscillating: next });
-          },
-        }),
-      );
-    }
-    if (turning) {
-      rows.push(
-        listRow({
-          icon: keep ? 'auto' : null,
-          tone: unusable ? 'off' : 'neutral',
-          title: this.t('fan.direction'),
-          sub: direction ? fanStrings(this.hass, direction) : '',
-          trailing: 'chevron',
-          onTap: unusable
-            ? undefined
-            : () => {
-                this.directionHold.set(flipped);
-                this.call('fan', 'set_direction', { direction: flipped });
-              },
-        }),
-      );
-    }
+    const rows: Partial<Record<FanSection, TemplateResult>> = {};
+    if (oscillation)
+      rows.oscillation = listRow({
+        icon: keep ? 'swing' : null,
+        tone: unusable ? 'off' : oscillating ? own : 'neutral',
+        title: this.t('fan.oscillate'),
+        trailing: 'switch',
+        on: oscillating,
+        switchTone: own,
+        unavailable: unusable,
+        onToggle: (next) => {
+          if (unusable) return;
+          this.oscillatingHold.set(next);
+          this.call('fan', 'oscillate', { oscillating: next });
+        },
+      });
+    if (turning)
+      rows.direction = listRow({
+        icon: keep ? 'auto' : null,
+        tone: unusable ? 'off' : 'neutral',
+        title: this.t('fan.direction'),
+        sub: direction ? fanStrings(this.hass, direction) : '',
+        trailing: 'chevron',
+        onTap: unusable
+          ? undefined
+          : () => {
+              this.directionHold.set(flipped);
+              this.call('fan', 'set_direction', { direction: flipped });
+            },
+      });
 
     // the blades: slow up to a third, fast up to two thirds, both above; a fan that cannot say its speed turns at the middle one.
     // Only blades turn: an icon the user chose for an air purifier stays still.
@@ -550,28 +586,31 @@ export class FluvyFanCard extends Card<FanCardConfig> {
         ? { badge: { text: stateText(this.hass, view), tone: 'off' as const, lead: true } }
         : { trailing: SWITCH_SLOT }),
     });
-    return html`<article
-      class="fv-card dv-card dv-fan ${unusable ? 'is-unavailable is-off' : ''} ${tinted.cls}"
-      style=${turn}
-      data-card
-      data-accent=${colour.accent ?? nothing}
-      data-surface=${tinted.surface}
-      data-edge=${tinted.edge}
-    >
-      ${head({
-        icon: fitted.icon ? iconRef : null,
-        small: fitted.small,
-        tone,
-        title: name,
-        name: true,
-        sub: fitted.line,
-        trailing: unusable
-          ? fitted.badge
-          : toggle(on, on ? tone : own, (next) => this.power(view, next), name),
-        cut: fitted.cut,
-        ...this.headActions(view.id),
-      })}
-      ${
+    const order = this.config ? fanSections(this.config) : [];
+    // the oscillation and the direction in one list where they follow one another, as the card always drew them
+    const list = (part: FanSection): TemplateResult | typeof nothing => {
+      const listed = joinedRows(order, part, FAN_ROWS, (row) => rows[row]);
+      return listed.length ? html`<div class="dv-rows">${listed}</div>` : nothing;
+    };
+    // what each part draws (#284)
+    const parts: Readonly<Record<FanSection, () => TemplateResult | typeof nothing>> = {
+      head: () =>
+        head({
+          icon: fitted.icon ? iconRef : null,
+          small: fitted.small,
+          tone,
+          title: name,
+          name: true,
+          sub: fitted.line,
+          trailing: unusable
+            ? fitted.badge
+            : toggle(on, on ? tone : own, (next) => this.power(view, next), name),
+          cut: fitted.cut,
+          ...this.headActions(view.id),
+        }),
+      // on the full card its figure and its stepper over the ruler and its words, the compact card's ruler alone in its
+      // row; none for a fan whose speed cannot be set
+      speed: () =>
         view.supports(SET_SPEED)
           ? html` ${compact ? nothing : this.renderSpeed(view.id, name, figure, unusable)}
               <div class="${compact ? 'dv-fan__row' : ''}">
@@ -605,10 +644,10 @@ export class FluvyFanCard extends Card<FanCardConfig> {
                 ></fluvy-ruler>
               </div>
               ${compact ? nothing : rulerLabels(labels)}`
-          : nothing
-      }
-      ${rows.length ? html`<div class="dv-rows">${rows}</div>` : nothing}
-      ${
+          : nothing,
+      oscillation: () => list('oscillation'),
+      direction: () => list('direction'),
+      presets: () =>
         showPresets
           ? html`${label(this.t('fan.preset'))}${chipRow(
               chipItems,
@@ -620,9 +659,18 @@ export class FluvyFanCard extends Card<FanCardConfig> {
               this.config?.preset_style,
               { ruler: this.head.ruler, width: this.contentWidth },
             )}`
-          : nothing
-      }
-      ${bare ? nothing : this.extraRows(this.head)}
+          : nothing,
+      ...this.sharedParts(this.head, !bare),
+    };
+    return html`<article
+      class="fv-card dv-card dv-fan ${unusable ? 'is-unavailable is-off' : ''} ${tinted.cls} ${this.orderedClass()}"
+      style=${turn}
+      data-card
+      data-accent=${colour.accent ?? nothing}
+      data-surface=${tinted.surface}
+      data-edge=${tinted.edge}
+    >
+      ${order.map((part) => parts[part]())}
     </article>`;
   }
 }

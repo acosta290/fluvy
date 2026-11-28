@@ -14,6 +14,7 @@ import {
   entityField,
   fieldRow,
   formLabels,
+  headFields,
   nameIconFields,
   numberFields,
   onlyWhen,
@@ -23,7 +24,6 @@ import {
   rowsList,
   sectionField,
   selectField,
-  headFields,
   sheetDialDefault,
   stateLabels,
   stateTintFields,
@@ -34,7 +34,16 @@ import {
 } from '../shared/form.js';
 import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { configKeys } from '../shared/config.js';
+import {
+  PART_WORDS,
+  PARTS_LABELS,
+  buttonsList,
+  partsEditor,
+  quickFields,
+  quickList,
+} from '../shared/parts-editor.js';
 import { STATE_TINT_KEYS } from '../shared/state-tint.js';
+import { THERMOSTAT_SECTIONS, thermostatSections } from '../climate-family.js';
 import { batteryLevel, valveOf, windowBy } from './readings.js';
 import {
   defaultModes,
@@ -57,6 +66,19 @@ const STATES = ['heating', 'cooling', 'drying', 'fan', 'humidifying', 'idle', 'o
 /** A sensor a picker may show: what was found, where it is an entity of its own and no climate's attribute. */
 const picked = (entity: string | undefined): string | undefined =>
   entity && !entity.startsWith('climate.') ? entity : undefined;
+
+/** The card's parts in an order of its own (#284), each by its word. */
+const parts = partsEditor(THERMOSTAT_SECTIONS, thermostatSections, {
+  head: PART_WORDS.head,
+  target: 'climate.target',
+  readouts: 'editor.readouts',
+  modes: 'climate.mode',
+  presets: 'climate.preset',
+  fan: 'climate.fan',
+  rows: PART_WORDS.rows,
+  buttons: PART_WORDS.buttons,
+  quick_actions: PART_WORDS.quick_actions,
+});
 
 /**
  * What the editor shows where the config says nothing; the modes as the card draws them, in its order, and in the
@@ -89,19 +111,28 @@ export const defaults: EditorDefaults = (config, hass) => {
     show_battery: false,
     show_rows: true,
     sheet_dial: sheetDialDefault('climate'),
+    sections: parts.standing(config),
+    show_quick_states: false,
+    quick_state_position: 'under',
     ...(modes.length ? { modes } : {}),
     ...Object.fromEntries(Object.entries(found).filter(([, id]) => id)),
   };
 };
 
-/** The modes the editor offers are the entity's own, worded as the card words them. */
+/**
+ * The modes the editor offers are the entity's own, worded as the card words them; the list of parts holds the ones
+ * the card can draw for its config.
+ */
 export const choices: EditorChoices = (config, hass) => {
   const entity = config['entity'];
   const view = resolveEntity(hass, typeof entity === 'string' ? entity : undefined);
   const modes = modeOrder(view);
-  return modes.length
-    ? { modes: modes.map((value) => ({ value, label: modeLabel(hass, view, value) })) }
-    : {};
+  return {
+    sections: parts.choices(config),
+    ...(modes.length
+      ? { modes: modes.map((value) => ({ value, label: modeLabel(hass, view, value) })) }
+      : {}),
+  };
 };
 
 export const keys = configKeys<ThermostatCardConfig>()([
@@ -134,6 +165,11 @@ export const keys = configKeys<ThermostatCardConfig>()([
   'rows',
   'show_rows',
   'max_rows',
+  'sections',
+  'buttons',
+  'quick_actions',
+  'show_quick_states',
+  'quick_state_position',
 ]);
 
 type Data = Readonly<Record<string, unknown>>;
@@ -176,8 +212,10 @@ export const lists: readonly RowsListSpec[] = [
     ],
     choices: unitChoicesOf,
   },
-  // the rows it lists under its own (#262)
+  // the rows it lists under its own (#262), the keys and the quick actions (#284)
   rowsList(),
+  buttonsList(),
+  quickList(),
 ];
 
 /** The card says what the thermostat is doing (its badge, `show_badge`): what the word's own options act on. */
@@ -233,6 +271,8 @@ export function getConfigForm(): LovelaceConfigForm {
       ownTextField('subtitle'),
       headFields({ badge: true }),
       fieldRow(selectField('variant', ['dial', 'compact', 'ruler']), boolField('show_stepper')),
+      // the card's parts in an order of its own (#284): the ones it can draw, dragged into order, the rest left out
+      parts.field,
       // the figure the value row makes large (the dial draws both), and the room's reading beside the target
       fieldRow(
         onlyWhen(
@@ -244,7 +284,7 @@ export function getConfigForm(): LovelaceConfigForm {
       // the readings under the value, edited item by item (the rows editor takes the list out of the form)
       entitiesField('readouts', READING_DOMAINS),
       fieldRow(
-        boolField('show_modes'),
+        parts.partSwitch('show_modes'),
         selectField('modes_style', ['tiles', 'chips', 'full', 'icons']),
       ),
       // a climate's seven until the entity is known: then its own (`choices`), dragged into the order they show in
@@ -255,17 +295,20 @@ export function getConfigForm(): LovelaceConfigForm {
           label: editorWord(`climate.mode.${value}` as MessageKey),
         })),
       ),
-      fieldRow(boolField('show_presets'), selectField('preset_style', ['full', 'chips'])),
-      fieldRow(boolField('show_fan'), selectField('fan_style', ['full', 'chips'])),
+      fieldRow(parts.partSwitch('show_presets'), selectField('preset_style', ['full', 'chips'])),
+      fieldRow(parts.partSwitch('show_fan'), selectField('fan_style', ['full', 'chips'])),
       whenOffField(),
       doingFields(),
-      ...rowsFields(),
+      ...rowsFields(undefined, parts.partSwitch('show_rows')),
+      // what the quick actions say of their state, and where (#284, as a room's)
+      ...quickFields(),
       ...colourFields(),
       ...stateTintFields(STATES),
       actionFields({ icon: true, dial: () => true }),
     ],
     ...stateLabels(
       formLabels({
+        ...PARTS_LABELS,
         modes: 'editor.modes',
         modes_style: 'editor.modes_style',
         show_presets: 'climate.preset',

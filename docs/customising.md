@@ -492,7 +492,8 @@ rows:
 
 ## Parts in your own order, buttons and small icons
 
-The Vehicle, Vacuum, Lock and Alarm cards take three more keys, each changing nothing until it is written:
+The Vehicle, Vacuum, Lock, Alarm, Thermostat, Cover, Fan, Light, Media and Humidity cards take three more keys, each
+changing nothing until it is written:
 
 ```yaml
 type: custom:fluvy-vacuum-card
@@ -517,7 +518,15 @@ show_quick_states: true
   `head`, `map`, `presets`, `readouts`, `battery`, `controls`, `buttons`, `suction`, `rows`, `quick_actions` and
   `drive` (the drive pad in a place of its own, its first press starting remote control); the Lock card's `head`,
   `controls` (its slide), `open` (the latch), `buttons`, `rows`, `quick_actions`; the Alarm card's `head`, `modes`,
-  `buttons`, `rows`, `quick_actions`. The Vehicle card's are in [its page](cards/vehicle.md).
+  `buttons`, `rows`, `quick_actions`. The Thermostat card's are `head`, `target` (the dial, or the value over its
+  ruler), `readouts`, `modes`, `presets`, `fan`, `buttons`, `rows`, `quick_actions`; the Cover card's `head`,
+  `position`, `controls` (its commands), `position_presets`, `tilt`, `tilt_presets`, `favorites`, `buttons`, `rows`,
+  `quick_actions`; the Fan card's `head`, `speed`, `oscillation`, `direction`, `presets`, `buttons`, `rows`,
+  `quick_actions`; the Light card's `head`, `brightness`, `color` (the temperature's or the hue's ruler), `colors` (the
+  quick colours), `buttons`, `rows`, `quick_actions`; the Media card's `head`, `seek`, `transport`, `volume`,
+  `sources`, `buttons`, `rows`, `quick_actions` (the player and the hero; the mini row has none); the Humidity card's
+  `head`, `value`, `band` (the comfort ruler or the liquid), `trend`, `humidifier`, `buttons`, `rows`,
+  `quick_actions`. The Vehicle card's are in [its page](cards/vehicle.md).
 - `buttons` are keys under the card's commands, each a round with its name: an entity is pressed, switched or run by
   what it is, an action runs as it says. Each takes `name`, `icon`, `color`, `confirm` and its own actions.
 - `quick_actions` are small rounds across the card, lit while on: a tap switches what is safe to switch, a hold opens

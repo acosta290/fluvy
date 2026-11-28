@@ -134,7 +134,10 @@ describe('the modes, in one order for the card and its editor (#46)', () => {
       { value: 'heat', label: 'Heat' },
       { value: 'auto', label: 'Auto' },
     ]);
-    expect(thermostatEditor.choices(config({ entity: 'climate.none' }), hass)).toEqual({});
+    // none for an entity the house has not described; the parts it can draw whatever it is (#284)
+    expect(thermostatEditor.choices(config({ entity: 'climate.none' }), hass)).not.toHaveProperty(
+      'modes',
+    );
     const field = thermostatEditor.getConfigForm().schema.find((item) => item.name === 'modes');
     expect(field?.selector?.['select']).toMatchObject({ multiple: true, reorder: true });
   });
@@ -1056,8 +1059,10 @@ describe('the readings under the value (#215)', () => {
           'double_tap_action',
         ],
       ],
-      // and the rows under it (#262), a lock's
+      // and the rows under it (#262), a lock's; the person's own keys and the quick actions (#284)
       ['rows', expect.arrayContaining(['entity', 'name', 'icon', 'tap_action'])],
+      ['buttons', expect.arrayContaining(['entity', 'confirm', 'tap_action'])],
+      ['quick_actions', expect.arrayContaining(['entity'])],
     ]);
   });
 });

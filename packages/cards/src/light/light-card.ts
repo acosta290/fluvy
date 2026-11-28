@@ -29,7 +29,15 @@ import { Card, type CardEditor } from '../shared/base.js';
 import { HeadFit, SWITCH_SLOT } from '../energy/head.js';
 
 import { iconOf, stateWord } from '../shared/domain.js';
-import { listedRows, rowsOf, rowsUnder } from '../shared/heights.js';
+import { listedRows, rowsOf } from '../shared/heights.js';
+import {
+  deviceHeights,
+  deviceParts,
+  deviceSections,
+  joinedRows,
+  partsHeight,
+  partsOf,
+} from '../shared/parts.js';
 import {
   COLOURED,
   dims,
@@ -41,6 +49,7 @@ import {
 import { Level } from '../shared/level.js';
 import { levelRow } from '../shared/value-row.js';
 import type { RowsCardConfig } from '../lock/rows.js';
+import type { PartsConfig } from '../shared/buttons.js';
 import type { HeldColour } from './colour.js';
 import type { SwatchEntry } from './swatches.js';
 
@@ -56,8 +65,13 @@ export type TintStrength = 'soft' | 'brightness' | 'full' | 'full_brightness';
 /** When the card shows its light's brightness: always (`true`), never (`false`), or while the light is on (#124). */
 export type ShowBrightness = boolean | 'when_on';
 
-export interface LightCardConfig extends RowsCardConfig {
+export interface LightCardConfig extends RowsCardConfig, PartsConfig {
   variant?: LightVariant;
+  /**
+   * The card's parts in an order of its own (#284): its head, its brightness, its colour, its quick colours, the
+   * person's own keys, its rows and the quick actions; those named are drawn, in that order, the rest are not.
+   */
+  sections?: readonly LightSection[];
   /**
    * The brightness and, with it, the stepper and the temperature and colour rows (#124): always (`true`, the default);
    * never (`false`: the card is its head alone, as a bulb that only switches); or while the light is on (`when_on`:
@@ -115,28 +129,63 @@ export interface BulbDoes {
 const COLOUR_BULB: BulbDoes = { colour: true, temperature: true, dimmable: true };
 
 /**
- * The card's height at a 360 column, for the automatic dashboard's columns: the ruler slot (a label, the ruler and
- * its labels: 100) when a temperature or a hue ruler may show, and the quick colours (16 above, 44 rounds, six a row,
- * as many rows as the count takes; a named entry counts one) when they may — for what the bulb does, as the house
- * describes it (`house-heights.ts`), a colour bulb's where it is not there to say; a list of none draws no row. A
- * bulb that only switches is its head alone, 84, whatever the config asks, as a card that never shows the brightness
- * is; one that shows it while the light is on declares its head, which it is while off, and grows from it as the light
- * turns on, its grid row following (`getGridOptions`). Under it all, the rows it lists (#262), but on the compact card.
+ * The Light card's parts (#284), as `sections` names them, in the order it draws them where a config names none: its
+ * head, its brightness (the level and its stepper over the ruler), its colour (the temperature's ruler or the hue's),
+ * its quick colours, the person's own keys, its extra rows, the quick actions.
+ */
+export const LIGHT_SECTIONS = deviceSections('brightness', 'color', 'colors');
+export type LightSection = (typeof LIGHT_SECTIONS)[number];
+
+/** The parts the card's brightness is drawn in, which fold under its head while the light is off (`when_on`, #124). */
+export const LIGHT_BODY: readonly LightSection[] = ['brightness', 'color', 'colors'];
+
+/**
+ * The parts a light's config draws, in its order (#284): the ones `sections` names, each once, else its head, its
+ * brightness, its colour and its quick colours, the keys under them, its rows and the quick actions; each where the
+ * config shows it — the compact card has no colour, no quick colours and no rows, and a card that never shows its
+ * brightness is its head.
+ */
+export function lightSections(config: LightCardConfig): LightSection[] {
+  const full = config.variant !== 'compact';
+  const shown = config.show_brightness !== false;
+  return partsOf(config, LIGHT_SECTIONS, {
+    ...deviceParts(config, full),
+    brightness: shown,
+    color: full && shown && (config.show_temperature !== false || config.show_color !== false),
+    colors: full && shown && config.show_color !== false,
+  });
+}
+
+/**
+ * The card's height at a 360 column, for the automatic dashboard's columns: its parts (`lightSections`) in their order
+ * (#284) — the head; the brightness (the level, the 40 its bubble rises into, the ruler and its labels: 168, the
+ * compact card's 104 with its bubble's room in place of the 16 over it); the colour's slot (a label, the ruler and its
+ * labels: 84) when a temperature or a hue ruler may show, and the quick colours (44 rounds, six a row, 8 between, as
+ * many rows as the count takes; a named entry counts one) when they may — for what the bulb does, as the house
+ * describes it (`house-heights.ts`), a colour bulb's where it is not there to say; a list of none draws no row; the
+ * keys, the rows (#262) and the quick actions. A bulb that only switches is its head, 84, whatever the config asks, as
+ * a card that never shows the brightness is; one that shows it while the light is on declares its head, which it is
+ * while off, and grows from it as the light turns on, its grid row following (`getGridOptions`).
  */
 export function lightHeight(config: LightCardConfig, bulb: BulbDoes = COLOUR_BULB): number {
-  const under = config.variant === 'compact' ? 0 : rowsUnder(config);
-  if (!bulb.dimmable || config.show_brightness === false || config.show_brightness === 'when_on')
-    return 84 + under;
-  if (config.variant === 'compact') return 188;
-  const slot =
-    (config.show_temperature !== false && bulb.temperature) ||
-    (config.show_color !== false && bulb.colour)
-      ? 100
-      : 0;
-  const rows =
-    config.show_color !== false && bulb.colour ? rowsOf(config.colors?.length ?? 6, 6) : 0;
-  const swatches = rows ? 8 + rows * 52 : 0;
-  return 268 + slot + swatches + under;
+  const compact = config.variant === 'compact';
+  const body = bulb.dimmable && config.show_brightness !== 'when_on';
+  const rows = rowsOf(config.colors?.length ?? 6, 6);
+  return partsHeight(
+    lightSections(config),
+    {
+      ...deviceHeights(config, false),
+      brightness: body ? (compact ? 104 : 168) : null,
+      color:
+        body &&
+        ((config.show_temperature !== false && bulb.temperature) ||
+          (config.show_color !== false && bulb.colour))
+          ? 84
+          : null,
+      colors: body && bulb.colour && rows ? 52 * rows - 8 : null,
+    },
+    { brightness: compact ? 0 : 16 },
+  );
 }
 
 /** Under this content width the full layout has no room for its value and stepper: the compact one takes over. */
@@ -532,102 +581,114 @@ export class FluvyLightCard extends Card<LightCardConfig> {
         ? () => this.temperatureRuler(name, w, on, kelvin ?? minK, minK, maxK, unusable, full)
         : undefined;
 
-    // what the head is over: the level, its ruler, the colours (folded under the head while the light is off, where the
-    // card shows them while it is on)
-    const body = html`${
-      dimmable
-        ? html` ${compact ? nothing : this.renderLevel(view.id, name, on, unusable, shownLevel)}
-            <div class="sl-bubble-row"></div>
-            <fluvy-ruler
-              .value=${level}
-              .min=${0}
-              .max=${100}
-              .step=${1}
-              .length=${w}
-              .tone=${on ? tone : 'neutral'}
-              ?disabled=${unusable}
-              ?inactive=${!on}
-              ?wake=${!unusable}
-              ?on-fill=${full}
-              .look=${look}
-              ?still=${sliderStill()}
-              unit="%"
-              .label=${`${name} · ${this.t('light.brightness')}`}
-              .format=${(v: number) => formatNumber(this.hass, v, { digits: 0 })}
-              @fluvy-input=${(e: CustomEvent<RulerChangeDetail>) =>
-                this.level.input(e.detail.value, this.config?.live_update === true)}
-              @fluvy-change=${(e: CustomEvent<RulerChangeDetail>) => this.level.set(e.detail.value)}
-              @fluvy-cancel=${() => this.level.cancel()}
-              @fluvy-window=${(e: CustomEvent<RulerWindowDetail>) => this.level.zoom(e.detail)}
-            ></fluvy-ruler>
-            ${rulerLabels(sliderWordsOf(this.config, ticks, look))}`
-        : nothing
-    }
-    ${
-      // the compact layout asked for keeps the head and the ruler; one of a colour bulb by its width (a zoomed phone)
-      // keeps a row of its quick colours too
-      variant === 'compact' || !dimmable
-        ? nothing
-        : colour
-          ? colour.colourControls({
-              bulb: colour.bulbOf(view, on, choice),
-              t: (key) => this.t(key),
-              name,
-              width: w,
-              on,
-              colors: this.config?.colors,
-              minK,
-              maxK,
-              format: (v) => formatNumber(this.hass, v, { digits: 0 }),
-              temperature,
-              disabled: unusable,
-              onFill: full,
-              look,
-              still: sliderStill(),
-              words: (items) => sliderWordsOf(this.config, items, look),
-              row: compact,
-              host: this,
-              pick: (picked, data) => this.pickColour(picked, data),
-            })
-          : compact
-            ? nothing
-            : (temperature?.() ?? nothing)
-    }`;
+    // the colour bulb's controls (`colour.ts`): its slot alone, or its quick colours alone — one row of as many as the
+    // column holds where the card is compact by its width (a zoomed phone)
+    const colourControls = (only: 'slot' | 'swatches'): TemplateResult | typeof nothing =>
+      colour
+        ? colour.colourControls({
+            bulb: colour.bulbOf(view, on, choice),
+            t: (key) => this.t(key),
+            name,
+            width: w,
+            on,
+            colors: this.config?.colors,
+            minK,
+            maxK,
+            format: (v) => formatNumber(this.hass, v, { digits: 0 }),
+            temperature,
+            disabled: unusable,
+            onFill: full,
+            look,
+            still: sliderStill(),
+            words: (items) => sliderWordsOf(this.config, items, look),
+            row: compact,
+            only,
+            host: this,
+            pick: (picked, data) => this.pickColour(picked, data),
+          })
+        : nothing;
+    // what each part draws (#284); the compact layout asked for keeps the head and the ruler, one of a colour bulb by
+    // its width a row of its quick colours too
+    const colours = variant !== 'compact' && dimmable;
+    const parts: Readonly<Record<LightSection, () => TemplateResult | typeof nothing>> = {
+      head: () =>
+        head({
+          icon: fitted.icon ? iconOf(view, this.config?.icon) : null,
+          small: fitted.small,
+          tone: unusable ? 'off' : on ? tone : 'neutral',
+          title: name,
+          name: true,
+          sub: fitted.sub,
+          trailing: toggle(
+            on,
+            tone,
+            (next) => {
+              this.expect(view.id, next ? 'on' : 'off');
+              this.call('light', next ? 'turn_on' : 'turn_off');
+            },
+            name,
+            unusable,
+          ),
+          cut: fitted.cut,
+          ...this.headActions(view.id),
+        }),
+      // the level, its ruler
+      brightness: () =>
+        dimmable
+          ? html` ${compact ? nothing : this.renderLevel(view.id, name, on, unusable, shownLevel)}
+              <div class="sl-bubble-row"></div>
+              <fluvy-ruler
+                .value=${level}
+                .min=${0}
+                .max=${100}
+                .step=${1}
+                .length=${w}
+                .tone=${on ? tone : 'neutral'}
+                ?disabled=${unusable}
+                ?inactive=${!on}
+                ?wake=${!unusable}
+                ?on-fill=${full}
+                .look=${look}
+                ?still=${sliderStill()}
+                unit="%"
+                .label=${`${name} · ${this.t('light.brightness')}`}
+                .format=${(v: number) => formatNumber(this.hass, v, { digits: 0 })}
+                @fluvy-input=${(e: CustomEvent<RulerChangeDetail>) =>
+                  this.level.input(e.detail.value, this.config?.live_update === true)}
+                @fluvy-change=${(e: CustomEvent<RulerChangeDetail>) => this.level.set(e.detail.value)}
+                @fluvy-cancel=${() => this.level.cancel()}
+                @fluvy-window=${(e: CustomEvent<RulerWindowDetail>) => this.level.zoom(e.detail)}
+              ></fluvy-ruler>
+              ${rulerLabels(sliderWordsOf(this.config, ticks, look))}`
+          : nothing,
+      color: () =>
+        !colours || compact
+          ? nothing
+          : colour
+            ? colourControls('slot')
+            : (temperature?.() ?? nothing),
+      colors: () => (colours ? colourControls('swatches') : nothing),
+      ...this.sharedParts(this.head, variant !== 'compact'),
+    };
+    const order = this.config ? lightSections(this.config) : [];
+    // what the head is over (the level, its ruler, the colours) folded under it while the light is off, where the card
+    // shows them while it is on: those that follow one another in one fold, where the first of them stands
+    const fold = (key: LightSection): TemplateResult | typeof nothing => {
+      const run = joinedRows(order, key, LIGHT_BODY, (part) => parts[part]());
+      return run.length
+        ? html`<div class="sl-fold ${on ? 'is-open' : ''}" ?inert=${!on}>
+            <div class="sl-fold__body">${run}</div>
+          </div>`
+        : nothing;
+    };
 
     return html`<article
-      class="fv-card sl-card ${unusable ? 'is-unavailable is-off' : ''} ${compact ? 'sl-card--compact' : dimmable ? '' : 'sl-card--switch'} ${folds ? 'sl-card--fold' : ''} ${full ? `is-lit fv-tone--${tone}` : lit && surface ? 'is-glow' : ''}"
+      class="fv-card sl-card ${unusable ? 'is-unavailable is-off' : ''} ${compact ? 'sl-card--compact' : dimmable ? '' : 'sl-card--switch'} ${folds ? 'sl-card--fold' : ''} ${full ? `is-lit fv-tone--${tone}` : lit && surface ? 'is-glow' : ''} ${this.orderedClass()}"
       data-card
       data-accent=${accent ?? nothing}
       data-surface=${surface ?? nothing}
     >
-      ${head({
-        icon: fitted.icon ? iconOf(view, this.config?.icon) : null,
-        small: fitted.small,
-        tone: unusable ? 'off' : on ? tone : 'neutral',
-        title: name,
-        name: true,
-        sub: fitted.sub,
-        trailing: toggle(
-          on,
-          tone,
-          (next) => {
-            this.expect(view.id, next ? 'on' : 'off');
-            this.call('light', next ? 'turn_on' : 'turn_off');
-          },
-          name,
-          unusable,
-        ),
-        cut: fitted.cut,
-        ...this.headActions(view.id),
-      })}
-      ${
-        folds
-          ? html`<div class="sl-fold ${on ? 'is-open' : ''}" ?inert=${!on}>
-              <div class="sl-fold__body">${body}</div>
-            </div>`
-          : body
-      }
-      ${variant === 'compact' ? nothing : this.extraRows(this.head)}
+      ${order.map((key) => (folds && LIGHT_BODY.includes(key) ? fold(key) : parts[key]()))}
     </article>`;
   }
 }

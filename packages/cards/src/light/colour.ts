@@ -291,6 +291,11 @@ export interface ColourOptions {
   readonly words: <T>(items: readonly T[]) => readonly T[];
   /** The quick colours alone, one row of as many as the column holds (a colour bulb's compact layout by width). */
   readonly row?: boolean;
+  /**
+   * One of the two alone, where a card draws them as parts of its own (#284): the slot (`slot`), or the quick colours
+   * (`swatches`); both, the slot over them, where it names neither.
+   */
+  readonly only?: 'slot' | 'swatches';
   /** The hue wheel in the hue ruler's slot (the room lights' sheet), in place of the ruler and its words. */
   readonly wheel?: ((hue: number, saturation: number) => TemplateResult) | undefined;
   /** The card: its face lays the ruler's words out. */
@@ -390,12 +395,14 @@ export function colourControls(o: ColourOptions): TemplateResult {
         ></fluvy-ruler>
         ${rulerLabels(o.words(hueWords(o)))}`;
   const slot =
-    shown.rgb || !o.temperature
-      ? html`${label(o.t('light.color'))} ${hueControl}`
-      : o.temperature();
+    o.row || o.only === 'swatches'
+      ? nothing
+      : shown.rgb || !o.temperature
+        ? html`${label(o.t('light.color'))} ${hueControl}`
+        : o.temperature();
   // a list of none (`colors: []`) draws no row at all, not an empty one with its 16 above
-  if (!swatches.length) return o.row ? html`` : html`${slot}`;
-  return html`${o.row ? nothing : slot}
+  if (!swatches.length || o.only === 'slot') return html`${slot}`;
+  return html`${slot}
     <div class="lc-swatches">
       ${swatches.map((swatch, i) => {
         const current = i === active;

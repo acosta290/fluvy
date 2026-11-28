@@ -1,6 +1,13 @@
 import type { LovelaceCardConfig } from '@fluvy/core';
 import type { FamilyEntry } from './energy-family.js';
-import { chipBlock, chipRows, rowsUnder } from './shared/heights.js';
+import { chipBlock, chipRows } from './shared/heights.js';
+import {
+  deviceHeights,
+  deviceParts,
+  deviceSections,
+  partsHeight,
+  partsOf,
+} from './shared/parts.js';
 
 /**
  * The media family, announced at start and defined when its chunk lands (`media-cards.ts`), as the energy family
@@ -34,20 +41,53 @@ export function mediaControls(
 const MAX_SOURCES = 6;
 
 /**
- * The player: artwork, title and controls (264), the volume under them (88), the sources as chips under their label
- * where the player has some (six at most, filled rows: the house lists them, `house-heights.ts`; none where it is not
- * there to say); a hero and a row their own. A player that is off draws no transport where the head's power round
- * turns it on: the on height is the one reserved. Under the player and the hero, the rows it lists (#262).
+ * The Media card's parts (#284), as `sections` names them, in the order it draws them where a config names none: its
+ * head (the artwork and what plays), its seek line, its transport, its volume, its sources, the person's own keys, its
+ * extra rows, the quick actions. The mini row has none.
+ */
+export const MEDIA_SECTIONS = deviceSections('seek', 'transport', 'volume', 'sources');
+export type MediaSection = (typeof MEDIA_SECTIONS)[number];
+
+/**
+ * The parts a player's config draws, in its order (#284): the ones `sections` names, each once, else its head, its
+ * seek line, its transport, its volume and its sources unless hidden, the keys, its rows and the quick actions; the
+ * hero keeps its volume's room whatever it shows. The mini row is its own.
+ */
+export const mediaSections = (config: LovelaceCardConfig): MediaSection[] =>
+  partsOf(config, MEDIA_SECTIONS, {
+    ...deviceParts(config, true),
+    head: true,
+    seek: true,
+    transport: true,
+    volume: config['variant'] === 'hero' || config['show_volume'] !== false,
+    sources: config['show_source'] !== false,
+  });
+
+/**
+ * The player at a 360 column: its parts (`mediaSections`) in their order (#284) — the artwork and its words (80), the
+ * seek line (60, 20 under what it follows), the transport (48), the volume under its label (72), the sources as chips
+ * under their label where the player has some (six at most, filled rows: the house lists them, `house-heights.ts`;
+ * none where it is not there to say), the keys, the rows it lists (#262), the quick actions. The hero is its 200 art and
+ * its words (316, the 24 over its art its own), its seek line, its transport (56, 24 under the seek line) and its
+ * volume's room, whatever it shows: 600 with them; the mini row its own 76. A player that is off draws no transport
+ * where the head's power round turns it on: the on height is the one reserved.
  */
 export function mediaHeight(config: LovelaceCardConfig, sources: readonly string[] = []): number {
-  if (config['variant'] === 'hero') return 600 + rowsUnder(config);
   if (config['variant'] === 'mini') return 76;
-  const shown = config['show_source'] === false ? [] : sources.slice(0, MAX_SOURCES);
+  const hero = config['variant'] === 'hero';
   const style = config['source_style'] === 'chips' ? 'chips' : 'full';
-  return (
-    (config['show_volume'] === false ? 264 : 352) +
-    chipBlock(chipRows(shown, style), style) +
-    rowsUnder(config)
+  const chips = chipBlock(chipRows(sources.slice(0, MAX_SOURCES), style), style);
+  return partsHeight(
+    mediaSections(config),
+    {
+      ...deviceHeights(config, false),
+      head: hero ? 316 : 80,
+      seek: 60,
+      transport: hero ? 56 : 48,
+      volume: 72,
+      sources: chips && !hero ? chips - 16 : null,
+    },
+    hero ? { head: 0, transport: 24 } : { seek: 20 },
   );
 }
 

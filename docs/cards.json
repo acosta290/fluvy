@@ -1929,6 +1929,27 @@
           }
         },
         {
+          "key": "sections",
+          "label": "Parts, in order",
+          "does": "The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand.",
+          "type": "choices",
+          "default": [
+            "head",
+            "brightness",
+            "color",
+            "colors"
+          ],
+          "values": {
+            "head": "Head",
+            "brightness": "Brightness",
+            "color": "Colour",
+            "colors": "Quick colours",
+            "buttons": "Buttons",
+            "rows": "Rows",
+            "quick_actions": "Quick actions"
+          }
+        },
+        {
           "key": "show_brightness",
           "label": "Show the brightness",
           "does": "Shows the brightness ruler.",
@@ -2025,6 +2046,25 @@
           "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
           "type": "number",
           "range": "1 or more"
+        },
+        {
+          "key": "show_quick_states",
+          "label": "Show their states",
+          "does": "Shows every quick action’s state in its round, unless the action says otherwise.",
+          "helper": "Under or beside each icon: a reading with its unit, a door open or closed, a light’s brightness.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "quick_state_position",
+          "label": "Their states",
+          "does": "Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider.",
+          "type": "choice",
+          "default": "under",
+          "values": {
+            "under": "Under the icon",
+            "beside": "Beside the icon"
+          }
         },
         {
           "key": "tone",
@@ -2350,6 +2390,207 @@
               "does": "What a tap on the item does.",
               "type": "action",
               "default": "more-info"
+            },
+            {
+              "key": "hold_action",
+              "label": "Hold action",
+              "does": "What a long press on the item does.",
+              "type": "action",
+              "default": "more-info"
+            },
+            {
+              "key": "double_tap_action",
+              "label": "Double tap action",
+              "does": "What two taps on the item do.",
+              "helper": "A tap waits a moment to tell it from a double tap",
+              "type": "action",
+              "default": "none"
+            }
+          ]
+        },
+        {
+          "key": "buttons",
+          "label": "Buttons",
+          "does": "Keys of your own under the card’s commands, each a round with its name: an entity pressed, switched or run by what it is, or an action.",
+          "id": "entity",
+          "item": [
+            {
+              "key": "entity",
+              "label": "Entity",
+              "does": "The entity the item shows.",
+              "type": "entity"
+            },
+            {
+              "key": "name",
+              "label": "Name",
+              "does": "The item’s own name, in place of the one the card would give it.",
+              "type": "name"
+            },
+            {
+              "key": "icon",
+              "label": "Icon",
+              "does": "The item’s own icon, in place of the one the card would give it.",
+              "type": "icon"
+            },
+            {
+              "key": "color",
+              "label": "Colour",
+              "does": "The item’s colour, in place of the one the card gives it.",
+              "helper": "Empty: the card’s colour",
+              "type": "colour"
+            },
+            {
+              "key": "confirm",
+              "label": "Ask first",
+              "does": "Asks before the control acts.",
+              "type": "boolean",
+              "default_in_words": "each appliance’s own"
+            },
+            {
+              "key": "tap_action",
+              "label": "Tap action",
+              "does": "What a tap on the item does.",
+              "type": "action",
+              "default_in_words": "the card’s own"
+            },
+            {
+              "key": "hold_action",
+              "label": "Hold action",
+              "does": "What a long press on the item does.",
+              "type": "action",
+              "default": "more-info"
+            },
+            {
+              "key": "double_tap_action",
+              "label": "Double tap action",
+              "does": "What two taps on the item do.",
+              "helper": "A tap waits a moment to tell it from a double tap",
+              "type": "action",
+              "default": "none"
+            }
+          ]
+        },
+        {
+          "key": "quick_actions",
+          "label": "Quick actions",
+          "does": "Small rounds across the card, each an entity with its own icon, colour and actions, lit while on: a tap switches what is safe to switch, a hold opens its details.",
+          "id": "entity",
+          "item": [
+            {
+              "key": "entity",
+              "label": "Entity",
+              "does": "The entity the item shows.",
+              "type": "entity"
+            },
+            {
+              "key": "name",
+              "label": "Name",
+              "does": "The item’s own name, in place of the one the card would give it.",
+              "type": "name"
+            },
+            {
+              "key": "icon",
+              "label": "Icon",
+              "does": "The item’s own icon, in place of the one the card would give it.",
+              "type": "icon"
+            },
+            {
+              "key": "tone",
+              "label": "Tone",
+              "does": "The item’s colour from the palette’s tones.",
+              "type": "choice",
+              "default_in_words": "the card’s own",
+              "values": {
+                "accent": "Accent",
+                "light": "Light",
+                "heat": "Heat",
+                "cool": "Cool",
+                "dry": "Dry",
+                "fan": "Fan",
+                "water": "Water",
+                "solar": "Solar",
+                "grid": "Grid",
+                "media": "Media",
+                "presence": "Presence",
+                "armed": "Armed",
+                "battery": "Battery",
+                "house": "House",
+                "gas": "Gas",
+                "vehicle": "Car",
+                "neutral": "Neutral",
+                "ok": "Good",
+                "warning": "Warning",
+                "danger": "Danger"
+              }
+            },
+            {
+              "key": "color",
+              "label": "Colour",
+              "does": "The item’s colour, in place of the one the card gives it.",
+              "helper": "Empty: the light’s bulb colour where the card shows bulbs’ colours, else the card’s",
+              "type": "colour"
+            },
+            {
+              "key": "show_state",
+              "label": "Show its state",
+              "helper": "Empty: the card’s",
+              "type": "choice",
+              "values": {
+                "true": "On",
+                "false": "Off"
+              }
+            },
+            {
+              "key": "gauge",
+              "label": "Gauge",
+              "does": "Draws the round’s reading on it as a gauge: an arc round its edge, an arc from zero, a sector or a flood.",
+              "type": "choice",
+              "values": {
+                "arc": "Arc",
+                "zero": "From zero",
+                "sector": "Sector",
+                "fill": "Fill"
+              }
+            },
+            {
+              "key": "min",
+              "label": "Minimum",
+              "does": "The bottom of the row’s bar: a figure, an entity or a template.",
+              "helper": "A figure, an entity or a template",
+              "type": "text"
+            },
+            {
+              "key": "max",
+              "label": "Maximum",
+              "does": "The top of the row’s bar: a figure, an entity or a template.",
+              "helper": "A figure, an entity or a template",
+              "type": "text"
+            },
+            {
+              "key": "attribute",
+              "label": "Attribute",
+              "does": "The attribute that is compared, in place of the state.",
+              "type": "text"
+            },
+            {
+              "key": "decimals",
+              "label": "Decimals",
+              "does": "How many decimals the figure has.",
+              "type": "number",
+              "range": "0 to 3"
+            },
+            {
+              "key": "thresholds",
+              "label": "Thresholds",
+              "does": "Thresholds of the item’s own: values past which its reading takes a colour.",
+              "type": "object"
+            },
+            {
+              "key": "tap_action",
+              "label": "Tap action",
+              "does": "What a tap on the item does.",
+              "type": "action",
+              "default_in_words": "the card’s own"
             },
             {
               "key": "hold_action",
@@ -3438,6 +3679,30 @@
           "default": true
         },
         {
+          "key": "sections",
+          "label": "Parts, in order",
+          "does": "The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand.",
+          "type": "choices",
+          "default": [
+            "head",
+            "target",
+            "modes",
+            "presets",
+            "fan"
+          ],
+          "values": {
+            "head": "Head",
+            "target": "Target",
+            "readouts": "Readouts",
+            "modes": "Mode",
+            "presets": "Preset",
+            "fan": "Fan",
+            "buttons": "Buttons",
+            "rows": "Rows",
+            "quick_actions": "Quick actions"
+          }
+        },
+        {
           "key": "focus",
           "label": "Large figure",
           "does": "The large figure of the compact and ruler layouts: the target, or the room’s temperature with the target as − and + beside it.",
@@ -3612,6 +3877,25 @@
           "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
           "type": "number",
           "range": "1 or more"
+        },
+        {
+          "key": "show_quick_states",
+          "label": "Show their states",
+          "does": "Shows every quick action’s state in its round, unless the action says otherwise.",
+          "helper": "Under or beside each icon: a reading with its unit, a door open or closed, a light’s brightness.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "quick_state_position",
+          "label": "Their states",
+          "does": "Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider.",
+          "type": "choice",
+          "default": "under",
+          "values": {
+            "under": "Under the icon",
+            "beside": "Beside the icon"
+          }
         },
         {
           "key": "tone",
@@ -4010,6 +4294,207 @@
               "does": "What a tap on the item does.",
               "type": "action",
               "default": "more-info"
+            },
+            {
+              "key": "hold_action",
+              "label": "Hold action",
+              "does": "What a long press on the item does.",
+              "type": "action",
+              "default": "more-info"
+            },
+            {
+              "key": "double_tap_action",
+              "label": "Double tap action",
+              "does": "What two taps on the item do.",
+              "helper": "A tap waits a moment to tell it from a double tap",
+              "type": "action",
+              "default": "none"
+            }
+          ]
+        },
+        {
+          "key": "buttons",
+          "label": "Buttons",
+          "does": "Keys of your own under the card’s commands, each a round with its name: an entity pressed, switched or run by what it is, or an action.",
+          "id": "entity",
+          "item": [
+            {
+              "key": "entity",
+              "label": "Entity",
+              "does": "The entity the item shows.",
+              "type": "entity"
+            },
+            {
+              "key": "name",
+              "label": "Name",
+              "does": "The item’s own name, in place of the one the card would give it.",
+              "type": "name"
+            },
+            {
+              "key": "icon",
+              "label": "Icon",
+              "does": "The item’s own icon, in place of the one the card would give it.",
+              "type": "icon"
+            },
+            {
+              "key": "color",
+              "label": "Colour",
+              "does": "The item’s colour, in place of the one the card gives it.",
+              "helper": "Empty: the card’s colour",
+              "type": "colour"
+            },
+            {
+              "key": "confirm",
+              "label": "Ask first",
+              "does": "Asks before the control acts.",
+              "type": "boolean",
+              "default_in_words": "each appliance’s own"
+            },
+            {
+              "key": "tap_action",
+              "label": "Tap action",
+              "does": "What a tap on the item does.",
+              "type": "action",
+              "default_in_words": "the card’s own"
+            },
+            {
+              "key": "hold_action",
+              "label": "Hold action",
+              "does": "What a long press on the item does.",
+              "type": "action",
+              "default": "more-info"
+            },
+            {
+              "key": "double_tap_action",
+              "label": "Double tap action",
+              "does": "What two taps on the item do.",
+              "helper": "A tap waits a moment to tell it from a double tap",
+              "type": "action",
+              "default": "none"
+            }
+          ]
+        },
+        {
+          "key": "quick_actions",
+          "label": "Quick actions",
+          "does": "Small rounds across the card, each an entity with its own icon, colour and actions, lit while on: a tap switches what is safe to switch, a hold opens its details.",
+          "id": "entity",
+          "item": [
+            {
+              "key": "entity",
+              "label": "Entity",
+              "does": "The entity the item shows.",
+              "type": "entity"
+            },
+            {
+              "key": "name",
+              "label": "Name",
+              "does": "The item’s own name, in place of the one the card would give it.",
+              "type": "name"
+            },
+            {
+              "key": "icon",
+              "label": "Icon",
+              "does": "The item’s own icon, in place of the one the card would give it.",
+              "type": "icon"
+            },
+            {
+              "key": "tone",
+              "label": "Tone",
+              "does": "The item’s colour from the palette’s tones.",
+              "type": "choice",
+              "default_in_words": "the card’s own",
+              "values": {
+                "accent": "Accent",
+                "light": "Light",
+                "heat": "Heat",
+                "cool": "Cool",
+                "dry": "Dry",
+                "fan": "Fan",
+                "water": "Water",
+                "solar": "Solar",
+                "grid": "Grid",
+                "media": "Media",
+                "presence": "Presence",
+                "armed": "Armed",
+                "battery": "Battery",
+                "house": "House",
+                "gas": "Gas",
+                "vehicle": "Car",
+                "neutral": "Neutral",
+                "ok": "Good",
+                "warning": "Warning",
+                "danger": "Danger"
+              }
+            },
+            {
+              "key": "color",
+              "label": "Colour",
+              "does": "The item’s colour, in place of the one the card gives it.",
+              "helper": "Empty: the light’s bulb colour where the card shows bulbs’ colours, else the card’s",
+              "type": "colour"
+            },
+            {
+              "key": "show_state",
+              "label": "Show its state",
+              "helper": "Empty: the card’s",
+              "type": "choice",
+              "values": {
+                "true": "On",
+                "false": "Off"
+              }
+            },
+            {
+              "key": "gauge",
+              "label": "Gauge",
+              "does": "Draws the round’s reading on it as a gauge: an arc round its edge, an arc from zero, a sector or a flood.",
+              "type": "choice",
+              "values": {
+                "arc": "Arc",
+                "zero": "From zero",
+                "sector": "Sector",
+                "fill": "Fill"
+              }
+            },
+            {
+              "key": "min",
+              "label": "Minimum",
+              "does": "The bottom of the row’s bar: a figure, an entity or a template.",
+              "helper": "A figure, an entity or a template",
+              "type": "text"
+            },
+            {
+              "key": "max",
+              "label": "Maximum",
+              "does": "The top of the row’s bar: a figure, an entity or a template.",
+              "helper": "A figure, an entity or a template",
+              "type": "text"
+            },
+            {
+              "key": "attribute",
+              "label": "Attribute",
+              "does": "The attribute that is compared, in place of the state.",
+              "type": "text"
+            },
+            {
+              "key": "decimals",
+              "label": "Decimals",
+              "does": "How many decimals the figure has.",
+              "type": "number",
+              "range": "0 to 3"
+            },
+            {
+              "key": "thresholds",
+              "label": "Thresholds",
+              "does": "Thresholds of the item’s own: values past which its reading takes a colour.",
+              "type": "object"
+            },
+            {
+              "key": "tap_action",
+              "label": "Tap action",
+              "does": "What a tap on the item does.",
+              "type": "action",
+              "default_in_words": "the card’s own"
             },
             {
               "key": "hold_action",
@@ -6614,6 +7099,29 @@
           }
         },
         {
+          "key": "sections",
+          "label": "Parts, in order",
+          "does": "The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand.",
+          "type": "choices",
+          "default": [
+            "head",
+            "seek",
+            "transport",
+            "volume",
+            "sources"
+          ],
+          "values": {
+            "head": "Head",
+            "seek": "Position",
+            "transport": "Controls",
+            "volume": "Volume",
+            "sources": "Source",
+            "buttons": "Buttons",
+            "rows": "Rows",
+            "quick_actions": "Quick actions"
+          }
+        },
+        {
           "key": "show_source",
           "label": "Show sources",
           "does": "Shows the player’s sources to choose from.",
@@ -6664,6 +7172,25 @@
           "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
           "type": "number",
           "range": "1 or more"
+        },
+        {
+          "key": "show_quick_states",
+          "label": "Show their states",
+          "does": "Shows every quick action’s state in its round, unless the action says otherwise.",
+          "helper": "Under or beside each icon: a reading with its unit, a door open or closed, a light’s brightness.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "quick_state_position",
+          "label": "Their states",
+          "does": "Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider.",
+          "type": "choice",
+          "default": "under",
+          "values": {
+            "under": "Under the icon",
+            "beside": "Beside the icon"
+          }
         },
         {
           "key": "slider_style",
@@ -6915,6 +7442,207 @@
               "does": "What a tap on the item does.",
               "type": "action",
               "default": "more-info"
+            },
+            {
+              "key": "hold_action",
+              "label": "Hold action",
+              "does": "What a long press on the item does.",
+              "type": "action",
+              "default": "more-info"
+            },
+            {
+              "key": "double_tap_action",
+              "label": "Double tap action",
+              "does": "What two taps on the item do.",
+              "helper": "A tap waits a moment to tell it from a double tap",
+              "type": "action",
+              "default": "none"
+            }
+          ]
+        },
+        {
+          "key": "buttons",
+          "label": "Buttons",
+          "does": "Keys of your own under the card’s commands, each a round with its name: an entity pressed, switched or run by what it is, or an action.",
+          "id": "entity",
+          "item": [
+            {
+              "key": "entity",
+              "label": "Entity",
+              "does": "The entity the item shows.",
+              "type": "entity"
+            },
+            {
+              "key": "name",
+              "label": "Name",
+              "does": "The item’s own name, in place of the one the card would give it.",
+              "type": "name"
+            },
+            {
+              "key": "icon",
+              "label": "Icon",
+              "does": "The item’s own icon, in place of the one the card would give it.",
+              "type": "icon"
+            },
+            {
+              "key": "color",
+              "label": "Colour",
+              "does": "The item’s colour, in place of the one the card gives it.",
+              "helper": "Empty: the card’s colour",
+              "type": "colour"
+            },
+            {
+              "key": "confirm",
+              "label": "Ask first",
+              "does": "Asks before the control acts.",
+              "type": "boolean",
+              "default_in_words": "each appliance’s own"
+            },
+            {
+              "key": "tap_action",
+              "label": "Tap action",
+              "does": "What a tap on the item does.",
+              "type": "action",
+              "default_in_words": "the card’s own"
+            },
+            {
+              "key": "hold_action",
+              "label": "Hold action",
+              "does": "What a long press on the item does.",
+              "type": "action",
+              "default": "more-info"
+            },
+            {
+              "key": "double_tap_action",
+              "label": "Double tap action",
+              "does": "What two taps on the item do.",
+              "helper": "A tap waits a moment to tell it from a double tap",
+              "type": "action",
+              "default": "none"
+            }
+          ]
+        },
+        {
+          "key": "quick_actions",
+          "label": "Quick actions",
+          "does": "Small rounds across the card, each an entity with its own icon, colour and actions, lit while on: a tap switches what is safe to switch, a hold opens its details.",
+          "id": "entity",
+          "item": [
+            {
+              "key": "entity",
+              "label": "Entity",
+              "does": "The entity the item shows.",
+              "type": "entity"
+            },
+            {
+              "key": "name",
+              "label": "Name",
+              "does": "The item’s own name, in place of the one the card would give it.",
+              "type": "name"
+            },
+            {
+              "key": "icon",
+              "label": "Icon",
+              "does": "The item’s own icon, in place of the one the card would give it.",
+              "type": "icon"
+            },
+            {
+              "key": "tone",
+              "label": "Tone",
+              "does": "The item’s colour from the palette’s tones.",
+              "type": "choice",
+              "default_in_words": "the card’s own",
+              "values": {
+                "accent": "Accent",
+                "light": "Light",
+                "heat": "Heat",
+                "cool": "Cool",
+                "dry": "Dry",
+                "fan": "Fan",
+                "water": "Water",
+                "solar": "Solar",
+                "grid": "Grid",
+                "media": "Media",
+                "presence": "Presence",
+                "armed": "Armed",
+                "battery": "Battery",
+                "house": "House",
+                "gas": "Gas",
+                "vehicle": "Car",
+                "neutral": "Neutral",
+                "ok": "Good",
+                "warning": "Warning",
+                "danger": "Danger"
+              }
+            },
+            {
+              "key": "color",
+              "label": "Colour",
+              "does": "The item’s colour, in place of the one the card gives it.",
+              "helper": "Empty: the light’s bulb colour where the card shows bulbs’ colours, else the card’s",
+              "type": "colour"
+            },
+            {
+              "key": "show_state",
+              "label": "Show its state",
+              "helper": "Empty: the card’s",
+              "type": "choice",
+              "values": {
+                "true": "On",
+                "false": "Off"
+              }
+            },
+            {
+              "key": "gauge",
+              "label": "Gauge",
+              "does": "Draws the round’s reading on it as a gauge: an arc round its edge, an arc from zero, a sector or a flood.",
+              "type": "choice",
+              "values": {
+                "arc": "Arc",
+                "zero": "From zero",
+                "sector": "Sector",
+                "fill": "Fill"
+              }
+            },
+            {
+              "key": "min",
+              "label": "Minimum",
+              "does": "The bottom of the row’s bar: a figure, an entity or a template.",
+              "helper": "A figure, an entity or a template",
+              "type": "text"
+            },
+            {
+              "key": "max",
+              "label": "Maximum",
+              "does": "The top of the row’s bar: a figure, an entity or a template.",
+              "helper": "A figure, an entity or a template",
+              "type": "text"
+            },
+            {
+              "key": "attribute",
+              "label": "Attribute",
+              "does": "The attribute that is compared, in place of the state.",
+              "type": "text"
+            },
+            {
+              "key": "decimals",
+              "label": "Decimals",
+              "does": "How many decimals the figure has.",
+              "type": "number",
+              "range": "0 to 3"
+            },
+            {
+              "key": "thresholds",
+              "label": "Thresholds",
+              "does": "Thresholds of the item’s own: values past which its reading takes a colour.",
+              "type": "object"
+            },
+            {
+              "key": "tap_action",
+              "label": "Tap action",
+              "does": "What a tap on the item does.",
+              "type": "action",
+              "default_in_words": "the card’s own"
             },
             {
               "key": "hold_action",
@@ -8286,6 +9014,31 @@
           }
         },
         {
+          "key": "sections",
+          "label": "Parts, in order",
+          "does": "The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand.",
+          "type": "choices",
+          "default": [
+            "head",
+            "position",
+            "controls",
+            "tilt",
+            "favorites"
+          ],
+          "values": {
+            "head": "Head",
+            "position": "Position",
+            "controls": "Controls",
+            "position_presets": "Position presets",
+            "tilt": "Tilt",
+            "tilt_presets": "Tilt presets",
+            "favorites": "Favourites",
+            "buttons": "Buttons",
+            "rows": "Rows",
+            "quick_actions": "Quick actions"
+          }
+        },
+        {
           "key": "show_tilt",
           "label": "Show tilt",
           "does": "Shows the tilt control.",
@@ -8389,6 +9142,25 @@
           "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
           "type": "number",
           "range": "1 or more"
+        },
+        {
+          "key": "show_quick_states",
+          "label": "Show their states",
+          "does": "Shows every quick action’s state in its round, unless the action says otherwise.",
+          "helper": "Under or beside each icon: a reading with its unit, a door open or closed, a light’s brightness.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "quick_state_position",
+          "label": "Their states",
+          "does": "Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider.",
+          "type": "choice",
+          "default": "under",
+          "values": {
+            "under": "Under the icon",
+            "beside": "Beside the icon"
+          }
         },
         {
           "key": "slider_style",
@@ -8744,6 +9516,207 @@
               "default": "none"
             }
           ]
+        },
+        {
+          "key": "buttons",
+          "label": "Buttons",
+          "does": "Keys of your own under the card’s commands, each a round with its name: an entity pressed, switched or run by what it is, or an action.",
+          "id": "entity",
+          "item": [
+            {
+              "key": "entity",
+              "label": "Entity",
+              "does": "The entity the item shows.",
+              "type": "entity"
+            },
+            {
+              "key": "name",
+              "label": "Name",
+              "does": "The item’s own name, in place of the one the card would give it.",
+              "type": "name"
+            },
+            {
+              "key": "icon",
+              "label": "Icon",
+              "does": "The item’s own icon, in place of the one the card would give it.",
+              "type": "icon"
+            },
+            {
+              "key": "color",
+              "label": "Colour",
+              "does": "The item’s colour, in place of the one the card gives it.",
+              "helper": "Empty: the card’s colour",
+              "type": "colour"
+            },
+            {
+              "key": "confirm",
+              "label": "Ask first",
+              "does": "Asks before the control acts.",
+              "type": "boolean",
+              "default_in_words": "each appliance’s own"
+            },
+            {
+              "key": "tap_action",
+              "label": "Tap action",
+              "does": "What a tap on the item does.",
+              "type": "action",
+              "default_in_words": "the card’s own"
+            },
+            {
+              "key": "hold_action",
+              "label": "Hold action",
+              "does": "What a long press on the item does.",
+              "type": "action",
+              "default": "more-info"
+            },
+            {
+              "key": "double_tap_action",
+              "label": "Double tap action",
+              "does": "What two taps on the item do.",
+              "helper": "A tap waits a moment to tell it from a double tap",
+              "type": "action",
+              "default": "none"
+            }
+          ]
+        },
+        {
+          "key": "quick_actions",
+          "label": "Quick actions",
+          "does": "Small rounds across the card, each an entity with its own icon, colour and actions, lit while on: a tap switches what is safe to switch, a hold opens its details.",
+          "id": "entity",
+          "item": [
+            {
+              "key": "entity",
+              "label": "Entity",
+              "does": "The entity the item shows.",
+              "type": "entity"
+            },
+            {
+              "key": "name",
+              "label": "Name",
+              "does": "The item’s own name, in place of the one the card would give it.",
+              "type": "name"
+            },
+            {
+              "key": "icon",
+              "label": "Icon",
+              "does": "The item’s own icon, in place of the one the card would give it.",
+              "type": "icon"
+            },
+            {
+              "key": "tone",
+              "label": "Tone",
+              "does": "The item’s colour from the palette’s tones.",
+              "type": "choice",
+              "default_in_words": "the card’s own",
+              "values": {
+                "accent": "Accent",
+                "light": "Light",
+                "heat": "Heat",
+                "cool": "Cool",
+                "dry": "Dry",
+                "fan": "Fan",
+                "water": "Water",
+                "solar": "Solar",
+                "grid": "Grid",
+                "media": "Media",
+                "presence": "Presence",
+                "armed": "Armed",
+                "battery": "Battery",
+                "house": "House",
+                "gas": "Gas",
+                "vehicle": "Car",
+                "neutral": "Neutral",
+                "ok": "Good",
+                "warning": "Warning",
+                "danger": "Danger"
+              }
+            },
+            {
+              "key": "color",
+              "label": "Colour",
+              "does": "The item’s colour, in place of the one the card gives it.",
+              "helper": "Empty: the light’s bulb colour where the card shows bulbs’ colours, else the card’s",
+              "type": "colour"
+            },
+            {
+              "key": "show_state",
+              "label": "Show its state",
+              "helper": "Empty: the card’s",
+              "type": "choice",
+              "values": {
+                "true": "On",
+                "false": "Off"
+              }
+            },
+            {
+              "key": "gauge",
+              "label": "Gauge",
+              "does": "Draws the round’s reading on it as a gauge: an arc round its edge, an arc from zero, a sector or a flood.",
+              "type": "choice",
+              "values": {
+                "arc": "Arc",
+                "zero": "From zero",
+                "sector": "Sector",
+                "fill": "Fill"
+              }
+            },
+            {
+              "key": "min",
+              "label": "Minimum",
+              "does": "The bottom of the row’s bar: a figure, an entity or a template.",
+              "helper": "A figure, an entity or a template",
+              "type": "text"
+            },
+            {
+              "key": "max",
+              "label": "Maximum",
+              "does": "The top of the row’s bar: a figure, an entity or a template.",
+              "helper": "A figure, an entity or a template",
+              "type": "text"
+            },
+            {
+              "key": "attribute",
+              "label": "Attribute",
+              "does": "The attribute that is compared, in place of the state.",
+              "type": "text"
+            },
+            {
+              "key": "decimals",
+              "label": "Decimals",
+              "does": "How many decimals the figure has.",
+              "type": "number",
+              "range": "0 to 3"
+            },
+            {
+              "key": "thresholds",
+              "label": "Thresholds",
+              "does": "Thresholds of the item’s own: values past which its reading takes a colour.",
+              "type": "object"
+            },
+            {
+              "key": "tap_action",
+              "label": "Tap action",
+              "does": "What a tap on the item does.",
+              "type": "action",
+              "default_in_words": "the card’s own"
+            },
+            {
+              "key": "hold_action",
+              "label": "Hold action",
+              "does": "What a long press on the item does.",
+              "type": "action",
+              "default": "more-info"
+            },
+            {
+              "key": "double_tap_action",
+              "label": "Double tap action",
+              "does": "What two taps on the item do.",
+              "helper": "A tap waits a moment to tell it from a double tap",
+              "type": "action",
+              "default": "none"
+            }
+          ]
         }
       ],
       "older_names": [
@@ -8886,6 +9859,29 @@
           }
         },
         {
+          "key": "sections",
+          "label": "Parts, in order",
+          "does": "The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand.",
+          "type": "choices",
+          "default": [
+            "head",
+            "speed",
+            "oscillation",
+            "direction",
+            "presets"
+          ],
+          "values": {
+            "head": "Head",
+            "speed": "Speed",
+            "oscillation": "Oscillate",
+            "direction": "Direction",
+            "presets": "Preset",
+            "buttons": "Buttons",
+            "rows": "Rows",
+            "quick_actions": "Quick actions"
+          }
+        },
+        {
           "key": "show_stepper",
           "label": "Show the − and + buttons",
           "does": "Shows the − and + buttons.",
@@ -8948,6 +9944,25 @@
           "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
           "type": "number",
           "range": "1 or more"
+        },
+        {
+          "key": "show_quick_states",
+          "label": "Show their states",
+          "does": "Shows every quick action’s state in its round, unless the action says otherwise.",
+          "helper": "Under or beside each icon: a reading with its unit, a door open or closed, a light’s brightness.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "quick_state_position",
+          "label": "Their states",
+          "does": "Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider.",
+          "type": "choice",
+          "default": "under",
+          "values": {
+            "under": "Under the icon",
+            "beside": "Beside the icon"
+          }
         },
         {
           "key": "slider_style",
@@ -9256,6 +10271,207 @@
               "does": "What a tap on the item does.",
               "type": "action",
               "default": "more-info"
+            },
+            {
+              "key": "hold_action",
+              "label": "Hold action",
+              "does": "What a long press on the item does.",
+              "type": "action",
+              "default": "more-info"
+            },
+            {
+              "key": "double_tap_action",
+              "label": "Double tap action",
+              "does": "What two taps on the item do.",
+              "helper": "A tap waits a moment to tell it from a double tap",
+              "type": "action",
+              "default": "none"
+            }
+          ]
+        },
+        {
+          "key": "buttons",
+          "label": "Buttons",
+          "does": "Keys of your own under the card’s commands, each a round with its name: an entity pressed, switched or run by what it is, or an action.",
+          "id": "entity",
+          "item": [
+            {
+              "key": "entity",
+              "label": "Entity",
+              "does": "The entity the item shows.",
+              "type": "entity"
+            },
+            {
+              "key": "name",
+              "label": "Name",
+              "does": "The item’s own name, in place of the one the card would give it.",
+              "type": "name"
+            },
+            {
+              "key": "icon",
+              "label": "Icon",
+              "does": "The item’s own icon, in place of the one the card would give it.",
+              "type": "icon"
+            },
+            {
+              "key": "color",
+              "label": "Colour",
+              "does": "The item’s colour, in place of the one the card gives it.",
+              "helper": "Empty: the card’s colour",
+              "type": "colour"
+            },
+            {
+              "key": "confirm",
+              "label": "Ask first",
+              "does": "Asks before the control acts.",
+              "type": "boolean",
+              "default_in_words": "each appliance’s own"
+            },
+            {
+              "key": "tap_action",
+              "label": "Tap action",
+              "does": "What a tap on the item does.",
+              "type": "action",
+              "default_in_words": "the card’s own"
+            },
+            {
+              "key": "hold_action",
+              "label": "Hold action",
+              "does": "What a long press on the item does.",
+              "type": "action",
+              "default": "more-info"
+            },
+            {
+              "key": "double_tap_action",
+              "label": "Double tap action",
+              "does": "What two taps on the item do.",
+              "helper": "A tap waits a moment to tell it from a double tap",
+              "type": "action",
+              "default": "none"
+            }
+          ]
+        },
+        {
+          "key": "quick_actions",
+          "label": "Quick actions",
+          "does": "Small rounds across the card, each an entity with its own icon, colour and actions, lit while on: a tap switches what is safe to switch, a hold opens its details.",
+          "id": "entity",
+          "item": [
+            {
+              "key": "entity",
+              "label": "Entity",
+              "does": "The entity the item shows.",
+              "type": "entity"
+            },
+            {
+              "key": "name",
+              "label": "Name",
+              "does": "The item’s own name, in place of the one the card would give it.",
+              "type": "name"
+            },
+            {
+              "key": "icon",
+              "label": "Icon",
+              "does": "The item’s own icon, in place of the one the card would give it.",
+              "type": "icon"
+            },
+            {
+              "key": "tone",
+              "label": "Tone",
+              "does": "The item’s colour from the palette’s tones.",
+              "type": "choice",
+              "default_in_words": "the card’s own",
+              "values": {
+                "accent": "Accent",
+                "light": "Light",
+                "heat": "Heat",
+                "cool": "Cool",
+                "dry": "Dry",
+                "fan": "Fan",
+                "water": "Water",
+                "solar": "Solar",
+                "grid": "Grid",
+                "media": "Media",
+                "presence": "Presence",
+                "armed": "Armed",
+                "battery": "Battery",
+                "house": "House",
+                "gas": "Gas",
+                "vehicle": "Car",
+                "neutral": "Neutral",
+                "ok": "Good",
+                "warning": "Warning",
+                "danger": "Danger"
+              }
+            },
+            {
+              "key": "color",
+              "label": "Colour",
+              "does": "The item’s colour, in place of the one the card gives it.",
+              "helper": "Empty: the light’s bulb colour where the card shows bulbs’ colours, else the card’s",
+              "type": "colour"
+            },
+            {
+              "key": "show_state",
+              "label": "Show its state",
+              "helper": "Empty: the card’s",
+              "type": "choice",
+              "values": {
+                "true": "On",
+                "false": "Off"
+              }
+            },
+            {
+              "key": "gauge",
+              "label": "Gauge",
+              "does": "Draws the round’s reading on it as a gauge: an arc round its edge, an arc from zero, a sector or a flood.",
+              "type": "choice",
+              "values": {
+                "arc": "Arc",
+                "zero": "From zero",
+                "sector": "Sector",
+                "fill": "Fill"
+              }
+            },
+            {
+              "key": "min",
+              "label": "Minimum",
+              "does": "The bottom of the row’s bar: a figure, an entity or a template.",
+              "helper": "A figure, an entity or a template",
+              "type": "text"
+            },
+            {
+              "key": "max",
+              "label": "Maximum",
+              "does": "The top of the row’s bar: a figure, an entity or a template.",
+              "helper": "A figure, an entity or a template",
+              "type": "text"
+            },
+            {
+              "key": "attribute",
+              "label": "Attribute",
+              "does": "The attribute that is compared, in place of the state.",
+              "type": "text"
+            },
+            {
+              "key": "decimals",
+              "label": "Decimals",
+              "does": "How many decimals the figure has.",
+              "type": "number",
+              "range": "0 to 3"
+            },
+            {
+              "key": "thresholds",
+              "label": "Thresholds",
+              "does": "Thresholds of the item’s own: values past which its reading takes a colour.",
+              "type": "object"
+            },
+            {
+              "key": "tap_action",
+              "label": "Tap action",
+              "does": "What a tap on the item does.",
+              "type": "action",
+              "default_in_words": "the card’s own"
             },
             {
               "key": "hold_action",
@@ -35205,6 +36421,28 @@
           }
         },
         {
+          "key": "sections",
+          "label": "Parts, in order",
+          "does": "The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand.",
+          "type": "choices",
+          "default": [
+            "head",
+            "value",
+            "band",
+            "trend"
+          ],
+          "values": {
+            "head": "Head",
+            "value": "Humidity",
+            "band": "Band",
+            "trend": "Trend",
+            "humidifier": "Humidifier",
+            "buttons": "Buttons",
+            "rows": "Rows",
+            "quick_actions": "Quick actions"
+          }
+        },
+        {
           "key": "tone",
           "label": "Tone",
           "does": "The card’s colour from the palette’s tones; left out, the tone of what it shows.",
@@ -35391,6 +36629,25 @@
           "range": "1 or more"
         },
         {
+          "key": "show_quick_states",
+          "label": "Show their states",
+          "does": "Shows every quick action’s state in its round, unless the action says otherwise.",
+          "helper": "Under or beside each icon: a reading with its unit, a door open or closed, a light’s brightness.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "quick_state_position",
+          "label": "Their states",
+          "does": "Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider.",
+          "type": "choice",
+          "default": "under",
+          "values": {
+            "under": "Under the icon",
+            "beside": "Beside the icon"
+          }
+        },
+        {
           "key": "tap_action",
           "label": "Tap action",
           "does": "What a tap on the card does.",
@@ -35535,6 +36792,207 @@
               "does": "What a tap on the item does.",
               "type": "action",
               "default": "more-info"
+            },
+            {
+              "key": "hold_action",
+              "label": "Hold action",
+              "does": "What a long press on the item does.",
+              "type": "action",
+              "default": "more-info"
+            },
+            {
+              "key": "double_tap_action",
+              "label": "Double tap action",
+              "does": "What two taps on the item do.",
+              "helper": "A tap waits a moment to tell it from a double tap",
+              "type": "action",
+              "default": "none"
+            }
+          ]
+        },
+        {
+          "key": "buttons",
+          "label": "Buttons",
+          "does": "Keys of your own under the card’s commands, each a round with its name: an entity pressed, switched or run by what it is, or an action.",
+          "id": "entity",
+          "item": [
+            {
+              "key": "entity",
+              "label": "Entity",
+              "does": "The entity the item shows.",
+              "type": "entity"
+            },
+            {
+              "key": "name",
+              "label": "Name",
+              "does": "The item’s own name, in place of the one the card would give it.",
+              "type": "name"
+            },
+            {
+              "key": "icon",
+              "label": "Icon",
+              "does": "The item’s own icon, in place of the one the card would give it.",
+              "type": "icon"
+            },
+            {
+              "key": "color",
+              "label": "Colour",
+              "does": "The item’s colour, in place of the one the card gives it.",
+              "helper": "Empty: the card’s colour",
+              "type": "colour"
+            },
+            {
+              "key": "confirm",
+              "label": "Ask first",
+              "does": "Asks before the control acts.",
+              "type": "boolean",
+              "default_in_words": "each appliance’s own"
+            },
+            {
+              "key": "tap_action",
+              "label": "Tap action",
+              "does": "What a tap on the item does.",
+              "type": "action",
+              "default_in_words": "the card’s own"
+            },
+            {
+              "key": "hold_action",
+              "label": "Hold action",
+              "does": "What a long press on the item does.",
+              "type": "action",
+              "default": "more-info"
+            },
+            {
+              "key": "double_tap_action",
+              "label": "Double tap action",
+              "does": "What two taps on the item do.",
+              "helper": "A tap waits a moment to tell it from a double tap",
+              "type": "action",
+              "default": "none"
+            }
+          ]
+        },
+        {
+          "key": "quick_actions",
+          "label": "Quick actions",
+          "does": "Small rounds across the card, each an entity with its own icon, colour and actions, lit while on: a tap switches what is safe to switch, a hold opens its details.",
+          "id": "entity",
+          "item": [
+            {
+              "key": "entity",
+              "label": "Entity",
+              "does": "The entity the item shows.",
+              "type": "entity"
+            },
+            {
+              "key": "name",
+              "label": "Name",
+              "does": "The item’s own name, in place of the one the card would give it.",
+              "type": "name"
+            },
+            {
+              "key": "icon",
+              "label": "Icon",
+              "does": "The item’s own icon, in place of the one the card would give it.",
+              "type": "icon"
+            },
+            {
+              "key": "tone",
+              "label": "Tone",
+              "does": "The item’s colour from the palette’s tones.",
+              "type": "choice",
+              "default_in_words": "the card’s own",
+              "values": {
+                "accent": "Accent",
+                "light": "Light",
+                "heat": "Heat",
+                "cool": "Cool",
+                "dry": "Dry",
+                "fan": "Fan",
+                "water": "Water",
+                "solar": "Solar",
+                "grid": "Grid",
+                "media": "Media",
+                "presence": "Presence",
+                "armed": "Armed",
+                "battery": "Battery",
+                "house": "House",
+                "gas": "Gas",
+                "vehicle": "Car",
+                "neutral": "Neutral",
+                "ok": "Good",
+                "warning": "Warning",
+                "danger": "Danger"
+              }
+            },
+            {
+              "key": "color",
+              "label": "Colour",
+              "does": "The item’s colour, in place of the one the card gives it.",
+              "helper": "Empty: the light’s bulb colour where the card shows bulbs’ colours, else the card’s",
+              "type": "colour"
+            },
+            {
+              "key": "show_state",
+              "label": "Show its state",
+              "helper": "Empty: the card’s",
+              "type": "choice",
+              "values": {
+                "true": "On",
+                "false": "Off"
+              }
+            },
+            {
+              "key": "gauge",
+              "label": "Gauge",
+              "does": "Draws the round’s reading on it as a gauge: an arc round its edge, an arc from zero, a sector or a flood.",
+              "type": "choice",
+              "values": {
+                "arc": "Arc",
+                "zero": "From zero",
+                "sector": "Sector",
+                "fill": "Fill"
+              }
+            },
+            {
+              "key": "min",
+              "label": "Minimum",
+              "does": "The bottom of the row’s bar: a figure, an entity or a template.",
+              "helper": "A figure, an entity or a template",
+              "type": "text"
+            },
+            {
+              "key": "max",
+              "label": "Maximum",
+              "does": "The top of the row’s bar: a figure, an entity or a template.",
+              "helper": "A figure, an entity or a template",
+              "type": "text"
+            },
+            {
+              "key": "attribute",
+              "label": "Attribute",
+              "does": "The attribute that is compared, in place of the state.",
+              "type": "text"
+            },
+            {
+              "key": "decimals",
+              "label": "Decimals",
+              "does": "How many decimals the figure has.",
+              "type": "number",
+              "range": "0 to 3"
+            },
+            {
+              "key": "thresholds",
+              "label": "Thresholds",
+              "does": "Thresholds of the item’s own: values past which its reading takes a colour.",
+              "type": "object"
+            },
+            {
+              "key": "tap_action",
+              "label": "Tap action",
+              "does": "What a tap on the item does.",
+              "type": "action",
+              "default_in_words": "the card’s own"
             },
             {
               "key": "hold_action",

@@ -45,7 +45,8 @@ import { FontsSettled } from '../shared/fonts.js';
 
 import { overflows } from './fit.js';
 
-import { statesUnder, type QuickStatePosition } from '../room/room-card.js';
+import type { QuickStatePosition } from '../room/room-card.js';
+import { statesUnder } from '../shared/parts.js';
 
 import type { RoundSpec } from '../shared/rounds.js';
 

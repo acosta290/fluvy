@@ -7,6 +7,7 @@ import {
   editorLabels,
   entityField,
   fieldRow,
+  headFields,
   iconField,
   nameField,
   numberField,
@@ -17,15 +18,39 @@ import {
   rowsFields,
   rowsList,
   selectField,
-  headFields,
 } from '../shared/form.js';
 import { configKeys } from '../shared/config.js';
-import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
-import { bandOf, type HumidityCardConfig } from './humidity-card.js';
+import {
+  PART_WORDS,
+  PARTS_LABELS,
+  buttonsList,
+  partsEditor,
+  quickFields,
+  quickList,
+} from '../shared/parts-editor.js';
+import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
+import {
+  bandOf,
+  HUMIDITY_SECTIONS,
+  humiditySections,
+  type HumidityCardConfig,
+} from './humidity-card.js';
 
 /** The humidity card's editor: fetched by its `editor()` the first time the card is edited, never by a dashboard. */
 
 const strings = words('humidity');
+
+/** The card's parts in an order of its own (#284), each by its word. */
+const parts = partsEditor(HUMIDITY_SECTIONS, humiditySections, {
+  head: PART_WORDS.head,
+  value: 'humidity.relative_short',
+  band: 'option.band',
+  trend: 'humidity.trend',
+  humidifier: 'humidity.humidifier_entity',
+  rows: PART_WORDS.rows,
+  buttons: PART_WORDS.buttons,
+  quick_actions: PART_WORDS.quick_actions,
+});
 
 export const base = [...BADGE_BASE, ...READING_BASE];
 
@@ -42,10 +67,15 @@ export const keys = configKeys<HumidityCardConfig>()([
   'rows',
   'show_rows',
   'max_rows',
+  'sections',
+  'buttons',
+  'quick_actions',
+  'show_quick_states',
+  'quick_state_position',
 ]);
 
-/** The rows it lists under its own (#262). */
-export const lists: readonly RowsListSpec[] = [rowsList()];
+/** The rows it lists under its own (#262), the keys and the quick actions (#284). */
+export const lists: readonly RowsListSpec[] = [rowsList(), buttonsList(), quickList()];
 
 /** What the editor shows where the config says nothing: what the card does then. */
 export const defaults: EditorDefaults = (config) => ({
@@ -53,7 +83,13 @@ export const defaults: EditorDefaults = (config) => ({
   gauge: bandOf(config),
   animate: chartDefaults().settings.animate,
   show_rows: true,
+  sections: parts.standing(config),
+  show_quick_states: false,
+  quick_state_position: 'under',
 });
+
+/** The list of parts holds the ones the card can draw for its config. */
+export const choices: EditorChoices = (config) => ({ sections: parts.choices(config) });
 
 export function getConfigForm(): LovelaceConfigForm {
   return {
@@ -62,6 +98,8 @@ export function getConfigForm(): LovelaceConfigForm {
       fieldRow(nameField(), ownTextField('subtitle')),
       iconField(),
       headFields({ badge: true }),
+      // the card's parts in an order of its own (#284): the ones it can draw, dragged into order, the rest left out
+      parts.field,
       ...colourFields(),
       fieldRow(numberField('low', 0, 100), numberField('high', 0, 100)),
       // the band's two looks: the ruler with the reading's marker, or the liquid; the liquid moves, or rests on its
@@ -79,8 +117,10 @@ export function getConfigForm(): LovelaceConfigForm {
         name: 'humidifier_entity',
         selector: { entity: { domain: ['humidifier', 'switch', 'fan', 'input_boolean'] } },
       },
-      fieldRow(numberField('hours', 1, 48), boolField('show_trend')),
-      ...rowsFields(),
+      fieldRow(numberField('hours', 1, 48), parts.partSwitch('show_trend')),
+      ...rowsFields(undefined, parts.partSwitch('show_rows')),
+      // what the quick actions say of their state, and where (#284, as a room's)
+      ...quickFields(),
       actionFields({ icon: true }),
     ],
     ...editorLabels(
@@ -91,7 +131,7 @@ export function getConfigForm(): LovelaceConfigForm {
         temperature_entity: 'temperature_entity',
         humidifier_entity: 'humidifier_entity',
       },
-      {},
+      PARTS_LABELS,
     ),
   };
 }

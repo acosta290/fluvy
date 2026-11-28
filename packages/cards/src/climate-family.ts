@@ -1,6 +1,6 @@
 import type { LovelaceCardConfig } from '@fluvy/core';
 import type { FamilyEntry } from './energy-family.js';
-import { headlessOf, muted } from './shared/head-lines.js';
+import { muted } from './shared/head-lines.js';
 import {
   CHIP_GLYPH,
   chipBlock,
@@ -12,10 +12,15 @@ import {
   optionBlock,
   optionRows,
   rowsOf,
-  rowsUnder,
-  statsBlock,
 } from './shared/heights.js';
 import { pretty } from './shared/mode-words.js';
+import {
+  deviceHeights,
+  deviceParts,
+  deviceSections,
+  partsHeight,
+  partsOf,
+} from './shared/parts.js';
 
 /**
  * The Thermostat card, announced at start and defined when its chunk lands (`climate-cards.ts`), as the Vacuum card
@@ -71,15 +76,38 @@ export const thermostatQuiet = (config: LovelaceCardConfig | undefined): boolean
   muted(config) && !config?.['battery_entity'] && !config?.['show_battery'];
 
 /**
- * The card's height at a 360 column, for the automatic dashboard's columns: the head and the dial (a dial without
- * its stepper is 56 shorter), the readout and its ruler (two rulers for a range) — the same row whichever figure it
- * makes large (`focus`) — the readings under it (`readouts`: one row of up to four, 60), then the modes under their
- * label — tiles in rows of 84 (three a row, two where a word is long: `optionRows`), icons in rows of 44 by their
- * count alone (`iconColumns`), chips in rows of 44 — and the presets and the fan speeds as rows of chips, each under
- * its label. The modes are the config's, else what the entity offers as the house describes it (`house-heights.ts`);
- * the presets and the fan speeds are the entity's; under them, the rows it lists (#262). A card that keeps to the
- * essentials while off is reserved its height when on. A head left with nothing in it goes, with the 16 under it
- * (#259).
+ * The Thermostat card's parts (#284), as `sections` names them, in the order it draws them where a config names none:
+ * its head, its target (the dial, or the value row and its ruler), its readings, its modes, its presets, its fan
+ * speeds, the person's own keys, its extra rows, the quick actions.
+ */
+export const THERMOSTAT_SECTIONS = deviceSections('target', 'readouts', 'modes', 'presets', 'fan');
+export type ThermostatSection = (typeof THERMOSTAT_SECTIONS)[number];
+
+/**
+ * The parts a thermostat's config draws, in its order (#284): the ones `sections` names, each once, else its head, its
+ * target, its readings where it lists any, its modes, its presets and its fan speeds unless hidden, the keys under
+ * them, its rows and the quick actions.
+ */
+export const thermostatSections = (config: LovelaceCardConfig): ThermostatSection[] =>
+  partsOf(config, THERMOSTAT_SECTIONS, {
+    ...deviceParts(config, true),
+    target: true,
+    readouts: entryCount(config, ['readouts']) > 0,
+    modes: config['show_modes'] !== false,
+    presets: config['show_presets'] !== false,
+    fan: config['show_fan'] !== false,
+  });
+
+/**
+ * The card's height at a 360 column, for the automatic dashboard's columns: its parts (`thermostatSections`) in their
+ * order (#284) — the head; the dial (200, 256 with its stepper), or the readout over its ruler (168; two rulers for a
+ * range, 96 more), the compact card's readout alone (64) — the same row whichever figure it makes large (`focus`); the
+ * readings (`readouts`: one row of up to four, 44); the modes under their label — tiles in rows of 84 (three a row,
+ * two where a word is long: `optionRows`), icons in rows of 44 by their count alone (`iconColumns`), chips in rows of
+ * 44 — and the presets and the fan speeds as rows of chips, each under its label; the keys, the rows it lists (#262),
+ * the quick actions. The modes are the config's, else what the entity offers as the house describes it
+ * (`house-heights.ts`); the presets and the fan speeds are the entity's. A card that keeps to the essentials while off
+ * is reserved its height when on. A head left with nothing in it goes, with the 16 under it (#259).
  */
 export function thermostatHeight(
   config: LovelaceCardConfig,
@@ -89,14 +117,14 @@ export function thermostatHeight(
   const domain = typeof id === 'string' ? id.slice(0, id.indexOf('.')) : 'climate';
   const variant = config['variant'];
   // a range (its low and its high) draws the ruler twice: 96 more (the bubble row goes, each ruler keeps its label)
-  const height =
+  const target =
     variant === 'compact'
-      ? 164
+      ? 64
       : variant === 'ruler'
-        ? 268 + (offers.range ? 96 : 0)
+        ? 168 + (offers.range ? 96 : 0)
         : config['show_stepper'] === false
-          ? 300
-          : 356;
+          ? 200
+          : 256;
   const asked = config['modes'];
   const shown =
     Array.isArray(asked) && asked.length
@@ -106,39 +134,30 @@ export function thermostatHeight(
         : offers.modes.slice(0, SHOWN);
   const words = shown.map((m) => pretty(m.replace('_', '/')));
   // a mode's chip carries its glyph, which a row of content-sized chips wraps by (a preset's and a fan speed's carry
-  // their words alone); a filled row's columns are its words', these English ones already wider than the card's own
-  const chips = (items: readonly string[], asked: unknown, glyph = 0): number => {
+  // their words alone); a filled row's columns are its words', these English ones already wider than the card's own;
+  // each block as a part, the 16 over its label the gap over the part (none where it draws nothing)
+  const part = (block: number): number | null => (block ? block - 16 : null);
+  const chips = (items: readonly string[], asked: unknown, glyph = 0): number | null => {
     const style = asked === 'chips' ? 'chips' : 'full';
-    return chipBlock(
-      chipRows(items, style, COLUMN, undefined, style === 'chips' ? glyph : 0),
-      style,
+    return part(
+      chipBlock(chipRows(items, style, COLUMN, undefined, style === 'chips' ? glyph : 0), style),
     );
   };
   const style = config['modes_style'] ?? 'tiles';
-  const modes =
-    config['show_modes'] === false || !shown.length
-      ? 0
+  return partsHeight(thermostatSections(config), {
+    ...deviceHeights(config, thermostatQuiet(config)),
+    target,
+    readouts: 44,
+    modes: !shown.length
+      ? null
       : style === 'tiles'
-        ? optionBlock(optionRows(words))
+        ? part(optionBlock(optionRows(words)))
         : style === 'icons'
-          ? iconBlock(rowsOf(shown.length, iconColumns(shown.length)))
-          : chips(words, style, CHIP_GLYPH);
-  const presets =
-    config['show_presets'] === false
-      ? 0
-      : chips(offers.presets.map(pretty), config['preset_style']);
-  const fans =
-    config['show_fan'] === false ? 0 : chips(offers.fans.map(pretty), config['fan_style']);
-  const readings = statsBlock(Math.min(1, entryCount(config, ['readouts'])));
-  return (
-    height -
-    headlessOf(config, thermostatQuiet(config), 16) +
-    readings +
-    modes +
-    presets +
-    fans +
-    rowsUnder(config)
-  );
+          ? part(iconBlock(rowsOf(shown.length, iconColumns(shown.length))))
+          : chips(words, style, CHIP_GLYPH),
+    presets: chips(offers.presets.map(pretty), config['preset_style']),
+    fan: chips(offers.fans.map(pretty), config['fan_style']),
+  });
 }
 
 export const CLIMATE_FAMILY: readonly FamilyEntry[] = [['fluvy-thermostat-card', thermostatHeight]];

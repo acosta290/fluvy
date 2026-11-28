@@ -56,6 +56,7 @@ import {
 } from '../shared/light.js';
 import { sinceIds } from '../shared/since.js';
 import { EMPTY, NAME_LINE, ROW, rowsOf, statsRows, twoLines } from '../shared/heights.js';
+import { statesUnder } from '../shared/parts.js';
 import { fitLine, type Segment } from '../shared/fit.js';
 import {
   readoutsRow,
@@ -164,30 +165,6 @@ export interface RoomCardConfig extends FluvyCardConfig, LightColours, RoomTunin
 }
 
 export type QuickStatePosition = 'under' | 'beside';
-
-/**
- * Whether the quick actions' states stand under their glyphs (#205): where one of them says its state (its own
- * `show_state`, else the card's `show_quick_states`) and `quick_state_position` does not ask for `beside`. The row and
- * the head are then 20 taller whatever the width draws (what the card declares and what it draws read it alike).
- */
-export function statesUnder(
-  config:
-    | Pick<
-        RoomCardConfig,
-        'show_quick_actions' | 'quick_actions' | 'show_quick_states' | 'quick_state_position'
-      >
-    | undefined,
-): boolean {
-  if (!config || config.show_quick_actions === false || config.quick_state_position === 'beside')
-    return false;
-  // no list asks for the room's own sets, each saying what the card says
-  const entries: unknown[] =
-    config.quick_actions === undefined ? [{}] : [config.quick_actions].flat();
-  return entries.some(
-    (entry) =>
-      (entry as Partial<RoundSpec> | null)?.show_state ?? config.show_quick_states ?? false,
-  );
-}
 
 /** What a row or a head adds for the states under their glyphs: their 16 line and the 4 above it. */
 const UNDER = 20;

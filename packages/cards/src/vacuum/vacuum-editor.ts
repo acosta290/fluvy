@@ -342,8 +342,8 @@ export const lists: readonly RowsListSpec[] = [
     when: (data) => full(data) && data['presets'] !== 'areas',
   },
   { key: 'rows', title: 'editor.rows', ...rowItems(), when: full },
-  buttonsList(() => true),
-  quickList(() => true),
+  buttonsList(),
+  quickList(),
 ];
 
 export function getConfigForm(): LovelaceConfigForm {
@@ -376,7 +376,7 @@ export function getConfigForm(): LovelaceConfigForm {
       ...rowsFields(full, parts.partSwitch('show_rows')),
       driveFields(),
       // what the quick actions say of their state, and where (#284, as a room's)
-      ...quickFields(() => true),
+      ...quickFields(),
       ...colourFields(),
       ...stateTintFields(STATES),
       actionFields({ icon: true }),

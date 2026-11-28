@@ -20,6 +20,8 @@ import { COMMON_ALIASES, normaliseConfig, type AliasSpec, type KnownKeys } from 
 import { FontsSettled } from './fonts.js';
 import { headless, headLines, hidesName, plainHead } from './head-lines.js';
 import { listedRows, type HeadNameLines } from './heights.js';
+import type { DevicePart } from './buttons.js';
+import { ordersParts, takesParts } from './parts.js';
 import type { EditorChoices, EditorDefaults, RowsListSpec } from './rows-editor.js';
 import { readFigure, type Own, type OwnHost } from './own-values.js';
 import { ownLine, type OwnLine } from './secondary.js';
@@ -246,6 +248,19 @@ const foldChunk = wornFrom(
   },
 );
 
+/**
+ * What draws what a card of one device takes besides its own parts (#284, `buttons.ts`: the person's keys, the quick
+ * actions, the sheet of parts in an order of the person's own), once the first card that names any has fetched it: it
+ * travels with the rounds, fetched as the bundle starts. One that cannot be fetched leaves the card without them.
+ */
+let partsEngine: typeof import('./buttons.js') | undefined;
+const partsChunk = wornFrom(
+  () => import('./buttons.js'),
+  (module) => {
+    partsEngine = module;
+  },
+);
+
 /** What a card's editor shows: the contract's parts (see `Card`), all but the older names, which the card reads itself. */
 export interface CardEditor {
   readonly base: readonly BaseKey[];
@@ -282,7 +297,9 @@ export abstract class Card<C extends FluvyCardConfig = FluvyCardConfig> extends 
   static aliases: AliasSpec | undefined = undefined;
   /**
    * Whether the card draws the rows its config lists under its body (#262: `rows`, `show_rows`, as a lock's): a card
-   * of one device (`extraRows`), whose first frame waits for their engine where it lists any.
+   * of one device (`extraRows`), whose first frame waits for their engine where it lists any; and its parts in an order
+   * of the person's own, keys of theirs and quick actions (#284: `sections`, `buttons`, `quick_actions`;
+   * `orderedClass`, `sharedParts`), its first frame waiting for what draws them where it names any.
    */
   declare static takesRows?: boolean;
   /** Whether the card's list folds behind its "N more" row where its config asks (`max_rows`, #290: `folded`). */
@@ -390,6 +407,9 @@ export abstract class Card<C extends FluvyCardConfig = FluvyCardConfig> extends 
       (takesRows && listedRows(this.config) && !rowsChunk.settled
         ? rowsChunk.fetch()
         : undefined) ??
+      (takesRows && this.config && takesParts(this.config) && !partsChunk.settled
+        ? partsChunk.fetch()
+        : undefined) ??
       (folds && config?.['max_rows'] !== undefined && !foldChunk.settled
         ? foldChunk.fetch()
         : undefined) ??
@@ -424,6 +444,36 @@ export abstract class Card<C extends FluvyCardConfig = FluvyCardConfig> extends 
     keep?: boolean,
   ): TemplateResult | typeof nothing {
     return folding?.foldRow(this, fit, this.contentWidth, compact, keep) ?? nothing;
+  }
+
+  /**
+   * The class of a card of one device whose parts stand in an order of the person's own (#284: `sections`), the sheet
+   * of that order worn as it is first drawn so; none where its config names none.
+   */
+  protected orderedClass(): string {
+    if (!this.config || !ordersParts(this.config)) return '';
+    partsEngine?.wearOrdered(this.renderRoot);
+    return 'is-ordered';
+  }
+
+  /**
+   * What a card of one device draws of the parts every such card has (#284, as `sections` names them): the person's own
+   * keys and the quick actions, fitted on its head's ruler (none where it lists none, nor until what draws them has
+   * landed: its first frame waits for it), and its extra rows where its layout draws them (`rows`).
+   */
+  protected sharedParts(
+    fit: HeadFit,
+    rows = true,
+  ): Readonly<Record<DevicePart | 'rows', () => TemplateResult | typeof nothing>> {
+    const own = (part: DevicePart) => (): TemplateResult | typeof nothing =>
+      this.config && partsEngine
+        ? partsEngine.devicePart(this, this.controlHost, fit.ruler, this.contentWidth, part)
+        : nothing;
+    return {
+      buttons: own('buttons'),
+      rows: () => (rows ? this.extraRows(fit) : nothing),
+      quick_actions: own('quick_actions'),
+    };
   }
 
   /**

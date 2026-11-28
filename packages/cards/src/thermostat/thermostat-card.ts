@@ -40,7 +40,14 @@ import { climateStyles } from '@fluvy/ui/styles/climate';
 
 import { css, html, nothing, type CSSResultGroup, type TemplateResult } from 'lit';
 
-import { DEFAULT_MODES, SHOWN, thermostatHeight, thermostatQuiet } from '../climate-family.js';
+import {
+  DEFAULT_MODES,
+  SHOWN,
+  thermostatHeight,
+  thermostatQuiet,
+  thermostatSections,
+  type ThermostatSection,
+} from '../climate-family.js';
 import type { TileReadout } from '../tile/tile-card.js';
 
 import { Card, type CardEditor, type ControlHost } from '../shared/base.js';
@@ -68,13 +75,21 @@ import { degrees, doing, setpoint, type Doing } from './doing.js';
 import { batteryLevel, humidityOf, valveOf, windowBy, type ReadingsAsk } from './readings.js';
 import { MODE_TONE } from './tones.js';
 import type { RowsCardConfig } from '../lock/rows.js';
+import type { PartsConfig } from '../shared/buttons.js';
 
 export type ThermostatVariant = 'dial' | 'compact' | 'ruler';
 export type RowStyle = 'chips' | 'full';
 
-export interface ThermostatCardConfig extends RowsCardConfig, ReadingsAsk, StateTintConfig {
+export interface ThermostatCardConfig
+  extends RowsCardConfig, ReadingsAsk, StateTintConfig, PartsConfig {
   /** The line under the name; empty hides it. Default: the area (left out where it is the name) and the humidity. */
   subtitle?: string;
+  /**
+   * The card's parts in an order of its own (#284): its head, its target (the dial, or the value row), its readings,
+   * its modes, its presets, its fan speeds, the person's own keys, its rows and the quick actions; those named are
+   * drawn, in that order, the rest are not.
+   */
+  sections?: readonly ThermostatSection[];
   /**
    * A picture of the person's own in the circle's place (#99): an address, or an entity whose picture it is (an air
    * conditioner's product picture, `image.living_ac`). The circle's glyph where it cannot be read.
@@ -1209,15 +1224,22 @@ export class FluvyThermostatCard extends Card<ThermostatCardConfig> {
     // the dial's ring from the column: 84 where it has 216, down to 56 — the box is twice the ring, its 10 ticks and
     // their 12, on the 4 grid
     const radius = Math.min(84, Math.max(56, Math.floor(this.contentWidth / 8) * 4 - 22));
-    return html`<article
-      class="fv-card cl-card ${unusable ? 'is-unavailable is-off' : ''} ${this.contentWidth < 292 ? 'is-narrow' : ''} ${tinted.cls}"
-      data-card
-      data-accent=${act.accent ?? mode.accent ?? nothing}
-      data-surface=${tinted.surface}
-      data-edge=${tinted.edge}
-    >
-      ${head({ icon: fitted.icon ? iconOf(view, this.config?.icon) : null, picture: this.pictures.shown(imageOf(this.hass, this.config?.image)), pictureFailed: this.pictures.failed, tone, title: name, sub: fitted.line, trailing: fitted.badge, name: true, cut: fitted.cut, ...this.headActions(view.id) })}
-      ${
+    // what each part draws (#284)
+    const parts: Readonly<Record<ThermostatSection, () => TemplateResult | typeof nothing>> = {
+      head: () =>
+        head({
+          icon: fitted.icon ? iconOf(view, this.config?.icon) : null,
+          picture: this.pictures.shown(imageOf(this.hass, this.config?.image)),
+          pictureFailed: this.pictures.failed,
+          tone,
+          title: name,
+          sub: fitted.line,
+          trailing: fitted.badge,
+          name: true,
+          cut: fitted.cut,
+          ...this.headActions(view.id),
+        }),
+      target: () =>
         this.variant() !== 'dial'
           ? this.renderValueRow(view, m, name, unusable, figure, edge, now, tone)
           : html`<div class="cl-dial-row">
@@ -1244,11 +1266,13 @@ export class FluvyThermostatCard extends Card<ThermostatCardConfig> {
                 .format=${figure}
                 @fluvy-change=${(e: CustomEvent<DialChangeDetail>) => this.setTarget(view, m, e.detail)}
               ></fluvy-dial>
-            </div>`
-      }
-      ${this.renderReadings(name)}
-      ${modes.length ? html`${this.rowLabel(this.t('climate.mode'))}${this.renderModes(view, m, modes)}` : nothing}
-      ${
+            </div>`,
+      readouts: () => this.renderReadings(name),
+      modes: () =>
+        modes.length
+          ? html`${this.rowLabel(this.t('climate.mode'))}${this.renderModes(view, m, modes)}`
+          : nothing,
+      presets: () =>
         m.presets.length && !essentials && this.config?.show_presets !== false
           ? html`${this.rowLabel(this.t('climate.preset'))}${chipRow(
               inForce(m.presets.map(preset), unusable ? undefined : m.preset, preset),
@@ -1256,9 +1280,8 @@ export class FluvyThermostatCard extends Card<ThermostatCardConfig> {
               this.config?.preset_style,
               { ruler: this.head.ruler, width: this.contentWidth },
             )}`
-          : nothing
-      }
-      ${
+          : nothing,
+      fan: () =>
         m.fans.length && !essentials && this.config?.show_fan !== false
           ? html`${this.rowLabel(this.t('climate.fan'))}${chipRow(
               inForce(m.fans.map(fan), unusable ? undefined : m.fan, fan),
@@ -1266,9 +1289,17 @@ export class FluvyThermostatCard extends Card<ThermostatCardConfig> {
               this.config?.fan_style,
               { ruler: this.head.ruler, width: this.contentWidth },
             )}`
-          : nothing
-      }
-      ${essentials ? nothing : this.extraRows(this.head)}
+          : nothing,
+      ...this.sharedParts(this.head, !essentials),
+    };
+    return html`<article
+      class="fv-card cl-card ${unusable ? 'is-unavailable is-off' : ''} ${this.contentWidth < 292 ? 'is-narrow' : ''} ${tinted.cls} ${this.orderedClass()}"
+      data-card
+      data-accent=${act.accent ?? mode.accent ?? nothing}
+      data-surface=${tinted.surface}
+      data-edge=${tinted.edge}
+    >
+      ${this.config ? thermostatSections(this.config).map((part) => parts[part]()) : nothing}
     </article>`;
   }
 }

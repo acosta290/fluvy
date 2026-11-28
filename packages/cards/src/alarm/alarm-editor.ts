@@ -37,8 +37,6 @@ const s = strings('alarm');
 
 /** A panel's states, as Home Assistant writes them: what the editor offers a colour for. */
 const STATES = [...MODES.map((mode) => mode.state), 'arming', 'pending', 'triggered'];
-/** Every layout orders its parts and draws the keys and the quick actions. */
-const always = (): boolean => true;
 
 /** The card's parts in an order of its own (#284), each by its word. */
 const parts = partsEditor(ALARM_SECTIONS, alarmSections, {
@@ -67,7 +65,7 @@ export const keys = configKeys<AlarmCardConfig>()([
 ]);
 
 /** Its rows, its keys and its quick actions, edited item by item. */
-export const lists: readonly RowsListSpec[] = [rowsList(), buttonsList(always), quickList(always)];
+export const lists: readonly RowsListSpec[] = [rowsList(), buttonsList(), quickList()];
 
 /** What the editor shows where the config says nothing: what the card does then (every mode the panel has). */
 export const defaults: EditorDefaults = (config, hass) => {
@@ -118,7 +116,7 @@ export function getConfigForm(): LovelaceConfigForm {
         })),
       ),
       ...rowsFields(undefined, parts.partSwitch('show_rows')),
-      ...quickFields(always),
+      ...quickFields(),
       ...colourFields(),
       ...stateTintFields(STATES),
       actionFields({ icon: true }),

@@ -549,6 +549,14 @@
       "reason": "the Energy dashboard's devices (live): four are declared"
     },
     {
+      "frame": "parts-devices/Light · its brightness first, folded while it is off",
+      "tag": "fluvy-light-card",
+      "n": 2,
+      "declared": 164,
+      "drawn": 448,
+      "reason": "show_brightness: when_on with its light on (#124): the card grows from the head it declares as the light turns on, the person's choice; its grid row is auto, so the cards under it move with it"
+    },
+    {
       "frame": "period/Followers",
       "tag": "fluvy-energy-devices-card",
       "declared": 404,

@@ -40,6 +40,12 @@ entity: light.ceiling
 # icon:
 show_icon: auto
 name_lines: 1
+# sections:
+#   - head
+#   - brightness
+#   - color
+#   - colors
+#   - rows
 show_brightness: true
 variant: auto
 show_stepper: true
@@ -83,6 +89,8 @@ light_whites: temperature
 # icon_double_tap_action:
 #   action: none
 # sheet_dial: true
+# buttons:
+# quick_actions:
 ```
 
 ## Options
@@ -92,6 +100,7 @@ light_whites: temperature
 | `entity` | **required** | The entity the card is about: what it shows, and what its controls act on. A `light`. |
 | `name` |  | The name the card shows, in place of the entity’s own. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
+| `sections` | `head`, `brightness`, `color`, `colors` | The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand. Any of `head` · `brightness` · `color` (Colour) · `colors` (Quick colours) · `buttons` · `rows` · `quick_actions`. |
 | `show_brightness` | `true` | Shows the brightness ruler. `true` (Always) · `when_on` · `false` (Never). |
 | `variant` | `auto` | The card’s layout. `auto` · `full` · `compact`. |
 | `show_stepper` | `true` | Shows the − and + buttons. |
@@ -103,11 +112,15 @@ light_whites: temperature
 | `temperature_tint` | `true` | Tints the colour temperature ruler from warm to cool. |
 | `show_rows` | `true` | Shows the rows under the main control. |
 | `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
+| `show_quick_states` | `false` | Shows every quick action’s state in its round, unless the action says otherwise. |
+| `quick_state_position` | `under` | Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider. `under` · `beside`. |
 | `tint` | `off` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `off` (Never) · `on` (When on) · `always`. |
 | `tint_strength` | `full` | How much colour the card shows: a soft wash, the whole fill, or as much as the light is bright. `soft` · `brightness` (Soft, with the brightness) · `full` · `full_brightness` (Full colour, with the brightness). |
 | `light_whites` | `temperature` | Draws a lit white by its colour temperature, or as the palette’s light. `palette` (The theme’s light) · `temperature` (The bulb’s white). |
 | [`colors`](#colors) |  | Quick colours offered as rounds, in this order. A list: [its items](#colors). |
 | [`rows`](#rows) |  | The rows the card lists, in this order. A list: [its items](#rows). |
+| [`buttons`](#buttons) |  | Keys of your own under the card’s commands, each a round with its name: an entity pressed, switched or run by what it is, or an action. A list: [its items](#buttons). |
+| [`quick_actions`](#quick_actions) |  | Small rounds across the card, each an entity with its own icon, colour and actions, lit while on: a tap switches what is safe to switch, a hold opens its details. A list: [its items](#quick_actions). |
 | **Interactions** |  |  |
 | `sheet_dial` | `true` | Whether the details sheet the card opens keeps its dial; off, its control is a ruler across the sheet. Left out, the house’s. |
 
@@ -166,6 +179,45 @@ An item is an entity id, or a map with `entity` and any of these fields.
 | `labels` | Names of your own for the options. |
 | `tone` | The item’s colour from the palette’s tones. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` | The item’s colour, in place of the one the card gives it. |
+| **Interactions** |  |
+| `tap_action` | What a tap on the item does. |
+| `hold_action` | What a long press on the item does. |
+| `double_tap_action` | What two taps on the item do. |
+
+### `buttons`
+
+An item is an entity id, or a map with `entity` and any of these fields.
+
+| Field | What it does |
+| --- | --- |
+| `entity` | The entity the item shows. |
+| `name` | The item’s own name, in place of the one the card would give it. |
+| `icon` | The item’s own icon, in place of the one the card would give it. |
+| `color` | The item’s colour, in place of the one the card gives it. |
+| `confirm` | Asks before the control acts. `true` or `false`. |
+| **Interactions** |  |
+| `tap_action` | What a tap on the item does. |
+| `hold_action` | What a long press on the item does. |
+| `double_tap_action` | What two taps on the item do. |
+
+### `quick_actions`
+
+An item is an entity id, or a map with `entity` and any of these fields.
+
+| Field | What it does |
+| --- | --- |
+| `entity` | The entity the item shows. |
+| `name` | The item’s own name, in place of the one the card would give it. |
+| `icon` | The item’s own icon, in place of the one the card would give it. |
+| `tone` | The item’s colour from the palette’s tones. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
+| `color` | The item’s colour, in place of the one the card gives it. |
+| `show_state` | Empty: the card’s. `true` (On) · `false` (Off). |
+| `gauge` | Draws the round’s reading on it as a gauge: an arc round its edge, an arc from zero, a sector or a flood. `arc` · `zero` (From zero) · `sector` · `fill`. |
+| `min` | The bottom of the row’s bar: a figure, an entity or a template. |
+| `max` | The top of the row’s bar: a figure, an entity or a template. |
+| `attribute` | The attribute that is compared, in place of the state. |
+| `decimals` | How many decimals the figure has. 0 to 3. |
+| `thresholds` | Thresholds of the item’s own: values past which its reading takes a colour. |
 | **Interactions** |  |
 | `tap_action` | What a tap on the item does. |
 | `hold_action` | What a long press on the item does. |

@@ -4433,6 +4433,32 @@ editor (`shared/parts-editor.ts`, with the forms).
 - **Lock**: `head`, `controls` (the slide), `open` (the latch's Open door, where the lock has one), `buttons`, `rows`,
   `quick_actions`. **Alarm**: `head`, `modes` (their label and tiles, the compact card's chips), `buttons`, `rows`,
   `quick_actions`. The keypad is a sheet, never a part.
+- **Thermostat**: `head`, `target` (the dial; the value row over its ruler; the compact card's readout), `readouts`,
+  `modes` (their label and tiles, icons or chips), `presets`, `fan`, `buttons`, `rows`, `quick_actions`, on every
+  layout.
+- **Cover**: `head`, `position` (its ruler with the tilt beside it where the side column holds it; the horizontal
+  card's row, 24 under what it follows for its knob), `controls` (the commands), `position_presets`, `tilt` (its own
+  row: on a cover with no position, under the horizontal card's commands, where the side column cannot hold it),
+  `tilt_presets`, `favorites`, `buttons`, `rows`, `quick_actions`; a cover with no position stands its tilt over its
+  commands where its config names no order. The tilt left out goes from beside the position too; its presets still set
+  it, and away from its row they stand under their label. The compact card: its head, its commands, the keys and the
+  small icons.
+- **Fan**: `head`, `speed` (the figure and its stepper over the ruler; the compact card's ruler), `oscillation`,
+  `direction`, `presets`, `buttons`, `rows`, `quick_actions`. The oscillation and the direction that follow one
+  another are one list, as they always were (`joinedRows`); apart, each a list of its own. The compact card: its head,
+  its speed, the keys and the small icons.
+- **Light**: `head`, `brightness` (the level and its stepper over the ruler; the compact card's ruler), `color` (the
+  temperature's ruler or the hue's), `colors` (the quick colours: a row of rounds of their own without the ruler,
+  16 under what they follow), `buttons`, `rows`, `quick_actions`. Shown while on (`when_on`), each run of the
+  brightness, the colour and the quick colours that follow one another folds where it stands; a fold that starts the
+  card lets the part under it stand at the card's padding while it is closed, easing down as it opens. The compact
+  card: its head, its brightness, the keys and the small icons.
+- **Media**: `head` (the art and what plays; the hero's art and its words, its 24 over it wherever it stands), `seek`,
+  `transport`, `volume`, `sources`, `buttons`, `rows`, `quick_actions`, on the player and the hero; the mini row has
+  none, and its editor offers none.
+- **Humidity**: `head`, `value` (the reading, its dew point or temperature beside it), `band` (the comfort ruler or the
+  liquid: 8 under its value, 16 under any other part), `trend`, `humidifier`, `buttons`, `rows`, `quick_actions`; the
+  trend and the humidifier that follow one another are one list.
 
 ## A remote's controller buttons (1.26, #255)
 

@@ -243,8 +243,8 @@ describe('the card of a bulb that only switches (#65)', () => {
       for (const name of [...DIMMER, ...WHITE, 'show_color', 'light_whites', 'show_brightness'])
         expect(fields, name).not.toContain(name);
       expect(fields).toContain('tint');
-      // the rows under it (#262), on every card but the compact one
-      expect(lists).toEqual(['Rows']);
+      // the rows under it (#262), on every card but the compact one; the person's own keys and the quick actions (#284)
+      expect(lists).toEqual(['Rows', 'Buttons', 'Quick actions']);
     });
 
     it('a dimmer: its layout, stepper and live update, nothing of a white or a colour', async () => {
@@ -252,7 +252,7 @@ describe('the card of a bulb that only switches (#65)', () => {
       for (const name of DIMMER) expect(fields, name).toContain(name);
       for (const name of [...WHITE, 'show_color', 'light_whites'])
         expect(fields, name).not.toContain(name);
-      expect(lists).toEqual(['Rows']);
+      expect(lists).toEqual(['Rows', 'Buttons', 'Quick actions']);
     });
 
     it('a white: the temperature ruler’s options and how whites show, no colours', async () => {
@@ -260,7 +260,7 @@ describe('the card of a bulb that only switches (#65)', () => {
       for (const name of [...DIMMER, ...WHITE, 'light_whites'])
         expect(fields, name).toContain(name);
       expect(fields).not.toContain('show_color');
-      expect(lists).toEqual(['Rows']);
+      expect(lists).toEqual(['Rows', 'Buttons', 'Quick actions']);
     });
 
     it('a colour bulb, and a bulb the house has not described: everything', async () => {
@@ -268,7 +268,7 @@ describe('the card of a bulb that only switches (#65)', () => {
         const { fields, lists } = await shown(hass);
         for (const name of [...DIMMER, ...WHITE, 'show_color', 'light_whites'])
           expect(fields, name).toContain(name);
-        expect(lists).toEqual(['Quick colours', 'Rows']);
+        expect(lists).toEqual(['Quick colours', 'Rows', 'Buttons', 'Quick actions']);
       }
     });
   });
@@ -395,11 +395,11 @@ describe('the brightness always, never, or while the light is on (#124)', () => 
       // its surface still wears the light's colour
       for (const name of ['show_brightness', 'tint', 'light_whites'])
         expect(fields, name).toContain(name);
-      expect(lists).toEqual(['Rows']);
+      expect(lists).toEqual(['Rows', 'Buttons', 'Quick actions']);
       const open = await shown(lamp('off', COLOUR), { show_brightness: 'when_on' });
       for (const name of [...DIMMER, ...WHITE, 'show_color'])
         expect(open.fields, name).toContain(name);
-      expect(open.lists).toEqual(['Quick colours', 'Rows']);
+      expect(open.lists).toEqual(['Quick colours', 'Rows', 'Buttons', 'Quick actions']);
     });
 
     it('writes what is picked as the config says it: false, when_on, true', async () => {

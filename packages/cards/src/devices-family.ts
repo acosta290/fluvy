@@ -2,7 +2,13 @@ import type { LovelaceCardConfig } from '@fluvy/core';
 import type { FamilyEntry } from './energy-family.js';
 import { columnsOf } from './shared/config.js';
 import { COLUMN, EMPTY, HEAD, optionBlock, ROW, rowsOf, rowsUnder } from './shared/heights.js';
-import { deviceHeights, deviceParts, partsHeight, partsOf } from './shared/parts.js';
+import {
+  deviceHeights,
+  deviceParts,
+  deviceSections,
+  partsHeight,
+  partsOf,
+} from './shared/parts.js';
 
 /**
  * The security and devices family (the lock, the alarm and its keypad, the camera, the cameras, the 3D printer), announced at start and defined
@@ -15,14 +21,7 @@ import { deviceHeights, deviceParts, partsHeight, partsOf } from './shared/parts
  * head, its slide (`controls`), the latch's Open door (`open`, where the lock has one), the person's own keys, its extra
  * rows, the quick actions.
  */
-export const LOCK_SECTIONS = [
-  'head',
-  'controls',
-  'open',
-  'buttons',
-  'rows',
-  'quick_actions',
-] as const;
+export const LOCK_SECTIONS = deviceSections('controls', 'open');
 export type LockSection = (typeof LOCK_SECTIONS)[number];
 
 /**
@@ -80,7 +79,7 @@ const alarmModes = (config: LovelaceCardConfig, features: number): number => {
  * head, its modes (`modes`: the tiles under their label, the compact card's chips), the person's own keys, its extra
  * rows, the quick actions.
  */
-export const ALARM_SECTIONS = ['head', 'modes', 'buttons', 'rows', 'quick_actions'] as const;
+export const ALARM_SECTIONS = deviceSections('modes');
 export type AlarmSection = (typeof ALARM_SECTIONS)[number];
 
 /**

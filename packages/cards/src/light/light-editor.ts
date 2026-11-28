@@ -1,6 +1,7 @@
 import {
   lightDefaults,
   type HaFormSchemaItem,
+  type HomeAssistant,
   type LovelaceConfigForm,
   type MessageKey,
 } from '@fluvy/core';
@@ -16,26 +17,51 @@ import {
   entityField,
   fieldRow,
   formLabels,
+  headFields,
   nameIconFields,
   notCompact,
   onlyWhen,
   rowsFields,
   rowsList,
   selectField,
-  headFields,
   sheetDialDefault,
   sliderFields,
   textField,
   tintField,
 } from '../shared/form.js';
 import { COLOURED, dims } from '../shared/light.js';
-import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
+import {
+  PART_WORDS,
+  PARTS_LABELS,
+  buttonsList,
+  partsEditor,
+  quickFields,
+  quickList,
+} from '../shared/parts-editor.js';
+import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { CUSTOM, defaultSwatches, SWATCH_WORDS, swatchEntry, swatchItem } from './swatches.js';
-import type { LightCardConfig, TintStrength } from './light-card.js';
+import {
+  LIGHT_SECTIONS,
+  lightSections,
+  type LightCardConfig,
+  type LightSection,
+  type TintStrength,
+} from './light-card.js';
 
 /** The light card's editor: fetched by its `editor()` the first time the card is edited, never by a dashboard. */
 
 const STRENGTHS: readonly TintStrength[] = ['soft', 'brightness', 'full', 'full_brightness'];
+
+/** The card's parts in an order of its own (#284), each by its word. */
+const parts = partsEditor(LIGHT_SECTIONS, lightSections, {
+  head: PART_WORDS.head,
+  brightness: 'light.brightness',
+  color: 'light.color',
+  colors: 'editor.colors',
+  rows: PART_WORDS.rows,
+  buttons: PART_WORDS.buttons,
+  quick_actions: PART_WORDS.quick_actions,
+});
 
 /** A row's fields in one language: the select and the name on one line, the well under them while the row is Custom. */
 interface SwatchFields {
@@ -124,6 +150,21 @@ const bulbColours: BulbWhen = (config, hass) => {
 };
 
 /**
+ * Whether the bulb has something to draw in a part of the card (#284): its brightness a dimmer, its colour a white or a
+ * colour bulb, its quick colours a colour bulb; the rest are the card's own.
+ */
+const bulbDraws = (
+  part: LightSection,
+  config: Readonly<Record<string, unknown>>,
+  hass?: HomeAssistant,
+): boolean =>
+  part === 'brightness'
+    ? bulbDims(config, hass)
+    : part === 'color'
+      ? bulbWarms(config, hass) || bulbColours(config, hass)
+      : part !== 'colors' || bulbColours(config, hass);
+
+/**
  * What the card shows of the bulb under its head, where it shows it at all (`show_brightness` other than never, #124):
  * the card that never shows the brightness is its head alone, as a bulb that only switches.
  */
@@ -158,6 +199,11 @@ export const keys = configKeys<LightCardConfig>()([
   'show_rows',
   'max_rows',
   'sheet_dial',
+  'sections',
+  'buttons',
+  'quick_actions',
+  'show_quick_states',
+  'quick_state_position',
 ]);
 
 /**
@@ -195,11 +241,13 @@ export const swatchList = (when: BulbWhen): RowsListSpec => ({
 
 /**
  * The quick colours are a colour bulb's: the list is edited while the bulb has a colour to take, on a card that shows
- * them; the rows (#262) on every card but the compact one.
+ * them; the rows (#262) on every card but the compact one; the keys and the quick actions (#284) on every card.
  */
 export const lists: readonly RowsListSpec[] = [
   swatchList(shown(bulbColours)),
   rowsList(notCompact),
+  buttonsList(),
+  quickList(),
 ];
 
 /** What the editor shows where the config says nothing: what the card does then (the quick colours by the bulb). */
@@ -217,6 +265,14 @@ export const defaults: EditorDefaults = (config, hass) => ({
   light_whites: 'temperature',
   show_rows: true,
   sheet_dial: sheetDialDefault('light'),
+  sections: parts.standing(config).filter((part) => bulbDraws(part, config, hass)),
+  show_quick_states: false,
+  quick_state_position: 'under',
+});
+
+/** The list of parts holds the ones the card can draw for its config and its bulb. */
+export const choices: EditorChoices = (config, hass) => ({
+  sections: parts.choices(config).filter(({ value }) => bulbDraws(value, config, hass)),
 });
 
 export function getConfigForm(): LovelaceConfigForm {
@@ -225,6 +281,8 @@ export function getConfigForm(): LovelaceConfigForm {
       entityField(['light']),
       nameIconFields(),
       headFields(),
+      // the card's parts in an order of its own (#284): the ones it can draw, dragged into order, the rest left out
+      parts.field,
       // the editor offers what the bulb does (#65): when the card shows its brightness while it dims (#124); then,
       // where it shows it, the dimmer's layout, stepper and live update, the temperature ruler's options with a white,
       // the colours' with a colour
@@ -245,7 +303,9 @@ export function getConfigForm(): LovelaceConfigForm {
       // the list is edited row by row (the rows editor takes the field out of the form)
       { name: 'colors', selector: { object: {} } },
       onlyWhen(shown(bulbWarms), boolField('temperature_tint')),
-      ...rowsFields(notCompact),
+      ...rowsFields(notCompact, parts.partSwitch('show_rows')),
+      // what the quick actions say of their state, and where (#284, as a room's)
+      ...quickFields(),
       // its colour follows the light's unless one is given (Home Assistant's State, as its own tile's)
       ...colourFields({ state: true }),
       fieldRow(
@@ -270,6 +330,7 @@ export function getConfigForm(): LovelaceConfigForm {
       actionFields({ icon: true, dial: bulbDims }),
     ],
     ...formLabels({
+      ...PARTS_LABELS,
       show_temperature: 'light.temperature',
       show_color: 'editor.show_color',
       colors: 'editor.colors',

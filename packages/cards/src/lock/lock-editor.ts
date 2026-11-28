@@ -36,8 +36,6 @@ const STATES = ['locked', 'unlocked', 'locking', 'unlocking', 'open', 'opening',
 /** Whether the card draws rows at all (the editor offers them only then): the compact card draws none. */
 const drawsRows = ({ variant }: Readonly<Record<string, unknown>>): boolean =>
   variant !== 'compact';
-/** Every layout orders its parts and draws the keys and the quick actions. */
-const always = (): boolean => true;
 
 /** The card's parts in an order of its own (#284), each by its word. */
 const parts = partsEditor(LOCK_SECTIONS, lockSections, {
@@ -66,11 +64,7 @@ export const keys = configKeys<LockCardConfig>()([
 ]);
 
 /** Its rows, its keys and its quick actions, edited item by item. */
-export const lists: readonly RowsListSpec[] = [
-  rowsList(drawsRows),
-  buttonsList(always),
-  quickList(always),
-];
+export const lists: readonly RowsListSpec[] = [rowsList(drawsRows), buttonsList(), quickList()];
 
 /** What the editor shows where the config says nothing: what the card does then. */
 export const defaults: EditorDefaults = (config) => ({
@@ -94,7 +88,7 @@ export function getConfigForm(): LovelaceConfigForm {
       // the card's parts in an order of its own (#284): the ones it can draw, dragged into order, the rest left out
       parts.field,
       ...rowsFields(drawsRows, parts.partSwitch('show_rows')),
-      ...quickFields(always),
+      ...quickFields(),
       ...colourFields(),
       ...stateTintFields(STATES),
       actionFields({ icon: true }),

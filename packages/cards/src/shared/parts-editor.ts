@@ -25,6 +25,9 @@ import type { RowsListSpec } from './rows-editor.js';
 type Data = Readonly<Record<string, unknown>>;
 type When = NonNullable<HaFormSchemaItem['when']>;
 
+/** Where every layout of a card draws its keys and its quick actions: the lists' and the fields' default. */
+const always: When = () => true;
+
 /** A card's parts in its editor, made of its parts (`all`), the ones a config draws (`partsOf`) and their words. */
 export interface PartsEditor<P extends string> {
   /** The list of parts, dragged into order, the rest left out: the ones the card can draw for its config (`choices`). */
@@ -92,7 +95,7 @@ const BUTTON: readonly HaFormSchemaItem[] = [
 ];
 
 /** The keys of the person's own under a card's commands (`buttons`), edited item by item. */
-export const buttonsList = (when: When): RowsListSpec => ({
+export const buttonsList = (when: When = always): RowsListSpec => ({
   key: 'buttons',
   title: PART_WORDS.buttons,
   also: ['tap_action'],
@@ -112,14 +115,14 @@ export const buttonsList = (when: When): RowsListSpec => ({
 });
 
 /** The quick actions across a card's foot (`quick_actions`): a list of rounds, as a room's. */
-export const quickList = (when: When): RowsListSpec =>
+export const quickList = (when: When = always): RowsListSpec =>
   roundsList('quick_actions', PART_WORDS.quick_actions, when);
 
 /**
  * What the quick actions say of their state (#251, as a room's): every one's, where they are listed, and where it
  * stands, where one says it (its own `show_state`, or the card's).
  */
-export function quickFields(when: When): HaFormSchemaItem[] {
+export function quickFields(when: When = always): HaFormSchemaItem[] {
   const quick = (data: Data): boolean => when(data) && listed(data, 'quick_actions').length > 0;
   return [
     onlyWhen(quick, { ...boolField('show_quick_states'), helper: 'room-editor.quick_states_help' }),

@@ -62,6 +62,9 @@ import {
   CLOSE,
   CLOSE_TILT,
   coverHeight,
+  coverSections,
+  tiltPresetsNamed,
+  type CoverSection,
   OPEN,
   OPEN_TILT,
   presetsOf,
@@ -96,6 +99,7 @@ import {
 } from './reads.js';
 import { openness, slats } from './slats.js';
 import type { RowsCardConfig } from '../lock/rows.js';
+import type { PartsConfig } from '../shared/buttons.js';
 
 const coverStrings = strings('cover');
 const cardStrings = strings('cover-card');
@@ -116,9 +120,15 @@ export type CoverVariant = 'full' | 'compact' | 'horizontal';
 /** How the tilt is set: its readout and a stepper (`steps`, the default), or its slats and a ruler (`slats`, #203). */
 export type TiltStyle = 'steps' | 'slats';
 
-export interface CoverCardConfig extends RowsCardConfig, StateTintConfig {
+export interface CoverCardConfig extends RowsCardConfig, StateTintConfig, PartsConfig {
   subtitle?: string;
   variant?: CoverVariant;
+  /**
+   * The card's parts in an order of its own (#284): its head, its position, its commands (`controls`), the position's
+   * presets, its tilt, the tilt's presets, its favourites, the person's own keys, its rows and the quick actions;
+   * those named are drawn, in that order, the rest are not.
+   */
+  sections?: readonly CoverSection[];
   favorites?: readonly CoverFavorite[];
   /** Favourites as chips filling the row (default) or content-sized. */
   favorites_style?: RowStyle;
@@ -226,6 +236,10 @@ export class FluvyCoverCard extends Card<CoverCardConfig> {
       }
       .dv-cover--bare .dv-vlabels {
         display: none;
+      }
+      /* a row of presets that starts the card (#284): its chips, or its label, at the card's 20 */
+      .is-ordered > :is(:first-child, .fv-sr:first-child + *).cv-presets > :first-child {
+        margin-top: 0;
       }
     `,
   ];
@@ -766,8 +780,12 @@ export class FluvyCoverCard extends Card<CoverCardConfig> {
     const canSetTilt = !valve && view.supports(SET_TILT_POSITION);
     const canTilt =
       canSetTilt || (!valve && (view.supports(OPEN_TILT) || view.supports(CLOSE_TILT)));
-    const showTilt =
+    // the parts it draws, in their order (#284): its tilt over its commands where it takes no position
+    const order = this.config ? coverSections(this.config, canPosition) : [];
+    // the tilt, and its presets, which set it wherever they stand: the tilt itself where the parts name it
+    const tilts =
       !valve && !compact && this.config?.show_tilt !== false && (canTilt || tilt !== null);
+    const showTilt = tilts && order.includes('tilt');
     // the tilt as its slats where it is asked and the cover takes an angle; one that only opens and closes its slats
     // keeps the stepper
     const asSlats = showTilt && canSetTilt && this.config?.tilt_style === 'slats';
@@ -892,12 +910,15 @@ export class FluvyCoverCard extends Card<CoverCardConfig> {
             pick: (preset) => this.moveTo(view, figureOf(preset)),
           })
         : nothing;
-    const tiltPresets =
-      showTilt && canSetTilt
+    // the tilt on a row of its own: over the commands where the cover takes no position, else under them
+    const tiltPart =
+      slatsAt === 'alone' || slatsAt === 'under' ? slatsOf(slatsAt, this.contentWidth) : tiltRow;
+    const tiltPresets = (named: boolean): TemplateResult | typeof nothing =>
+      tilts && canSetTilt
         ? this.renderPresets(presetsOf(this.config?.tilt_presets), {
             value: cardTilt,
             unusable,
-            ...(side && !side.under ? { label: tiltLabel } : {}),
+            ...(named ? { label: tiltLabel } : {}),
             // an end in words where it is the slats' only one: shut both ways round past 135°, its figures there
             word: (preset) => {
               const k = openness(preset, angle);
@@ -968,25 +989,23 @@ export class FluvyCoverCard extends Card<CoverCardConfig> {
     });
     // the commands in equal cells, two rows where one would leave a cell under a finger's 44
     const cells = actionGap(this.contentWidth, row.length);
-    return html`<article
-      class="fv-card dv-card ${unusable ? 'is-unavailable is-off' : ''} ${this.horizontal ? 'cv-card--across' : ''} ${tinted.cls}"
-      style="--dv-action-gap:${cells.gap}px"
-      data-card
-      data-accent=${colour.accent ?? nothing}
-      data-surface=${tinted.surface}
-      data-edge=${tinted.edge}
-    >
-      ${head({
-        icon: fitted.icon ? iconOf(view, this.config?.icon) : null,
-        tone,
-        title: name,
-        name: true,
-        sub: fitted.line,
-        trailing: fitted.badge,
-        cut: fitted.cut,
-        ...this.headActions(view.id),
-      })}
-      ${
+    // what each part draws (#284): the position with the tilt beside it where its column holds it, the tilt on a row
+    // of its own where it does not, the presets of each, wherever they stand
+    const parts: Readonly<
+      Record<Exclude<CoverSection, 'tilt_presets'>, () => TemplateResult | typeof nothing>
+    > = {
+      head: () =>
+        head({
+          icon: fitted.icon ? iconOf(view, this.config?.icon) : null,
+          tone,
+          title: name,
+          name: true,
+          sub: fitted.line,
+          trailing: fitted.badge,
+          cut: fitted.cut,
+          ...this.headActions(view.id),
+        }),
+      position: () =>
         side
           ? html` <div
               class="dv-cover ${side.tilt === 'stack' || side.tilt === 'halves' ? 'dv-cover--tight' : ''} ${side.gap === 16 ? 'dv-cover--narrow' : ''} ${side.words ? '' : 'dv-cover--bare'} ${slatsAt ? 'cv-cover--slats' : ''}"
@@ -1025,17 +1044,12 @@ export class FluvyCoverCard extends Card<CoverCardConfig> {
                 }
               </div>
             </div>`
-          : across
-            ? positionRow
-            : slatsAt === 'alone'
-              ? slatsOf('alone', this.contentWidth)
-              : tiltRow
-      }
-      ${row.length ? actions(row, (key) => this.command(view, key), cells.columns) : nothing}
-      ${positionPresets}
-      ${slatsAt === 'under' ? slatsOf('under', this.contentWidth) : side || across ? tiltRow : nothing}
-      ${tiltPresets}
-      ${
+          : positionRow,
+      controls: () =>
+        row.length ? actions(row, (key) => this.command(view, key), cells.columns) : nothing,
+      position_presets: () => positionPresets,
+      tilt: () => tiltPart,
+      favorites: () =>
         chipItems.length
           ? html`${label(coverStrings(this.hass, 'favourites'))}${chipRow(
               chipItems,
@@ -1046,9 +1060,26 @@ export class FluvyCoverCard extends Card<CoverCardConfig> {
               this.config?.favorites_style,
               { ruler: this.head.ruler, width: this.contentWidth },
             )}`
-          : nothing
-      }
-      ${compact ? nothing : this.extraRows(this.head)}
+          : nothing,
+      ...this.sharedParts(this.head, !compact),
+    };
+    const drawn = new Map(
+      order.map((part) => [part, part === 'tilt_presets' ? undefined : parts[part]()] as const),
+    );
+    // the tilt's presets under their label where they stand away from the tilt's own row (`tiltPresetsNamed`)
+    const named = tiltPresetsNamed(
+      order.filter((part) => drawn.get(part) !== nothing),
+      tiltPart !== nothing,
+    );
+    return html`<article
+      class="fv-card dv-card ${unusable ? 'is-unavailable is-off' : ''} ${this.horizontal ? 'cv-card--across' : ''} ${tinted.cls} ${this.orderedClass()}"
+      style="--dv-action-gap:${cells.gap}px"
+      data-card
+      data-accent=${colour.accent ?? nothing}
+      data-surface=${tinted.surface}
+      data-edge=${tinted.edge}
+    >
+      ${order.map((part) => (part === 'tilt_presets' ? tiltPresets(named) : drawn.get(part)))}
     </article>`;
   }
 }

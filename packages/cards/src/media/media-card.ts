@@ -6,14 +6,12 @@ import {
   numberAttr,
   playerOff,
   relativeTime,
-  resolveEntity,
   sliderStill,
   sliderStyleOf,
   stateText,
   strings,
   textAttr,
   type EntityView,
-  type LovelaceConfigForm,
   type LovelaceGridOptions,
 } from '@fluvy/core';
 
@@ -45,31 +43,11 @@ import {
 
 import { keyed } from 'lit/directives/keyed.js';
 
-import { Card, ENTITY_BASE, SLIDER_BASE } from '../shared/base.js';
+import { Card, type CardEditor } from '../shared/base.js';
 import { HeadFit } from '../energy/head.js';
 
 import {
-  actionFields,
-  boolField,
-  choiceField,
-  colourFields,
-  entityField,
-  fieldRow,
-  formLabels,
-  nameIconFields,
-  onlyWhen,
-  ownTextField,
-  rowsFields,
-  rowsList,
-  selectField,
-  sheetDialDefault,
-  sliderFields,
-  textField,
-} from '../shared/form.js';
-import {
-  controlsField,
   fitControls,
-  hasPower,
   hasVolume,
   isActive,
   isPlaying,
@@ -83,23 +61,29 @@ import {
   type MediaControl,
   type PowerAction,
 } from '../shared/media.js';
-import { mediaHeight } from '../media-family.js';
-import { configKeys, type RowStyle } from '../shared/config.js';
+import { mediaHeight, mediaSections, type MediaSection } from '../media-family.js';
+import type { RowStyle } from '../shared/config.js';
 import { iconOf } from '../shared/domain.js';
 import { chipRow, inForce } from '../shared/chips.js';
 import { fitLine } from '../shared/fit.js';
 import { imageEntity, imageOf, isControl } from '../shared/picture.js';
-import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { listedRows } from '../shared/heights.js';
 import type { RowsCardConfig } from '../lock/rows.js';
+import type { PartsConfig } from '../shared/buttons.js';
 
 const s = strings('media');
 
 export type MediaVariant = 'full' | 'mini' | 'hero';
 
-export interface MediaCardConfig extends RowsCardConfig {
+export interface MediaCardConfig extends RowsCardConfig, PartsConfig {
   /** `full` = the player card, `mini` = the 44 row, `hero` = the 200 artwork layout. */
   variant?: MediaVariant;
+  /**
+   * The player's and the hero's parts in an order of their own (#284): the head, the seek line, the transport, the
+   * volume, the sources, the person's own keys, the rows and the quick actions; those named are drawn, in that order,
+   * the rest are not. The mini row has none.
+   */
+  sections?: readonly MediaSection[];
   /** Sources as chips filling the row (default) or content-sized. */
   source_style?: RowStyle;
   show_source?: boolean;
@@ -140,13 +124,11 @@ export type ImageMode = 'fallback' | 'always';
 /** The click of a pressed head or row, seen before its own buttons': a hold, or a mouse's drag, never also taps. */
 const clickHeld = { handleEvent: clickPress, capture: true };
 
-const VARIANTS: readonly MediaVariant[] = ['full', 'mini', 'hero'];
-/** The player and the hero, which draw the rows a card lists (#262): the mini row draws none. */
-const notMini = ({ variant }: Readonly<Record<string, unknown>>): boolean => variant !== 'mini';
+export const VARIANTS: readonly MediaVariant[] = ['full', 'mini', 'hero'];
 const SEEK_STEP = 10; // seconds per arrow key
 const MAX_SOURCES = 6;
 /** The mini row's rounds when none are asked for: what it always drew. */
-const MINI_CONTROLS: readonly MediaControl[] = ['play', 'next'];
+export const MINI_CONTROLS: readonly MediaControl[] = ['play', 'next'];
 
 /* the head's geometry (media.css): the 80 art and its 16, the 48 round and the 16 before it, the speaker line's
    20 glyph and its 6; the mini row's 44 art and 12 gaps on the compact card's 16 padding, and a title's 96 floor */
@@ -317,6 +299,10 @@ export class FluvyMediaCard extends Card<MediaCardConfig> {
       .md-volume fluvy-ruler {
         flex: 0 0 auto;
       }
+      /* the player's head under another part (#284): 16 under it, as every head is */
+      .is-ordered > .md-now:not(:first-child) {
+        margin-top: 16px;
+      }
     `,
   ];
 
@@ -344,77 +330,10 @@ export class FluvyMediaCard extends Card<MediaCardConfig> {
     this.scrub_ = null;
   }
 
-  static override base = [...ENTITY_BASE, ...SLIDER_BASE];
-  static override keys = configKeys<MediaCardConfig>()([
-    'variant',
-    'source_style',
-    'show_source',
-    'show_volume',
-    'show_power',
-    'controls',
-    'image',
-    'image_mode',
-    'secondary',
-    'rows',
-    'show_rows',
-    'max_rows',
-    'sheet_dial',
-  ]);
-  /** The rows it lists under the player and the hero (#262): the mini row has none. */
-  static override lists: readonly RowsListSpec[] = [rowsList(notMini)];
-  static override getConfigForm(): LovelaceConfigForm {
-    return {
-      schema: [
-        entityField(['media_player']),
-        nameIconFields(),
-        ownTextField('secondary'),
-        // the person's own picture, and when it shows: where the player has no artwork, or always
-        fieldRow(
-          textField('image'),
-          onlyWhen(
-            (data) => Boolean(data['image']),
-            choiceField('image_mode', [
-              ['fallback', 'media.o_fallback'],
-              ['always', 'option.always'],
-            ]),
-          ),
-        ),
-        fieldRow(selectField('variant', VARIANTS), selectField('source_style', ['full', 'chips'])),
-        fieldRow(boolField('show_source'), boolField('show_volume')),
-        boolField('show_power'),
-        controlsField(),
-        ...rowsFields(notMini),
-        // the volume's style, where the row shows (the mini has none)
-        ...sliderFields().map((row) =>
-          onlyWhen(({ show_volume, variant }) => show_volume !== false && variant !== 'mini', row),
-        ),
-        ...colourFields(),
-        // its sheet's dial is its volume: none to keep for a player whose volume cannot be set
-        actionFields({
-          dial: (data, hass) => {
-            const view = resolveEntity(hass, String(data['entity']));
-            return !view.stateObj || view.supports(MEDIA.VOLUME_SET);
-          },
-        }),
-      ],
-      ...formLabels({ image_mode: 'media.editor_image_mode' }),
-    };
+  /** The card's editor (its parts', its keys' and its rounds' lists among it): fetched with the visual editor. */
+  static override editor(): Promise<CardEditor> {
+    return import('./media-editor.js');
   }
-  /** What the card does for a key left out, shown in the editor: the power round is offered where the player has one. */
-  static override defaults: EditorDefaults = (config, hass) => {
-    const view = resolveEntity(hass, typeof config['entity'] === 'string' ? config['entity'] : '');
-    return {
-      variant: 'full',
-      source_style: 'full',
-      show_source: true,
-      show_volume: true,
-      show_power: view.stateObj ? hasPower(view) : true,
-      controls: [...MINI_CONTROLS],
-      image_mode: 'fallback',
-      show_rows: true,
-      sheet_dial: sheetDialDefault('media'),
-    };
-  };
 
   static getStubConfig(_hass: unknown, entities: readonly string[]): MediaCardConfig {
     return {
@@ -1012,12 +931,9 @@ export class FluvyMediaCard extends Card<MediaCardConfig> {
     const speaker = this.sourceLine(view, name, `${title} · ${second}`);
     const saysSpeaker = speaker !== title;
     const plate = away && !this.looksQuiet ? 'ban' : 'speaker';
-    const classes = `fv-card md-card ${hero ? 'md-card--hero' : ''} ${away ? 'is-off is-unavailable' : ''} ${this.isPlaying(view) ? 'is-playing' : ''} ${this.scrub_ === null ? '' : 'is-scrubbing'}`;
+    const classes = `fv-card md-card ${hero ? 'md-card--hero' : ''} ${away ? 'is-off is-unavailable' : ''} ${this.isPlaying(view) ? 'is-playing' : ''} ${this.scrub_ === null ? '' : 'is-scrubbing'} ${this.orderedClass()}`;
     const wide = this.contentWidth >= 312;
     const power = this.power(view);
-    const body = html` ${this.renderSeek(view, hero)}
-    ${this.renderTransport(view, hero && wide, power !== null)} ${this.renderVolume(view)}
-    ${this.renderSources(view)} ${this.extraRows(this.head)}`;
 
     // the artwork and the words under or beside it are the player's head, and its button: a tap is the tap action, a
     // still press the hold action; the rounds keep their own
@@ -1028,54 +944,51 @@ export class FluvyMediaCard extends Card<MediaCardConfig> {
       const words = onTap ? headTap(text, { onTap, onHold, label: name, name: true }) : text;
       return html`<h3 class=${cls} data-name>${words}</h3>`;
     };
-    if (hero) {
-      // the corner round keeps 12 px clear of the art, which gives up that room on both sides (it stays centred)
+    // the hero's: its art, the corner round 12 px clear of it (the art gives up that room on both sides, centred), its
+    // words under it
+    const heroHead = (): TemplateResult => {
       const clear = power ? 2 * (ROUND + 12) : 0;
       const size = Math.min(200, Math.floor((this.contentWidth - clear) / 4) * 4);
-      return html`<article class=${classes} data-card>
-        <div
-          class="md-hero__head ${heads}"
-          .fvHold=${onHold}
-          @pointerdown=${pressed ? startPress : nothing}
-          @contextmenu=${onHold ? preventMenu : nothing}
-          @click=${pressed ? clickHeld : nothing}
-        >
-          <div class="md-hero">
-            ${this.art(size, picture, `md-art--l ${idle}`, plate)}
-            ${power ? this.powerRound(view, power, 'md-hero__power') : nothing}
-          </div>
-          <div class="md-hero__text" data-align="center">
-            ${named(title, 'md-hero__title')}
-            ${second ? html`<p class="fv-card__sub" data-name=${ownWords === undefined ? nothing : ''}>${second}</p>` : nothing}
-            ${saysSpeaker ? html`<p class="fv-card__sub md-source">${glyph('speaker')}<span class="md-source__text">${speaker}</span></p>` : nothing}
-          </div>
+      return html`<div
+        class="md-hero__head ${heads}"
+        .fvHold=${onHold}
+        @pointerdown=${pressed ? startPress : nothing}
+        @contextmenu=${onHold ? preventMenu : nothing}
+        @click=${pressed ? clickHeld : nothing}
+      >
+        <div class="md-hero">
+          ${this.art(size, picture, `md-art--l ${idle}`, plate)}
+          ${power ? this.powerRound(view, power, 'md-hero__power') : nothing}
         </div>
-        ${body}
-      </article>`;
-    }
-
+        <div class="md-hero__text" data-align="center">
+          ${named(title, 'md-hero__title')}
+          ${second ? html`<p class="fv-card__sub" data-name=${ownWords === undefined ? nothing : ''}>${second}</p>` : nothing}
+          ${saysSpeaker ? html`<p class="fv-card__sub md-source">${glyph('speaker')}<span class="md-source__text">${speaker}</span></p>` : nothing}
+        </div>
+      </div>`;
+    };
     // the title is a name and may end in an ellipsis; the lines under it lose their trailing segments instead. A column
     // that would leave the words less than a name's start beside the 80 art and the round lets the art go (the head's
     // own rule: the words and the art are one button, so its tap stays), and the head is then its three lines' 64, the
     // round centred on them: a width's layout, never what is playing (#191)
-    const keepsArt = this.contentWidth - ART - HEAD_GAP - ROUND >= TITLE_FLOOR;
-    const room = this.contentWidth - (keepsArt ? ART : 0) - HEAD_GAP - ROUND;
-    // why a player is out of reach is said whole: "Not found" where "Entity not found" would not hold
-    const sub =
-      view.status === 'missing'
-        ? fitLine(
-            second
-              .split(' · ')
-              .map((text, index) =>
-                index ? { text, optional: true } : { text, short: this.t('state.not_found') },
-              ),
-            room,
-            (text) => this.head.ruler.width('fv-card__sub', text),
-          )
-        : this.head.fitSub(second, room);
-    const source = this.head.fitSub(speaker, room - SPEAKER_GLYPH);
-    return html`<article class=${classes} data-card>
-      <div
+    const nowHead = (): TemplateResult => {
+      const keepsArt = this.contentWidth - ART - HEAD_GAP - ROUND >= TITLE_FLOOR;
+      const room = this.contentWidth - (keepsArt ? ART : 0) - HEAD_GAP - ROUND;
+      // why a player is out of reach is said whole: "Not found" where "Entity not found" would not hold
+      const sub =
+        view.status === 'missing'
+          ? fitLine(
+              second
+                .split(' · ')
+                .map((text, index) =>
+                  index ? { text, optional: true } : { text, short: this.t('state.not_found') },
+                ),
+              room,
+              (text) => this.head.ruler.width('fv-card__sub', text),
+            )
+          : this.head.fitSub(second, room);
+      const source = this.head.fitSub(speaker, room - SPEAKER_GLYPH);
+      return html`<div
         class="md-now ${keepsArt ? '' : 'md-now--bare'} ${heads}"
         .fvHold=${onHold}
         @pointerdown=${pressed ? startPress : nothing}
@@ -1099,8 +1012,19 @@ export class FluvyMediaCard extends Card<MediaCardConfig> {
                 away,
               )
         }
-      </div>
-      ${body}
+      </div>`;
+    };
+    // what each part draws (#284)
+    const parts: Readonly<Record<MediaSection, () => TemplateResult | typeof nothing>> = {
+      head: hero ? heroHead : nowHead,
+      seek: () => this.renderSeek(view, hero),
+      transport: () => this.renderTransport(view, hero && wide, power !== null),
+      volume: () => this.renderVolume(view),
+      sources: () => this.renderSources(view),
+      ...this.sharedParts(this.head),
+    };
+    return html`<article class=${classes} data-card>
+      ${this.config ? mediaSections(this.config).map((part) => parts[part]()) : nothing}
     </article>`;
   }
 

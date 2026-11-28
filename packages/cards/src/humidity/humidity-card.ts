@@ -32,17 +32,26 @@ import { ChartLoader } from '../shared/chart-load.js';
 import { Card, type CardEditor } from '../shared/base.js';
 
 import { iconOf } from '../shared/domain.js';
-import { headlessOf, muted } from '../shared/head-lines.js';
+import { muted } from '../shared/head-lines.js';
 import { Refresher } from '../shared/refresh.js';
 import type { AliasSpec } from '../shared/config.js';
 import { toneOf } from '../shared/colour.js';
-import { listedRows, readingSaves, ROW, rowsUnder } from '../shared/heights.js';
+import { listedRows, readingSaves, ROW } from '../shared/heights.js';
+import type { PartsConfig } from '../shared/buttons.js';
+import {
+  deviceHeights,
+  deviceParts,
+  deviceSections,
+  joinedRows,
+  partsHeight,
+  partsOf,
+} from '../shared/parts.js';
 import { sideStacked } from '../shared/value-row.js';
 import type { RowsCardConfig } from '../lock/rows.js';
 
 const strings = words('humidity');
 
-export interface HumidityCardConfig extends RowsCardConfig {
+export interface HumidityCardConfig extends RowsCardConfig, PartsConfig {
   subtitle?: string;
   /** Bottom of the comfort band (30 %). */
   low?: number;
@@ -64,6 +73,11 @@ export interface HumidityCardConfig extends RowsCardConfig {
   gauge?: GaugePreset;
   /** Whether the liquid moves; none: the house's (still, it rests on its first frame). */
   animate?: boolean;
+  /**
+   * The card's parts in an order of its own (#284): its head, its value, its band, its trend, its humidifier, the
+   * person's own keys, its rows and the quick actions; those named are drawn, in that order, the rest are not.
+   */
+  sections?: readonly HumiditySection[];
 }
 
 /**
@@ -80,6 +94,32 @@ export const bandOf = (
     ? 'liquid'
     : 'ticks';
 };
+
+/**
+ * The Humidity card's parts (#284), as `sections` names them, in the order it draws them where a config names none:
+ * its head, its value (the humidity and the dew point beside it), its band (the comfort ruler, or the liquid), its
+ * trend and its humidifier (rows of one list where they follow one another), the person's own keys, its extra rows,
+ * the quick actions.
+ */
+export const HUMIDITY_SECTIONS = deviceSections('value', 'band', 'trend', 'humidifier');
+export type HumiditySection = (typeof HUMIDITY_SECTIONS)[number];
+
+/** The card's rows, which stand in one list where they follow one another. */
+const HUMIDITY_ROWS: readonly HumiditySection[] = ['trend', 'humidifier'];
+
+/**
+ * The parts a humidity sensor's config draws, in its order (#284): the ones `sections` names, each once, else its
+ * head, its value, its band, its trend unless hidden, its humidifier where it names one, the keys, its rows and the
+ * quick actions.
+ */
+export const humiditySections = (config: HumidityCardConfig): HumiditySection[] =>
+  partsOf(config, HUMIDITY_SECTIONS, {
+    ...deviceParts(config, true),
+    value: true,
+    band: true,
+    trend: config.show_trend !== false && config.hours !== 0,
+    humidifier: Boolean(config.humidifier_entity),
+  });
 
 /** The history cache in core lives five minutes; asking again sooner would only return the same window. */
 /** The band opens this far outside the ticks that bound it, so neither tick is bitten by its edge. */
@@ -107,19 +147,25 @@ const clampPercent = (value: number): number => Math.min(100, Math.max(0, value)
  */
 export class FluvyHumidityCard extends Card<HumidityCardConfig> {
   /**
-   * The card's height at a 360 column, for the automatic dashboard's columns; a head left with nothing in it goes, with
-   * the 16 under it (#259), and what a reading of its own style gives up of the ruler's room (`readingSaves`; a liquid
-   * of its own stands in the whole of it).
+   * The card's height at a 360 column, for the automatic dashboard's columns: its parts (`humiditySections`) in their
+   * order (#284) — the head, the value row (64), the band or the liquid (64, 8 under its value, 16 under any other
+   * part; less what a reading of its own style gives up of the ruler's room, `readingSaves`, a liquid of its own
+   * standing in the whole of it), the trend and the humidifier (60 each, one list where they follow one another), the
+   * keys, the rows it lists (#262), the quick actions; a head left with nothing in it goes, with the 16 under it (#259).
    */
   static override layoutHeight(config: HumidityCardConfig): number {
-    const trend = config.show_trend === false || config.hours === 0 ? 0 : 1;
-    const rows = trend + (config.humidifier_entity ? 1 : 0);
-    return (
-      236 -
-      headlessOf(config, muted(config), 16) -
-      (config.gauge === 'liquid' ? 0 : readingSaves(config)) +
-      (rows ? 16 + ROW * rows : 0) +
-      rowsUnder(config)
+    const parts = humiditySections(config);
+    return partsHeight(
+      parts,
+      {
+        ...deviceHeights(config),
+        value: 64,
+        band: 64 - (config.gauge === 'liquid' ? 0 : readingSaves(config)),
+        trend: ROW,
+        humidifier: ROW,
+      },
+      { band: parts[parts.indexOf('band') - 1] === 'value' ? 8 : 16 },
+      HUMIDITY_ROWS,
     );
   }
   static override takesRows = true;
@@ -133,6 +179,10 @@ export class FluvyHumidityCard extends Card<HumidityCardConfig> {
         display: block;
         position: relative;
         --knob-halo: transparent;
+      }
+      /* the band away from its value, where the person's order puts it (#284): 16 under what it follows, as any part */
+      .is-ordered > :not(.so-top) + .so-band {
+        margin-top: 16px;
       }
     `,
   ];
@@ -422,25 +472,35 @@ export class FluvyHumidityCard extends Card<HumidityCardConfig> {
       badge: { text: badgeText, tone },
     });
 
-    return html`<article
-      class="fv-card so-card ${unusable ? 'is-unavailable is-off' : ''}"
-      data-card
-    >
-      ${head({
-        icon: fitted.icon ? iconOf(view, this.config?.icon) : null,
-        tone,
-        title: name,
-        sub: fitted.sub,
-        trailing: fitted.badge,
-        cut: fitted.cut,
-        ...this.headActions(view.id),
-        name: true,
-      })}
-      <div class="so-top fv-value-row ${stacked ? 'is-stacked' : ''}">
-        ${readout({ label: relative, value: parts.value, unit: value === null ? '' : parts.unit || '%', size: 'l' })}
-        ${side ? html`<div class="so-top__side">${readout({ label: side.label, value: side.value, unit: side.unit, size: 's' })}</div>` : nothing}
-      </div>
-      ${
+    const order = this.config ? humiditySections(this.config) : [];
+    // the trend and the humidifier in one list where they follow one another, as the card always drew them
+    const rows: Partial<Record<HumiditySection, TemplateResult>> = {
+      ...(this.trendHours > 0 ? { trend: this.trendRow(value, unusable, keepRows, openInfo) } : {}),
+      ...(humidifier ? { humidifier: this.humidifierRow(humidifier, keepRows) } : {}),
+    };
+    const list = (part: HumiditySection): TemplateResult | typeof nothing => {
+      const listed = joinedRows(order, part, HUMIDITY_ROWS, (row) => rows[row]);
+      return listed.length ? html`<div class="so-rows">${listed}</div>` : nothing;
+    };
+    // what each part draws (#284)
+    const drawn: Readonly<Record<HumiditySection, () => TemplateResult | typeof nothing>> = {
+      head: () =>
+        head({
+          icon: fitted.icon ? iconOf(view, this.config?.icon) : null,
+          tone,
+          title: name,
+          sub: fitted.sub,
+          trailing: fitted.badge,
+          cut: fitted.cut,
+          ...this.headActions(view.id),
+          name: true,
+        }),
+      value: () =>
+        html`<div class="so-top fv-value-row ${stacked ? 'is-stacked' : ''}">
+          ${readout({ label: relative, value: parts.value, unit: value === null ? '' : parts.unit || '%', size: 'l' })}
+          ${side ? html`<div class="so-top__side">${readout({ label: side.label, value: side.value, unit: side.unit, size: 's' })}</div>` : nothing}
+        </div>`,
+      band: () =>
         band === 'liquid'
           ? // the liquid takes the ruler's room and its labels' (64), its level the reading
             html`<div class="so-band">
@@ -480,17 +540,17 @@ export class FluvyHumidityCard extends Card<HumidityCardConfig> {
                   .format=${(raw: number) => formatNumber(this.hass, raw, { digits: 0 })}
                 ></fluvy-ruler>
               </div>
-              ${reading.scale ? rulerLabels(labels) : nothing}`
-      }
-      ${
-        this.trendHours > 0 || humidifier
-          ? html`<div class="so-rows">
-              ${this.trendHours > 0 ? this.trendRow(value, unusable, keepRows, openInfo) : nothing}
-              ${humidifier ? this.humidifierRow(humidifier, keepRows) : nothing}
-            </div>`
-          : nothing
-      }
-      ${this.extraRows(this.head)}
+              ${reading.scale ? rulerLabels(labels) : nothing}`,
+      trend: () => list('trend'),
+      humidifier: () => list('humidifier'),
+      ...this.sharedParts(this.head),
+    };
+
+    return html`<article
+      class="fv-card so-card ${unusable ? 'is-unavailable is-off' : ''} ${this.orderedClass()}"
+      data-card
+    >
+      ${order.map((part) => drawn[part]())}
     </article>`;
   }
 }

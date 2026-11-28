@@ -1,7 +1,13 @@
 import type { LovelaceCardConfig } from '@fluvy/core';
 import type { FamilyEntry } from './energy-family.js';
-import { headlessOf, muted } from './shared/head-lines.js';
-import { chipBlock, chipRows, COMPACT, rowsUnder } from './shared/heights.js';
+import { chipBlock, chipRows } from './shared/heights.js';
+import {
+  deviceHeights,
+  deviceParts,
+  deviceSections,
+  partsHeight,
+  partsOf,
+} from './shared/parts.js';
 
 /**
  * The Cover card, announced at start and defined when its chunk lands (`cover-cards.ts`), as the Vacuum card is: what
@@ -59,15 +65,72 @@ export const usualFor = (config: LovelaceCardConfig): number =>
     : USUAL;
 
 /**
- * A row of presets (#203): 12 under what it follows, then its chips' rows of 44, every chip counted as long as the
- * longer of the ends' words; under its label where it stands away from its control (the tilt's beside the position:
- * 16, the 20 label, 8, its rows).
+ * The rows a row of presets takes (#203): its chips' rows of 44, every chip counted as long as the longer of the ends'
+ * words.
  */
-const presetsBlock = (list: unknown, labelled = false): number => {
+const presetRows = (list: unknown): number => {
   const count = presetsOf(list).length;
-  const rows = count ? chipRows(Array<string>(count).fill('Closed')) : 0;
-  return !rows ? 0 : labelled ? chipBlock(rows) : 12 + 44 * rows;
+  return count ? chipRows(Array<string>(count).fill('Closed')) : 0;
 };
+
+/**
+ * The Cover card's parts (#284), as `sections` names them, in the order it draws them where a config names none: its
+ * head, its position (the ruler, the tilt beside it where the column holds it), its commands (`controls`), the
+ * position's presets, the tilt on a row of its own, the tilt's presets, its favourites, the person's own keys, its
+ * extra rows, the quick actions. A cover with no position draws its tilt over its commands (`TILT_FIRST`).
+ */
+export const COVER_SECTIONS = deviceSections(
+  'position',
+  'controls',
+  'position_presets',
+  'tilt',
+  'tilt_presets',
+  'favorites',
+);
+export type CoverSection = (typeof COVER_SECTIONS)[number];
+
+/** The order of a cover that takes no position, where its config names none: its tilt over its commands. */
+const TILT_FIRST: readonly CoverSection[] = deviceSections(
+  'tilt',
+  'controls',
+  'tilt_presets',
+  'favorites',
+);
+
+/**
+ * The parts a cover's config draws, in its order (#284): the ones `sections` names, each once, else the card's own
+ * order — its tilt over its commands where it takes no position (`positioned`, as the house describes it); each unless
+ * the config hides it or lists none of it. The compact card is its head and its commands, and what the person adds.
+ */
+export function coverSections(config: LovelaceCardConfig, positioned = true): CoverSection[] {
+  const full = config['variant'] !== 'compact';
+  const tilt = full && config['show_tilt'] !== false;
+  return partsOf(
+    config,
+    COVER_SECTIONS,
+    {
+      ...deviceParts(config, full),
+      position: full,
+      controls: true,
+      position_presets: full && presetRows(config['position_presets']) > 0,
+      tilt,
+      tilt_presets: tilt && presetRows(config['tilt_presets']) > 0,
+      favorites: full && config['show_favorites'] !== false,
+    },
+    positioned ? COVER_SECTIONS : TILT_FIRST,
+  );
+}
+
+/**
+ * Whether the tilt's presets stand under their label (#203): unless they follow the tilt's own row (`row`, drawn
+ * there), or the commands right under it — where the tilt stands beside the position, where it is not drawn, or where
+ * a person's order (#284) puts them away from it, their label says what they set. `drawn`: the parts drawn, in order.
+ */
+export function tiltPresetsNamed(drawn: readonly CoverSection[], row: boolean): boolean {
+  const at = drawn.indexOf('tilt_presets');
+  const before = drawn[at - 1];
+  return !row || !(before === 'tilt' || (before === 'controls' && drawn[at - 2] === 'tilt'));
+}
 
 /**
  * The favourites under their label (`show_favorites`), those the cover can go to: a position where it takes one, its
@@ -91,43 +154,48 @@ function favoritesBlock(config: LovelaceCardConfig, positioned: boolean, tilts: 
 
 /**
  * The card's height at a 360 column, for the automatic dashboard's columns, for what the cover does (`features`, as
- * the house describes it: `house-heights.ts`): the ruler with its side column where it takes a position (the whole
- * card where the house is not there to say), 16 taller where the tilt is drawn as its slats, then each row of presets
- * the cover can go to; else the tilt's readout and stepper over the commands, or its slats and their ruler, and its
- * presets; else the head and the commands. Under them, the favourites the cover can go to.
- *
- * The horizontal card (#244) takes a position on one row, 228 in all: the head, 24, the row (the label's 16 line over
- * the ruler's 44), 16 and the commands; then the tilt under them (16 and its 64 row, or 16 and its slats' 120), each
- * control's presets under it and the favourites. A cover with no position draws as the full card does. Under it all,
- * the rows it lists (#262), but on the compact card. A head left with nothing in it goes, with the gap under it: the
- * 24 over a position's ruler, else 16 (#259).
+ * the house describes it: `house-heights.ts`; the whole card where it is not there to say): its parts
+ * (`coverSections`) in their order (#284) — the head; the position: the ruler with its side column (160, 24 under what
+ * it follows for its knob, 8 under its end), 16 taller where the tilt is drawn beside it as its slats, or the
+ * horizontal card's row (#244: the label's 16 line over the ruler's 44, 24 under what it follows); the commands (44);
+ * each row of presets the cover can go to, 12 under what it follows, the tilt's under their label where they stand
+ * away from it (16, the 20 label, 8, its rows); the tilt on a row of its own (its readout and stepper, 64, or its
+ * slats and their ruler, 120), on a cover with no position and under the horizontal card's commands; the favourites
+ * the cover can go to; the keys, the rows it lists (#262) and the quick actions. A head left with nothing in it goes,
+ * with the gap under it: the 24 over a position's ruler, else 16 (#259).
  */
 export function coverHeight(config: LovelaceCardConfig, features = usualFor(config)): number {
   const positioned = (features & SET_POSITION) !== 0;
-  const compact = config['variant'] === 'compact';
-  const head = headlessOf(config, muted(config), positioned && !compact ? 24 : 16);
-  if (compact) return COMPACT - head;
-  const shown = config['show_tilt'] !== false;
-  const tilt = shown && (features & (SET_TILT_POSITION | OPEN_TILT | CLOSE_TILT)) !== 0;
-  const sets = shown && (features & SET_TILT_POSITION) !== 0;
-  const slats = sets && config['tilt_style'] === 'slats';
-  const rows = rowsUnder(config);
-  if (config['variant'] === 'horizontal' && positioned)
-    return (
-      228 -
-      head +
-      (slats ? 136 : tilt ? 80 : 0) +
-      presetsBlock(config['position_presets']) +
-      (sets ? presetsBlock(config['tilt_presets']) : 0) +
-      favoritesBlock(config, positioned, (features & SET_TILT_POSITION) !== 0) +
-      rows
-    );
-  const presets =
-    (positioned ? presetsBlock(config['position_presets']) : 0) +
-    (sets ? presetsBlock(config['tilt_presets'], positioned) : 0);
-  const favorites = favoritesBlock(config, positioned, (features & SET_TILT_POSITION) !== 0);
-  if (positioned) return 328 - head + (slats ? 16 : 0) + presets + favorites + rows;
-  return (slats ? 280 + presets : tilt ? 224 + presets : COMPACT) - head + favorites + rows;
+  const parts = coverSections(config, positioned);
+  const across = config['variant'] === 'horizontal';
+  const sets = (features & SET_TILT_POSITION) !== 0;
+  const tilt =
+    parts.includes('tilt') && (features & (SET_TILT_POSITION | OPEN_TILT | CLOSE_TILT)) !== 0;
+  const slats = tilt && sets && config['tilt_style'] === 'slats';
+  // the tilt on a row of its own: where no position stands beside it, or across the horizontal card's commands
+  const row = tilt && (!positioned || across);
+  const position = presetRows(config['position_presets']);
+  const tilts = presetRows(config['tilt_presets']);
+  const favorites = favoritesBlock(config, positioned, sets);
+  const heights: Record<CoverSection, number | null> = {
+    ...deviceHeights(config),
+    position: positioned ? (across ? 60 : slats ? 176 : 160) : null,
+    controls: 44,
+    position_presets: positioned && position ? 44 * position : null,
+    tilt: row ? (slats ? 120 : 64) : null,
+    tilt_presets: sets && tilts ? 44 * tilts : null,
+    favorites: favorites ? favorites - 16 : null,
+  };
+  const named = tiltPresetsNamed(
+    parts.filter((part) => heights[part] !== null),
+    row,
+  );
+  if (named && heights.tilt_presets !== null) heights.tilt_presets += 28;
+  return partsHeight(parts, heights, {
+    position: 24,
+    position_presets: 12,
+    tilt_presets: named ? 16 : 12,
+  });
 }
 
 export const COVER_FAMILY: readonly FamilyEntry[] = [['fluvy-cover-card', coverHeight]];

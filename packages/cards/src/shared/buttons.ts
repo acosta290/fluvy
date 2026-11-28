@@ -22,10 +22,10 @@ import {
   type Tone,
 } from '@fluvy/ui';
 import { css, html, nothing, type TemplateResult } from 'lit';
-import { statesUnder, type QuickStatePosition } from '../room/room-card.js';
+import type { QuickStatePosition } from '../room/room-card.js';
 import type { PartsHost } from './base.js';
 import type { TextRuler } from './fit.js';
-import { buttonsListed } from './parts.js';
+import { buttonsListed, statesUnder } from './parts.js';
 import {
   roundEntry,
   roundOf,
@@ -213,15 +213,30 @@ export const orderedStyles = css`
   .is-ordered > .fv-card__head:not(:first-child) {
     margin-top: 16px;
   }
+  /* a light's brightness folded while it is off (#124, \`when_on\`) where the person's order puts it first: its first
+     part at the card's 20 once open, and the part under it there while it is closed, easing down as it opens */
+  .is-ordered > .sl-fold:first-child > .sl-fold__body > :first-child {
+    margin-top: 0;
+  }
+  .is-ordered > .sl-fold:first-child + * {
+    transition: margin-top var(--fv-slow) var(--fv-ease);
+  }
+  .is-ordered > .sl-fold:first-child:not(.is-open) + * {
+    margin-top: 0;
+    transition-delay: var(--fv-fast);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .is-ordered > .sl-fold + * {
+      transition: none !important;
+    }
+  }
+  :host([reduced-motion]) .is-ordered > .sl-fold + * {
+    transition: none !important;
+  }
 `;
 
-/**
- * The keys' sheet on a card's root, after its own, once — and the rounds' (the rooms'), where its quick actions are
- * drawn: a card wears them as it draws its first key or round, never before; one that wears them already (the Vehicle
- * card's own sheets) is left as it is.
- */
-function wearKeys(root: Node | undefined, rounds: boolean): void {
-  const sheets = [keyStyles.styleSheet, rounds ? sheetStyles.rooms.styleSheet : undefined];
+/** Sheets on a card's root, after its own, once: one it wears already (the Vehicle card's own sheets) is left as it is. */
+function wear(root: Node | undefined, sheets: readonly (CSSStyleSheet | undefined)[]): void {
   if (!(root instanceof ShadowRoot)) return;
   const worn = sheets.filter(
     (sheet): sheet is CSSStyleSheet =>
@@ -229,6 +244,19 @@ function wearKeys(root: Node | undefined, rounds: boolean): void {
   );
   if (worn.length) root.adoptedStyleSheets = [...root.adoptedStyleSheets, ...worn];
 }
+
+/**
+ * The keys' sheet on a card's root, and the rounds' (the rooms'), where its quick actions are drawn: a card wears them
+ * as it draws its first key or round, never before.
+ */
+const wearKeys = (root: Node | undefined, rounds: boolean): void =>
+  wear(root, [keyStyles.styleSheet, rounds ? sheetStyles.rooms.styleSheet : undefined]);
+
+/**
+ * The sheet of parts in an order of the person's own (`orderedStyles`) on the root of a card every page carries, which
+ * cannot list it among its own (`Card.orders`): worn as the card first draws its parts so.
+ */
+export const wearOrdered = (root: Node): void => wear(root, [orderedStyles.styleSheet]);
 
 /**
  * How many keys a row holds: as many cells of 56 at least as the column takes, fewer while a word (each at its widest,
@@ -463,3 +491,25 @@ export const partsEntities = (config: PartsConfig): string[] =>
       (raw) => roundEntry(raw)?.entity,
     ),
   ].filter(isEntityId);
+
+/** What a card of one device draws from this chunk among its parts (#284): its keys, its quick actions. */
+export type DevicePart = 'buttons' | 'quick_actions';
+
+/**
+ * A card of one device's keys or quick actions (#284: `Card.sharedParts`), drawn for the card itself — its house, its
+ * calls, its colours and its ruler — across its column (`buttonsPart`, `quickPart`); the entities they name followed
+ * while they are drawn, as the card's own are watched.
+ */
+export function devicePart(
+  card: Parameters<typeof roundsHost>[0] & { readonly config?: PartsConfig | undefined },
+  control: PartsHost,
+  ruler: RoundsHost['ruler'],
+  width: number,
+  part: DevicePart,
+): TemplateResult | typeof nothing {
+  const { config } = card;
+  if (!config) return nothing;
+  for (const id of partsEntities(config)) control.follow(id);
+  const host = { ...roundsHost(card, control, ruler), width };
+  return part === 'buttons' ? buttonsPart(host, config) : quickPart(host, config);
+}
