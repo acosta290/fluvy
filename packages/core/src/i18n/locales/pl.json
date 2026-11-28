@@ -793,7 +793,8 @@
     "rounds": "Dowolne encje jako okrągłe przyciski, każdy podświetlony, gdy jest włączony: dotknięcie przełącza to, co można bezpiecznie przełączyć, przytrzymanie otwiera szczegóły, a opcjonalny nagłówek mówi, ile jest włączonych.",
     "rooms": "Wszystkie pomieszczenia na jednej karcie: ikona, nazwa, temperatura i wilgotność każdego z nich oraz jego szybkie akcje na końcu; dotknięcie otwiera stronę pomieszczenia.",
     "thermostats": "Wszystkie termostaty domu lub pokoju na jednej karcie: temperatura w każdym pokoju, co robi, jego ustawienie i cel, okrągłe przyciski i opcjonalnie − i +, z przyciskiem Wyłącz wszystkie i ustawieniami dla całego domu.",
-    "schedule": "Tydzień ogrzewania pokoju na pomocniku Harmonogram z Home Assistant: linia na każdy dzień w kolorach ustawień, Komfort, Eko i Poza domem z ich temperaturami, edytowane godziny, dzień skopiowany na inne, harmonogram włączony lub wyłączony."
+    "schedule": "Tydzień ogrzewania pokoju na pomocniku Harmonogram z Home Assistant: linia na każdy dzień w kolorach ustawień, Komfort, Eko i Poza domem z ich temperaturami, edytowane godziny, dzień skopiowany na inne, harmonogram włączony lub wyłączony.",
+    "stack": "Dowolne karty jako jeden blok na jednej powierzchni: jedna pod drugą lub obok siebie, bez odstępu między nimi."
   },
   "bars": {
     "levels": "Poziomy",
@@ -3545,7 +3546,8 @@
     "rounds": "Okrągłe przyciski",
     "rooms": "Pomieszczenia",
     "thermostats": "Termostaty",
-    "schedule": "Harmonogram ogrzewania"
+    "schedule": "Harmonogram ogrzewania",
+    "stack": "Stos"
   },
   "weather": {
     "feels_like": "Odczuwalna",
@@ -4063,5 +4065,15 @@
     "on_map_helper": "Puste: rysowane na mapie",
     "preset_tap_helper": "Puste: sprząta to, co wskazuje. Własna akcja otrzymuje jego liczby jako [[selection]], [[point_x]], [[point_y]] i [[repeats]], a gdy nic nie wskazuje, te wybrane na mapie",
     "preset_hold_helper": "Puste: pokazuje się na mapie"
+  },
+  "stack": {
+    "editor.direction": "Kierunek",
+    "editor.o_column": "Jedna pod drugą",
+    "editor.o_row": "Obok siebie",
+    "editor.weights": "Udział w szerokości",
+    "editor.weights_helper": "2 1: pierwsza dwa razy szersza",
+    "editor.wrap": "Najwęższa karta w rzędzie (px)",
+    "editor.wrap_helper": "Węższa: jedna pod drugą",
+    "editor.keep_cards": "Każda karta zachowuje własną powierzchnię"
   }
 }

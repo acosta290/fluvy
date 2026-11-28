@@ -168,8 +168,10 @@ lists, and the house's automations: every one as a row with its switch and last 
 sheet as native Home Assistant automations — for the whole house, or for the one lamp a popup is about. A web page on
 a plate (a map, a site of your own), and the items of a sensor's list as rows — the flights overhead, a departures
 board — each with a sheet of its details. And an Expander for what is seldom used: any cards, Fluvy's or not, folded
-away under a head that counts what is on, opened with a tap, on one surface or each on its own; and a Swipe card for a
-wall tablet's cameras or a room's cards, one a page, turned by a finger, a trackpad or the page marks under them.
+away under a head that counts what is on, opened with a tap, on one surface or each on its own; a Swipe card for a
+wall tablet's cameras or a room's cards, one a page, turned by a finger, a trackpad or the page marks under them; and a
+Stack card that joins any cards into one block, one under another or side by side, with a hairline between them where
+asked.
 
 <p align="center">
   <a href="https://acosta290.github.io/fluvy/?sheet=web&amp;palette=linen"><img src="https://raw.githubusercontent.com/acosta290/fluvy/main/docs/images/readme/web.webp" width="411" alt="The Web page card: a map of lightning strikes on a plate under its head, with open and full screen"></a><a href="https://acosta290.github.io/fluvy/?sheet=items&amp;palette=linen"><img src="https://raw.githubusercontent.com/acosta290/fluvy/main/docs/images/readme/items.webp" width="411" alt="The Items card: the flights overhead as tiles"></a>

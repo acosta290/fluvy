@@ -240,10 +240,12 @@ const ABOUT = /\/packages\/(cards\/src\/about\.ts|core\/src\/i18n\/locales\/en\/
 
 /**
  * The Expander card's editor (1.20, #180: its form, and the element that sets Home Assistant's own stack editor under
- * it for the cards it holds) and the Swipe card's, built on it (1.22, #206): fetched the first time either is edited,
- * never by a dashboard. Named before the forms and the cards, whose patterns would take them.
+ * it for the cards it holds) and the Swipe card's and the Stack card's, built on it (1.22, #206; 1.27, #275): fetched
+ * the first time one of them is edited, never by a dashboard. Named before the forms and the cards, whose patterns
+ * would take them.
  */
-const EXPANDER_EDITOR = /\/packages\/cards\/src\/(expander\/expander|swipe\/swipe)-editor\.ts$/;
+const EXPANDER_EDITOR =
+  /\/packages\/cards\/src\/(expander\/expander|swipe\/swipe|stack\/stack)-editor\.ts$/;
 
 /**
  * The Expander card (1.20, #180: its card, what holds the cards it folds, what remembers how it was left, and its
@@ -261,6 +263,14 @@ const EXPANDER =
  */
 const SWIPE =
   /\/packages\/(cards\/src\/(swipe-cards\.ts|swipe\/)|core\/src\/i18n\/locales\/en\/swipe\.json)/;
+
+/**
+ * The Stack card (1.27, #275: its card and its English; its editor goes with the Expander's): fetched as the bundle
+ * starts and defined as it lands, as the Expander is (`stack-family.ts` stays in core: the name, the height). It holds
+ * its cards as the Expander does, with the Expander's chunk.
+ */
+const STACK =
+  /\/packages\/(cards\/src\/(stack-cards\.ts|stack\/)|core\/src\/i18n\/locales\/en\/stack\.json)/;
 
 /**
  * A dashboard's own sidebar (1.21, #187: the element beside the views, what reads `fluvy_sidebar:`, what puts it in
@@ -593,8 +603,8 @@ const FORMS =
  * card, the calendar card, the media, the chart engine, the Chart card, the Energy period card, energy (the history
  * bars' readings on their own), devices (the cameras' sheet on its own), appliances (their pictures on their own),
  * automations and alerts families (each sheet on its own), the template card, the web page card, the Rounds card, the Thermostats card, the Rooms card, what each card is, the
- * Expander card (its editor on its own, before the forms, with the Swipe card's), the Swipe card, a dashboard's own
- * sidebar, the Slider card, the ring, the Cover card, the drive pad, the robot's map, the Vacuum card, the Thermostat card, the platforms' logos, the
+ * Expander card (its editor on its own, before the forms, with the Swipe card's and the Stack card's), the Swipe card,
+ * the Stack card, a dashboard's own sidebar, the Slider card, the ring, the Cover card, the drive pad, the robot's map, the Vacuum card, the Thermostat card, the platforms' logos, the
  * remote card, the Vehicle card, the Heating schedule card (its sheet on its own), Fluvy's own details, the items card (its sheet on its own), the light card's colours,
  * the Room lights card's rows, what the greeting draws beyond its words, a list's fold, colours worn as they are named, a room's quick actions, the cards' editor, the fields every editor is built of, the view icons, what a see-through
  * card wears, what a quiet one wears, what reads a card's thresholds, what draws a round's gauge, what sets a number in place, Home Assistant's map on a plate, the slider styles,
@@ -643,6 +653,7 @@ export const GROUPS = [
   { name: 'about', test: ABOUT },
   { name: 'expander', test: EXPANDER },
   { name: 'swipe', test: SWIPE },
+  { name: 'stack', test: STACK },
   { name: 'sidebar', test: SIDEBAR },
   { name: 'slider', test: SLIDER },
   { name: 'ring', test: RING },

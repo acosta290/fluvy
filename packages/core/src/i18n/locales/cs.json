@@ -740,7 +740,8 @@
     "rounds": "Libovolné entity jako kulatá tlačítka, každé rozsvícené, dokud je zapnuté: klepnutí přepne, co je bezpečné přepnout, podržení otevře podrobnosti, s volitelnou hlavičkou s počtem zapnutých.",
     "rooms": "Všechny místnosti v jedné kartě: ikona, název, teplota a vlhkost každé z nich a její rychlé akce na konci; klepnutí otevře stránku místnosti.",
     "thermostats": "Všechny termostaty domu nebo místnosti na jedné kartě: teplota každé místnosti, co právě dělá, jeho předvolba a cíl, kulatá tlačítka a volitelně − a +, s tlačítkem Vypnout vše a předvolbami pro celý dům.",
-    "schedule": "Týden vytápění místnosti na pomocníkovi Časový plán v Home Assistant: čára pro každý den v barvách předvoleb, Komfort, Eko a Pryč s jejich teplotami, upravené časy, den zkopírovaný na další, plán zapnutý nebo vypnutý."
+    "schedule": "Týden vytápění místnosti na pomocníkovi Časový plán v Home Assistant: čára pro každý den v barvách předvoleb, Komfort, Eko a Pryč s jejich teplotami, upravené časy, den zkopírovaný na další, plán zapnutý nebo vypnutý.",
+    "stack": "Libovolné karty jako jeden blok na jedné ploše: pod sebou nebo vedle sebe, bez mezery mezi nimi."
   },
   "chart-card": {
     "title": "Graf",
@@ -1990,7 +1991,8 @@
     "rounds": "Kulatá tlačítka",
     "rooms": "Místnosti",
     "thermostats": "Termostaty",
-    "schedule": "Plán vytápění"
+    "schedule": "Plán vytápění",
+    "stack": "Zásobník"
   },
   "alarm": {
     "arm_home": "Zastřežit doma",
@@ -3994,5 +3996,15 @@
     "on_map_helper": "Prázdné: kreslí se na mapě",
     "preset_tap_helper": "Prázdné: uklidí to, co uvádí. Vlastní akce dostane její čísla jako [[selection]], [[point_x]], [[point_y]] a [[repeats]], případně čísla vybraná na mapě, pokud neuvádí nic",
     "preset_hold_helper": "Prázdné: zobrazí se na mapě"
+  },
+  "stack": {
+    "editor.direction": "Směr",
+    "editor.o_column": "Pod sebou",
+    "editor.o_row": "Vedle sebe",
+    "editor.weights": "Podíl šířky",
+    "editor.weights_helper": "2 1: první dvakrát širší",
+    "editor.wrap": "Nejužší karta v řadě (px)",
+    "editor.wrap_helper": "Užší: pod sebou",
+    "editor.keep_cards": "Každá karta si ponechá vlastní plochu"
   }
 }

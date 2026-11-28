@@ -36,6 +36,7 @@ import { sheet as schedule } from './schedule.js';
 import { sheet as slider } from './slider.js';
 import { sheet as sliderCard } from './slider-card.js';
 import { sheet as solar } from './solar.js';
+import { sheet as stack } from './stack.js';
 import { sheet as storage } from './storage.js';
 import { sheet as swipe } from './swipe.js';
 import { sheet as template } from './template.js';
@@ -129,6 +130,7 @@ export const sheet: SheetSpec = {
     thermostats,
     roomsCard,
     vacuumMap,
+    stack,
     // last: its own answers to the Energy dashboard's questions are the balance sheet's, which must not come first
     swipe,
   ],

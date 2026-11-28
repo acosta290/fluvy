@@ -857,6 +857,7 @@
     "rounds": "Rounds",
     "rooms": "Rooms",
     "thermostats": "Thermostats",
-    "schedule": "Heating schedule"
+    "schedule": "Heating schedule",
+    "stack": "Stack"
   }
 }

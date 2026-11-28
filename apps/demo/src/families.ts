@@ -82,6 +82,7 @@ export const FAMILIES: readonly Family[] = [
       'web',
       'expander',
       'swipe',
+      'stack',
     ],
   },
   { key: 'icons', label: 'family.icons', glyph: 'grid', sheets: ['glyphs'] },
@@ -193,6 +194,7 @@ export const CARD_GROUPS: readonly CardGroup[] = [
       'web',
       'expander',
       'swipe',
+      'stack',
     ],
   },
   {

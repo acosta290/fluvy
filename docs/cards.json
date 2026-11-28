@@ -22091,6 +22091,330 @@
       ]
     },
     {
+      "type": "custom:fluvy-stack-card",
+      "name": "Stack",
+      "description": "Any cards as one block on one surface: one under another or side by side, with no gap between them.",
+      "section": "Structure and navigation",
+      "page": "cards/stack.md",
+      "demo": "https://acosta290.github.io/fluvy/?card=stack",
+      "pictures": {
+        "light": "images/cards/stack-light.webp",
+        "dark": "images/cards/stack-dark.webp",
+        "width": 784,
+        "height": 992
+      },
+      "example": {
+        "type": "custom:fluvy-stack-card",
+        "divider": true,
+        "cards": [
+          {
+            "type": "custom:fluvy-energy-flow-card",
+            "title": "Electricity",
+            "sources": [
+              {
+                "type": "grid",
+                "power": "sensor.bk_grid"
+              }
+            ]
+          },
+          {
+            "type": "custom:fluvy-stack-card",
+            "direction": "row",
+            "cards": [
+              {
+                "type": "custom:fluvy-gauge-card",
+                "entity": "sensor.bk_voltage_in",
+                "label": "Incoming",
+                "min": 180,
+                "max": 260,
+                "show_stats": false,
+                "show_icon": "never",
+                "name_lines": 0,
+                "thresholds": [
+                  {
+                    "value": 207,
+                    "below": true,
+                    "tone": "warning",
+                    "label": "Low"
+                  },
+                  {
+                    "value": 207,
+                    "color": "orange",
+                    "label": "Normal"
+                  },
+                  {
+                    "value": 244,
+                    "tone": "warning",
+                    "label": "High"
+                  }
+                ]
+              },
+              {
+                "type": "custom:fluvy-gauge-card",
+                "entity": "sensor.bk_voltage_house",
+                "label": "House",
+                "min": 180,
+                "max": 260,
+                "show_stats": false,
+                "show_icon": "never",
+                "name_lines": 0,
+                "thresholds": [
+                  {
+                    "value": 207,
+                    "below": true,
+                    "tone": "warning",
+                    "label": "Low"
+                  },
+                  {
+                    "value": 207,
+                    "color": "blue",
+                    "label": "Normal"
+                  },
+                  {
+                    "value": 244,
+                    "tone": "warning",
+                    "label": "High"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "keys": [
+        {
+          "key": "title",
+          "label": "Title",
+          "does": "A head over its cards with this title; without one, the cards stand alone.",
+          "type": "text"
+        },
+        {
+          "key": "icon",
+          "label": "Icon",
+          "does": "The card’s icon, in place of the entity’s own.",
+          "type": "icon"
+        },
+        {
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
+          "type": "text"
+        },
+        {
+          "key": "show_icon",
+          "label": "Show the icon",
+          "does": "Shows the icon, hides it, or lets the card decide.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "always": "Always",
+            "never": "Never"
+          }
+        },
+        {
+          "key": "name_lines",
+          "label": "Lines for the name",
+          "does": "Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line.",
+          "type": "choice",
+          "default": "1",
+          "values": {
+            "0": "0",
+            "1": "1",
+            "2": "2"
+          }
+        },
+        {
+          "key": "direction",
+          "label": "Direction",
+          "does": "Stands its cards one under another, or side by side while the width holds them.",
+          "type": "choice",
+          "default": "column",
+          "values": {
+            "column": "One under another",
+            "row": "Side by side"
+          }
+        },
+        {
+          "key": "keep_cards",
+          "label": "Each card keeps its own surface",
+          "does": "Leaves each card its own surface, joined to the next with no gap; off, they stand on the stack’s one surface.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "weights",
+          "label": "Share of the width",
+          "does": "Each card’s share of a row’s width, in their order (\"2 1\" makes the first twice as wide); equal where left out.",
+          "helper": "2 1: the first twice as wide",
+          "type": "text"
+        },
+        {
+          "key": "wrap",
+          "label": "Narrowest card in a row (px)",
+          "does": "The least width a card keeps in a row, in pixels; narrower, the cards stand one under another.",
+          "helper": "Narrower: one under another",
+          "type": "number",
+          "default": 148,
+          "range": "0 to 1000"
+        },
+        {
+          "key": "divider",
+          "label": "Divider",
+          "does": "Draws a hairline between its cards: across a column, down a row.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "gap",
+          "label": "Room between cards (px)",
+          "does": "The room between its cards, in pixels; the hairline stands in its middle.",
+          "type": "number",
+          "default": 16,
+          "range": "0 to 64, in steps of 4"
+        },
+        {
+          "key": "tone",
+          "label": "Tone",
+          "does": "The card’s colour from the palette’s tones; left out, the tone of what it shows.",
+          "type": "choice",
+          "default_in_words": "the card’s own",
+          "values": {
+            "accent": "Accent",
+            "light": "Light",
+            "heat": "Heat",
+            "cool": "Cool",
+            "dry": "Dry",
+            "fan": "Fan",
+            "water": "Water",
+            "solar": "Solar",
+            "grid": "Grid",
+            "media": "Media",
+            "presence": "Presence",
+            "armed": "Armed",
+            "battery": "Battery",
+            "house": "House",
+            "gas": "Gas",
+            "vehicle": "Car",
+            "neutral": "Neutral",
+            "ok": "Good",
+            "warning": "Warning",
+            "danger": "Danger"
+          }
+        },
+        {
+          "key": "color",
+          "label": "Colour",
+          "does": "The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows.",
+          "type": "colour"
+        },
+        {
+          "key": "card_color",
+          "label": "Card colour",
+          "does": "Paints the card’s surface in a colour of your own.",
+          "type": "colour"
+        },
+        {
+          "key": "card_opacity",
+          "label": "Card opacity",
+          "does": "How solid the card’s surface is, in percent: under 100 the view’s background shows through. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "number",
+          "default": 100,
+          "range": "0 % to 100 %, in steps of 5"
+        },
+        {
+          "key": "card_border",
+          "label": "Card border",
+          "does": "Whether the card draws its hairline border. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "card_blur",
+          "label": "Blur what shows through",
+          "does": "Whether what shows through a see-through card is blurred. Left out, the house’s, and none at 0 %.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "exact_colors",
+          "label": "Exact colours",
+          "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
+          "helper": "Names as Home Assistant draws them, a hex as typed. Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "tap_action",
+          "label": "Tap action",
+          "does": "What a tap on the card does.",
+          "type": "action",
+          "default": "none"
+        },
+        {
+          "key": "hold_action",
+          "label": "Hold action",
+          "does": "What a long press on the card does.",
+          "type": "action",
+          "default": "none"
+        },
+        {
+          "key": "double_tap_action",
+          "label": "Double tap action",
+          "does": "What two taps on the card do.",
+          "helper": "A tap waits a moment to tell it from a double tap",
+          "type": "action",
+          "default": "none"
+        },
+        {
+          "key": "icon_tap_action",
+          "label": "Icon tap action",
+          "does": "What a tap on the icon does.",
+          "type": "action",
+          "default": "none"
+        },
+        {
+          "key": "icon_hold_action",
+          "label": "Icon hold action",
+          "does": "What a long press on the icon does.",
+          "type": "action",
+          "default": "none"
+        },
+        {
+          "key": "icon_double_tap_action",
+          "label": "Icon double tap action",
+          "does": "What two taps on the icon do.",
+          "helper": "A tap waits a moment to tell it from a double tap",
+          "type": "action",
+          "default": "none"
+        },
+        {
+          "key": "cards",
+          "label": "Cards",
+          "does": "The cards it joins into one block, in their order: any card, Fluvy’s or not.",
+          "type": "object"
+        }
+      ],
+      "older_names": [
+        {
+          "from": "sub",
+          "to": "subtitle"
+        },
+        {
+          "from": "meta",
+          "to": "subtitle"
+        },
+        {
+          "from": "accent",
+          "to": "color"
+        }
+      ]
+    },
+    {
       "type": "custom:fluvy-web-card",
       "name": "Web page",
       "description": "A web page on a plate — a map, a chart, a site of your own — under a head, in a frame or bare; sandboxed as Home Assistant’s iframe card is.",

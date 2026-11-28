@@ -30,6 +30,7 @@ import type sheets from './locales/en/sheets.json';
 import type sidebar from './locales/en/sidebar.json';
 import type sidebarEditor from './locales/en/sidebar-editor.json';
 import type slider from './locales/en/slider.json';
+import type stack from './locales/en/stack.json';
 import type strategy from './locales/en/strategy.json';
 import type swipe from './locales/en/swipe.json';
 import type template from './locales/en/template.json';
@@ -81,6 +82,7 @@ export type Catalogue = typeof core &
   typeof sidebar &
   typeof sidebarEditor &
   typeof slider &
+  typeof stack &
   typeof strategy &
   typeof swipe &
   typeof template &

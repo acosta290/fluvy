@@ -857,7 +857,8 @@
     "rounds": "Runde knapper",
     "rooms": "Rum",
     "thermostats": "Termostater",
-    "schedule": "Varmeplan"
+    "schedule": "Varmeplan",
+    "stack": "Stak"
   },
   "activity": {
     "title": "Aktivitet",
@@ -1582,7 +1583,8 @@
     "rounds": "Vilkårlige entiteter som runde knapper, hver tændt, mens den er tændt: et tryk skifter det, der er sikkert at skifte, et langt tryk åbner detaljerne, med en valgfri overskrift, der siger, hvor mange der er tændt.",
     "rooms": "Alle rum i ét kort: hvert rums ikon, navn, temperatur og luftfugtighed og dets hurtighandlinger til sidst; et tryk åbner rummets side.",
     "thermostats": "Alle termostater i huset eller et rum på ét kort: hvert rums temperatur, hvad det gør, dets forudindstilling og dets mål, runde knapper og efter ønske − og +, med Sluk alle og forudindstillingerne for hele huset.",
-    "schedule": "Et rums varmeuge på Home Assistants tidsplan-hjælper: en linje pr. dag i forindstillingernes farver, Komfort, Øko og Ude med deres temperaturer, tider redigeret, en dag kopieret til andre, planen til eller fra."
+    "schedule": "Et rums varmeuge på Home Assistants tidsplan-hjælper: en linje pr. dag i forindstillingernes farver, Komfort, Øko og Ude med deres temperaturer, tider redigeret, en dag kopieret til andre, planen til eller fra.",
+    "stack": "Alle slags kort som én blok på én flade: under hinanden eller side om side, uden afstand imellem."
   },
   "chart-card": {
     "title": "Graf",
@@ -3930,5 +3932,15 @@
     "on_map_helper": "Tom: tegnes på kortet",
     "preset_tap_helper": "Tom: den rengør det, den nævner. Din egen handling får dens tal som [[selection]], [[point_x]], [[point_y]] og [[repeats]], eller dem, der er valgt på kortet, hvis den ikke nævner noget",
     "preset_hold_helper": "Tom: den vises på kortet"
+  },
+  "stack": {
+    "editor.direction": "Retning",
+    "editor.o_column": "Under hinanden",
+    "editor.o_row": "Side om side",
+    "editor.weights": "Andel af bredden",
+    "editor.weights_helper": "2 1: det første dobbelt så bredt",
+    "editor.wrap": "Smalleste kort i en række (px)",
+    "editor.wrap_helper": "Smallere: under hinanden",
+    "editor.keep_cards": "Hvert kort beholder sin egen flade"
   }
 }

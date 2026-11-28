@@ -1,4 +1,5 @@
 import { css, type CSSResult } from 'lit';
+import { heldStyles } from '../expander/held.js';
 import { screenInset } from '../shared/sheet-insets.js';
 
 /** On `hui-root`: its dashboard draws a sidebar of its own, and how (`start` or `end`; `beside`, `top` or `drawer`; `no-tabs`). */
@@ -188,20 +189,10 @@ export const sidebarStyles = css`
     grid-template-columns: minmax(0, 1fr);
     gap: var(--sb-gap);
   }
-  /* on the surface a card of Fluvy's draws none of its own and turns its padding out, one of Home Assistant's wears
-     none: the Expander's way (expander-card.ts), with a hairline over each card that has something above it in its
-     list (data-ruled, written by the sidebar) */
-  .fv-card .sb-cards {
-    --fv-held: none;
-    --fv-held-bleed: -1;
-    --ha-card-background: transparent;
-    --ha-card-border-width: 0px;
-    --ha-card-box-shadow: none;
-    --ha-card-backdrop-filter: none;
-    --ha-card-border-radius: var(--fluvy-radius-control);
-    --fluvy-page-ink: initial;
-    --fluvy-page-ink-2: initial;
-  }
+  /* on the surface its cards draw none of their own: the Expander's way (heldStyles), with a hairline over each card
+     that has something above it in its list (data-ruled, written by the sidebar), in the column over one that is not
+     Fluvy's and is turned out by its own padding */
+  ${heldStyles(css`.fv-card .sb-cards`)}
   .fv-card .sb-cards ::slotted(*),
   .fv-card .sb-cards + .sb-menu {
     position: relative;
@@ -216,24 +207,10 @@ export const sidebarStyles = css`
     height: 1px;
     background: var(--fluvy-border);
   }
-  /* a card that is not Fluvy's keeps its own padding: turned out as far as that — Home Assistant's 16, less above
-     and below — or by what its own type pads its content by, where the Expander's table knows it (held.ts writes
-     it on the wrapper, over these); what Home Assistant draws as a tile keeps a surface of its own, a tile of Fluvy's */
-  .fv-card .sb-cards ::slotted(.ex-other) {
-    --ex-x: 16px;
-    --ex-y: 12px;
-    margin: calc(-1 * var(--ex-y)) calc(-1 * var(--ex-x));
-  }
   .fv-card .sb-cards ::slotted(.ex-other[data-ruled])::before {
     top: calc(var(--ex-y) - var(--sb-gap) / 2);
     left: var(--ex-x);
     right: var(--ex-x);
-  }
-  .fv-card .sb-cards ::slotted(.ex-tile) {
-    --ha-card-background: var(--fluvy-card);
-    --ha-card-border-width: 1px;
-    --ha-card-border-color: var(--fluvy-edge, var(--fluvy-border));
-    --ha-card-border-radius: var(--fluvy-radius-lg);
   }
   /* without a surface: each card on its own, a section's 16 apart, the head and the foot with them */
   .sb--plain,

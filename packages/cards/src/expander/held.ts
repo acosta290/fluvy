@@ -4,6 +4,7 @@ import {
   type LovelaceCard,
   type LovelaceCardConfig,
 } from '@fluvy/core';
+import { css, type CSSResult } from 'lit';
 
 /*
  * A card the expander holds, built by Home Assistant itself so that any card stands there — Fluvy's, Home Assistant's
@@ -43,7 +44,7 @@ export const OTHER = 'ex-other';
 const TILE = 'ex-tile';
 
 /** Whether a config names a card of Fluvy's. */
-const ours = (config: LovelaceCardConfig): boolean =>
+export const ours = (config: LovelaceCardConfig): boolean =>
   typeof config.type === 'string' && config.type.startsWith('custom:fluvy-');
 
 /** How far a card stands out of its place on the expander's surface, above and below and at its sides, in px. */
@@ -100,6 +101,43 @@ function mark(element: HTMLElement, config: LovelaceCardConfig): void {
   element.style.setProperty('--ex-y', `${out[0]}px`);
   element.style.setProperty('--ex-x', `${out[1]}px`);
 }
+
+/**
+ * What a surface says to the cards it holds, for every card that holds others (the Expander, the Swipe card, the Stack
+ * card, a dashboard's sidebar): `holder` is the part of it they stand in, as its own sheet selects it. A card of
+ * Fluvy's draws no surface of its own (`--fv-held`) and turns its padding out, every side alike (`--fv-held-bleed`),
+ * one of Home Assistant's wears none (`--ha-card-*`); what stood on the page stands on the card, in the card's inks.
+ * A card that is not Fluvy's (`OTHER`) keeps its own padding: turned out as far as that — Home Assistant's 16, as most
+ * have it, less above and below, where a header has less to give; what one of its own cards pads its content by
+ * instead, where `mark` knows it (on the wrapper itself, over these). What Home Assistant draws as a tile (`TILE`)
+ * keeps its surface, a tile of Fluvy's: its fill, its hairline, its corners.
+ */
+export const heldStyles = (holder: CSSResult): CSSResult => css`
+  ${holder} {
+    --fv-held: none;
+    --fv-held-bleed: -1;
+    --fv-held-bleed-start: initial;
+    --fv-held-bleed-end: initial;
+    --ha-card-background: transparent;
+    --ha-card-border-width: 0px;
+    --ha-card-box-shadow: none;
+    --ha-card-backdrop-filter: none;
+    --ha-card-border-radius: var(--fluvy-radius-control);
+    --fluvy-page-ink: initial;
+    --fluvy-page-ink-2: initial;
+  }
+  ${holder} ::slotted(.ex-other) {
+    --ex-x: 16px;
+    --ex-y: 12px;
+    margin: calc(-1 * var(--ex-y)) calc(-1 * var(--ex-x));
+  }
+  ${holder} ::slotted(.ex-tile) {
+    --ha-card-background: var(--fluvy-card);
+    --ha-card-border-width: 1px;
+    --ha-card-border-color: var(--fluvy-edge, var(--fluvy-border));
+    --ha-card-border-radius: var(--fluvy-radius-lg);
+  }
+`;
 
 /** A card of `config`, built and handed the house: not in the page yet. */
 export function hold(

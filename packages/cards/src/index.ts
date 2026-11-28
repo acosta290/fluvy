@@ -47,6 +47,7 @@ import { ROOMS_FAMILY } from './rooms-family.js';
 import { ROUNDS_FAMILY } from './rounds-family.js';
 import { SCHEDULE_FAMILY } from './schedule-family.js';
 import { SLIDER_FAMILY } from './slider-family.js';
+import { STACK_FAMILY } from './stack-family.js';
 import { SWIPE_FAMILY } from './swipe-family.js';
 import { THERMOSTATS_FAMILY } from './thermostats-family.js';
 import { VACUUM_FAMILY } from './vacuum-family.js';
@@ -108,8 +109,8 @@ type Family = readonly [
 
 /**
  * The weather, calendar, template, web page, Expander, Slider, Cover, Vacuum, Thermostat, remote, items, chart, Swipe,
- * Rounds, Heating schedule, Thermostats and Rooms cards, the Energy period and Energy usage cards, and the media,
- * energy, devices, automations, appliances and alerts families.
+ * Rounds, Heating schedule, Thermostats, Rooms and Stack cards, the Energy period and Energy usage cards, and the
+ * media, energy, devices, automations, appliances and alerts families.
  */
 const FAMILIES: readonly Family[] = [
   [WEATHER_FAMILY, () => import('./weather-cards.js')],
@@ -137,6 +138,7 @@ const FAMILIES: readonly Family[] = [
   [SCHEDULE_FAMILY, () => import('./schedule-cards.js')],
   [THERMOSTATS_FAMILY, () => import('./thermostats-cards.js')],
   [ROOMS_FAMILY, () => import('./rooms-cards.js')],
+  [STACK_FAMILY, () => import('./stack-cards.js')],
 ];
 
 // the families: listed and measured now, their elements fetched at once and defined as they land

@@ -1240,7 +1240,8 @@
     "rounds": "Kerek gombok",
     "rooms": "Szobák",
     "thermostats": "Termosztátok",
-    "schedule": "Fűtési ütemterv"
+    "schedule": "Fűtési ütemterv",
+    "stack": "Kártyablokk"
   },
   "activity": {
     "title": "Tevékenység",
@@ -1965,7 +1966,8 @@
     "rounds": "Bármilyen entitás kerek gombként, mindegyik világít, amíg be van kapcsolva: koppintásra átkapcsolja, ami biztonságosan kapcsolható, nyomva tartásra megnyitja a részleteket, és egy választható fejléc megmondja, hány van bekapcsolva.",
     "rooms": "Minden szoba egy kártyán: mindegyik ikonja, neve, hőmérséklete és páratartalma, a végén pedig a gyorsműveletei; koppintásra megnyílik a szoba oldala.",
     "thermostats": "A ház vagy egy szoba összes termosztátja egy kártyán: minden szoba hőmérséklete, hogy mit csinál, az előbeállítása és a célja, kerek gombok és igény szerint − és +, a Mind ki gombbal és az egész ház előbeállításaival.",
-    "schedule": "Egy szoba fűtési hete a Home Assistant Ütemezés segédjén: naponta egy sáv az előbeállítások színeiben, Komfort, Eco és Távol a hőmérsékletükkel, szerkesztett időpontok, egy nap másolása más napokra, az ütemterv be- vagy kikapcsolása."
+    "schedule": "Egy szoba fűtési hete a Home Assistant Ütemezés segédjén: naponta egy sáv az előbeállítások színeiben, Komfort, Eco és Távol a hőmérsékletükkel, szerkesztett időpontok, egy nap másolása más napokra, az ütemterv be- vagy kikapcsolása.",
+    "stack": "Bármilyen kártyák egy blokkban, egy felületen: egymás alatt vagy egymás mellett, köztük távolság nélkül."
   },
   "chart-card": {
     "title": "Diagram",
@@ -3930,5 +3932,15 @@
     "on_map_helper": "Üresen: megjelenik a térképen",
     "preset_tap_helper": "Üresen: azt takarítja, amit megnevez. A saját művelet a számait [[selection]], [[point_x]], [[point_y]] és [[repeats]] formában kapja, vagy a térképen kiválasztottakat, ha semmit sem nevez meg",
     "preset_hold_helper": "Üresen: megjelenik a térképen"
+  },
+  "stack": {
+    "editor.direction": "Irány",
+    "editor.o_column": "Egymás alatt",
+    "editor.o_row": "Egymás mellett",
+    "editor.weights": "Rész a szélességből",
+    "editor.weights_helper": "2 1: az első kétszer olyan széles",
+    "editor.wrap": "Legkeskenyebb kártya egy sorban (px)",
+    "editor.wrap_helper": "Keskenyebben: egymás alatt",
+    "editor.keep_cards": "Minden kártya megtartja a saját felületét"
   }
 }

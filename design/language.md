@@ -169,8 +169,8 @@ through, blurred by default.
   card a person set to none must show none. What stays is what draws on it: its words and circles, its hairline (a
   card without its border, nothing round it), and the solid parts above (a lit tile stays the light's colour). A card
   may ask its own blur over the house's (`card_blur`): off at any opacity, or on at 0 % for a pane of frost with no
-  tint of its own. A card held by another's surface (an Expander's, a Swipe's, the sidebar's) never blurs itself: the
-  holder does, at its own opacity. A device in Lite blurs nothing, whatever a card asks.
+  tint of its own. A card held by another's surface (an Expander's, a Swipe's, a Stack's, the sidebar's) never blurs
+  itself: the holder does, at its own opacity. A device in Lite blurs nothing, whatever a card asks.
 - **Never see-through**: Fluvy's own pages (Activity, History, the panel), the screensaver's clock and the dashboard's
   own on the page — the greeting, a heading, the chips card's tabs (1.16: controls on the page, with no surface or
   card colour of their own; a pill under the finger stays solid, as on a see-through card). Home Assistant's cards
@@ -4733,6 +4733,59 @@ pages in view and the next one on each side hold their cards.
 - Its chunk is its own (`swipe`, which reaches the Expander's for `held.ts`), its editor with the Expander's
   (`expander-editor`): every page carries only its name, its height and the figures that height is counted with
   (`swipe-family.ts`).
+
+## Stack (1.27, #275)
+
+The Stack card joins any cards into one block, with no gap of the page between them (#275, asked by @SentinelXS:
+the electricity cards that show one thing from several angles, the locks of a door): Home Assistant's stacks drawn
+as one card of Fluvy's, its radius and its hairline, in place of a stack of another maker whose `ha-card` is not the
+theme's.
+
+- **One surface (the default).** Its cards stand on the card's surface and draw none of their own, held as the
+  Expander holds them (`held.ts`: Home Assistant's own wrapper, so any card works, with its own `visibility`; a card
+  of Fluvy's turns its padding out, one of Home Assistant's is turned out by what it pads its content by, what Home
+  Assistant draws as a tile keeps a tile's surface). They stand in the card's column and follow one another 16 apart,
+  the rhythm a card's own parts have, so the block reads as one card. `divider: true` sets a hairline between them,
+  in the middle of 40 (a card's 20 on each side of it, as the Expander's), across the column; `gap` sets that room
+  (on the 4 grid, 64 at most). What one hides by its conditions leaves no room and no hairline: the hairline stands
+  before each card but the first that shows.
+- **Side by side (`direction: row`).** The cards share the column by their `weights` (`[2, 1]`, or "2 1" as the
+  editor writes it; 1 where it says none), the hairline down between them, as tall as the row. Where the narrowest
+  card would be narrower than `wrap` (148 by default, the Expander's least width: half a phone's section) the row is
+  a column, so a phone never draws slivers: two side by side on a phone, three only from a wider column. A card that
+  hides gives its share to those that show.
+- **Each its own surface (`keep_cards: true`).** The cards keep their surfaces, their colours and their opacity, and
+  the stack draws none: it joins them, square where they meet, one hairline between two (the first pixel of the card
+  after it, down the row in a row) and one round them all, the block's corners the card's (20). A card of Fluvy's is
+  built without its own border, whose place the block's hairlines take; `card_border: false` takes them all. Side by
+  side, each card of Fluvy's fills its place (the base's `fill`), so a shorter card's surface reaches the block's
+  foot and the block has no hole. The room between the cards and the divider are a surface's and are not offered.
+- **A head.** A `title` gives it a head, as the Rounds card's: its circle (`icon`, `tone`), the title and its line
+  (`subtitle`), the head's own actions where the config gives it some; under it the first card, 16 below (40 with a
+  hairline between). Over joined cards the head stands on the page, in the page's ink. A head left with nothing in
+  it (#259) is read aloud alone.
+- **Nested.** A stack in a stack is held as any card: a row of two gauges under a flow, on one surface. Each writes
+  its own columns, so the inner one never takes the outer row's.
+- **Colour.** `tone` is the circle's; `color` is the card's, and the accent of the cards of Fluvy's it holds that name
+  none; `card_color`, `card_opacity` (see-through: one blur, its cards draw no box) and `card_border` are the
+  surface's. Joined, the wash and the opacity are each card's own.
+- **Heights** are the config's: its cards as each declares itself (with the house, where the automatic dashboard
+  reads them so), one under another with the room between them, or the tallest of a row where a 360 column holds
+  it; on the surface a card's padding is the surface's, and what stands on the page or a row keeps the surface's
+  padding round it past its own (`onSurface`); a card of another maker counts as a head. Over them its head, 44 and
+  the room under it. A masonry view counts that height in rows of 50; a section gives it all twelve columns, six at
+  least, and a card given more height than it takes (a section's row) gives it to its cards.
+- **Hidden, previewed, empty.** Every card hidden, the stack hides, as Home Assistant's stacks do, and comes back
+  with the first that shows. Its cards are told the editor's preview. With no cards yet it says so in one quiet line.
+- **Editor.** Fluvy's form: the title, and the head's icon, line, circle and actions once there is one; the
+  direction and `keep_cards`; the shares and the least width for a row of two cards at least; the hairline and the
+  room between cards, and the surface's wash, opacity and blur, on one surface; the colours. Under it the cards in
+  Home Assistant's stack editor, a tab a card ("Cards"), the Expander's own editor with its one list; the code field
+  where that editor is not to be had.
+- Its chunk is its own (`stack`, which reaches the Expander's for `held.ts`), its editor with the Expander's
+  (`expander-editor`): every page carries only its name, its height and the figures that height is counted with
+  (`stack-family.ts`). What a holder says to the cards it holds is one sheet (`heldStyles`) the Expander, the Swipe
+  card, the Stack card and a dashboard's sidebar share.
 
 ## Groups by room (1.21)
 

@@ -42,7 +42,7 @@ pnpm build
 ```
 
 The bundle is one ES module, `fluvy.js`, that imports `chunks/core-<hash>.js` (everything a page needs) and fetches
-`chunks/{activity,history,details-history,panel,customise,sidebar-editor,pages,words,strategy,house-heights,wall,weather,calendar,media,chart,chart-card,energy-period,energy,history-bars-readings,devices,cameras-sheet,appliances,appliance-art,automations,automations-sheet,alerts,alerts-sheet,template,web,rounds,thermostats,rooms,about,expander,expander-editor,swipe,sidebar,slider,cover,vacuum,ring,vacuum-drive,vacuum-map,climate,remote,app-logos,vehicle,schedule,schedule-sheet,details,items,items-sheet,lights-colour,lights-rows,hello-more,fold,light-colour,quick-actions,editor,fields,forms,view-icons,glass,quiet,exact,thresholds,round-gauge,number-controls,ha-map,slider-styles,switch-styles,background,dock,groups,icons,icons-appliances,icons-levels,icons-energy,icons-devices,icons-climate,icons-safety,icons-outdoor,icons-home,icons-rooms,levels,glyphs-rooms,shared,lang-*,shell-dialogs}-<hash>.js`
+`chunks/{activity,history,details-history,panel,customise,sidebar-editor,pages,words,strategy,house-heights,wall,weather,calendar,media,chart,chart-card,energy-period,energy,history-bars-readings,devices,cameras-sheet,appliances,appliance-art,automations,automations-sheet,alerts,alerts-sheet,template,web,rounds,thermostats,rooms,about,expander,expander-editor,swipe,stack,sidebar,slider,cover,vacuum,ring,vacuum-drive,vacuum-map,climate,remote,app-logos,vehicle,schedule,schedule-sheet,details,items,items-sheet,lights-colour,lights-rows,hello-more,fold,light-colour,quick-actions,editor,fields,forms,view-icons,glass,quiet,exact,thresholds,round-gauge,number-controls,ha-map,slider-styles,switch-styles,background,dock,groups,icons,icons-appliances,icons-levels,icons-energy,icons-devices,icons-climate,icons-safety,icons-outdoor,icons-home,icons-rooms,levels,glyphs-rooms,shared,lang-*,shell-dialogs}-<hash>.js`
 on demand — the Activity page, the History page, our history in Home Assistant's details dialog (the first time a dialog
 shows it), the settings panel (and Customise, the first time one of its dashboards is customised; a dashboard's
 sidebar, the first time its section is opened), what they
@@ -114,8 +114,9 @@ budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 | `rooms` | 8 KB | the Rooms card (1.23, #225): its card, what finds the dashboard the house's rooms open on, its English; its rounds are the quick actions', the rooms' glyphs their set's |
 | `about` | 5 KB | what each card is (1.22, #193): the line the card picker's search reads and Customise's list says under each name, in English; fetched as the bundle starts, with the families |
 | `expander` | 8 KB | the Expander card, what holds the cards it folds, what remembers how it was left, its English |
-| `expander-editor` | 4 KB | the Expander card's editor: its form, Home Assistant's stack editor under it; the Swipe card's, built on it |
+| `expander-editor` | 4 KB | the Expander card's editor: its form, Home Assistant's stack editor under it; the Swipe card's and the Stack card's, built on it |
 | `swipe` | 8 KB | the Swipe card (1.22, #206): what remembers where it was left, what a finger's drag is theirs on, its English; it holds its cards with the Expander's chunk |
+| `stack` | 4 KB | the Stack card (1.27, #275) and its English; it holds its cards with the Expander's chunk |
 | `sidebar` | 10 KB | a dashboard's own sidebar (1.21, #187): the element beside the views, what reads `fluvy_sidebar:` and puts it in Home Assistant's view row, its English; fetched by the first dashboard whose configuration asks for one |
 | `slider` | 8 KB | the Slider card on the tile's, its English |
 | `cover` | 8 KB | the Cover card: the blind's, the garage door's, the gate's and the valve's (1.22: it left core), the tilt's slats, its presets, its numbers turned round (#203) |

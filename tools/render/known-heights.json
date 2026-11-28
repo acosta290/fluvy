@@ -405,6 +405,21 @@
       "reason": "at rest, failed, finished or heating the job is not drawn: the printing height is reserved (the on height)"
     },
     {
+      "frame": "gallery/stack",
+      "tag": "fluvy-stack-card",
+      "declared": 540,
+      "drawn": 464,
+      "reason": "its two gauges side by side: a ring is drawn to its column, half of it here, smaller than at the 360 its declaration counts it at"
+    },
+    {
+      "frame": "gallery/stack",
+      "tag": "fluvy-stack-card",
+      "n": 2,
+      "declared": 324,
+      "drawn": 248,
+      "reason": "its two gauges side by side: a ring is drawn to its column, half of it here, smaller than at the 360 its declaration counts it at"
+    },
+    {
       "frame": "history-bars/#44 · a monthly rain gauge",
       "tag": "fluvy-history-bars-card",
       "declared": 484,
@@ -822,6 +837,50 @@
       "declared": 84,
       "drawn": 428,
       "reason": "show_brightness: when_on with its light on (#124): the card grows from the head it declares as the light turns on, the person's choice; its grid row is auto, so the cards under it move with it"
+    },
+    {
+      "frame": "stack/A card that hides",
+      "tag": "fluvy-stack-card",
+      "declared": 564,
+      "drawn": 376,
+      "reason": "the guest room’s lamp is counted while its conditions hide it (live): the config cannot say when it shows"
+    },
+    {
+      "frame": "stack/Electricity · one block",
+      "tag": "fluvy-stack-card",
+      "declared": 540,
+      "drawn": 464,
+      "reason": "its two gauges side by side: a ring is drawn to its column, half of it here, smaller than at the 360 its declaration counts it at"
+    },
+    {
+      "frame": "stack/Electricity · one block",
+      "tag": "fluvy-stack-card",
+      "n": 2,
+      "declared": 324,
+      "drawn": 248,
+      "reason": "its two gauges side by side: a ring is drawn to its column, half of it here, smaller than at the 360 its declaration counts it at"
+    },
+    {
+      "frame": "stack/Electricity · see-through",
+      "tag": "fluvy-stack-card",
+      "declared": 540,
+      "drawn": 464,
+      "reason": "its two gauges side by side: a ring is drawn to its column, half of it here, smaller than at the 360 its declaration counts it at"
+    },
+    {
+      "frame": "stack/Electricity · see-through",
+      "tag": "fluvy-stack-card",
+      "n": 2,
+      "declared": 324,
+      "drawn": 248,
+      "reason": "its two gauges side by side: a ring is drawn to its column, half of it here, smaller than at the 360 its declaration counts it at"
+    },
+    {
+      "frame": "stack/Home Assistant’s cards on its surface",
+      "tag": "fluvy-stack-card",
+      "declared": 252,
+      "drawn": 360,
+      "reason": "Home Assistant’s own cards declare no height: each is counted as a head (an entities card’s title and rows, a tile)"
     },
     {
       "frame": "storage/From the Energy dashboard",

@@ -538,6 +538,55 @@ export const GALLERY: Readonly<Record<string, Example>> = {
     layout: 'style',
     variants: { plain: {} },
   },
+  'fluvy-stack-card': {
+    config: {
+      type: 'custom:fluvy-stack-card',
+      divider: true,
+      cards: [
+        {
+          type: 'custom:fluvy-energy-flow-card',
+          title: 'Electricity',
+          sources: [{ type: 'grid', power: 'sensor.bk_grid' }],
+        },
+        {
+          type: 'custom:fluvy-stack-card',
+          direction: 'row',
+          cards: [
+            {
+              type: 'custom:fluvy-gauge-card',
+              entity: 'sensor.bk_voltage_in',
+              label: 'Incoming',
+              min: 180,
+              max: 260,
+              show_stats: false,
+              show_icon: 'never',
+              name_lines: 0,
+              thresholds: [
+                { value: 207, below: true, tone: 'warning', label: 'Low' },
+                { value: 207, color: 'orange', label: 'Normal' },
+                { value: 244, tone: 'warning', label: 'High' },
+              ],
+            },
+            {
+              type: 'custom:fluvy-gauge-card',
+              entity: 'sensor.bk_voltage_house',
+              label: 'House',
+              min: 180,
+              max: 260,
+              show_stats: false,
+              show_icon: 'never',
+              name_lines: 0,
+              thresholds: [
+                { value: 207, below: true, tone: 'warning', label: 'Low' },
+                { value: 207, color: 'blue', label: 'Normal' },
+                { value: 244, tone: 'warning', label: 'High' },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  },
   'fluvy-web-card': {
     config: {
       type: 'custom:fluvy-web-card',

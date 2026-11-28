@@ -722,7 +722,8 @@
     "rounds": "将任意实体显示为圆形按钮，开启时点亮：轻点切换可以放心切换的设备，长按打开详情，还可加一个标题，说明有多少个已开启。",
     "rooms": "一张卡片显示所有房间：每个房间的图标、名称、温度和湿度，末尾是它的快捷操作；轻点打开房间页面。",
     "thermostats": "将全屋或某个房间的所有温控器放在一张卡片中：每个房间的温度、运行状态、预设与目标温度、圆形按钮和可选的 − 与 +，以及全屋的“全部关闭”和预设。",
-    "schedule": "基于 Home Assistant 计划辅助元素的房间供暖周计划：每天一条按预设着色的时间线，舒适、节能和离开及其温度，编辑时段，将某天复制到其他日子，开启或关闭计划。"
+    "schedule": "基于 Home Assistant 计划辅助元素的房间供暖周计划：每天一条按预设着色的时间线，舒适、节能和离开及其温度，编辑时段，将某天复制到其他日子，开启或关闭计划。",
+    "stack": "把任意卡片合成一块，放在同一个底面上：上下排列或并排，中间不留间隙。"
   },
   "chart-card": {
     "title": "图表",
@@ -1649,7 +1650,8 @@
     "rounds": "圆形按钮",
     "rooms": "房间",
     "thermostats": "温控器列表",
-    "schedule": "供暖计划"
+    "schedule": "供暖计划",
+    "stack": "堆叠"
   },
   "alarm": {
     "arm_home": "在家布防",
@@ -3930,5 +3932,15 @@
     "on_map_helper": "留空：绘制在地图上",
     "preset_tap_helper": "留空：清扫其指定的位置。自定义动作会以 [[selection]]、[[point_x]]、[[point_y]] 和 [[repeats]] 获得其数值；未指定时则使用在地图上选定的数值",
     "preset_hold_helper": "留空：在地图上显示"
+  },
+  "stack": {
+    "editor.direction": "方向",
+    "editor.o_column": "上下排列",
+    "editor.o_row": "并排",
+    "editor.weights": "宽度占比",
+    "editor.weights_helper": "2 1：第一张宽一倍",
+    "editor.wrap": "并排时卡片最小宽度（px）",
+    "editor.wrap_helper": "更窄时上下排列",
+    "editor.keep_cards": "每张卡片保留自己的底面"
   }
 }

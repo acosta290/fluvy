@@ -194,6 +194,7 @@ export const SECTIONS: ReadonlyArray<readonly [title: string, tags: readonly str
       'fluvy-heading-card',
       'fluvy-expander-card',
       'fluvy-swipe-card',
+      'fluvy-stack-card',
       'fluvy-web-card',
     ],
   ],

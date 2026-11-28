@@ -637,6 +637,18 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'slider.max': 'The top of the slider, in the entity’s unit.',
   'slider.min': 'The bottom of the slider, in the entity’s unit.',
   'slider.tint': 'When the card shows its colour on its surface.',
+  'stack.cards': 'The cards it joins into one block, in their order: any card, Fluvy’s or not.',
+  'stack.direction':
+    'Stands its cards one under another, or side by side while the width holds them.',
+  'stack.divider': 'Draws a hairline between its cards: across a column, down a row.',
+  'stack.gap': 'The room between its cards, in pixels; the hairline stands in its middle.',
+  'stack.keep_cards':
+    'Leaves each card its own surface, joined to the next with no gap; off, they stand on the stack’s one surface.',
+  'stack.title': 'A head over its cards with this title; without one, the cards stand alone.',
+  'stack.weights':
+    'Each card’s share of a row’s width, in their order ("2 1" makes the first twice as wide); equal where left out.',
+  'stack.wrap':
+    'The least width a card keeps in a row, in pixels; narrower, the cards stand one under another.',
   'stat-tiles.columns': 'How many tiles stand in a row.',
   'stat-tiles.entity': 'An entity whose value stands large over the tiles.',
   'template.name_lines':

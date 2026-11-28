@@ -43,7 +43,7 @@ import { Card, type CardEditor } from '../shared/base.js';
 import { toneOf } from '../shared/colour.js';
 import { counted, onOfShort } from '../shared/counted.js';
 import { holds, statesOf, type ShowWhen } from '../shared/lists.js';
-import { hold, type Held } from './held.js';
+import { heldStyles, hold, type Held } from './held.js';
 import { expanderKey, keep, recall, REMEMBER, type Remember } from './memory.js';
 
 const s = strings('expander');
@@ -346,28 +346,14 @@ export class FluvyExpanderCard extends Card<ExpanderCardConfig> {
       .ex-plain .ex-clip > .ex-cards {
         padding-top: var(--ex-gap);
       }
-      /* on the surface the fold reaches its edges, and what it holds stands in the head's column: a card of Fluvy's
-         draws no surface (--fv-held) and turns its own padding out (--fv-held-bleed: every side alike, but the side of
-         a head's round, which renderHeadCards says), one of Home Assistant's wears none (--ha-card-*); what stood on
-         the page there stands on the card, in the card's inks */
+      /* on the surface the fold reaches its edges, and what it holds stands in the head's column, drawing no surface
+         of its own (heldStyles: its padding turned out every side alike, but the side of a head's round, which
+         renderHeadCards says) */
       .ex-card > .ex-body {
         margin: 0 -${PADDING}px;
       }
       .ex-card .ex-clip > .ex-cards {
         padding: calc(var(--ex-gap) / 2) ${PADDING}px ${PADDING}px;
-      }
-      .ex-card .ex-cards {
-        --fv-held: none;
-        --fv-held-bleed: -1;
-        --fv-held-bleed-start: initial;
-        --fv-held-bleed-end: initial;
-        --ha-card-background: transparent;
-        --ha-card-border-width: 0px;
-        --ha-card-box-shadow: none;
-        --ha-card-backdrop-filter: none;
-        --ha-card-border-radius: var(--fluvy-radius-control);
-        --fluvy-page-ink: initial;
-        --fluvy-page-ink-2: initial;
       }
       /* a hairline over each card, in the middle of the room above it: under the head, and between the cards; none
          over the first row of a head's cards, which the surface's edge is over */
@@ -386,25 +372,11 @@ export class FluvyExpanderCard extends Card<ExpanderCardConfig> {
       .ex-card ::slotted(.ex-first)::before {
         content: none;
       }
-      /* a card that is not Fluvy's keeps its own padding: turned out as far as that — Home Assistant's 16, as most
-         have it, less above and below, where a header has less to give; what one of its own cards pads its content
-         by instead, where held.ts knows it (on the wrapper itself, over these) */
-      .ex-card ::slotted(.ex-other) {
-        --ex-x: 16px;
-        --ex-y: 12px;
-        margin: calc(-1 * var(--ex-y)) calc(-1 * var(--ex-x));
-      }
+      /* over a card that is not Fluvy's, which is turned out by its own padding, the hairline stays in the column */
       .ex-card ::slotted(.ex-other)::before {
         top: calc(var(--ex-y) - var(--ex-gap) / 2);
         left: var(--ex-x);
         right: var(--ex-x);
-      }
-      /* what Home Assistant draws as a tile keeps its surface, a tile of Fluvy's: its fill, its hairline, its corners */
-      .ex-card ::slotted(.ex-tile) {
-        --ha-card-background: var(--fluvy-card);
-        --ha-card-border-width: 1px;
-        --ha-card-border-color: var(--fluvy-edge, var(--fluvy-border));
-        --ha-card-border-radius: var(--fluvy-radius-lg);
       }
       .ex-empty {
         grid-column: 1 / -1;
@@ -466,6 +438,7 @@ export class FluvyExpanderCard extends Card<ExpanderCardConfig> {
         }
       }
     `,
+    heldStyles(css`.ex-card .ex-cards`),
   ];
 
   static override properties = {

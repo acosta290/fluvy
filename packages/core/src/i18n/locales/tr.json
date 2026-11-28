@@ -2170,7 +2170,8 @@
     "rounds": "Herhangi bir varlık yuvarlak düğme olarak, açıkken her biri yanar: dokunmak güvenle değiştirilebileni açıp kapatır, basılı tutmak ayrıntıları açar; isteğe bağlı bir başlık kaç tanesinin açık olduğunu söyler.",
     "rooms": "Tüm odalar tek kartta: her odanın simgesi, adı, sıcaklığı ve nemi, sonunda da hızlı eylemleri; dokunmak odanın sayfasını açar.",
     "thermostats": "Evin ya da bir odanın tüm termostatları tek kartta: her odanın sıcaklığı, ne yaptığı, ön ayarı ve hedefi, yuvarlak düğmeler ve isteğe bağlı − ve +, tüm ev için Tümünü kapat ve ön ayarlarla.",
-    "schedule": "Bir odanın ısıtma haftası, Home Assistant’ın zamanlama yardımcısında: ön ayarların renklerinde günde bir çizgi, sıcaklıklarıyla Konfor, Eko ve Dışarıda, düzenlenen saatler, diğer günlere kopyalanan bir gün, planı açıp kapatma."
+    "schedule": "Bir odanın ısıtma haftası, Home Assistant’ın zamanlama yardımcısında: ön ayarların renklerinde günde bir çizgi, sıcaklıklarıyla Konfor, Eko ve Dışarıda, düzenlenen saatler, diğer günlere kopyalanan bir gün, planı açıp kapatma.",
+    "stack": "Herhangi kartlar tek yüzeyde tek blok olarak: alt alta ya da yan yana, aralarında boşluk olmadan."
   },
   "time": {
     "minutes_ago": "{n} dk önce",
@@ -2650,7 +2651,8 @@
     "rounds": "Yuvarlak düğmeler",
     "rooms": "Odalar",
     "thermostats": "Termostatlar",
-    "schedule": "Isıtma planı"
+    "schedule": "Isıtma planı",
+    "stack": "Yığın"
   },
   "appliance": {
     "kind_washer": "Çamaşır makinesi",
@@ -3930,5 +3932,15 @@
     "on_map_helper": "Boşsa: haritada çizilir",
     "preset_tap_helper": "Boşsa: adını verdiği yeri temizler. Kendi eyleminiz sayılarını [[selection]], [[point_x]], [[point_y]] ve [[repeats]] olarak alır; hiçbir şey belirtmiyorsa haritada seçilenleri alır",
     "preset_hold_helper": "Boşsa: haritada gösterilir"
+  },
+  "stack": {
+    "editor.direction": "Yön",
+    "editor.o_column": "Alt alta",
+    "editor.o_row": "Yan yana",
+    "editor.weights": "Genişlik payı",
+    "editor.weights_helper": "2 1: ilki iki kat geniş",
+    "editor.wrap": "Bir satırdaki en dar kart (px)",
+    "editor.wrap_helper": "Daha dar: alt alta",
+    "editor.keep_cards": "Her kart kendi yüzeyini korur"
   }
 }

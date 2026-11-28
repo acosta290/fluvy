@@ -2170,7 +2170,8 @@
     "rounds": "Willekeurige entiteiten als ronde knoppen, elk verlicht zolang hij aan is: een tik schakelt wat veilig te schakelen is, ingedrukt houden opent de details, met een optionele kop die zegt hoeveel er aan zijn.",
     "rooms": "Alle kamers in één kaart: van elke kamer het pictogram, de naam, de temperatuur en de luchtvochtigheid, en aan het eind de snelle acties; een tik opent de pagina van de kamer.",
     "thermostats": "Alle thermostaten van het huis of een ruimte op één kaart: de temperatuur van elke kamer, wat hij doet, zijn preset en zijn doel, ronde knoppen en naar keuze − en +, met Alles uit en de presets voor het hele huis.",
-    "schedule": "De verwarmingsweek van een kamer op de schemahelper van Home Assistant: een lijn per dag in de kleuren van de voorinstellingen, Comfort, Eco en Afwezig met hun temperaturen, tijden bewerkt, een dag naar andere gekopieerd, het schema aan of uit."
+    "schedule": "De verwarmingsweek van een kamer op de schemahelper van Home Assistant: een lijn per dag in de kleuren van de voorinstellingen, Comfort, Eco en Afwezig met hun temperaturen, tijden bewerkt, een dag naar andere gekopieerd, het schema aan of uit.",
+    "stack": "Willekeurige kaarten als één blok op één vlak: onder elkaar of naast elkaar, zonder ruimte ertussen."
   },
   "time": {
     "minutes_ago": "{n} min geleden",
@@ -2650,7 +2651,8 @@
     "rounds": "Ronde knoppen",
     "rooms": "Kamers",
     "thermostats": "Thermostaten",
-    "schedule": "Verwarmingsschema"
+    "schedule": "Verwarmingsschema",
+    "stack": "Stapel"
   },
   "appliance": {
     "kind_washer": "Wasmachine",
@@ -3930,5 +3932,15 @@
     "on_map_helper": "Leeg: wordt op de kaart getekend",
     "preset_tap_helper": "Leeg: maakt schoon wat hij noemt. Een eigen actie krijgt zijn getallen als [[selection]], [[point_x]], [[point_y]] en [[repeats]], of die op de kaart zijn gekozen als hij niets noemt",
     "preset_hold_helper": "Leeg: wordt op de kaart getoond"
+  },
+  "stack": {
+    "editor.direction": "Richting",
+    "editor.o_column": "Onder elkaar",
+    "editor.o_row": "Naast elkaar",
+    "editor.weights": "Aandeel van de breedte",
+    "editor.weights_helper": "2 1: de eerste twee keer zo breed",
+    "editor.wrap": "Smalste kaart in een rij (px)",
+    "editor.wrap_helper": "Smaller: onder elkaar",
+    "editor.keep_cards": "Elke kaart houdt zijn eigen vlak"
   }
 }

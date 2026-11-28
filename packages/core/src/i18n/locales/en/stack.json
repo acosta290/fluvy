@@ -1,0 +1,12 @@
+{
+  "stack": {
+    "editor.direction": "Direction",
+    "editor.o_column": "One under another",
+    "editor.o_row": "Side by side",
+    "editor.weights": "Share of the width",
+    "editor.weights_helper": "2 1: the first twice as wide",
+    "editor.wrap": "Narrowest card in a row (px)",
+    "editor.wrap_helper": "Narrower: one under another",
+    "editor.keep_cards": "Each card keeps its own surface"
+  }
+}

@@ -93,7 +93,12 @@ In YAML a card is `type: custom:fluvy-<name>-card` plus the entity or entities i
 <tbody><tr>
 <td align="center" valign="top" width="33%"><a href="expander.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../images/cards/thumbs/expander-dark.webp"><img src="../images/cards/thumbs/expander-light.webp" width="280" alt=""></picture><br><b>Expander</b></a><br>Any cards folded away under a head: a tap opens them, on one surface or each on its own.</td>
 <td align="center" valign="top" width="33%"><a href="swipe.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../images/cards/thumbs/swipe-dark.webp"><img src="../images/cards/thumbs/swipe-light.webp" width="280" alt=""></picture><br><b>Swipe</b></a><br>Any cards, one a page, turned by a swipe or the page marks under them: side by side on a wide screen, round from the last to the first.</td>
+<td align="center" valign="top" width="33%"><a href="stack.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../images/cards/thumbs/stack-dark.webp"><img src="../images/cards/thumbs/stack-light.webp" width="280" alt=""></picture><br><b>Stack</b></a><br>Any cards as one block on one surface: one under another or side by side, with no gap between them.</td>
+</tr></tbody>
+<tbody><tr>
 <td align="center" valign="top" width="33%"><a href="web.md"><picture><source media="(prefers-color-scheme: dark)" srcset="../images/cards/thumbs/web-dark.webp"><img src="../images/cards/thumbs/web-light.webp" width="280" alt=""></picture><br><b>Web page</b></a><br>A web page on a plate — a map, a chart, a site of your own — under a head, in a frame or bare; sandboxed as Home Assistant’s iframe card is.</td>
+<td align="center" valign="top" width="33%"></td>
+<td align="center" valign="top" width="33%"></td>
 </tr></tbody>
 </table>
 

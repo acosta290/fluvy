@@ -42,9 +42,9 @@ entity: light.living_room_lamp
   are the house's ([settings panel](settings-panel.md#cards)).
 - **A card at 0 %** is clear: nothing of it is frosted, whatever the house's blur, so only its words, its circles and
   its hairline stand on the view (`card_border: false` takes the hairline too). A lit tile and a light card lit in its
-  light's colour stay solid, and the cards an [Expander](cards/expander.md), a [Swipe](cards/swipe.md) card or a
-  [sidebar](sidebar.md) holds wear its surface, not their own. `card_blur: true` frosts a card at any opacity, 0
-  included; a device in Lite blurs nothing.
+  light's colour stay solid, and the cards an [Expander](cards/expander.md), a [Swipe](cards/swipe.md) card, a
+  [Stack](cards/stack.md) card or a [sidebar](sidebar.md) holds wear its surface, not their own. `card_blur: true`
+  frosts a card at any opacity, 0 included; a device in Lite blurs nothing.
 
 ```yaml
 type: custom:fluvy-room-card

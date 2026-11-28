@@ -49,6 +49,7 @@ import { COLOURED, dims } from './shared/light.js';
 import { headLines } from './shared/head-lines.js';
 import type { NameOf } from './shared/heights.js';
 import { statTilesHeight, type StatTilesCardConfig } from './stat-tiles/stat-tiles-card.js';
+import { stackHeight } from './stack-family.js';
 import { swipeHeight } from './swipe-family.js';
 import type { ThermostatCardConfig } from './thermostat/thermostat-card.js';
 import { tilesHeight, type TilesCardConfig } from './tiles/tiles-card.js';
@@ -390,6 +391,10 @@ const rooms = (config: LovelaceCardConfig, hass: HomeAssistant): number =>
 const swipe = (config: LovelaceCardConfig, hass: HomeAssistant): number =>
   swipeHeight(config, (card, fallback) => houseHeightOf(card, fallback, hass));
 
+/** The cards a stack card holds, each counted with the house: their sum, or the tallest of its row. */
+const stack = (config: LovelaceCardConfig, hass: HomeAssistant): number =>
+  stackHeight(config, (card, fallback) => houseHeightOf(card, fallback, hass));
+
 /** A card's height counted with the house; its config is the card's own. */
 type HouseHeight = (config: never, hass: HomeAssistant) => number;
 
@@ -425,6 +430,7 @@ const HOUSE: ReadonlyMap<string, HouseHeight> = new Map<string, HouseHeight>([
   ['fluvy-appliance-card', applianceHouseHeight],
   ['fluvy-appliances-card', appliancesHouseHeight],
   ['fluvy-swipe-card', swipe],
+  ['fluvy-stack-card', stack],
 ]);
 
 /**

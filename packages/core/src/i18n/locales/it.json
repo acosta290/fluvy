@@ -2170,7 +2170,8 @@
     "rounds": "Qualsiasi entità come pulsante tondo, acceso finché è attivo: un tocco commuta ciò che si può commutare senza rischi, una pressione prolungata ne apre i dettagli, con un’intestazione facoltativa che dice quanti sono accesi.",
     "rooms": "Tutte le stanze in una scheda: l’icona, il nome, la temperatura e l’umidità di ciascuna e le sue azioni rapide in fondo; un tocco apre la pagina della stanza.",
     "thermostats": "Tutti i termostati della casa o di una stanza in una scheda: la temperatura di ogni stanza, cosa sta facendo, la sua preimpostazione e il suo obiettivo, pulsanti tondi e, a scelta, − e +, con Spegni tutto e le preimpostazioni per tutta la casa.",
-    "schedule": "La settimana di riscaldamento di una stanza sull’aiutante Programmazione di Home Assistant: una linea al giorno nei colori dei suoi preset, Comfort, Eco e Fuori casa con le loro temperature, orari modificati, un giorno copiato su altri, il programma acceso o spento."
+    "schedule": "La settimana di riscaldamento di una stanza sull’aiutante Programmazione di Home Assistant: una linea al giorno nei colori dei suoi preset, Comfort, Eco e Fuori casa con le loro temperature, orari modificati, un giorno copiato su altri, il programma acceso o spento.",
+    "stack": "Qualsiasi scheda come un unico blocco su un’unica superficie: una sotto l’altra o affiancate, senza spazio tra loro."
   },
   "time": {
     "minutes_ago": "{n} min fa",
@@ -2650,7 +2651,8 @@
     "rounds": "Pulsanti tondi",
     "rooms": "Stanze",
     "thermostats": "Termostati",
-    "schedule": "Programma riscaldamento"
+    "schedule": "Programma riscaldamento",
+    "stack": "Pila"
   },
   "appliance": {
     "kind_washer": "Lavatrice",
@@ -3930,5 +3932,15 @@
     "on_map_helper": "Vuoto: disegnata sulla mappa",
     "preset_tap_helper": "Vuoto: pulisce ciò che indica. Una tua azione riceve i suoi numeri come [[selection]], [[point_x]], [[point_y]] e [[repeats]], o quelli scelti sulla mappa se non indica nulla",
     "preset_hold_helper": "Vuoto: viene mostrata sulla mappa"
+  },
+  "stack": {
+    "editor.direction": "Direzione",
+    "editor.o_column": "Una sotto l’altra",
+    "editor.o_row": "Affiancate",
+    "editor.weights": "Quota della larghezza",
+    "editor.weights_helper": "2 1: la prima larga il doppio",
+    "editor.wrap": "Scheda più stretta in una riga (px)",
+    "editor.wrap_helper": "Più stretta: una sotto l’altra",
+    "editor.keep_cards": "Ogni scheda mantiene la propria superficie"
   }
 }

@@ -2170,7 +2170,8 @@
     "rounds": "N’importe quelles entités en boutons ronds, chacun allumé tant qu’il est actif : un appui bascule ce qui peut l’être sans risque, un appui long ouvre ses détails, avec un en-tête facultatif qui dit combien sont allumés.",
     "rooms": "Toutes les pièces dans une carte : l’icône, le nom, la température et l’humidité de chacune, et ses actions rapides au bout ; un appui ouvre la page de la pièce.",
     "thermostats": "Tous les thermostats de la maison ou d’une pièce sur une carte : la température de chaque pièce, ce que fait chacun, son préréglage et sa consigne, des boutons ronds et, au choix, − et +, avec Tout éteindre et les préréglages pour toute la maison.",
-    "schedule": "La semaine de chauffage d’une pièce sur l’entrée Planification de Home Assistant : une ligne par jour aux couleurs de ses préréglages, Confort, Éco et Absent avec leurs températures, ses horaires modifiés, un jour copié sur d’autres, le programme activé ou non."
+    "schedule": "La semaine de chauffage d’une pièce sur l’entrée Planification de Home Assistant : une ligne par jour aux couleurs de ses préréglages, Confort, Éco et Absent avec leurs températures, ses horaires modifiés, un jour copié sur d’autres, le programme activé ou non.",
+    "stack": "N’importe quelles cartes en un seul bloc sur une seule surface : l’une sous l’autre ou côte à côte, sans espace entre elles."
   },
   "time": {
     "minutes_ago": "il y a {n} min",
@@ -2650,7 +2651,8 @@
     "rounds": "Boutons ronds",
     "rooms": "Pièces",
     "thermostats": "Thermostats",
-    "schedule": "Programme de chauffage"
+    "schedule": "Programme de chauffage",
+    "stack": "Pile"
   },
   "appliance": {
     "kind_washer": "Lave-linge",
@@ -3930,5 +3932,15 @@
     "on_map_helper": "Vide : tracé sur la carte",
     "preset_tap_helper": "Vide : il nettoie ce qu’il nomme. Une action à vous reçoit ses nombres dans [[selection]], [[point_x]], [[point_y]] et [[repeats]], ou ceux choisis sur la carte s’il ne nomme rien",
     "preset_hold_helper": "Vide : il est montré sur la carte"
+  },
+  "stack": {
+    "editor.direction": "Direction",
+    "editor.o_column": "L’une sous l’autre",
+    "editor.o_row": "Côte à côte",
+    "editor.weights": "Part de la largeur",
+    "editor.weights_helper": "2 1 : la première deux fois plus large",
+    "editor.wrap": "Carte la plus étroite d’une rangée (px)",
+    "editor.wrap_helper": "Plus étroite : l’une sous l’autre",
+    "editor.keep_cards": "Chaque carte garde sa propre surface"
   }
 }

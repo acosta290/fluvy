@@ -2170,7 +2170,8 @@
     "rounds": "Quaisquer entidades como botões redondos, cada um aceso enquanto está ligado: um toque alterna o que é seguro alternar, segurar abre os detalhes, com um cabeçalho opcional que diz quantos estão ligados.",
     "rooms": "Todos os cômodos em um cartão: o ícone, o nome, a temperatura e a umidade de cada um e suas ações rápidas no fim; um toque abre a página do cômodo.",
     "thermostats": "Todos os termostatos da casa ou de um cômodo em um cartão: a temperatura de cada cômodo, o que está fazendo, sua predefinição e seu alvo, botões redondos e, se quiser, − e +, com Desligar todos e as predefinições para a casa toda.",
-    "schedule": "A semana de aquecimento de um cômodo no auxiliar de agendamento do Home Assistant: uma linha por dia nas cores das suas predefinições, Conforto, Eco e Ausente com suas temperaturas, horários editados, um dia copiado para outros, a agenda ligada ou desligada."
+    "schedule": "A semana de aquecimento de um cômodo no auxiliar de agendamento do Home Assistant: uma linha por dia nas cores das suas predefinições, Conforto, Eco e Ausente com suas temperaturas, horários editados, um dia copiado para outros, a agenda ligada ou desligada.",
+    "stack": "Quaisquer cartões como um só bloco numa só superfície: um embaixo do outro ou lado a lado, sem espaço entre eles."
   },
   "time": {
     "minutes_ago": "há {n} min",
@@ -2650,7 +2651,8 @@
     "rounds": "Botões redondos",
     "rooms": "Cômodos",
     "thermostats": "Termostatos",
-    "schedule": "Agenda de aquecimento"
+    "schedule": "Agenda de aquecimento",
+    "stack": "Pilha"
   },
   "appliance": {
     "kind_washer": "Máquina de lavar",
@@ -3930,5 +3932,15 @@
     "on_map_helper": "Vazio: desenhada no mapa",
     "preset_tap_helper": "Vazio: limpa o que ela nomeia. Uma ação sua recebe os números dela como [[selection]], [[point_x]], [[point_y]] e [[repeats]], ou os escolhidos no mapa se ela não nomear nada",
     "preset_hold_helper": "Vazio: é mostrada no mapa"
+  },
+  "stack": {
+    "editor.direction": "Direção",
+    "editor.o_column": "Um embaixo do outro",
+    "editor.o_row": "Lado a lado",
+    "editor.weights": "Parte da largura",
+    "editor.weights_helper": "2 1: o primeiro com o dobro da largura",
+    "editor.wrap": "Cartão mais estreito numa linha (px)",
+    "editor.wrap_helper": "Mais estreito: um embaixo do outro",
+    "editor.keep_cards": "Cada cartão mantém a sua própria superfície"
   }
 }
