@@ -416,6 +416,18 @@ describe('the production card reads Home Assistant’s solar forecast', () => {
     }
   });
 
+  it('says no hour’s badge where its badge is asked away (`show_badge: false`), an hour held or not', async () => {
+    const card = await mountIn(forecastHouse({ solcast: forecastOf([1]) }), {
+      badge: 'hour',
+      show_badge: false,
+    });
+    const root = card.shadowRoot!;
+    for (const hour of [null, 12, 14]) {
+      await readAt(card, hour);
+      expect(root.querySelector('.fv-badge, .pr-badge'), String(hour)).toBeNull();
+    }
+  });
+
   it('fits the head once on the widest words the hour’s badge can say, so reading an hour never moves it (#202)', async () => {
     const card = await mountIn(forecastHouse({ solcast: forecastOf([1]) }), { badge: 'hour' });
     // a ruler that reads a pill by its letters, and the badges the head is fitted on
