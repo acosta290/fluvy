@@ -2949,6 +2949,41 @@ dashboards' bands — and change only their hero and their words.
   cards side by side), never "Large appliances". The list says what a feeder, a fountain or a box has left at a row's
   end ("64 %") and its next meal or last use under its name.
 
+### An air conditioner and a heater (1.27, #278)
+
+**What conditions a room's air is an appliance where a card says so** (`kind: air_conditioner`, `kind: heater`), and
+only there: it takes the family's anatomy — the picture, the head and its round, a hero of 108, three rows, every
+layout and the list — and changes its hero, its rows and its words. Nothing finds one by itself: no model, key or name
+says either kind (their words are the card's, never the naming words), so no device becomes an appliance on the
+automatic dashboards, no thermostat leaves the Thermostats card and no switch named "heater" joins a room's lamps.
+
+- **What it reads**: its thermostat (a `climate`, the card's `entity` or its device's) is the appliance itself; on any
+  other kind a device's thermostat plays no part. Its smart plug (the device's switch and power) says what it draws,
+  and, where the thermostat tells no action, whether it is at work. With no thermostat it is read from its plug alone,
+  as every appliance on one is, but never finishes: at work while it draws, idle between its thermostat's bursts.
+- **What it does** is its thermostat's action in the Thermostat card's words and tones ("Cooling" in the cool's,
+  "Heating" in the heat's, "Idle" quiet): an air conditioner that heats is the heat's, whatever its kind's cool. Where
+  the thermostat tells none, what its mode does while its plug draws, else its mode ("Cool"); off is its Off.
+- **The hero** is the room's temperature over its target ("Temperature · **26.5 °C** · Target 23 °C", a range while
+  it holds one, "20–24 °C"), to the tenth where it reads one, the − and + of its target on the figure's line at the
+  column's end (`show_stepper`): its thermostat's step, else a half degree (a whole one in Fahrenheit), each tap shown
+  at once and sent once the taps settle; still while it is off or out of reach; gone where the figures would not hold
+  beside it in any form they take. As tall as a plug's hero in every layout. On a plug alone, the plug's hero (what it
+  draws, what this time at work used). A dial's ticks are the room's temperature in the thermostat's range; a row
+  says the room and, while it works, where it is taken ("26.5° → 23°"); the list says the room at a row's end.
+- **The rows** are its mode (its glyph and tone: a snowflake, a flame, damp air, the fan, both ways; off the power's),
+  its fan's speed, what it draws, its preset, what it used, the room's humidity, in Home Assistant's words; what only a
+  thermostat says is left out where it has none, never a dash in its place (a heater with no fan has no fan's row). On a
+  plug alone: how long it has been at work, the room's temperature (a sensor the card names), its alarm.
+- **The round** switches its thermostat as Home Assistant's own toggle does (`climate.turn_on`; off by its own off,
+  else its Off mode), never by its plug, which would cut what the thermostat runs; on a plug alone, the plug's switch.
+  Nothing asks first unless the card says so (`confirm`): it is switched on and off all day and loses nothing by it.
+  A tap on the card opens the thermostat's sheet; what the Thermostat card sets beyond a target (a mode, a fan, a
+  preset) stays that card's and its sheet's.
+- **The pictures**, in the family's hand: a wall unit in white enamel, its intake, its display, its open louvre and
+  the cool air falling from it; an oil-filled heater in white enamel, its fins on their tubes, its panel's dial and
+  lamp, its castors. Their glyphs are the set's own air conditioner and radiator (`fluvy:aircon`, `fluvy:radiator`).
+
 ## Light colour (1.7)
 
 - **A colour bulb's controls** (`supported_color_modes` with `hs`, `rgb`, `rgbw`, `rgbww` or `xy`) live under the
