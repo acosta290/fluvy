@@ -96,7 +96,7 @@ decimals: 1
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| `entity` | **required** | The sensor whose history the bars show: a meter, or any reading. A `sensor`. |
+| `entity` |  | The sensor whose history the bars show, which every card names: a meter, any reading, or a statistic an integration imports with no entity behind it (`linky:consumption`). |
 | `name` |  | The name the card shows, in place of the entity’s own. |
 | `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
@@ -120,7 +120,7 @@ decimals: 1
 | `price` |  | The price per unit the money is worked out with. 0 to 100, in steps of 0.001. |
 | `unit` | `auto` | The unit the figures are written in; automatic keeps the sensor’s. `auto` · `W` · `kW` · `MW` · `Wh` · `kWh` · `MWh` · `L` · `m³` · `gal` · `ft³`, or your own. |
 | `decimals` | `1` | How many decimals the figures have; automatic decides by their size. `0` · `1` · `2` · `3`. |
-| [`entities`](#entities) |  | Sensors added up bar by bar, such as several arrays. A list: [its items](#entities). |
+| [`entities`](#entities) |  | Sensors added up bar by bar, such as several arrays, or statistics an integration imports. A list: [its items](#entities). |
 | [`head`](#head) |  | The figures in the head, in this order. A list: [its items](#head). |
 | [`facts`](#facts) |  | The facts under the chart, in this order. A list: [its items](#facts). |
 | **Chart** |  |  |
@@ -164,7 +164,7 @@ An item is an entity id, or a map with `entity` and any of these fields.
 
 | Field | What it does |
 | --- | --- |
-| `entity` | The entity the item shows. A `sensor`. |
+| `entity` | The entity the item shows. |
 
 ### `head`
 

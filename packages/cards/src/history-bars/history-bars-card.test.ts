@@ -5,6 +5,7 @@ import { familiesDefined } from '../index.js';
 import type { FluvyRowsEditor } from '../shared/rows-editor.js';
 import { clearBarsCache } from './buckets.js';
 import { FluvyHistoryBarsCard, type HistoryBarsCardConfig } from './history-bars-card.js';
+import * as form from './history-bars-editor.js';
 import { clearLiveCache } from './live.js';
 
 // the energy family lands with the index: the card's tag is defined before a page needs it
@@ -552,7 +553,7 @@ describe('the history bars tell the truth (#44, #45)', () => {
 
 describe('the history bars’ editor', () => {
   it('offers the bars classic, bars and columns, the mini row classic and minimal, and a highlight only to bars', () => {
-    const section = (FluvyHistoryBarsCard.getConfigForm().schema as HaFormSchemaItem[]).find(
+    const section = (form.getConfigForm().schema as HaFormSchemaItem[]).find(
       (item) => item.type === 'expandable' && item.schema?.some((field) => field.name === 'chart'),
     ) as HaFormSchemaItem;
     const fields = (schema: readonly HaFormSchemaItem[]): HaFormSchemaItem[] =>
@@ -576,14 +577,14 @@ describe('the history bars’ editor', () => {
   });
 
   it('shows when it resets, where it is read from and the two colours, with what the card does by default', () => {
-    expect(FluvyHistoryBarsCard.keys).toEqual(
+    expect(form.keys).toEqual(
       expect.arrayContaining(['reset', 'source', 'negative_color', 'current_color']),
     );
-    const names = JSON.stringify(FluvyHistoryBarsCard.getConfigForm().schema);
+    const names = JSON.stringify(form.getConfigForm().schema);
     for (const name of ['reset', 'source', 'negative_color', 'current_color'])
       expect(names).toContain(`"name":"${name}"`);
     const defaults = (entity: string, attributes: Record<string, unknown> = {}) =>
-      FluvyHistoryBarsCard.defaults!({ type: 'x', entity }, {
+      form.defaults({ type: 'x', entity }, {
         states: { [entity]: { attributes } },
       } as unknown as HomeAssistant);
     expect(defaults('sensor.a', { state_class: 'total_increasing' })).toMatchObject({
@@ -608,8 +609,8 @@ describe('the history bars’ editor', () => {
   });
 
   it('says under when it resets what the sensor is: a total without last_reset, a utility meter’s cycle', async () => {
-    const form = FluvyHistoryBarsCard.getConfigForm();
-    const helper = form.computeHelper as unknown as (
+    const config = form.getConfigForm();
+    const helper = config.computeHelper as unknown as (
       schema: { name: string },
       localize: (key: string) => string,
       data?: Record<string, unknown>,
@@ -641,7 +642,57 @@ describe('the history bars’ editor', () => {
     // a fact's own unit is the fact's: the card's helper says nothing under it
     expect(helper({ name: 'unit' }, (k) => k)).toBeUndefined();
     const editor = (await FluvyHistoryBarsCard.getConfigElement()) as FluvyRowsEditor;
-    expect(editor.spec?.computeHelper).toBe(form.computeHelper);
+    expect(editor.spec?.computeHelper).toBe(config.computeHelper);
+  });
+
+  /** The fields the card's form shows for `data`, by name and selector. */
+  const shownFields = (data: Record<string, unknown>): string[] =>
+    (form.getConfigForm().schema as HaFormSchemaItem[])
+      .filter((item) => !item.when || item.when(data))
+      .filter((item) => item.name === 'entity')
+      .map((item) => `${item.name}:${Object.keys(item.selector ?? {})[0]}`);
+
+  it('picks a statistic, an integration’s too, and a sensor read from its history where it may have none (#274)', () => {
+    expect(shownFields({})).toEqual(['entity:statistic']);
+    expect(shownFields({ source: 'auto' })).toEqual(['entity:statistic']);
+    expect(shownFields({ source: 'history' })).toEqual(['entity:entity']);
+    // the sensors summed bar by bar: each and the one added, as the card's own
+    const parts = form.lists.find((list) => list.key === 'entities')!;
+    const selector = (items: readonly HaFormSchemaItem[] | undefined): string =>
+      Object.keys(items?.[0]?.selector ?? {})[0] ?? '';
+    expect(selector(parts.schemaOf?.({}, {}))).toBe('statistic');
+    expect(selector(parts.schemaOf?.({}, { source: 'history' }))).toBe('entity');
+    expect(selector([parts.pickerOf!({})])).toBe('statistic');
+    expect(selector([parts.pickerOf!({ source: 'history' })])).toBe('entity');
+  });
+
+  it('shows what the card reads of an imported statistic: a sum’s change, a mean’s mean, once the recorder says (#274)', async () => {
+    const metadata: Record<string, unknown> = {
+      'waterkotte:we1_consumption_monthly': { has_sum: true, mean_type: 0 },
+      'waterkotte:we1_cop_monthly': { has_sum: false, mean_type: 1 },
+    };
+    const hass = {
+      states: {},
+      connection: {},
+      callWS: async (message: Record<string, unknown>) =>
+        (message['statistic_ids'] as string[]).map((statistic_id) => ({
+          statistic_id,
+          ...(metadata[statistic_id] as object),
+        })),
+    } as unknown as HomeAssistant;
+    const defaults = (entity: string) => form.defaults({ type: 'x', entity }, hass);
+    // asked the first time; an integration's statistic is read as a sum until the recorder answers
+    expect(defaults('waterkotte:we1_cop_monthly')).toMatchObject({ stat: 'change' });
+    expect(defaults('waterkotte:we1_consumption_monthly')).toMatchObject({
+      stat: 'change',
+      head: ['total', 'average'],
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(defaults('waterkotte:we1_cop_monthly')).toMatchObject({
+      stat: 'mean',
+      head: ['average', 'highest'],
+    });
+    expect(defaults('waterkotte:we1_consumption_monthly')).toMatchObject({ stat: 'change' });
   });
 });
 
@@ -1003,6 +1054,26 @@ describe('the history bars card', () => {
       );
       await settle(own);
       expect(own.shadowRoot!.querySelector('.hb-chart')!.getAttribute('role')).toBe('button');
+    });
+
+    it('is summed bar by bar as a sensor is, asked once the recorder has said what it is (#274)', async () => {
+      const { hass, asked } = house((message) =>
+        message['type'] === 'recorder/get_statistics_metadata'
+          ? known(message)
+          : { [id]: week()['sensor.solar'] ?? [], 'sensor.house': week()['sensor.house'] ?? [] },
+      );
+      const card = await mount({ entity: id, entities: [id, 'sensor.house'] }, hass);
+      await settle(card);
+      // Linky's days and the house's (twice the same days) as one bar each: 35.4 + 70.8 on the first
+      expect(texts(card, '.hb-value')[0]).toBe('106.2');
+      expect(texts(card, '.fv-card__title')).toEqual(['Linky consumption']);
+      // its days asked by the change it counts, never from a history it has none of
+      expect(asked.some((message) => message['type'] === 'history/history_during_period')).toBe(
+        false,
+      );
+      expect(
+        asked.find((message) => message['type'] === 'recorder/statistics_during_period'),
+      ).toMatchObject({ types: ['change'] });
     });
 
     it('is not found where the recorder keeps nothing of it', async () => {

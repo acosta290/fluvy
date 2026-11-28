@@ -235,7 +235,9 @@ describe('a family’s English', () => {
         if (Object.keys(table).length) expect(sayers(namespace), namespace).not.toEqual([]);
     expect(sayers('panel')).toContain('packages/cards/src/panel/panel.ts');
     expect(sayers('energy-flow')).toContain('packages/cards/src/grid/grid-card.ts');
-    expect(sayers('history-bars')).toContain('packages/cards/src/history-bars/facts.ts');
+    expect(sayers('history-bars')).toContain(
+      'packages/cards/src/history-bars/history-bars-editor.ts',
+    );
     expect(sayers('automations')).toContain(
       'packages/cards/src/automations/sheet/schedule-sheet.ts',
     );

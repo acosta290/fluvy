@@ -879,6 +879,29 @@ describe('a field or a list that cannot act (`when`)', () => {
     expect(offered(element)).toEqual(['language']);
   });
 
+  it('adds a list’s item by the picker the card’s form asks for, the same one while it asks the same (#274)', async () => {
+    const statistic = { name: 'entity', selector: { statistic: {} } };
+    const sensor = { name: 'entity', selector: { entity: { domain: ['sensor'] } } };
+    const parts: RowsListSpec = {
+      ...rows,
+      picker: statistic,
+      pickerOf: (card) => (card['source'] === 'history' ? sensor : statistic),
+    };
+    const element = await drawEditor(listsEditor({ schema: [textField('source')] }, [parts]), {
+      type: 'custom:x',
+    });
+    const picker = (): readonly HaFormSchemaItem[] =>
+      element.shadowRoot!.querySelector<FormStub>('.add ha-form')!.schema;
+    const first = picker();
+    expect(first[0]?.selector).toEqual({ statistic: {} });
+    element.requestUpdate();
+    await element.updateComplete;
+    expect(picker()).toBe(first);
+    cardForm(element).change('source', 'history');
+    await element.updateComplete;
+    expect(picker()[0]?.selector).toEqual({ entity: { domain: ['sensor'] } });
+  });
+
   it('keeps a hidden field’s value through an edit of another, and never writes a default it hid', async () => {
     const element = await drawEditor(editor(), {
       type: 'custom:x',

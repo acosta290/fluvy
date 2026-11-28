@@ -68,6 +68,11 @@ export interface RowsListSpec {
   /** The add field when it is neither an entity nor text (a source's kind, from a list): its name is the `idKey`. */
   readonly picker?: HaFormSchemaItem;
   /**
+   * The add field by what the card's form holds, over `picker` (the History bars' sensors: a statistic, or a sensor read
+   * from its history, #274).
+   */
+  readonly pickerOf?: (card: Readonly<Record<string, unknown>>) => HaFormSchemaItem;
+  /**
    * Fields of the card's own form its section draws over its items, by name (the appliance's roles: whether the card
    * searches its device for the rest): taken out of the card's form, edited as the card's.
    */
@@ -824,7 +829,11 @@ export class FluvyRowsEditor extends LitElement {
    */
   private readonly pickers = new WeakMap<
     RowsListSpec,
-    { readonly key: string; readonly schema: readonly HaFormSchemaItem[] }
+    {
+      readonly key: string;
+      readonly own: HaFormSchemaItem | undefined;
+      readonly schema: readonly HaFormSchemaItem[];
+    }
   >();
   /** Each list's switch that offers the house's entities again (`own`): one field, named by the list. */
   private readonly ownSwitches = new WeakMap<RowsListSpec, readonly HaFormSchemaItem[]>();
@@ -1067,27 +1076,32 @@ export class FluvyRowsEditor extends LitElement {
     );
   }
 
-  /** The add-picker: the list's own, else an entity's or a text's, with the house's options and the entities offered. */
+  /**
+   * The add-picker: the list's own (by what the card's form holds, where it says), else an entity's or a text's, with
+   * the house's options and the entities offered.
+   */
   private picker(
     list: RowsListSpec,
     choices: Choices,
     key: string,
     scope: readonly string[] | undefined,
+    card: Readonly<Record<string, unknown>>,
   ): readonly HaFormSchemaItem[] {
+    const own = list.pickerOf?.(card) ?? list.picker;
     const answer = `${key}${scope ? JSON.stringify(scope) : ''}`;
     const kept = this.pickers.get(list);
-    if (kept?.key === answer) return kept.schema;
+    if (kept?.key === answer && kept.own === own) return kept.schema;
     const idKey = idKeyOf(list);
     const domains =
       list.domains ??
       (list.schema[0]?.selector as { entity?: { domain?: string[] } } | undefined)?.entity?.domain;
     const field: HaFormSchemaItem =
-      list.picker ??
+      own ??
       (idKey === 'entity'
         ? { name: 'entity', selector: { entity: domains ? { domain: [...domains] } : {} } }
         : { name: idKey, selector: { text: {} } });
     const schema = withEntities(withChoices([field], choices), scope);
-    this.pickers.set(list, { key: answer, schema });
+    this.pickers.set(list, { key: answer, own, schema });
     return schema;
   }
 
@@ -1246,7 +1260,7 @@ export class FluvyRowsEditor extends LitElement {
         <ha-form
           .hass=${this.hass}
           .data=${{}}
-          .schema=${this.picker(list, choices, key, scope)}
+          .schema=${this.picker(list, choices, key, scope, card.asked)}
           .computeLabel=${this.addLabel}
           @value-changed=${(event: CustomEvent<{ value: Item }>) => this.onAdd(list, event)}
         ></ha-form>

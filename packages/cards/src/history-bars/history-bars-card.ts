@@ -13,10 +13,7 @@ import {
   type EntityEntry,
   type EntityView,
   type FluvyCardConfig,
-  type HaFormSchemaItem,
-  type LovelaceConfigForm,
   type LovelaceGridOptions,
-  type MessageKey,
 } from '@fluvy/core';
 
 import {
@@ -47,8 +44,6 @@ import {
   AXIS_GAP,
   barGeometry,
   barPath,
-  chartDefaultsFor,
-  chartSection,
   chartStyles,
   drawChart,
   gridClass,
@@ -69,35 +64,13 @@ import {
 import { HeadFit } from '../energy/head.js';
 import type { ChartCaps, ChartKeys } from '../shared/chart-config.js';
 import { currencySymbol } from '../energy-model/costs.js';
-import { PERIODS, type Period } from '../energy-model/period.js';
+import type { Period } from '../energy-model/period.js';
 import { RecordedSensors } from '../energy-model/recorded.js';
-import { Card, HEAD_BASE, MORE_INFO, type BaseKey } from '../shared/base.js';
+import { Card, MORE_INFO, type CardEditor } from '../shared/base.js';
 import { toneOf } from '../shared/colour.js';
-import { configKeys, ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
-import {
-  accentField,
-  actionFields,
-  boolField,
-  colourFields,
-  editorLabels,
-  editorLanguage,
-  editorWord,
-  entityField,
-  fieldRow,
-  hasLadder,
-  iconField,
-  nameField,
-  numberField,
-  numberFields,
-  selectField,
-  headFields,
-  textField,
-  unitChoicesOf,
-  type FormLabeler,
-} from '../shared/form.js';
+import { ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
 import { TextRuler } from '../shared/fit.js';
 import { statsColumns, statsSize, type StatText } from '../shared/readouts.js';
-import type { EditorDefaults, FormHelper, RowsListSpec } from '../shared/rows-editor.js';
 import { TemplateTexts } from '../shared/templates.js';
 import { scaleFor, toBase, type Scale } from '../shared/units.js';
 import { convert, convertible } from './units.js';
@@ -111,10 +84,8 @@ import {
   fetchBars,
   fetchBarsOf,
   kindOf,
-  meterCycle,
   questionFor,
   RESETS,
-  SOURCES,
   STATS,
   sumOf,
   sumRecords,
@@ -128,17 +99,10 @@ import {
 import {
   DEFAULT_FACTS,
   defaultHead,
-  FACT_FIELDS,
   FACT_ICONS,
-  FACT_KEYS,
   FACTORS,
   factFigure,
-  factSchema,
   factsOf,
-  KIND_PICKER,
-  READOUT_FIELDS,
-  READOUT_KEYS,
-  readoutSchema,
   summarise,
   type FactContext,
   type FactItem,
@@ -254,14 +218,12 @@ const TAP = 500;
  * columns, rounded as the house's bars are; the mini row's sparkline classic or a minimal line. The scale, the
  * gridlines and the values are the card's own keys.
  */
-const BARS_CAPS: ChartCaps = {
+export const BARS_CAPS: ChartCaps = {
   bars: true,
   styles: ['classic', 'bars', 'columns'],
   keys: ['highlight', 'animate'],
 };
-const MINI_CAPS: ChartCaps = { styles: ['classic', 'minimal'], keys: ['animate'] };
-const capsIn = (data: Readonly<Record<string, unknown>>): ChartCaps =>
-  data['variant'] === 'mini' ? MINI_CAPS : BARS_CAPS;
+export const MINI_CAPS: ChartCaps = { styles: ['classic', 'minimal'], keys: ['animate'] };
 
 /** A fact as the card says it: its words and figure, its circle, what a tap does. */
 interface FactCell extends StatText {
@@ -308,101 +270,6 @@ interface Plot {
 }
 
 let gradients = 0;
-
-/** The words of a fact's own fields; the shared item words name the rest. */
-const OWN_LABELS: Readonly<Record<string, MessageKey>> = {
-  kind: 'history-bars.editor_kind',
-  unit: 'editor.unit',
-  decimals: 'editor.decimals',
-  factor: 'history-bars.editor_factor',
-  of: 'history-bars.editor_of',
-  template: 'history-bars.editor_template',
-};
-const listLabels: FormLabeler = (schema) => {
-  const key = OWN_LABELS[schema.name];
-  return key ? editorWord(key) : undefined;
-};
-
-/** What is said under a fact's factor, and under its template. */
-const listHelpers: FormLabeler = (schema) =>
-  schema.name === 'factor'
-    ? editorWord('history-bars.editor_factor_help')
-    : schema.name === 'template'
-      ? editorWord('editor.template_helper')
-      : undefined;
-
-/** What a bar may show, each by its word: the shared ones, and "The reading at the end" (`option.state` says "State"). */
-const STAT_WORDS: Readonly<Record<Stat, MessageKey>> = {
-  change: 'option.change',
-  state: 'history-bars.stat_state',
-  mean: 'option.mean',
-  max: 'option.max',
-  min: 'option.min',
-};
-const RESET_WORDS: Readonly<Record<Reset, MessageKey>> = {
-  auto: 'history-bars.reset_auto',
-  never: 'history-bars.reset_never',
-  day: 'history-bars.reset_day',
-  week: 'history-bars.reset_week',
-  month: 'history-bars.reset_month',
-  year: 'history-bars.reset_year',
-};
-const SOURCE_WORDS: Readonly<Record<Source, MessageKey>> = {
-  auto: 'history-bars.source_auto',
-  history: 'history-bars.source_history',
-};
-
-/** A choice of the card's own, each value by its word in the editor's language. */
-const wordsField = <V extends string>(
-  name: string,
-  values: readonly V[],
-  wordOf: Readonly<Record<V, MessageKey>>,
-): HaFormSchemaItem => ({
-  name,
-  selector: {
-    select: {
-      mode: 'dropdown',
-      options: values.map((value) => ({ value, label: editorWord(wordOf[value]) })),
-    },
-  },
-});
-
-/**
- * What is said under the card's own fields, from the sensor the editor shows: when it resets reads a utility meter's
- * cycle and flags a `total` without `last_reset` (Home Assistant counts its fall below zero); a reading at the end of
- * a counter says when its bars add up; where it is read from and the unit say what they do.
- */
-const formHelpers: FormHelper = (schema, _localize, data, hass) => {
-  // an item's form (a fact's own unit) is not the card's: it is told nothing of the card
-  if (!data) return undefined;
-  const id = typeof data['entity'] === 'string' ? data['entity'] : '';
-  const attributes = hass?.states?.[id]?.attributes ?? {};
-  const language = editorLanguage();
-  switch (schema.name) {
-    case 'reset': {
-      if (attributes['state_class'] === 'total' && !attributes['last_reset'])
-        return strings(language, 'reset_help_total');
-      const cycle = meterCycle(hass, attributes);
-      return cycle
-        ? strings(language, 'reset_help_meter', { cycle: editorWord(RESET_WORDS[cycle]) })
-        : strings(language, 'editor_reset_help');
-    }
-    case 'stat': {
-      const period = (data['period'] ?? 'day') as Period;
-      return data['stat'] === 'state' &&
-        kindOf(attributes['state_class'] as string | undefined) === 'counter' &&
-        data['reset'] !== period
-        ? strings(language, 'stat_help_pair', { cycle: editorWord(RESET_WORDS[period]) })
-        : undefined;
-    }
-    case 'source':
-      return strings(language, 'editor_source_help');
-    case 'unit':
-      return strings(language, 'editor_unit_help');
-    default:
-      return undefined;
-  }
-};
 
 /**
  * A sensor's history as bars: its last days, weeks or months from Home Assistant's long-term statistics, each bar
@@ -743,167 +610,14 @@ export class FluvyHistoryBarsCard extends Card<HistoryBarsCardConfig> {
     new Ticker(this, () => this.due());
   }
 
-  /** Its sensor's, and the sensors its bars sum. */
-  static override base: readonly BaseKey[] = [...HEAD_BASE, 'entities'];
-  static override keys = configKeys<HistoryBarsCardConfig>()([
-    'subtitle',
-    'days',
-    'period',
-    'stat',
-    'reset',
-    'source',
-    'include_today',
-    'decimals',
-    'unit',
-    'negative_color',
-    'current_color',
-    'variant',
-    'show_head',
-    'show_values',
-    'show_axis',
-    'show_grid',
-    'show_dates',
-    'show_facts',
-    'date_format',
-    'head',
-    'facts',
-    'co2_factor',
-    'price',
-    'chart',
-    'highlight',
-    'animate',
-  ]);
-  static override lists: readonly RowsListSpec[] = [
-    {
-      key: 'entities',
-      title: 'history-bars.editor_entities',
-      domains: ['sensor'],
-      keys: ['entity'],
-      schema: [entityField(['sensor'])],
-    },
-    {
-      key: 'head',
-      title: 'history-bars.editor_head',
-      idKey: 'kind',
-      picker: KIND_PICKER,
-      keys: READOUT_KEYS,
-      schema: READOUT_FIELDS,
-      schemaOf: readoutSchema,
-      computeLabel: listLabels,
-      computeHelper: listHelpers,
-    },
-    {
-      key: 'facts',
-      title: 'history-bars.editor_facts',
-      idKey: 'kind',
-      picker: KIND_PICKER,
-      keys: FACT_KEYS,
-      schema: FACT_FIELDS,
-      schemaOf: factSchema,
-      computeLabel: listLabels,
-      computeHelper: listHelpers,
-    },
-  ];
   /** The card's head is its sensor's name (`title` is the older word for it). */
   static override aliases: AliasSpec = {
     keys: [{ from: 'title', to: 'name' }],
     items: { entities: ITEM_ALIASES },
   };
-  /** What the editor shows where the config says nothing: what the card does then. */
-  static override defaults: EditorDefaults = (config, hass) => {
-    const entity = typeof config['entity'] === 'string' ? config['entity'] : '';
-    const stateClass = hass?.states?.[entity]?.attributes['state_class'];
-    const stat = defaultStat(typeof stateClass === 'string' ? stateClass : undefined);
-    // the head the card draws: by the stat and the reset it reads with, as given or by default
-    const shown = STATS.includes(config['stat'] as Stat) ? (config['stat'] as Stat) : stat;
-    const resets = RESETS.includes(config['reset'] as Reset) ? (config['reset'] as Reset) : 'auto';
-    const period = PERIODS.includes(config['period'] as Period)
-      ? (config['period'] as Period)
-      : 'day';
-    return {
-      variant: 'full',
-      period: 'day',
-      days: 7,
-      stat,
-      reset: 'auto',
-      source: 'auto',
-      include_today: false,
-      decimals: '1',
-      unit: 'auto',
-      date_format: 'date',
-      show_head: true,
-      show_values: true,
-      show_axis: true,
-      show_grid: true,
-      show_dates: true,
-      show_facts: true,
-      co2_factor: FACTORS.co2,
-      head: defaultHead(shown, additive(shown, resets, period)),
-      facts: [...DEFAULT_FACTS],
-      ...chartDefaultsFor(config, capsIn(config)),
-    };
-  };
-  /** The units the editor offers are the sensor's class's. */
-  static override choices = unitChoicesOf;
-  static override getConfigForm(): LovelaceConfigForm {
-    return {
-      schema: [
-        entityField(['sensor']),
-        fieldRow(nameField(), textField('subtitle')),
-        fieldRow(iconField(), selectField('variant', ['full', 'compact', 'mini'])),
-        headFields(),
-        ...colourFields(),
-        fieldRow(numberField('days', 1, 92), selectField('period', PERIODS)),
-        fieldRow(wordsField('stat', STATS, STAT_WORDS), wordsField('reset', RESETS, RESET_WORDS)),
-        fieldRow(
-          wordsField('source', SOURCES, SOURCE_WORDS),
-          selectField('date_format', ['date', 'weekday', 'short']),
-        ),
-        fieldRow(
-          accentField('negative_color', { item: 'card' }),
-          accentField('current_color', { item: 'card' }),
-        ),
-        fieldRow(boolField('include_today'), boolField('show_head')),
-        fieldRow(boolField('show_values'), boolField('show_axis')),
-        fieldRow(boolField('show_grid'), boolField('show_dates')),
-        boolField('show_facts'),
-        // the two lists are edited item by item (the rows editor takes these fields out of the form)
-        { name: 'head', selector: { object: {} } },
-        { name: 'facts', selector: { object: {} } },
-        fieldRow(numberField('co2_factor', 0, 2, 0.01), numberField('price', 0, 100, 0.001)),
-        // the bars' style, or the mini row's sparkline's
-        chartSection([BARS_CAPS, MINI_CAPS], capsIn),
-        // the figures' unit and decimals: one decimal by default, so a column of bars reads evenly
-        numberFields({ when: hasLadder, decimals: ['0', '1', '2', '3'] }),
-        actionFields({ icon: true }),
-      ],
-      ...editorLabels(
-        strings,
-        {
-          head: 'editor_head',
-          facts: 'editor_facts',
-          days: 'editor_days',
-          period: 'editor_period',
-          stat: 'editor_stat',
-          reset: 'editor_reset',
-          source: 'editor_source',
-          negative_color: 'editor_negative_color',
-          current_color: 'editor_current_color',
-          include_today: 'editor_include_today',
-          show_head: 'editor_show_head',
-          show_values: 'editor_show_values',
-          show_axis: 'editor_show_axis',
-          show_grid: 'editor_show_grid',
-          show_dates: 'editor_show_dates',
-          show_facts: 'editor_show_facts',
-          date_format: 'editor_date_format',
-          co2_factor: 'editor_co2_factor',
-          price: 'editor_price',
-        },
-        {},
-      ),
-      computeHelper: formHelpers,
-    };
+  /** The card's editor: fetched the first time the card is edited, never by a dashboard. */
+  static override editor(): Promise<CardEditor> {
+    return import('./history-bars-editor.js');
   }
 
   static getStubConfig(
@@ -1000,10 +714,18 @@ export class FluvyHistoryBarsCard extends Card<HistoryBarsCardConfig> {
     ];
   }
 
-  /** The sensors the bars sum (`entities`), those the house has; none: the card's sensor alone. */
+  /**
+   * The sensors the bars sum (`entities`), those the house has and the statistics integrations import (#274); none:
+   * the card's sensor alone.
+   */
   private partIds(): string[] {
     return [
-      ...new Set(idsOf(this.config?.entities).filter((id) => this.entity(id).status !== 'missing')),
+      ...new Set(
+        idsOf(this.config?.entities).filter((id) => {
+          const view = this.entity(id);
+          return view.status !== 'missing' || this.recorded.imported(view);
+        }),
+      ),
     ];
   }
 
@@ -1029,12 +751,15 @@ export class FluvyHistoryBarsCard extends Card<HistoryBarsCardConfig> {
   }
 
   /**
-   * The card's sensor as it is read: one no longer in the house as the recorder describes it (its unit, its state
-   * class), so its bars are asked and drawn as they were.
+   * The card's sensor and those its bars sum as they are read: one no longer in the house, or a statistic an
+   * integration imports (#274), as the recorder describes it (its unit, its state class, an imported one's name), so
+   * its bars are asked and drawn as they were.
    */
   protected override entity(id: string | undefined = this.config?.entity): EntityView {
     const view = super.entity(id);
-    return id === this.config?.entity ? this.recorded.view(view) : view;
+    return id === this.config?.entity || idsOf(this.config?.entities).includes(view.id)
+      ? this.recorded.view(view)
+      : view;
   }
 
   /**
@@ -1079,8 +804,10 @@ export class FluvyHistoryBarsCard extends Card<HistoryBarsCardConfig> {
   private reads(): Array<{ readonly due: () => boolean; readonly run: () => void }> {
     const hass = this.hass;
     const view = this.entity();
-    // a sensor out of reach, even one no longer there, keeps what the recorder holds of it
-    if (!hass || !this.recorded.ready(view)) return [];
+    const parts = this.partIds().map((id) => this.entity(id));
+    // a sensor out of reach, even one no longer there, keeps what the recorder holds of it; an imported statistic is
+    // asked once the recorder has said what it keeps of it
+    if (!hass || ![view, ...parts].every((of) => this.recorded.ready(of))) return [];
     const now = this.now();
     const live = !this.config?._now;
     const out: Array<{ due: () => boolean; run: () => void }> = [];
@@ -1122,7 +849,6 @@ export class FluvyHistoryBarsCard extends Card<HistoryBarsCardConfig> {
     };
     const reset = this.resetOf();
     const counts = this.readsCurrent(view);
-    const parts = this.partIds().map((id) => this.entity(id));
     if (!parts.length)
       sensor(
         view,

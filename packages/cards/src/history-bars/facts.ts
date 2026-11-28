@@ -1,17 +1,5 @@
-import type { ActionConfig, HaFormSchemaItem } from '@fluvy/core';
+import type { ActionConfig } from '@fluvy/core';
 import type { GlyphName } from '@fluvy/ui';
-import {
-  accentField,
-  actionFields,
-  byName,
-  editorWord,
-  entityField,
-  fieldRow,
-  iconField,
-  numberField,
-  pickFields,
-  textField,
-} from '../shared/form.js';
 import type { Stat } from './buckets.js';
 
 /**
@@ -69,22 +57,6 @@ export interface FactItem {
   readonly hold_action?: ActionConfig;
   readonly double_tap_action?: ActionConfig;
 }
-
-/** The keys an item may carry, as the editor's contract checks them. */
-export const FACT_KEYS = [
-  'kind',
-  'name',
-  'icon',
-  'color',
-  'unit',
-  'decimals',
-  'factor',
-  'of',
-  'template',
-  'tap_action',
-  'hold_action',
-  'double_tap_action',
-] as const;
 
 export const isFactKind = (value: unknown): value is FactKind =>
   typeof value === 'string' && (FACT_KINDS as readonly string[]).includes(value);
@@ -250,89 +222,3 @@ export function factFigure(item: FactItem, summary: Summary, c: FactContext): Fa
       return own({ value: null, unit: '', decimals: 0 });
   }
 }
-
-/* ---------- the editor ---------- */
-
-/** The kinds as a dropdown, each by its word in the editor's language. */
-const KIND_OPTIONS = {
-  select: {
-    mode: 'dropdown' as const,
-    options: FACT_KINDS.map((value) => ({
-      value,
-      label: editorWord(`history-bars.kind_${value}`),
-    })),
-  },
-};
-
-/** The add-picker of a list of facts: a kind. */
-export const KIND_PICKER: HaFormSchemaItem = { name: 'kind', selector: KIND_OPTIONS };
-
-/** Every field a fact may carry, in the order its form shows them. */
-export const FACT_FIELDS: HaFormSchemaItem[] = [
-  KIND_PICKER,
-  fieldRow(textField('name'), iconField()),
-  accentField('color', { item: 'own' }),
-  fieldRow(textField('unit'), numberField('decimals', 0, 3)),
-  numberField('factor', 0, 100_000, 0.001),
-  entityField(['sensor'], 'of', false),
-  textField('template'),
-  actionFields({ tap: null, hold: 'none' }),
-];
-
-/** A head readout has no circle: the same fields without the icon and the colour. */
-export const READOUT_FIELDS: HaFormSchemaItem[] = pickFields(
-  FACT_FIELDS,
-  byName((name) => name !== 'icon' && name !== 'color'),
-);
-export const READOUT_KEYS = FACT_KEYS.filter((key) => key !== 'icon' && key !== 'color');
-
-/** What each kind is worked out from, beyond the fields every fact has. */
-const KIND_FIELDS: Readonly<Record<FactKind, readonly string[]>> = {
-  total: [],
-  average: [],
-  highest: [],
-  lowest: [],
-  today: [],
-  co2: ['factor'],
-  trees: ['factor'],
-  km: ['factor'],
-  money: ['factor'],
-  share: ['of'],
-  template: ['template'],
-};
-const ACTIONS = ['tap_action', 'hold_action', 'double_tap_action'];
-const EVERY_FACT = new Set(['kind', 'name', 'icon', 'color', 'unit', 'decimals', ...ACTIONS]);
-/** A readout has no circle: no icon, no colour. */
-const EVERY_READOUT = new Set(['kind', 'name', 'unit', 'decimals', ...ACTIONS]);
-
-const forms = new Map<string, HaFormSchemaItem[]>();
-
-/**
- * The fields one item shows: those every fact has, the kind's own (a factor, the other sensor, the template) and any
- * the item already carries — the same array for the same answer, so its form is not rebuilt on every render.
- */
-function schemaFor(
-  item: Readonly<Record<string, unknown>>,
-  every: ReadonlySet<string>,
-  prefix: string,
-): readonly HaFormSchemaItem[] {
-  const own = KIND_FIELDS[item['kind'] as FactKind] as readonly string[] | undefined;
-  const shown = (name: string): boolean =>
-    every.has(name) ||
-    (own ?? []).includes(name) ||
-    (item[name] !== undefined && item[name] !== '' && item[name] !== null);
-  const key = `${prefix}:${FACT_KEYS.filter(shown).join(',')}`;
-  let form = forms.get(key);
-  if (!form) {
-    form = pickFields(prefix === 'fact' ? FACT_FIELDS : READOUT_FIELDS, byName(shown));
-    forms.set(key, form);
-  }
-  return form;
-}
-
-export const factSchema = (item: Readonly<Record<string, unknown>>): readonly HaFormSchemaItem[] =>
-  schemaFor(item, EVERY_FACT, 'fact');
-
-export const readoutSchema = (
-  item: Readonly<Record<string, unknown>>,
-): readonly HaFormSchemaItem[] => schemaFor(item, EVERY_READOUT, 'readout');

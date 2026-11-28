@@ -55,6 +55,18 @@ const series = (
   };
 };
 
+/**
+ * A day `daysAgo` days before the sheet's moment on a heat pump's year: `winter` kWh in mid-January, `summer` in
+ * mid-July, a cosine between them and a little weather on top.
+ */
+const seasonal = (daysAgo: number, winter: number, summer: number): number => {
+  const day = new Date(NOW_MS - daysAgo * DAY);
+  const ofYear = (day.getTime() - new Date(day.getFullYear(), 0, 15).getTime()) / DAY;
+  const cold = (1 + Math.cos((2 * Math.PI * ofYear) / 365)) / 2;
+  const value = summer + (winter - summer) * cold * (1 + 0.15 * noise(daysAgo));
+  return Math.round(value * 10) / 10;
+};
+
 const SENSORS: Record<
   string,
   { readonly daily: Daily; readonly mean?: boolean; readonly scale?: number }
@@ -75,6 +87,10 @@ const SENSORS: Record<
     mean: true,
   },
   'sensor.hb_dead': { daily: series([1.2, 1.1, 1.3, 1.2, 0, 1.4, 1.2], 1.2, 0.3, 0.4) },
+  // a heat pump's figures its integration imports (#274): no entity behind them, the heating's days long in winter,
+  // the hot water's steady the year round
+  'heatpump:we1_heating': { daily: (k) => seasonal(k, 38, 1.5) },
+  'heatpump:we1_water': { daily: (k) => seasonal(k, 4.2, 3.1) },
   // a lifetime meter in Wh: the same solar days a thousand times over, read in kWh by the card
   'sensor.hb_wh': {
     daily: series([35.4, 34.4, 28.6, 26.5, 30.2, 9.5, 26.9], 24, 12, 12.3),
@@ -440,6 +456,8 @@ export const sheet: SheetSpec = {
       unit: 'kWh',
       name: 'Imported consumption',
     },
+    'heatpump:we1_heating': { kind: 'counter', hourly: [], unit: 'kWh', name: 'Heat pump heating' },
+    'heatpump:we1_water': { kind: 'counter', hourly: [], unit: 'kWh', name: 'Heat pump hot water' },
   },
 
   ws: {
@@ -668,6 +686,38 @@ export const sheet: SheetSpec = {
           entity: 'sensor.hb_solar',
           day: 'ahead',
           days: 7,
+          _now: NOW,
+        },
+      ],
+    },
+    // 1.27, #274: a heat pump's months as its integration imports them (no entity behind them), chosen in the editor's
+    // statistic picker; its heating and its hot water summed bar by bar
+    {
+      title: 'A heat pump’s months, imported (#274)',
+      cards: [
+        {
+          type: plain.type,
+          entity: 'heatpump:we1_heating',
+          icon: 'heater',
+          color: 'orange',
+          period: 'month',
+          days: 12,
+          _now: NOW,
+        },
+      ],
+    },
+    {
+      title: 'Its heating and its hot water, summed (#274)',
+      cards: [
+        {
+          type: plain.type,
+          entity: 'heatpump:we1_heating',
+          entities: ['heatpump:we1_heating', 'heatpump:we1_water'],
+          name: 'Heat pump',
+          icon: 'heater',
+          color: 'orange',
+          period: 'month',
+          days: 6,
           _now: NOW,
         },
       ],

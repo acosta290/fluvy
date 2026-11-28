@@ -30746,9 +30746,8 @@
         {
           "key": "entity",
           "label": "Entity",
-          "does": "The sensor whose history the bars show: a meter, or any reading.",
-          "type": "entity (sensor)",
-          "required": true
+          "does": "The sensor whose history the bars show, which every card names: a meter, any reading, or a statistic an integration imports with no entity behind it (`linky:consumption`).",
+          "type": "statistic"
         },
         {
           "key": "name",
@@ -31167,14 +31166,14 @@
         {
           "key": "entities",
           "label": "Sensors summed bar by bar (several arrays)",
-          "does": "Sensors added up bar by bar, such as several arrays.",
+          "does": "Sensors added up bar by bar, such as several arrays, or statistics an integration imports.",
           "id": "entity",
           "item": [
             {
               "key": "entity",
               "label": "Entity",
               "does": "The entity the item shows.",
-              "type": "entity (sensor)",
+              "type": "statistic",
               "required": true
             }
           ]

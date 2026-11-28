@@ -40,18 +40,18 @@ export function fetchRecorded(hass: HomeAssistant, id: string): Promise<Recorded
   return promise;
 }
 
+/** The state class a statistic was kept by: a sum counts, a mean measures. */
+export const recordedClass = (meta: Recorded): string | undefined =>
+  meta.has_sum ? 'total' : meta.has_mean || meta.mean_type ? 'measurement' : undefined;
+
 /**
- * A missing sensor as the recorder describes it: its unit, and the state class its statistics were kept by (a sum
- * counts, a mean measures). Any other sensor, or one the recorder knows nothing of, is handed back as it is.
+ * A missing sensor as the recorder describes it: its unit, and the state class its statistics were kept by. Any other
+ * sensor, or one the recorder knows nothing of, is handed back as it is.
  */
 export function recordedView(view: EntityView, meta: Recorded | null | undefined): EntityView {
   if (view.status !== 'missing' || !meta) return view;
   const unit = meta.display_unit_of_measurement ?? meta.statistics_unit_of_measurement ?? '';
-  const stateClass = meta.has_sum
-    ? 'total'
-    : meta.has_mean || meta.mean_type
-      ? 'measurement'
-      : undefined;
+  const stateClass = recordedClass(meta);
   return {
     ...view,
     name: meta.name || view.name,

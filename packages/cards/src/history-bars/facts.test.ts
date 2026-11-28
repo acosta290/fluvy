@@ -3,17 +3,14 @@ import { describe, expect, it } from 'vitest';
 
 import {
   DEFAULT_FACTS,
-  FACT_FIELDS,
-  FACT_KEYS,
   FACT_KINDS,
   defaultHead,
   factFigure,
-  factSchema,
   factsOf,
-  readoutSchema,
   summarise,
   type FactContext,
 } from './facts.js';
+import { FACT_FIELDS, FACT_KEYS, factSchema, readoutSchema } from './history-bars-editor.js';
 
 const names = (schema: ReadonlyArray<{ name: string; schema?: readonly unknown[] }>): string[] =>
   schema.flatMap((item) =>

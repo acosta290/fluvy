@@ -509,7 +509,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'Shows every quick action’s state in its round, unless the action says otherwise.',
   'history-bars.chart': 'The bars’ style.',
   'history-bars.days': 'How many bars the card draws.',
-  'history-bars.entity': 'The sensor whose history the bars show: a meter, or any reading.',
+  'history-bars.entity':
+    'The sensor whose history the bars show, which every card names: a meter, any reading, or a statistic an integration imports with no entity behind it (`linky:consumption`).',
   'history-bars.highlight': 'Marks out a bar: the lowest, the highest, both, or the current one.',
   'history-bars.period': 'What one bar stands for: a day, a week, or a month.',
   'history-bars.price': 'The price per unit the money is worked out with.',
@@ -777,7 +778,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'Small rounds under the greeting, across its width, each an entity with its own icon, colour and actions: a lamp, a door, a scene.',
   'helpers.number_entry': 'Makes a number’s value a button that opens the keypad to type one.',
   'helpers.rows[]': 'The helpers the card sets, a row each.',
-  'history-bars.entities[]': 'Sensors added up bar by bar, such as several arrays.',
+  'history-bars.entities[]':
+    'Sensors added up bar by bar, such as several arrays, or statistics an integration imports.',
   'history-bars.facts[]': 'The facts under the chart, in this order.',
   'history-bars.head[]': 'The figures in the head, in this order.',
   'lights.lights[]': 'The lights, in the order they are drawn; left out, the area’s.',
