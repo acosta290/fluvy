@@ -129,8 +129,11 @@ for (const name of initial) {
 // and their heights, the Room lights card's rows and the greeting's line, #260 #261, which sheets keep their dial,
 // #258, American English chosen by the house's country, #267, the robot's map and presets and the car's parts in
 // their heights, settings 10; Home Assistant's map on a plate left for a chunk of its own, 0.4 KB: measured at
-// 239.5 KB)
-const BUDGET = 240 * 1024;
+// 239.5 KB). 245 KB since 2026-11-28 (1.27: the parts of every card of one device in an order of its own, their keys
+// and rounds, a list folded, a head taken away, the Room card's readouts alone, a compact tile's slider and rounds, the
+// Waste collection and Stack cards, a card as tall as its row, see-through dialogs and the devices' sheets, a reading
+// as a bar, the Swipe card's header, a tinted card's edges, settings 11: measured at 244.6 KB)
+const BUDGET = 245 * 1024;
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
 console.log(
   `Fluvy v${version} · build ${build} · every page ${kb(gzip(initial))} gzip (budget ${BUDGET / 1024} KB: ${[...initial].join(' + ')})`,

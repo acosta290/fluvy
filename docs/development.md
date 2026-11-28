@@ -42,7 +42,7 @@ pnpm build
 ```
 
 The bundle is one ES module, `fluvy.js`, that imports `chunks/core-<hash>.js` (everything a page needs) and fetches
-`chunks/{activity,history,details-history,panel,customise,sidebar-editor,pages,words,strategy,house-heights,wall,weather,calendar,media,chart,chart-card,energy-period,energy,history-bars-readings,devices,cameras-sheet,appliances,appliance-art,automations,automations-sheet,alerts,alerts-sheet,template,web,rounds,thermostats,rooms,waste,about,expander,expander-editor,swipe,stack,sidebar,slider,cover,vacuum,ring,vacuum-drive,vacuum-map,climate,remote,app-logos,vehicle,schedule,schedule-sheet,details,details-devices,items,items-sheet,lights-colour,lights-rows,room-strip,hello-more,fold,light-colour,quick-actions,editor,fields,forms,view-icons,glass,quiet,exact,thresholds,round-gauge,number-controls,ha-map,slider-styles,switch-styles,tile-line,background,dock,groups,icons,icons-appliances,icons-levels,icons-energy,icons-devices,icons-climate,icons-safety,icons-outdoor,icons-home,icons-rooms,levels,glyphs-rooms,shared,lang-*,shell-dialogs}-<hash>.js`
+`chunks/{activity,history,details-history,panel,customise,sidebar-editor,pages,words,strategy,house-heights,wall,weather,calendar,media,chart,chart-card,energy-period,energy,history-bars-readings,devices,cameras-sheet,appliances,appliance-art,automations,automations-sheet,alerts,alerts-sheet,template,web,rounds,thermostats,rooms,waste,about,expander,expander-editor,swipe,stack,sidebar,slider,cover,vacuum,ring,vacuum-drive,vacuum-map,climate,remote,app-logos,vehicle,schedule,schedule-sheet,details,details-devices,items,items-sheet,lights-colour,lights-rows,room-strip,hello-more,fold,light-colour,quick-actions,editor,fields,forms,view-icons,glass,quiet,exact,thresholds,round-gauge,number-controls,ha-map,slider-styles,switch-styles,tile-line,background,dock,groups,icons,icons-appliances,icons-levels,icons-energy,icons-devices,icons-climate,icons-safety,icons-outdoor,icons-home,icons-rooms,levels,glyphs-rooms,glyphs-climate,shared,lang-*,shell-dialogs}-<hash>.js`
 on demand — the Activity page, the History page, our history in Home Assistant's details dialog (the first time a dialog
 shows it), the settings panel (and Customise, the first time one of its dashboards is customised; a dashboard's
 sidebar, the first time its section is opened), what they
@@ -79,13 +79,13 @@ names its English part, or core keeps it, and every module no group names lands 
 (`vite.config.ts`) where core holds one that only the chunks fetched later reach. Lit is bundled, pinned to Home
 Assistant's version. `finish.mjs` writes
 `manifest.json` with every file's size and hash and a **build stamp**, and fails the build when the initial set goes
-over **240 KB gzip** or carries a family's English; `tools/release/check.mjs --release` holds every chunk to its own
+over **245 KB gzip** or carries a family's English; `tools/release/check.mjs --release` holds every chunk to its own
 budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 
 | Script | Budget (gzip) | What it is |
 | --- | --- | --- |
 | `fluvy.js` | 2 KB | the entry |
-| `core` | 240 KB | what every page loads |
+| `core` | 245 KB | what every page loads |
 | `panel` | 45 KB | the settings panel and its English |
 | `customise` | 14 KB | Customise, the Dashboards tab's section that edits an automatic dashboard's views and cards, and its English: fetched the first time a dashboard is customised |
 | `sidebar-editor` | 6 KB | a dashboard's sidebar in the panel (1.21, #187), the Dashboards tab's section that writes `fluvy_sidebar:` without YAML, and its English: fetched the first time a dashboard's sidebar is opened |
@@ -101,7 +101,7 @@ budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 | `media` | 16 KB | the player and the now-playing strip |
 | `devices` | 36 KB | the lock, the alarm and its keypad, the camera and the cameras, the printer, the job's times, the rows the lock, the alarm and the camera are built on |
 | `cameras-sheet` | 8 KB | the Cameras card's sheet |
-| `appliances` | 71 KB | the appliances family and its English |
+| `appliances` | 76 KB | the appliances family and its English |
 | `appliance-art` | 32 KB | the appliances' product drawings |
 | `automations` | 20 KB | the automations card, the schedule model and its store |
 | `automations-sheet` | 16 KB | the schedule sheet |
@@ -115,8 +115,8 @@ budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 | `waste` | 8 KB | the Waste collection card (1.27, #282): its card, what it reads of a type's sensor or calendar, the kinds of waste and their glyphs, its English; the calendars' events are the calendar card's |
 | `about` | 5 KB | what each card is (1.22, #193): the line the card picker's search reads and Customise's list says under each name, in English; fetched as the bundle starts, with the families |
 | `expander` | 8 KB | the Expander card, what holds the cards it folds, what remembers how it was left, its English |
-| `expander-editor` | 4 KB | the Expander card's editor: its form, Home Assistant's stack editor under it; the Swipe card's and the Stack card's, built on it |
-| `swipe` | 8 KB | the Swipe card (1.22, #206): what remembers where it was left, what a finger's drag is theirs on, its English; it holds its cards with the Expander's chunk |
+| `expander-editor` | 5 KB | the Expander card's editor: its form, Home Assistant's stack editor under it; the Swipe card's and the Stack card's, built on it |
+| `swipe` | 9 KB | the Swipe card (1.22, #206): what remembers where it was left, what a finger's drag is theirs on, its English; it holds its cards with the Expander's chunk |
 | `stack` | 4 KB | the Stack card (1.27, #275) and its English; it holds its cards with the Expander's chunk |
 | `sidebar` | 10 KB | a dashboard's own sidebar (1.21, #187): the element beside the views, what reads `fluvy_sidebar:` and puts it in Home Assistant's view row, its English; fetched by the first dashboard whose configuration asks for one |
 | `slider` | 8 KB | the Slider card on the tile's, its English |
@@ -137,12 +137,12 @@ budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 | `items-sheet` | 8 KB | an item's sheet |
 | `lights-colour` | 8 KB | the Room lights card's colour sheet and its hue wheel (#137), opened by the card's colour round |
 | `light-colour` | 8 KB | the light card's quick colours and hue ruler, and the quick colours' grammar its editor shares |
-| `quick-actions` | 6 KB | the rounds: a room's quick actions, the engine every card draws rounds with (their sets, levels, taps, holds and states) and the list row that ends in them (5 KB since 1.23: a card's control at its end, its chevrons, its rounds in columns; 6 KB since 1.26: the key a state stands in, rounds across a line, a round's gauge asked for) |
+| `quick-actions` | 8 KB | the rounds: a room's quick actions, the engine every card draws rounds with (their sets, levels, taps, holds and states) and the list row that ends in them (5 KB since 1.23: a card's control at its end, its chevrons, its rounds in columns; 6 KB since 1.26: the key a state stands in, rounds across a line, a round's gauge asked for) |
 | `weather` | 14 KB | the weather card |
 | `calendar` | 16 KB | the calendar card: its views, what reads its events, its sheet |
 | `editor` | 8 KB | the cards' visual editor |
 | `fields` | 10 KB | the fields every card's editor is built of: the schema's helpers, a list's row form, the editors' English |
-| `forms` | 26 KB | the editors of the cards every page carries and of the template, Slider, Cover, Vacuum, Thermostat, remote and Heating schedule cards: their forms, lists and defaults |
+| `forms` | 32 KB | the editors of the cards every page carries and of the template, Slider, Cover, Vacuum, Thermostat, remote and Heating schedule cards: their forms, lists and defaults |
 | `view-icons` | 6 KB | a view's icon from its name |
 | `glass` | 4 KB | what a see-through card wears: its sheet's writer (every fill at its opacity) and its rules (its solid overlays, its blur); and what draws Home Assistant's dialogs see-through (1.27, #289), fetched by the look where the house asks for them |
 | `quiet` | 4 KB | what a card quiet out of reach wears: the rules that give the unavailable skin's paint back, one sheet every such card adopts |
@@ -173,13 +173,14 @@ budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 | `icons-home` | 4 KB | the icon set's home (1.23, #226): the lights by their kind, what dresses a window, the freezer and the hood |
 | `icons-rooms` | 4 KB | the icon set's rooms (1.23, #226): the kitchen, the bedroom, the bathroom and the others |
 | `glyphs-rooms` | 4 KB | the rooms' glyphs as strokes (1.23, #226), which the Rooms and Thermostats cards draw (#225, #230) |
+| `glyphs-climate` | 4 KB | the air conditioner's and the heater's glyphs as strokes (1.27, #278), which an Appliance card of those kinds draws |
 | `levels` | 2 KB | the levels in Fluvy's icons (1.23, #226): what picks a battery's charge, a signal's bars, a valve open or shut, and their glyphs; fetched as the house turns them on |
 | `shared` | 5 KB | what only the chunks fetched later share (1.20: it left core): the local dates and the month grid, the ticker, a sheet's laid width, where a modal sheet stands on a phone (1.21, #190), a name's plain letters, a person's own picture in a head's circle |
 | `pages` | 12 KB | what the pages share: the date picker, the time field, the dropdown, the period, the sources, the layers, the CSV, their chrome's sheet, where their menu button shows |
 | `activity` | 32 KB | the Activity page |
 | `history` | 16 KB | the History page |
 | `details-history` | 10 KB | our history in Home Assistant's details dialog (1.20, #162): the block, its readers of the recorder and its English; fetched the first time a dialog shows it |
-| `lang` | 54 KB | a language's catalogue (`lang-de`, `lang-fr`, …) |
+| `lang` | 55 KB | a language's catalogue (`lang-de`, `lang-fr`, …) |
 | `rolldown-runtime` | 2 KB | the bundler's runtime |
 | `loader.js` | 4 KB | the loader the integration puts on every page |
 

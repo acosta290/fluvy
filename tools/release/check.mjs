@@ -34,8 +34,13 @@ const BUDGETS = {
   // under six cards and their heights, the Room lights card's rows and the greeting's line, #260 #261, which sheets
   // keep their dial, #258, American English chosen by the house's country, #267, the robot's map and presets and the
   // car's parts in their heights, settings 10; Home Assistant's map on a plate left for a chunk of its own, 0.4 KB:
-  // measured at 239.5 KB with the entry)
-  core: 245_760,
+  // measured at 239.5 KB with the entry). 245 KB since 2026-11-28 (1.27: every card of one device's parts in an order of
+  // its own with its keys and rounds and their heights, #284, 1.4 KB; a long list folded and a head taken away, #290
+  // #283, 0.5 KB; the Room card's readouts alone, #292, a compact tile's slider and rounds, #262, the Waste collection
+  // and Stack cards' names and heights, #282 #275, 1.2 KB; a card as tall as its row, #276, see-through dialogs and the
+  // devices' sheets, #289 #280, the reading as a bar, #271, the Swipe card's header and marks, #286 #291, a tinted
+  // card's edges, #287, settings 11, 1.3 KB: measured at 244.6 KB)
+  core: 250_880,
   // the settings panel and its English. 44 KB since 2026-11-14 (1.21, 3.3 KB: the form Home Assistant's pencil opens on
   // an automatic dashboard, #188, 1.2 KB; the house's order of its rooms and the dashboards' groups by room and chips,
   // #189, 1.0 KB; a dashboard's Sidebar row, its route and its saves beside the strategy, #187, 0.9 KB; what a
@@ -130,7 +135,9 @@ const BUDGETS = {
   // 2026-11-15 (1.22: Bulgarian's appliance stems as written and as an id writes them, 0.9 KB, a head's two lines:
   // measured at 69.2 KB with Danish and Swedish)
   // 71 KB since 2026-11-23 (1.25: Traditional Chinese's appliance kinds, #238: measured at 70.0 KB)
-  appliances: 72_704,
+  // 76 KB since 2026-11-28 (1.27: the editor by kind in folding sections, #269, 1.2 KB; Home Connect Local, #270,
+  // 1.3 KB; an air conditioner and a heater, #278, 2.1 KB: measured at 75.1 KB)
+  appliances: 77_824,
   // the appliances' pictures: one product drawing a kind, fetched by the first card that draws one
   'appliance-art': 32_768,
   // the automations family: the card, the schedule model and its store. 20 KB since 1.9 (the family's English, the
@@ -167,10 +174,14 @@ const BUDGETS = {
   expander: 8192,
   // the Expander card's editor: its form, and Home Assistant's stack editor set under it, and the Swipe card's (1.22,
   // #206) and the Stack card's (1.27, #275) built on it; fetched when one is edited. Measured at 3.6 KB with the three
-  'expander-editor': 4096,
+  // 5 KB since 2026-11-28 (1.27: the Swipe card's pages' names, icons and ids and its header, #286 #291: measured at
+  // 4.5 KB)
+  'expander-editor': 5120,
   // the Swipe card (1.22, #206): the card, what remembers where it was left, what a finger's drag is theirs on, its
   // English; it holds its cards with the Expander's chunk. Measured at 6.2 KB
-  swipe: 8192,
+  // 9 KB since 2026-11-28 (1.27: its marks as icons and names, a height that follows its page, #286, its header of
+  // chips or rounds and the slide to a far page, #291: measured at 8.7 KB)
+  swipe: 9216,
   // the Stack card (1.27, #275): its card and its English; it holds its cards with the Expander's chunk, whose sheet
   // for what a surface holds it shares. Measured at 2.7 KB
   stack: 4096,
@@ -242,7 +253,9 @@ const BUDGETS = {
   // 2026-11-20, measured at 4.3 KB: the list row took a card's control at its end (#230), its chevrons, a row's own
   // room and its rounds in columns (#225); 4 before. 6 KB since 2026-11-25 (1.26: the key a state stands in and the
   // ladder its words go down, rounds across a line, a round's gauge asked for, #257): measured at 5.4 KB
-  'quick-actions': 6144,
+  // 8 KB since 2026-11-28 (1.27: the person's own keys under a device card's commands and its rounds' line, drawn by
+  // every card of one device, #284: measured at 7.4 KB)
+  'quick-actions': 8192,
   // the weather card, and the Compass card since 1.23 (#209: the card and its English; its editor goes with the forms)
   // 14 KB since 2026-11-23 (1.25: the Compass card's classic face, its letters' fit and its chevron, #247: measured at
   // 13.0 KB)
@@ -272,7 +285,11 @@ const BUDGETS = {
   // Remote card's controller, icons and apps by id, #255, the robot's map and presets, #265, the car's map, parts and
   // liquid, #256 #266, the Room lights card's rows and the greeting's parts, #260 #261, a round's gauge, #257):
   // measured at 25.4 KB
-  forms: 26_624,
+  // 32 KB since 2026-11-28 (1.27: the History bars editor out of the energy chunk and its range, #274 #279, 2.2 KB;
+  // every device card's parts, keys and rounds and the Lock, Alarm and Media editors moved in, #284, 2.5 KB; the
+  // fold, the head taken away, the reading's style, the tile's line, the stretch switch, the Waste and Room editors:
+  // measured at 31.3 KB)
+  forms: 32_768,
   // 6 KB since 2026-11-13 (1.20: Ukrainian's words for a view's icon, #176, about 400 B; measured at 5.0 KB); 5 since
   // 2026-11-11 (1.19: Russian's, #167, about 800 B); 4 before
   'view-icons': 6144,
@@ -345,6 +362,8 @@ const BUDGETS = {
   // the glyph sets a card draws by itself (1.23, #226): the rooms', which the Rooms and Thermostats cards draw (#225,
   // #230)
   'glyphs-rooms': 4096,
+  // the air conditioner's and the heater's glyphs, which an Appliance card of those kinds draws (1.27, #278)
+  'glyphs-climate': 4096,
   // the levels in Fluvy's icons (1.23, #226): what picks a battery's charge, a signal's bars, a valve open or shut, and
   // the twelve glyphs that say them
   levels: 2048,
@@ -379,7 +398,10 @@ const BUDGETS = {
   // them). 54 KB since 2026-11-25 (1.26: the robot's map and presets, the sheets' dial, the Remote card's controller,
   // a round's gauge, the Room lights card's rows, the greeting's parts, the car's map, parts and liquid: Russian, the
   // longest, measured at 53.3 KB)
-  lang: 55_296,
+  // 55 KB since 2026-11-28 (1.27: the words of the Waste collection and Stack cards, the reading's style, the fold,
+  // the dialogs and the devices' sheets, a card as tall as its row, the History bars' ranges, a tyre's warning, about
+  // 1.2 KB a language: Russian, the longest, measured at 54.4 KB, Ukrainian at 54.2 KB)
+  lang: 56_320,
   'rolldown-runtime': 2048,
   'loader.js': 4096,
 };
