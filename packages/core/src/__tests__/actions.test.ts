@@ -419,6 +419,27 @@ describe('runAction', () => {
   });
 });
 
+describe('an action with nothing to do is no button (`actionRuns`)', () => {
+  it('a page to go to with no path, an address with none, a service that names none', async () => {
+    expect(actionRuns({ action: 'navigate' })).toBe(false);
+    expect(actionRuns({ action: 'navigate', navigation_path: '' })).toBe(false);
+    expect(actionRuns({ action: 'navigate', navigation_path: '/fluvy-home/energy' })).toBe(true);
+    expect(actionRuns({ action: 'url' })).toBe(false);
+    expect(actionRuns({ action: 'url', url_path: 'https://example.com' })).toBe(true);
+    expect(actionRuns({ action: 'perform-action' })).toBe(false);
+    expect(actionRuns({ action: 'perform-action', perform_action: 'light' })).toBe(false);
+    expect(actionRuns({ action: 'perform-action', perform_action: 'light.turn_on' })).toBe(true);
+    expect(actionRuns({ action: 'call-service', service: 'script.goodnight' })).toBe(true);
+    // what Home Assistant's own handler answers, and the listeners of a page, still run; none never does
+    expect(actionRuns({ action: 'assist' })).toBe(true);
+    expect(actionRuns({ action: 'fire-dom-event' })).toBe(true);
+    expect(actionRuns({ action: 'none' })).toBe(false);
+    // and what runs them does nothing with them, as before
+    await runAction(card, house(), { action: 'perform-action', perform_action: 'light' });
+    expect(callService).not.toHaveBeenCalled();
+  });
+});
+
 describe('navigate, as Home Assistant keeps its history (#88)', () => {
   /** Where the page is, and what its entry says. */
   const at = (url: string, state: unknown = null): void => history.replaceState(state, '', url);

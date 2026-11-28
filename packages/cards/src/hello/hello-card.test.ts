@@ -166,6 +166,13 @@ describe('its weather and its date as buttons of their own', () => {
     expect(fired).toEqual([{ action: 'fire-dom-event', calendar: 'open' }]);
     const unset = await mount({ date_tap_action: { action: 'more-info' } });
     expect(unset.root.querySelector('.hm-hello__date')?.hasAttribute('role')).toBe(false);
+    // a page with no path, an address with none: no button either
+    const nowhere = await mount({
+      date_tap_action: { action: 'navigate' },
+      weather_tap_action: { action: 'url', url_path: '' },
+    });
+    expect(nowhere.root.querySelector('.hm-hello__date')?.hasAttribute('role')).toBe(false);
+    expect(nowhere.root.querySelector('.hm-hello__weather')?.hasAttribute('role')).toBe(false);
   });
 
   it('leaves the avatar the card’s own actions', async () => {

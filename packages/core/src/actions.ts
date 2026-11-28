@@ -293,10 +293,17 @@ function handOver(
   fireEvent(node, 'hass-action', { config: { entity, tap_action: action }, action: 'tap' });
 }
 
+/** The service a `perform-action` (or an older `call-service`) names: its domain and its service, where it names both. */
+const serviceOf = (action: ActionConfig): readonly [string, string] | undefined => {
+  const [domain, service] = (action.perform_action ?? action.service ?? '').split('.', 2);
+  return domain && service ? [domain, service] : undefined;
+};
+
 /**
  * Whether an action has something to do: never `none`, nor more-info or a toggle with no entity to act on (its own or
- * the card's — a card of many has none), nor, given the house, a toggle with no call (`toggleService`). A surface
- * that would be drawn as a button asks first: one that does nothing is not drawn.
+ * the card's — a card of many has none), nor, given the house, a toggle with no call (`toggleService`); nor a page to
+ * go to with no path, an address to open with none, a service to perform that names none. A surface that would be
+ * drawn as a button asks first: one that does nothing is not drawn.
  */
 export function actionRuns(
   action: ActionConfig | undefined,
@@ -305,9 +312,20 @@ export function actionRuns(
 ): boolean {
   const kind = action?.action ?? 'more-info';
   const entity = action?.entity ?? fallbackEntity;
-  return kind === 'more-info' || kind === 'toggle'
-    ? Boolean(entity && (kind !== 'toggle' || !hass || toggleService(hass, entity)))
-    : kind !== 'none';
+  switch (kind) {
+    case 'more-info':
+    case 'toggle':
+      return Boolean(entity && (kind !== 'toggle' || !hass || toggleService(hass, entity)));
+    case 'navigate':
+      return Boolean(action?.navigation_path);
+    case 'url':
+      return Boolean(action?.url_path);
+    case 'perform-action':
+    case 'call-service':
+      return Boolean(action && serviceOf(action));
+    default:
+      return kind !== 'none';
+  }
 }
 
 export async function runAction(
@@ -353,12 +371,12 @@ export async function runAction(
       return;
     case 'perform-action':
     case 'call-service': {
-      const [domain, service] = (config.perform_action ?? config.service ?? '').split('.', 2);
-      if (domain && service) {
+      const call = serviceOf(config);
+      if (call) {
         haptic(node, 'light');
         await hass.callService(
-          domain,
-          service,
+          call[0],
+          call[1],
           config.data ?? config.service_data ?? {},
           config.target,
         );
