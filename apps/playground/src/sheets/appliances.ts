@@ -1090,6 +1090,15 @@ export const sheet: SheetSpec = {
       title: 'Appliances · compact and tiles',
       cards: [list({ variant: 'compact', max_rows: 4 }), list({ variant: 'tiles', max_rows: 6 })],
     }),
+    // half a phone's section, a list named by its floor: the rows and the compact list side by side, what each row
+    // needs whole under its name (running on under its value where it must), the fold's row as bare as the rows
+    frame({
+      title: 'Appliances · rows and compact, half a section',
+      cards: [
+        { ...list({ title: 'Downstairs', max_rows: 4 }), cols: 6 },
+        { ...list({ title: 'Downstairs', variant: 'compact', max_rows: 4 }), cols: 6 },
+      ],
+    }),
     frame({
       title: 'Appliances · the busy ones, named',
       cards: [

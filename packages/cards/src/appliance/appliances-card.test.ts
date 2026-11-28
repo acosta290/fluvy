@@ -74,6 +74,49 @@ describe('what needs a hand, shorter', () => {
   });
 });
 
+describe('the rows in half a section: what each needs whole, the fold as bare as the rows', () => {
+  /** The house's list three rows long at `width`, each glyph 10 wide: each row's classes, style, line, and the fold. */
+  const drawn = async (width: number) => {
+    const card = await mount({ max_rows: 3 });
+    (card as unknown as { width: number }).width = width;
+    Object.assign((card as unknown as { head: object }).head, {
+      ruler: {
+        width: (_cls: string, words: string) => words.length * 10,
+        pill: (_cls: string, words: string, sides: number) => words.length * 10 + sides,
+        clear() {},
+      },
+    });
+    card.requestUpdate();
+    await card.updateComplete;
+    const rows = [...root(card).querySelectorAll('.al-rows .fv-row--bar')].map((row) => ({
+      under: row.classList.contains('al-row--under'),
+      style: row.getAttribute('style'),
+      sub: text(row.querySelector('.fv-row__sub')),
+    }));
+    const fold = root(card).querySelector('.al-rows .fv-row--compact:not(.fv-row--bar)');
+    return { rows, fold: { circle: Boolean(fold?.querySelector('.fv-ico')), says: text(fold) } };
+  };
+
+  it('runs a line on under the value where its shortest words would not hold beside it, the circles gone', async () => {
+    // a 112 column: "15 min" leaves 40 beside it, under which "Refill" would be cut; under it, the row's 112
+    expect(await drawn(152)).toEqual({
+      rows: [
+        { under: true, style: '--al-under:72px', sub: 'Rinse aid' },
+        { under: false, style: null, sub: 'Salt' },
+        { under: false, style: null, sub: 'Empty' },
+      ],
+      fold: { circle: false, says: '44 more' },
+    });
+  });
+
+  it('keeps them beside their values and the fold its circle where the column holds them', async () => {
+    // a 360 column: the dryer's "Waiting to be unloaded" whole beside its "Done", with its circle
+    const wide = await drawn(400);
+    expect(wide.rows.map((row) => row.under)).toEqual([false, false, false]);
+    expect(wide.fold).toEqual({ circle: true, says: '44 more' });
+  });
+});
+
 describe('what a running appliance is doing, whole or not at all (1.22)', () => {
   it('says it under the name where it holds, and gives way where it would be cut, the circle and the time left kept', async () => {
     // a glyph of 12 px: "Cycle rinsing" holds beside the time left; of 16, it would be cut ("Centrifugando" at 211)

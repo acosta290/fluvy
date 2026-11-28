@@ -296,6 +296,10 @@ export class FluvyAppliancesCard extends Card<AppliancesCardConfig> {
       .al-rows .fv-row__sub--warning {
         color: var(--fluvy-warning);
       }
+      /* a line too long for its room beside the value runs on under it: the value stands on the name's line */
+      .al-rows .al-row--under .fv-row__sub {
+        margin-right: calc(-1 * var(--al-under));
+      }
       /* two tiles a row, 8 apart: the circle ringed by its progress, the name over what it does */
       .al-tiles {
         display: grid;
@@ -873,6 +877,9 @@ export class FluvyAppliancesCard extends Card<AppliancesCardConfig> {
     const tone: Tone = running ? 'accent' : 'neutral';
     const empty =
       this.config?.empty_text ?? s(this.hass, all.length ? 'nothing_running' : 'no_appliance');
+    // the rows' circles, which the fold's row gives way with (the tiles keep theirs)
+    const tiles = this.variant === 'tiles';
+    const keep = tiles || this.rowsKeepIcons(shown, now);
     return html`<article class="fv-card" data-card>
       ${head({
         icon: fitted.icon ? (this.config?.icon ?? 'washer') : null,
@@ -888,18 +895,18 @@ export class FluvyAppliancesCard extends Card<AppliancesCardConfig> {
           ? html`<div class="al-empty">
               ${this.head.empty('washer', empty, '', this.contentWidth)}
             </div>`
-          : this.variant === 'tiles'
+          : tiles
             ? this.renderTiles(shown, now)
-            : this.renderRows(shown, now)
+            : this.renderRows(shown, now, keep)
       }
-      ${folded ? this.renderMore(listed.length - max) : nothing}
+      ${folded ? this.renderMore(listed.length - max, keep) : nothing}
     </article>`;
   }
 
-  private renderRows(lines: readonly Line[], now: number): TemplateResult {
+  /** Whether the rows keep their circles: while every name keeps its least and every line under it its first words whole. */
+  private rowsKeepIcons(lines: readonly Line[], now: number): boolean {
     const compact = this.variant === 'compact';
-    // the circles stay while every name keeps its least and every line under it holds its first words whole
-    const keep =
+    return (
       this.head.rowsKeepIcon(
         this.contentWidth,
         lines.map((line) => ({ title: line.title, value: this.value(line) })),
@@ -914,17 +921,35 @@ export class FluvyAppliancesCard extends Card<AppliancesCardConfig> {
             this.head.ruler.width('fv-row__sub', first?.text ?? '') <=
               this.head.rowRoom(this.contentWidth, this.value(line))
           );
-        }));
+        }))
+    );
+  }
+
+  /**
+   * The rows, their circles kept or given to the names together (`keep`). A line under a name whose first words would
+   * not hold whole beside the row's value, even in their shortest form (Ukrainian's "Поповнити" at half a section),
+   * runs on under the value, which stands on the name's line: the line has the row less the circle.
+   */
+  private renderRows(lines: readonly Line[], now: number, keep: boolean): TemplateResult {
+    const compact = this.variant === 'compact';
     return html`<div class="al-rows fv-rows">
       ${lines.map((line) => {
         const { tap, hold } = this.actions(line);
         const value = this.value(line);
-        const room = this.head.rowRoom(this.contentWidth, value, { compact, icon: keep });
+        const beside = this.head.rowRoom(this.contentWidth, value, { compact, icon: keep });
+        const [first] = this.segments(line, now, beside);
+        const end = value ? this.head.ruler.width('fv-row__value', value) + 12 : 0;
+        const under =
+          !compact &&
+          first?.optional !== true &&
+          this.head.ruler.width('fv-row__sub', first?.short ?? first?.text ?? '') > beside;
+        const room = under ? beside + end : beside;
         const sub = this.head.fitRowSegments(this.segments(line, now, room), room);
         const pct = Math.round(this.fraction(line) * 100);
         const accent = this.accents.item(line.item.color);
         return html`<div
-          class="fv-row fv-row--bar fv-row--tap ${line.r.unavailable ? 'is-unavailable' : ''} ${compact ? 'fv-row--compact' : ''} ${keep ? '' : 'fv-row--bare'}"
+          class="fv-row fv-row--bar fv-row--tap ${line.r.unavailable ? 'is-unavailable' : ''} ${compact ? 'fv-row--compact' : ''} ${keep ? '' : 'fv-row--bare'} ${under ? 'al-row--under' : ''}"
+          style=${under ? `--al-under:${end}px` : nothing}
           data-accent=${accent ?? nothing}
           role="button"
           tabindex="0"
@@ -1108,24 +1133,30 @@ export class FluvyAppliancesCard extends Card<AppliancesCardConfig> {
     return entry.card;
   }
 
-  /** The fold: "{count} more", opening the whole list. */
-  private renderMore(count: number): TemplateResult {
+  /**
+   * The fold: "{count} more", opening the whole list; its circle given way with the rows' (`keep`), and where its words
+   * would not hold whole beside it (Chinese's "另有 46 台" at half a section).
+   */
+  private renderMore(count: number, keep: boolean): TemplateResult {
     const open = (): void => {
       this.open = true;
       this.requestUpdate();
     };
+    const words = s(this.hass, 'more', { count });
+    const circle =
+      keep &&
+      this.head.ruler.width('fv-row__title', words) <=
+        this.head.rowRoom(this.contentWidth, '', { compact: true });
     return html`<div class="al-rows fv-rows">
       <div
-        class="fv-row fv-row--tap fv-row--compact"
+        class="fv-row fv-row--tap fv-row--compact ${circle ? '' : 'fv-row--bare'}"
         role="button"
         tabindex="0"
         @click=${open}
         @keydown=${activateKey(open)}
       >
-        <span class="fv-ico fv-ico--neutral" data-icon>${icon('dots')}</span>
-        <span class="fv-row__text"
-          ><span class="fv-row__title">${s(this.hass, 'more', { count })}</span></span
-        >
+        ${circle ? html`<span class="fv-ico fv-ico--neutral" data-icon>${icon('dots')}</span>` : nothing}
+        <span class="fv-row__text"><span class="fv-row__title">${words}</span></span>
       </div>
     </div>`;
   }
