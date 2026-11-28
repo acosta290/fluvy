@@ -1518,6 +1518,8 @@
     "role_fed_today": "Выдано сегодня",
     "role_last_pet": "Последний питомец",
     "role_online": "Подключение",
+    "kind_air_conditioner": "Кондиционер",
+    "kind_heater": "Обогреватель",
     "section_head": "Заголовок",
     "section_look": "Оформление"
   },

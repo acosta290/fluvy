@@ -1500,6 +1500,8 @@
     "role_fed_today": "Дадено днес",
     "role_last_pet": "Последен любимец",
     "role_online": "Връзка",
+    "kind_air_conditioner": "Климатик",
+    "kind_heater": "Отоплителен уред",
     "section_head": "Заглавие",
     "section_look": "Външен вид"
   },

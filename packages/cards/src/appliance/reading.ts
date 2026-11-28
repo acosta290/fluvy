@@ -9,6 +9,7 @@ import {
   type KeyOf,
   type MessageKey,
 } from '@fluvy/core';
+import type { Tone } from '@fluvy/ui';
 import { printerDevices } from '../printer/roles.js';
 import {
   clockSeconds,
@@ -17,6 +18,7 @@ import {
   jobClock,
   type JobClock,
 } from '../shared/job-time.js';
+import { conditionedWord, conditioning, roomOf } from './climate.js';
 import {
   commandsOf,
   confirmOf,
@@ -33,6 +35,7 @@ import {
   unloads,
   type ApplianceKind,
   type ApplianceReadout,
+  type Hero,
   type KindVerdict,
 } from './kinds.js';
 import {
@@ -72,7 +75,7 @@ import {
   type ApplianceStatus,
   type ApplianceStep,
 } from './status.js';
-import type { PlugCycle } from './plug.js';
+import { RUNNING_POWER, type PlugCycle } from './plug.js';
 import { zoneOf, zonesOf, type Zone } from './zones.js';
 
 /*
@@ -110,6 +113,8 @@ export interface ApplianceConfig {
   readonly confirm?: readonly ConfirmName[] | undefined;
   /** Seconds a door may stand open before the card says so (the kind's say by default: a fridge's 60). */
   readonly door_alert?: number | undefined;
+  /** Watts from which what its plug powers runs (5). */
+  readonly running_power?: number | undefined;
 }
 
 export const UNLOAD_AFTER = 30;
@@ -148,17 +153,23 @@ export function findAppliance(hass: House | undefined, config: ApplianceConfig):
   const signals = device ? signalsOf(hass, device, printer) : undefined;
   // a plug's entity may be named for what it powers ("Washing machine") where its device is not ("Plug 3")
   const named = config.entity ? hass?.states?.[config.entity]?.attributes.friendly_name : undefined;
-  const verdict = signals
-    ? kindOf(signals, config.kind)
-    : config.kind && config.kind !== 'auto'
-      ? ({ kind: config.kind, by: 'config' } as const)
-      : undefined;
+  const verdict =
+    (signals
+      ? kindOf(signals, config.kind)
+      : config.kind && config.kind !== 'auto'
+        ? ({ kind: config.kind, by: 'config' } as const)
+        : undefined) ?? byWords(named, config.entity);
+  const entities = applianceEntities(hass, scanned, config.roles ?? [], config.entity);
+  // a thermostat is the appliance itself only on what its card says is an air conditioner or a heater (#278): on any
+  // other it plays no part, whatever the device has
+  const { climate, ...others } = entities.roles;
+  const conditions = verdict && 'kind' in verdict && KIND_DEFAULTS[verdict.kind].hero === 'climate';
   return {
     device,
     platform,
-    entities: applianceEntities(hass, scanned, config.roles ?? [], config.entity),
+    entities: climate && !conditions ? { ...entities, roles: others } : entities,
     candidates: scanned ? candidatesOf(hass, entries, signals?.name) : [],
-    verdict: verdict ?? byWords(named, config.entity),
+    verdict,
   };
 }
 
@@ -194,6 +205,8 @@ export interface Heat {
   readonly ready: boolean;
   /** How far from the room's temperature to the target it has come, 0–100; null where either is unknown. */
   readonly progress: number | null;
+  /** What a thermostat holds its room between, while it holds a range (#278): it has no one target then. */
+  readonly range?: readonly [low: number, high: number];
 }
 
 /** A twin unit's reading: its status, its words, its times. */
@@ -213,8 +226,10 @@ export interface ApplianceReading {
   readonly status: ApplianceStatus;
   /** What the appliance says it is doing, in Home Assistant's words ('' where nothing says: `statusWord` is said). */
   readonly word: string;
-  /** The card's word for its status ("Done", "At temperature"). */
+  /** The card's word for its status ("Done", "At temperature"; a thermostat's action, "Cooling"). */
   readonly statusWord: MessageKey;
+  /** The tone of what it does where that is not its kind's: an air conditioner's or a heater's thermostat's (#278). */
+  readonly tone?: Tone;
   /** The step it is at, in Home Assistant's words ('' where its state says it already). */
   readonly phase: string;
   readonly step: ApplianceStep | undefined;
@@ -242,6 +257,7 @@ export interface ApplianceReading {
   readonly boosts: readonly string[];
   readonly hob: readonly string[];
   readonly counters: readonly string[];
+  /** An oven's or a kettle's heat; a room's, as its air conditioner's or its heater's thermostat reads it (#278). */
   readonly heat: Heat | null;
   /** The readouts it has: each the entity that says it. */
   readonly readouts: Partial<Record<ApplianceReadout, string>>;
@@ -274,23 +290,35 @@ const EMPTY_CLOCK: JobClock = { left: null, at: null, total: null, elapsed: null
 /** A plug's job says nothing but when it started. */
 const NO_SOURCES = { remaining: null, finish: null, total: null, elapsed: null, progress: null };
 
-/** Read from a plug's switch and power alone: nothing of an integration says what it is doing. */
+/**
+ * Read from a plug's switch and power alone: nothing of an integration says what it is doing, nor a thermostat (an
+ * air conditioner's, a heater's: `findAppliance`).
+ */
 export const isPlug = (roles: ApplianceRoles): boolean =>
-  !roles.state && !roles.phase && !roles.finish && !roles.remaining && Boolean(roles.watts);
+  !roles.state &&
+  !roles.phase &&
+  !roles.finish &&
+  !roles.remaining &&
+  !roles.climate &&
+  Boolean(roles.watts);
 
 /**
  * What a plug's appliance is doing: out of reach with its reading, off with its switch, else its cycle's — but what
- * keeps food cold (`cold`) draws in its compressor's bursts and never finishes: it is in operation while switched on.
+ * keeps food cold (`cold`) draws in its compressor's bursts and never finishes: it is in operation while switched on;
+ * and what conditions a room (`climate`, #278) draws in its thermostat's, at work while it does and at rest between,
+ * never finished either.
  */
 function plugStatus(
   cycle: PlugCycle,
   watts: EntityView | undefined,
   power: EntityView | undefined,
-  cold: boolean,
+  hero: Hero,
 ): ApplianceStatus {
   if (watts?.status === 'unavailable' || watts?.status === 'missing') return 'offline';
-  if (cold) return power?.status === 'ok' && power.state === 'off' ? 'off' : 'idle';
-  if (power?.status === 'ok' && power.state === 'off' && cycle.status !== 'finished') return 'off';
+  const off = power?.status === 'ok' && power.state === 'off';
+  if (hero === 'cold') return off ? 'off' : 'idle';
+  if (hero === 'climate') return off ? 'off' : cycle.status === 'running' ? 'running' : 'idle';
+  if (off && cycle.status !== 'finished') return 'off';
   return cycle.status === 'running' ? 'running' : cycle.status === 'finished' ? 'finished' : 'idle';
 }
 
@@ -426,16 +454,21 @@ export function readAppliance(
   const state = view(roles.state);
   const notification = ok(roles.notification);
   const completedAt = completion(notification) ?? completedFlag(ok(roles.completed));
-  const said =
-    plug && cycle
-      ? plugStatus(cycle, view(roles.watts), view(roles.power), defaults.hero === 'cold')
+  // an air conditioner's or a heater's thermostat is the appliance itself: what it does is the status
+  const climate = view(roles.climate);
+  const air =
+    climate && conditioning(climate, view(roles.watts), config.running_power ?? RUNNING_POWER);
+  const said = air
+    ? air.status
+    : plug && cycle
+      ? plugStatus(cycle, view(roles.watts), view(roles.power), defaults.hero)
       : statusOf(found, roles, now, doneFor, completedAt, view);
   const failure = failureOf(hass, roles, view, now);
   // a failure the appliance says outright is its status, unless it is off or out of reach
   const status: ApplianceStatus = failure && said !== 'offline' && said !== 'off' ? 'error' : said;
   // a failure or a call for a hand in the device's own words (a DE1's "Fatal error", "Refill": English in every
   // language) is said in the card's, the device's its detail
-  const stated = stateWords(hass, found, state, status);
+  const stated = air ? undefined : stateWords(hass, found, state, status);
   const asks = status === 'error' || status === 'attention';
   const own = asks && stated?.own ? stated.text : '';
   const word = own ? '' : (stated?.text ?? '');
@@ -457,7 +490,12 @@ export function readAppliance(
   const door = doorOf(roles, found, view);
   const unload = unloadOf(kind, config, status, finish, door, notification, unloaded, now, doneFor);
   const maintenance = maintenanceOfAppliance(hass, found, config, now);
-  const heat = defaults.hero === 'heat' ? heatOf(hass, roles, view, !busy(status)) : null;
+  const heat =
+    defaults.hero === 'heat'
+      ? heatOf(hass, roles, view, !busy(status))
+      : climate
+        ? roomOf(hass, climate, view(roles.temperature))
+        : null;
   const doorAlert = config.door_alert ?? defaults.doorAlert;
   const attention: Attention[] = [];
   // what failed; else a failure or a call for a hand its state alone says, in its words where they are the house's
@@ -488,7 +526,9 @@ export function readAppliance(
       ? 'appliance.status_at_temperature'
       : kind === 'feeder' && status === 'running'
         ? 'appliance.feeding'
-        : `appliance.status_${status}`;
+        : air || (plug && defaults.hero === 'climate')
+          ? conditionedWord(kind, status, air)
+          : `appliance.status_${status}`;
   const twin = found.entities.twin;
   return {
     kind,
@@ -497,6 +537,7 @@ export function readAppliance(
     status,
     word: saysNothing(word) ? '' : word,
     statusWord,
+    ...(air?.tone && air.status === status ? { tone: air.tone } : {}),
     phase: saysNothing(phase) || phase === word ? '' : phase,
     step,
     steps: stepsOf(kind, step),

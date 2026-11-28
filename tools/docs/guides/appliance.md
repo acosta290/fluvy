@@ -100,6 +100,26 @@ low_days: 5     # a part is "soon" within 5 days (7 by default)
 Readings: `last_meal`, `next_meal`, `fed_today`, `drank_today`, `purified`, `pump`, `last_use`, `uses_today`. Parts:
 `food`, `desiccant`, `water_tank`, `water_filter`, `litter`, `waste`, `deodorant`, `clean`, `filter`.
 
+### An air conditioner or a heater
+
+`kind: air_conditioner` or `heater` makes a thermostat an appliance: what it is doing, the room's temperature over its
+target with − and +, its mode, its fan and what it draws. Only where you set it: a thermostat stays on the Thermostats
+card, and nothing becomes one by itself.
+
+```yaml
+type: custom:fluvy-appliance-card
+entity: climate.study # a generic thermostat
+device: 7d1e… # the plug it switches: what it draws
+kind: heater
+rows: [mode, power, preset]
+```
+
+- A tap opens the thermostat's sheet; the round switches the thermostat, never its plug. `show_stepper: false` hides
+  the − and +.
+- On a plug alone it is read by its power, as any appliance on one.
+- Rows: `mode`, `fan`, `preset`, `humidity`. Where the thermostat reads no room, name a sensor:
+  `roles: [{ role: temperature, entity: sensor.bedroom_temperature }]`.
+
 ### The appliances card
 
 Lists the house's appliances (or those in `appliances`), what needs a hand first.

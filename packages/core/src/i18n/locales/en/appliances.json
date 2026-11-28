@@ -368,6 +368,8 @@
     "role_fed_today": "Fed today",
     "role_last_pet": "Last pet",
     "role_online": "Connection",
+    "kind_air_conditioner": "Air conditioner",
+    "kind_heater": "Heater",
     "section_head": "Head",
     "section_look": "Appearance"
   }

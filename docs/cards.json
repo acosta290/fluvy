@@ -12913,6 +12913,8 @@
             "feeder": "Pet feeder",
             "fountain": "Pet fountain",
             "litter_box": "Litter box",
+            "air_conditioner": "Air conditioner",
+            "heater": "Heater",
             "appliance": "Appliance"
           }
         },
@@ -13036,6 +13038,13 @@
           "key": "show_progress",
           "label": "Show the progress",
           "does": "Shows the cycle’s progress.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "show_stepper",
+          "label": "Show the − and + buttons",
+          "does": "Shows the − and + buttons.",
           "type": "boolean",
           "default": true
         },
@@ -13505,6 +13514,9 @@
                 "pump": "Pump",
                 "last_use": "Last used",
                 "uses_today": "Used today",
+                "fan": "Fan",
+                "preset": "Preset",
+                "humidity": "Humidity",
                 "entity": "Another entity",
                 "salt": "Salt",
                 "rinse_aid": "Rinse aid",
@@ -13614,6 +13626,9 @@
                 "pump": "Pump",
                 "last_use": "Last used",
                 "uses_today": "Used today",
+                "fan": "Fan",
+                "preset": "Preset",
+                "humidity": "Humidity",
                 "entity": "Another entity",
                 "salt": "Salt",
                 "rinse_aid": "Rinse aid",
@@ -14411,6 +14426,8 @@
                 "feeder": "Pet feeder",
                 "fountain": "Pet fountain",
                 "litter_box": "Litter box",
+                "air_conditioner": "Air conditioner",
+                "heater": "Heater",
                 "appliance": "Appliance"
               }
             },

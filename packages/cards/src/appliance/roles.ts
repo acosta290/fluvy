@@ -115,7 +115,12 @@ export type ApplianceRole =
   | 'last_drink'
   /** A litter box's uses today, and the pet that last used it (or last drank). */
   | 'uses_today'
-  | 'last_pet';
+  | 'last_pet'
+  /**
+   * An air conditioner's or a heater's thermostat (#278): the appliance itself, where its card says it is one
+   * (`reading.ts` findAppliance), nobody's on any other.
+   */
+  | 'climate';
 
 export const APPLIANCE_ROLES: readonly ApplianceRole[] = [
   'state',
@@ -176,6 +181,7 @@ export const APPLIANCE_ROLES: readonly ApplianceRole[] = [
   'last_drink',
   'uses_today',
   'last_pet',
+  'climate',
 ];
 
 /**
@@ -286,6 +292,7 @@ const DOMAINS: Readonly<Record<ApplianceRole, readonly string[]>> = {
   last_drink: ['sensor'],
   uses_today: ['sensor'],
   last_pet: ['sensor'],
+  climate: ['climate'],
 };
 
 /** The roles that act: never an entity Home Assistant files under diagnostics. */
@@ -923,10 +930,14 @@ export function partOf(candidate: Candidate, rigour: Rigour = 'lenient'): Part |
   return whatItIs(candidate, rigour);
 }
 
-/** What an entity is, when no word says what it plays: lenient only, but for a power reading (a plug's, anywhere). */
+/**
+ * What an entity is, when no word says what it plays: lenient only, but for a power reading (a plug's, anywhere) and
+ * a climate, which is one under any key.
+ */
 function whatItIs(candidate: Candidate, rigour: Rigour): Part | undefined {
   const { domain, deviceClass, unit, key } = candidate;
   const at = (role: ApplianceRole): Part => ({ role, rank: RANK.domain });
+  if (domain === 'climate') return at('climate');
   if (domain === 'sensor' && (deviceClass === 'power' || /^(k|m)?W$/.test(unit ?? '')))
     return at('watts');
   if (rigour === 'strict' || key) return undefined;
@@ -1192,8 +1203,8 @@ export const namesEntity = (entity: string | undefined): entity is string =>
  * Every role the appliance's device fills — by the entity known most surely to play it, its integration's own over a
  * helper a person attached to it — and everything else it has, read in kind; then the roles named by hand over them,
  * those named `none` dropped (an entity named for the same role wins, in either order). Hidden entities are left out of
- * the search. The entity the card names (a plug's switch, a state sensor) is its state, power or power reading when it
- * plays no other part, over a helper's guess.
+ * the search. The entity the card names (a plug's switch, a state sensor, a thermostat) is its state, power, power
+ * reading or climate when it plays no other part, over a helper's guess.
  */
 export function applianceEntities(
   hass: House | undefined,
@@ -1237,8 +1248,8 @@ export function applianceEntities(
     const object = entity.slice(entity.indexOf('.') + 1);
     const role =
       roleOf(candidateOf(entry ?? { entity_id: entity }, state, '', object)) ??
-      ({ sensor: 'state', switch: 'power', binary_sensor: 'running' } as const)[
-        domainOf(entity) as 'sensor' | 'switch' | 'binary_sensor'
+      ({ sensor: 'state', switch: 'power', binary_sensor: 'running', climate: 'climate' } as const)[
+        domainOf(entity) as 'sensor' | 'switch' | 'binary_sensor' | 'climate'
       ];
     if (role && !held[role]?.own) roles[role] = entity;
   }

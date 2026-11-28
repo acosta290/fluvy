@@ -561,6 +561,8 @@
     "role_fed_today": "今日喂食",
     "role_last_pet": "最近使用的宠物",
     "role_online": "连接状态",
+    "kind_air_conditioner": "空调",
+    "kind_heater": "取暖器",
     "section_head": "标题栏",
     "section_look": "外观"
   },

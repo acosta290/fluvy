@@ -1420,6 +1420,8 @@
     "role_fed_today": "Fodret i dag",
     "role_last_pet": "Seneste dyr",
     "role_online": "Forbindelse",
+    "kind_air_conditioner": "Klimaanlæg",
+    "kind_heater": "Varmeovn",
     "section_head": "Hoved",
     "section_look": "Udseende"
   },

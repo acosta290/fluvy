@@ -690,9 +690,15 @@ export class FluvyAppliancesCard extends Card<AppliancesCardConfig> {
       const roles = found.entities.roles;
       const first = r.unavailable ? undefined : r.attention[0];
       const word = first && needWord(this.hass, first);
-      // what a tap opens: the entity a role names (never an attribute of it)
+      // what a tap opens: the entity a role names (never an attribute of it), an air conditioner's or a heater's
+      // thermostat first (its sheet)
       const opens =
-        item.entity ?? roles.state ?? roles.power ?? roles.watts ?? found.entities.zones[0];
+        roles.climate ??
+        item.entity ??
+        roles.state ??
+        roles.power ??
+        roles.watts ??
+        found.entities.zones[0];
       return [
         {
           key,
@@ -704,7 +710,7 @@ export class FluvyAppliancesCard extends Card<AppliancesCardConfig> {
             item.name == null
               ? r.name || s(this.hass, `kind_${r.kind}`)
               : this.nameFor(this.entity(opens), item.name),
-          tone: first ? 'warning' : statusTone(shown.status, item, r.kind),
+          tone: first ? 'warning' : statusTone(shown.status, item, r.kind, r.tone),
           entity: opens && entityOf(opens),
           attention: first ? attentionText(this.hass, first, now) : '',
           need: first ? first.text || this.t(first.key) : '',
@@ -734,8 +740,9 @@ export class FluvyAppliancesCard extends Card<AppliancesCardConfig> {
   /* ---------- render ---------- */
 
   /**
-   * What a row says at its end: the time left, when it starts, its compartments' setpoints, what a pet device has left
-   * (its food, its water, its litter), else its state.
+   * What a row says at its end: the time left, when it starts, its compartments' setpoints, the room's temperature its
+   * air conditioner or its heater reads (#278), what a pet device has left (its food, its water, its litter), else its
+   * state.
    */
   private value(line: Line): string {
     const { shown, r } = line;
@@ -743,6 +750,9 @@ export class FluvyAppliancesCard extends Card<AppliancesCardConfig> {
       const { value, unit } = durationText(this.hass, shown.clock.left);
       return `${value} ${unit}`;
     }
+    const room = r.roles.climate && !r.unavailable ? r.heat?.current : null;
+    if (typeof room === 'number')
+      return `${formatNumber(this.hass, room, { digits: Number.isInteger(room) ? 0 : 1 })}°`;
     if (KIND_DEFAULTS[r.kind].hero === 'cold' && r.zones.length) {
       const values = r.zones
         .map((zone) => setpointOf(refState(this.hass, zone.setpoint ?? zone.current ?? '')))

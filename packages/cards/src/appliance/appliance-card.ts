@@ -3,6 +3,7 @@ import {
   entityName,
   formatNumber,
   localize,
+  numberAttr,
   plural,
   resolveEntity,
   stateSaid,
@@ -96,6 +97,7 @@ import {
   toneField,
 } from '../shared/form.js';
 import { jobWords, when, whenText } from '../shared/job-time.js';
+import { modeWord } from '../shared/mode-words.js';
 import { statsRow } from '../shared/readouts.js';
 import type {
   EditorChoices,
@@ -105,6 +107,7 @@ import type {
   RowsListSpec,
 } from '../shared/rows-editor.js';
 import { Ticker, MINUTE } from '../shared/ticker.js';
+import { MODE_TONE } from '../thermostat/tones.js';
 import {
   fitValueRow,
   sideStacked,
@@ -113,6 +116,7 @@ import {
   valueRowClass,
   type Figure,
 } from '../shared/value-row.js';
+import { targetOf } from './climate.js';
 import {
   BLOCKED,
   boostCall,
@@ -146,6 +150,7 @@ import {
   sectionField,
 } from './form.js';
 import {
+  CONDITIONED,
   DUE_WORD,
   heroSays,
   hoursMinutes,
@@ -157,6 +162,7 @@ import {
   ROW_KEYS,
   rowEntry,
   ROWS_SHOWN,
+  type ClimateRow,
   type RowEntry,
   type RowKey,
   type RowValues,
@@ -315,6 +321,8 @@ export interface ApplianceCardConfig extends FluvyCardConfig, HeadConfig {
   show_notify?: boolean;
   /** The hero's figures (the time left, the temperature), its compartments, its plates and its drinks. */
   show_hero?: boolean;
+  /** The − and + that set an air conditioner's or a heater's target, beside its figures (default: shown, #278). */
+  show_stepper?: boolean;
   show_zones?: boolean;
   show_drinks?: boolean;
   /** The drinks offered, in order (a coffee machine's programmes; default: its first three). */
@@ -438,6 +446,23 @@ const ZONE_GLYPH: Readonly<Partial<Record<ZoneKind, string>>> = {
   wine: 'drop',
 };
 
+/** A thermostat's mode's glyph, by the mode's tone: a flame, a snowflake, damp air, the fan, both ways; off, the power's. */
+const MODE_GLYPH: Readonly<Partial<Record<Tone, string>>> = {
+  heat: 'flame',
+  cool: 'snow',
+  dry: 'humid',
+  fan: 'fan',
+  accent: 'auto',
+  neutral: 'power',
+};
+
+/** A thermostat's rows whose words are the Thermostat card's own (core's), which the rows' picker says too. */
+const CLIMATE_WORD: Readonly<Record<ClimateRow, MessageKey>> = {
+  fan: 'climate.fan',
+  preset: 'climate.preset',
+  humidity: 'climate.humidity',
+};
+
 /** A role the editor names by its word, `appliance.role_<role>`. */
 type NamedRole = Extract<ApplianceRole, RoleWord<KeyOf<'appliance'>>>;
 type RoleWord<K> = K extends `role_${infer Role}` ? Role : never;
@@ -459,7 +484,7 @@ const NAMED_ROLES: ReadonlyArray<readonly [NamedRole, ...Array<Hero | ApplianceK
   ['total', 'cycle', 'heat'],
   ['progress', 'cycle', 'heat'],
   ['start_at', 'cycle', 'heat'],
-  ['temperature', 'cycle', 'heat', 'cold', 'coffee'],
+  ['temperature', 'cycle', 'heat', 'cold', 'coffee', 'climate'],
   ['target', 'heat', 'air_fryer'],
   ['probe', 'oven'],
   ['door', 'cycle', 'oven', 'cold'],
@@ -1126,6 +1151,12 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
       .ap-notice--off {
         color: var(--fluvy-text-secondary);
       }
+      /* a thermostat's − and +, in the bell's place: on the temperature's line, at the column's end */
+      .ap-target {
+        position: absolute;
+        top: 18px;
+        right: 0;
+      }
       .ap-figures__value {
         height: 40px;
         font-size: 32px;
@@ -1470,6 +1501,7 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
     'power_action',
     'show_notify',
     'show_hero',
+    'show_stepper',
     'show_zones',
     'show_drinks',
     'drinks',
@@ -1593,6 +1625,7 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
       show_power: true,
       show_notify: true,
       show_hero: true,
+      show_stepper: true,
       show_zones: true,
       show_drinks: true,
       show_rows: true,
@@ -1712,6 +1745,12 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
                 (laidOut('compact')(data) && draws(data, hass, 'cycle')),
               boolField('show_progress'),
             ),
+          ),
+          // an air conditioner's or a heater's target with its − and +, on the whole card (#278)
+          onlyWhen(
+            (data, hass) =>
+              laidOut('full')(data) && draws(data, hass, 'climate') && data['show_hero'] !== false,
+            boolField('show_stepper'),
           ),
           fieldRow(
             // a cycle's steps: a washer's, a dryer's, a dishwasher's
@@ -2186,7 +2225,7 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
       : cold && said.status === 'idle' && !r.word
         ? { ...said, word: s(this.hass, 'in_operation') }
         : said;
-    const tone = statusTone(shown.status, config, kind);
+    const tone = statusTone(shown.status, config, kind, r.tone);
     const resting = shown.status === 'idle' || shown.status === 'off';
     return {
       found,
@@ -2198,13 +2237,17 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
         config.name == null
           ? r.name || s(this.hass, `kind_${kind}`)
           : this.nameFor(
-              this.entity(config.entity ?? roles.state ?? roles.power ?? roles.watts),
+              this.entity(
+                config.entity ?? roles.climate ?? roles.state ?? roles.power ?? roles.watts,
+              ),
               config.name,
             ),
       glyph: shown.status === 'error' ? 'warn' : (config.icon ?? kindGlyph(kind)),
       tone,
       headTone: resting ? 'neutral' : r.unload ? statusToneOf(config, 'warning') : tone,
+      // an air conditioner's or a heater's thermostat first: a tap opens its sheet
       entity:
+        roles.climate ??
         config.entity ??
         roles.state ??
         roles.power ??
@@ -2414,7 +2457,8 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
           hero === 'heat' ||
           hero === 'plug' ||
           hero === 'cold' ||
-          hero === 'pet')
+          hero === 'pet' ||
+          hero === 'climate')
           ? this.renderDial(view)
           : this.renderHero(view, compact)
       }
@@ -2650,7 +2694,7 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
     }
     const command = r.commands.find((item) => item.control === 'power');
     const action = this.config?.power_action;
-    const entity = r.roles.power ?? view.entity;
+    const entity = r.roles.climate ?? r.roles.power ?? view.entity;
     const status = shown.status;
     const tint = view.unavailable
       ? 'off'
@@ -2706,6 +2750,8 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
           ? { parts: this.renderTileGrid(cells, this.tileForms(view), true, true), fixed: true }
           : nothing;
       }
+      case 'climate':
+        return c?.show_hero === false ? nothing : { parts: this.renderFigures(view), fixed: true };
       default: {
         // the target's row where its stepper is asked for and the integration lets a card set it: out of reach too
         const setter =
@@ -2728,10 +2774,31 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
     return s(this.hass, 'hours_minutes', hoursMinutes(seconds));
   }
 
+  /** A temperature's figure: a room's to the tenth where it reads one, an oven's whole. */
+  private degree(view: View, n: number): string {
+    return this.figure(n, view.hero === 'climate' && !Number.isInteger(n) ? 1 : 0);
+  }
+
+  /**
+   * What an air conditioner's or a heater's thermostat is set to, with its unit: its target (the one stepped to while
+   * it is on its way), its low and its high while it holds a range; nothing where it says neither.
+   */
+  private targetText(view: View): string {
+    const heat = view.r.heat;
+    if (!heat || view.unavailable) return '';
+    const target = this.nudges.shown(view.r.roles.climate ?? '', heat.target);
+    const set =
+      typeof target === 'number'
+        ? this.degree(view, target)
+        : heat.range?.map((end) => this.degree(view, end)).join('–');
+    return set ? `${set} ${heat.unit}` : '';
+  }
+
   /**
    * The hero's figures: what they are over the figure and a line under it — a cycle's time left "of" its whole (or when
-   * it ends), when it starts, when it finished; an oven's temperature and its target; a plug's power and what this
-   * cycle used. The line under the figure is kept where it says nothing, so the bar never moves.
+   * it ends), when it starts, when it finished; an oven's temperature and its target; a room's temperature and what
+   * its air conditioner or its heater is set to (that, large, where its thermostat reads no room); a plug's power and
+   * what this cycle used. The line under the figure is kept where it says nothing, so the bar never moves.
    */
   private renderFigures(view: View): TemplateResult {
     const { shown, r, now } = view;
@@ -2740,14 +2807,17 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
     let label = s(this.hass, 'remaining');
     let value = dash;
     let sub = '';
-    if (view.hero === 'heat') {
+    if (view.hero === 'heat' || view.hero === 'climate') {
       const heat = view.unavailable ? null : r.heat;
       const unit = heat?.unit ?? this.hass?.config.unit_system.temperature ?? '°C';
+      const set = this.targetText(view);
       label = s(this.hass, 'r_temperature');
       if (heat?.current !== null && heat?.current !== undefined)
-        value = `${this.figure(heat.current)} ${unit}`;
-      if (heat?.target !== null && heat?.target !== undefined)
-        sub = s(this.hass, 'target_value', { value: `${this.figure(heat.target)} ${unit}` });
+        value = `${this.degree(view, heat.current)} ${unit}`;
+      if (set && value === dash && view.hero === 'climate') {
+        label = s(this.hass, 'target');
+        value = set;
+      } else if (set) sub = s(this.hass, 'target_value', { value: set });
     } else if (view.hero === 'plug') {
       const watts = this.valueText(r.roles.watts);
       label = s(this.hass, 'r_power');
@@ -2777,7 +2847,11 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
             ? whenText(this.hass, 'ready', clock.at, now)
             : '';
     }
-    const notice = this.renderNotice(view, [label, value, sub]);
+    // beside the figures: "Tell me when it's done", or the − and + of a thermostat's target
+    const notice =
+      view.hero === 'climate'
+        ? this.renderTarget(view, [label, value, sub])
+        : this.renderNotice(view, [label, value, sub]);
     // a figure wider than the card's column at 32 (zh-Hans "0 小时 42 分" at 211) is drawn at 28, on the same line
     const step = this.head.ruler.width('ap-figures__value', value) > this.contentWidth;
     return html`<div class="ap-figures">
@@ -2785,6 +2859,49 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
       <p class="ap-figures__value ${step ? 'ap-figures__value--s' : ''}">${value}</p>
       <p class="ap-figures__sub">${sub}</p>
       ${notice}
+    </div>`;
+  }
+
+  /**
+   * The − and + of an air conditioner's or a heater's target (#278), beside the figures on the temperature's line,
+   * where its thermostat takes a target and the card does not say otherwise (`show_stepper`): a step shown at once in
+   * the line under the figure and sent once the taps settle, as every stepper of the card. Still while it is off, holds
+   * a range or is out of reach; it gives way where the figures would not hold beside it in any form they take (the
+   * thermostat's own range), never by what they say now — a tap on the card opens its thermostat's sheet.
+   */
+  private renderTarget(view: View, words: readonly string[]): TemplateResult | typeof nothing {
+    const id = view.r.roles.climate;
+    const setter =
+      id && this.config?.show_stepper !== false
+        ? targetOf(this.hass, stateOf(this.hass, id))
+        : undefined;
+    if (!id || !setter) return nothing;
+    const unit = view.r.heat?.unit ?? '';
+    const top = (digits: number): string =>
+      `${formatNumber(this.hass, setter.max ?? 88, { digits, minDigits: digits })} ${unit}`;
+    const holds = (kind: 'label' | 'value', texts: ReadonlyArray<string | undefined>): boolean =>
+      texts.every(
+        (text) =>
+          this.head.ruler.width(`ap-figures__${kind}`, text ?? '') <=
+          this.contentWidth - STEPPER - 12,
+      );
+    if (
+      !holds('value', [words[1], top(1)]) ||
+      !holds('label', [
+        words[0],
+        words[2],
+        s(this.hass, 'target_value', { value: top((setter.step ?? 1) < 1 ? 1 : 0) }),
+      ])
+    )
+      return nothing;
+    const still = view.unavailable || view.shown.status === 'off';
+    return html`<div class="ap-target">
+      ${this.stepperFor(
+        id,
+        setter,
+        still ? null : this.nudges.shown(id, view.r.heat?.target ?? null),
+        s(this.hass, 'target'),
+      )}
     </div>`;
   }
 
@@ -3347,6 +3464,8 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
       case 'program':
         return Boolean(r.roles.program);
       case 'temperature':
+        // a room's, which its thermostat reads (`item`)
+        return Boolean(r.readouts.temperature ?? r.roles.climate);
       case 'spin':
       case 'dryness':
       case 'water':
@@ -3364,7 +3483,15 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
       case 'elapsed':
         return r.plug || Boolean(r.roles.remaining ?? r.roles.finish ?? r.roles.state);
       case 'mode':
-        return view.hero === 'cold';
+        return view.hero === 'cold' || Boolean(r.roles.climate);
+      case 'fan':
+      case 'preset': {
+        // what its thermostat offers, as its registry says it: out of reach it offers them still
+        const offered = stateOf(this.hass, r.roles.climate)?.attributes[`${key}_modes`];
+        return Array.isArray(offered) && offered.length > 0;
+      }
+      case 'humidity':
+        return numberAttr(this.entity(r.roles.climate), 'current_humidity') !== null;
       case 'alarm':
         return true;
       case 'last_brew':
@@ -3400,8 +3527,9 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
    * The rows: a second drum or cavity first (`unit: both`); then the card's own, in its order, else the kind's three
    * — two beside a second drum, which holds its place in the slot as the reporter's oven holds its second cavity —
    * among those the appliance has and its hero does not already say (a cycle's time left, a plug's power, a pet
-   * device's tiles), a dash in the place of one it lacks; where a reminder is due that they do not say, it takes the
-   * place of the last it lacks, else the last one's (the count is the kind's, whatever is due).
+   * device's tiles), a dash in the place of one it lacks (never of what only a thermostat says: a heater with no fan
+   * has no fan's row); where a reminder is due that they do not say, it takes the place of the last it lacks, else the
+   * last one's (the count is the kind's, whatever is due).
    */
   private items(view: View): Item[] {
     const twin =
@@ -3422,11 +3550,13 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
         ? this.tileEntries(view).map((entry) => entry.key)
         : [];
     const says = heroSays(view.hero);
+    const conditions = KIND_DEFAULTS[view.kind].hero === 'climate';
     const keys = kindRows(
       view.kind,
       has,
       ROWS_SHOWN - twin.length,
-      (key) => says(key) || tiles.includes(key),
+      (key) =>
+        says(key) || tiles.includes(key) || (conditions && CONDITIONED.includes(key) && !has(key)),
     );
     const due = view.unavailable
       ? undefined
@@ -3480,6 +3610,46 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
       : s(this.hass, `n_${key}`);
   }
 
+  /**
+   * What an air conditioner's or a heater's thermostat says in a row (#278), read and never set here: its mode in the
+   * mode's glyph and tone, its fan's speed and its preset in Home Assistant's words, the room's humidity; a dash out
+   * of reach, and where it says none.
+   */
+  private thermostatRow(
+    view: View,
+    key: 'mode' | ClimateRow,
+  ): {
+    readonly label: string;
+    readonly value: string;
+    readonly unit?: string;
+    readonly glyph?: string;
+    readonly tint?: Tint;
+  } {
+    const v = this.entity(view.r.roles.climate);
+    const said = !view.unavailable && v.status === 'ok';
+    if (key === 'mode') {
+      const tone = (said && MODE_TONE[v.state]) || 'neutral';
+      return {
+        label: s(this.hass, 'row_mode'),
+        value: said ? stateText(this.hass, v) : '—',
+        glyph: MODE_GLYPH[tone] ?? 'thermo',
+        tint: tone,
+      };
+    }
+    const label = this.t(CLIMATE_WORD[key]);
+    if (key === 'humidity') {
+      const humidity = said ? numberAttr(v, 'current_humidity') : null;
+      return humidity === null
+        ? { label, value: '—' }
+        : { label, value: this.figure(humidity), unit: '%' };
+    }
+    const mode = said ? v.attr<unknown>(`${key}_mode`) : undefined;
+    return {
+      label,
+      value: typeof mode === 'string' ? modeWord(this.rawHass, v, `${key}_mode`, mode) : '—',
+    };
+  }
+
   /** What one row says: its words, its value, its glyph and tint, the entity it opens. */
   private item(view: View, key: RowKey, reminders: readonly Reminder[], entry?: RowEntry): Item {
     const { r, shown, now } = view;
@@ -3521,12 +3691,22 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
       case 'temperature':
       case 'spin':
       case 'dryness':
-      case 'water':
-        entity = r.readouts[key];
+      case 'water': {
+        // a room's temperature is its thermostat's (`r.heat`: its own reading, else the sensor a card names for it),
+        // never what else the device reads (an air conditioner's outdoor unit)
+        const room = key === 'temperature' && r.roles.climate ? r.heat : null;
+        entity = room ? r.roles.climate : r.readouts[key];
         label = s(this.hass, `r_${key}`);
-        value = off ? dash : joined(this.valueText(entity));
+        value = off
+          ? dash
+          : room
+            ? room.current === null
+              ? dash
+              : joined({ value: this.degree(view, room.current), unit: room.unit })
+            : joined(this.valueText(entity));
         if (key === 'water') tint = 'cool';
         break;
+      }
       case 'energy':
         entity = r.readouts.energy ?? r.roles.energy;
         label = s(this.hass, 'electricity');
@@ -3538,14 +3718,14 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
         value = off ? dash : joined(this.valueText(entity));
         break;
       case 'target': {
-        entity = r.roles.target;
+        entity = r.roles.target ?? r.roles.climate;
         label = s(this.hass, 'target');
         const degrees = r.heat?.unit ?? this.hass?.config.unit_system.temperature ?? '°C';
         value = off
           ? dash
           : r.heat?.target !== null && r.heat?.target !== undefined
-            ? joined({ value: this.figure(r.heat.target), unit: degrees })
-            : joined(this.valueText(entity));
+            ? joined({ value: this.degree(view, r.heat.target), unit: degrees })
+            : joined(this.valueText(r.roles.target));
         break;
       }
       case 'remaining':
@@ -3574,7 +3754,23 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
             ? spanText(this.hass, shown.clock.elapsed)
             : dash;
         break;
+      case 'fan':
+      case 'preset':
+      case 'humidity':
+        entity = r.roles.climate;
+        ({ label, value, unit = '' } = this.thermostatRow(view, key));
+        break;
       case 'mode': {
+        if (r.roles.climate) {
+          entity = r.roles.climate;
+          ({
+            label,
+            value,
+            glyph: glyphName = glyphName,
+            tint = tint,
+          } = this.thermostatRow(view, key));
+          break;
+        }
         const on = off ? [] : r.boosts.filter((id) => this.entity(id).state === 'on');
         entity = on[0] ?? r.boosts[0] ?? view.entity;
         label = off
@@ -4577,6 +4773,18 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
         const said = busy(shown.status) ? [] : this.petSaid(view);
         return said.length ? said : [shown.word];
       }
+      case 'climate': {
+        // the room and what its thermostat is set to (the head says what it does); under a dial, what its disc lacks
+        const heat = view.unavailable ? null : r.heat;
+        const set = this.targetText(view);
+        const target = set ? s(this.hass, 'target_value', { value: set }) : '';
+        if (ring) return [shown.word, this.dialSaid ? '' : target].filter(Boolean);
+        const room =
+          heat?.current !== null && heat?.current !== undefined
+            ? `${this.degree(view, heat.current)} ${heat.unit}`
+            : '';
+        return room || target ? [room, target].filter(Boolean) : [shown.word];
+      }
       default:
         break;
     }
@@ -4662,8 +4870,9 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
 
   /**
    * The dial: the time left in its disc, how far the cycle is as its lit ticks, when it will be ready under; an
-   * oven's temperature on its way to its target; what a plug draws. A fridge's compartments each a dial, side by
-   * side where two hold their smallest, else its rows.
+   * oven's temperature on its way to its target; a room's where it stands in its thermostat's range, what that is set
+   * to under it; what a plug draws. A fridge's compartments each a dial, side by side where two hold their smallest,
+   * else its rows.
    */
   private renderDial(view: View): TemplateResult | typeof nothing {
     const hero = view.hero;
@@ -4701,6 +4910,16 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
         heat?.target !== null && heat?.target !== undefined
           ? `${s(this.hass, 'target')} ${this.figure(heat.target)} ${heat.unit}`
           : shown.word;
+    } else if (hero === 'climate') {
+      const current = view.unavailable ? null : (r.heat?.current ?? null);
+      const { min, max } = targetOf(this.hass, stateOf(this.hass, r.roles.climate)) ?? {};
+      const set = this.targetText(view);
+      label = s(this.hass, 'r_temperature');
+      text = current === null ? '—' : this.degree(view, current);
+      unit = current === null ? '' : (r.heat?.unit ?? '');
+      if (current !== null && min !== undefined && max !== undefined && max > min)
+        fill = (current - min) / (max - min);
+      sub = set ? s(this.hass, 'target_value', { value: set }) : shown.word;
     } else if (hero === 'pet') {
       // a pet device's first tile that says what is left (its food, its water, its litter), else its first
       const tiles = this.tiles(view);
@@ -4722,7 +4941,8 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
     // the sub inside the disc while it holds it, else said by the line under the dial
     const disc = Math.floor((radius - 10) / 4) * 8 - 16;
     const inside = this.head.ruler.width('fv-dial__sub', sub) <= disc;
-    this.dialSaid = inside && hero === 'cycle' && sub !== '' && sub !== shown.word;
+    this.dialSaid =
+      inside && (hero === 'cycle' || hero === 'climate') && sub !== '' && sub !== shown.word;
     return html`<div class="ap-dial">
       ${this.dial(radius, tone, fill, label, text, unit, inside ? sub : '', view.unavailable)}
     </div>`;
@@ -5060,12 +5280,13 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
   /* ---------- the row ---------- */
 
   /**
-   * What a row says of its hero: a fridge's setpoints ("4° · −18°"), an oven's heat ("142° → 180°"), a plug's watts,
-   * a pet device's next meal or last use.
+   * What a row says of its hero: a fridge's setpoints ("4° · −18°"), an oven's heat ("142° → 180°"), a room's and,
+   * while it is at work, where its thermostat takes it ("26.5° → 24°"), a plug's watts, a pet device's next meal or
+   * last use.
    */
   private rowSummary(view: View): string {
     const degrees = (n: number | null | undefined): string =>
-      n === null || n === undefined ? '—' : `${this.figure(n)}°`;
+      n === null || n === undefined ? '—' : `${this.degree(view, n)}°`;
     switch (view.hero) {
       case 'cold':
         return this.zonesShown(view)
@@ -5077,6 +5298,14 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
         return view.r.heat && busy(view.shown.status)
           ? `${degrees(view.r.heat.current)} → ${degrees(view.r.heat.target)}`
           : '';
+      case 'climate': {
+        // the room, and where its thermostat takes it while it is at work
+        const { current = null, target = null } = (!view.unavailable && view.r.heat) || {};
+        if (current === null) return '';
+        return target !== null && busy(view.shown.status)
+          ? `${degrees(current)} → ${degrees(target)}`
+          : degrees(current);
+      }
       case 'plug': {
         const watts = this.valueText(view.r.roles.watts);
         return busy(view.shown.status) && watts.value !== '—' ? `${watts.value} ${watts.unit}` : '';
@@ -5619,7 +5848,9 @@ function rowPicker() {
           key,
           (MAINTENANCE_KEYS as readonly string[]).includes(key)
             ? `appliance.n_${key as MaintenanceKey}`
-            : `appliance.row_${key as Exclude<RowKey, MaintenanceKey>}`,
+            : key in CLIMATE_WORD
+              ? CLIMATE_WORD[key as ClimateRow]
+              : `appliance.row_${key as Exclude<RowKey, MaintenanceKey | ClimateRow>}`,
         ] as const,
     ),
   );
@@ -5699,7 +5930,7 @@ const petCard = (data: Readonly<Record<string, unknown>>, hass?: HomeAssistant):
 type Asked = Readonly<Record<string, unknown>>;
 
 /** The heroes whose whole card draws what `show_hero` hides: a cycle's, a heat's or a plug's figures, a pet's tiles. */
-const FIGURES: readonly Hero[] = ['cycle', 'heat', 'plug', 'pet'];
+const FIGURES: readonly Hero[] = ['cycle', 'heat', 'plug', 'pet', 'climate'];
 /** The heroes that finish (a cycle, a heat, a plug's cycle): how long "Done" stays. */
 const FINISHES: readonly Hero[] = ['cycle', 'heat', 'plug'];
 /** The kinds with a door to stand open, where nothing of the appliance is found to say whether it has one. */

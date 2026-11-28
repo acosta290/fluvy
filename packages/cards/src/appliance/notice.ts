@@ -51,7 +51,8 @@ function finishedWords(
 
 /**
  * What never finishes a cycle: a fridge, a freezer, a wine cooler (on a plug, its compressor would say "done" every
- * time it rests), a hob, a coffee machine (a cup is not a cycle).
+ * time it rests), a hob, a coffee machine (a cup is not a cycle), an air conditioner and a heater (their thermostat's
+ * rests are no end).
  */
 const NEVER_DONE: ReadonlySet<ApplianceKind> = new Set([
   'fridge',
@@ -59,6 +60,8 @@ const NEVER_DONE: ReadonlySet<ApplianceKind> = new Set([
   'wine',
   'hob',
   'coffee',
+  'air_conditioner',
+  'heater',
 ]);
 
 /**

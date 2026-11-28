@@ -1,4 +1,10 @@
-import type { HassEntity, HomeAssistant, MessageKey } from '@fluvy/core';
+import {
+  offCall,
+  resolveEntity,
+  type HassEntity,
+  type HomeAssistant,
+  type MessageKey,
+} from '@fluvy/core';
 import type { ApplianceKind } from './kinds.js';
 import { stateOf } from './refs.js';
 import { COMMUNITY_PLATFORMS, knownPlatform, type ApplianceRoles } from './roles.js';
@@ -20,7 +26,9 @@ import { setterFor, type Setter } from './zones.js';
  * What asks first is the card's to say (`confirm`, #120); by default stopping asks, and so does switching off one that
  * is not at rest (at work, waiting to start, failed) and switching off what keeps food cold, whatever its compressor
  * is doing; starting what heats a cavity (an oven, a microwave, an air fryer), a meal, a litter box's clean and its
- * levelling ask first too.
+ * levelling ask first too. An air conditioner's or a heater's thermostat (#278) is switched as Home Assistant's own
+ * toggle switches any (`climate.turn_on`, and off as it takes it): the domain's own services, whatever the integration;
+ * it asks nothing unless its card says so.
  */
 
 /**
@@ -82,9 +90,22 @@ export const CONFIRM_DEFAULT: readonly ConfirmName[] = ['stop', 'off', 'feed', '
  */
 const CAVITY: ReadonlySet<ApplianceKind> = new Set(['oven', 'microwave', 'air_fryer']);
 
-/** What a card of a kind asks before where it names nothing: `CONFIRM_DEFAULT`, and a start where it heats a cavity. */
+/**
+ * What conditions a room is switched on and off all day and loses nothing by it: where its card names nothing, an air
+ * conditioner and a heater ask nothing (#278).
+ */
+const UNASKED: ReadonlySet<ApplianceKind> = new Set(['air_conditioner', 'heater']);
+
+/**
+ * What a card of a kind asks before where it names nothing: `CONFIRM_DEFAULT`, and a start where it heats a cavity;
+ * nothing where it conditions a room.
+ */
 export const confirmDefault = (kind: ApplianceKind | undefined): readonly ConfirmName[] =>
-  kind && CAVITY.has(kind) ? ['start', ...CONFIRM_DEFAULT] : CONFIRM_DEFAULT;
+  kind && CAVITY.has(kind)
+    ? ['start', ...CONFIRM_DEFAULT]
+    : kind && UNASKED.has(kind)
+      ? []
+      : CONFIRM_DEFAULT;
 
 /** The action each name asks before. */
 export const CONFIRM_ACTION: Readonly<Record<ConfirmName, Action>> = {
@@ -334,6 +355,17 @@ function callAt(
   action: Action,
   amount?: number,
 ): ServiceCall | undefined {
+  // a thermostat that is the appliance itself (#278): on as Home Assistant's toggle turns any climate on, off as it
+  // takes it (`offCall`: its own, else its Off mode); never its plug's switch, which would cut what it runs
+  if (roles.climate && (action === 'power_on' || action === 'power_off')) {
+    const id = roles.climate;
+    const call =
+      action === 'power_on'
+        ? (['climate', 'turn_on'] as const)
+        : // a view reads the states alone here
+          offCall(resolveEntity(hass as HomeAssistant | undefined, id));
+    return call && { domain: call[0], service: call[1], data: { entity_id: id, ...call[2] } };
+  }
   if (writable(platform, action)) {
     const own = pinnedCall(at, hass, platform, roles, action, amount);
     if (own) return own;

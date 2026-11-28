@@ -149,7 +149,7 @@ An item is a map with `device` and any of these fields.
 | `name` | The item’s own name, in place of the one the card would give it. |
 | `icon` | The item’s own icon, in place of the one the card would give it. |
 | `color` | The item’s colour, in place of the one the card gives it. |
-| `kind` | What the item is. `auto` · `washer` (Washing machine) · `dryer` (Tumble dryer) · `washer_dryer` · `dishwasher` · `oven` · `microwave` · `hob` · `hood` (Cooker hood) · `fridge` · `freezer` · `wine` · `coffee` · `kettle` · `air_fryer` · `toaster` · `blender` · `sandwich_maker` · `feeder` (Pet feeder) · `fountain` (Pet fountain) · `litter_box` · `appliance`. |
+| `kind` | What the item is. `auto` · `washer` (Washing machine) · `dryer` (Tumble dryer) · `washer_dryer` · `dishwasher` · `oven` · `microwave` · `hob` · `hood` (Cooker hood) · `fridge` · `freezer` · `wine` · `coffee` · `kettle` · `air_fryer` · `toaster` · `blender` · `sandwich_maker` · `feeder` (Pet feeder) · `fountain` (Pet fountain) · `litter_box` · `air_conditioner` · `heater` · `appliance`. |
 | **Interactions** |  |
 | `tap_action` | What a tap on the item does. |
 | `hold_action` | What a long press on the item does. |

@@ -16,7 +16,10 @@ export {
   type ApplianceVariant,
 } from './appliance-variant.js';
 
-/** The hero each kind draws (`kinds.ts` KIND_DEFAULTS): a cycle by default, as a washer's. */
+/**
+ * The hero each kind draws (`kinds.ts` KIND_DEFAULTS): a cycle by default, as a washer's; an air conditioner's and a
+ * heater's (#278) are as tall as a plug's in every layout, figures with no bar under them.
+ */
 const HEROES: Readonly<Record<string, string>> = {
   oven: 'heat',
   kettle: 'heat',
@@ -27,6 +30,8 @@ const HEROES: Readonly<Record<string, string>> = {
   coffee: 'state',
   hood: 'state',
   appliance: 'plug',
+  air_conditioner: 'plug',
+  heater: 'plug',
   feeder: 'pet',
   fountain: 'pet',
   litter_box: 'pet',

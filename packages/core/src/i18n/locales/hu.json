@@ -1801,6 +1801,8 @@
     "role_fed_today": "Ma kiadva",
     "role_last_pet": "Utolsó állat",
     "role_online": "Kapcsolat",
+    "kind_air_conditioner": "Légkondicionáló",
+    "kind_heater": "Fűtőkészülék",
     "section_head": "Fejléc",
     "section_look": "Megjelenés"
   },

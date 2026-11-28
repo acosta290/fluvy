@@ -52,6 +52,7 @@ show_power: true
 show_notify: true
 show_hero: true
 show_progress: true
+show_stepper: true
 progress_style: auto
 time: both
 show_zones: true
@@ -115,7 +116,7 @@ scan: true
 | --- | --- | --- |
 | `device` |  | The device the card reads: every entity it has is found on it. |
 | `entity` |  | An entity in place of the device, such as a plug’s switch: the card reads the appliance from it. |
-| `kind` | `auto` | What the appliance is, where the card should not find it by itself. `auto` · `washer` (Washing machine) · `dryer` (Tumble dryer) · `washer_dryer` · `dishwasher` · `oven` · `microwave` · `hob` · `hood` (Cooker hood) · `fridge` · `freezer` · `wine` · `coffee` · `kettle` · `air_fryer` · `toaster` · `blender` · `sandwich_maker` · `feeder` (Pet feeder) · `fountain` (Pet fountain) · `litter_box` · `appliance`. |
+| `kind` | `auto` | What the appliance is, where the card should not find it by itself. `auto` · `washer` (Washing machine) · `dryer` (Tumble dryer) · `washer_dryer` · `dishwasher` · `oven` · `microwave` · `hob` · `hood` (Cooker hood) · `fridge` · `freezer` · `wine` · `coffee` · `kettle` · `air_fryer` · `toaster` · `blender` · `sandwich_maker` · `feeder` (Pet feeder) · `fountain` (Pet fountain) · `litter_box` · `air_conditioner` · `heater` · `appliance`. |
 | `variant` | `full` | The card’s layout. `full` · `compact` · `ring` · `row`. |
 | `name` |  | The name the card shows, in place of the entity’s own. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
@@ -136,6 +137,7 @@ scan: true
 | **What it shows** |  |  |
 | `show_hero` | `true` | Shows the large figures: the time left, the temperature, the compartments. |
 | `show_progress` | `true` | Shows the cycle’s progress. |
+| `show_stepper` | `true` | Shows the − and + buttons. |
 | `progress_style` | `auto` | Draws the cycle’s progress as a bar, or in steps. `auto` · `bar` · `steps`. |
 | `time` | `both` | Which times the card says: the time left, the time it ends, or both. `both` (Time left and when it ends) · `left` (Time left) · `end` (When it ends). |
 | `show_zones` | `true` | Shows the compartments or the zones. |
@@ -206,7 +208,7 @@ An item is a map with `key` and any of these fields.
 
 | Field | What it does |
 | --- | --- |
-| `key` | Which key it is. `program` · `temperature` · `target` · `spin` · `dryness` · `water` · `energy` · `power` · `remaining` (Time remaining) · `end` (When it ends) · `elapsed` (Time so far) · `mode` · `alarm` · `last_brew` · `zones` · `last_meal` · `next_meal` · `fed_today` · `drank_today` · `purified` · `pump` · `last_use` · `uses_today` (Used today) · `entity` (Another entity) · `salt` · `rinse_aid` · `detergent` · `softener` · `filter` · `machine_care` · `descale` (Descaling) · `clean` · `water_tank` (Water) · `beans` · `drip_tray` · `milk` · `water_filter` · `air_filter` · `grease_filter` · `leak` · `service` · `food` · `desiccant` · `litter` · `waste` · `deodorant`. |
+| `key` | Which key it is. `program` · `temperature` · `target` · `spin` · `dryness` · `water` · `energy` · `power` · `remaining` (Time remaining) · `end` (When it ends) · `elapsed` (Time so far) · `mode` · `alarm` · `last_brew` · `zones` · `last_meal` · `next_meal` · `fed_today` · `drank_today` · `purified` · `pump` · `last_use` · `uses_today` (Used today) · `fan` · `preset` · `humidity` · `entity` (Another entity) · `salt` · `rinse_aid` · `detergent` · `softener` · `filter` · `machine_care` · `descale` (Descaling) · `clean` · `water_tank` (Water) · `beans` · `drip_tray` · `milk` · `water_filter` · `air_filter` · `grease_filter` · `leak` · `service` · `food` · `desiccant` · `litter` · `waste` · `deodorant`. |
 | `entity` | The entity the item shows. |
 | `name` | The item’s own name, in place of the one the card would give it. |
 | `icon` | The item’s own icon, in place of the one the card would give it. |
@@ -222,7 +224,7 @@ An item is a map with `key` and any of these fields.
 
 | Field | What it does |
 | --- | --- |
-| `key` | Which key it is. `program` · `temperature` · `target` · `spin` · `dryness` · `water` · `energy` · `power` · `remaining` (Time remaining) · `end` (When it ends) · `elapsed` (Time so far) · `mode` · `alarm` · `last_brew` · `zones` · `last_meal` · `next_meal` · `fed_today` · `drank_today` · `purified` · `pump` · `last_use` · `uses_today` (Used today) · `entity` (Another entity) · `salt` · `rinse_aid` · `detergent` · `softener` · `filter` · `machine_care` · `descale` (Descaling) · `clean` · `water_tank` (Water) · `beans` · `drip_tray` · `milk` · `water_filter` · `air_filter` · `grease_filter` · `leak` · `service` · `food` · `desiccant` · `litter` · `waste` · `deodorant`. |
+| `key` | Which key it is. `program` · `temperature` · `target` · `spin` · `dryness` · `water` · `energy` · `power` · `remaining` (Time remaining) · `end` (When it ends) · `elapsed` (Time so far) · `mode` · `alarm` · `last_brew` · `zones` · `last_meal` · `next_meal` · `fed_today` · `drank_today` · `purified` · `pump` · `last_use` · `uses_today` (Used today) · `fan` · `preset` · `humidity` · `entity` (Another entity) · `salt` · `rinse_aid` · `detergent` · `softener` · `filter` · `machine_care` · `descale` (Descaling) · `clean` · `water_tank` (Water) · `beans` · `drip_tray` · `milk` · `water_filter` · `air_filter` · `grease_filter` · `leak` · `service` · `food` · `desiccant` · `litter` · `waste` · `deodorant`. |
 | `entity` | The entity the item shows. |
 | `name` | The item’s own name, in place of the one the card would give it. |
 | `icon` | The item’s own icon, in place of the one the card would give it. |
@@ -383,6 +385,26 @@ low_days: 5     # a part is "soon" within 5 days (7 by default)
 
 Readings: `last_meal`, `next_meal`, `fed_today`, `drank_today`, `purified`, `pump`, `last_use`, `uses_today`. Parts:
 `food`, `desiccant`, `water_tank`, `water_filter`, `litter`, `waste`, `deodorant`, `clean`, `filter`.
+
+### An air conditioner or a heater
+
+`kind: air_conditioner` or `heater` makes a thermostat an appliance: what it is doing, the room's temperature over its
+target with − and +, its mode, its fan and what it draws. Only where you set it: a thermostat stays on the Thermostats
+card, and nothing becomes one by itself.
+
+```yaml
+type: custom:fluvy-appliance-card
+entity: climate.study # a generic thermostat
+device: 7d1e… # the plug it switches: what it draws
+kind: heater
+rows: [mode, power, preset]
+```
+
+- A tap opens the thermostat's sheet; the round switches the thermostat, never its plug. `show_stepper: false` hides
+  the − and +.
+- On a plug alone it is read by its power, as any appliance on one.
+- Rows: `mode`, `fan`, `preset`, `humidity`. Where the thermostat reads no room, name a sensor:
+  `roles: [{ role: temperature, entity: sensor.bedroom_temperature }]`.
 
 ### The appliances card
 

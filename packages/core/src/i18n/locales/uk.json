@@ -1518,6 +1518,8 @@
     "role_fed_today": "Видано сьогодні",
     "role_last_pet": "Остання тварина",
     "role_online": "Підключення",
+    "kind_air_conditioner": "Кондиціонер",
+    "kind_heater": "Обігрівач",
     "section_head": "Заголовок",
     "section_look": "Вигляд"
   },

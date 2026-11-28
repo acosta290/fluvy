@@ -19,7 +19,9 @@ import { says, type Rules } from '../shared/words.js';
  * integration writes in the device sensor's attributes); then the words of its name in any language Fluvy speaks,
  * the longest of words that overlap winning (`shared/words.ts`: オーブントースター is a toaster, not an oven). Some things are never
  * an appliance, whatever they say: a vacuum (Home Connect's robot has no vacuum entity, only its keys), a charger, a
- * 3D printer, and — until 1.10 — a warming drawer, LG's Styler and its kimchi fridge.
+ * 3D printer, and — until 1.10 — a warming drawer, LG's Styler and its kimchi fridge. An air conditioner and a heater
+ * (#278) are what a card says they are and nothing else: no model, key or name says one, so no thermostat becomes an
+ * appliance by itself.
  */
 
 export type ApplianceKind =
@@ -43,6 +45,8 @@ export type ApplianceKind =
   | 'feeder'
   | 'fountain'
   | 'litter_box'
+  | 'air_conditioner'
+  | 'heater'
   | 'appliance';
 
 export const APPLIANCE_KINDS: readonly ApplianceKind[] = [
@@ -66,6 +70,8 @@ export const APPLIANCE_KINDS: readonly ApplianceKind[] = [
   'feeder',
   'fountain',
   'litter_box',
+  'air_conditioner',
+  'heater',
   'appliance',
 ];
 
@@ -649,11 +655,14 @@ export const APPLIANCE_READOUTS: readonly ApplianceReadout[] = [
  * The hero a kind draws: a cycle's progress (washer, dryer, dishwasher, microwave, air fryer), a temperature on its
  * way to its target (oven, kettle), a hob's plates, a fridge's compartments, a state and its counters (coffee
  * machine, hood), a plug's power, a pet device's two tiles (its food and its next meal, its water and its filter, its
- * litter and its waste drawer).
+ * litter and its waste drawer), a room's temperature over what its air conditioner or its heater is set to (#278).
  */
-export type Hero = 'cycle' | 'heat' | 'hob' | 'cold' | 'state' | 'plug' | 'pet';
+export type Hero = 'cycle' | 'heat' | 'hob' | 'cold' | 'state' | 'plug' | 'pet' | 'climate';
 
-/** A kind's stroke glyph: the ten kinds' are drawn by the appliances' chunk, the hood's and a plug's are Fluvy's. */
+/**
+ * A kind's stroke glyph: the kinds' are drawn by the appliances' chunk, the hood's and a plug's are Fluvy's, an air
+ * conditioner's and a heater's the set's climate part's.
+ */
 export type ApplianceGlyph =
   | 'washer'
   | 'dryer'
@@ -671,6 +680,8 @@ export type ApplianceGlyph =
   | 'feeder'
   | 'fountain'
   | 'litter'
+  | 'aircon'
+  | 'radiator'
   | 'fan'
   | 'plug';
 
@@ -805,6 +816,10 @@ export const KIND_DEFAULTS: Readonly<Record<ApplianceKind, KindDefaults>> = {
     ['clean', 'deodorize', 'level', 'pause'],
     'full',
   ),
+  // what conditions a room's air (#278), only where a card says so: its thermostat is the appliance, its power its
+  // button; in the tone of what it does (an air conditioner that heats is the heat's), its kind's on a plug
+  air_conditioner: small('aircon', 'cool', 'climate', [], ['power'], 'full'),
+  heater: small('radiator', 'heat', 'climate', [], ['power'], 'full'),
   appliance: {
     glyph: 'plug',
     tone: 'accent',

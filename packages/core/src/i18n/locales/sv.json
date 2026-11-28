@@ -1420,6 +1420,8 @@
     "role_fed_today": "Utfodrat i dag",
     "role_last_pet": "Senaste djur",
     "role_online": "Anslutning",
+    "kind_air_conditioner": "Luftkonditionering",
+    "kind_heater": "Värmeelement",
     "section_head": "Huvud",
     "section_look": "Utseende"
   },

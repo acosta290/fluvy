@@ -3016,6 +3016,8 @@
     "role_fed_today": "Donné aujourd’hui",
     "role_last_pet": "Dernier animal",
     "role_online": "Connexion",
+    "kind_air_conditioner": "Climatiseur",
+    "kind_heater": "Radiateur",
     "section_head": "En-tête",
     "section_look": "Apparence"
   },

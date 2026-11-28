@@ -182,6 +182,26 @@ export const APPLIANCE_ART = {
     lit(7, 48, 50, 11, 4, 'faW') +
     '<rect x="7" y="48" width="50" height="11" rx="4" fill="none" stroke="#c4c9d0" stroke-width=".6"/><rect x="26" y="52.4" width="12" height="1.8" rx=".9" fill="#9aa0a8"/>' +
     '<path class="r" d="M9.5 48V28C9.5 15.8 18.8 7.9 32 7.9"/>',
+  /** an air conditioner's wall unit in white enamel: its intake, its display, its open louvre and the cool air under it */
+  air_conditioner:
+    shadow(44) +
+    lit(4, 13, 56, 23, 7, 'faW') +
+    '<rect x="4" y="13" width="56" height="23" rx="7" fill="none" stroke="#c4c9d0" stroke-width=".6"/><path d="M10 16.6h44" stroke="#c4c9d0" stroke-width=".6"/><path d="M4.6 28.4h54.8" stroke="#c4c9d0" stroke-width=".6"/><rect x="44" y="20.2" width="9" height="4" rx="1" fill="#1a1d22"/><rect x="45.2" y="21.5" width="3.6" height="1.4" rx=".4" fill="#7fd0ff" opacity=".85"/><circle cx="40.4" cy="22.2" r=".9" fill="#5fd38a"/><rect x="9" y="30.6" width="46" height="3" rx="1.5" fill="#2c3037"/><rect x="10" y="32.2" width="44" height="1" rx=".5" fill="#aeb3bb"/>' +
+    '<g fill="none" stroke="#7cc2e6" stroke-width="1.7" stroke-linecap="round"><path d="M20 41c-1.7 2.1-1.7 4.2 0 6.3s1.7 4.2 0 6.3" stroke-opacity=".7"/><path d="M32 40c-1.7 2.4-1.7 4.8 0 7.2s1.7 4.8 0 7.2"/><path d="M44 41c-1.7 2.1-1.7 4.2 0 6.3s1.7 4.2 0 6.3" stroke-opacity=".7"/></g>' +
+    rim(4, 13, 56, 23, 7),
+  /** an oil-filled heater in white enamel: its fins on their tubes, its panel's dial and lamp, its castors */
+  heater:
+    shadow(50) +
+    '<rect x="9" y="12.6" width="38" height="3" rx="1.5" fill="#aeb3bb"/><rect x="9" y="45.4" width="38" height="3" rx="1.5" fill="#aeb3bb"/><rect x="11.6" y="52" width="2.8" height="4" fill="#3a3e45"/><rect x="40.6" y="52" width="2.8" height="4" fill="#3a3e45"/><circle cx="13" cy="57.2" r="2.6" fill="#1d2025"/><circle cx="42" cy="57.2" r="2.6" fill="#1d2025"/><circle cx="13" cy="57.2" r=".9" fill="#8b9199"/><circle cx="42" cy="57.2" r=".9" fill="#8b9199"/>' +
+    [7, 13.3, 19.6, 25.9, 32.2, 38.5]
+      .map(
+        (x) =>
+          `<rect x="${x}" y="8" width="5.5" height="45" rx="2.75" fill="url(#faW)" stroke="#c4c9d0" stroke-width=".5"/>`,
+      )
+      .join('') +
+    lit(45.4, 14, 12.6, 33, 3, 'faW') +
+    '<rect x="45.4" y="14" width="12.6" height="33" rx="3" fill="none" stroke="#c4c9d0" stroke-width=".6"/><circle cx="51.7" cy="22.4" r="3.4" fill="url(#faC)" stroke="#878d96" stroke-width=".5"/><path d="M51.7 19.8v2.6" stroke="#3a3e45" stroke-width=".9" stroke-linecap="round"/><rect x="48.8" y="29.6" width="5.8" height="3.4" rx="1.2" fill="#1a1d22"/><circle cx="51.7" cy="39.2" r="1.3" fill="#ff6a4d"/>' +
+    '<path class="r" d="M7.5 50V10.7a2.3 2.3 0 0 1 2.3-2.2"/>',
 } as const;
 
 export type ArtName = keyof typeof APPLIANCE_ART;

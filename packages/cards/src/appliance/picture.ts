@@ -64,6 +64,8 @@ export const KIND_ART: Readonly<Record<ApplianceKind, ArtName>> = {
   feeder: 'feeder',
   fountain: 'fountain',
   litter_box: 'litter_box',
+  air_conditioner: 'air_conditioner',
+  heater: 'heater',
   appliance: 'plug',
 };
 

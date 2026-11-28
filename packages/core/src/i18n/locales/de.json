@@ -3016,6 +3016,8 @@
     "role_fed_today": "Heute gefüttert",
     "role_last_pet": "Letztes Tier",
     "role_online": "Verbindung",
+    "kind_air_conditioner": "Klimaanlage",
+    "kind_heater": "Heizgerät",
     "section_head": "Kopfzeile",
     "section_look": "Erscheinungsbild"
   },

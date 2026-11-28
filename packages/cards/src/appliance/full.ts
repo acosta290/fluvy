@@ -12,7 +12,8 @@ import { MAINTENANCE_KEYS, type MaintenanceKey } from './maintenance.js';
  * kind's too: bold beside its words, at the row's end, or one phrase with them (`row_values`). A pet device's hero is
  * two of the same, as tiles (`tiles`, #112): a feeder's food and its next meal, a fountain's water and its filter, a
  * litter box's litter and its waste bin; its rows its last meal and what it gave today, what its pets drank, who
- * last used it and how often today.
+ * last used it and how often today. An air conditioner's and a heater's rows (#278) say what their thermostat is set
+ * to beyond its target — its mode, its fan, its preset — and the room's humidity where a card names it.
  */
 
 /** What a row says: a reading of the appliance, a reminder (`salt`, `filter`…), or any entity (`entity`). */
@@ -40,8 +41,12 @@ export type RowKey =
   | 'pump'
   | 'last_use'
   | 'uses_today'
+  | ClimateRow
   | 'entity'
   | MaintenanceKey;
+
+/** What a thermostat says beside its temperatures: its fan's speed, its preset, the room's humidity. */
+export type ClimateRow = 'fan' | 'preset' | 'humidity';
 
 /** The readings a row may say, before the reminders: the editor's picker in this order. */
 const READING_ROWS = [
@@ -68,6 +73,9 @@ const READING_ROWS = [
   'pump',
   'last_use',
   'uses_today',
+  'fan',
+  'preset',
+  'humidity',
   'entity',
 ] as const satisfies readonly RowKey[];
 
@@ -100,6 +108,7 @@ const HERO_SAYS: Readonly<Record<Hero, readonly RowKey[]>> = {
   state: [],
   // a pet device's tiles are the card's own: what they say is left out of the rows where the card draws them
   pet: [],
+  climate: ['temperature', 'target'],
 };
 
 /** Whether a hero says what a row would (`HERO_SAYS`). */
@@ -146,6 +155,28 @@ const LAST: readonly RowKey[] = ['power', 'alarm'];
 const METERED: readonly RowKey[] = ['power', 'energy', 'alarm'];
 /** What lives on a plug: what it draws and used (its hero's, on a plug), how long it ran, when it finished. */
 const PLUGGED: readonly RowKey[] = ['power', 'energy', 'elapsed', 'end', 'alarm'];
+/**
+ * What conditions a room: its thermostat's mode and its fan, what it draws, its preset, what it used and the room's
+ * humidity (what only a thermostat says is left out where it has none: `CONDITIONED`); on a plug alone, how long it
+ * has been at work and the room's temperature, which a card names a sensor for.
+ */
+const CONDITIONING: readonly RowKey[] = [
+  'mode',
+  'fan',
+  'power',
+  'preset',
+  'energy',
+  'humidity',
+  'elapsed',
+  'temperature',
+  'alarm',
+];
+
+/**
+ * What only a thermostat says: an air conditioner's or a heater's slot of these is left out where it has none (a
+ * heater with no fan has no fan's row), never a dash in its place.
+ */
+export const CONDITIONED: readonly RowKey[] = ['mode', 'fan', 'preset', 'humidity'];
 
 /**
  * A slot of a kind's rows: a row, or the first of some the appliance has, the most particular first (a fridge's water
@@ -182,6 +213,8 @@ const KIND_ROWS: Readonly<Record<ApplianceKind, readonly RowSlot[]>> = {
   feeder: ['last_meal', 'fed_today', 'desiccant', 'next_meal', 'food', 'alarm'],
   fountain: ['drank_today', 'last_use', 'purified', 'clean', 'pump', 'water_filter', 'alarm'],
   litter_box: ['last_use', 'uses_today', 'deodorant', 'filter', 'waste', 'litter', 'alarm'],
+  air_conditioner: CONDITIONING,
+  heater: CONDITIONING,
   appliance: PLUGGED,
 };
 
@@ -214,6 +247,8 @@ export const KIND_VALUES: Readonly<Record<ApplianceKind, RowValues>> = {
   feeder: 'end',
   fountain: 'end',
   litter_box: 'end',
+  air_conditioner: 'end',
+  heater: 'end',
   appliance: 'end',
 };
 
@@ -242,6 +277,9 @@ export const ROW_GLYPH: Readonly<Record<(typeof READING_ROWS)[number], string>> 
   pump: 'fountain',
   last_use: 'clock',
   uses_today: 'paw',
+  fan: 'fan',
+  preset: 'sliders',
+  humidity: 'humid',
   entity: 'list',
 };
 

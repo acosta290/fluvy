@@ -629,6 +629,8 @@
     "role_fed_today": "Podano dziś",
     "role_last_pet": "Ostatnie zwierzę",
     "role_online": "Połączenie",
+    "kind_air_conditioner": "Klimatyzator",
+    "kind_heater": "Grzejnik",
     "section_head": "Nagłówek",
     "section_look": "Wygląd"
   },

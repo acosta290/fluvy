@@ -1,5 +1,6 @@
 import { localize, type HomeAssistant } from '@fluvy/core';
 import { addGlyphs, type Tone } from '@fluvy/ui';
+import { CLIMATE_GLYPHS } from '@fluvy/ui/glyph-sets/climate';
 import { statusToneOf, toneOf, type Coloured } from '../shared/colour.js';
 import { durationText, spanText } from '../shared/duration.js';
 import { jobWords, when, whenText, type JobClock } from '../shared/job-time.js';
@@ -13,9 +14,14 @@ import { busy, type ApplianceStatus } from './status.js';
  * drum's or cavity's in its place), the tone its status draws in, how long things take and how long ago they were,
  * the line that says when ("Ready at 14:32", "Starts at 02:00", "Finished yesterday"), what asks for attention and
  * what a pet device at rest says of itself ("Next meal in 2 h 15 min", "Last used 14:32 · Luna").
- * The appliances' glyphs join the set here, as the family's chunk lands.
+ * The appliances' glyphs join the set here, as the family's chunk lands, and the set's own air conditioner and radiator
+ * (its climate part's, `fluvy:aircon` and `fluvy:radiator`) for the two kinds that draw them (#278).
  */
-addGlyphs(APPLIANCE_GLYPHS);
+addGlyphs({
+  ...APPLIANCE_GLYPHS,
+  aircon: CLIMATE_GLYPHS.aircon,
+  radiator: CLIMATE_GLYPHS.radiator,
+});
 
 const s = (
   hass: HomeAssistant | undefined,
@@ -66,11 +72,16 @@ export function shownOf(
 export const kindGlyph = (kind: ApplianceKind): string => KIND_DEFAULTS[kind].glyph;
 
 /**
- * The tone a status draws in: the kind's while it works or is done (the card's colour stands in for the accent), the
- * warning while it waits, needs a hand or failed — whatever colour the card was given — the dashed skin out of reach,
- * the neutral at rest.
+ * The tone a status draws in: the kind's while it works or is done (the card's colour stands in for the accent; what
+ * it `does` in the kind's place where a thermostat says it, an air conditioner heating), the warning while it waits,
+ * needs a hand or failed — whatever colour the card was given — the dashed skin out of reach, the neutral at rest.
  */
-export function statusTone(status: ApplianceStatus, config: Coloured, kind: ApplianceKind): Tone {
+export function statusTone(
+  status: ApplianceStatus,
+  config: Coloured,
+  kind: ApplianceKind,
+  does?: Tone,
+): Tone {
   switch (status) {
     case 'offline':
       return 'off';
@@ -82,7 +93,7 @@ export function statusTone(status: ApplianceStatus, config: Coloured, kind: Appl
     case 'error':
       return statusToneOf(config, 'warning');
     default:
-      return toneOf(config, KIND_DEFAULTS[kind].tone);
+      return toneOf(config, does ?? KIND_DEFAULTS[kind].tone);
   }
 }
 

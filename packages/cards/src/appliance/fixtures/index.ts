@@ -40,6 +40,7 @@ import { tuyaCoffee, tuyaKettle } from './tuya.js';
 import { whirlpoolDryer, whirlpoolFridge, whirlpoolOven, whirlpoolWasher } from './whirlpool.js';
 
 export * from './house.js';
+export * from './climate.js';
 export * from './community.js';
 export * from './home-connect.js';
 export * from './home-connect-local.js';

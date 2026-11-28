@@ -1801,6 +1801,8 @@
     "role_fed_today": "今日の給餌量",
     "role_last_pet": "最後のペット",
     "role_online": "接続",
+    "kind_air_conditioner": "エアコン",
+    "kind_heater": "ヒーター",
     "section_head": "ヘッダー",
     "section_look": "外観"
   },
