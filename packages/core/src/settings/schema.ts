@@ -52,10 +52,11 @@ export const SETTINGS_KEY = 'fluvy';
 /**
  * 11 since 1.27: the house says whether its cards are as tall as their row in a section of Home Assistant's grid
  * (`cards.stretch`, #276), whether Home Assistant's dialogs and Fluvy's sheets wear the cards' surface where the look
- * covers the app (`seeThroughDialogs`, #289), and how a reading nobody can move is drawn (`sliders.reading`, #271):
- * off, off and its needle where a 10 stored none, every card as tall as it is, every dialog solid and every reading as
- * 1.26 drew it, so nothing changes on upgrade (a 1.26 bundle reads an 11's as its own, and a save from it writes the
- * defaults back).
+ * covers the app (`seeThroughDialogs`, #289), how a reading nobody can move is drawn (`sliders.reading`, #271) and
+ * whether a light group's sheet lists its lights (`sheetsMembers`, #280): off, off, its needle and off where a 10
+ * stored none, every card as tall as it is, every dialog solid, every reading as 1.26 drew it and every group's sheet
+ * its own controls alone, so nothing changes on upgrade (a 1.26 bundle reads an 11's as its own, and a save from it
+ * writes the defaults back).
  * 10 since 1.26: the house says which kinds' details sheets keep their dial (`sheetsDial`, #258): every kind where a 9
  * stored none, every sheet built round its dial as before, so nothing changes on upgrade (a 1.25 bundle reads a 10's
  * as its own, and keeps the field on a save).
@@ -253,6 +254,8 @@ export interface HouseSettings {
   readonly sheetsHistory: readonly SheetKind[];
   /** The kinds whose sheet keeps its dial where neither an action nor its card says (1.26, #258); the rest, a ruler. */
   readonly sheetsDial: readonly SheetKind[];
+  /** A light group's sheet lists its lights where an action says nothing of its own (1.27, #280). */
+  readonly sheetsMembers: boolean;
   /** The order every list by room reads the house's rooms in (1.21, #189). */
   readonly rooms: RoomOrder;
   /** Fluvy's icons show what an entity reads where they can (1.23, #226): a battery's charge, a signal's bars, a valve. */
@@ -321,6 +324,7 @@ export interface EffectiveSettings {
   readonly sheets: Sheets;
   readonly sheetsHistory: readonly SheetKind[];
   readonly sheetsDial: readonly SheetKind[];
+  readonly sheetsMembers: boolean;
   readonly rooms: RoomOrder;
   readonly levelIcons: boolean;
   readonly exactColors: boolean;
@@ -382,6 +386,8 @@ export const HOUSE_DEFAULTS: HouseSettings = {
   sheetsHistory: SHEET_KINDS,
   // every sheet round its dial, as before 1.26
   sheetsDial: SHEET_KINDS,
+  // a group's sheet its own controls alone, as before 1.27
+  sheetsMembers: false,
   // every list by room in its own order, as before 1.21
   rooms: { sort: 'auto', order: [] },
   // every icon of its kind's one glyph, as before 1.23
@@ -539,6 +545,7 @@ export function parseHouse(raw: unknown): HouseSettings {
     sheets: value['sheets'] === 'home-assistant' ? 'home-assistant' : d.sheets,
     sheetsHistory: parseSheetKinds(value['sheetsHistory']),
     sheetsDial: parseSheetKinds(value['sheetsDial']),
+    sheetsMembers: value['sheetsMembers'] === true,
     rooms: parseRooms(value['rooms']),
     levelIcons: value['levelIcons'] === true,
     exactColors: value['exactColors'] === true,
@@ -610,6 +617,7 @@ export function resolveSettings(
     sheets: house.sheets,
     sheetsHistory: house.sheetsHistory,
     sheetsDial: house.sheetsDial,
+    sheetsMembers: house.sheetsMembers,
     rooms: house.rooms,
     levelIcons: house.levelIcons,
     exactColors: house.exactColors,

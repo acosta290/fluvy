@@ -35,11 +35,15 @@ export interface DetailsConfig extends FluvyCardConfig {
   show_history?: boolean;
   /** false: its one control on a ruler across the sheet, in its dial's place (#258: an action's, its card's, the house's). */
   show_dial?: boolean;
+  /** true: a light group lists its lights under its own controls (#280: an action's, or the house's). */
+  show_members?: boolean;
   /**
    * Test hook: the sheet drawn in the flow instead of in a modal dialog (the playground), as a phone's sheet or, `wide`,
    * as a wide screen's dialog. Undocumented.
    */
   _docked?: boolean | 'wide';
+  /** Test hook: the way back drawn, to a sheet of this name, as a lamp's sheet opened from its group's has it. */
+  _back?: string;
 }
 
 /** Who has Home Assistant's `hass` while a sheet is open: the card that opened it. */
@@ -47,6 +51,15 @@ export type LiveHass = EventTarget & {
   readonly rawHass: HomeAssistant | undefined;
   readonly isConnected: boolean;
 };
+
+/**
+ * The way back from a sheet opened by another (a lamp's, from its group's, #280): what it goes back to by name, and
+ * what opens that again in this sheet's place.
+ */
+export interface SheetBack {
+  readonly name: string;
+  go(from: DetailsSheet): void;
+}
 
 /** A tap must clear the scrim's own opening tap; how long the sheet takes to leave. */
 const GUARD_MS = 350;
@@ -143,8 +156,8 @@ const keepTouch = { handleEvent: (event: Event): void => event.stopPropagation()
  * settings, its history, what it relates to) and one to close; then the kind's one control, a dial — or, asked
  * (`show_dial: false`, #258), a ruler across the sheet, its figure beside it (`across`) — the keys and the rows under
  * it (`renderBody`); and at the foot its last 24 hours, a tap from Fluvy's History page, where they are not turned off
- * (`show_history`, #243). It is a card in
- * all but where it stands: it reads the look, speaks the person's language, shows a change at once and calls Home
+ * (`show_history`, #243). Opened from another sheet (`back`, #280), its circle is the way back to that one. It is a card
+ * in all but where it stands: it reads the look, speaks the person's language, shows a change at once and calls Home
  * Assistant as a card does. Opened on the page's body, it follows Home Assistant through the card that opened it and
  * reads at that card's size (#190).
  * Escape, the scrim and Close close it, the focus going back where it came from; so does leaving the page. `_docked`
@@ -167,6 +180,7 @@ export abstract class DetailsSheet extends Card<DetailsConfig> {
     leaving_: { state: true },
     wide_: { state: true },
     broken_: { state: true },
+    back: { attribute: false },
   };
 
   declare open_: boolean;
@@ -175,6 +189,8 @@ export abstract class DetailsSheet extends Card<DetailsConfig> {
   declare wide_: boolean;
   /** A picture that failed to load here: the circle in its place. */
   declare broken_: string;
+  /** The sheet it was opened from, where that is one (#280): its circle is the way back to it. */
+  declare back: SheetBack | undefined;
 
   /** Widths laid out by the browser in the sheet's own classes. */
   protected readonly ruler = new TextRuler(() => this.renderRoot as ParentNode | undefined);
@@ -229,6 +245,11 @@ export abstract class DetailsSheet extends Card<DetailsConfig> {
   /** The entity's own colour, where a kind has one (a lamp's), keyed by the sheet's accent sheet: what wears its tone wears it. */
   protected accent?(view: EntityView): string | undefined;
 
+  /** The name its head says now: what a sheet opened from it names as the way back (#280). */
+  get heading(): string {
+    return this.nameFor(this.entity(), undefined);
+  }
+
   /* ---------- the sheet's own life ---------- */
 
   private get docked(): boolean {
@@ -277,6 +298,14 @@ export abstract class DetailsSheet extends Card<DetailsConfig> {
     this.openedAt = performance.now();
     cancelAnimationFrame(this.frame);
     this.frame = requestAnimationFrame(this.follow);
+  }
+
+  /**
+   * What it was opened with, for the sheet that takes its place (a lamp of its group, the way back): the same card
+   * behind it, the same size.
+   */
+  get opener(): readonly [HTMLElement | undefined, LiveHass | undefined, number] {
+    return [this.openedBy, this.source, this.zoom];
   }
 
   /** Leaves; safe to call at any time. */
@@ -505,11 +534,11 @@ export abstract class DetailsSheet extends Card<DetailsConfig> {
   /* ---------- render ---------- */
 
   /**
-   * The head: the entity's circle in its tone (a picture of its own in its place), its name over its line — its area,
-   * where that says more than the name, and what it says of itself — and its two rounds. The line is fitted by
-   * measure: what the state adds gives way first, then the area, never the state's own word. In a column that would
-   * leave the name under its least beside the circle and the rounds, or the state's word no room, the words go under
-   * them and have the whole column.
+   * The head: the entity's circle in its tone (a picture of its own in its place; the way back, in a sheet opened from
+   * another), its name over its line — its area, where that says more than the name, and what it says of itself — and
+   * its two rounds. The line is fitted by measure: what the state adds gives way first, then the area, never the
+   * state's own word. In a column that would leave the name under its least beside the circle and the rounds, or the
+   * state's word no room, the words go under them and have the whole column.
    */
   private renderHead(view: EntityView, name: string, unusable: boolean): TemplateResult {
     const tone: Tone = unusable ? 'off' : this.active(view) ? this.tone(view) : 'neutral';
@@ -518,6 +547,9 @@ export abstract class DetailsSheet extends Card<DetailsConfig> {
     const status: Status = unusable ? { parts: [stateText(this.hass, view)] } : this.status(view);
     const measure = (text: string): number => this.ruler.width('fv-card__sub', text);
     const [state = '', ...more] = status.parts.filter(Boolean);
+    const back =
+      this.back ??
+      (this.config?._back ? { name: this.config._back, go: () => undefined } : undefined);
     const beside = this.room - CIRCLE - ROUNDS;
     // a name keeps 96 (or itself, when shorter); a state's word is never cut
     const nameNeeds = Math.min(NAME_MIN, this.ruler.width('fv-sheet__title', name));
@@ -534,17 +566,26 @@ export abstract class DetailsSheet extends Card<DetailsConfig> {
     );
     return html`<div class="fv-sheet__head ${stacked ? 'is-stacked' : ''}">
       ${
-        picture
-          ? html`<span class="dt-pic" data-icon
-              ><img
-                src=${picture}
-                alt=""
-                draggable="false"
-                @error=${() => {
-                  this.broken_ = picture;
-                }}
-            /></span>`
-          : ico(iconOf(view), tone)
+        back
+          ? round(
+              'chevronLeft',
+              'quiet',
+              `${this.t('page.back')} · ${back.name}`,
+              () => back.go(this),
+              false,
+              'dt-back',
+            )
+          : picture
+            ? html`<span class="dt-pic" data-icon
+                ><img
+                  src=${picture}
+                  alt=""
+                  draggable="false"
+                  @error=${() => {
+                    this.broken_ = picture;
+                  }}
+              /></span>`
+            : ico(iconOf(view), tone)
       }
       <div class="fv-card__titles">
         <h2 class="fv-sheet__title" id="dt-title" data-name>${name}</h2>

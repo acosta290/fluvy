@@ -2011,6 +2011,34 @@ describe('the settings panel', () => {
     panel.remove();
   });
 
+  it('lets the house have a light group’s sheet list its lights, off until chosen (1.27, #280)', async () => {
+    const { panel, row, button, handle, settle, root } = await mount();
+    const members = 'A group’s sheet lists its lights';
+    const switched = () => row(members)?.querySelector('.fv-switch')?.getAttribute('aria-checked');
+    // off, by default: nothing changes on upgrade
+    expect(switched()).toBe('false');
+    row(members)?.querySelector<HTMLElement>('.fv-hit')?.click();
+    await settle();
+    expect(switched()).toBe('true');
+    expect(root.querySelector('.pn-bar__text')?.textContent?.trim()).toBe(
+      'Cards · A group’s sheet lists its lights · On',
+    );
+    button('Save')!.click();
+    await settle();
+    expect(handle.settings().sheetsMembers).toBe(true);
+    // the sheets off: Home Assistant's dialog lists no lamps
+    row('Fluvy’s details sheets')?.querySelector<HTMLElement>('.fv-hit')?.click();
+    await settle();
+    expect(row(members)).toBeUndefined();
+    panel.remove();
+    // someone who is not an administrator reads it, and changes nothing
+    const guest = await mount(false);
+    guest.row(members)?.querySelector<HTMLElement>('.fv-hit')?.click();
+    await guest.settle();
+    expect(guest.root.querySelector('.pn-bar')).toBeNull();
+    guest.panel.remove();
+  });
+
   it('lets the house give Home Assistant’s history back in its details dialog, ours until then (1.20, #162)', async () => {
     const { panel, root, row, button, handle, settle } = await mount();
     await handle.store.saveHouse({ scope: 'everywhere' });
@@ -3491,6 +3519,8 @@ describe('the settings panel', () => {
       sheets: 'home-assistant',
       sheetsHistory: ['climate', 'cover'],
       sheetsDial: ['light', 'fan'],
+      // whether a light group's sheet lists its lights (1.27, #280)
+      sheetsMembers: true,
       // the order every list by room reads the rooms in (1.21, #189)
       rooms: { sort: 'home_assistant', order: ['kitchen', 'hall'] },
       // when the devices show their state's colour, and as what (1.22, #196)
@@ -3550,6 +3580,7 @@ describe('the settings panel', () => {
       sheets: 'home-assistant',
       sheetsHistory: ['climate', 'cover'],
       sheetsDial: ['light', 'fan'],
+      sheetsMembers: true,
       rooms: { sort: 'home_assistant', order: ['kitchen', 'hall'] },
       stateTint: 'always',
       stateTintStyle: 'edge',
@@ -3590,6 +3621,7 @@ describe('the settings panel', () => {
       sheets: 'fluvy',
       sheetsHistory: ['light', 'climate', 'cover', 'media', 'fan'],
       sheetsDial: ['light', 'climate', 'cover', 'media', 'fan'],
+      sheetsMembers: false,
       rooms: { sort: 'auto', order: [] },
       stateTint: 'off',
       stateTintStyle: 'wash',
@@ -3633,6 +3665,7 @@ describe('the settings panel', () => {
     expect(handle.settings().sheets).toBe('home-assistant');
     expect(handle.settings().sheetsHistory).toEqual(['climate', 'cover']);
     expect(handle.settings().sheetsDial).toEqual(['light', 'fan']);
+    expect(handle.settings().sheetsMembers).toBe(true);
     expect(handle.settings().rooms).toEqual({ sort: 'home_assistant', order: ['kitchen', 'hall'] });
     expect([handle.settings().stateTint, handle.settings().stateTintStyle]).toEqual([
       'always',

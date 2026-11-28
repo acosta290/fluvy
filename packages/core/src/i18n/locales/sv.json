@@ -3248,6 +3248,8 @@
     "dashboard.first_view": "Bara i den första vyn",
     "dashboard.greeting_hidden": "Dold",
     "cards.sheets_dial": "Ark med ratt",
+    "cards.sheets_members": "En grupps ark listar dess lampor",
+    "cards.sheets_members_sub": "Var och en med sin brytare; ett tryck öppnar dess eget ark",
     "sliders.reading": "Ett mätvärde ritas som",
     "sliders.reading_note": "Ett batteris nivå, en timers förflutna tid. Korten behåller sin höjd: en stapel som väljs på ett kort gör det lägre.",
     "dashboard.room_lights": "Lampor på ett rums sida",

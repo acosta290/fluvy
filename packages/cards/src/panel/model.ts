@@ -135,6 +135,7 @@ export type HouseEdit = Partial<
     | 'sheets'
     | 'sheetsHistory'
     | 'sheetsDial'
+    | 'sheetsMembers'
     | 'rooms'
     | 'levelIcons'
     | 'exactColors'
@@ -602,6 +603,10 @@ export function changeLines(ctx: PanelContext): string[] {
           localize(ctx.hass, 'option.none')
         }`,
       );
+  if (house.sheetsMembers !== undefined)
+    lines.push(
+      `${t('cards.title')} · ${t('cards.sheets_members')} · ${onOff(house.sheetsMembers)}`,
+    );
   if (house.levelIcons !== undefined)
     lines.push(`${t('cards.title')} · ${t('cards.levels')} · ${onOff(house.levelIcons)}`);
   if (house.exactColors !== undefined)

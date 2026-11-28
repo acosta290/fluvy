@@ -2,6 +2,7 @@
 import {
   runAction,
   setDetailsSheets,
+  setLightDefaults,
   type HassEntity,
   type HomeAssistant,
   type Sheets,
@@ -16,7 +17,8 @@ import type { DetailsSheet } from './sheet.js';
  * each kind's sheet and what its dial, its keys and its rows call, what an entity's features leave out, a sheet out
  * of reach, and the dialog itself: its focus, its ways out, the round to Home Assistant's own details and the day's
  * way to History. And the sheets without their dial (#258): who says so (an action, the card, the house), what each
- * kind's ruler calls, and a cover's sheet reading its cover as the Cover card that opened it does.
+ * kind's ruler calls, and a cover's sheet reading its cover as the Cover card that opened it does. And a light group's
+ * sheet listing its lamps (#280): each one's row, its switch, its colour, and its own sheet with the way back.
  */
 
 const STAMP = '2026-11-13T19:00:00+00:00';
@@ -1603,5 +1605,124 @@ describe('the sheet as a dialog', () => {
         no_attributes: false,
       }),
     ]);
+  });
+});
+
+describe('a light group’s sheet lists its lights (#280)', () => {
+  const lamp = (id: string, name: string, value: string, more: Record<string, unknown> = {}) =>
+    entity(id, value, { friendly_name: name, supported_color_modes: ['hs'], ...more });
+  const SOFA = lamp('light.sofa', 'Sofa lamp', 'on', {
+    color_mode: 'hs',
+    brightness: 204,
+    hs_color: [214, 52],
+    rgb_color: [122, 170, 255],
+  });
+  const SHELF = lamp('light.shelf', 'Bookshelf strip', 'off');
+  const READING = lamp('light.reading', 'Reading lamp', 'unavailable', {
+    supported_color_modes: ['onoff'],
+  });
+  const GROUP = lamp('light.downstairs', 'Downstairs', 'on', {
+    entity_id: ['light.sofa', 'light.shelf', 'light.reading'],
+    color_mode: 'hs',
+    brightness: 204,
+    hs_color: [214, 52],
+    rgb_color: [122, 170, 255],
+  });
+  const HOME = (): House => house(GROUP, SOFA, SHELF, READING);
+  afterEach(() => setLightDefaults({ tint: 'off', colors: false }));
+
+  /** The lamps' rows: each one's name and line, and whether its switch is on and can move. */
+  const lamps = (sheet: Sheet) =>
+    [...root(sheet).querySelectorAll('.dt-rows .fv-row')].map((row) => [
+      row.querySelector('.fv-row__title')?.textContent?.trim(),
+      row.querySelector('.fv-row__sub')?.textContent?.trim(),
+      row.querySelector('.fv-switch')?.getAttribute('aria-checked'),
+      row.querySelector('.fv-switch')?.getAttribute('aria-disabled') === 'true',
+    ]);
+
+  it('lists each lamp under the group’s controls where asked, with its state, its level and its switch; none where not, nor for a lamp', async () => {
+    const asked = document.createElement('fluvy-details-light') as Sheet;
+    asked.setConfig({
+      type: 'custom:fluvy-details-light',
+      entity: 'light.downstairs',
+      show_members: true,
+      _docked: true,
+    });
+    asked.hass = HOME();
+    document.body.append(asked);
+    await asked.updateComplete;
+    expect(text(asked, '.fv-label:last-of-type')).toBe('Lights');
+    expect(lamps(asked)).toEqual([
+      ['Sofa lamp', 'On · 80 %', 'true', false],
+      ['Bookshelf strip', 'Off', 'false', false],
+      ['Reading lamp', 'Unavailable', 'false', true],
+    ]);
+    // as before: the group's controls alone, unless asked; a lamp that is no group lists nothing
+    expect(lamps(await docked('fluvy-details-light', GROUP, HOME()))).toEqual([]);
+    const single = document.createElement('fluvy-details-light') as Sheet;
+    single.setConfig({
+      type: 'custom:fluvy-details-light',
+      entity: 'light.sofa',
+      show_members: true,
+      _docked: true,
+    });
+    single.hass = HOME();
+    document.body.append(single);
+    await single.updateComplete;
+    expect(lamps(single)).toEqual([]);
+  });
+
+  it('switches a lamp alone, and wears each lamp’s colour where the house shows lights’ colours', async () => {
+    const hass = HOME();
+    const sheet = document.createElement('fluvy-details-light') as Sheet;
+    sheet.setConfig({
+      type: 'custom:fluvy-details-light',
+      entity: 'light.downstairs',
+      show_members: true,
+      _docked: true,
+    });
+    sheet.hass = hass;
+    document.body.append(sheet);
+    await sheet.updateComplete;
+    const rows = () => [...root(sheet).querySelectorAll<HTMLElement>('.dt-rows .fv-row')];
+    // the light's tone by default; each lamp's colour where the house shows them, one that is off none
+    expect(rows()[0]!.dataset['accent']).toBeUndefined();
+    setLightDefaults({ tint: 'off', colors: true });
+    await sheet.updateComplete;
+    expect(rows()[0]!.dataset['accent']).toBeTruthy();
+    expect(rows()[1]!.dataset['accent']).toBeUndefined();
+    rows()[1]!.querySelector<HTMLElement>('.fv-switch')!.click();
+    rows()[0]!.querySelector<HTMLElement>('.fv-switch')!.click();
+    expect(calls(hass)).toEqual([
+      ['light.turn_on', {}, 'light.shelf'],
+      ['light.turn_off', {}, 'light.sofa'],
+    ]);
+  });
+
+  it('opens a lamp’s own sheet from its row, with the way back to the group’s', async () => {
+    const hass = HOME();
+    const from = Object.assign(document.createElement('div'), { rawHass: hass });
+    document.body.append(from);
+    openDetails(from, hass, 'light.downstairs', true, true, true);
+    const shown = () =>
+      [...document.body.children].filter((child) =>
+        child.localName.startsWith('fluvy-details-'),
+      ) as Sheet[];
+    let [sheet] = shown();
+    await sheet!.updateComplete;
+    root(sheet!).querySelector<HTMLElement>('.dt-rows .fv-row')!.click();
+    [sheet] = shown();
+    await sheet!.updateComplete;
+    // one sheet at a time: the lamp's, its circle the way back
+    expect(shown()).toHaveLength(1);
+    expect(text(sheet!, '#dt-title')).toBe('Sofa lamp');
+    const back = one<HTMLButtonElement>(sheet!, '.dt-back');
+    expect(back.getAttribute('aria-label')).toBe('Back · Downstairs');
+    back.click();
+    [sheet] = shown();
+    await sheet!.updateComplete;
+    expect(text(sheet!, '#dt-title')).toBe('Downstairs');
+    expect(lamps(sheet!)).toHaveLength(3);
+    expect(root(sheet!).querySelector('.dt-back')).toBeNull();
   });
 });

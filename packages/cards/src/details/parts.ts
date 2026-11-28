@@ -113,9 +113,11 @@ export function keys(
 
 /** A row under a sheet's keys: its circle, its name, and what ends it. */
 interface RowBase {
-  readonly icon: IconRef;
+  readonly icon: IconRef | string;
   readonly title: string;
   readonly disabled: boolean;
+  /** Its title is a name of the person's own (a lamp's): it may end in its ellipsis, as names do. */
+  readonly named?: boolean;
 }
 
 /** A row that chooses among a device's options (a preset, an effect, a source): its value opens the dropdown. */
@@ -129,12 +131,18 @@ export interface ChoiceRow extends RowBase {
   readonly choose: (option: string) => void;
 }
 
-/** A row that switches something on the device (a fan's oscillation). */
+/**
+ * A row that switches something on the device (a fan's oscillation), or a lamp of a light group (#280): its state under
+ * its name, its own colour while it is on, and a tap that opens its own sheet.
+ */
 export interface SwitchRow extends RowBase {
   readonly kind: 'switch';
   readonly on: boolean;
   readonly tone: Tone;
   readonly toggle: (next: boolean) => void;
+  readonly sub?: string;
+  readonly accent?: string | undefined;
+  readonly tap?: () => void;
 }
 
 /** A row whose tap moves the device to its other way (a fan's direction), said on its line. */
@@ -208,7 +216,7 @@ function menu(row: ChoiceRow, value: string, chevron: boolean): TemplateResult {
 /**
  * The rows under a sheet's keys, laid out by the lists' own rule: what ends a row is never cut, so in a column too
  * narrow for a name beside it the rows give their circles to their names, all of them together, and a value that
- * still would not hold goes under its name.
+ * still would not hold goes under its name. A label of the sheet's own is never cut; a name keeps the lists' least.
  */
 export function sheetRows(
   ruler: TextRuler,
@@ -218,12 +226,13 @@ export function sheetRows(
   if (!rows.length) return nothing;
   const keep =
     rowsKeepIcon(ruler, width, rows.map(endOf)) &&
-    rows.every((row) => labelHolds(ruler, width, false, row));
+    rows.every((row) => row.named || labelHolds(ruler, width, false, row));
   return html`<div class="dt-rows">
     ${rows.map((row) => {
       const base = {
         icon: keep ? row.icon : null,
         title: row.title,
+        name: row.named ?? false,
         unavailable: row.disabled,
       };
       if (row.kind === 'switch')
@@ -234,6 +243,9 @@ export function sheetRows(
           on: row.on,
           switchTone: row.tone,
           onToggle: row.toggle,
+          sub: row.sub ?? '',
+          accent: row.accent,
+          onTap: row.tap,
         });
       const tone: Tone = row.disabled ? 'off' : 'neutral';
       if (row.kind === 'tap')

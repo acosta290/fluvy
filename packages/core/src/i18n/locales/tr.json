@@ -1717,6 +1717,8 @@
     "dashboard.first_view": "Yalnızca ilk görünümde",
     "dashboard.greeting_hidden": "Gizli",
     "cards.sheets_dial": "Kadranlı ayrıntılar",
+    "cards.sheets_members": "Bir grubun ayrıntıları ışıklarını listeler",
+    "cards.sheets_members_sub": "Her biri kendi anahtarıyla; dokunmak kendi ayrıntılarını açar",
     "sliders.reading": "Bir okuma şöyle çizilir",
     "sliders.reading_note": "Bir bataryanın seviyesi, bir zamanlayıcının geçen süresi. Kartlar yüksekliğini korur: bir kartta seçilen çubuk onu kısaltır.",
     "dashboard.room_lights": "Oda sayfasındaki ışıklar",

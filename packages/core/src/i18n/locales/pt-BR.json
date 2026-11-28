@@ -1717,6 +1717,8 @@
     "dashboard.first_view": "Só na primeira visualização",
     "dashboard.greeting_hidden": "Oculta",
     "cards.sheets_dial": "Detalhes com mostrador",
+    "cards.sheets_members": "Os detalhes de um grupo listam suas luzes",
+    "cards.sheets_members_sub": "Cada uma com seu interruptor; um toque abre os detalhes dela",
     "sliders.reading": "Uma leitura é desenhada como",
     "sliders.reading_note": "O nível de uma bateria, o tempo decorrido de um temporizador. Os cartões mantêm a altura: uma barra escolhida em um cartão o deixa mais baixo.",
     "dashboard.room_lights": "Luzes na página de um cômodo",

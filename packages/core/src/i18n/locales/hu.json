@@ -3192,6 +3192,8 @@
     "dashboard.first_view": "Csak az első nézetben",
     "dashboard.greeting_hidden": "Rejtett",
     "cards.sheets_dial": "Részletek tárcsával",
+    "cards.sheets_members": "Egy csoport részletei felsorolják a lámpáit",
+    "cards.sheets_members_sub": "Mindegyik a saját kapcsolójával; egy koppintás megnyitja a saját részleteit",
     "sliders.reading": "Az érték rajza",
     "sliders.reading_note": "Egy akku töltöttsége, egy időzítő eltelt ideje. A kártyák megtartják a magasságukat: a kártyán választott sáv alacsonyabbá teszi.",
     "dashboard.room_lights": "Világítás a szoba oldalán",

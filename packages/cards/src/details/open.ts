@@ -5,7 +5,13 @@ import './cover.js';
 import './fan.js';
 import './light.js';
 import './media.js';
-import { configOf, type DetailsSheet, type LiveHass } from './sheet.js';
+import {
+  configOf,
+  type DetailsConfig,
+  type DetailsSheet,
+  type LiveHass,
+  type SheetBack,
+} from './sheet.js';
 
 /**
  * Each domain's sheet, the kind the house names it by (what `details-family.ts` lists, one for one) and the card built
@@ -48,37 +54,49 @@ function cardDial(node: HTMLElement, entityId: string, card: string): boolean | 
 }
 
 /**
- * Opens an entity's details sheet for the card that asked (`node`): a sheet of its kind on the page's body — over the
- * dashboard, the sidebar and whatever popup the card stands in — which reads at the size that card reads at (a view
- * a device reads larger, an edit mode or a panel that does not), follows Home Assistant through that card, gives the
- * focus back to what was tapped in it, and goes from the page as it closes. Its last 24 hours stand at its foot as
- * `history` says (#243): an action's yes or no, else the kinds the house shows them for. It is built round its dial
- * as `dial` says (#258): an action's yes or no; else as the card that asked says of its own entity's sheet; else for
- * the kinds the house keeps the dial for; a ruler across the sheet where it is not.
+ * Puts a sheet of `tag` on the page's body for the card that asked (`node`) — over the dashboard, the sidebar and
+ * whatever popup the card stands in — which reads at the size that card reads at (a view a device reads larger, an
+ * edit mode or a panel that does not), follows Home Assistant through that card, gives the focus back to what was
+ * tapped in it, and goes from the page as it closes. Asked from the sheet open now (a lamp of its group, #280), the new
+ * one takes its place before the same card, its circle the way back (`back`: that sheet, as it was opened; `null`,
+ * none), and that way back opens it again with its own.
  */
-export function openDetails(
+function show(
   node: HTMLElement,
   hass: HomeAssistant,
-  entityId: string,
-  history: boolean | readonly SheetKind[] = SHEET_KINDS,
-  dial: boolean | readonly SheetKind[] = SHEET_KINDS,
+  tag: keyof HTMLElementTagNameMap,
+  config: DetailsConfig,
+  back?: SheetBack | null,
 ): void {
-  const [tag, kind, own] = SHEETS[domainOf(entityId)] ?? [];
-  if (!tag || !kind || !own) return;
   // what was tapped, read before a sheet already open leaves and hands the focus back to its own opener
   const tapped = node.shadowRoot?.activeElement;
-  current?.remove();
+  const held = current?.contains(node) ? current : undefined;
   const card = node as HTMLElement & Partial<LiveHass>;
+  const [openedBy, source, zoom] = held
+    ? held.opener
+    : [
+        tapped instanceof HTMLElement ? tapped : node,
+        'rawHass' in card ? (card as LiveHass) : undefined,
+        // the card's size, in whole percents (a device's sizes are)
+        Math.round(sizeOf(node) * 100) / 100,
+      ];
+  // the sheet it takes the place of, as it was opened: what its way back opens again
+  const before = held?.config && {
+    tag: held.localName as keyof HTMLElementTagNameMap,
+    config: held.config,
+    back: held.back ?? null,
+    name: held.heading,
+  };
+  current?.remove();
   const sheet = document.createElement(tag) as DetailsSheet;
-  const day = typeof history === 'boolean' ? history : history.includes(kind);
-  const dialled =
-    typeof dial === 'boolean' ? dial : (cardDial(node, entityId, own) ?? dial.includes(kind));
-  sheet.setConfig({
-    type: `custom:${tag}`,
-    entity: entityId,
-    ...(day ? {} : { show_history: false }),
-    ...(dialled ? {} : { show_dial: false }),
-  });
+  sheet.setConfig(config);
+  sheet.back =
+    back === undefined && before
+      ? {
+          name: before.name,
+          go: (open) => show(open, open.rawHass ?? hass, before.tag, before.config, before.back),
+        }
+      : (back ?? undefined);
   // the card's own `hass` is already in the language Fluvy speaks: the sheet takes Home Assistant's, as a card does
   sheet.hass = card.rawHass ?? hass;
   sheet.addEventListener(
@@ -89,12 +107,41 @@ export function openDetails(
     },
     { once: true },
   );
+  // a lamp of the group it shows (#280): that lamp's own sheet, as this one is drawn, with the way back here
+  sheet.addEventListener('fluvy-member', (event) => {
+    const { entity } = (event as CustomEvent<{ entity: string }>).detail;
+    show(sheet, sheet.rawHass ?? hass, tag, { ...config, entity });
+  });
   document.body.append(sheet);
   current = sheet;
-  sheet.open(
-    tapped instanceof HTMLElement ? tapped : node,
-    'rawHass' in card ? (card as LiveHass) : undefined,
-    // the card's size, in whole percents (a device's sizes are)
-    Math.round(sizeOf(node) * 100) / 100,
-  );
+  sheet.open(openedBy, source, zoom);
+}
+
+/**
+ * Opens an entity's details sheet for the card that asked (`node`): a sheet of its kind (`show`). Its last 24 hours
+ * stand at its foot as `history` says (#243): an action's yes or no, else the kinds the house shows them for. It is
+ * built round its dial as `dial` says (#258): an action's yes or no; else as the card that asked says of its own
+ * entity's sheet; else for the kinds the house keeps the dial for; a ruler across the sheet where it is not. A light
+ * group's lists its lights where `members` says so (#280: an action's, else the house's).
+ */
+export function openDetails(
+  node: HTMLElement,
+  hass: HomeAssistant,
+  entityId: string,
+  history: boolean | readonly SheetKind[] = SHEET_KINDS,
+  dial: boolean | readonly SheetKind[] = SHEET_KINDS,
+  members = false,
+): void {
+  const [tag, kind, own] = SHEETS[domainOf(entityId)] ?? [];
+  if (!tag || !kind || !own) return;
+  const day = typeof history === 'boolean' ? history : history.includes(kind);
+  const dialled =
+    typeof dial === 'boolean' ? dial : (cardDial(node, entityId, own) ?? dial.includes(kind));
+  show(node, hass, tag, {
+    type: `custom:${tag}`,
+    entity: entityId,
+    ...(day ? {} : { show_history: false }),
+    ...(dialled ? {} : { show_dial: false }),
+    ...(members ? { show_members: true } : {}),
+  });
 }

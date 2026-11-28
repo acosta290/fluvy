@@ -4673,6 +4673,14 @@ house may keep it for all (`sheets`), an action may say its own (`details`).
   one; the day in the neutral ink.
 - **Focus.** It opens on Close; Tab walks the sheet and nothing behind it; Escape, Close and a tap on the scrim close
   it and give the focus back to what was tapped; leaving the page closes it too.
+- **A light group's lights (1.27, #280).** Where the house asks (a switch under the sheets' chip rows: off until
+  chosen) or an action does (`members`), a light that is a group (its `entity_id` attribute) lists its lamps under its
+  own controls: a label (the rooms' "Lights") and a row of 60 for each, in the group's order — the lamp's circle, its
+  name (the person's own: it may end in its ellipsis) over its state and its level, the level giving way first, and
+  its switch, circle and switch in the lamp's own colour while it glows where the house shows lights' colours, in the
+  light's tone otherwise. A switch moves its lamp alone; a tap on the row opens **that lamp's own sheet in the group's
+  place, its circle the way back** (a chevron, read as "Back · Downstairs"), which opens the group's again. A lamp out
+  of reach keeps its row, dashed, its switch still.
 
 ## Expander (1.20, 1.21)
 

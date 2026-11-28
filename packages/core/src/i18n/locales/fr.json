@@ -1717,6 +1717,8 @@
     "dashboard.first_view": "Sur la première vue seulement",
     "dashboard.greeting_hidden": "Masqué",
     "cards.sheets_dial": "Détails avec cadran",
+    "cards.sheets_members": "Les détails d’un groupe listent ses lumières",
+    "cards.sheets_members_sub": "Chacune avec son interrupteur ; un appui ouvre ses propres détails",
     "sliders.reading": "Dessin d’une mesure",
     "sliders.reading_note": "Le niveau d’une batterie, le temps écoulé d’un minuteur. Les cartes gardent leur hauteur : une barre choisie sur une carte la raccourcit.",
     "dashboard.room_lights": "Lumières sur la page d’une pièce",

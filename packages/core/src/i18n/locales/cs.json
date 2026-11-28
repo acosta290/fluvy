@@ -3170,6 +3170,8 @@
     "dashboard.first_view": "Jen v prvním pohledu",
     "dashboard.greeting_hidden": "Skrytý",
     "cards.sheets_dial": "Panely s číselníkem",
+    "cards.sheets_members": "Panel skupiny vypíše její světla",
+    "cards.sheets_members_sub": "Každé se svým vypínačem; klepnutí otevře jeho vlastní panel",
     "sliders.reading": "Hodnota se kreslí jako",
     "sliders.reading_note": "Stav baterie, uplynulý čas časovače. Karty si ponechají výšku: pruh zvolený na kartě ji zkrátí.",
     "dashboard.room_lights": "Světla na stránce místnosti",

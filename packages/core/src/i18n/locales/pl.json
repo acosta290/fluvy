@@ -2842,6 +2842,8 @@
     "dashboard.first_view": "Tylko w pierwszym widoku",
     "dashboard.greeting_hidden": "Ukryte",
     "cards.sheets_dial": "Szczegóły z tarczą",
+    "cards.sheets_members": "Szczegóły grupy wymieniają jej światła",
+    "cards.sheets_members_sub": "Każde z własnym przełącznikiem; dotknięcie otwiera jego szczegóły",
     "sliders.reading": "Odczyt jest rysowany jako",
     "sliders.reading_note": "Poziom baterii, czas, który upłynął na minutniku. Karty zachowują wysokość: pasek wybrany na karcie ją skraca.",
     "dashboard.room_lights": "Światła na stronie pomieszczenia",

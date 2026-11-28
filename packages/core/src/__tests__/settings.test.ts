@@ -96,6 +96,7 @@ describe('parsing stored settings', () => {
         // a kind once, in their order, nothing that is not one
         sheetsHistory: ['fan', 'light', 'fan', 'switch', 3],
         sheetsDial: ['media', 'cover', 'cover', 'lock', null],
+        sheetsMembers: true,
         // an area's id once, nothing that is not one
         rooms: { sort: 'name', order: ['kitchen', 'kitchen', 3, '', 'hall'] },
         levelIcons: true,
@@ -139,6 +140,7 @@ describe('parsing stored settings', () => {
       sheets: 'home-assistant',
       sheetsHistory: ['light', 'fan'],
       sheetsDial: ['cover', 'media'],
+      sheetsMembers: true,
       rooms: { sort: 'name', order: ['kitchen', 'hall'] },
       levelIcons: true,
       exactColors: true,
@@ -380,6 +382,22 @@ describe('parsing stored settings', () => {
     // the house's, whoever looks
     expect(
       resolveSettings(parseHouse({ seeThroughDialogs: true }), PERSONAL_DEFAULTS).seeThroughDialogs,
+    ).toBe(true);
+  });
+
+  it('reads whether a light group’s sheet lists its lights: off where a 10 stored none (1.27, #280: nothing changes on upgrade)', () => {
+    // a 1.26 house stored none: a group's sheet its own controls alone, as before
+    const upgraded = parseHouse({ version: 10, palette: 'volt' });
+    expect(upgraded.sheetsMembers).toBe(false);
+    expect(upgraded.version).toBe(SETTINGS_VERSION);
+    expect(SETTINGS_VERSION).toBe(11);
+    expect(HOUSE_DEFAULTS.sheetsMembers).toBe(false);
+    // only a true lists them
+    for (const broken of ['true', 1, null, {}])
+      expect(parseHouse({ sheetsMembers: broken }).sheetsMembers).toBe(false);
+    // the house's, whoever looks
+    expect(
+      resolveSettings(parseHouse({ sheetsMembers: true }), PERSONAL_DEFAULTS).sheetsMembers,
     ).toBe(true);
   });
 

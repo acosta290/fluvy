@@ -1,4 +1,11 @@
-import { formatNumber, sliderStill, sliderStyleOf, type EntityView } from '@fluvy/core';
+import {
+  formatNumber,
+  isUsable,
+  lightDefaults,
+  sliderStill,
+  sliderStyleOf,
+  type EntityView,
+} from '@fluvy/core';
 import {
   clamp,
   label,
@@ -10,15 +17,19 @@ import {
 import { html, nothing, type CSSResultGroup, type TemplateResult } from 'lit';
 import { Hold, shownStateText } from '../cover/common.js';
 import * as colour from '../light/colour.js';
+import { iconOf } from '../shared/domain.js';
+import { fitLine } from '../shared/fit.js';
 import { Level } from '../shared/level.js';
-import { COLOURED, dims, hexOf, litColour, withMembers } from '../shared/light.js';
+import { COLOURED, dims, hexOf, litColour, memberIds, withMembers } from '../shared/light.js';
 import { modeWord } from '../shared/mode-words.js';
 import type { DaySpec } from './history.js';
-import { keys, listAttr, sheetRows, type Key } from './parts.js';
+import { keys, listAttr, sheetRows, type Key, type SwitchRow } from './parts.js';
 import { DetailsSheet, type Status } from './sheet.js';
 
 /** A light's `supported_features` bit for its effects. */
 const EFFECT = 4;
+/** A lamp's row: its circle and the switch at its end, what its line gives up beside its name (#280). */
+const LAMP_SIDES = 56 + 56;
 /** How long a colour chosen is shown while the bulb has not reported it. */
 const HOLD_MS = 5000;
 
@@ -28,6 +39,7 @@ const HOLD_MS = 5000;
  * quick colours — and its effect where it has some. A light that only switches is its ring, lit or not, and its
  * switch. Without its dial (`show_dial: false`, #258) the brightness is a ruler across the sheet, as the light card
  * sets it: at rest while the lamp is off, a finger on it waking the lamp there; one that only switches is its switch.
+ * A light group lists its lamps under its own controls where it is asked to (`show_members`, #280).
  */
 export class FluvyDetailsLight extends DetailsSheet {
   static override styles: CSSResultGroup = [
@@ -349,7 +361,55 @@ export class FluvyDetailsLight extends DetailsSheet {
             },
           ]
         : [],
-    )}`;
+    )}
+    ${this.renderMembers(view)}`;
+  }
+
+  /**
+   * A light group's lamps (#280), under the group's own controls and the house's word for them: each a row of its own —
+   * its circle and its switch in its own colour while it glows where the house shows lights' colours (`light_colors`),
+   * else in the light's tone, its name over its state and its level, which gives way first; a tap on it opens that
+   * lamp's own sheet, its circle the way back here. Out of reach, a lamp keeps its row, its switch still. A light that
+   * is no group lists nothing.
+   */
+  private renderMembers(view: EntityView): TemplateResult | typeof nothing {
+    const ids = this.config?.show_members ? memberIds(view) : [];
+    if (!ids.length) return nothing;
+    const rows = ids.map((id): SwitchRow => {
+      const lamp = this.entity(id);
+      const usable = isUsable(lamp);
+      const on = usable && this.stateOf(lamp) === 'on';
+      const raw = lamp.attr<number | null>('brightness');
+      const level =
+        on && typeof raw === 'number' && dims(listAttr(lamp.attr('supported_color_modes')))
+          ? `${this.percent(Math.max(1, Math.round((raw / 255) * 100)))} %`
+          : '';
+      const glow = lightDefaults().colors ? litColour(lamp, on, undefined, this.hass) : undefined;
+      return {
+        kind: 'switch',
+        icon: iconOf(lamp),
+        title: this.nameFor(lamp, undefined),
+        named: true,
+        sub: fitLine(
+          [
+            { text: shownStateText(this.hass, lamp, usable ? (on ? 'on' : 'off') : lamp.state) },
+            { text: level, optional: true },
+          ].filter((part) => part.text),
+          this.room - LAMP_SIDES,
+          (text) => this.ruler.width('fv-row__sub', text),
+        ),
+        disabled: !usable,
+        on,
+        tone: 'light',
+        accent: glow ? this.accents.item(glow) : undefined,
+        toggle: (next) => {
+          this.expect(id, next ? 'on' : 'off');
+          this.call('light', next ? 'turn_on' : 'turn_off', {}, id);
+        },
+        tap: () => this.dispatchEvent(new CustomEvent('fluvy-member', { detail: { entity: id } })),
+      };
+    });
+    return html`${label(this.t('room.lights'))}${sheetRows(this.ruler, this.room, rows)}`;
   }
 }
 

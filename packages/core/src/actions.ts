@@ -19,14 +19,15 @@ export const moreInfo = (node: EventTarget, entityId: string): void =>
  * Who opens Fluvy's own details sheets (1.20, #162): the cards' package says so (`details-family.ts`), and answers whether
  * it took the entity — one it has a sheet for, where the action (`own`: its `details`) or else the house asks for
  * Fluvy's, its last 24 hours where the action (its `history`, #243) or else the house shows them, round its dial or
- * on a ruler as the action (its `dial`, #258), else its card, else the house says. Home Assistant's dialog opens
+ * on a ruler as the action (its `dial`, #258), else its card, else the house says, a group's lights under its own
+ * controls where the action (its `members`, #280) or else the house lists them. Home Assistant's dialog opens
  * wherever it did not, and where nobody says (a page without the cards).
  */
 export type DetailsSheetsOpener = (
   node: HTMLElement,
   hass: HomeAssistant,
   entityId: string,
-  own: Pick<ActionConfig, 'details' | 'history' | 'dial'>,
+  own: Pick<ActionConfig, 'details' | 'history' | 'dial' | 'members'>,
 ) => boolean;
 let detailsSheets: DetailsSheetsOpener | undefined;
 export const setDetailsSheets = (opener: DetailsSheetsOpener | undefined): void => {
@@ -101,6 +102,8 @@ export interface ActionConfig {
   history?: boolean;
   /** Whether Fluvy's sheet is built round its dial, or on a ruler (1.26, #258); unset, its card's, else the house's. */
   dial?: boolean;
+  /** Whether Fluvy's sheet of a light group lists the group's lights (1.27, #280); unset, the house's. */
+  members?: boolean;
   /** `fire-dom-event` hands the whole action on, so it carries whatever its listener reads (`browser_mod: {…}`). */
   [key: string]: unknown;
 }

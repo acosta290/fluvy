@@ -3111,6 +3111,8 @@
     "dashboard.first_view": "仅第一个视图",
     "dashboard.greeting_hidden": "隐藏",
     "cards.sheets_dial": "带表盘的详情面板",
+    "cards.sheets_members": "灯组的详情面板列出其中的灯",
+    "cards.sheets_members_sub": "每盏灯都有开关；轻点打开它自己的详情面板",
     "sliders.reading": "读数显示为",
     "sliders.reading_note": "电池电量、计时器已用时间等。卡片高度保持不变；在卡片上选择条形会让该卡片变矮。",
     "dashboard.room_lights": "房间页面上的灯光",

@@ -3248,6 +3248,8 @@
     "dashboard.first_view": "Kun i den første visning",
     "dashboard.greeting_hidden": "Skjult",
     "cards.sheets_dial": "Ark med skive",
+    "cards.sheets_members": "En gruppes ark viser dens lys",
+    "cards.sheets_members_sub": "Hvert med sin kontakt; et tryk åbner dets eget ark",
     "sliders.reading": "En måling tegnes som",
     "sliders.reading_note": "Et batteris niveau, en timers forløbne tid. Kortene beholder deres højde: en bjælke valgt på et kort gør det lavere.",
     "dashboard.room_lights": "Lys på et rums side",

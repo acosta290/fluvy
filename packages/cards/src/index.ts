@@ -177,6 +177,7 @@ setDetailsSheets(
     () => lookHandle()?.settings().sheets,
     () => lookHandle()?.settings().sheetsHistory,
     () => lookHandle()?.settings().sheetsDial,
+    () => lookHandle()?.settings().sheetsMembers,
   ),
 );
 

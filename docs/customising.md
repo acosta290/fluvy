@@ -221,14 +221,30 @@ A sheet opened from a Cover card reads the cover as that card does, with its dia
 turned round (`invert_position`) or counted as the blind comes down (`direction: down`), a tilt turned round or in
 degrees (`invert_tilt`, `tilt_angle`).
 
+### A light group's lights
+
+A light that is a group can list its lights in its sheet, under the group's own controls: each with its name, its
+state and level and its switch, in its own colour where the house shows lights' colours, a tap opening that light's
+own sheet with the way back. The house turns it on (*A group's sheet lists its lights* in the settings panel,
+Appearance → Cards: off until chosen), and one action with `members`:
+
+```yaml
+type: custom:fluvy-tile-card
+entity: light.downstairs
+hold_action:
+  action: more-info
+  members: true # this group's sheet lists its lights, whatever the house says
+```
+
 A card of your own opens the same, by the house's choice: Fluvy's sheet where it has one, else Home Assistant's
 dialog. Pass your card's element as `from`, so the focus comes back to it, `history` to say whether its last 24
-hours show and `dial` whether it keeps its dial:
+hours show, `dial` whether it keeps its dial and `members` whether a group lists its lights:
 
 ```js
 window.__fluvy?.openDetails('climate.living_room', { from: this });
 window.__fluvy?.openDetails('media_player.kitchen_speaker', { from: this, history: false });
 window.__fluvy?.openDetails('cover.living_room_blind', { from: this, dial: false });
+window.__fluvy?.openDetails('light.downstairs', { from: this, members: true });
 ```
 
 ## Customisation

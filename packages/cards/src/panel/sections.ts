@@ -1075,12 +1075,12 @@ function sheetKinds(
  * and Fluvy's sheets are as see-through as the cards (1.27, #289: said only where it can act, the look covering the app
  * and the cards under 100 %), whether it draws its border (1.19, #171), whether it is as tall as its row in a section
  * of Home Assistant's grid (1.27, #276: off, as before), whether a card opens Fluvy's details sheets, which kinds' show
- * their last 24 hours (1.25, #243) and which keep their dial (1.26, #258: every one, as before), whether its icons
- * show their level (1.23, #226), whether it wears the colours it names as they are named (1.25, #250: off, the
- * palette's tones, as before), how a card out of reach looks (1.16, #126: dashed, or as when off) and when a device
- * card shows its state's colour beyond its circle (1.22, #196: never, as before; while it is active; at rest too) and,
- * while it does, as what (a wash, its edge, its control). The house's, an administrator's to set; shown on the
- * preview and the page while it is chosen.
+ * their last 24 hours (1.25, #243), which keep their dial (1.26, #258: every one, as before) and whether a light
+ * group's lists its lights (1.27, #280: off, as before), whether its icons show their level (1.23, #226), whether it
+ * wears the colours it names as they are named (1.25, #250: off, the palette's tones, as before), how a card out of
+ * reach looks (1.16, #126: dashed, or as when off) and when a device card shows its state's colour beyond its circle
+ * (1.22, #196: never, as before; while it is active; at rest too) and, while it does, as what (a wash, its edge, its
+ * control). The house's, an administrator's to set; shown on the preview and the page while it is chosen.
  */
 function cardsCard(ctx: PanelContext): TemplateResult {
   const { shown, admin } = ctx;
@@ -1183,6 +1183,19 @@ function cardsCard(ctx: PanelContext): TemplateResult {
         : nothing
     }
     <div class="pn-rows">
+      ${
+        shown.sheets === 'fluvy'
+          ? listRow({
+              icon: 'bulb',
+              title: ctx.t('cards.sheets_members'),
+              sub: ctx.t('cards.sheets_members_sub'),
+              trailing: 'switch',
+              on: shown.sheetsMembers,
+              readonly: !admin,
+              onToggle: (on) => ctx.editHouse({ sheetsMembers: on }),
+            })
+          : nothing
+      }
       ${listRow({
         icon: 'battery',
         title: ctx.t('cards.levels'),
