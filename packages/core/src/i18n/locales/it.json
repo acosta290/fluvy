@@ -3009,7 +3009,9 @@
     "role_last_feed": "Ultimo pasto",
     "role_fed_today": "Erogato oggi",
     "role_last_pet": "Ultimo animale",
-    "role_online": "Connessione"
+    "role_online": "Connessione",
+    "section_head": "Intestazione",
+    "section_look": "Aspetto"
   },
   "alerts": {
     "preset.low_battery": "Batterie scariche",

@@ -3009,7 +3009,9 @@
     "role_last_feed": "Letzte Mahlzeit",
     "role_fed_today": "Heute gefüttert",
     "role_last_pet": "Letztes Tier",
-    "role_online": "Verbindung"
+    "role_online": "Verbindung",
+    "section_head": "Kopfzeile",
+    "section_look": "Erscheinungsbild"
   },
   "alerts": {
     "preset.low_battery": "Schwache Batterien",

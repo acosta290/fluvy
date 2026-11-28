@@ -1517,7 +1517,9 @@
     "role_last_feed": "Останнє годування",
     "role_fed_today": "Видано сьогодні",
     "role_last_pet": "Остання тварина",
-    "role_online": "Підключення"
+    "role_online": "Підключення",
+    "section_head": "Заголовок",
+    "section_look": "Вигляд"
   },
   "automations": {
     "title": "Автоматизації",

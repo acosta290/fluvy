@@ -1795,7 +1795,9 @@
     "role_last_feed": "前回の給餌",
     "role_fed_today": "今日の給餌量",
     "role_last_pet": "最後のペット",
-    "role_online": "接続"
+    "role_online": "接続",
+    "section_head": "ヘッダー",
+    "section_look": "外観"
   },
   "automations": {
     "title": "オートメーション",

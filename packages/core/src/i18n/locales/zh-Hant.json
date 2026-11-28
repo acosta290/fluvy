@@ -1419,7 +1419,9 @@
     "role_last_feed": "上次餵食",
     "role_fed_today": "今日餵食量",
     "role_last_pet": "最近使用的寵物",
-    "role_online": "連線狀態"
+    "role_online": "連線狀態",
+    "section_head": "標題列",
+    "section_look": "外觀"
   },
   "automations": {
     "title": "自動化",

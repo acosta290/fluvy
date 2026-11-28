@@ -1499,7 +1499,9 @@
     "role_last_feed": "Последно хранене",
     "role_fed_today": "Дадено днес",
     "role_last_pet": "Последен любимец",
-    "role_online": "Връзка"
+    "role_online": "Връзка",
+    "section_head": "Заглавие",
+    "section_look": "Външен вид"
   },
   "automations": {
     "title": "Автоматизации",

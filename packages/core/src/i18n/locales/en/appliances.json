@@ -367,6 +367,8 @@
     "role_last_feed": "Last meal",
     "role_fed_today": "Fed today",
     "role_last_pet": "Last pet",
-    "role_online": "Connection"
+    "role_online": "Connection",
+    "section_head": "Head",
+    "section_look": "Appearance"
   }
 }

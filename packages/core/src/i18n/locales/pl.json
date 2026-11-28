@@ -628,7 +628,9 @@
     "role_last_feed": "Ostatni posiłek",
     "role_fed_today": "Podano dziś",
     "role_last_pet": "Ostatnie zwierzę",
-    "role_online": "Połączenie"
+    "role_online": "Połączenie",
+    "section_head": "Nagłówek",
+    "section_look": "Wygląd"
   },
   "automations": {
     "title": "Automatyzacje",

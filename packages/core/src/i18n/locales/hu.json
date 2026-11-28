@@ -1795,7 +1795,9 @@
     "role_last_feed": "Utolsó etetés",
     "role_fed_today": "Ma kiadva",
     "role_last_pet": "Utolsó állat",
-    "role_online": "Kapcsolat"
+    "role_online": "Kapcsolat",
+    "section_head": "Fejléc",
+    "section_look": "Megjelenés"
   },
   "automations": {
     "title": "Automatizálások",

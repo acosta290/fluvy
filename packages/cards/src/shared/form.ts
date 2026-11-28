@@ -1002,14 +1002,23 @@ const namesCard = (data: Readonly<Record<string, unknown>>): boolean =>
   namesHead({ ...data, type: String(data['type']) });
 
 /**
- * A card's head: whether it shows its circle, whether it shows its own badge where it carries one (`badge`:
- * `show_badge`, #203), and — where its layout draws a head that names it — its name in one line (the default), two
- * where one would cut it (`name_lines`, #191: the head a line taller) or none (#237), on one row.
+ * A card's head: whether it shows its circle (`icon`: where it draws one, on a card whose layouts do not all), whether
+ * it shows its own badge where it carries one (`badge`: `show_badge`, #203, or where it does), and — where its layout
+ * draws a head that names it — its name in one line (the default), two where one would cut it (`name_lines`, #191: the
+ * head a line taller) or none (#237), on one row.
  */
-export const headFields = ({ badge = false } = {}): HaFormSchemaItem =>
+export const headFields = ({
+  badge = false,
+  icon,
+}: {
+  badge?: boolean | NonNullable<HaFormSchemaItem['when']>;
+  icon?: NonNullable<HaFormSchemaItem['when']>;
+} = {}): HaFormSchemaItem =>
   fieldRow(
-    showIconField(),
-    ...(badge ? [boolField('show_badge')] : []),
+    icon ? onlyWhen(icon, showIconField()) : showIconField(),
+    ...(badge === false
+      ? []
+      : [badge === true ? boolField('show_badge') : onlyWhen(badge, boolField('show_badge'))]),
     onlyWhen(namesCard, nameLinesField(true)),
   );
 

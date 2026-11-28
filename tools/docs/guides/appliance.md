@@ -12,6 +12,8 @@ rows: [program, water, energy]
 - Buttons appear only where the integration says exactly how: start, pause, stop, power, the light.
 - `picture_min: 44` keeps the picture at 44 px or more in a narrow column; a long name ends in "…" instead.
 - An administrator gets a bell by the time left: "Tell me when it's done" writes an automation that notifies them.
+- The editor folds its settings into sections and offers each where it acts on that appliance and layout: a fridge
+  its compartments and quick modes, a coffee machine its drinks, the buttons those it can press.
 
 ### When the card guesses wrong
 

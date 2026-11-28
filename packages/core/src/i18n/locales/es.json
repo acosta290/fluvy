@@ -3009,7 +3009,9 @@
     "role_last_feed": "Última comida",
     "role_fed_today": "Comida de hoy",
     "role_last_pet": "Última mascota",
-    "role_online": "Conexión"
+    "role_online": "Conexión",
+    "section_head": "Cabecera",
+    "section_look": "Apariencia"
   },
   "alerts": {
     "preset.low_battery": "Baterías bajas",

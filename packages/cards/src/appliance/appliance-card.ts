@@ -84,6 +84,7 @@ import {
   entityField,
   fieldRow,
   iconField,
+  listed,
   nameField,
   nameIconFields,
   numberField,
@@ -165,6 +166,7 @@ import {
   applianceDevices,
   APPLIANCE_READOUTS,
   KIND_DEFAULTS,
+  unloads,
   type ApplianceKind,
   type ApplianceReadout,
   type Hero,
@@ -241,6 +243,7 @@ import {
   boostOf,
   burnerOf,
   setpointOf,
+  zoneOf,
   zoneSetter,
   type BoostKey,
   type Setter,
@@ -1503,9 +1506,17 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
     'scan',
   ]);
   static override lists: readonly RowsListSpec[] = [
-    rowsList('rows', 'appliance.editor_rows'),
-    // a pet device's tiles, said as its rows are
-    { ...rowsList('tiles', 'option.tiles'), when: (data, hass) => petCard(data, hass) },
+    // the whole card's rows
+    { ...rowsList('rows', 'appliance.editor_rows'), when: drawsRows },
+    // a pet device's tiles, said as its rows are: the whole card's hero and the compact card's (where it shows), the
+    // dial's first that says what is left
+    {
+      ...rowsList('tiles', 'option.tiles'),
+      when: (data, hass) =>
+        petCard(data, hass) &&
+        (laidOut('ring')(data) ||
+          (laidOut('full', 'compact')(data) && data['show_hero'] !== false)),
+    },
     {
       key: 'sensors',
       title: 'appliance.editor_sensors',
@@ -1513,6 +1524,8 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
       keys: ['entity', 'name'],
       schema: [entityField(undefined, 'entity'), nameField()],
       own: OWN,
+      // the compact card's readouts, after its own
+      when: laidOut('compact'),
     },
     {
       key: 'maintenance',
@@ -1522,6 +1535,7 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
       computeLabel: (schema) =>
         schema.name === 'key' ? editorWord('appliance.editor_key') : undefined,
       picker: reminderPicker(),
+      when: reminds,
       schema: [
         reminderPicker(),
         fieldRow(textField('name'), iconField()),
@@ -1533,6 +1547,8 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
     {
       key: 'zones',
       title: 'appliance.editor_zones',
+      // a fridge's compartments, a hob's plates
+      when: (data, hass) => draws(data, hass, 'cold', 'hob'),
       domains: ['number', 'climate', 'select', 'sensor'],
       keys: ['entity', 'name', 'icon', 'color', 'tap_action', 'hold_action', 'double_tap_action'],
       schema: [
@@ -1567,6 +1583,7 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
     const kind = kindFor(c, hass);
     const defaults = KIND_DEFAULTS[kind];
     const variant = variantOf(c);
+    const found = hass ? findAppliance(hass, c) : undefined;
     return {
       kind: 'auto',
       variant,
@@ -1580,7 +1597,7 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
       show_drinks: true,
       show_rows: true,
       ...(isPet(kind) ? { tiles: [...(KIND_TILES[kind] ?? [])], low_days: LOW_DAYS } : {}),
-      ...feedAmountOf(c, hass, kind),
+      ...feedAmountOf(c, hass, kind, found),
       row_values: KIND_VALUES[kind],
       show_modes: false,
       readouts: defaults.readouts.filter((key) => key !== 'program'),
@@ -1591,8 +1608,9 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
       setpoint_style: 'readout',
       modes_style: 'chips',
       show_controls: variant === 'ring',
-      controls: [...defaults.controls],
-      confirm: confirmDefault(kind).filter((name) => confirmable(c, hass).includes(name)),
+      // the kind's buttons the appliance can do: those the card draws
+      controls: defaults.controls.filter((name) => controllable(found, hass).includes(name)),
+      confirm: confirmDefault(kind).filter((name) => confirmable(found, hass).includes(name)),
       show_programs: false,
       unload_reminder: defaults.unload,
       unload_after: 30,
@@ -1606,17 +1624,23 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
   };
 
   /**
-   * The drinks a coffee machine offers, as its programme select lists them, in its words; the commands it may ask
-   * before, those it can send; the roles a person may name for what the appliance is (`rolesOffered`).
+   * The drinks a coffee machine offers, as its programme select lists them, in its words; the buttons it can do at all
+   * and any its config names already (#269); the commands it may ask before, those it can send; the roles a person may
+   * name for what the appliance is (`rolesOffered`).
    */
   static override choices: EditorChoices = (config, hass) => {
     const c = config as ApplianceCardConfig;
     const found = hass ? findAppliance(hass, c) : undefined;
     const program = found?.entities.roles.program;
     const state = program ? hass?.states[program] : undefined;
+    const can = controllable(found, hass);
+    const named: readonly unknown[] = Array.isArray(c.controls) ? c.controls : [];
     return {
       drinks: optionsOf(state).map((value) => ({ value, label: optionWord(hass, state, value) })),
-      confirm: confirmChoices(confirmable(c, hass)),
+      controls: COMMAND_NAMES.filter((name) => can.includes(name) || named.includes(name)).map(
+        (name) => ({ value: name, label: editorWord(`appliance.${name}`) }),
+      ),
+      confirm: confirmChoices(confirmable(found, hass)),
       role: rolesOffered(
         found?.verdict && 'kind' in found.verdict ? found.verdict.kind : 'appliance',
         c.roles,
@@ -1633,90 +1657,243 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
         entityField(undefined, 'entity', false),
         fieldRow(kindField(), selectField('variant', APPLIANCE_VARIANTS)),
         nameIconFields(),
-        headFields({ badge: true }),
-        choiceField('unit', [
-          ['both', 'appliance.o_both_units'],
-          ['main', 'appliance.o_main_unit'],
-          ['sub', 'appliance.o_sub_unit'],
-        ]),
-        fieldRow(
-          choiceField('picture', [
-            ['art', 'appliance.o_picture'],
-            ['icon', 'appliance.o_icon'],
-            option('none'),
-          ]),
-          textField('image'),
-        ),
-        onlyWhen(({ picture }) => picture !== 'none', pictureMinField()),
-        fieldRow(boolField('show_power'), actionField('power_action')),
-        boolField('show_notify'),
-        sectionField('appliance.section_show', [
-          fieldRow(boolField('show_hero'), boolField('show_progress')),
-          fieldRow(
-            choiceField('progress_style', [
-              option('auto'),
-              option('bar'),
-              ['steps', 'appliance.o_steps'],
-            ]),
-            choiceField('time', [
-              ['both', 'appliance.o_both'],
-              ['left', 'appliance.o_left'],
-              ['end', 'appliance.o_end'],
-            ]),
-          ),
-          fieldRow(
-            boolField('show_zones'),
-            choiceField('setpoint_style', [
-              ['readout', 'appliance.o_readout'],
-              ['stepper', 'appliance.o_stepper'],
-            ]),
-          ),
-          fieldRow(boolField('show_drinks'), boolField('show_rows')),
-          orderedField('drinks', [], { custom: true }),
-          choiceField('row_values', [
-            ['inline', 'appliance.o_inline'],
-            ['end', 'appliance.o_at_end'],
-            option('plain'),
-          ]),
-          orderedField(
-            'readouts',
-            APPLIANCE_READOUTS.map((key) => ({ value: key, label: word(key) })),
-          ),
-          boolField('show_maintenance'),
-          fieldRow(
-            boolField('show_modes'),
-            choiceField('modes_style', [option('chips'), option('tiles')]),
-          ),
-          orderedField(
-            'modes',
-            BOOST_KEYS.map((key) => ({ value: key, label: editorWord(`appliance.mode_${key}`) })),
-          ),
-          fieldRow(boolField('show_controls'), boolField('show_programs')),
-          orderedField(
-            'controls',
-            COMMAND_NAMES.map((key) => ({ value: key, label: editorWord(`appliance.${key}`) })),
-          ),
-          // what asks first (#120), of what the appliance can send
+        // under the appliance, each setting in its section, offered where it acts on the appliance and its layout (#269)
+        sectionField('appliance.section_head', [
+          // the compact and ring heads' circle and badge (a state's hero says its state in its line), a fridge's
+          // compartments' circles in their rows
+          headFields({
+            icon: circled,
+            badge: (data, hass) =>
+              laidOut('compact', 'ring')(data) && edited(data, hass)?.hero !== 'state',
+          }),
+          // the whole card's and the row's picture: the kind's drawing, a photo of one's own, or its circle
           onlyWhen(
-            (data, hass) => confirmable(data as ApplianceCardConfig, hass).length > 0,
+            laidOut('full', 'row'),
+            fieldRow(
+              choiceField('picture', [
+                ['art', 'appliance.o_picture'],
+                ['icon', 'appliance.o_icon'],
+                option('none'),
+              ]),
+              onlyWhen(({ picture }) => picture === 'art', textField('image')),
+            ),
+          ),
+          onlyWhen(
+            (data) => laidOut('full', 'row')(data) && data['picture'] !== 'none',
+            pictureMinField(),
+          ),
+          onlyWhen(
+            laidOut('full', 'row'),
+            fieldRow(
+              boolField('show_power'),
+              onlyWhen(({ show_power }) => show_power !== false, actionField('power_action')),
+            ),
+          ),
+          // the bell beside the whole card's figures
+          onlyWhen(
+            (data, hass) => laidOut('full')(data) && figured(data, hass),
+            boolField('show_notify'),
+          ),
+        ]),
+        // the kind's hero, then its rows or its readouts
+        sectionField('appliance.section_show', [
+          fieldRow(
+            onlyWhen(
+              (data, hass) =>
+                (laidOut('full')(data) && draws(data, hass, ...FIGURES)) ||
+                (laidOut('compact')(data) && draws(data, hass, 'pet')),
+              boolField('show_hero'),
+            ),
+            onlyWhen(
+              (data, hass) =>
+                (laidOut('full')(data) &&
+                  (draws(data, hass, 'cycle') ||
+                    (draws(data, hass, 'heat') && !targetStepped(data, hass)))) ||
+                (laidOut('compact')(data) && draws(data, hass, 'cycle')),
+              boolField('show_progress'),
+            ),
+          ),
+          fieldRow(
+            // a cycle's steps: a washer's, a dryer's, a dishwasher's
+            onlyWhen(
+              (data, hass) =>
+                laidOut('full', 'compact')(data) &&
+                hasSteps(data, hass) &&
+                data['show_progress'] !== false,
+              choiceField('progress_style', [
+                option('auto'),
+                option('bar'),
+                ['steps', 'appliance.o_steps'],
+              ]),
+            ),
+            // the times said: by the whole card's figures, in the line under a compact card's or a dial's hero
+            onlyWhen(
+              (data, hass) =>
+                (laidOut('full')(data) &&
+                  draws(data, hass, 'cycle') &&
+                  data['show_hero'] !== false) ||
+                (laidOut('compact', 'ring')(data) && draws(data, hass, 'cycle', 'heat')),
+              choiceField('time', [
+                ['both', 'appliance.o_both'],
+                ['left', 'appliance.o_left'],
+                ['end', 'appliance.o_end'],
+              ]),
+            ),
+          ),
+          // a fridge's compartments, a hob's plates; an oven's target with its stepper, where a card can set it
+          fieldRow(
+            onlyWhen(
+              (data, hass) => laidOut('full')(data) && draws(data, hass, 'cold', 'hob'),
+              boolField('show_zones'),
+            ),
+            onlyWhen(
+              (data, hass) =>
+                laidOut('full')(data) &&
+                ((draws(data, hass, 'cold') && data['show_zones'] !== false) ||
+                  (draws(data, hass, 'heat') && setsTarget(data, hass))),
+              choiceField('setpoint_style', [
+                ['readout', 'appliance.o_readout'],
+                ['stepper', 'appliance.o_stepper'],
+              ]),
+            ),
+          ),
+          // a fridge's quick modes, where it has some
+          fieldRow(
+            onlyWhen(quickModes, boolField('show_modes')),
+            onlyWhen(
+              (data, hass) => quickModes(data, hass) && data['show_modes'] === true,
+              choiceField('modes_style', [option('chips'), option('tiles')]),
+            ),
+          ),
+          onlyWhen(
+            (data, hass) => quickModes(data, hass) && data['show_modes'] === true,
+            orderedField(
+              'modes',
+              BOOST_KEYS.map((key) => ({ value: key, label: editorWord(`appliance.mode_${key}`) })),
+            ),
+          ),
+          // a coffee machine's drinks
+          onlyWhen(brews, boolField('show_drinks')),
+          onlyWhen(
+            (data, hass) => brews(data, hass) && data['show_drinks'] !== false,
+            orderedField('drinks', [], { custom: true }),
+          ),
+          // a second drum or cavity: its line, its row, or it alone
+          onlyWhen(
+            (data, hass) => {
+              const found = edited(data, hass)?.found;
+              return found ? found.entities.twin !== undefined : draws(data, hass, 'cycle', 'heat');
+            },
+            choiceField('unit', [
+              ['both', 'appliance.o_both_units'],
+              ['main', 'appliance.o_main_unit'],
+              ['sub', 'appliance.o_sub_unit'],
+            ]),
+          ),
+          // the whole card's rows, the compact card's readouts (a pet device's are its tiles)
+          onlyWhen(
+            laidOut('full'),
+            fieldRow(
+              boolField('show_rows'),
+              onlyWhen(
+                drawsRows,
+                choiceField('row_values', [
+                  ['inline', 'appliance.o_inline'],
+                  ['end', 'appliance.o_at_end'],
+                  option('plain'),
+                ]),
+              ),
+            ),
+          ),
+          onlyWhen(
+            (data, hass) => laidOut('compact')(data) && edited(data, hass)?.hero !== 'pet',
+            orderedField(
+              'readouts',
+              APPLIANCE_READOUTS.map((key) => ({ value: key, label: word(key) })),
+            ),
+          ),
+        ]),
+        // its buttons, of what the appliance can do at all (`choices`), what asks first, a meal's amount
+        sectionField('appliance.editor_controls', [
+          fieldRow(
+            onlyWhen(
+              (data, hass) => !laidOut('row')(data) && commanded(data, hass),
+              boolField('show_controls'),
+            ),
+            onlyWhen((data, hass) => {
+              const found = edited(data, hass)?.found;
+              return (
+                laidOut('full')(data) &&
+                (!found || Boolean(found.entities.roles.program?.startsWith('select.')))
+              );
+            }, boolField('show_programs')),
+          ),
+          // the buttons in their order, where they show; the row's round, and a pet device's on its whole card, is the
+          // first of them that can act
+          onlyWhen(
+            (data, hass) =>
+              commanded(data, hass) &&
+              (laidOut('row')(data) ||
+                data['show_controls'] === true ||
+                (laidOut('full')(data) &&
+                  data['show_power'] !== false &&
+                  draws(data, hass, 'pet'))),
+            orderedField(
+              'controls',
+              COMMAND_NAMES.map((key) => ({ value: key, label: editorWord(`appliance.${key}`) })),
+            ),
+          ),
+          // what asks first (#120), of what the appliance can send, where the card draws something that sends it
+          onlyWhen(
+            (data, hass) =>
+              confirmable(edited(data, hass)?.found, hass).length > 0 &&
+              (laidOut('row')(data) ||
+                data['show_controls'] === true ||
+                (laidOut('full')(data) && data['show_power'] !== false)),
             confirmField(),
           ),
           // a meal's amount, where the feeder takes one from the card
           onlyWhen((data) => data['feed_amount'] !== undefined, numberField('feed_amount', 1, 400)),
         ]),
+        // what it says needs a hand, and when
         sectionField('appliance.section_reminders', [
-          fieldRow(boolField('unload_reminder'), numberField('unload_after', 0, 720)),
-          fieldRow(numberField('done_for', 0, 1440), numberField('door_alert', 0, 3600)),
-          numberField('low_level', 0, 100),
-          onlyWhen((data, hass) => petCard(data, hass), numberField('low_days', 0, 90)),
+          onlyWhen(
+            (data, hass) => laidOut('compact', 'ring')(data) && reminds(data, hass),
+            boolField('show_maintenance'),
+          ),
+          fieldRow(
+            onlyWhen(reminds, numberField('low_level', 0, 100)),
+            onlyWhen((data, hass) => petCard(data, hass), numberField('low_days', 0, 90)),
+          ),
+          // a load to take out: a washer's, a dryer's, a dishwasher's, or any whose card asks it
+          fieldRow(
+            onlyWhen(unloading, boolField('unload_reminder')),
+            onlyWhen(
+              (data, hass) => unloading(data, hass) && data['unload_reminder'] !== false,
+              numberField('unload_after', 0, 720),
+            ),
+          ),
+          fieldRow(
+            onlyWhen(
+              (data, hass) => draws(data, hass, ...FINISHES),
+              numberField('done_for', 0, 1440),
+            ),
+            onlyWhen(opens, numberField('door_alert', 0, 3600)),
+          ),
         ]),
-        sectionField('appliance.section_plug', [
-          fieldRow(numberField('running_power', 1, 3000), numberField('finished_after', 1, 120)),
+        // a plug's cycle, read from what it draws
+        onlyWhen(
+          (data, hass) => draws(data, hass, 'plug'),
+          sectionField('appliance.section_plug', [
+            fieldRow(numberField('running_power', 1, 3000), numberField('finished_after', 1, 120)),
+          ]),
+        ),
+        sectionField('appliance.section_look', [
+          fieldRow(toneField(), accentField()),
+          accentField('card_color', { none: true }),
+          ...cardSurfaceFields(),
+          unavailableField(),
         ]),
-        fieldRow(toneField(), accentField()),
-        accentField('card_color', { none: true }),
-        ...cardSurfaceFields(),
-        unavailableField(),
         actionFields({ icon: true }),
         // drawn in the roles' section; `device: none` has no device to search
         onlyWhen(({ device }) => device !== NO_DEVICE, {
@@ -5202,21 +5379,35 @@ const canDo = (
 ): boolean => actions.some((action) => callFor(hass, r.platform, r.roles, action) !== undefined);
 
 /**
- * What a card may ask before (#120): the commands its appliance can send at all, as its integration and its roles let a
- * card, whatever its entities say now (`canAtAll`: a select that lists nothing while the appliance sleeps); every one
- * where nothing of an appliance is found (none picked yet, or one the house no longer has).
+ * Those of `names` an appliance can do at all (each by its `actions`), as its integration and its roles let a card,
+ * whatever its entities say now (`canAtAll`: a select that lists nothing while the appliance sleeps); every one where
+ * nothing of an appliance is found (none picked yet, or one the house no longer has).
  */
-function confirmable(
-  config: ApplianceCardConfig,
+function doable<Name extends string>(
+  found: ApplianceFound | undefined,
   hass: HomeAssistant | undefined,
-): readonly ConfirmName[] {
-  const found = hass ? findAppliance(hass, config) : undefined;
-  if (!found || !Object.keys(found.entities.roles).length) return CONFIRM_NAMES;
+  names: readonly Name[],
+  actions: (name: Name) => readonly Action[],
+): readonly Name[] {
+  if (!found || (!found.candidates.length && !Object.keys(found.entities.roles).length))
+    return names;
   const { platform, entities } = found;
-  return CONFIRM_NAMES.filter((name) =>
-    canAtAll(hass, platform, entities.roles, CONFIRM_ACTION[name]),
+  return names.filter((name) =>
+    actions(name).some((action) => canAtAll(hass, platform, entities.roles, action)),
   );
 }
+
+/** What a card may ask before (#120): the commands its appliance can send at all (`doable`). */
+const confirmable = (
+  found: ApplianceFound | undefined,
+  hass: HomeAssistant | undefined,
+): readonly ConfirmName[] => doable(found, hass, CONFIRM_NAMES, (name) => [CONFIRM_ACTION[name]]);
+
+/** The buttons a card may draw (`controls`, #269): those its appliance can do at all (`doable`). */
+const controllable = (
+  found: ApplianceFound | undefined,
+  hass: HomeAssistant | undefined,
+): readonly CommandName[] => doable(found, hass, COMMAND_NAMES, (name) => CONTROL_ACTIONS[name]);
 
 /** A full chip row's columns, and whether its chips say their glyphs alone. */
 interface ChipFit {
@@ -5503,14 +5694,183 @@ function rowsList(key: 'rows' | 'tiles', title: MessageKey): RowsListSpec {
 const petCard = (data: Readonly<Record<string, unknown>>, hass?: HomeAssistant): boolean =>
   isPet(kindFor(data as ApplianceCardConfig, hass));
 
+/* ---------- which settings act on the editor's appliance (#269) ---------- */
+
+type Asked = Readonly<Record<string, unknown>>;
+
+/** The heroes whose whole card draws what `show_hero` hides: a cycle's, a heat's or a plug's figures, a pet's tiles. */
+const FIGURES: readonly Hero[] = ['cycle', 'heat', 'plug', 'pet'];
+/** The heroes that finish (a cycle, a heat, a plug's cycle): how long "Done" stays. */
+const FINISHES: readonly Hero[] = ['cycle', 'heat', 'plug'];
+/** The kinds with a door to stand open, where nothing of the appliance is found to say whether it has one. */
+const DOORS: readonly ApplianceKind[] = [
+  'washer',
+  'dryer',
+  'washer_dryer',
+  'dishwasher',
+  'oven',
+  'microwave',
+  'fridge',
+  'freezer',
+  'wine',
+];
+
+/** A `when` of the layout alone: the card's own, else its kind's. */
+function laidOut(...layouts: readonly ApplianceVariant[]): (data: Asked) => boolean {
+  return (data) => layouts.includes(variantOf(data as ApplianceCardConfig));
+}
+
+/** The appliance the editor is about, as its settings read it. */
+interface Edited {
+  readonly kind: ApplianceKind;
+  /** The hero it draws: its kind's, or a plug's where a switch and its power say what it does. */
+  readonly hero: Hero;
+  /** What its device has; none where nothing of it is found (no house to ask, or one that no longer has it). */
+  readonly found: ApplianceFound | undefined;
+}
+
+/** The appliance as an editor's form asks it: once for every field of the form as it stands (one config, one house). */
+const editedOnce = new WeakMap<
+  object,
+  { readonly hass: HomeAssistant | undefined; readonly edited: Edited | undefined }
+>();
+
+/**
+ * What the editor's appliance is: the kind the card reads (the config's, else its device's, an appliance on a plug
+ * where nothing says), its hero, what its device has. None where the editor cannot tell — no kind named and nothing of
+ * an appliance found, or what is never one: every setting is offered then, as before.
+ */
+function edited(data: Asked, hass: HomeAssistant | undefined): Edited | undefined {
+  const kept = editedOnce.get(data);
+  if (kept && kept.hass === hass) return kept.edited;
+  const config = data as ApplianceCardConfig;
+  const all = hass ? findAppliance(hass, config) : undefined;
+  const found =
+    all && (all.candidates.length || Object.keys(all.entities.roles).length) ? all : undefined;
+  const verdict = found?.verdict;
+  // what is never an appliance tells nothing; a device nothing names is an appliance on a plug, as the card reads it
+  const kind: ApplianceKind | undefined =
+    config.kind && config.kind !== 'auto'
+      ? config.kind
+      : verdict
+        ? 'kind' in verdict
+          ? verdict.kind
+          : undefined
+        : found
+          ? 'appliance'
+          : undefined;
+  const appliance: Edited | undefined = kind
+    ? {
+        kind,
+        hero: found && isPlug(found.entities.roles) ? 'plug' : KIND_DEFAULTS[kind].hero,
+        found,
+      }
+    : undefined;
+  editedOnce.set(data, { hass, edited: appliance });
+  return appliance;
+}
+
+/** Whether the editor's appliance draws one of `heroes`: so wherever the editor cannot tell what it is. */
+function draws(data: Asked, hass: HomeAssistant | undefined, ...heroes: readonly Hero[]): boolean {
+  const appliance = edited(data, hass);
+  return !appliance || heroes.includes(appliance.hero);
+}
+
+/** Whether an oven's target is one its integration lets a card set (its stepper can act). */
+function setsTarget(data: Asked, hass: HomeAssistant | undefined): boolean {
+  const found = edited(data, hass)?.found;
+  return !found || targetSetter(hass, found.platform, found.entities.roles) !== undefined;
+}
+
+/** Whether the whole card draws an oven's target with its stepper, in the place of its figures. */
+const targetStepped = (data: Asked, hass: HomeAssistant | undefined): boolean =>
+  data['setpoint_style'] === 'stepper' && setsTarget(data, hass);
+
+/** Whether the whole card draws the hero's figures: a cycle's, a plug's, an oven's without its target's stepper. */
+const figured = (data: Asked, hass: HomeAssistant | undefined): boolean =>
+  data['show_hero'] !== false &&
+  (draws(data, hass, 'cycle', 'plug') || (draws(data, hass, 'heat') && !targetStepped(data, hass)));
+
+/** Whether the appliance runs a cycle in steps to draw (a washer's, a dryer's, a dishwasher's). */
+function hasSteps(data: Asked, hass: HomeAssistant | undefined): boolean {
+  const appliance = edited(data, hass);
+  return (
+    !appliance || (appliance.hero === 'cycle' && KIND_DEFAULTS[appliance.kind].steps.length > 0)
+  );
+}
+
+/** Whether a head's circle is drawn: the compact and ring heads', a fridge's compartments' in their rows. */
+const circled = (data: Asked, hass: HomeAssistant | undefined): boolean =>
+  laidOut('compact', 'ring')(data) ||
+  (laidOut('full')(data) &&
+    draws(data, hass, 'cold') &&
+    data['show_zones'] !== false &&
+    data['setpoint_style'] === 'stepper');
+
+/** Whether the whole card draws a fridge's quick modes: one that has some. */
+function quickModes(data: Asked, hass: HomeAssistant | undefined): boolean {
+  const found = edited(data, hass)?.found;
+  return (
+    laidOut('full')(data) &&
+    draws(data, hass, 'cold') &&
+    (!found || found.entities.boosts.length > 0)
+  );
+}
+
+/** Whether the whole card draws a coffee machine's drinks. */
+function brews(data: Asked, hass: HomeAssistant | undefined): boolean {
+  const appliance = edited(data, hass);
+  return (
+    laidOut('full')(data) &&
+    (!appliance || (appliance.kind === 'coffee' && appliance.hero === 'state'))
+  );
+}
+
+/** Whether the whole card draws its rows. */
+function drawsRows(data: Asked): boolean {
+  return laidOut('full')(data) && data['show_rows'] !== false;
+}
+
+/** Whether the appliance has buttons to draw: something it can do at all. */
+const commanded = (data: Asked, hass: HomeAssistant | undefined): boolean =>
+  controllable(edited(data, hass)?.found, hass).length > 0;
+
+/** Whether the appliance has reminders to say: any its device has, any the card names. */
+function reminds(data: Asked, hass: HomeAssistant | undefined): boolean {
+  const found = edited(data, hass)?.found;
+  return !found || found.entities.maintenance.length > 0 || listed(data, 'maintenance').length > 0;
+}
+
+/** Whether a finished cycle may wait to be unloaded: a washer's, a dryer's, a dishwasher's, or any whose card asks. */
+function unloading(data: Asked, hass: HomeAssistant | undefined): boolean {
+  const appliance = edited(data, hass);
+  return !appliance || unloads(appliance.kind) || data['unload_reminder'] === true;
+}
+
+/** Whether the appliance has a door the card watches: its own, a compartment's. */
+function opens(data: Asked, hass: HomeAssistant | undefined): boolean {
+  const appliance = edited(data, hass);
+  if (!appliance) return true;
+  const { kind, found } = appliance;
+  if (!found) return DOORS.includes(kind);
+  const { roles, zones } = found.entities;
+  return (
+    roles.door !== undefined ||
+    found.candidates.some(
+      (candidate) => zones.includes(candidate.id) && zoneOf(candidate)?.part === 'door',
+    )
+  );
+}
+
 /** A feeder's meal amount for the editor, where it takes one from the card: the card's, else its smallest. */
 function feedAmountOf(
   config: ApplianceCardConfig,
   hass: HomeAssistant | undefined,
   kind: ApplianceKind,
+  found: ApplianceFound | undefined,
 ): { feed_amount?: number } {
   if (kind !== 'feeder' || !hass) return {};
-  const feed = findAppliance(hass, config).entities.roles.feed;
+  const feed = found?.entities.roles.feed;
   const amount =
     feed && !feed.startsWith('button.')
       ? mealAmount(stateOf(hass, feed), config.feed_amount)

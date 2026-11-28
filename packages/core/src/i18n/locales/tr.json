@@ -3009,7 +3009,9 @@
     "role_last_feed": "Son öğün",
     "role_fed_today": "Bugün verilen",
     "role_last_pet": "Son evcil hayvan",
-    "role_online": "Bağlantı"
+    "role_online": "Bağlantı",
+    "section_head": "Başlık",
+    "section_look": "Görünüm"
   },
   "alerts": {
     "preset.low_battery": "Zayıf piller",

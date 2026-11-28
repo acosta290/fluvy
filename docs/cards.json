@@ -12140,18 +12140,6 @@
           }
         },
         {
-          "key": "unit",
-          "label": "Drum or cavity",
-          "does": "Which drum or cavity the card shows, where it has two.",
-          "type": "choice",
-          "default": "both",
-          "values": {
-            "both": "Both",
-            "main": "The first",
-            "sub": "The second"
-          }
-        },
-        {
           "key": "picture",
           "label": "Picture",
           "does": "The card’s picture: the kind’s drawing, its icon, or none.",
@@ -12261,16 +12249,43 @@
           }
         },
         {
+          "key": "show_modes",
+          "label": "Show the quick modes",
+          "does": "Shows the fridge’s quick modes as chips.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "modes_style",
+          "label": "Quick modes as",
+          "does": "How the modes are drawn.",
+          "type": "choice",
+          "default": "chips",
+          "values": {
+            "chips": "Chips",
+            "tiles": "Tiles"
+          }
+        },
+        {
+          "key": "modes",
+          "label": "Quick modes",
+          "does": "The fridge’s quick modes the card offers, in this order.",
+          "type": "choices",
+          "default_in_words": "what the device offers",
+          "values": {
+            "super_cool": "Super cool",
+            "super_freeze": "Super freeze",
+            "eco": "Eco",
+            "holiday": "Holiday",
+            "ice_maker": "Ice maker",
+            "sabbath": "Sabbath",
+            "child_lock": "Child lock"
+          }
+        },
+        {
           "key": "show_drinks",
           "label": "Show the drinks",
           "does": "Shows the drinks to choose from.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "show_rows",
-          "label": "Show the rows",
-          "does": "Shows the rows under the main control.",
           "type": "boolean",
           "default": true
         },
@@ -12280,6 +12295,25 @@
           "does": "The drinks the card offers, in this order.",
           "type": "choices or text",
           "default_in_words": "what the device offers"
+        },
+        {
+          "key": "unit",
+          "label": "Drum or cavity",
+          "does": "Which drum or cavity the card shows, where it has two.",
+          "type": "choice",
+          "default": "both",
+          "values": {
+            "both": "Both",
+            "main": "The first",
+            "sub": "The second"
+          }
+        },
+        {
+          "key": "show_rows",
+          "label": "Show the rows",
+          "does": "Shows the rows under the main control.",
+          "type": "boolean",
+          "default": true
         },
         {
           "key": "row_values",
@@ -12317,47 +12351,6 @@
             "this_cycle": "This cycle",
             "probe": "Core",
             "power": "Power"
-          }
-        },
-        {
-          "key": "show_maintenance",
-          "label": "Show the reminders",
-          "does": "Shows the reminders, such as salt or a filter.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "show_modes",
-          "label": "Show the quick modes",
-          "does": "Shows the fridge’s quick modes as chips.",
-          "type": "boolean",
-          "default": false
-        },
-        {
-          "key": "modes_style",
-          "label": "Quick modes as",
-          "does": "How the modes are drawn.",
-          "type": "choice",
-          "default": "chips",
-          "values": {
-            "chips": "Chips",
-            "tiles": "Tiles"
-          }
-        },
-        {
-          "key": "modes",
-          "label": "Quick modes",
-          "does": "The fridge’s quick modes the card offers, in this order.",
-          "type": "choices",
-          "default_in_words": "what the device offers",
-          "values": {
-            "super_cool": "Super cool",
-            "super_freeze": "Super freeze",
-            "eco": "Eco",
-            "holiday": "Holiday",
-            "ice_maker": "Ice maker",
-            "sabbath": "Sabbath",
-            "child_lock": "Child lock"
           }
         },
         {
@@ -12428,6 +12421,28 @@
           "range": "1 to 400"
         },
         {
+          "key": "show_maintenance",
+          "label": "Show the reminders",
+          "does": "Shows the reminders, such as salt or a filter.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "low_level",
+          "label": "Low below (%)",
+          "does": "The level, in percent, below which a tank or a filter reads low.",
+          "type": "number",
+          "default": 20,
+          "range": "0 to 100"
+        },
+        {
+          "key": "low_days",
+          "label": "Soon within (days)",
+          "does": "Says a part is soon due within this many days.",
+          "type": "number",
+          "range": "0 to 90"
+        },
+        {
           "key": "unload_reminder",
           "label": "Unload reminder",
           "does": "Says when a finished cycle waits to be unloaded.",
@@ -12457,21 +12472,6 @@
           "type": "number",
           "default": 0,
           "range": "0 to 3600"
-        },
-        {
-          "key": "low_level",
-          "label": "Low below (%)",
-          "does": "The level, in percent, below which a tank or a filter reads low.",
-          "type": "number",
-          "default": 20,
-          "range": "0 to 100"
-        },
-        {
-          "key": "low_days",
-          "label": "Soon within (days)",
-          "does": "Says a part is soon due within this many days.",
-          "type": "number",
-          "range": "0 to 90"
         },
         {
           "key": "running_power",

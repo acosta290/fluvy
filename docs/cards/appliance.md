@@ -43,10 +43,7 @@ kind: auto
 variant: full
 name: Washer
 # icon:
-show_icon: auto
-show_badge: true
 name_lines: 1
-unit: both
 picture: art
 # image:
 picture_min: auto
@@ -59,18 +56,12 @@ progress_style: auto
 time: both
 show_zones: true
 setpoint_style: readout
-show_drinks: true
-show_rows: true
-# drinks:
-row_values: inline
-readouts:
-  - temperature
-  - spin
-  - energy
-show_maintenance: true
 show_modes: false
-modes_style: chips
-# modes:
+show_drinks: true
+# drinks:
+unit: both
+show_rows: true
+row_values: inline
 show_controls: false
 show_programs: false
 controls:
@@ -84,11 +75,11 @@ confirm:
   - feed
   - clean
   - level
+low_level: 20
 unload_reminder: true
 unload_after: 30
 done_for: 120
 door_alert: 0
-low_level: 20
 running_power: 5
 finished_after: 3
 # tone:
@@ -113,7 +104,6 @@ finished_after: 3
 #   action: none
 scan: true
 # rows:
-# sensors:
 # maintenance:
 # zones:
 # roles:
@@ -129,13 +119,6 @@ scan: true
 | `variant` | `full` | The card’s layout. `full` · `compact` · `ring` · `row`. |
 | `name` |  | The name the card shows, in place of the entity’s own. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
-| `unit` | `both` | Which drum or cavity the card shows, where it has two. `both` · `main` (The first) · `sub` (The second). |
-| `picture` | `art` | The card’s picture: the kind’s drawing, its icon, or none. `art` (Picture) · `icon` · `none`. |
-| `image` |  | A picture of your own in place of the card’s drawing: an address, or an entity whose picture it is. |
-| `picture_min` | `auto` | The smallest the picture becomes before a long name is shortened. `auto` · `32` (Small) · `44` (Medium) · `64` (Large). |
-| `show_power` | `true` | Shows the round that switches it on and off. |
-| `power_action` | the card’s own | What the power round does. |
-| `show_notify` | `true` | Shows "Tell me when it’s done", which sets up a phone notification. |
 | `scan` | `true` | Searches the device for the rest of its entities; off, the card reads only those named. |
 | [`rows`](#rows) |  | The rows the card shows, each a reading of the appliance chosen by its key. A list: [its items](#rows). |
 | [`tiles`](#tiles) |  | The tiles the card shows, each a reading of the appliance chosen by its key. A list: [its items](#tiles). |
@@ -143,6 +126,13 @@ scan: true
 | [`maintenance`](#maintenance) |  | The reminders the card says, such as salt, a filter or descaling. A list: [its items](#maintenance). |
 | [`zones`](#zones) |  | The compartments the card shows, such as a fridge’s and its freezer’s. A list: [its items](#zones). |
 | [`roles`](#roles) |  | Entities named by hand for a part the card does not find on the device, or should read otherwise. A list: [its items](#roles). |
+| **Head** |  |  |
+| `picture` | `art` | The card’s picture: the kind’s drawing, its icon, or none. `art` (Picture) · `icon` · `none`. |
+| `image` |  | A picture of your own in place of the card’s drawing: an address, or an entity whose picture it is. |
+| `picture_min` | `auto` | The smallest the picture becomes before a long name is shortened. `auto` · `32` (Small) · `44` (Medium) · `64` (Large). |
+| `show_power` | `true` | Shows the round that switches it on and off. |
+| `power_action` | the card’s own | What the power round does. |
+| `show_notify` | `true` | Shows "Tell me when it’s done", which sets up a phone notification. |
 | **What it shows** |  |  |
 | `show_hero` | `true` | Shows the large figures: the time left, the temperature, the compartments. |
 | `show_progress` | `true` | Shows the cycle’s progress. |
@@ -150,27 +140,29 @@ scan: true
 | `time` | `both` | Which times the card says: the time left, the time it ends, or both. `both` (Time left and when it ends) · `left` (Time left) · `end` (When it ends). |
 | `show_zones` | `true` | Shows the compartments or the zones. |
 | `setpoint_style` | `readout` | Shows each compartment’s temperature as a readout, or with − and + to set it. `readout` (Values only) · `stepper` (With steppers). |
-| `show_drinks` | `true` | Shows the drinks to choose from. |
-| `show_rows` | `true` | Shows the rows under the main control. |
-| `drinks` | what the device offers | The drinks the card offers, in this order. A list. |
-| `row_values` | `inline` | Where a row’s value stands: beside its words, at the end, or in one phrase with them. `inline` (Beside the words) · `end` (At the end) · `plain`. |
-| `readouts` | `temperature`, `spin`, `energy` | The readouts the card shows, in this order; left out, the kind’s. Any of `program` · `temperature` · `spin` · `dryness` · `energy` · `water` · `cycles` · `detergent` · `elapsed` · `total` (In all) · `this_cycle` · `probe` (Core) · `power`. |
-| `show_maintenance` | `true` | Shows the reminders, such as salt or a filter. |
 | `show_modes` | `false` | Shows the fridge’s quick modes as chips. |
 | `modes_style` | `chips` | How the modes are drawn. `chips` · `tiles`. |
 | `modes` | what the device offers | The fridge’s quick modes the card offers, in this order. Any of `super_cool` · `super_freeze` · `eco` · `holiday` · `ice_maker` · `sabbath` · `child_lock`. |
+| `show_drinks` | `true` | Shows the drinks to choose from. |
+| `drinks` | what the device offers | The drinks the card offers, in this order. A list. |
+| `unit` | `both` | Which drum or cavity the card shows, where it has two. `both` · `main` (The first) · `sub` (The second). |
+| `show_rows` | `true` | Shows the rows under the main control. |
+| `row_values` | `inline` | Where a row’s value stands: beside its words, at the end, or in one phrase with them. `inline` (Beside the words) · `end` (At the end) · `plain`. |
+| `readouts` | `temperature`, `spin`, `energy` | The readouts the card shows, in this order; left out, the kind’s. Any of `program` · `temperature` · `spin` · `dryness` · `energy` · `water` · `cycles` · `detergent` · `elapsed` · `total` (In all) · `this_cycle` · `probe` (Core) · `power`. |
+| **Buttons** |  |  |
 | `show_controls` | `false` | Shows the buttons. |
 | `show_programs` | `false` | Shows the programmes to choose from while it is at rest. |
 | `controls` | `start`, `pause`, `stop`, `power` | The buttons the card shows, in this order; left out, the kind’s. Any of `start` · `pause` · `stop` · `power` · `light` · `feed` · `clean` · `deodorize` · `level`. |
 | `confirm` | `stop`, `off`, `feed`, `clean`, `level` | The actions the card asks about before it runs them. Any of `start` · `resume` · `pause` · `stop` · `off` (Switch off) · `feed` · `clean` · `level`. |
 | `feed_amount` |  | The amount of a meal the feeder gives from the card. 1 to 400. |
 | **Reminders** |  |  |
+| `show_maintenance` | `true` | Shows the reminders, such as salt or a filter. |
+| `low_level` | `20` | The level, in percent, below which a tank or a filter reads low. 0 to 100. |
+| `low_days` |  | Says a part is soon due within this many days. 0 to 90. |
 | `unload_reminder` | `true` | Says when a finished cycle waits to be unloaded. |
 | `unload_after` | `30` | How many minutes after a finish the card says it waits to be unloaded. 0 to 720. |
 | `done_for` | `120` | How many minutes a finished cycle keeps saying it is done. 0 to 1440. |
 | `door_alert` | `0` | How many seconds a door may stand open before the card warns of it. 0 to 3600. |
-| `low_level` | `20` | The level, in percent, below which a tank or a filter reads low. 0 to 100. |
-| `low_days` |  | Says a part is soon due within this many days. 0 to 90. |
 | **On a smart plug** |  |  |
 | `running_power` | `5` | The power in watts from which a plug’s appliance counts as running. 1 to 3000. |
 | `finished_after` | `3` | How many minutes under its running power a plug’s appliance waits before its cycle is done. 1 to 120. |
@@ -180,9 +172,11 @@ scan: true
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `show_badge` | `true` | Shows the badge at the end of the head, such as the card’s state or a count. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |
@@ -302,6 +296,8 @@ rows: [program, water, energy]
 - Buttons appear only where the integration says exactly how: start, pause, stop, power, the light.
 - `picture_min: 44` keeps the picture at 44 px or more in a narrow column; a long name ends in "…" instead.
 - An administrator gets a bell by the time left: "Tell me when it's done" writes an automation that notifies them.
+- The editor folds its settings into sections and offers each where it acts on that appliance and layout: a fridge
+  its compartments and quick modes, a coffee machine its drinks, the buttons those it can press.
 
 ### When the card guesses wrong
 

@@ -577,7 +577,9 @@
     "role_last_feed": "Poslední krmení",
     "role_fed_today": "Nakrmeno dnes",
     "role_last_pet": "Naposledy zvíře",
-    "role_online": "Připojení"
+    "role_online": "Připojení",
+    "section_head": "Záhlaví",
+    "section_look": "Vzhled"
   },
   "automations": {
     "title": "Automatizace",

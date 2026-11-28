@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import {
   ensureLanguage,
+  type HaFormSchemaItem,
   type HassEntity,
   type HomeAssistant,
   type LovelaceCardConfig,
@@ -9,6 +10,8 @@ import { OUT_OF_REACH, outOfReachStates } from '@fluvy/demo-home/out-of-reach';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applianceHeight, APPLIANCE_VARIANTS } from '../appliances-family.js';
 import { normaliseConfig } from '../shared/config.js';
+import { visibleFields } from '../shared/form.js';
+import { editorDefaults } from '../shared/rows-editor.js';
 import { applianceHouseHeight, FluvyApplianceCard } from './appliance-card.js';
 import { appliancesHouseHeight, FluvyAppliancesCard } from './appliances-card.js';
 import {
@@ -1594,6 +1597,252 @@ describe('the whole card’s standard slot (#47)', () => {
 describe('the appliance card’s editor', () => {
   beforeEach(() => {
     document.documentElement.lang = 'en';
+  });
+
+  /**
+   * What the editor shows of an appliance as it stands, as a person sees it: its fields at the top, each section by its
+   * title with its fields, and its lists.
+   */
+  const editor = (
+    config: Record<string, unknown>,
+    hass: HomeAssistant | undefined = house(),
+  ): { readonly form: Record<string, string[]>; readonly lists: string[] } => {
+    const form = FluvyApplianceCard.getConfigForm();
+    const card = { type: 'custom:fluvy-appliance-card', ...config } as LovelaceCardConfig;
+    const asked = { ...editorDefaults(form, FluvyApplianceCard.defaults)?.(card, hass), ...card };
+    const names = (items: readonly HaFormSchemaItem[]): string[] =>
+      items.flatMap((item) => (item.schema ? names(item.schema) : [item.name]));
+    const shown: Record<string, string[]> = {};
+    for (const item of visibleFields(form.schema, asked, hass)) {
+      const title = item.type === 'expandable' ? String(item.title) : '';
+      shown[title] = [...(shown[title] ?? []), ...names(item.schema ?? [item])];
+    }
+    const lists = (FluvyApplianceCard.lists ?? [])
+      .filter((list) => list.when?.(asked, hass) ?? true)
+      .map((list) => list.key);
+    return { form: shown, lists };
+  };
+
+  it('keeps its settings in sections under the appliance, each offering what acts on it (#269)', () => {
+    // Home Connect's dishwasher, its whole card: its cycle's steps and times, its programmes, its salt and its door
+    expect(editor({ device: 'hc-dish' }).form).toEqual({
+      '': ['device', 'entity', 'kind', 'variant', 'name', 'icon', 'scan'],
+      Head: [
+        'name_lines',
+        'picture',
+        'image',
+        'picture_min',
+        'show_power',
+        'power_action',
+        'show_notify',
+      ],
+      'What it shows': [
+        'show_hero',
+        'show_progress',
+        'progress_style',
+        'time',
+        'show_rows',
+        'row_values',
+      ],
+      Buttons: ['show_controls', 'show_programs', 'confirm'],
+      Reminders: ['low_level', 'unload_reminder', 'unload_after', 'done_for', 'door_alert'],
+      Appearance: [
+        'tone',
+        'color',
+        'card_color',
+        'card_opacity',
+        'card_border',
+        'exact_colors',
+        'unavailable',
+      ],
+      Interactions: [
+        'tap_action',
+        'hold_action',
+        'double_tap_action',
+        'icon_tap_action',
+        'icon_hold_action',
+        'icon_double_tap_action',
+      ],
+    });
+    expect(editor({ device: 'hc-dish' }).lists).toEqual(['rows', 'maintenance', 'roles']);
+  });
+
+  it('offers a fridge its compartments, its quick modes and its door, and no buttons it could not press', () => {
+    const fridge = editor({ device: 'hc-fridge' });
+    expect(fridge.form['What it shows']).toEqual([
+      'show_zones',
+      'setpoint_style',
+      'show_modes',
+      'show_rows',
+      'row_values',
+    ]);
+    expect(fridge.form['Buttons']).toBeUndefined();
+    expect(fridge.form['Reminders']).toEqual(['door_alert']);
+    expect(fridge.lists).toEqual(['rows', 'zones', 'roles']);
+    // a fridge with none to switch, nor a door to watch: no quick modes, no reminders
+    const level = editor({ device: 'wp-fridge' });
+    expect(level.form['Reminders']).toBeUndefined();
+    expect(level.form['What it shows']).toEqual([
+      'show_zones',
+      'setpoint_style',
+      'show_rows',
+      'row_values',
+    ]);
+    // their style and their order once they show; the compartments' circles in their rows with steppers
+    expect(editor({ device: 'hc-fridge', show_modes: true }).form['What it shows']).toEqual([
+      'show_zones',
+      'setpoint_style',
+      'show_modes',
+      'modes_style',
+      'modes',
+      'show_rows',
+      'row_values',
+    ]);
+    expect(editor({ device: 'hc-fridge', setpoint_style: 'stepper' }).form['Head']).toContain(
+      'show_icon',
+    );
+    expect(editor({ device: 'hc-fridge' }).form['Head']).not.toContain('show_icon');
+  });
+
+  it('offers an oven its heat and its target’s stepper, a coffee machine its drinks, never a cycle’s figures', () => {
+    const oven = editor({ device: 'hc-oven' });
+    expect(oven.form['What it shows']).toEqual([
+      'show_hero',
+      'show_progress',
+      'setpoint_style',
+      'show_rows',
+      'row_values',
+    ]);
+    expect(oven.form['Reminders']).toEqual(['done_for']);
+    // its stepper stands in for its figures: no bell beside them, no bar to hide
+    const stepper = editor({ device: 'hc-oven', setpoint_style: 'stepper' });
+    expect(stepper.form['What it shows']).toEqual([
+      'show_hero',
+      'setpoint_style',
+      'show_rows',
+      'row_values',
+    ]);
+    expect(stepper.form['Head']).not.toContain('show_notify');
+    // an oven whose target no card may set: no stepper offered
+    expect(editor({ device: 'st-oven' }).form['What it shows']).not.toContain('setpoint_style');
+    expect(editor({ device: 'hc-coffee' }).form['What it shows']).toEqual([
+      'show_drinks',
+      'drinks',
+      'show_rows',
+      'row_values',
+    ]);
+  });
+
+  it('offers an appliance on a plug its own section, and its cycle’s watts nowhere else', () => {
+    const plug = editor({ device: 'plug-washer' });
+    expect(plug.form['On a smart plug']).toEqual(['running_power', 'finished_after']);
+    expect(plug.form['What it shows']).toEqual(['show_hero', 'show_rows', 'row_values']);
+    expect(editor({ device: 'lg-washer' }).form['On a smart plug']).toBeUndefined();
+  });
+
+  it('offers a pet device its tiles and its days, never a cycle’s', () => {
+    const feeder = editor({ device: 'none', kind: 'feeder' });
+    expect(feeder.form['What it shows']).toEqual(['show_hero', 'show_rows', 'row_values']);
+    expect(feeder.form['Reminders']).toEqual(['low_level', 'low_days']);
+    expect(feeder.lists).toEqual(['rows', 'tiles', 'maintenance', 'roles']);
+    // its buttons' order acts on its power round, its first own
+    expect(editor({ device: 'pk-feeder' }).form['Buttons']).toEqual(
+      expect.arrayContaining(['show_controls', 'controls', 'confirm']),
+    );
+  });
+
+  it('offers each layout what it draws: the compact head’s circle and readouts, the row’s round and its buttons', () => {
+    const compact = editor({ device: 'lg-washer', variant: 'compact' });
+    expect(compact.form['Head']).toEqual(['show_icon', 'show_badge', 'name_lines']);
+    expect(compact.form['What it shows']).toEqual([
+      'show_progress',
+      'progress_style',
+      'time',
+      'readouts',
+    ]);
+    expect(compact.lists).toEqual(['sensors', 'roles']);
+    // the row draws no buttons, but its round is the first of them that can act: their order is offered alone
+    const row = editor({ device: 'lg-washer', variant: 'row' });
+    expect(row.form['Head']).toEqual([
+      'picture',
+      'image',
+      'picture_min',
+      'show_power',
+      'power_action',
+    ]);
+    expect(row.form['What it shows']).toBeUndefined();
+    expect(row.form['Buttons']).toEqual(['controls', 'confirm']);
+    expect(row.lists).toEqual(['roles']);
+    // a setting that follows another shows with it: the buttons' order once they show, the drawing's photo
+    expect(editor({ device: 'lg-washer', show_controls: true }).form['Buttons']).toEqual([
+      'show_controls',
+      'controls',
+      'confirm',
+    ]);
+    expect(editor({ device: 'lg-washer', picture: 'icon' }).form['Head']).not.toContain('image');
+    expect(editor({ device: 'lg-washer', show_power: false }).form['Head']).not.toContain(
+      'power_action',
+    );
+  });
+
+  it('offers a second drum’s line wherever the appliance has one, in every layout', () => {
+    expect(editor({ device: 'st-washer' }).form['What it shows']).toContain('unit');
+    expect(editor({ device: 'st-washer', variant: 'row' }).form['What it shows']).toEqual(['unit']);
+    expect(editor({ device: 'lg-washer' }).form['What it shows']).not.toContain('unit');
+  });
+
+  it('offers everything it may act on where it cannot tell what the appliance is, as before', () => {
+    const blind = editor({}, undefined);
+    expect(blind.form['Buttons']).toEqual([
+      'show_controls',
+      'show_programs',
+      'controls',
+      'confirm',
+    ]);
+    expect(blind.form['On a smart plug']).toEqual(['running_power', 'finished_after']);
+    // what a layout draws is the layout's all the same
+    expect(blind.form['What it shows']).not.toContain('readouts');
+    expect(editor({ device: 'gone' }).form['On a smart plug']).toEqual([
+      'running_power',
+      'finished_after',
+    ]);
+  });
+
+  it('offers the buttons an appliance can do, and any its config names already, the kind’s that it can as chosen', () => {
+    const hass = house();
+    const offered = (config: Record<string, unknown>): string[] =>
+      (
+        FluvyApplianceCard.choices?.({ type: 'custom:fluvy-appliance-card', ...config }, hass)[
+          'controls'
+        ] ?? []
+      ).map((option) => option.value);
+    expect(offered({ device: 'hc-oven' })).toEqual(['stop', 'power', 'light']);
+    expect(offered({ device: 'hc-oven', controls: ['start'] })).toEqual([
+      'start',
+      'stop',
+      'power',
+      'light',
+    ]);
+    expect(offered({ device: 'hc-fridge' })).toEqual([]);
+    // nothing of an appliance found yet: every one
+    expect(offered({})).toHaveLength(9);
+    const defaults = FluvyApplianceCard.defaults?.(
+      { type: 'custom:fluvy-appliance-card', device: 'hc-oven' },
+      hass,
+    );
+    expect(defaults?.['controls']).toEqual(['stop', 'light', 'power']);
+  });
+
+  it('writes nothing into a config, and reads one written before as it was', () => {
+    const config = {
+      type: 'custom:fluvy-appliance-card',
+      device: 'hc-fridge',
+      controls: ['start'],
+    };
+    const before = JSON.stringify(config);
+    editor(config);
+    FluvyApplianceCard.choices?.(config as LovelaceCardConfig, house());
+    expect(JSON.stringify(config)).toBe(before);
   });
 
   it('offers every device an appliance can live on, whatever its integration: an MQTT one, a pet device (#115)', () => {

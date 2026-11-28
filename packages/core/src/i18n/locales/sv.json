@@ -1419,7 +1419,9 @@
     "role_last_feed": "Senaste måltid",
     "role_fed_today": "Utfodrat i dag",
     "role_last_pet": "Senaste djur",
-    "role_online": "Anslutning"
+    "role_online": "Anslutning",
+    "section_head": "Huvud",
+    "section_look": "Utseende"
   },
   "automations": {
     "title": "Automatiseringar",
