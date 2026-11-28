@@ -25577,10 +25577,16 @@
           "type": "icon"
         },
         {
-          "key": "home",
-          "label": "House power (optional: worked out when empty)",
-          "does": "The house’s own power meter; left out, the card adds up the sources.",
-          "type": "entity (sensor)"
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "rows",
+          "values": {
+            "rows": "Rows",
+            "cross": "Cross",
+            "list": "List"
+          }
         },
         {
           "key": "show_icon",
@@ -25607,18 +25613,6 @@
           }
         },
         {
-          "key": "variant",
-          "label": "Style",
-          "does": "The card’s layout.",
-          "type": "choice",
-          "default": "rows",
-          "values": {
-            "rows": "Rows",
-            "cross": "Cross",
-            "list": "List"
-          }
-        },
-        {
           "key": "flow_style",
           "label": "Flow drawing",
           "does": "How the lanes between the sources and the house are drawn.",
@@ -25628,6 +25622,18 @@
             "stream": "Stream",
             "legs": "Lines",
             "rail": "Rail"
+          }
+        },
+        {
+          "key": "ways",
+          "label": "Direction",
+          "does": "How a figure says which way it flows: in words after it (\"in\", \"charging\"), by its lane’s head, or not at all.",
+          "type": "choice",
+          "default": "words",
+          "values": {
+            "words": "Words",
+            "icon": "Icon",
+            "none": "None"
           }
         },
         {
@@ -25689,6 +25695,24 @@
           "does": "Shows the chips that choose the period.",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "home",
+          "label": "House power (optional: worked out when empty)",
+          "does": "The house’s own power meter; left out, the card adds up the sources.",
+          "type": "entity (sensor)"
+        },
+        {
+          "key": "home_name",
+          "label": "Name",
+          "does": "The name of the node the flows end in (a heat pump, a garage), in place of \"House\"; a long one ends in an ellipsis.",
+          "type": "text"
+        },
+        {
+          "key": "home_icon",
+          "label": "Icon",
+          "does": "The icon of the node the flows end in, in place of the house.",
+          "type": "icon"
         },
         {
           "key": "tone",
@@ -25967,6 +25991,17 @@
                 "always": "Always",
                 "active": "When active",
                 "never": "Never"
+              }
+            },
+            {
+              "key": "way",
+              "label": "Direction",
+              "does": "How the source’s figures say which way it flows: in words, by its lane’s head, or not at all; left out, the card’s.",
+              "type": "choice",
+              "values": {
+                "words": "Words",
+                "icon": "Icon",
+                "none": "None"
               }
             }
           ]

@@ -1653,7 +1653,19 @@ lilac `energy-home` tone no longer marks a head), but the energy card's: it wear
 **The house.** A 44 neutral disc; its supply as 3 px arcs at r 26.5 (outer edge 28), one per origin, in the order
 sun · battery · generator · car · grid, 4 px apart; they slide to a new mix in 700 ms (the one dash animation,
 declared). Nothing is estimated: when a source cannot be read and the house has no meter of its own, the house reads
-"—" and the arcs rest.
+"—" and the arcs rest. The node the flows end in may be the person's own (1.27, #277: `home_name`, `home_icon`, a heat
+pump, a garage): its name in its label, in the list's row and where its circle is read aloud, its icon in the disc.
+Its words keep the column the house's own word and its widest figure take, so the lanes and the stage are those of the
+house; a longer name runs on leftwards as far as no lane passes within 4 px (never into the sources' words, beside
+consumers within its place's 120) and, where it would not hold there, hangs lower, 4 px at a time, as far as the
+stage the card declares holds it, else at the roomiest on the way, ending in an ellipsis (a person's text). A named
+node's rest is "Other devices", a consumer's share the bare percentage.
+
+**Ways.** A figure says which way it flows after it in words ("in", "out", "charging", "discharging": `ways: words`,
+the default), by its lane's own head in the lane's ink (`icon`, the glyph the rows fall back to, carrying the word for
+assistive technology) or not at all (`none`: the lanes' heads still say it); a source's own `way` over the card's.
+The rows and the list measure each node by the ways it may take, so a card keeps its lanes or its list whatever it
+says.
 
 **Lanes and arrowheads.** A lane is 6 px, its origin's ink at 40 % over the card, round caps. Its arrowhead is a
 solid triangle 9 long and 11 wide, its corners rounded by its own 1.5 px stroke (the vertex at −0.75 so the tip is

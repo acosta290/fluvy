@@ -25,8 +25,11 @@ import {
  */
 export type Arrows = 'arrival' | 'none';
 export type Show = 'always' | 'active' | 'never';
+/** How a figure says which way it flows (#277): in words ("in", "charging"), by its lane's own head, or not at all. */
+export type Ways = 'words' | 'icon' | 'none';
 export const ARROWS: readonly Arrows[] = ['arrival', 'none'];
 export const SHOWS: readonly Show[] = ['always', 'active', 'never'];
+export const WAYS: readonly Ways[] = ['words', 'icon', 'none'];
 export const SOURCE_KINDS: readonly SourceKind[] = [
   'solar',
   'grid',
@@ -56,6 +59,8 @@ export interface SourceConfig {
   show?: Show;
   /** Below this many watts a direction rests (default 10). */
   threshold?: number;
+  /** How its figures say which way it flows, over the card's `ways`. */
+  way?: Ways;
 }
 
 export const SOURCE_KEYS = [
@@ -73,6 +78,7 @@ export const SOURCE_KEYS = [
   'arrows',
   'show',
   'threshold',
+  'way',
 ] as const;
 
 /** A kind's glyph and tone: the grid's pylon (the head keeps the bolt), the car in its own colour. */

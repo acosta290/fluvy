@@ -7,7 +7,7 @@ import { shortName } from '../energy/power.js';
 import { normaliseConfig } from '../shared/config.js';
 import { writesZero } from '../shared/units.js';
 import { brokenName, FluvyEnergyFlowCard } from './energy-flow-card.js';
-import { lists } from './energy-flow-editor.js';
+import { getConfigForm, lists } from './energy-flow-editor.js';
 import {
   arcLengths,
   arcs,
@@ -351,6 +351,38 @@ describe('rows', () => {
     expect(nearest(r, 348 - 33.5, 348 + 33.5)).toBeGreaterThanOrEqual(7);
   });
 
+  it('gives a house’s own name the room the lanes leave it, never less than its column (#277)', () => {
+    for (const nodes of [
+      [node(), node(), node()],
+      [node(), node(true), node(true)],
+      [node(), node(), node(), node()],
+    ])
+      for (const width of [320, 372, 600]) {
+        const r = rowsLayout({ width, nodes, ...wideHouse });
+        expect(r.houseRoom).toBeGreaterThanOrEqual(67);
+        expect(r.houseRoom).toBeLessThanOrEqual(width - r.tail - 12);
+        expect(nearest(r, width - r.houseRoom, width)).toBeGreaterThanOrEqual(6.5);
+        // a name its column holds leaves the words where they are; a longer one hangs lower where the lanes leave it
+        // more room, in the stage the card declares, every lane as it was
+        expect(rowsLayout({ width, nodes, ...wideHouse, houseNameW: 60 })).toEqual(r);
+        const named = rowsLayout({ width, nodes, ...wideHouse, houseNameW: 140 });
+        expect(named.lanes).toEqual(r.lanes);
+        expect(named.height).toBe(r.height);
+        expect(named.houseWords).toBeGreaterThanOrEqual(r.houseWords);
+        expect(named.houseRoom).toBeGreaterThanOrEqual(r.houseRoom);
+        expect(nearest(named, width - named.houseRoom, width)).toBeGreaterThanOrEqual(6.5);
+      }
+    // beside consumers, centred under the house in its place's 120 at most
+    const wide = rowsLayout({
+      width: 696,
+      nodes: [1, 2, 3].map(() => node()),
+      ...wideHouse,
+      consumers: [1, 2].map(() => ({ wordsH: 36, wordsW: 80 })),
+    });
+    expect(wide.houseRoom).toBeGreaterThanOrEqual(67);
+    expect(wide.houseRoom).toBeLessThanOrEqual(120);
+  });
+
   it('the stage ends at the last words, on the 4 px grid', () => {
     const r = rowsLayout({ width: 320, nodes: [node(), node(), node()], ...house });
     expect(r.height % 4).toBe(0);
@@ -389,6 +421,19 @@ describe('the cross', () => {
         if (x > 320 - wide - 7) expect(y + 7).toBeLessThanOrEqual(g.houseWords);
       }
     }
+  });
+
+  it('gives a house’s own name the room the lanes and the grid’s words leave it (#277)', () => {
+    for (const grid of [0, 90, 120]) {
+      const g = crossLayout(320, 62, { gridWordsW: grid });
+      expect(g.houseRoom).toBeGreaterThanOrEqual(62);
+      expect(g.houseRoom).toBeLessThanOrEqual(320 - grid - 12);
+      expect(g.houseWords).toBe(crossLayout(320, 62).houseWords);
+    }
+    // a longer name hangs lower, where the battery's lane leaves it the room, in the cross's 292
+    const long = crossLayout(320, 62, { gridWordsW: 90, houseNameW: 150 });
+    expect(long.houseWords + 36).toBeLessThanOrEqual(292);
+    expect(long.houseRoom).toBeGreaterThan(crossLayout(320, 62, { gridWordsW: 90 }).houseRoom);
   });
 
   it('is mirrored about the middle of the grid and the house', () => {
@@ -661,6 +706,26 @@ describe('the sources editor', () => {
     expect(shown({ type: 'battery' })).not.toContain('phases');
   });
 
+  it('gathers the house’s meter, name and icon under the house, and offers the ways’ words, icon or none (#277)', () => {
+    const form = getConfigForm();
+    const house = form.schema.find((item) => item.type === 'expandable');
+    expect(house?.title).toBe('House');
+    expect(names(house?.schema ?? [])).toEqual(['home', 'home_name', 'home_icon']);
+    const ways = names(form.schema).includes('ways');
+    expect(ways).toBe(true);
+    const label = (name: string) => form.computeLabel?.({ name } as HaFormSchemaItem, (k) => k);
+    expect([label('home_name'), label('home_icon'), label('ways')]).toEqual([
+      'Name',
+      'Icon',
+      'Direction',
+    ]);
+  });
+
+  it('asks a source that flows both ways how it says its way (#277)', () => {
+    for (const type of ['grid', 'battery', 'vehicle']) expect(shown({ type })).toContain('way');
+    for (const type of ['solar', 'generator']) expect(shown({ type })).not.toContain('way');
+  });
+
   it('keeps a field the source already carries, and the same form for the same answer', () => {
     expect(shown({ type: 'solar', export: 'sensor.out' })).toContain('export');
     expect(sources?.schemaOf?.({ type: 'grid' })).toBe(sources?.schemaOf?.({ type: 'grid' }));
@@ -871,5 +936,165 @@ describe('several sources of a kind', () => {
     expect(named('東 屋根 発電量 本日')).toBe('東 屋根 発電量 本日');
     expect(named('Kitchen speaker')).toBe('speaker');
     expect(named('Garage')).toBe('Garage');
+  });
+});
+
+describe('the house’s own name and icon, and the ways’ words (#277)', () => {
+  if (!customElements.get('fluvy-energy-flow-card'))
+    customElements.define('fluvy-energy-flow-card', FluvyEnergyFlowCard);
+  const watts = (id: string, state: string) => ({
+    entity_id: id,
+    state,
+    attributes: { unit_of_measurement: 'W', device_class: 'power' },
+    last_changed: '',
+    last_updated: '',
+  });
+  /** The issue's heat pump: the sun bringing 1.5 kW, the grid 20 W, two batteries 560 W each. */
+  const draw = async (config: Record<string, unknown> = {}): Promise<FluvyEnergyFlowCard> => {
+    const card = document.createElement('fluvy-energy-flow-card') as FluvyEnergyFlowCard;
+    card.setConfig({
+      type: 'custom:fluvy-energy-flow-card',
+      sources: [
+        { type: 'solar', power: 'sensor.pv' },
+        { type: 'grid', power: 'sensor.grid' },
+        { type: 'battery', power: 'sensor.b1', name: 'Battery 1' },
+        { type: 'battery', power: 'sensor.b2', name: 'Battery 2' },
+      ],
+      ...config,
+    });
+    card.hass = {
+      language: 'en',
+      locale: { language: 'en', number_format: 'language', time_format: '24' },
+      config: {},
+      themes: { darkMode: false },
+      states: Object.fromEntries(
+        [
+          ['sensor.pv', '1500'],
+          ['sensor.grid', '20'],
+          ['sensor.b1', '560'],
+          ['sensor.b2', '560'],
+          ['sensor.pump', '2640'],
+          ['sensor.compressor', '1900'],
+        ].map(([id, state]) => [id, watts(id as string, state as string)]),
+      ),
+      entities: {},
+      devices: {},
+      areas: {},
+      localize: (key: string) => key,
+      callWS: async () => ({}),
+    } as unknown as HomeAssistant;
+    document.body.append(card);
+    await card.updateComplete;
+    return card;
+  };
+  /** An element's words, each of its texts apart. */
+  const textOf = (element: Element): string => {
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    const parts: string[] = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode())
+      if (node.textContent?.trim()) parts.push(node.textContent.trim());
+    return parts.join(' ');
+  };
+  /** What each node says, by its label, and the glyphs that say a way. */
+  const spoken = (card: FluvyEnergyFlowCard) => {
+    const root = card.shadowRoot!;
+    return {
+      words: [...root.querySelectorAll('.en-words')].map(textOf),
+      glyphs: [...root.querySelectorAll('.en-words__way')].map((g) => g.getAttribute('aria-label')),
+    };
+  };
+
+  it('says the ways in words by default, as before', async () => {
+    const card = await draw();
+    expect(spoken(card)).toEqual({
+      words: [
+        'Solar 1.5 kW',
+        'Grid 0.02 kW in',
+        'Battery 1 0.56 kW discharging',
+        'Battery 2 0.56 kW discharging',
+        'House 2.6 kW',
+      ],
+      glyphs: [],
+    });
+    card.remove();
+  });
+
+  it('says them by their lanes’ heads, or not at all, the card’s way or a source’s own', async () => {
+    const icon = await draw({ ways: 'icon' });
+    expect(spoken(icon)).toEqual({
+      words: [
+        'Solar 1.5 kW',
+        'Grid 0.02 kW',
+        'Battery 1 0.56 kW',
+        'Battery 2 0.56 kW',
+        'House 2.6 kW',
+      ],
+      glyphs: ['in', 'discharging', 'discharging'],
+    });
+    icon.remove();
+    const none = await draw({ ways: 'none' });
+    expect(spoken(none)).toEqual({
+      words: [
+        'Solar 1.5 kW',
+        'Grid 0.02 kW',
+        'Battery 1 0.56 kW',
+        'Battery 2 0.56 kW',
+        'House 2.6 kW',
+      ],
+      glyphs: [],
+    });
+    none.remove();
+    // the card's none, the grid its words again and a battery its glyph
+    const own = await draw({
+      ways: 'none',
+      sources: [
+        { type: 'solar', power: 'sensor.pv' },
+        { type: 'grid', power: 'sensor.grid', way: 'words' },
+        { type: 'battery', power: 'sensor.b1', name: 'Battery 1', way: 'icon' },
+      ],
+    });
+    expect(spoken(own)).toEqual({
+      words: ['Solar 1.5 kW', 'Grid 0.02 kW in', 'Battery 1 0.56 kW', 'House 2.1 kW'],
+      glyphs: ['discharging'],
+    });
+    own.remove();
+  });
+
+  it('names the node the flows end in and wears its icon, the lanes where they were', async () => {
+    const house = await draw();
+    const lanes = (card: FluvyEnergyFlowCard): string[] =>
+      [...card.shadowRoot!.querySelectorAll('.en-stage > svg path')].map(
+        (p) => p.getAttribute('d') ?? '',
+      );
+    const named = await draw({ home: 'sensor.pump', home_name: 'Heat pump', home_icon: 'heater' });
+    expect(spoken(named).words.at(-1)).toBe('Heat pump 2.6 kW');
+    expect(
+      named.shadowRoot!.querySelector('.en-node--house [aria-label]')?.getAttribute('aria-label'),
+    ).toBe('Heat pump');
+    expect(lanes(named)).toEqual(lanes(house));
+    // a long name stands in the room the lanes leave it, an ellipsis past it: the lanes and the stage as they were
+    const long = await draw({ home_name: 'Ground source heat pump and hot water cylinder' });
+    expect(lanes(long)).toEqual(lanes(house));
+    expect(long.shadowRoot!.querySelector<HTMLElement>('.ef-house')!.style.maxWidth).toMatch(
+      /^\d+px$/,
+    );
+    expect(long.shadowRoot!.querySelector<HTMLElement>('.en-stage')!.style.height).toBe(
+      house.shadowRoot!.querySelector<HTMLElement>('.en-stage')!.style.height,
+    );
+    for (const card of [house, named, long]) card.remove();
+  });
+
+  it('a named node’s rest is its other devices, and a share is of it', async () => {
+    const card = await draw({
+      home: 'sensor.pump',
+      home_name: 'Heat pump',
+      consumers: [{ entity: 'sensor.compressor', name: 'Compressor' }],
+    });
+    const rows = [...card.shadowRoot!.querySelectorAll('.ef-rows .fv-row')].map(textOf);
+    expect(rows).toEqual([
+      expect.stringMatching(/^Compressor 72 %/),
+      expect.stringMatching(/^Other devices 28 %/),
+    ]);
+    card.remove();
   });
 });

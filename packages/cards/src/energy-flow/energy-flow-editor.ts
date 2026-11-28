@@ -1,6 +1,18 @@
-import { strings, type HaFormSchemaItem, type LovelaceConfigForm } from '@fluvy/core';
+import {
+  strings,
+  type HaFormSchemaItem,
+  type LovelaceConfigForm,
+  type MessageKey,
+} from '@fluvy/core';
 import type { SourceKind } from '../energy-model/prefs.js';
-import { ARROWS, SHOWS, SOURCE_KEYS, SOURCE_KINDS } from '../energy-model/sources.js';
+import {
+  ARROWS,
+  SHOWS,
+  SOURCE_KEYS,
+  SOURCE_KINDS,
+  WAYS,
+  type Ways,
+} from '../energy-model/sources.js';
 import {
   COLLECTION_LABEL,
   collectionChoices,
@@ -17,6 +29,7 @@ import {
   actionFields,
   boolField,
   byName,
+  choiceField,
   colourFields,
   editorLabels,
   editorWord,
@@ -31,6 +44,7 @@ import {
   numberFields,
   onlyWhen,
   pickFields,
+  sectionField,
   selectField,
   headFields,
   textField,
@@ -60,6 +74,18 @@ const KIND_OPTIONS = {
   },
 };
 
+/** How a figure says its way: in words, by its lane's head (its icon), or not at all. */
+const WAY_WORDS: Readonly<Record<Ways, MessageKey>> = {
+  words: 'option.text',
+  icon: 'option.icon',
+  none: 'option.none',
+};
+const wayField = (name: string): HaFormSchemaItem =>
+  choiceField(
+    name,
+    WAYS.map((way) => [way, WAY_WORDS[way]]),
+  );
+
 /** Every field a source may carry, in the order its form shows them. */
 const SOURCE_FIELDS: HaFormSchemaItem[] = [
   { name: 'type', selector: KIND_OPTIONS },
@@ -71,6 +97,7 @@ const SOURCE_FIELDS: HaFormSchemaItem[] = [
   fieldRow(textField('name'), iconField()),
   fieldRow(accentField('color', { item: 'own' }), numberField('threshold', 0, 10000, 1)),
   fieldRow(selectField('arrows', ARROWS), selectField('show', SHOWS)),
+  wayField('way'),
 ];
 
 /**
@@ -79,10 +106,10 @@ const SOURCE_FIELDS: HaFormSchemaItem[] = [
  */
 const KIND_FIELDS: Readonly<Record<SourceKind, readonly string[]>> = {
   solar: ['phases'],
-  grid: ['phases', 'import', 'export'],
-  battery: ['import', 'export', 'level', 'capacity'],
+  grid: ['phases', 'import', 'export', 'way'],
+  battery: ['import', 'export', 'level', 'capacity', 'way'],
   generator: ['phases'],
-  vehicle: ['import', 'export', 'level', 'capacity'],
+  vehicle: ['import', 'export', 'level', 'capacity', 'way'],
 };
 const EVERY_SOURCE = new Set([
   'type',
@@ -136,12 +163,15 @@ export const keys = configKeys<EnergyFlowCardConfig>()([
   'subtitle',
   'sources',
   'home',
+  'home_name',
+  'home_icon',
   'consumers',
   'variant',
   'flow_style',
   'motion',
   'max_power',
   'badge',
+  'ways',
   'period',
   'show_period',
   'collection_key',
@@ -159,19 +189,23 @@ export const lists: readonly RowsListSpec[] = [
     keys: SOURCE_KEYS,
     schema: SOURCE_FIELDS,
     schemaOf: sourceSchema,
-    computeLabel: editorLabels(s, {
-      type: 'editor_type',
-      power: 'editor_power',
-      phases: 'editor_phases',
-      import: 'editor_import',
-      export: 'editor_export',
-      invert: 'editor_invert',
-      level: 'editor_level',
-      capacity: 'editor_capacity',
-      threshold: 'editor_threshold',
-      arrows: 'editor_arrows',
-      show: 'editor_show',
-    }).computeLabel,
+    computeLabel: editorLabels(
+      s,
+      {
+        type: 'editor_type',
+        power: 'editor_power',
+        phases: 'editor_phases',
+        import: 'editor_import',
+        export: 'editor_export',
+        invert: 'editor_invert',
+        level: 'editor_level',
+        capacity: 'editor_capacity',
+        threshold: 'editor_threshold',
+        arrows: 'editor_arrows',
+        show: 'editor_show',
+      },
+      { way: 'fan.direction' },
+    ).computeLabel,
   },
   {
     key: 'consumers',
@@ -194,6 +228,7 @@ export const defaults: EditorDefaults = () => ({
   flow_style: 'stream',
   motion: 'full',
   badge: 'solar',
+  ways: 'words',
   period: 'live',
   variant: 'rows',
   show_period: true,
@@ -210,9 +245,10 @@ export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
       titleFields(),
-      fieldRow(iconField(), entityField(['sensor'], 'home', false)),
+      fieldRow(iconField(), selectField('variant', FLOW_VARIANTS)),
       headFields(),
-      fieldRow(selectField('variant', FLOW_VARIANTS), selectField('flow_style', FLOW_STYLES)),
+      // how the lanes are drawn, and how a figure says which way it flows (#277)
+      fieldRow(selectField('flow_style', FLOW_STYLES), wayField('ways')),
       fieldRow(selectField('motion', MOTION_MODES), numberField('max_power', 100, 100000, 100)),
       fieldRow(
         {
@@ -234,6 +270,11 @@ export function getConfigForm(): LovelaceConfigForm {
         onlyWhen(periodic, collectionField()),
         onlyWhen((data) => !following(data), boolField('show_period')),
       ),
+      // the node the flows end in: its own meter, and a name and an icon of its own (a heat pump, a garage: #277)
+      sectionField('energy-flow.house', [
+        entityField(['sensor'], 'home', false),
+        fieldRow(textField('home_name'), iconField('home_icon')),
+      ]),
       entitiesField('readouts', ['sensor']),
       ...colourFields(),
       numberFields({ units: WATT_LADDERS }),
@@ -250,7 +291,13 @@ export function getConfigForm(): LovelaceConfigForm {
         period: 'editor_period',
         show_period: 'editor_show_period',
       },
-      { flow_style: 'editor.flow_style', ...COLLECTION_LABEL },
+      {
+        flow_style: 'editor.flow_style',
+        ways: 'fan.direction',
+        home_name: 'editor.name',
+        home_icon: 'editor.icon',
+        ...COLLECTION_LABEL,
+      },
     ),
     computeHelper: collectionHelper,
   };

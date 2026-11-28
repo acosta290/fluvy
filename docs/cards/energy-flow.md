@@ -51,16 +51,19 @@ type: custom:fluvy-energy-flow-card
 # title:
 subtitle: Live · 5 s ago
 # icon:
-home: sensor.ef_house_power
+variant: rows
 show_icon: auto
 name_lines: 1
-variant: rows
 flow_style: stream
+ways: words
 motion: full
 # max_power:
 badge: solar
 period: live
 show_period: true
+home: sensor.ef_house_power
+# home_name:
+# home_icon:
 readouts:
   - entity: sensor.ef_self_use
     name: Self-use
@@ -108,9 +111,9 @@ sources:
 | `title` |  | The title at the top of the card. |
 | `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
-| `home` |  | The house’s own power meter; left out, the card adds up the sources. A `sensor`. |
 | `variant` | `rows` | The card’s layout. `rows` · `cross` · `list`. |
 | `flow_style` | `stream` | How the lanes between the sources and the house are drawn. `stream` · `legs` (Lines) · `rail`. |
+| `ways` | `words` | How a figure says which way it flows: in words after it ("in", "charging"), by its lane’s head, or not at all. `words` · `icon` · `none`. |
 | `motion` | `full` | How the flows move: fully, calmly, or not at all. `full` · `calm` · `off`. |
 | `max_power` |  | The house’s peak power in watts: each flow moves at its share of it. 100 or more, in steps of 100. |
 | `badge` | `solar` | What the head’s badge says: the solar share, how self-powered the house is, the grid, or nothing. `solar` (Share of solar) · `self_powered` · `grid` (The grid’s direction) · `none`. |
@@ -122,6 +125,10 @@ sources:
 | [`sources`](#sources) |  | The sources of energy, each with its sensors; left out, the Energy dashboard’s. A list: [its items](#sources). |
 | [`consumers`](#consumers) |  | Where the house’s power goes: devices drawn under the house. A list: [its items](#consumers). |
 | [`readouts`](#readouts) |  | The readouts under the card, in this order. A list: [its items](#readouts). |
+| **House** |  |  |
+| `home` |  | The house’s own power meter; left out, the card adds up the sources. A `sensor`. |
+| `home_name` |  | The name of the node the flows end in (a heat pump, a garage), in place of "House"; a long one ends in an ellipsis. |
+| `home_icon` |  | The icon of the node the flows end in, in place of the house. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
@@ -173,6 +180,7 @@ An item is a map with `type` and any of these fields.
 | `threshold` | Below this many watts the source’s lane rests. 0 to 10000. |
 | `arrows` | Draws arrows along the source’s lane as power arrives, or none. `arrival` (At arrival) · `none`. |
 | `show` | When the item is drawn. `always` · `active` (When active) · `never`. |
+| `way` | How the source’s figures say which way it flows: in words, by its lane’s head, or not at all; left out, the card’s. `words` · `icon` · `none`. |
 
 ### `consumers`
 

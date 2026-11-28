@@ -54,6 +54,20 @@ const house19 = {
   _now: NOW,
 };
 
+/** #277: the issue's heat pump, "Energy sources", fed by its own panels, the grid and two batteries. */
+const heatPump = {
+  title: 'Energy sources',
+  sources: [
+    { type: 'solar', power: 'sensor.fl_hp_solar', name: 'Solar' },
+    { type: 'grid', power: 'sensor.fl_hp_grid' },
+    { type: 'battery', power: 'sensor.fl_hp_battery_1', name: 'Battery 1' },
+    { type: 'battery', power: 'sensor.fl_hp_battery_2', name: 'Battery 2' },
+  ],
+  home: 'sensor.fl_hp_power',
+  badge: 'self_powered',
+  _now: NOW,
+};
+
 /** Five sources: two roofs, the grid, a battery and a car giving the house 12.4 kW (#170). */
 const five = {
   sources: [
@@ -302,6 +316,15 @@ export const sheet: SheetSpec = {
     /* two arrays named in Chinese without a space, broken between two characters (#202) */
     ['sensor.fl_unbroken_e1', '2.6', power('南侧车库屋顶光伏阵列逆变器累计发电量', 'kW')],
     ['sensor.fl_unbroken_e2', '3.1', power('北侧主楼屋顶光伏阵列逆变器累计发电量', 'kW')],
+
+    /* #277: the issue's heat pump, fed by the sun, the grid and two batteries, its compressor and its heating rod */
+    ['sensor.fl_hp_solar', '1.5', power('Heat pump PV power', 'kW')],
+    ['sensor.fl_hp_grid', '0.02', power('Heat pump grid power', 'kW')],
+    ['sensor.fl_hp_battery_1', '0.56', power('Battery 1 power', 'kW')],
+    ['sensor.fl_hp_battery_2', '0.56', power('Battery 2 power', 'kW')],
+    ['sensor.fl_hp_power', '2.64', power('Heat pump power', 'kW')],
+    ['sensor.fl_hp_compressor', '1.92', power('Compressor power', 'kW')],
+    ['sensor.fl_hp_rod', '0.38', power('Heating rod power', 'kW')],
 
     /* the Energy dashboard's meters and power sensors */
     ['sensor.fl_grid_in_energy', '4.1', energy('Grid import')],
@@ -1048,6 +1071,80 @@ export const sheet: SheetSpec = {
           ],
           variant: 'cross',
           _now: NOW,
+        },
+      ],
+    },
+    // 1.27, #277: the issue's "Energy sources" card, the node the flows end in named and drawn as the heat pump it is,
+    // the batteries' words as the issue had them, by their lanes' heads, and none; a long name in the room the lanes
+    // leave it, its list on a narrow column and the cross
+    ...(
+      [
+        ['as the issue had it', {}],
+        ['named, no words', { home_name: 'Heat pump', home_icon: 'mdi:heat-pump', ways: 'none' }],
+        [
+          'named, by their heads',
+          { home_name: 'Heat pump', home_icon: 'mdi:heat-pump', ways: 'icon' },
+        ],
+      ] as const
+    ).map(([shown, own]) => ({
+      title: `#277 · Energy sources · ${shown}`,
+      cards: [{ type: 'custom:fluvy-energy-flow-card', ...heatPump, ...own }],
+    })),
+    {
+      title: '#277 · a long name, an ellipsis past its room',
+      cards: [
+        {
+          type: 'custom:fluvy-energy-flow-card',
+          ...heatPump,
+          home_name: 'Ground source heat pump and hot water',
+          home_icon: 'mdi:heat-pump',
+        },
+      ],
+    },
+    {
+      title: '#277 · named, a narrow column',
+      width: 232,
+      cards: [
+        {
+          type: 'custom:fluvy-energy-flow-card',
+          ...heatPump,
+          home_name: 'Heat pump',
+          home_icon: 'mdi:heat-pump',
+          ways: 'icon',
+        },
+      ],
+    },
+    {
+      title: '#277 · named, the cross, one battery in words',
+      cards: [
+        {
+          type: 'custom:fluvy-energy-flow-card',
+          ...heatPump,
+          sources: [
+            { type: 'solar', power: 'sensor.fl_hp_solar', name: 'Solar' },
+            { type: 'grid', power: 'sensor.fl_hp_grid' },
+            { type: 'battery', power: 'sensor.fl_hp_battery_1', way: 'words' },
+          ],
+          variant: 'cross',
+          home_name: 'Heat pump',
+          home_icon: 'mdi:heat-pump',
+          ways: 'none',
+        },
+      ],
+    },
+    {
+      title: '#277 · named, where it goes',
+      width: 640,
+      cards: [
+        {
+          type: 'custom:fluvy-energy-flow-card',
+          ...heatPump,
+          home_name: 'Heat pump',
+          home_icon: 'mdi:heat-pump',
+          consumers: [
+            { entity: 'sensor.fl_hp_compressor', name: 'Compressor' },
+            { entity: 'sensor.fl_hp_rod', name: 'Heating rod' },
+          ],
         },
       ],
     },

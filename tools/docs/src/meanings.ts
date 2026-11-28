@@ -466,7 +466,12 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'The house’s own meter: the card then shows what the rows do not measure.',
   'energy-flow.badge':
     'What the head’s badge says: the solar share, how self-powered the house is, the grid, or nothing.',
+  'energy-flow.home_icon': 'The icon of the node the flows end in, in place of the house.',
+  'energy-flow.home_name':
+    'The name of the node the flows end in (a heat pump, a garage), in place of "House"; a long one ends in an ellipsis.',
   'energy-flow.period': 'Shows the power now, or a period’s totals.',
+  'energy-flow.ways':
+    'How a figure says which way it flows: in words after it ("in", "charging"), by its lane’s head, or not at all.',
   'energy-score.period': 'The span the rings count.',
   'energy-sankey.period': 'The span the diagram shows.',
   'energy-usage.kind': 'What the card charts: energy, water, or gas.',
@@ -972,6 +977,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'Where the threshold starts: a figure, an entity’s reading or a template’s answer, in the reading’s unit.',
   '[].value_key': 'The key of each entry that holds its value.',
   '[].verb': 'What a new schedule for it does: turn it on or off, open, close, or run it.',
+  '[].way':
+    'How the source’s figures say which way it flows: in words, by its lane’s head, or not at all; left out, the card’s.',
 
   // ---- a field of one card's list ----
   'alerts.alerts[].device': 'Counts only the entities of these devices.',

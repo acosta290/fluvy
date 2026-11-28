@@ -51,8 +51,10 @@ import {
   prefSources,
   SOURCE_KEYS,
   sourceIds,
+  WAYS,
   type LegacyFlowKeys,
   type SourceConfig,
+  type Ways,
 } from '../energy-model/sources.js';
 import { isStale, liveWords, newestReport, staleShorter } from '../energy/freshness.js';
 import { HeadFit } from '../energy/head.js';
@@ -111,6 +113,7 @@ import {
 
 const s = strings('energy-flow');
 const devices = strings('energy-devices');
+const sankey = strings('energy-sankey');
 
 export type FlowVariant = 'rows' | 'cross' | 'list';
 export const FLOW_VARIANTS: readonly FlowVariant[] = ['rows', 'cross', 'list'];
@@ -140,6 +143,10 @@ export interface EnergyFlowCardConfig extends FluvyCardConfig, NumberKeys {
   sources?: readonly SourceConfig[];
   /** The house's own meter. Absent: what the sources add up to. */
   home?: string;
+  /** The name of the node the flows end in, in place of "House" (#277: a heat pump, a garage). */
+  home_name?: string;
+  /** Its icon, in place of the house's. */
+  home_icon?: string;
   /** Where it goes: the house's biggest consumers, and the rest of the house. */
   consumers?: ReadonlyArray<string | EnergyFlowConsumer>;
   /** `rows` (sources left, house right), `cross` (Home Assistant's arrangement) or `list`; narrow cards list. */
@@ -150,6 +157,11 @@ export interface EnergyFlowCardConfig extends FluvyCardConfig, NumberKeys {
   /** The house's peak in watts: a flow's pace is its share of it (default 6 000 W). */
   max_power?: number;
   badge?: FlowBadge;
+  /**
+   * How a figure says which way it flows (#277): in words after it ("in", "charging", the default), by its lane's own
+   * head, or not at all; a source's own `way` over it.
+   */
+  ways?: Ways;
   /** `live` (power) or a period's totals (energy, from the Energy dashboard's meters). */
   period?: FlowPeriod;
   /** Day · Week · Month chips over a period's diagram. */
@@ -188,6 +200,8 @@ interface Node extends SceneNode {
   readonly accent: string | undefined;
   readonly level: number | null;
   readonly arrows: boolean;
+  /** How its figures say their way. */
+  readonly way: Ways;
   readonly entity: string | undefined;
   readonly lanes: readonly LaneState[];
   readonly dead: boolean;
@@ -275,9 +289,14 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
       .ef-card {
         width: 100%;
       }
-      .en-list__row .en-words__label {
+      .en-list__row .en-words__label,
+      .ef-house .en-words__label {
         overflow: hidden;
         text-overflow: ellipsis;
+      }
+      /* a house's name of the person's own (#277): in the room the lanes leave it, an ellipsis past it */
+      .ef-house .en-words__label {
+        max-width: 100%;
       }
     `,
   ];
@@ -474,6 +493,28 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
     return s(this.hass, `kind_${kind}`);
   }
 
+  /** How a source's figures say their way (#277): its own, else the card's, else in words. */
+  private wayOf(own: unknown): Ways {
+    const way = own ?? this.config?.ways;
+    return WAYS.includes(way as Ways) ? (way as Ways) : 'words';
+  }
+
+  /** The name the person gave the node the flows end in (#277): none, it is the house. */
+  private homeName(): string | undefined {
+    const own = this.config?.home_name;
+    return typeof own === 'string' && own.trim() ? own.trim() : undefined;
+  }
+
+  /** The node the flows end in, by its name: the person's own, else the house. */
+  private houseName(): string {
+    return this.homeName() ?? s(this.hass, 'house');
+  }
+
+  /** Its glyph: the person's own, else the house. */
+  private houseGlyph(): string {
+    return this.config?.home_icon || 'home';
+  }
+
   private build(): Scene {
     const period = this.periodOf();
     const ways = this.ways();
@@ -559,7 +600,7 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
       // a way's ink is its lane's: the node's toward the house, its origin's out of it
       const line = (l: { value: number | null; way: string; out: boolean }): Line => ({
         ...fig(l.value),
-        way: l.way,
+        way: n.way === 'none' ? '' : l.way,
         out: l.out,
         ink: l.out ? outInk(n, origins) : n.ink,
       });
@@ -571,7 +612,7 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
       };
     });
     const houseWords: Words = {
-      label: s(this.hass, 'house'),
+      label: this.houseName(),
       ...fig(houseValue),
       way: '',
       dim: stale,
@@ -633,6 +674,7 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
       accent,
       level,
       arrows: (c.arrows ?? 'arrival') !== 'none',
+      way: this.wayOf(c.way),
       entity: sourceIds(c)[0],
       dead: clean.in === null || clean.out === null,
     };
@@ -674,6 +716,7 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
       accent,
       level: null,
       arrows: true,
+      way: this.wayOf(undefined),
       entity: first,
       dead: false,
     };
@@ -698,10 +741,11 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
       (sum, c) => (sum === null || c.watts === null ? null : sum + c.watts),
       0,
     );
+    // a node of the person's own (a heat pump's parts) has the rest of its devices, not of a house (#277)
     if (house !== null && named !== null && house - named >= DEFAULT_THRESHOLD)
       out.push({
         key: 'rest',
-        label: s(this.hass, 'rest_of_house'),
+        label: this.homeName() ? sankey(this.hass, 'other_devices') : s(this.hass, 'rest_of_house'),
         glyph: 'plug',
         accent: undefined,
         watts: house - named,
@@ -839,18 +883,16 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
    * it has no second figure there; by a glyph in its lane's ink.
    */
   private waysFor(n: Node, words: Words): readonly WayMode[] {
-    if (oneWay(n.kind)) return ['inline'];
+    if (oneWay(n.kind) || n.way === 'none') return ['inline'];
+    if (n.way === 'icon') return ['glyph'];
     return n.pair || words.second ? ['inline', 'glyph'] : ['inline', 'line', 'glyph'];
   }
 
   /** A node's figure lines whatever it reads, its way said `as`: the usual figure (`USUAL`) with each of its ways. */
   private steadyLines(n: Node, period: boolean, as: WayMode): number {
     const usual = this.figureOf(USUAL, period);
-    return Math.max(
-      ...(waysOf(n.kind, this.ways(), period) ?? ['']).map((way) =>
-        this.saidWidth({ ...usual, way }, as),
-      ),
-    );
+    const ways = n.way === 'none' ? null : waysOf(n.kind, this.ways(), period);
+    return Math.max(...(ways ?? ['']).map((way) => this.saidWidth({ ...usual, way }, as)));
   }
 
   /** A label's width as the card writes it. */
@@ -943,11 +985,15 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
     return { value: scaled(this.hass, value, scale), unit: scale.unit };
   }
 
-  /** The house's words as wide as they read at its widest figure, so they keep their place as its figures change. */
+  /**
+   * The house's words as wide as they read at its widest figure, under its own word: a name of the person's own stands
+   * in that column and runs on into the room the lanes leave it (#277), so the lanes keep their place as its figures
+   * and its name change.
+   */
   private houseWordsW(scene: Scene): number {
     const widest = this.figureOf(WIDEST, scene.period !== null);
     return Math.max(
-      this.labelWidth(scene.house.label),
+      this.labelWidth(s(this.hass, 'house')),
       this.lineWidth(widest.value, widest.unit, ''),
     );
   }
@@ -962,6 +1008,7 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
       })),
       houseWordsH: 36,
       houseWordsW: this.houseWordsW(scene),
+      houseNameW: this.labelWidth(scene.house.label),
       ...(wide
         ? {
             consumers: scene.consumerWords.map((cw) => ({
@@ -1147,7 +1194,7 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
   private houseIcon(c: Point): TemplateResult {
     const homeId = this.config?.home;
     return html`<div class="en-node en-node--house" style="left:${c[0] - 22}px;top:${c[1] - 22}px">
-      ${ico('home', 'neutral', homeId ? { onTap: () => this.tap(homeId, { action: 'more-info' }), label: s(this.hass, 'house') } : {})}
+      ${ico(this.houseGlyph(), 'neutral', homeId ? { onTap: () => this.tap(homeId, { action: 'more-info' }), label: this.houseName() } : {})}
     </div>`;
   }
 
@@ -1213,8 +1260,8 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
       ${
         wide
           ? html`<div
-                class="en-place"
-                style="left:${rows.house[0] - 60}px;top:${rows.houseWords}px;width:120px"
+                class="en-place ef-house"
+                style="left:${rows.house[0] - rows.houseRoom / 2}px;top:${rows.houseWords}px;width:${rows.houseRoom}px"
               >
                 ${renderWords(scene.house, 'center')}
               </div>
@@ -1232,7 +1279,10 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
                     ${renderWords(words, 'right')}
                   </div>`;
               })}`
-          : html`<div class="en-place" style="right:0;top:${rows.houseWords}px">
+          : html`<div
+              class="en-place ef-house"
+              style="right:0;top:${rows.houseWords}px;max-width:${rows.houseRoom}px"
+            >
               ${renderWords(scene.house, 'right')}
             </div>`
       }
@@ -1276,7 +1326,6 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
   }
 
   private renderCross(scene: Scene, w: number): TemplateResult {
-    const g = crossLayout(w, this.houseWordsW(scene));
     const node = (kind: SourceKind): { n: Node; i: number } | undefined => {
       const i = scene.nodes.findIndex((n) => n.kind === kind);
       return i >= 0 ? { n: scene.nodes[i] as Node, i } : undefined;
@@ -1284,6 +1333,16 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
     const sun = node('solar');
     const grid = node('grid');
     const battery = node('battery');
+    // the house's name stands clear of the grid's words beside it, as wide as they can read
+    const g = crossLayout(w, this.houseWordsW(scene), {
+      gridWordsW: grid
+        ? Math.max(
+            this.labelWidth(grid.n.label),
+            this.steadyLines(grid.n, scene.period !== null, 'inline'),
+          )
+        : 0,
+      houseNameW: this.labelWidth(scene.house.label),
+    });
     const a = scene.allocation;
     const thin = this.flowStyle() !== 'stream';
     const t = DEFAULT_THRESHOLD;
@@ -1372,10 +1431,8 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
     ): TemplateResult | typeof nothing => {
       if (!entry) return nothing;
       const words = scene.words[entry.i] as Words;
-      const as = oneWay(entry.n.kind)
-        ? 'inline'
-        : (this.listWay(entry.n, words, scene.period !== null, room, ['inline', 'glyph']) ??
-          'glyph');
+      const ways = this.waysFor(entry.n, words).filter((way) => way !== 'line');
+      const as = this.listWay(entry.n, words, scene.period !== null, room, ways) ?? 'glyph';
       return html`${this.nodeIcon(entry.n, at)}
         <div class="en-place" style=${style}>${renderWords(words, 'left', as)}</div>`;
     };
@@ -1404,7 +1461,10 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
       ${place(grid, g.grid, `left:0;top:${g.grid[1] + 30}px`)}
       ${place(battery, g.battery, `left:${g.battery[0] + 34}px;top:${g.battery[1] - (battery ? blockH(scene.words[battery.i]) : 36) / 2}px`, w - g.battery[0] - 34)}
       ${this.houseIcon(g.house)}
-      <div class="en-place" style="right:0;top:${g.houseWords}px">
+      <div
+        class="en-place ef-house"
+        style="right:0;top:${g.houseWords}px;max-width:${g.houseRoom}px"
+      >
         ${renderWords(scene.house, 'right')}
       </div>
     </div>`;
@@ -1473,7 +1533,7 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
         );
       })}
       ${row(
-        'home',
+        this.houseGlyph(),
         'neutral',
         undefined,
         scene.house,
@@ -1496,9 +1556,11 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
       if (!house || c.watts === null) return { c, value, share: 0, segment: null };
       const share = c.watts / house;
       const percent = Math.round(Math.min(1, share) * 100);
+      const short = devices(this.hass, 'share', { percent });
+      // "64 % of the house", where the node is the house
       const segment = {
-        text: s(this.hass, 'share_of_house', { percent }),
-        short: devices(this.hass, 'share', { percent }),
+        text: this.homeName() ? short : s(this.hass, 'share_of_house', { percent }),
+        short,
       };
       return { c, value, share, segment };
     });

@@ -217,6 +217,8 @@ export interface RowsOptions {
   /** The house's words: their height, and their width at the widest figure the card writes. */
   readonly houseWordsH: number;
   readonly houseWordsW: number;
+  /** The width of a name of the house's own (#277), which may run past its words' column. */
+  readonly houseNameW?: number;
   /** Where the energy goes, on the right (the house moves to the middle). */
   readonly consumers?: readonly { readonly wordsH: number; readonly wordsW: number }[];
 }
@@ -240,6 +242,8 @@ export interface RowsLayout {
   readonly out: readonly Cubic[];
   /** Where the house's words begin (y). */
   readonly houseWords: number;
+  /** How wide the house's name may run where its words stand, the lanes and the nodes' words clear (#277). */
+  readonly houseRoom: number;
   /** How each node says its way, and on how many lines its label stands. */
   readonly ways: readonly WayMode[];
   readonly lines: readonly (1 | 2 | 3)[];
@@ -262,6 +266,55 @@ function wordsUnder(paths: readonly Cubic[], left: number, right: number, from: 
       if (x > left - CLEAR && x < right + CLEAR) top = Math.max(top, y + CLEAR);
     }
   return top > from ? up4(top) : from;
+}
+
+/** Where a house's words may run: from `right` leftwards to `left`, or about `centre` either way, down to `bottom`. */
+interface Room {
+  readonly left: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly centre?: number;
+}
+
+/** How wide words standing at [top, top + height] may run in `room`, as far as no lane passes within CLEAR of them. */
+function wordsRoom(paths: readonly Cubic[], top: number, height: number, room: Room): number {
+  let from = room.left;
+  let to = room.right;
+  for (const path of paths)
+    for (let i = 0; i <= SAMPLES; i++) {
+      const [x, y] = at(path, i / SAMPLES);
+      if (y <= top - CLEAR || y >= top + height + CLEAR) continue;
+      if (room.centre === undefined || x < room.centre) from = Math.max(from, x + CLEAR);
+      else to = Math.min(to, x - CLEAR);
+    }
+  return Math.floor(
+    room.centre === undefined
+      ? room.right - from
+      : 2 * Math.min(room.centre - from, to - room.centre),
+  );
+}
+
+/**
+ * Where a house's words stand with a name of its own (#277), and how wide the name may run there before it ends in an
+ * ellipsis: where they hang (`top`, their column clear of the lanes by `wordsUnder`, so never narrower than it), or,
+ * where a longer name would not hold there, as far lower as the lanes leave it whole and the stage holds them, else at
+ * the roomiest on the way. A name its column holds (the house's own word) leaves them where they are.
+ */
+function houseNameAt(
+  paths: readonly Cubic[],
+  words: { readonly top: number; readonly height: number; readonly column: number },
+  room: Room,
+  name: number,
+): { readonly top: number; readonly room: number } {
+  let best = {
+    top: words.top,
+    room: Math.max(words.column, wordsRoom(paths, words.top, words.height, room)),
+  };
+  for (let top = words.top + 4; best.room < name && top + words.height <= room.bottom; top += 4) {
+    const wide = wordsRoom(paths, top, words.height, room);
+    if (wide > best.room) best = { top, room: wide };
+  }
+  return best;
 }
 
 export function rowsLayout(o: RowsOptions): RowsLayout {
@@ -350,9 +403,24 @@ export function rowsLayout(o: RowsOptions): RowsLayout {
       const lower = under(leaning);
       if (lower < houseWords) [lanes, houseWords] = [leaning, lower];
     }
+    // a name of the house's own runs on past its column as far as the lanes leave it, never into the nodes' words or,
+    // beside consumers, past its place's 120
+    const named = houseNameAt(
+      [...lanes.map((l) => l.path), ...out],
+      { top: houseWords, height: o.houseWordsH, column: o.houseWordsW },
+      wide
+        ? {
+            left: Math.max(tail, house[0] - 60),
+            right: Math.min(o.width, house[0] + 60),
+            bottom: stage,
+            centre: house[0],
+          }
+        : { left: tail + 12, right: o.width, bottom: stage },
+      o.houseNameW ?? 0,
+    );
     const bottoms = [
       stage,
-      houseWords + o.houseWordsH,
+      named.top + o.houseWordsH,
       ...cys.map((y, i) => y + Math.max(22, (consumers[i]?.wordsH ?? 36) / 2)),
     ];
     return {
@@ -364,7 +432,8 @@ export function rowsLayout(o: RowsOptions): RowsLayout {
       tail,
       lanes,
       out,
-      houseWords,
+      houseWords: named.top,
+      houseRoom: named.room,
       ways: chosen.map((w) => w?.way ?? 'inline'),
       lines: chosen.map((w) => w?.lines ?? 1),
     };
@@ -432,6 +501,8 @@ export interface CrossLayout {
   readonly lanes: Readonly<Record<CrossKey, Cubic>>;
   /** Where the house's words begin (y): under its ring, lower where a lane would pass them. */
   readonly houseWords: number;
+  /** How wide the house's name may run where its words stand, clear of the lanes and of the grid's words (#277). */
+  readonly houseRoom: number;
 }
 
 /**
@@ -441,7 +512,11 @@ export interface CrossLayout {
  * battery's ring, not the grid's). The house's words (`houseWordsW` wide, at the right edge) hang under its ring,
  * lowered as far as the battery's lane passes them 4 px clear.
  */
-export function crossLayout(width: number, houseWordsW = 0): CrossLayout {
+export function crossLayout(
+  width: number,
+  houseWordsW = 0,
+  { gridWordsW = 0, houseNameW = 0 }: { gridWordsW?: number; houseNameW?: number } = {},
+): CrossLayout {
   const grid: Point = [22, 150];
   const house: Point = [width - 28, 150];
   const mid = (grid[0] + house[0]) / 2;
@@ -458,14 +533,27 @@ export function crossLayout(width: number, houseWordsW = 0): CrossLayout {
     batteryHouse: lane(onCircle(battery, 22, -45), -45, onCircle(house, RING, 135), -45, pull),
     batteryGrid: lane(onCircle(battery, 22, -135), -135, onCircle(grid, off, 45), -135, pull),
   };
+  const height = battery[1] + 22;
+  // a name of the house's own runs on past its column as far as the lanes and the grid's words leave it (#277)
+  const named = houseNameAt(
+    Object.values(lanes),
+    {
+      top: wordsUnder(Object.values(lanes), width - houseWordsW, width, house[1] + 36),
+      height: 36,
+      column: houseWordsW,
+    },
+    { left: gridWordsW + 12, right: width, bottom: height },
+    houseNameW,
+  );
   return {
-    height: battery[1] + 22,
+    height,
     sun,
     grid,
     battery,
     house,
     lanes,
-    houseWords: wordsUnder(Object.values(lanes), width - houseWordsW, width, house[1] + 36),
+    houseWords: named.top,
+    houseRoom: named.room,
   };
 }
 
