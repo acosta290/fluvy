@@ -72,6 +72,7 @@ const EMPTIED: ReadonlyArray<
   ['energy-usage', { variant: 'compact' }, { subtitle: '', show_badge: false }, 60],
   ['energy-usage', { variant: 'mini' }, { subtitle: '', show_badge: false }, 60],
   ['entities', { title: 'Kitchen' }, {}, 68],
+  ['ev-charger', {}, { subtitle: '', show_badge: false }, 60],
   ['gauge', {}, { subtitle: '', show_badge: false }, 60],
   ['gauge', { variant: 'bar' }, { subtitle: '', show_badge: false }, 60],
   ['gauge', { variant: 'signed' }, { subtitle: '', show_badge: false }, 60],
@@ -203,10 +204,9 @@ describe('a head with nothing in it (#259)', () => {
 
   /**
    * The cards whose head may be left with nothing in it by what the house says, never by their config alone, so their
-   * height follows their config: the EV charger's line says when the car powers the house, the meters' "…" opens the
-   * first meter the Energy dashboard names.
+   * height follows their config: the meters' "…" opens the first meter the Energy dashboard names.
    */
-  const FROM_THE_HOUSE = new Set(['fluvy-ev-charger-card', 'fluvy-meters-card']);
+  const FROM_THE_HOUSE = new Set(['fluvy-meters-card']);
 
   // every card of the catalogue, every key a head's parts are switched off by: what still draws a head holds something
   it.each(CATALOGUE.map(([tag]) => tag).filter((tag) => !FROM_THE_HOUSE.has(tag)))(

@@ -28270,6 +28270,12 @@
           "type": "name"
         },
         {
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
+        },
+        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
@@ -28535,6 +28541,14 @@
         }
       ],
       "older_names": [
+        {
+          "from": "sub",
+          "to": "subtitle"
+        },
+        {
+          "from": "meta",
+          "to": "subtitle"
+        },
         {
           "from": "accent",
           "to": "color"

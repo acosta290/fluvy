@@ -460,10 +460,12 @@ export function batteriesHeight(config: LovelaceCardConfig, options?: readonly s
 
 /**
  * The car charger at a 360 column: the car's charge on its ruler (else the power), the session's readouts (the time
- * it has charged only shows while it charges: a status alone is not counted), the mode.
+ * it has charged only shows while it charges: a status alone is not counted), the mode; a head left with nothing in
+ * it goes, with the 16 under it (#259).
  */
 export const chargerHeight = (config: LovelaceCardConfig, options?: readonly string[]): number =>
-  HEAD +
+  HEAD -
+  headlessOf(config, muted(config), 16) +
   VALUE_ROW +
   (config['level'] ? RULER : 0) +
   (config['session_energy'] || config['solar_share'] ? COLS : 0) +

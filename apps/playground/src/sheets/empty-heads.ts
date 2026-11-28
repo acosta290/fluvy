@@ -100,6 +100,7 @@ const QUIET: ReadonlyArray<readonly [frame: string, quiet: Record<string, unknow
   ['energy-usage · compact', { subtitle: '', show_badge: false }],
   ['energy-usage · mini', { subtitle: '', show_badge: false }],
   ['entities', { show_count: false, subtitle: '' }],
+  ['ev-charger', { subtitle: '', show_badge: false }],
   ['gauge', { subtitle: '', show_badge: false }],
   ['gauge · bar', { subtitle: '', show_badge: false }],
   ['grid', { subtitle: '', show_badge: false }],

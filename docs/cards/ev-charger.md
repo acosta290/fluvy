@@ -31,6 +31,7 @@ The picture above, on the demo house: put your own entities in place of its.
 type: custom:fluvy-ev-charger-card
 entity: sensor.st_wallbox
 # name:
+# subtitle:
 # icon:
 show_icon: auto
 show_badge: true
@@ -74,6 +75,7 @@ mode: select.st_wallbox_mode
 | --- | --- | --- |
 | `entity` | **required** | The charger’s power sensor, positive while it charges the car. A `sensor`. |
 | `name` |  | The name the card shows, in place of the entity’s own. |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `invert` | `false` | Reads the charger’s sensor the other way round, for one that counts charging as negative. |
 | `level` |  | A sensor of the car’s state of charge. A `sensor`. |
@@ -121,6 +123,8 @@ More about them in [Options every card takes](../customising.md#options-every-ca
 
 | Older name | Read as |
 | --- | --- |
+| `sub` | `subtitle` |
+| `meta` | `subtitle` |
 | `accent` | `color` |
 
 </details>

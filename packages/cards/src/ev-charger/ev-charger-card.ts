@@ -27,6 +27,7 @@ import { statsCols, statsStyles, type Stat } from '../energy/stats.js';
 import { BADGE_BASE, type BaseKey, Card } from '../shared/base.js';
 import { toneOf } from '../shared/colour.js';
 import { configKeys } from '../shared/config.js';
+import { muted } from '../shared/head-lines.js';
 import {
   actionFields,
   boolField,
@@ -35,7 +36,8 @@ import {
   entityField,
   fieldRow,
   hasLadder,
-  nameIconFields,
+  iconField,
+  nameField,
   NUMBER_DEFAULTS,
   numberFields,
   headFields,
@@ -74,6 +76,11 @@ export interface EvChargerCardConfig extends FluvyCardConfig, NumberKeys {
   status?: string;
   /** The car's name, after the status. */
   vehicle?: string;
+  /**
+   * The head's second line of the person's own (words, an entity's state, a template), over the status and the car's
+   * name; `''` none.
+   */
+  subtitle?: string;
   /** How much of what the car takes comes from the sun (%). */
   solar_share?: string;
   /** A `select` / `input_select` of the charging mode. */
@@ -113,6 +120,7 @@ export class FluvyEvChargerCard extends Card<EvChargerCardConfig> {
     'session_energy',
     'status',
     'vehicle',
+    'subtitle',
     'solar_share',
     'mode',
     'unit',
@@ -126,7 +134,8 @@ export class FluvyEvChargerCard extends Card<EvChargerCardConfig> {
     return {
       schema: [
         entityField(['sensor']),
-        nameIconFields(),
+        fieldRow(nameField(), textField('subtitle')),
+        iconField(),
         headFields({ badge: true }),
         boolField('invert'),
         fieldRow(entityField(['sensor'], 'level', false), textField('target')),
@@ -267,6 +276,11 @@ export class FluvyEvChargerCard extends Card<EvChargerCardConfig> {
 
   /* ---------- render ---------- */
 
+  /** Its line and its badge asked away (`subtitle: ''`, `show_badge: false`): its head holds nothing else (#259). */
+  protected override get quiet(): boolean {
+    return muted(this.config);
+  }
+
   protected renderCard(): TemplateResult {
     const view = this.entity();
     const title = this.name(view);
@@ -305,8 +319,9 @@ export class FluvyEvChargerCard extends Card<EvChargerCardConfig> {
       : flow?.way === 'feeding'
         ? s(this.hass, 'powering_house')
         : '';
-    const sub = [status, this.config.vehicle ?? ''].filter(Boolean).join(' · ');
-    const fitted = this.head.fit({ width: w, title, sub, badge });
+    // its own line where its config gives one (words, an entity's state, a template), over the status and the car
+    const line = this.subtitle([status, this.config.vehicle ?? ''].filter(Boolean).join(' · '));
+    const fitted = this.head.fit({ width: w, title, ...line, badge });
     const active = flow !== null && flow.way !== 'idle';
 
     return html`<article class="fv-card ef-card en-card" data-card>
