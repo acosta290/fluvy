@@ -428,7 +428,7 @@ export const GALLERY: Readonly<Record<string, Example>> = {
       path: '/fluvy-auto/room-rm_living',
     },
     own: 'photo',
-    variants: { tile: {}, row: {} },
+    variants: { tile: {}, row: {}, readouts: {} },
   },
   'fluvy-rooms-card': {
     // the reporter's own (#225): each room with its lights', its thermostat's and its blinds' rounds

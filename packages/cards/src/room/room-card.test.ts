@@ -11,7 +11,13 @@ import {
 import { familiesDefined } from '../index.js';
 import { cardForm, drawEditor, listTitles, shownNames } from '../shared/fixtures/editor.js';
 import { ROW } from '../shared/heights.js';
-import { FluvyRoomCard, loadQuickActions, roomHeight, type RoomCardConfig } from './room-card.js';
+import {
+  FluvyRoomCard,
+  loadQuickActions,
+  roomHeight,
+  type RoomCardConfig,
+  type RoomReadout,
+} from './room-card.js';
 import * as roomEditor from './room-editor.js';
 
 // the index fetches the lazy families: they land before this file's page goes
@@ -604,12 +610,16 @@ describe('the room card’s editor offers what acts in the room’s style (#58)'
     expect(FluvyRoomCard.layoutHeight({ ...tiles, variant: 'row', name_lines: '2' })).toBe(88);
   });
 
-  it('never the size and the readouts it never read (their YAML keys stay, ignored)', async () => {
+  it('never the size it never read (its YAML key stays, ignored), nor readouts where it draws none (#292)', async () => {
     const names = await shown({ variant: 'tile', size: 'mini', readouts: ['sensor.garten_t'] });
     expect(names).not.toContain('size');
     expect(names).not.toContain('readouts');
     expect(roomEditor.keys).not.toContain('size');
-    expect(roomEditor.keys).not.toContain('readouts');
+    // its readouts are the photo's and the strip's (#292): a tile draws none, and its list is not offered there
+    expect(roomEditor.keys).toContain('readouts');
+    expect(
+      listTitles(await editor({ variant: 'tile', readouts: ['sensor.garten_t'] })),
+    ).not.toContain('Readouts');
   });
 
   it('the quick actions’ states while it draws them, their place once one is asked for, and each round’s own (#205)', async () => {
@@ -1955,5 +1965,328 @@ describe('a room’s name at the top and its readouts on one row (#159)', () => 
       readout_labels: 'auto',
     });
     for (const name of own) expect(roomEditor.keys).toContain(name);
+  });
+});
+
+describe('a room’s readouts alone (#292)', () => {
+  afterEach(() => document.body.replaceChildren());
+
+  /** The reporter's living room: its climate, three lights (two on), a plug that is on, its air and its plug's power. */
+  const LOUNGE: readonly Seed[] = [
+    temperature('sensor.lounge_t', '18.2'),
+    humidity('sensor.lounge_h', '43'),
+    ['light.lounge_ceiling', 'on', { supported_color_modes: ['onoff'] }],
+    ['light.lounge_lamp', 'on', { supported_color_modes: ['onoff'] }],
+    ['light.lounge_shelf', 'off', { supported_color_modes: ['onoff'] }],
+    ['switch.lounge_plug', 'on', { device_class: 'outlet' }],
+    [
+      'sensor.lounge_co2',
+      '640',
+      { device_class: 'carbon_dioxide', unit_of_measurement: 'ppm', friendly_name: 'Lounge CO2' },
+    ],
+    [
+      'sensor.lounge_power',
+      '182',
+      { device_class: 'power', unit_of_measurement: 'W', friendly_name: 'Lounge plug power' },
+    ],
+  ];
+  const lounge = (more: readonly Seed[] = [], admin = true): HomeAssistant => {
+    const hass = house([...SEEDS, ...LOUNGE, ...more], admin);
+    return {
+      ...hass,
+      entities: {
+        ...hass.entities,
+        ...Object.fromEntries(
+          LOUNGE.map(([entity_id]) => [entity_id, { entity_id, area_id: 'lounge' }]),
+        ),
+      },
+      areas: { ...hass.areas, lounge: area('lounge', 'Lounge') },
+    } as unknown as HomeAssistant;
+  };
+  /** The #159 ruler: 8 px a letter; a figure with its unit 11 a character at s and 9 at xs. */
+  const ruler = {
+    width: (cls: string, text: string, _unitCls?: string, unit = '') =>
+      cls.includes('fv-readout__value')
+        ? (text.length + unit.length) * (cls.includes('--xs') ? 9 : 11)
+        : text.length * 8,
+  };
+  const STRIP = { area: 'lounge', variant: 'readouts' } as const;
+  const drawn = (config: Partial<RoomCardConfig>, width = 360, hass = lounge()) =>
+    roomAt({ ...STRIP, ...config }, width, ruler, hass);
+  /** The row as drawn: its columns, a shorter last row, the figures' size, each label as written, the figures. */
+  const row = (card: RoomElement) => {
+    const stats = root(card).querySelector('.am-area__stats')!;
+    const cells = [...stats.querySelectorAll('.fv-readout')];
+    return {
+      columns: Number(stats.getAttribute('style')?.match(/--am-stats:(\d)/)?.[1]),
+      odd: stats.classList.contains('fv-cols--odd'),
+      size: cells[0]?.className.match(/fv-readout--(\w+)/)?.[1],
+      labels: cells.map((cell) =>
+        cell.querySelector('.fv-readout__label--icon')
+          ? 'icon'
+          : (cell.querySelector('.fv-readout__label')?.textContent?.trim() ?? 'none'),
+      ),
+      figures: readouts(card),
+    };
+  };
+  const config = (more: Partial<RoomCardConfig> = {}): RoomCardConfig => ({
+    type: 'custom:fluvy-room-card',
+    ...STRIP,
+    ...more,
+  });
+
+  it('draws the readouts alone on the card’s own surface: no picture, no name, no rows, no quick actions', async () => {
+    const strip = await drawn({ quick_actions: ['lights'], controls: 'tiles' });
+    const card = root(strip).querySelector('article.fv-card.rm-strip')!;
+    expect(card).not.toBeNull();
+    for (const part of ['.rm-hero', '.am-area__badge', '.am-rows', '.rm-controls', '.rm-quick'])
+      expect(card.querySelector(part), part).toBeNull();
+    // today's three, in their words where every one holds its third
+    expect(row(strip)).toEqual({
+      columns: 3,
+      odd: false,
+      size: 's',
+      labels: ['Temperature', 'Humidity', 'Devices on'],
+      figures: ['18.2°C', '43%', '3of 4'],
+    });
+    // the room's button, named after it (its name is read out, never drawn): it opens what the room opens
+    expect(card.querySelector('.rm-strip__name')).toBeNull();
+    expect(card.querySelector('.fv-tile__tap')?.getAttribute('aria-label')).toBe('Lounge');
+    expect(card.classList.contains('fv-tile--tap')).toBe(true);
+    expect((strip as unknown as FluvyRoomCard).getCardSize()).toBe(2);
+    // someone who may not open the area's settings, and no path: no button, its name said all the same
+    const looker = await drawn({}, 360, lounge([], false));
+    expect(root(looker).querySelector('.fv-tile__tap')).toBeNull();
+    expect(root(looker).querySelector('.rm-strip')?.classList.contains('fv-tile--tap')).toBe(false);
+    expect(root(looker).querySelector('.rm-strip > .fv-sr')?.textContent).toBe('Lounge');
+  });
+
+  it('puts the room’s name over them where asked, its glyph giving way first', async () => {
+    const named = root(await drawn({ show_name: true, icon: 'mdi:sofa' }));
+    const line = named.querySelector('.rm-strip__name')!;
+    expect(line.textContent?.trim()).toBe('Lounge');
+    expect(line.querySelector('ha-icon')).not.toBeNull();
+    // the cover still names the room
+    expect(named.querySelector('.fv-tile__tap')?.getAttribute('aria-label')).toBe('Lounge');
+    // a name that holds the line only without its glyph: 112 holds "Conservatory" (96) but not 24 more
+    const narrow = root(await drawn({ show_name: true, name: 'Conservatory' }, 152));
+    expect(narrow.querySelector('.rm-strip__name svg, .rm-strip__name ha-icon')).toBeNull();
+    expect(narrow.querySelector('.rm-strip__name')?.textContent?.trim()).toBe('Conservatory');
+    // never asked for an icon, none
+    const bare = root(await drawn({ show_name: true, show_icon: 'never' }));
+    expect(bare.querySelector('.rm-strip__name svg')).toBeNull();
+  });
+
+  it('declares the row it draws from its config alone: its name’s line where asked, 20 shorter without labels', async () => {
+    await preloadLanguages();
+    expect(FluvyRoomCard.layoutHeight(config())).toBe(20 + 44 + 20);
+    expect(FluvyRoomCard.layoutHeight(config({ show_name: true }))).toBe(20 + 20 + 12 + 44 + 20);
+    expect(FluvyRoomCard.layoutHeight(config({ readout_labels: 'none' }))).toBe(20 + 24 + 20);
+    expect(FluvyRoomCard.layoutHeight(config({ show_name: true, readout_labels: 'none' }))).toBe(
+      96,
+    );
+    // one row whatever it lists, however it is labelled, whoever reads it: what does not hold leaves
+    const holds = {
+      found: areaContents(lounge(), 'lounge'),
+      picture: false,
+      admin: true,
+      reader: { language: 'de' },
+    };
+    const many = config({
+      readouts: ['temperature', 'humidity', 'lights', 'devices_on', 'sensor.lounge_co2'],
+      readout_labels: 'words',
+      readout_style: 'wrap',
+    });
+    expect(roomHeight(many, holds)).toBe(84);
+    expect(FluvyRoomCard.layoutHeight(many)).toBe(84);
+  });
+
+  it('says what its list says, in its order: the room’s own by their words, sensors with their own name, icon, unit and decimals', async () => {
+    const listed = await drawn({
+      readouts: [
+        'humidity',
+        { entity: 'sensor.lounge_co2', name: 'Air', icon: 'mdi:molecule-co2' },
+        'lights',
+        { entity: 'sensor.lounge_power', unit: 'kW', decimals: 2 },
+      ],
+    });
+    expect(row(listed)).toEqual({
+      columns: 4,
+      odd: false,
+      size: 's',
+      // a power's word for the plug's power ("Lounge plug power" on the lounge's card)
+      labels: ['Humidity', 'Air', 'Lights', 'Power'],
+      figures: ['43%', '640ppm', '2of 3', '0.18kW'],
+    });
+    // a word it does not know and an entry of nothing are left out; a sensor gone from the house keeps its place
+    const odd = await drawn({
+      readouts: ['co2', 'temperature', 7 as never, 'sensor.lounge_gone'],
+    });
+    expect(row(odd).figures).toEqual(['18.2°C', '—']);
+    // a room without lights says nothing of them
+    const garden = await drawn({ area: 'garten', readouts: ['lights', 'temperature'] });
+    expect(row(garden).figures).toEqual(['16.4°C']);
+    // an empty list asks for none, as no list does
+    expect(row(await drawn({ readouts: [] })).figures).toEqual(['18.2°C', '43%', '3of 4']);
+    // a word of the room's as the docs write an item, a map with `readout`
+    const mapped = await drawn({ readouts: [{ readout: 'lights' } as RoomReadout, 'humidity'] });
+    expect(row(mapped).figures).toEqual(['2of 3', '43%']);
+  });
+
+  it('stands what it lists under the photo too, the photo as it was', async () => {
+    const photo = await drawn({
+      variant: 'photo',
+      controls: 'none',
+      readouts: ['devices_on', 'sensor.lounge_co2'],
+    });
+    expect(root(photo).querySelector('.rm-hero')).not.toBeNull();
+    expect(row(photo)).toMatchObject({ columns: 2, figures: ['3of 4', '640ppm'] });
+    // a room that lists its readouts is never empty, as one asked for its tiles is not
+    const leer = await drawn({ area: 'leer', variant: 'photo', readouts: ['sensor.lounge_co2'] });
+    expect(root(leer).querySelector('.fv-empty-state')).toBeNull();
+    expect(row(leer).figures).toEqual(['640ppm']);
+  });
+
+  it('keeps one row as the card narrows: what does not hold gives way, then the last readouts leave', async () => {
+    const at = async (width: number) => row(await drawn({}, width));
+    expect(await at(266)).toMatchObject({
+      columns: 3,
+      size: 'xs',
+      labels: ['icon', 'icon', 'icon'],
+    });
+    expect((await at(211)).figures).toEqual(['18.2°', '43%', '3/4']);
+    // half a section holds two of its three, never a row of their own: under the photo they stood two and one
+    expect(await at(172)).toEqual({
+      columns: 2,
+      odd: false,
+      size: 'xs',
+      labels: ['icon', 'icon'],
+      figures: ['18.2°C', '43%'],
+    });
+    expect(await at(152)).toMatchObject({ columns: 2, odd: false, figures: ['18.2°', '43%'] });
+    // the last leave one by one: the air (54 at its smallest) holds no half of 152's 112, the two before it do
+    const air = await drawn({ readouts: ['temperature', 'humidity', 'sensor.lounge_co2'] }, 152);
+    expect(row(air)).toMatchObject({ columns: 2, odd: false, figures: ['18.2°', '43%'] });
+    // asked for their words, the words stay and fewer readouts hold them
+    expect(row(await drawn({ readout_labels: 'words' }, 328))).toMatchObject({
+      columns: 2,
+      odd: false,
+      labels: ['Temperature', 'Humidity'],
+    });
+  });
+
+  it('keeps its size and its readouts out of reach: a dash where a figure would be', async () => {
+    const away = lounge([
+      temperature('sensor.lounge_t', 'unavailable'),
+      humidity('sensor.lounge_h', 'unavailable'),
+    ]);
+    for (const width of [360, 266, 211, 172, 152]) {
+      const live = row(await drawn({}, width));
+      expect(row(await drawn({}, width, away)), `${width}`).toEqual({
+        ...live,
+        figures: ['—', '—', ...live.figures.slice(2)],
+      });
+    }
+  });
+
+  it('says so where a room has nothing to read, as tall; a room the house does not know is the empty card', async () => {
+    const leer = root(await drawn({ area: 'leer', show_name: true }));
+    expect(leer.querySelector('.am-area__stats')).toBeNull();
+    expect(leer.querySelector('.rm-strip__none')?.textContent?.trim()).toBe(
+      'Nothing in this room yet',
+    );
+    expect(leer.querySelector<HTMLElement>('.rm-strip__none')?.style.height).toBe('44px');
+    expect(leer.querySelector('.rm-strip__name')?.textContent?.trim()).toBe('Leer');
+    const bare = root(await drawn({ area: 'leer', readout_labels: 'none' }));
+    expect(bare.querySelector<HTMLElement>('.rm-strip__none')?.style.height).toBe('24px');
+    const gone = root(await drawn({ area: 'nowhere' }));
+    expect(gone.querySelector('.fv-card--empty')).not.toBeNull();
+  });
+
+  it('offers the variant, its name where it acts, its readouts’ list and labels, and nothing it does not draw', async () => {
+    const editor = async (more: Record<string, unknown>) => {
+      const element = await FluvyRoomCard.getConfigElement();
+      (element as HTMLElement & { hass: HomeAssistant }).hass = lounge();
+      return drawEditor(element, { type: 'custom:fluvy-room-card', area: 'lounge', ...more });
+    };
+    const shown = async (more: Record<string, unknown>) =>
+      shownNames(cardForm(await editor(more)).schema);
+    const variant = cardForm(await editor({})).schema.flatMap((item) =>
+      item.schema ? item.schema : [item],
+    );
+    expect(
+      (
+        variant.find((item) => item.name === 'variant')?.selector as {
+          select: { options: { value: string }[] };
+        }
+      ).select.options.map(({ value }) => value),
+    ).toEqual(['photo', 'tile', 'row', 'readouts']);
+    const strip = await shown({ variant: 'readouts' });
+    for (const name of ['show_name', 'readout_labels', 'show_climate', 'show_count', 'path'])
+      expect(strip, name).toContain(name);
+    for (const name of [
+      'controls',
+      'picture',
+      'name_position',
+      'readout_style',
+      'show_quick_actions',
+      'show_quick_states',
+      'show_arrow',
+      'tint',
+      'light_colors',
+      'show_icon',
+    ])
+      expect(strip, name).not.toContain(name);
+    // its icon beside its name, where it draws it
+    expect(await shown({ variant: 'readouts', show_name: true })).toContain('show_icon');
+    for (const other of ['photo', 'tile', 'row'])
+      expect(await shown({ variant: other }), other).not.toContain('show_name');
+    // the list where a row of readouts is drawn; the climate and the count are then the list's to say
+    expect(listTitles(await editor({ variant: 'readouts' }))).toEqual(['Readouts']);
+    expect(listTitles(await editor({ variant: 'photo' }))).toEqual(['Quick actions', 'Readouts']);
+    const listing = await shown({ variant: 'readouts', readouts: ['temperature'] });
+    expect(listing).not.toContain('show_climate');
+    expect(listing).not.toContain('show_count');
+    expect(listing).toContain('readout_labels');
+    // a tile's line keeps them
+    expect(await shown({ variant: 'tile', readouts: ['temperature'] })).toContain('show_climate');
+    // the lights it counts where a readout says how many are on
+    expect(strip).not.toContain('lights');
+    expect(await shown({ variant: 'readouts', readouts: ['lights'] })).toContain('lights');
+    expect(roomEditor.defaults(config(), lounge())).toMatchObject({ show_name: false });
+    for (const name of ['show_name', 'readouts']) expect(roomEditor.keys).toContain(name);
+    document.body.replaceChildren();
+  });
+
+  it('writes its list as the card reads it: a word, a sensor alone as its id, a sensor with what it says of its own', () => {
+    const list = roomEditor.lists.find(({ key }) => key === 'readouts')!;
+    expect(list.read!('humidity')).toEqual({ readout: 'humidity' });
+    expect(list.read!('sensor.lounge_co2')).toEqual({
+      readout: 'entity',
+      entity: 'sensor.lounge_co2',
+    });
+    expect(list.read!({ entity: 'sensor.lounge_co2', name: 'Air' })).toEqual({
+      readout: 'entity',
+      entity: 'sensor.lounge_co2',
+      name: 'Air',
+    });
+    expect(list.write!({ readout: 'lights' })).toBe('lights');
+    expect(list.write!({ readout: 'entity', entity: 'sensor.lounge_co2', name: '' })).toBe(
+      'sensor.lounge_co2',
+    );
+    expect(list.write!({ readout: 'entity', entity: 'sensor.lounge_co2', decimals: 0 })).toEqual({
+      entity: 'sensor.lounge_co2',
+      decimals: 0,
+    });
+    // a sensor's own name, icon, unit and decimals; a word of the room's carries nothing more
+    expect(shownNames(list.schemaOf!({ readout: 'entity' }))).toEqual([
+      'readout',
+      'entity',
+      'name',
+      'icon',
+      'unit',
+      'decimals',
+    ]);
+    expect(shownNames(list.schemaOf!({ readout: 'temperature' }))).toEqual(['readout']);
   });
 });

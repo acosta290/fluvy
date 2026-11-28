@@ -600,6 +600,7 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'room.quick_state_position':
     'Where the quick actions’ states stand: under their icons, the head a line taller, or beside them, the rounds wider.',
   'room.show_count': 'Says how many of the room’s devices are on.',
+  'room.show_name': 'Shows the room’s name over its readouts alone.',
   'room.slider':
     'Makes the room’s tiles their own sliders, a drag along each setting its level; a tile may say otherwise.',
   'room.show_quick_states':
@@ -865,6 +866,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'remote.custom[]': 'Keys of your own, each a command the device takes or any action.',
   'room.quick_actions[]':
     'The quick actions in the room’s head, each on a group of its devices or on one entity.',
+  'room.readouts[]':
+    'What the room’s readouts say, in this order, under its photo or alone: its own by their words, or sensors. Left out, its temperature, its humidity and its devices on.',
   'room.tiles[]': 'Tiles of the room’s entities, in this order.',
   'rooms.rooms[]':
     'The rooms, in this order; left out, every area with something to show, in the house’s order.',
@@ -1119,6 +1122,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'Thresholds of its gauge: the band its reading is in colours it, gives the round its icon and is read out by its label.',
   'room.quick_actions[].show_state':
     'Shows this quick action’s state in its round, or hides it, whatever the card says.',
+  'room.readouts[].readout':
+    'What the readout says: the room’s temperature, its humidity, how many of its lights or of its devices are on, or a sensor’s reading.',
   'rooms.rooms[].area': 'The room: its area.',
   'rooms.rooms[].humidity_entity':
     'The room’s humidity sensor, or a thermostat or a humidifier; left out, the area’s.',

@@ -19,6 +19,7 @@ import {
   valueParts,
   withMinus,
   withTextName,
+  wornFrom,
   type AreaContents,
   type ClimateKind,
   type EntityView,
@@ -63,6 +64,7 @@ import {
   type GivingFigure,
   type GivingStat,
   type ReadoutsAsk,
+  type ReadoutsRow,
   type StatLabels,
 } from '../shared/readouts.js';
 import type { CardEditor, Press } from '../shared/base.js';
@@ -74,22 +76,40 @@ import {
   type ReadoutsLayout,
   type SwitchStyle,
   type TileItem,
+  type TileReadout,
 } from '../tile/tile-card.js';
 import type { RoundsBlock, RoundSpec } from '../shared/rounds.js';
+import type { StripHost } from './strip.js';
 
 const s = strings('room');
 
-export type RoomVariant = 'photo' | 'tile' | 'row';
+export type RoomVariant = 'photo' | 'tile' | 'row' | 'readouts';
 export type RoomControls = 'rows' | 'tiles' | 'none';
 export type NamePosition = 'bottom' | 'top';
 export type ReadoutStyle = 'row' | 'wrap';
 export type ReadoutLabels = 'auto' | StatLabels;
+/** A readout the room gives of its own (#292): its climate's readings, how many of its lights or its devices are on. */
+export type RoomReading = 'temperature' | 'humidity' | 'lights' | 'devices_on';
+
+/**
+ * A sensor among a room's readouts (#292): a tile's readout (its name, the unit and the decimals it reads in) and its
+ * icon. One of the room's own is its word, alone or as `readout` (then with no entity).
+ */
+export interface RoomReadout extends TileReadout {
+  icon?: string;
+  readout?: RoomReading;
+}
 
 export interface RoomCardConfig extends FluvyCardConfig, LightColours, RoomTuning, LampSwitches {
   /** The area (its id). */
   area: string;
-  /** `photo` (default where the area has a picture, else `tile`): the picture, the readouts and the controls. `tile`: the head and the controls. `row`: a compact tile. */
+  /**
+   * `photo` (default where the area has a picture, else `tile`): the picture, the readouts and the controls. `tile`: the
+   * head and the controls. `row`: a compact tile. `readouts` (#292): its readouts alone, on the card's own surface.
+   */
   variant?: RoomVariant;
+  /** The readouts alone (`readouts`) with the room's name over them (#292). Default: off. */
+  show_name?: boolean;
   /** A picture of the room instead of the area's own. */
   picture?: string;
   /**
@@ -101,6 +121,12 @@ export interface RoomCardConfig extends FluvyCardConfig, LightColours, RoomTunin
   show_climate?: boolean;
   /** The "devices on" readout and the count in the state line (default). */
   show_count?: boolean;
+  /**
+   * What its readouts say, in order (#292): the room's own by their words (`temperature`, `humidity`, `lights`,
+   * `devices_on`), or sensors (`RoomReadout`). Default: its temperature and humidity (`show_climate`), then its devices
+   * on (`show_count`).
+   */
+  readouts?: ReadonlyArray<string | RoomReadout>;
   /**
    * The photo's readouts on one row (`row`, default), what does not hold its column giving way — the labels to their
    * icons, the figures' size, then their units — or in as many rows as their words need (`wrap`, as before 1.19).
@@ -178,6 +204,19 @@ export const loadQuickActions = (): Promise<QuickModule> =>
 
 const NO_ROUNDS: RoundsBlock = { taken: 0, template: nothing };
 
+/**
+ * The readouts alone and the readouts a person lists (#292), a chunk of their own (`room-strip`): fetched by the first
+ * room that asks for either, its first frame waiting for it; one that cannot be fetched leaves the room its photo and
+ * its readouts the room's own.
+ */
+let strip: typeof import('./strip.js') | undefined;
+const stripChunk = wornFrom(
+  () => import('./strip.js'),
+  (module) => {
+    strip = module;
+  },
+);
+
 const HERO = 160;
 /**
  * A row of readouts: the label's 16, 4 and the figure's 24; asked for without its labels, the figure alone. One figure
@@ -189,7 +228,7 @@ const READOUT_BARE = 24;
 const USUAL = 88.8;
 
 /** A reading as it can give way: degrees without their scale ("21.4°"), the degree attached. */
-const giving = (parts: ValueParts): GivingFigure => ({
+export const giving = (parts: ValueParts): GivingFigure => ({
   ...parts,
   ...(parts.unit.startsWith('°') ? { short: { value: parts.value, unit: '°', tight: true } } : {}),
 });
@@ -274,6 +313,15 @@ export function roomReading(
   return value === null ? undefined : writtenReading(hass, kind, value);
 }
 
+/** A readout as the room's row draws it: what it says (`GivingStat`) and the icon that stands for its label. */
+export type Stat = GivingStat & { readonly glyph: string };
+
+/** The readouts a room's config lists (#292), where it lists any: an empty list asks for none, as no list does. */
+export const listedReadouts = (
+  config: RoomCardConfig | undefined,
+): readonly (string | RoomReadout)[] | undefined =>
+  Array.isArray(config?.readouts) && config.readouts.length ? config.readouts : undefined;
+
 /** The labels a room's readouts may be asked for besides `auto`, which anything else is read as. */
 const LABELS: readonly ReadoutLabels[] = ['words', 'icons', 'none'];
 
@@ -282,7 +330,7 @@ const LABELS: readonly ReadoutLabels[] = ['words', 'icons', 'none'];
  * labels (what it declares and what it draws read them alike). Wrapping keeps words: labels asked as icons or none
  * have none to keep, and their figures keep to one row, giving way as the row's do.
  */
-const readoutsAsk = (config: RoomCardConfig | undefined): Required<ReadoutsAsk> => {
+export const readoutsAsk = (config: RoomCardConfig | undefined): Required<ReadoutsAsk> => {
   const labels = LABELS.find((known) => known === config?.readout_labels) ?? 'auto';
   return {
     wrap: config?.readout_style === 'wrap' && (labels === 'auto' || labels === 'words'),
@@ -315,13 +363,21 @@ export function roomHeight(config: RoomCardConfig, room?: RoomHolds): number {
   const lines = twoLines(config) ? NAME_LINE.compact : 0;
   const under = statesUnder(config) ? UNDER : 0;
   if (config.variant === 'row') return 76 + lines + under;
+  // the readouts alone (#292): their row in the card's 20, its name's 20 and 12 over it where asked
+  if (config.variant === 'readouts')
+    return (
+      40 +
+      (config.show_name ? 32 : 0) +
+      (readoutsAsk(config).labels === 'none' ? READOUT_BARE : READOUT)
+    );
   const found = room?.found;
   const climate = config.show_climate === false ? {} : (found?.climate ?? {});
   const asked = askedTiles(config)?.length;
   const empty =
     found !== undefined &&
     !holdsSomething({ entities: found.entities, climate }) &&
-    !(config.controls === 'tiles' && (asked ?? found.controls.length) > 0);
+    !(config.controls === 'tiles' && (asked ?? found.controls.length) > 0) &&
+    !listedReadouts(config);
   const hint = room?.admin && (found?.keptOut ?? 0) > 0 ? 32 : 0;
   const has = (domain: string): number =>
     found?.devices.some((id) => id.startsWith(`${domain}.`)) ? 1 : 0;
@@ -343,8 +399,8 @@ export function roomHeight(config: RoomCardConfig, room?: RoomHolds): number {
         : 16 + ROW * rows;
   const variant = config.variant ?? (config.picture || !found || room?.picture ? 'photo' : 'tile');
   if (variant === 'tile') return 20 + 44 + under + controls + 20;
-  // the readouts 20 under the hero: the climate the room reads, its count of devices on
-  const kinds = [
+  // the readouts 20 under the hero: those it lists (#292), else the climate the room reads and its count of devices on
+  const kinds = listedReadouts(config) ?? [
     ...(['temperature', 'humidity'] as const).filter((kind) => climate[kind]),
     ...(config.show_count !== false && (found?.devices.length ?? 1)
       ? (['devices_on'] as const)
@@ -352,10 +408,15 @@ export function roomHeight(config: RoomCardConfig, room?: RoomHolds): number {
   ];
   const { wrap, labels } = readoutsAsk(config);
   const reader = room?.reader;
-  // one row, where the words may give way; where they must stay, the rows they take as their reader reads them
+  // one row, where the words may give way; where they must stay, the rows they take as their reader reads them (a
+  // sensor's name is the house's to say)
   const taken =
     reader && (labels === 'words' || (wrap && labels === 'auto'))
-      ? statsRows(kinds.map((kind) => s(reader, kind)))
+      ? statsRows(
+          kinds.map((kind) =>
+            typeof kind === 'string' && !kind.includes('.') ? s(reader, kind as RoomReading) : '',
+          ),
+        )
       : 1;
   const tall = labels === 'none' ? READOUT_BARE : READOUT;
   const stats = !empty && kinds.length ? 20 + taken * tall + (taken - 1) * 16 : 0;
@@ -462,8 +523,19 @@ export class FluvyRoomCard extends FluvyTileCard {
 
   private get variant(): RoomVariant {
     const asked = this.room?.variant;
-    if (asked === 'photo' || asked === 'tile' || asked === 'row') return asked;
+    if (asked === 'photo' || asked === 'tile' || asked === 'row' || asked === 'readouts')
+      return asked;
     return this.pictureUrl() ? 'photo' : 'tile';
+  }
+
+  /** A room asked for its readouts alone, or for readouts of its own, draws its first frame once they are here (#292). */
+  protected override wearing(): Promise<void> | undefined {
+    return (
+      super.wearing() ??
+      ((this.room?.variant === 'readouts' || listedReadouts(this.room)) && !stripChunk.settled
+        ? stripChunk.fetch()
+        : undefined)
+    );
   }
 
   private pictureUrl(): string {
@@ -512,12 +584,16 @@ export class FluvyRoomCard extends FluvyTileCard {
       .map((entity) => ({ entity }));
   }
 
-  /** Whether the card would draw nothing of the room: nothing it shows, no reading it gives, no tile asked for. */
+  /**
+   * Whether the card would draw nothing of the room: nothing it shows, no reading it gives, no tile and no readout asked
+   * for (#292).
+   */
   private empty(): boolean {
     const { entities, climate } = this.contents();
     return (
       !holdsSomething({ entities, climate: this.room?.show_climate === false ? {} : climate }) &&
-      !(this.room?.controls === 'tiles' && this.tiles().length > 0)
+      !(this.room?.controls === 'tiles' && this.tiles().length > 0) &&
+      !listedReadouts(this.room)
     );
   }
 
@@ -551,7 +627,8 @@ export class FluvyRoomCard extends FluvyTileCard {
   }
 
   override getCardSize(): number {
-    return this.variant === 'row' ? 1 : this.variant === 'tile' ? 4 : 7;
+    const variant = this.variant;
+    return variant === 'row' ? 1 : variant === 'readouts' ? 2 : variant === 'tile' ? 4 : 7;
   }
   override getGridOptions(): LovelaceGridOptions {
     // a row in a third of a section left its state line no room (1.9: six, as Home Assistant's own compact cards)
@@ -660,49 +737,57 @@ export class FluvyRoomCard extends FluvyTileCard {
       : worded;
   }
 
-  private renderStats(): TemplateResult | typeof nothing {
-    const { devices: ids, on, climate: readings } = this.contents();
-    const climate = this.room?.show_climate !== false;
-    const count = this.room?.show_count !== false;
-    // each with the icon that stands for its label, its figure as a compact surface writes it where it has such a
-    // form, and the figure its kind usually writes, whose room it keeps whatever it reads (a dash out of reach, a
-    // single digit): the row is laid out by what the room shows, never by what its sensors say this minute
-    const stats: (GivingStat & { readonly glyph: string })[] = [];
-    for (const kind of ['temperature', 'humidity'] as const) {
-      const id = readings[kind];
-      if (!climate || !id) continue;
+  /**
+   * One of the room's own readouts (#292: by its word), or undefined where the room has none to give: each with the
+   * icon that stands for its label, its figure as a compact surface writes it where it has such a form, and the figure
+   * its kind usually writes, whose room it keeps whatever it reads (a dash out of reach, a single digit): the row is
+   * laid out by what the room shows, never by what its sensors say this minute.
+   */
+  private stat(kind: RoomReading): Stat | undefined {
+    const { devices, on, climate } = this.contents();
+    if (kind === 'temperature' || kind === 'humidity') {
+      const id = climate[kind];
+      if (!id) return undefined;
       const parts = this.reading(id, kind) ?? { value: '—', unit: '' };
       const usual = writtenReading(this.hass, kind, USUAL);
-      stats.push({
+      return {
         label: s(this.hass, kind),
         glyph: kind === 'temperature' ? 'thermo' : 'drop',
         ...giving(parts),
         // in the reading's own unit, where it says one
         usual: giving({ ...usual, unit: parts.unit || usual.unit }),
-      });
-    }
-    if (count && ids.length) {
-      // "3 of 7", "3/7" short; its room is the room's with every device on
-      const tally = (lit: number): GivingFigure => {
-        const value = formatNumber(this.hass, lit, { digits: 0 });
-        return {
-          value,
-          unit: s(this.hass, 'of', { count: ids.length }),
-          short: { value: `${value}/${ids.length}` },
-        };
       };
-      stats.push({
-        label: s(this.hass, 'devices_on'),
-        glyph: 'power',
-        ...tally(on),
-        usual: tally(ids.length),
-      });
     }
-    if (!stats.length) return nothing;
-    // one row while every readout holds its column: the labels give way to their icons, the figures to the smaller
-    // size and then to their short form, and only then the columns (a shorter last row takes the whole row); asked to
-    // wrap, the columns first (`readoutsRow`)
-    const row = readoutsRow(this.headFit.ruler, this.contentWidth, stats, readoutsAsk(this.room));
+    // how many of its lights or of its devices are on: "3 of 7", "3/7" short; its room is the room's with every one on
+    const ids = kind === 'lights' ? this.lights(devices) : devices;
+    if (!ids.length) return undefined;
+    const tally = (lit: number): GivingFigure => {
+      const value = formatNumber(this.hass, lit, { digits: 0 });
+      return {
+        value,
+        unit: s(this.hass, 'of', { count: ids.length }),
+        short: { value: `${value}/${ids.length}` },
+      };
+    };
+    return {
+      label: s(this.hass, kind),
+      glyph: kind === 'lights' ? 'bulb' : 'power',
+      ...tally(kind === 'lights' ? ids.filter((id) => isActive(this.entity(id))).length : on),
+      usual: tally(ids.length),
+    };
+  }
+
+  /** The readouts where it lists none: the climate the room reads, then its devices on (`show_climate`, `show_count`). */
+  private stats(): Stat[] {
+    const kinds: RoomReading[] = [
+      ...(this.room?.show_climate !== false ? (['temperature', 'humidity'] as const) : []),
+      ...(this.room?.show_count !== false ? (['devices_on'] as const) : []),
+    ];
+    return kinds.flatMap((kind) => this.stat(kind) ?? []);
+  }
+
+  /** The readouts' row as laid out (`readoutsRow`): equal columns, each readout centred in its own. */
+  private statsRow(stats: readonly Stat[], row: ReadoutsRow): TemplateResult {
     return html`<div
       class="am-area__stats ${row.odd ? 'fv-cols--odd' : ''}"
       data-align="center"
@@ -724,6 +809,39 @@ export class FluvyRoomCard extends FluvyTileCard {
         });
       })}
     </div>`;
+  }
+
+  /** What the readouts' chunk reads of the room (#292): its house and config, its name and glyph, its ruler, its parts. */
+  private stripHost(name: string, glyph: string): StripHost {
+    return {
+      hass: this.hass,
+      config: this.room,
+      name,
+      glyph,
+      ruler: this.headFit.ruler,
+      width: this.contentWidth,
+      root: this.renderRoot,
+      stat: (kind) => this.stat(kind),
+      stats: () => this.stats(),
+      row: (stats, row) => this.statsRow(stats, row),
+      cover: () => this.roomCover(name),
+    };
+  }
+
+  /**
+   * The readouts under the photo: those it lists once their chunk is here (#292), else the room's own. One row while
+   * every readout holds its column: the labels give way to their icons, the figures to the smaller size and then to
+   * their short form, and only then the columns (a shorter last row takes the whole row); asked to wrap, the columns
+   * first (`readoutsRow`).
+   */
+  private renderStats(name: string, glyph: string): TemplateResult | typeof nothing {
+    const stats =
+      strip && listedReadouts(this.room) ? strip.listed(this.stripHost(name, glyph)) : this.stats();
+    if (!stats.length) return nothing;
+    return this.statsRow(
+      stats,
+      readoutsRow(this.headFit.ruler, this.contentWidth, stats, readoutsAsk(this.room)),
+    );
   }
 
   /** The category rows: the lights, the climate, the media, then every device (its page reaches the rest). */
@@ -932,6 +1050,9 @@ export class FluvyRoomCard extends FluvyTileCard {
     const to = this.destination();
     const { onTap, onHold } = this.roomActions();
 
+    // the readouts alone (#292), drawn by their chunk
+    if (variant === 'readouts' && strip) return strip.drawn(this.stripHost(name, glyph));
+
     if (variant === 'row') {
       // the words have the tile less its 16 px sides, and less its circle and gap where it keeps one (128 and wider:
       // tiles.css); the quick actions end the row where the name keeps what it needs
@@ -1003,7 +1124,7 @@ export class FluvyRoomCard extends FluvyTileCard {
 
     return html`<article class="fv-card am-card am-card--area" data-card>
       ${this.renderHero(name, glyph)}
-      ${empty ? this.renderNothing() : html`${this.renderStats()} ${this.renderControls()}`}
+      ${empty ? this.renderNothing() : html`${this.renderStats(name, glyph)} ${this.renderControls()}`}
     </article>`;
   }
 

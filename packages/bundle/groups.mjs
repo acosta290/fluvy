@@ -426,6 +426,13 @@ const LIGHTS_COLOUR = /\/packages\/cards\/src\/lights\/sheet\//;
 const LIGHTS_ROWS = /\/packages\/cards\/src\/lights\/rows\.ts/;
 
 /**
+ * What 1.27 gave the Room card (#292: its readouts alone as a strip of their own, the room's name over them, the
+ * readouts a person lists and their sheet): fetched by the first room asked for any of it, its first frame waiting
+ * for it; a dashboard whose rooms ask for none never pays for it.
+ */
+const ROOM_STRIP = /\/packages\/cards\/src\/room\/strip\.ts/;
+
+/**
  * What the greeting draws beyond its words (1.26, #260: its date and its weather as buttons of their own, a line of
  * quick actions under it, and their sheet): fetched by the first greeting whose config asks for any of it. The
  * greeting itself is core's, the first thing a dashboard paints, and never waits for it; its rounds are the quick
@@ -690,6 +697,7 @@ export const GROUPS = [
   { name: 'items', test: ITEMS },
   { name: 'lights-colour', test: LIGHTS_COLOUR },
   { name: 'lights-rows', test: LIGHTS_ROWS },
+  { name: 'room-strip', test: ROOM_STRIP },
   { name: 'hello-more', test: HELLO_MORE },
   { name: 'fold', test: FOLD },
   { name: 'light-colour', test: LIGHT_COLOUR },

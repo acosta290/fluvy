@@ -20690,7 +20690,8 @@
         "values": [
           "photo",
           "tile",
-          "row"
+          "row",
+          "readouts"
         ],
         "default": "tile"
       },
@@ -20706,6 +20707,12 @@
           "area": "rm_living",
           "path": "/fluvy-auto/room-rm_living",
           "variant": "row"
+        },
+        "readouts": {
+          "type": "custom:fluvy-room-card",
+          "area": "rm_living",
+          "path": "/fluvy-auto/room-rm_living",
+          "variant": "readouts"
         }
       },
       "layout_pictures": {
@@ -20720,6 +20727,12 @@
           "dark": "images/cards/room.row-dark.webp",
           "width": 784,
           "height": 216
+        },
+        "readouts": {
+          "light": "images/cards/room.readouts-light.webp",
+          "dark": "images/cards/room.readouts-dark.webp",
+          "width": 784,
+          "height": 232
         }
       },
       "keys": [
@@ -20763,7 +20776,8 @@
           "values": {
             "photo": "Photo",
             "tile": "Tile",
-            "row": "Row"
+            "row": "Row",
+            "readouts": "Readouts"
           }
         },
         {
@@ -20777,6 +20791,13 @@
             "tiles": "Tiles",
             "none": "None"
           }
+        },
+        {
+          "key": "show_name",
+          "label": "Show the name",
+          "does": "Shows the room’s name over its readouts alone.",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "name_position",
@@ -21454,6 +21475,77 @@
               "helper": "A tap waits a moment to tell it from a double tap",
               "type": "action",
               "default": "none"
+            }
+          ]
+        },
+        {
+          "key": "readouts",
+          "label": "Readouts",
+          "does": "What the room’s readouts say, in this order, under its photo or alone: its own by their words, or sensors. Left out, its temperature, its humidity and its devices on.",
+          "id": "readout",
+          "item": [
+            {
+              "key": "readout",
+              "label": "Show",
+              "does": "What the readout says: the room’s temperature, its humidity, how many of its lights or of its devices are on, or a sensor’s reading.",
+              "type": "choice",
+              "values": {
+                "temperature": "Temperature",
+                "humidity": "Humidity",
+                "lights": "Lights",
+                "devices_on": "Devices on",
+                "entity": "Entity"
+              }
+            },
+            {
+              "key": "entity",
+              "label": "Entity",
+              "does": "The entity the item shows.",
+              "type": "entity (sensor, binary_sensor)"
+            },
+            {
+              "key": "name",
+              "label": "Name",
+              "does": "The item’s own name, in place of the one the card would give it.",
+              "type": "name"
+            },
+            {
+              "key": "icon",
+              "label": "Icon",
+              "does": "The item’s own icon, in place of the one the card would give it.",
+              "type": "icon"
+            },
+            {
+              "key": "unit",
+              "label": "Unit",
+              "does": "The unit the figure is written in.",
+              "type": "choice or text",
+              "values": {
+                "auto": "Automatic",
+                "W": "W",
+                "kW": "kW",
+                "MW": "MW",
+                "Wh": "Wh",
+                "kWh": "kWh",
+                "MWh": "MWh",
+                "L": "L",
+                "m³": "m³",
+                "gal": "gal",
+                "ft³": "ft³"
+              }
+            },
+            {
+              "key": "decimals",
+              "label": "Decimals",
+              "does": "How many decimals the figure has.",
+              "type": "choice",
+              "values": {
+                "0": "0",
+                "1": "1",
+                "2": "2",
+                "3": "3",
+                "auto": "Automatic"
+              }
             }
           ]
         }

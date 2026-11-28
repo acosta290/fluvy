@@ -1028,6 +1028,24 @@ sheet asked for no dial draws its control with it too (§ Details sheets).
   drawn or not. Under their glyphs every round stands at the block's top, the glyphs on one line, and the row and the
   head are 20 taller whatever the width draws (96, 64: the config's, as the photo's foot is, where the keys' feet
   stand on the name pill's, 16 from the foot); beside, nothing moves.
+- **The readouts alone (1.27, #292).** `variant: readouts` is the photo's row of readouts on the card's own surface,
+  nothing else: no picture, no pill, no rows, no quick actions — the card's 20 all round and the row's 44 (24 without
+  labels), 84 in all, as the reporter's phone, wall tablet and Nest Hub asked. The card is the room's button (its tap,
+  hold and double tap, where it opens as ever; pressed as a tile is), named after the room for a screen reader.
+  `show_name` (off by default) stands the room's name over the row: its glyph 16 in the accent, as the pill's, 8 before
+  the name in 14/600 on a 20 line, 12 over the labels (116 in all); the glyph gives way first where both do not hold
+  the line, then the name to its ellipsis, and `show_icon: never` keeps it off. The row gives way as the photo's does
+  (the labels to their icons, the figures to 16, then to their short form), and past that **the last readouts leave**,
+  one by one, never a row of their own nor a cut figure: half a section holds the temperature and the humidity of the
+  three. A room with nothing to read says so in the empty ink where the row would be, as tall. Out of reach, a dash in
+  each figure's place, the row as it was.
+- **What the readouts say (1.27, #292).** `readouts` lists them in an order of one's own, under the photo and alone:
+  the room's own by their words — `temperature`, `humidity`, `lights` (how many of its lights are on, "2 of 3", the
+  bulb), `devices_on` — and sensors, each with its own name, icon, unit and decimals, named as a tile's readout is
+  (a power's word, "CO₂" for "Living room CO₂" on the living room's card) with its entity's icon where it names none.
+  A word of the room's it cannot give (no lights) is left out; a sensor gone from the house keeps its place, a dash.
+  Without a list, the climate and the count as ever (`show_climate`, `show_count`, which the editor leaves to the list
+  once there is one). A room that lists its readouts is never empty, as one asked for its tiles is not.
 
 ## Map
 

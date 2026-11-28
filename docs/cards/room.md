@@ -27,6 +27,10 @@ The picture above, on the demo house: put your own entities in place of its.
 <td align="center" valign="top" width="50%"><code>variant: tile</code><br><a href="https://acosta290.github.io/fluvy/?card=room&amp;layout=tile"><picture><source media="(prefers-color-scheme: dark)" srcset="../images/cards/room.tile-dark.webp"><img src="../images/cards/room.tile-light.webp" width="392" alt="The Room card in its tile layout"></picture></a></td>
 <td align="center" valign="top" width="50%"><code>variant: row</code><br><a href="https://acosta290.github.io/fluvy/?card=room&amp;layout=row"><picture><source media="(prefers-color-scheme: dark)" srcset="../images/cards/room.row-dark.webp"><img src="../images/cards/room.row-light.webp" width="392" alt="The Room card in its row layout"></picture></a></td>
 </tr></tbody>
+<tbody><tr>
+<td align="center" valign="top" width="50%"><code>variant: readouts</code><br><a href="https://acosta290.github.io/fluvy/?card=room&amp;layout=readouts"><picture><source media="(prefers-color-scheme: dark)" srcset="../images/cards/room.readouts-dark.webp"><img src="../images/cards/room.readouts-light.webp" width="392" alt="The Room card in its readouts layout"></picture></a></td>
+<td align="center" valign="top" width="50%"></td>
+</tr></tbody>
 </table>
 
 ## All options
@@ -42,6 +46,7 @@ controls: rows
 name_position: bottom
 show_climate: true
 show_count: true
+# readouts:
 readout_style: row
 readout_labels: auto
 show_quick_actions: true
@@ -85,8 +90,9 @@ lamp_switches: false
 | `area` | **required** | Limits the card to the entities of this area. |
 | `name` |  | The name the card shows, in place of the entity’s own. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
-| `variant` | `tile` | The card’s layout. `photo` · `tile` · `row`. |
+| `variant` | `tile` | The card’s layout. `photo` · `tile` · `row` · `readouts`. |
 | `controls` | `rows` | Draws the room’s controls as rows, as tiles, or not at all. `rows` · `tiles` · `none`. |
+| `show_name` | `false` | Shows the room’s name over its readouts alone. |
 | `name_position` | `bottom` | Where the photo carries the room’s name: at its foot, or at its top. `bottom` (At the bottom) · `top` (At the top). |
 | `show_climate` | `true` | Shows the room’s temperature and humidity. |
 | `show_count` | `true` | Says how many of the room’s devices are on. |
@@ -114,6 +120,7 @@ lamp_switches: false
 | `light_whites` | `temperature` | Draws a lit white by its colour temperature, or as the palette’s light. `palette` (The theme’s light) · `temperature` (The bulb’s white). |
 | [`tiles`](#tiles) |  | Tiles of the room’s entities, in this order. A list: [its items](#tiles). |
 | [`quick_actions`](#quick_actions) |  | The quick actions in the room’s head, each on a group of its devices or on one entity. A list: [its items](#quick_actions). |
+| [`readouts`](#readouts) |  | What the room’s readouts say, in this order, under its photo or alone: its own by their words, or sensors. Left out, its temperature, its humidity and its devices on. A list: [its items](#readouts). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
@@ -194,6 +201,19 @@ An item is a map with `group` and any of these fields.
 | `hold_action` | What a long press on the item does. |
 | `double_tap_action` | What two taps on the item do. |
 
+### `readouts`
+
+An item is a map with `readout` and any of these fields.
+
+| Field | What it does |
+| --- | --- |
+| `readout` | What the readout says: the room’s temperature, its humidity, how many of its lights or of its devices are on, or a sensor’s reading. `temperature` · `humidity` · `lights` · `devices_on` · `entity`. |
+| `entity` | The entity the item shows. A `sensor` or `binary_sensor`. |
+| `name` | The item’s own name, in place of the one the card would give it. |
+| `icon` | The item’s own icon, in place of the one the card would give it. |
+| `unit` | The unit the figure is written in. `auto` · `W` · `kW` · `MW` · `Wh` · `kWh` · `MWh` · `L` · `m³` · `gal` · `ft³`, or your own. |
+| `decimals` | How many decimals the figure has. `auto` · `0` · `1` · `2` · `3`. |
+
 ## Guide
 
 The room card draws a room from its `area`: its lights, powered switches, fans, covers, players, thermostats and
@@ -263,6 +283,26 @@ strategy:
     kitchen:
       exclude: [switch.dishwasher_*]
       name_position: bottom # this room
+```
+
+### The readouts alone
+
+`variant: readouts` draws the room's readouts on their own, without its picture or its name: a card as tall as their
+row, for a phone, a wall tablet or a grid of rooms. A tap opens the room as ever. Where a narrow card cannot hold them
+all, the last ones leave.
+
+```yaml
+type: custom:fluvy-room-card
+area: living_room
+variant: readouts
+show_name: true # the room's name over them
+readouts:       # what they say, in order, under the photo too
+  - temperature
+  - humidity
+  - lights      # how many are on; devices_on counts every device
+  - entity: sensor.living_room_co2
+    name: CO₂
+    icon: mdi:molecule-co2
 ```
 
 <details>

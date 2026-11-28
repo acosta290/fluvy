@@ -39,6 +39,7 @@ import {
   nameIconFields,
   nameLinesField,
   numberField,
+  numberFields,
   onlyWhen,
   readoutsLayoutField,
   selectField,
@@ -51,12 +52,14 @@ import {
   thresholdsField,
   tintField,
   toneField,
+  unitChoicesOf,
 } from '../shared/form.js';
 import { ACTIONS_BASE, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
 import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { lists as tilesLists } from '../tiles/tiles-editor.js';
 import { ruled } from '../tile/tile-card.js';
 import { roomLights, type RoomCardConfig } from './room-card.js';
+import { READINGS } from './strip.js';
 import { ROUND_GROUPS, roundEntry } from '../shared/rounds.js';
 import { defaultGroups } from './quick-actions.js';
 import words from '@fluvy/core/locales/en/room-editor.json';
@@ -66,9 +69,12 @@ addEnglish(words);
 
 /** The room card's editor: fetched by its `editor()` the first time the card is edited, never by a dashboard. */
 
-/** Whether the room draws what its editor offers under its head or hero (its form's data): a row draws none of it. */
+/**
+ * Whether the room draws what its editor offers under its head or hero (its form's data): a row and the readouts alone
+ * draw none of it.
+ */
 const drawsControls = ({ variant }: Readonly<Record<string, unknown>>): boolean =>
-  variant !== 'row';
+  variant !== 'row' && variant !== 'readouts';
 
 /** …its tiles (`controls: tiles`), and their colour at rest with them. */
 const drawsTiles = (form: Readonly<Record<string, unknown>>): boolean =>
@@ -79,8 +85,8 @@ const drawsLights = (form: Readonly<Record<string, unknown>>): boolean =>
   drawsControls(form) && form['controls'] !== 'none';
 
 /** …its category rows. */
-const drawsRows = ({ variant, controls }: Readonly<Record<string, unknown>>): boolean =>
-  variant !== 'row' && (controls ?? 'rows') === 'rows';
+const drawsRows = (form: Readonly<Record<string, unknown>>): boolean =>
+  drawsControls(form) && (form['controls'] ?? 'rows') === 'rows';
 
 /**
  * …a thermostat that may say what it is doing: its climate row's, or a tile's of its own (a climate or a humidifier).
@@ -92,9 +98,11 @@ const holdsThermostat = (form: Readonly<Record<string, unknown>>, hass?: HomeAss
         .length > 0
     : drawsTiles(form) && idsOf(listed(form, 'tiles')).some(acts);
 
-/** …its quick actions. */
-const drawsQuick = ({ show_quick_actions: shown }: Readonly<Record<string, unknown>>): boolean =>
-  shown !== false;
+/** …its quick actions: every variant but the readouts alone. */
+const drawsQuick = ({
+  variant,
+  show_quick_actions: shown,
+}: Readonly<Record<string, unknown>>): boolean => variant !== 'readouts' && shown !== false;
 
 /**
  * What a card's quick actions say of their state, and where (#205), on every card that draws them: every one's
@@ -126,12 +134,34 @@ export const quickStateFields = (
 const drawsArrows = (form: Readonly<Record<string, unknown>>): boolean =>
   form['variant'] === 'tile' || drawsRows(form);
 
-/** The photo alone carries the name's pill, a picture and the readouts. */
+/** The photo alone carries the name's pill and a picture. */
 const isPhoto = ({ variant }: Readonly<Record<string, unknown>>): boolean => variant === 'photo';
 
-/** …its readouts, while it shows the climate or the count: how they are laid out and labelled. */
+/** The readouts alone (#292), which may carry the room's name. */
+const isStrip = ({ variant }: Readonly<Record<string, unknown>>): boolean => variant === 'readouts';
+
+/** …a row of readouts: the photo's, and the readouts alone. */
+const drawsStrip = (form: Readonly<Record<string, unknown>>): boolean =>
+  isPhoto(form) || isStrip(form);
+
+/** …which says what its list says (#292), where it lists any: the climate and the count are then the list's to say. */
+const listsReadouts = (form: Readonly<Record<string, unknown>>): boolean =>
+  drawsStrip(form) && listed(form, 'readouts').length > 0;
+
+/** …its readouts, while it lists some or shows the climate or the count: how they are laid out and labelled. */
 const drawsReadouts = (form: Readonly<Record<string, unknown>>): boolean =>
-  isPhoto(form) && (form['show_climate'] !== false || form['show_count'] !== false);
+  drawsStrip(form) &&
+  (listsReadouts(form) || form['show_climate'] !== false || form['show_count'] !== false);
+
+/** …its lights: in its rows, its quick actions, or a readout of how many are on (#292). */
+const countsLights = (form: Readonly<Record<string, unknown>>): boolean =>
+  drawsRows(form) ||
+  drawsQuick(form) ||
+  (drawsStrip(form) &&
+    listed(form, 'readouts').some(
+      (entry) =>
+        entry === 'lights' || (entry as { readout?: unknown } | null)?.readout === 'lights',
+    ));
 
 /** …with words over their figures, which a wrapped row keeps (icons or none keep to one row). */
 const keepsWords = ({ readout_labels: labels }: Readonly<Record<string, unknown>>): boolean =>
@@ -165,10 +195,12 @@ export const base: readonly BaseKey[] = [
 export const keys = configKeys<RoomCardConfig>()([
   'area',
   'variant',
+  'show_name',
   'picture',
   'name_position',
   'show_climate',
   'show_count',
+  'readouts',
   'readout_style',
   'readout_labels',
   'show_quick_actions',
@@ -194,6 +226,57 @@ export const keys = configKeys<RoomCardConfig>()([
   'light_colors',
   'light_whites',
 ]);
+
+/** What a readout says (#292): one of the room's own, by its word, or a sensor's. */
+const readoutField = choiceField('readout', [
+  ...READINGS.map((word) => [word, `room.${word}` as MessageKey] as const),
+  ['entity', 'editor.entity'],
+]);
+/** A sensor's readout: the sensor, its own name and icon, the unit and the decimals its figure reads in. */
+const SENSOR_DOMAINS = ['sensor', 'binary_sensor'];
+const SENSOR_READOUT: readonly HaFormSchemaItem[] = [
+  readoutField,
+  entityField(SENSOR_DOMAINS, 'entity', false),
+  nameIconFields(),
+  numberFields(),
+];
+/** One of the room's own: its word alone. */
+const ROOM_READOUT: readonly HaFormSchemaItem[] = [readoutField];
+
+/**
+ * The readouts its row says, in order (#292): each one of the room's own by its word, or a sensor with its own name,
+ * icon, unit and decimals — written back as the card reads them, a word or a sensor alone as itself.
+ */
+const readoutsList: RowsListSpec = {
+  key: 'readouts',
+  idKey: 'readout',
+  also: ['entity'],
+  title: 'editor.readouts',
+  keys: ['readout', 'entity', 'name', 'icon', 'unit', 'decimals'],
+  picker: readoutField,
+  computeLabel: (schema) =>
+    schema.name === 'readout' ? editorWord('editor.show_when') : undefined,
+  read: (raw) =>
+    typeof raw === 'string'
+      ? READINGS.includes(raw)
+        ? { readout: raw }
+        : { readout: 'entity', entity: raw }
+      : typeof raw === 'object' && raw !== null
+        ? { readout: 'entity', ...raw }
+        : null,
+  write: ({ readout, entity, ...own }) => {
+    if (readout !== 'entity') return String(readout);
+    const kept = Object.fromEntries(
+      Object.entries(own).filter(([, value]) => value !== undefined && value !== ''),
+    );
+    if (typeof entity !== 'string' || !entity) return { readout };
+    return Object.keys(kept).length ? { entity, ...kept } : entity;
+  },
+  schema: SENSOR_READOUT,
+  schemaOf: (item) => (item['readout'] === 'entity' ? SENSOR_READOUT : ROOM_READOUT),
+  choices: unitChoicesOf,
+  when: drawsStrip,
+};
 
 /** What a quick action stands for: one of the room's sets, by its word, or an entity. */
 const groupField = choiceField('group', [
@@ -484,6 +567,7 @@ export const lists: readonly RowsListSpec[] = [
     when: drawsTiles,
   },
   roundsList('quick_actions', 'room-editor.quick_actions', drawsQuick, true),
+  readoutsList,
 ];
 
 /**
@@ -536,6 +620,7 @@ export const defaults: EditorDefaults = (config, hass) => {
   const lights = roomLights(config as RoomCardConfig, devices);
   return {
     variant: config['picture'] || area?.picture ? 'photo' : 'tile',
+    show_name: false,
     controls: 'rows',
     name_position: 'bottom',
     name_lines: '1',
@@ -568,10 +653,18 @@ export function getConfigForm(): LovelaceConfigForm {
     schema: [
       areaField(),
       fieldRow(textField('name'), iconField()),
-      showIconField(),
+      // the readouts alone draw the room's icon beside its name, where they show it
+      onlyWhen((form) => !isStrip(form) || form['show_name'] === true, showIconField()),
       fieldRow(
-        selectField('variant', ['photo', 'tile', 'row']),
+        choiceField('variant', [
+          ['photo', 'option.photo'],
+          ['tile', 'option.tile'],
+          ['row', 'option.row'],
+          ['readouts', 'editor.readouts'],
+        ]),
         onlyWhen(drawsControls, selectField('controls', ['rows', 'tiles', 'none'])),
+        // the readouts alone: the room's name over them (#292)
+        onlyWhen(isStrip, boolField('show_name')),
       ),
       // where the photo carries the name (#159): at its foot beside the quick actions, or at its top
       onlyWhen(
@@ -581,11 +674,18 @@ export function getConfigForm(): LovelaceConfigForm {
           ['top', 'room-editor.top'],
         ]),
       ),
-      fieldRow(boolField('show_climate'), boolField('show_count')),
-      // the photo's readouts: on one row or wrapped (words alone wrap), and what stands over their figures
+      // the readouts the room shows where it lists none, and its line's
+      onlyWhen(
+        (form) => !listsReadouts(form),
+        fieldRow(boolField('show_climate'), boolField('show_count')),
+      ),
+      // the readouts its row says, edited item by item (the rows editor takes the list out of the form)
+      { name: 'readouts', selector: { object: {} } },
+      // the photo's readouts: on one row or wrapped (words alone wrap; the readouts alone keep one row), and what stands
+      // over their figures
       fieldRow(
         onlyWhen(
-          (form) => drawsReadouts(form) && keepsWords(form),
+          (form) => isPhoto(form) && drawsReadouts(form) && keepsWords(form),
           choiceField('readout_style', [
             ['row', 'room-editor.one_row'],
             ['wrap', 'room-editor.several_rows'],
@@ -601,7 +701,10 @@ export function getConfigForm(): LovelaceConfigForm {
           ]),
         ),
       ),
-      fieldRow(boolField('show_quick_actions'), onlyWhen(drawsArrows, boolField('show_arrow'))),
+      fieldRow(
+        onlyWhen((form) => !isStrip(form), boolField('show_quick_actions')),
+        onlyWhen(drawsArrows, boolField('show_arrow')),
+      ),
       // what the quick actions say of their state, and where (#205)
       ...quickStateFields(drawsQuick),
       // its climate row and its thermostats' tiles say what they are doing, where they said their mode
@@ -610,13 +713,13 @@ export function getConfigForm(): LovelaceConfigForm {
       { name: 'quick_actions', selector: { object: {} } },
       // a picture is the photo's alone (the default where the room has one)
       fieldRow(onlyWhen(isPhoto, textField('picture')), textField('path')),
-      // the lights its row and its lights' round count and switch: a lamp on a plug among them
-      onlyWhen((form) => drawsRows(form) || drawsQuick(form), {
+      // the lights its row, its lights' round and its lights' readout count and switch: a lamp on a plug among them
+      onlyWhen(countsLights, {
         ...entitiesField('lights', ['light', 'switch']),
         helper: 'room-editor.lights_help',
       }),
       // …or, where it lists none, the room's lamps on plugs among them by their names (#219)
-      onlyWhen((form) => (drawsRows(form) || drawsQuick(form)) && !listed(form, 'lights').length, {
+      onlyWhen((form) => countsLights(form) && !listed(form, 'lights').length, {
         ...boolField('lamp_switches'),
         helper: 'editor.lamp_switches_help',
       }),

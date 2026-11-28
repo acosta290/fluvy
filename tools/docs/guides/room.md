@@ -66,3 +66,23 @@ strategy:
       exclude: [switch.dishwasher_*]
       name_position: bottom # this room
 ```
+
+### The readouts alone
+
+`variant: readouts` draws the room's readouts on their own, without its picture or its name: a card as tall as their
+row, for a phone, a wall tablet or a grid of rooms. A tap opens the room as ever. Where a narrow card cannot hold them
+all, the last ones leave.
+
+```yaml
+type: custom:fluvy-room-card
+area: living_room
+variant: readouts
+show_name: true # the room's name over them
+readouts:       # what they say, in order, under the photo too
+  - temperature
+  - humidity
+  - lights      # how many are on; devices_on counts every device
+  - entity: sensor.living_room_co2
+    name: CO₂
+    icon: mdi:molecule-co2
+```

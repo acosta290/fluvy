@@ -479,6 +479,11 @@
     "width": 784,
     "height": 216
   },
+  "room.readouts": {
+    "example": "272c7bd9be65",
+    "width": 784,
+    "height": 232
+  },
   "rooms": {
     "example": "228adabf41b4",
     "width": 784,
