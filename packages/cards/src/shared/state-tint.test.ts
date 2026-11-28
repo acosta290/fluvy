@@ -11,10 +11,11 @@ import { stateLook, tintOf } from './state-tint.js';
 
 /** A card's colours as a stub: a colour of the person's own is its key, a wash its source and level, an edge its source. */
 const accents = {
-  item: (choice: unknown) =>
+  pick: (choice: unknown) =>
     typeof choice === 'string' && /^#[0-9a-f]{6}$|^indigo$/i.test(choice)
       ? `own-${choice}`
       : undefined,
+  item: (choice: unknown) => accents.pick(choice),
   lit: (source: string, level: number) => `${source}-${Math.round(level * 100)}`,
   edge: (source: string) => source,
 };
@@ -120,6 +121,23 @@ describe('what a card wears of its tone', () => {
   it('wears a colour of the person’s own as its source', () => {
     const own = { tone: 'accent' as const, accent: 'own-#2a9d8f' };
     expect(tintOf(accents, { tint: 'on', tint_style: 'edge' }, own, true).edge).toBe('own-#2a9d8f');
+  });
+
+  it('wears the card’s own colour for its accent, which it stands in for inside the card (#287)', () => {
+    const accent = { tone: 'accent' as const };
+    expect(tintOf(accents, { tint: 'on', color: 'indigo' }, accent, true).surface).toBe(
+      `own-indigo-${Math.round(LIT_FLOOR * 100)}`,
+    );
+    expect(
+      tintOf(accents, { tint: 'on', tint_style: 'edge', color: '#2a9d8f' }, accent, true).edge,
+    ).toBe('own-#2a9d8f');
+    // a domain's tone and a status stay theirs, and a card without a colour of its own wears the palette's accent
+    expect(tintOf(accents, { tint: 'on', color: 'indigo' }, warning, true).surface).toBe(
+      `warning-${Math.round(LIT_FLOOR * 100)}`,
+    );
+    expect(tintOf(accents, { tint: 'on' }, accent, true).surface).toBe(
+      `accent-${Math.round(LIT_FLOOR * 100)}`,
+    );
   });
 
   it('is the house’s where the card says none, the card’s own winning', () => {

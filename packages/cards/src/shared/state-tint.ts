@@ -40,6 +40,7 @@ export interface StateTintConfig extends TintConfig {
 
 /** What a card's colours are asked (`FluvyCard.accents`). */
 interface Accents {
+  pick(choice: unknown): string | undefined;
   item(choice: unknown): string | undefined;
   lit(source: string, level: number): string;
   edge(source: string): string;
@@ -93,10 +94,12 @@ export interface Tinted {
  * devices' default, fluvy's settings; a card of another kind hands its own). The tone shows while what it says is
  * `active`, and at rest too where asked (`always`); the neutral has no colour to show, and a card out of reach keeps
  * its skin. A wash is lit while active and quiet at rest (`litSurface`), where the card's own `card_color` is its rest.
+ * The accent is the card's own `color` where it has one (1.27, #287: it stands in for the accent inside the card, so
+ * its wash and its edge are of it, and what is chosen in it steps off its own wash).
  */
 export function tintOf(
   accents: Accents,
-  config: (TintConfig & { readonly card_color?: unknown }) | undefined,
+  config: (TintConfig & { readonly card_color?: unknown; readonly color?: unknown }) | undefined,
   { tone, accent }: ToneLook,
   active: boolean,
   house: HouseTint = tintDefaults(),
@@ -105,7 +108,7 @@ export function tintOf(
   const style = config?.tint_style ?? house.style;
   const shown =
     tone !== 'neutral' && tone !== 'off' && (tint === 'always' || (tint === 'on' && active));
-  const source = accent ?? tone;
+  const source = accent ?? (tone === 'accent' ? accents.pick(config?.color) : undefined) ?? tone;
   const wash = shown && style === 'wash' && (active || !config?.card_color);
   return {
     cls: tint === 'off' ? '' : wash ? 'fv-tint is-glow' : 'fv-tint',
@@ -125,6 +128,6 @@ const READING_TINT: HouseTint = { tint: 'off', style: 'wash' };
  */
 export const bandTint = (
   accents: Accents,
-  config: (TintConfig & { readonly card_color?: unknown }) | undefined,
+  config: (TintConfig & { readonly card_color?: unknown; readonly color?: unknown }) | undefined,
   band: ToneLook | undefined,
 ): Tinted => tintOf(accents, config, band ?? { tone: 'neutral' }, true, READING_TINT);
