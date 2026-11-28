@@ -408,40 +408,57 @@ describe('the Chart card’s height at a 360 column', () => {
     expect(card.getCardSize()).toBe(9);
   });
 
-  it('fills a cell of the rows the Layout tab fixed, where no plot_height is written', async () => {
-    // the observers watching the cards, told of a cell's box as a browser tells them (happy-dom's never are)
-    const told: ResizeObserverCallback[] = [];
+  it('draws its chart to the room its row gives it where it is as tall as its row, and back as the row shrinks (#276, on #285)', async () => {
+    // the observers watching the card and its chart, told of a box as a browser tells them (happy-dom's never are)
+    const watching: Array<readonly [ResizeObserverCallback, Element]> = [];
     vi.stubGlobal(
       'ResizeObserver',
       class {
         constructor(private readonly callback: ResizeObserverCallback) {}
-        observe() {
-          told.push(this.callback);
+        observe(target: Element) {
+          watching.push([this.callback, target]);
         }
         unobserve() {}
         disconnect() {}
       },
     );
-    const cell = async (config: Record<string, unknown>): Promise<string | undefined> => {
-      told.length = 0;
-      const card = await draw({ series: ['sensor.temperature'], ...config });
-      for (const callback of told)
-        callback(
-          [
-            {
-              target: card,
-              contentRect: { width: 360, height: 480 },
-            } as unknown as ResizeObserverEntry,
-          ],
-          {} as ResizeObserver,
-        );
+    /** The chart's element laid out `laid` tall (a row's room, interaction.css): the height it asks, and it drawn. */
+    const laidOut = async (card: Inner, laid: number) => {
+      const chart = root(card).querySelector<HTMLElement>('.ch-chart')!;
+      for (const [callback, target] of watching)
+        if (target === chart)
+          callback(
+            [
+              {
+                target,
+                contentRect: { width: 320, height: laid },
+              } as unknown as ResizeObserverEntry,
+            ],
+            {} as ResizeObserver,
+          );
       await card.updateComplete;
-      return root(card).querySelector<HTMLElement>('.ch-chart')?.style.height;
+      return [
+        chart.style.height,
+        root(card).querySelector('.ch-chart > svg')?.getAttribute('height'),
+      ];
     };
-    // a 480 cell: the card's 320 leaves the chart its 120 and 160 more
-    expect(await cell({ grid_options: { rows: 8 } })).toBe('280px');
-    expect(await cell({ grid_options: { rows: 8 }, plot_height: 200 })).toBe('200px');
-    expect(await cell({ grid_options: { rows: 'auto' } })).toBe('120px');
+    const card = await draw({ series: ['sensor.temperature'], stretch: true });
+    // its own 120, drawn so, until its row gives it more
+    expect(await laidOut(card, 120)).toEqual(['120px', '120']);
+    // a row of 480: 160 more, drawn to it in whole fours, its element asking its own height still (what it draws in
+    // the room never makes the row taller)
+    expect(await laidOut(card, 280)).toEqual(['120px', '280']);
+    expect(await laidOut(card, 290)).toEqual(['120px', '288']);
+    // the row shrinks: so does the chart, to its own at the least
+    expect(await laidOut(card, 200)).toEqual(['120px', '200']);
+    expect(await laidOut(card, 120)).toEqual(['120px', '120']);
+    // a plot_height of its own is the floor the row's room is given on top of
+    const high = await draw({ series: ['sensor.temperature'], stretch: true, plot_height: 200 });
+    expect(await laidOut(high, 360)).toEqual(['200px', '360']);
+    // a cell of fixed rows no longer stretches the card by itself: #285's fill is `stretch`'s
+    const rows = await draw({ series: ['sensor.temperature'], grid_options: { rows: 8 } });
+    expect(rows.style.height).toBe('');
+    expect(await laidOut(rows, 120)).toEqual(['120px', '120']);
   });
 });
 

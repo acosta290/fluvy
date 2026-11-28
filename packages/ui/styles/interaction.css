@@ -36,6 +36,28 @@
   height: 100%;
 }
 
+/* a card as tall as its row in a section of Home Assistant's grid (`stretch`, 1.27, #276; core marks it): its surface
+   reaches its cell's foot and what it holds stands where it stood, but for a part that takes the room (`data-grow`: a
+   chart's plot, a picture, a map), its card then a column; never shorter than what it holds, in a cell of fixed rows
+   too, and what a part draws in the room never makes the row taller (its own height is its flex basis) */
+:host([stretch]) {
+  height: 100%;
+}
+
+:host([stretch]) :is(.fv-card, .fv-tile) {
+  min-height: 100%;
+  align-content: start;
+}
+
+:host([stretch]) .fv-card:has(> [data-grow]) {
+  display: flex;
+  flex-direction: column;
+}
+
+:host([stretch]) [data-grow] {
+  flex-grow: 1;
+}
+
 /* ---------- entrance ---------- */
 @keyframes fv-enter {
   from {

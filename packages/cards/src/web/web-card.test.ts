@@ -351,9 +351,12 @@ describe('loading', () => {
     const slow = root.querySelector('.wb-state')!;
     expect(slow.textContent!.replace(/\s+/g, ' ').trim()).toBe('Still loading · Open in a new tab');
     expect(slow.querySelector('button')).not.toBeNull();
-    // the skeleton stays under the words, and the words in the room over the rounds: 180 less 56 less 44, halved
+    // the skeleton stays under the words, and the words in the room over the rounds: 180 less 56 less 44, halved, and
+    // half of what a row gives the plate more further down (#276)
     expect(root.querySelector('.wb-skeleton')).not.toBeNull();
-    expect(slow.getAttribute('style')).toBe('top:40px');
+    expect(slow.getAttribute('style')).toBe(
+      'top:round(down, calc((100% - 180px) / 2 + 40px), 4px)',
+    );
     frame()!.dispatchEvent(new Event('load'));
     await card.updateComplete;
     expect(root.querySelector('.wb-state')).toBeNull();

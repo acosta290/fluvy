@@ -695,7 +695,8 @@
     "head_end": "O cabeçalho termina com",
     "head_end_helper": "Automático: o interruptor da divisão; com linhas, um selo com quantas estão acesas",
     "sheet_dial": "Mostrador nos detalhes",
-    "sheet_dial_helper": "Sem alterar: o de todos os detalhes, nas definições do Fluvy"
+    "sheet_dial_helper": "Sem alterar: o de todos os detalhes, nas definições do Fluvy",
+    "stretch": "Da altura da sua linha"
   },
   "strategy": {
     "home": "Início",
@@ -1708,7 +1709,9 @@
     "dashboard.every_view": "Em todas as vistas",
     "dashboard.first_view": "Só na primeira vista",
     "dashboard.greeting_hidden": "Oculta",
-    "cards.sheets_dial": "Detalhes com mostrador"
+    "cards.sheets_dial": "Detalhes com mostrador",
+    "cards.stretch": "Da altura da sua linha",
+    "cards.stretch_sub": "Cartões lado a lado numa secção"
   },
   "customise": {
     "title": "Personalizar",

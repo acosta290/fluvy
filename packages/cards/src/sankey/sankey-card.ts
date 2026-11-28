@@ -164,6 +164,7 @@ export class FluvyEnergySankeyCard extends Card<EnergySankeyCardConfig> {
     'card_opacity',
     'card_border',
     'card_blur',
+    'stretch',
     'exact_colors',
     'unavailable',
     ...ACTIONS_BASE,

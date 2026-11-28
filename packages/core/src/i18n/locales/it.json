@@ -695,7 +695,8 @@
     "head_end": "L’intestazione termina con",
     "head_end_helper": "Automatico: l’interruttore della stanza; con le righe, un badge che dice quante sono accese",
     "sheet_dial": "Manopola nei dettagli",
-    "sheet_dial_helper": "Invariato, quello di tutti i dettagli nelle impostazioni di Fluvy"
+    "sheet_dial_helper": "Invariato, quello di tutti i dettagli nelle impostazioni di Fluvy",
+    "stretch": "Alta quanto la sua riga"
   },
   "strategy": {
     "home": "Casa",
@@ -1708,7 +1709,9 @@
     "dashboard.every_view": "In ogni vista",
     "dashboard.first_view": "Solo nella prima vista",
     "dashboard.greeting_hidden": "Nascosto",
-    "cards.sheets_dial": "Dettagli con manopola"
+    "cards.sheets_dial": "Dettagli con manopola",
+    "cards.stretch": "Alte quanto la loro riga",
+    "cards.stretch_sub": "Schede affiancate in una sezione"
   },
   "customise": {
     "title": "Personalizzazione",

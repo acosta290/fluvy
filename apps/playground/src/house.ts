@@ -1,4 +1,10 @@
-import type { HomeAssistant, LovelaceCard, LovelaceGridOptions, PageBackground } from '@fluvy/core';
+import type {
+  HomeAssistant,
+  LovelaceCard,
+  LovelaceCardConfig,
+  LovelaceGridOptions,
+  PageBackground,
+} from '@fluvy/core';
 import type { PaletteChoice, StatusColours } from '@fluvy/tokens/runtime';
 import type { MockPeriod } from './collection.js';
 import { createHass, type MockHouse, type MockOptions, type StateSeed } from './hass.js';
@@ -123,6 +129,26 @@ function columnsOf(card: LovelaceCard, cols: number | undefined, total = 12): nu
 }
 
 /**
+ * A card in its cell of a section of Home Assistant's grid (`FrameSpec.section`), as `hui-grid-section` draws it: the
+ * cell (`.pg-cell`, its `.card`) spanning the rows the card asks (`--row-size`, fixed where they are a number), Home
+ * Assistant's card wrapper in it (inline, as `hui-card` is), and the card told it is laid out in a grid.
+ */
+function sectionCell(card: LovelaceCard, config: LovelaceCardConfig): HTMLElement {
+  const cell = document.createElement('div');
+  cell.className = 'pg-cell';
+  const rows = (config['grid_options'] as LovelaceGridOptions | undefined)?.rows;
+  if (typeof rows === 'number') {
+    cell.classList.add('fit-rows');
+    cell.style.setProperty('--row-size', String(rows));
+  }
+  const wrapper = document.createElement('hui-card');
+  wrapper.append(card);
+  cell.append(wrapper);
+  card.layout = 'grid';
+  return cell;
+}
+
+/**
  * A sheet's frame as one dashboard section of its cards (`.pg-frame`), each given its config, its columns and the
  * house as the frame shows it. Marked `data-frame="<sheet>/<title>"` (`data-stress` for a frame the measurer leaves
  * out) and `data-span`, its narrowest card's columns: what the measurer's card probes pick frames by.
@@ -166,14 +192,16 @@ export function mountFrame(
     const view = frame.hass ?? ((house: HomeAssistant) => house);
     card.hass = view(hass);
     const given = columnsOf(card, cols, total);
+    const placed = frame.section ? sectionCell(card, config) : card;
     if (given < 12) {
-      card.dataset['cols'] = String(given);
-      card.style.gridColumn = `span ${given}`;
-    } else if (total !== 12) card.style.gridColumn = `span ${given}`;
+      placed.dataset['cols'] = String(given);
+      placed.style.gridColumn = `span ${given}`;
+    } else if (total !== 12) placed.style.gridColumn = `span ${given}`;
     span = Math.min(span, given);
     cards.push({ card, view });
-    el.append(card);
+    el.append(placed);
   }
+  if (frame.section) el.dataset['section'] = '';
   el.dataset['span'] = String(span);
   return { el, cards };
 }

@@ -82,6 +82,9 @@ const sample = (page, width, narrow = false) =>
             continue; // a tile inside a set is the set's
           // a card that declares a height (`static layoutHeight`), read as the dashboard plans it
           if (typeof el.constructor.layoutHeight !== 'function' || !el.config) continue;
+          // one as tall as its row (`stretch`, #276) is its row's height, what it declares its floor
+          // (interactions-stretch.mjs holds it)
+          if (el.hasAttribute('stretch')) continue;
           // the card's own box (what it renders at its root), not the host a frame's grid row may have stretched
           const card = [...(el.renderRoot?.children ?? [])].find(
             (node) => node.tagName !== 'STYLE',

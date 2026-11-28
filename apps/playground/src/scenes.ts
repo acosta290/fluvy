@@ -31,6 +31,12 @@ export interface FrameSpec {
   /** false = a stress frame (deliberate overflow, scrolling rows): rendered for the eye, not audited by the measurer. */
   readonly measure?: boolean;
   /**
+   * Its cards laid out as a section of Home Assistant's grid lays them out (`hui-grid-section`, 1.27, #276): each in a
+   * cell of its columns through Home Assistant's card wrapper (`hui-card`), told it is in a grid (`layout`); a row as
+   * tall as its tallest cell, a cell of a number of rows (`grid_options.rows`) as tall as they are.
+   */
+  readonly section?: boolean;
+  /**
    * false = a picture of the sheet alone (two things side by side for the eye, each half of a wide frame): left out
    * of the dashboard a page draws of the sheet (`?dashboard=<sheet>`), where a phone's column would halve its halves
    * (a details sheet a third of a phone wide, which no screen ever shows).

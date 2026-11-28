@@ -645,7 +645,8 @@
     "head_end": "見出しの末尾",
     "head_end_helper": "自動：部屋のスイッチ。行ではオンの数を示すバッジ",
     "sheet_dial": "詳細シートにダイヤルを表示",
-    "sheet_dial_helper": "変更しないときは Fluvy の設定のすべてのシートの値"
+    "sheet_dial_helper": "変更しないときは Fluvy の設定のすべてのシートの値",
+    "stretch": "行と同じ高さ"
   },
   "strategy": {
     "home": "ホーム",
@@ -3047,7 +3048,9 @@
     "dashboard.every_view": "すべてのビュー",
     "dashboard.first_view": "最初のビューのみ",
     "dashboard.greeting_hidden": "非表示",
-    "cards.sheets_dial": "ダイヤルを表示するシート"
+    "cards.sheets_dial": "ダイヤルを表示するシート",
+    "cards.stretch": "行と同じ高さ",
+    "cards.stretch_sub": "セクション内で横に並んだカード"
   },
   "customise": {
     "title": "カスタマイズ",

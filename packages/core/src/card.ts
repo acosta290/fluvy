@@ -68,6 +68,8 @@ export interface FluvyCardConfig extends LovelaceCardConfig {
   card_border?: boolean;
   /** Whether what shows through it see-through is blurred (1.23, #213); unset, the house's (`cardBlur`). */
   card_blur?: boolean;
+  /** Whether it is as tall as its row in a section of Home Assistant's grid (1.27, #276); unset, the house's. */
+  stretch?: boolean;
   /** Whether it wears the colours it names as they are named (1.25, #250); unset, the house's (`exactColors`). */
   exact_colors?: boolean;
   /** How it looks while what it shows is out of reach (1.16, #126); unset, the house's (`unavailableLook`). */
@@ -214,13 +216,19 @@ export function setChartDefaults(next: HouseCharts): void {
 }
 
 /** What the house says of every card's surface where a card says nothing (fluvy's settings → Appearance, 1.15). */
-let houseCards: CardSurface = { opacity: 100, blur: true, unavailable: 'dashed', border: true };
+let houseCards: CardSurface = {
+  opacity: 100,
+  blur: true,
+  unavailable: 'dashed',
+  border: true,
+  stretch: false,
+};
 /** Whether this device draws Lite (#165): nothing is blurred behind a see-through card, whatever the card asks. */
 let liteCards = false;
 
 /**
- * The house's cards' surface, as the settings last said (a card's own `card_opacity`, `unavailable`, `card_border`
- * and `card_blur` win).
+ * The house's cards' surface, as the settings last said (a card's own `card_opacity`, `unavailable`, `card_border`,
+ * `card_blur` and `stretch` win).
  */
 export const cardDefaults = (): CardSurface => houseCards;
 
@@ -234,6 +242,7 @@ export function setCardDefaults(next: CardSurface, lite = false): void {
     next.blur === houseCards.blur &&
     next.unavailable === houseCards.unavailable &&
     next.border === houseCards.border &&
+    next.stretch === houseCards.stretch &&
     lite === liteCards
   )
     return;
@@ -242,6 +251,7 @@ export function setCardDefaults(next: CardSurface, lite = false): void {
     blur: next.blur,
     unavailable: next.unavailable,
     border: next.border,
+    stretch: next.stretch,
   };
   liteCards = lite;
   // a house of see-through or quiet cards fetches what they wear before they draw (a card's first frame waits for it)
@@ -440,6 +450,15 @@ export function cardBlur(config: FluvyCardConfig | undefined): boolean {
   return (
     !liteCards && (typeof own === 'boolean' ? own : houseCards.blur && cardOpacity(config) > 0)
   );
+}
+
+/**
+ * Whether a card is as tall as its row where a section of Home Assistant's grid lays it out (1.27, #276): its own
+ * `stretch` where it is a switch, else the house's.
+ */
+function cardStretch(config: FluvyCardConfig | undefined): boolean {
+  const own = config?.stretch;
+  return typeof own === 'boolean' ? own : houseCards.stretch;
 }
 
 /** Every card on the page looks again for the theme: the look arrived, moved or left. */
@@ -858,10 +877,11 @@ export abstract class FluvyCard<C extends FluvyCardConfig = FluvyCardConfig>
    * Its surface as its config and the house say (1.15): under 100 the host is marked `glass` (`blur` while what shows
    * through is blurred, `cardBlur`) with its opacity in `--fv-glass`, and its sheet is written see-through (`look/glass.ts`, fetched
    * by the first card that is one); solid, or without a surface, the host carries neither. Its sheet is written in
-   * either case. Without its border (1.19, #171), a card with a surface is marked `borderless` (fluvy/surfaces.css).
-   * Quiet out of reach (1.16), what it draws at its root is marked `data-unavailable="quiet"` (a group whose items each
-   * say their own marks them instead: `markedItems`), and it adopts the quiet sheet (`look/quiet.ts`, fetched by the
-   * first card that is quiet) where it or an item is.
+   * either case. Without its border (1.19, #171), a card with a surface is marked `borderless` (fluvy/surfaces.css);
+   * as tall as its row (1.27, #276), where a section of Home Assistant's grid lays it out (`layout`), `stretch`
+   * (interaction.css). Quiet out of reach (1.16), what it draws at its root is marked `data-unavailable="quiet"` (a
+   * group whose items each say their own marks them instead: `markedItems`), and it adopts the quiet sheet
+   * (`look/quiet.ts`, fetched by the first card that is quiet) where it or an item is.
    */
   wearSurface(): void {
     const quiet = this.looksQuiet;
@@ -884,6 +904,10 @@ export abstract class FluvyCard<C extends FluvyCardConfig = FluvyCardConfig>
     this.accents.glass(see ? glass?.seeThrough : undefined);
     this.accents.commit();
     this.toggleAttribute('borderless', this.surface && !cardBorder(this.config));
+    this.toggleAttribute(
+      'stretch',
+      this.surface && this.layout === 'grid' && cardStretch(this.config),
+    );
   }
 
   /** The quiet sheet adopted after the card's own, once it has landed (fetched by the first card that wears it). */

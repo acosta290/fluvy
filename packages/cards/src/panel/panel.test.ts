@@ -1392,7 +1392,7 @@ describe('the settings panel', () => {
     await settle();
     // shown on every card at once, saved only from the bar
     expect(previews.at(-1)).toEqual({
-      cards: { opacity: 80, blur: false, unavailable: 'dashed', border: true },
+      cards: { opacity: 80, blur: false, unavailable: 'dashed', border: true, stretch: false },
     });
     button('Save')!.click();
     await settle();
@@ -1401,6 +1401,7 @@ describe('the settings panel', () => {
       blur: false,
       unavailable: 'dashed',
       border: true,
+      stretch: false,
     });
     panel.remove();
     // someone who is not an administrator reads them, and changes nothing
@@ -1672,7 +1673,7 @@ describe('the settings panel', () => {
     );
     // shown on every card at once, saved only from the bar
     expect(previews.at(-1)).toEqual({
-      cards: { opacity: 100, blur: true, unavailable: 'quiet', border: true },
+      cards: { opacity: 100, blur: true, unavailable: 'quiet', border: true, stretch: false },
     });
     button('Save')!.click();
     await settle();
@@ -1754,7 +1755,7 @@ describe('the settings panel', () => {
     expect(root.querySelector('.pn-bar__text')?.textContent?.trim()).toBe('Cards · Border · Off');
     // shown on every card at once, saved only from the bar
     expect(previews.at(-1)).toEqual({
-      cards: { opacity: 100, blur: true, unavailable: 'dashed', border: false },
+      cards: { opacity: 100, blur: true, unavailable: 'dashed', border: false, stretch: false },
     });
     button('Save')!.click();
     await settle();
@@ -1763,6 +1764,36 @@ describe('the settings panel', () => {
     // someone who is not an administrator reads it, and changes nothing
     const guest = await mount(false);
     guest.row('Border')?.querySelector<HTMLElement>('.fv-hit')?.click();
+    await guest.settle();
+    expect(guest.previews.at(-1)).not.toEqual(
+      expect.objectContaining({ cards: expect.anything() }),
+    );
+    guest.panel.remove();
+  });
+
+  it('lets the house make every card as tall as its row, off until chosen (1.27, #276)', async () => {
+    const { panel, root, row, button, handle, previews, settle } = await mount();
+    // off, by default: nothing changes on upgrade
+    const stretch = () => row('As tall as their row')?.querySelector('.fv-switch');
+    expect(row('As tall as their row')?.textContent).toContain('Cards side by side in a section');
+    expect(stretch()?.getAttribute('aria-checked')).toBe('false');
+    row('As tall as their row')?.querySelector<HTMLElement>('.fv-hit')?.click();
+    await settle();
+    expect(stretch()?.getAttribute('aria-checked')).toBe('true');
+    expect(root.querySelector('.pn-bar__text')?.textContent?.trim()).toBe(
+      'Cards · As tall as their row · On',
+    );
+    // shown on every card at once, saved only from the bar
+    expect(previews.at(-1)).toEqual({
+      cards: { opacity: 100, blur: true, unavailable: 'dashed', border: true, stretch: true },
+    });
+    button('Save')!.click();
+    await settle();
+    expect(handle.settings().cards.stretch).toBe(true);
+    panel.remove();
+    // someone who is not an administrator reads it, and changes nothing
+    const guest = await mount(false);
+    guest.row('As tall as their row')?.querySelector<HTMLElement>('.fv-hit')?.click();
     await guest.settle();
     expect(guest.previews.at(-1)).not.toEqual(
       expect.objectContaining({ cards: expect.anything() }),
@@ -3327,7 +3358,7 @@ describe('the settings panel', () => {
     panel.remove();
   });
 
-  it('exports every setting and the automatic dashboard’s options, and imports them back — the charts and their sets too (1.11), the cards’ surface (1.15), their look out of reach (1.16), their border, a person’s hold to slide and the page’s background, the house’s and a dashboard’s own (1.19), whether the details dialog’s history is ours (1.20), the order of the house’s rooms (1.21), the devices’ state colour (1.22), the icons’ levels and a wall with no way back from a subview (1.23)', async () => {
+  it('exports every setting and the automatic dashboard’s options, and imports them back — the charts and their sets too (1.11), the cards’ surface (1.15), their look out of reach (1.16), their border, a person’s hold to slide and the page’s background, the house’s and a dashboard’s own (1.19), whether the details dialog’s history is ours (1.20), the order of the house’s rooms (1.21), the devices’ state colour (1.22), the icons’ levels and a wall with no way back from a subview (1.23), whether the cards are as tall as their row (1.27)', async () => {
     const saved: { type: string; url_path?: string; config?: unknown }[] = [];
     // the long lists' caps travel too, list by list (#78)
     const caps = { lights: 12, humidity: 'none' };
@@ -3408,8 +3439,8 @@ describe('the settings panel', () => {
       charts,
       chartSets: [sea, garden],
       // the cards' surface travels too (1.15), how one out of reach looks (1.16), and the sliders' style (1.18); the
-      // cards' border (1.19)
-      cards: { opacity: 75, blur: false, unavailable: 'quiet', border: false },
+      // cards' border (1.19); whether they are as tall as their row (1.27, #276)
+      cards: { opacity: 75, blur: false, unavailable: 'quiet', border: false, stretch: true },
       sliders: { style: 'bar', words: 'none' },
       background,
       // whose details a card opens (1.20, #162), which kinds' show their last 24 hours (1.25, #243) and which keep
@@ -3468,7 +3499,7 @@ describe('the settings panel', () => {
       details: false,
       charts,
       chartSets: [sea, garden],
-      cards: { opacity: 75, blur: false, unavailable: 'quiet', border: false },
+      cards: { opacity: 75, blur: false, unavailable: 'quiet', border: false, stretch: true },
       sliders: { style: 'bar', words: 'none' },
       background,
       sheets: 'home-assistant',
@@ -3507,7 +3538,7 @@ describe('the settings panel', () => {
       details: true,
       charts: CHART_DEFAULTS,
       chartSets: [],
-      cards: { opacity: 100, blur: true, unavailable: 'dashed', border: true },
+      cards: { opacity: 100, blur: true, unavailable: 'dashed', border: true, stretch: false },
       sliders: { style: 'ruler', words: 'ends' },
       background: BACKGROUND_DEFAULTS,
       sheets: 'fluvy',
@@ -3545,6 +3576,7 @@ describe('the settings panel', () => {
       blur: false,
       unavailable: 'quiet',
       border: false,
+      stretch: true,
     });
     expect(handle.settings().sliders).toEqual({ style: 'bar', words: 'none' });
     expect(handle.settings().background).toEqual(background);

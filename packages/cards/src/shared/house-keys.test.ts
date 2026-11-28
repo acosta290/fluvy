@@ -79,7 +79,7 @@ const moved = (
     points: '15m',
   },
   chartSets: [],
-  cards: { opacity: 60, blur: false, unavailable: 'quiet', border: false },
+  cards: { opacity: 60, blur: false, unavailable: 'quiet', border: false, stretch: true },
   sliders: { style: 'bar', words: 'none' },
   exactColors: true,
   sheetsDial: [],

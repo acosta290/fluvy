@@ -695,7 +695,8 @@
     "head_end": "De kop eindigt met",
     "head_end_helper": "Automatisch: de schakelaar van de kamer; bij rijen een badge met hoeveel er aan zijn",
     "sheet_dial": "Draaiknop in de details",
-    "sheet_dial_helper": "Onaangeroerd: die van alle details, uit de instellingen van Fluvy"
+    "sheet_dial_helper": "Onaangeroerd: die van alle details, uit de instellingen van Fluvy",
+    "stretch": "Even hoog als de rij"
   },
   "strategy": {
     "home": "Thuis",
@@ -1708,7 +1709,9 @@
     "dashboard.every_view": "In elke weergave",
     "dashboard.first_view": "Alleen in de eerste weergave",
     "dashboard.greeting_hidden": "Verborgen",
-    "cards.sheets_dial": "Details met draaiknop"
+    "cards.sheets_dial": "Details met draaiknop",
+    "cards.stretch": "Even hoog als hun rij",
+    "cards.stretch_sub": "Kaarten naast elkaar in een sectie"
   },
   "customise": {
     "title": "Aanpassen",

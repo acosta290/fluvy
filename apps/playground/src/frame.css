@@ -26,6 +26,21 @@
 .pg-frame[fluvy-bg]::after {
   z-index: -1;
 }
+/* a section of Home Assistant's grid (`FrameSpec.section`, #276), its cells as `hui-grid-section` lays them out: rows
+   as tall as their tallest cell (a cell stretched to its row), a cell spanning the rows its card asks, as tall as they
+   are where they are a number (Home Assistant's 56 a row and the theme's 16 between two), the card's wrapper inline */
+.pg-frame[data-section] {
+  --pg-row: var(--ha-section-grid-row-height, 56px);
+  --pg-gap: var(--ha-section-grid-row-gap, 16px);
+  grid-auto-rows: auto;
+}
+.pg-cell {
+  position: relative;
+  grid-row: span var(--row-size, 1);
+}
+.pg-cell.fit-rows {
+  height: calc(var(--row-size, 1) * (var(--pg-row) + var(--pg-gap)) - var(--pg-gap));
+}
 .pg-frame > [data-cols='6'] {
   grid-column: span 6;
 }

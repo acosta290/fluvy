@@ -1459,7 +1459,8 @@
     "head_end": "Záhlaví končí",
     "head_end_helper": "Automaticky: přepínač místnosti; u řádků odznak s počtem zapnutých",
     "sheet_dial": "Číselník v panelu podrobností",
-    "sheet_dial_helper": "Beze změny: podle nastavení Fluvy pro všechny panely"
+    "sheet_dial_helper": "Beze změny: podle nastavení Fluvy pro všechny panely",
+    "stretch": "Vysoká jako řádek"
   },
   "page": {
     "menu": "Otevřít nabídku",
@@ -3142,7 +3143,9 @@
     "dashboard.every_view": "V každém pohledu",
     "dashboard.first_view": "Jen v prvním pohledu",
     "dashboard.greeting_hidden": "Skrytý",
-    "cards.sheets_dial": "Panely s číselníkem"
+    "cards.sheets_dial": "Panely s číselníkem",
+    "cards.stretch": "Vysoké jako řádek",
+    "cards.stretch_sub": "Karty vedle sebe v sekci"
   },
   "customise": {
     "title": "Přizpůsobit",

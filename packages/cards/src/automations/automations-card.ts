@@ -345,6 +345,7 @@ export class FluvyAutomationsCard extends Card<AutomationsCardConfig> {
     'card_opacity',
     'card_border',
     'card_blur',
+    'stretch',
     'exact_colors',
     'unavailable',
     ...ACTIONS_BASE,

@@ -695,7 +695,8 @@
     "head_end": "Başlığın sonunda",
     "head_end_helper": "Otomatik: odanın anahtarı; satırlarda kaç tanesinin açık olduğunu söyleyen rozet",
     "sheet_dial": "Ayrıntılarda kadran",
-    "sheet_dial_helper": "Dokunulmazsa, Fluvy ayarlarındaki tüm ayrıntılarınki"
+    "sheet_dial_helper": "Dokunulmazsa, Fluvy ayarlarındaki tüm ayrıntılarınki",
+    "stretch": "Satırı kadar yüksek"
   },
   "strategy": {
     "home": "Ana sayfa",
@@ -1708,7 +1709,9 @@
     "dashboard.every_view": "Her görünümde",
     "dashboard.first_view": "Yalnızca ilk görünümde",
     "dashboard.greeting_hidden": "Gizli",
-    "cards.sheets_dial": "Kadranlı ayrıntılar"
+    "cards.sheets_dial": "Kadranlı ayrıntılar",
+    "cards.stretch": "Satırları kadar yüksek",
+    "cards.stretch_sub": "Bir bölümde yan yana kartlar"
   },
   "customise": {
     "title": "Özelleştirme",

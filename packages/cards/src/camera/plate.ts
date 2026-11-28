@@ -87,20 +87,24 @@ export function renderPlate(o: PlateOptions): TemplateResult {
   const streaming = feed.streaming;
   const stale = feed.stale && !streaming;
   const dot = layout.dot && !o.fullscreen;
-  // the off block: the 44 glyph, and 8 and its lines of 24 where it has words, centred on the 4 grid
+  // the off block: the 44 glyph, and 8 and its lines of 24 where it has words, centred on the 4 grid in the plate's
+  // height, or in the room its card's row gives it (`stretch`, #276: the plate takes it, `data-grow`)
   const lines = o.off?.lines ?? 1;
   const offHeight = 44 + (lines ? 8 + 24 * lines : 0);
-  const offTop = Math.max(0, Math.round((o.height - offHeight) / 2 / 4) * 4);
   return html`<div
     class="dv-cam fv-plate ${o.off ? 'is-off' : ''} ${o.contain ? 'is-contain' : ''} ${
       o.quick ? 'is-quick' : ''
     }"
     style="height:${o.height}px"
+    data-grow
   >
     ${feed.render(o.fullscreen || o.contain ? 'contain' : 'cover', o.ratio, 'dv-cam__stream')}
     ${
       o.off
-        ? html`<div class="dv-cam__off" style="top:${offTop}px;height:${offHeight}px">
+        ? html`<div
+            class="dv-cam__off"
+            style="top:max(0px, round(calc((100% - ${offHeight}px) / 2), 4px));height:${offHeight}px"
+          >
             <span class="fv-ico fv-ico--off" data-icon>${glyph('camera')}</span>
             ${lines ? html`<p>${o.off.text}</p>` : nothing}
           </div>`

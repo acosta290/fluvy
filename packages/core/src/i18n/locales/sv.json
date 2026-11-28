@@ -2160,7 +2160,8 @@
     "head_end": "Huvudet slutar med",
     "head_end_helper": "Automatiskt: rummets brytare; över rader ett märke med hur många som är på",
     "sheet_dial": "Ratt i detaljarket",
-    "sheet_dial_helper": "Orört: som alla ark, från Fluvys inställningar"
+    "sheet_dial_helper": "Orört: som alla ark, från Fluvys inställningar",
+    "stretch": "Lika hög som raden"
   },
   "energy-period-card": {
     "name": "Energiperiod",
@@ -3220,7 +3221,9 @@
     "dashboard.every_view": "I varje vy",
     "dashboard.first_view": "Bara i den första vyn",
     "dashboard.greeting_hidden": "Dold",
-    "cards.sheets_dial": "Ark med ratt"
+    "cards.sheets_dial": "Ark med ratt",
+    "cards.stretch": "Lika höga som raden",
+    "cards.stretch_sub": "Kort sida vid sida i en sektion"
   },
   "remote": {
     "key.power": "Ström",

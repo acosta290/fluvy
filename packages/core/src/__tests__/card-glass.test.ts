@@ -9,6 +9,7 @@ import {
   setCardDefaults,
   type FluvyCardConfig,
 } from '../card.js';
+import { HOUSE_DEFAULTS } from '../settings/schema.js';
 import type { HomeAssistant } from '../ha/types.js';
 import { seeThrough } from '../look/glass.js';
 
@@ -45,7 +46,7 @@ const landed = async (card: GlassCard): Promise<void> => {
 };
 
 afterEach(() => {
-  setCardDefaults({ opacity: 100, blur: true, unavailable: 'dashed', border: true });
+  setCardDefaults(HOUSE_DEFAULTS.cards);
   document.body.replaceChildren();
 });
 
@@ -53,7 +54,7 @@ describe('a card’s opacity', () => {
   it('is its own, else the house’s, else solid', () => {
     expect(cardOpacity(undefined)).toBe(100);
     expect(cardOpacity({ type: 'x' })).toBe(100);
-    setCardDefaults({ opacity: 80, blur: true, unavailable: 'dashed', border: true });
+    setCardDefaults({ ...HOUSE_DEFAULTS.cards, opacity: 80 });
     expect(cardOpacity({ type: 'x' })).toBe(80);
     expect(cardOpacity({ type: 'x', card_opacity: 30 })).toBe(30);
     // its own 100 is solid on a see-through house
@@ -61,7 +62,7 @@ describe('a card’s opacity', () => {
   });
 
   it('holds a number to 0 to 100, whole, and reads anything else as unsaid', () => {
-    setCardDefaults({ opacity: 80, blur: true, unavailable: 'dashed', border: true });
+    setCardDefaults({ ...HOUSE_DEFAULTS.cards, opacity: 80 });
     expect(cardOpacity({ type: 'x', card_opacity: 140 })).toBe(100);
     expect(cardOpacity({ type: 'x', card_opacity: -20 })).toBe(0);
     expect(cardOpacity({ type: 'x', card_opacity: 72.4 })).toBe(72);
@@ -78,12 +79,12 @@ describe('a card’s blur', () => {
     expect(cardBlur({ type: 'x', card_opacity: 40, card_blur: false })).toBe(false);
     // anything but a switch is unsaid
     expect(cardBlur({ type: 'x', card_blur: 'yes' } as unknown as FluvyCardConfig)).toBe(true);
-    setCardDefaults({ opacity: 0, blur: true, unavailable: 'dashed', border: true });
+    setCardDefaults({ ...HOUSE_DEFAULTS.cards, opacity: 0 });
     expect(cardBlur({ type: 'x' })).toBe(false);
     expect(cardBlur({ type: 'x', card_opacity: 30 })).toBe(true);
-    setCardDefaults({ opacity: 30, blur: false, unavailable: 'dashed', border: true });
+    setCardDefaults({ ...HOUSE_DEFAULTS.cards, opacity: 30, blur: false });
     expect(cardBlur({ type: 'x' })).toBe(false);
-    setCardDefaults({ opacity: 30, blur: true, unavailable: 'dashed', border: true }, true);
+    setCardDefaults({ ...HOUSE_DEFAULTS.cards, opacity: 30 }, true);
     expect(cardBlur({ type: 'x', card_blur: true })).toBe(false);
   });
 });
@@ -109,7 +110,7 @@ describe('a see-through card', () => {
     );
     expect(sheet).toContain('--fv-solid-page');
     // the house's blur off: the mark stays, unblurred
-    setCardDefaults({ opacity: 100, blur: false, unavailable: 'dashed', border: true });
+    setCardDefaults({ ...HOUSE_DEFAULTS.cards, blur: false });
     expect(card.getAttribute('glass')).toBe('');
   });
 
@@ -119,10 +120,10 @@ describe('a see-through card', () => {
     expect(card.style.getPropertyValue('--fv-glass')).toBe('0%');
     // the house's opacity at 0, the same
     const house = await mounted();
-    setCardDefaults({ opacity: 0, blur: true, unavailable: 'dashed', border: true });
+    setCardDefaults({ ...HOUSE_DEFAULTS.cards, opacity: 0 });
     expect(house.getAttribute('glass')).toBe('');
     // 5 % is a fill: it is blurred
-    setCardDefaults({ opacity: 5, blur: true, unavailable: 'dashed', border: true });
+    setCardDefaults({ ...HOUSE_DEFAULTS.cards, opacity: 5 });
     expect(house.getAttribute('glass')).toBe('blur');
   });
 
@@ -132,22 +133,22 @@ describe('a see-through card', () => {
     expect(frosted.getAttribute('glass')).toBe('blur');
     expect(clear.getAttribute('glass')).toBe('');
     // the house's blur off: its own still wins
-    setCardDefaults({ opacity: 100, blur: false, unavailable: 'dashed', border: true });
+    setCardDefaults({ ...HOUSE_DEFAULTS.cards, blur: false });
     expect(frosted.getAttribute('glass')).toBe('blur');
     // a device in Lite blurs nothing, whatever a card asks; Full again, as it asks
-    setCardDefaults({ opacity: 100, blur: false, unavailable: 'dashed', border: true }, true);
+    setCardDefaults({ ...HOUSE_DEFAULTS.cards, blur: false }, true);
     expect(frosted.getAttribute('glass')).toBe('');
-    setCardDefaults({ opacity: 100, blur: false, unavailable: 'dashed', border: true });
+    setCardDefaults({ ...HOUSE_DEFAULTS.cards, blur: false });
     expect(frosted.getAttribute('glass')).toBe('blur');
   });
 
   it('follows the house at once, and is solid again when the house is', async () => {
     const card = await mounted();
-    setCardDefaults({ opacity: 50, blur: true, unavailable: 'dashed', border: true });
+    setCardDefaults({ ...HOUSE_DEFAULTS.cards, opacity: 50 });
     expect(card.getAttribute('glass')).toBe('blur');
     expect(card.style.getPropertyValue('--fv-glass')).toBe('50%');
     await landed(card);
-    setCardDefaults({ opacity: 100, blur: true, unavailable: 'dashed', border: true });
+    setCardDefaults(HOUSE_DEFAULTS.cards);
     expect(card.hasAttribute('glass')).toBe(false);
     expect(card.style.getPropertyValue('--fv-glass')).toBe('');
     expect(ownSheet(card)).not.toContain('--fv-solid');

@@ -1069,12 +1069,13 @@ function sheetKinds(
  * Every card's surface where a card says nothing of its own (1.15, #121): how opaque it is, on the ruler a light's
  * brightness is set on (5 % steps, its figure at the row's end), whether what shows through a see-through card is
  * blurred — said always, as a card may be see-through of its own on a solid house — whether it draws its border (1.19,
- * #171), whether a card opens Fluvy's details sheets, which kinds' show their last 24 hours (1.25, #243) and which
- * keep their dial (1.26, #258: every one, as before), whether its icons show their level (1.23, #226), whether it wears
- * the colours it names as they are named (1.25, #250: off, the palette's tones, as before), how a card out of reach
- * looks (1.16, #126: dashed, or as when off) and when a device card shows its state's colour beyond its circle (1.22,
- * #196: never, as before; while it is active; at rest too) and, while it does, as what (a wash, its edge, its
- * control). The house's, an administrator's to set; shown on the preview and the page while it is chosen.
+ * #171), whether it is as tall as its row in a section of Home Assistant's grid (1.27, #276: off, as before), whether
+ * a card opens Fluvy's details sheets, which kinds' show their last 24 hours (1.25, #243) and which keep their dial
+ * (1.26, #258: every one, as before), whether its icons show their level (1.23, #226), whether it wears the colours it
+ * names as they are named (1.25, #250: off, the palette's tones, as before), how a card out of reach looks (1.16, #126:
+ * dashed, or as when off) and when a device card shows its state's colour beyond its circle (1.22, #196: never, as
+ * before; while it is active; at rest too) and, while it does, as what (a wash, its edge, its control). The house's,
+ * an administrator's to set; shown on the preview and the page while it is chosen.
  */
 function cardsCard(ctx: PanelContext): TemplateResult {
   const { shown, admin } = ctx;
@@ -1134,6 +1135,15 @@ function cardsCard(ctx: PanelContext): TemplateResult {
         on: shown.cards.border,
         readonly: !admin,
         onToggle: (on) => ctx.editHouse({ cards: { ...shown.cards, border: on } }),
+      })}
+      ${listRow({
+        icon: 'updown',
+        title: ctx.t('cards.stretch'),
+        sub: ctx.t('cards.stretch_sub'),
+        trailing: 'switch',
+        on: shown.cards.stretch,
+        readonly: !admin,
+        onToggle: (on) => ctx.editHouse({ cards: { ...shown.cards, stretch: on } }),
       })}
       ${listRow({
         icon: 'dots',

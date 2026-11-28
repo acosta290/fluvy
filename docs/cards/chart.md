@@ -55,6 +55,7 @@ name_lines: 1
 # card_color:
 # card_opacity: 100
 # card_border: true
+# stretch: false
 # exact_colors: false
 # unavailable: dashed
 series:
@@ -139,6 +140,7 @@ show_axis: true
 | `card_opacity` | `100` | How solid the card’s surface is, in percent: under 100 the view’s background shows through. Left out, the house’s. 0 % to 100 %, in steps of 5. |
 | `card_border` | `true` | Whether the card draws its hairline border. Left out, the house’s. |
 | `card_blur` | `true` | Whether what shows through a see-through card is blurred. Left out, the house’s, and none at 0 %. |
+| `stretch` | `false` | Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s. |
 | `exact_colors` | `false` | Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s. |
 | `unavailable` | `dashed` | How the card looks while its entity is unavailable: dashed, or quiet as when it is off. Left out, the house’s. `dashed` · `quiet` (As when off). |
 | **Interactions** |  |  |
@@ -298,8 +300,9 @@ tomorrow's prices are out). With `collection_key` it follows a
 does for several sensors; where a column would cut a name, the legend's lines come back.
 
 `plot_height` sets the chart's height in the full and compact layouts (120 by default, 80 to 480): the card grows or
-shrinks with it. Without it, a card given a fixed number of rows in Home Assistant's Layout tab fills them, its chart
-taking the room.
+shrinks with it. With [`stretch: true`](../customising.md#as-tall-as-its-row), in a sections view, the card is as tall
+as its row, or as the rows Home Assistant's Layout tab gives it, and its chart takes the room, never shorter than its
+`plot_height`.
 
 `thresholds` are written in the first series' unit and colour the series written in it
 ([thresholds](../customising.md#thresholds)); the chart style and its fine keys are the sensor card's

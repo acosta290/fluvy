@@ -572,6 +572,7 @@ export class FluvyPrinterCard extends Card<PrinterCardConfig> {
     'card_opacity',
     'card_border',
     'card_blur',
+    'stretch',
     'exact_colors',
     'unavailable',
     ...ACTIONS_BASE,

@@ -2160,7 +2160,8 @@
     "head_end": "Hovedet slutter med",
     "head_end_helper": "Automatisk: rummets kontakt; over rækker et mærkat med, hvor mange der er tændt",
     "sheet_dial": "Skive i detaljearket",
-    "sheet_dial_helper": "Uberørt: alle arks, fra Fluvys indstillinger"
+    "sheet_dial_helper": "Uberørt: alle arks, fra Fluvys indstillinger",
+    "stretch": "Lige så høj som rækken"
   },
   "energy-period-card": {
     "name": "Energiperiode",
@@ -3220,7 +3221,9 @@
     "dashboard.every_view": "I hver visning",
     "dashboard.first_view": "Kun i den første visning",
     "dashboard.greeting_hidden": "Skjult",
-    "cards.sheets_dial": "Ark med skive"
+    "cards.sheets_dial": "Ark med skive",
+    "cards.stretch": "Lige så høje som rækken",
+    "cards.stretch_sub": "Kort side om side i et afsnit"
   },
   "remote": {
     "key.power": "Tænd/sluk",

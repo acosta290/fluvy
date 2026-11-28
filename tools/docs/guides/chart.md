@@ -101,8 +101,9 @@ tomorrow's prices are out). With `collection_key` it follows a
 does for several sensors; where a column would cut a name, the legend's lines come back.
 
 `plot_height` sets the chart's height in the full and compact layouts (120 by default, 80 to 480): the card grows or
-shrinks with it. Without it, a card given a fixed number of rows in Home Assistant's Layout tab fills them, its chart
-taking the room.
+shrinks with it. With [`stretch: true`](../customising.md#as-tall-as-its-row), in a sections view, the card is as tall
+as its row, or as the rows Home Assistant's Layout tab gives it, and its chart takes the room, never shorter than its
+`plot_height`.
 
 `thresholds` are written in the first series' unit and colour the series written in it
 ([thresholds](../customising.md#thresholds)); the chart style and its fine keys are the sensor card's

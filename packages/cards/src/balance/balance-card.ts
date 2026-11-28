@@ -221,6 +221,7 @@ export class FluvyEnergyBalanceCard extends Card<EnergyBalanceCardConfig> {
     'card_opacity',
     'card_border',
     'card_blur',
+    'stretch',
     'exact_colors',
     'unavailable',
     ...ACTIONS_BASE,

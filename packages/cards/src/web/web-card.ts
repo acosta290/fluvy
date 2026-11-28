@@ -315,6 +315,7 @@ export class FluvyWebCard extends Card<WebCardConfig> {
     'card_opacity',
     'card_border',
     'card_blur',
+    'stretch',
     'exact_colors',
     ...ACTIONS_BASE,
   ];
@@ -672,12 +673,13 @@ export class FluvyWebCard extends Card<WebCardConfig> {
     if (!fit) return nothing;
     const text = fit.words === 'full' ? full : fit.words === 'short' ? short : '';
     const beside = fit.place === 'beside';
-    // on the 4 grid where the plate's height is known; centred over the rounds where the view or the screen decides it
+    // on the 4 grid where the plate's height is known, half the room its card's row gives it more further down (the
+    // plate takes it: `stretch`, #276); centred over the rounds where the view or the screen decides it
     const place = beside
       ? `right:${fit.reserve}px`
       : fit.top === undefined
         ? `bottom:${fit.reserve}px`
-        : `top:${fit.top}px`;
+        : `top:round(down, calc((100% - ${plate.height}px) / 2 + ${fit.top}px), 4px)`;
     return html`<div class="wb-state ${beside ? 'wb-state--beside' : ''}" style=${place}>
       ${fit.glyph ? html`<span class="fv-ico fv-ico--off" data-icon>${glyph('globe')}</span>` : nothing}
       ${
@@ -718,6 +720,7 @@ export class FluvyWebCard extends Card<WebCardConfig> {
     return html`<div
       class="dv-cam fv-plate wb-plate ${off ? 'is-off' : ''}"
       style=${fills ? nothing : `height:${height}px`}
+      data-grow
     >
       ${
         off

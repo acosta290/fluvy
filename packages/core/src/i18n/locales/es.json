@@ -695,7 +695,8 @@
     "head_end": "La cabecera termina en",
     "head_end_helper": "Automático: el interruptor de la estancia; con filas, una insignia con cuántas están encendidas",
     "sheet_dial": "Dial en los detalles",
-    "sheet_dial_helper": "Sin tocar, el de todos los detalles en los ajustes de Fluvy"
+    "sheet_dial_helper": "Sin tocar, el de todos los detalles en los ajustes de Fluvy",
+    "stretch": "Tan alta como su fila"
   },
   "strategy": {
     "home": "Inicio",
@@ -1708,7 +1709,9 @@
     "dashboard.every_view": "En todas las vistas",
     "dashboard.first_view": "Solo en la primera vista",
     "dashboard.greeting_hidden": "Oculto",
-    "cards.sheets_dial": "Detalles con dial"
+    "cards.sheets_dial": "Detalles con dial",
+    "cards.stretch": "Tan altas como su fila",
+    "cards.stretch_sub": "Tarjetas lado a lado en una sección"
   },
   "customise": {
     "title": "Personalizar",

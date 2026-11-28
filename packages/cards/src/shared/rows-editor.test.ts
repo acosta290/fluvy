@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import {
+  HOUSE_DEFAULTS,
   setCardDefaults,
   setTintDefaults,
   type HaFormSchemaItem,
@@ -334,9 +335,9 @@ describe('editor defaults', () => {
     const form = { schema: colourFields() };
     const shown = editorDefaults(form)!;
     expect(shown({ type: 't' }, undefined)).toMatchObject({ card_opacity: 100 });
-    setCardDefaults({ opacity: 80, blur: true, unavailable: 'dashed', border: true });
+    setCardDefaults({ ...HOUSE_DEFAULTS.cards, opacity: 80 });
     expect(shown({ type: 't' }, undefined)).toMatchObject({ card_opacity: 80 });
-    setCardDefaults({ opacity: 100, blur: true, unavailable: 'dashed', border: true });
+    setCardDefaults(HOUSE_DEFAULTS.cards);
     // untouched, nothing written; moved, its own
     expect(
       withoutUntouchedDefaults({ card_opacity: 100 }, { type: 't' }, { card_opacity: 100 }),
@@ -353,9 +354,9 @@ describe('editor defaults', () => {
   it('shows the house’s border on a card with a surface, as the house says it when asked, and never writes it (1.19, #171)', () => {
     const shown = editorDefaults({ schema: colourFields() })!;
     expect(shown({ type: 't' }, undefined)).toMatchObject({ card_border: true });
-    setCardDefaults({ opacity: 100, blur: true, unavailable: 'dashed', border: false });
+    setCardDefaults({ ...HOUSE_DEFAULTS.cards, border: false });
     expect(shown({ type: 't' }, undefined)).toMatchObject({ card_border: false });
-    setCardDefaults({ opacity: 100, blur: true, unavailable: 'dashed', border: true });
+    setCardDefaults(HOUSE_DEFAULTS.cards);
     // untouched, nothing written; switched, its own
     expect(
       withoutUntouchedDefaults({ card_border: true }, { type: 't' }, { card_border: true }),
@@ -367,12 +368,27 @@ describe('editor defaults', () => {
     expect(editorDefaults({ schema: [textField('title')] })).toBeUndefined();
   });
 
+  it('shows whether the house’s cards are as tall as their row on a card with a surface, and never writes it (#276)', () => {
+    const shown = editorDefaults({ schema: colourFields() })!;
+    expect(shown({ type: 't' }, undefined)).toMatchObject({ stretch: false });
+    setCardDefaults({ ...HOUSE_DEFAULTS.cards, stretch: true });
+    expect(shown({ type: 't' }, undefined)).toMatchObject({ stretch: true });
+    setCardDefaults(HOUSE_DEFAULTS.cards);
+    // untouched, nothing written; switched, its own
+    expect(withoutUntouchedDefaults({ stretch: false }, { type: 't' }, { stretch: false })).toEqual(
+      {},
+    );
+    expect(withoutUntouchedDefaults({ stretch: true }, { type: 't' }, { stretch: false })).toEqual({
+      stretch: true,
+    });
+  });
+
   it('shows the house’s look out of reach on a card that offers it, as the house says it when asked, and never writes it (#126)', () => {
     const shown = editorDefaults({ schema: colourFields() })!;
     expect(shown({ type: 't' }, undefined)).toMatchObject({ unavailable: 'dashed' });
-    setCardDefaults({ opacity: 100, blur: true, unavailable: 'quiet', border: true });
+    setCardDefaults({ ...HOUSE_DEFAULTS.cards, unavailable: 'quiet' });
     expect(shown({ type: 't' }, undefined)).toMatchObject({ unavailable: 'quiet' });
-    setCardDefaults({ opacity: 100, blur: true, unavailable: 'dashed', border: true });
+    setCardDefaults(HOUSE_DEFAULTS.cards);
     // untouched, nothing written; chosen, its own
     expect(
       withoutUntouchedDefaults({ unavailable: 'dashed' }, { type: 't' }, { unavailable: 'dashed' }),

@@ -83,7 +83,7 @@ import { loadFixture, SHEETS, type FrameSpec, type SheetSpec } from './scenes.js
  *                        colours (`[{"id":"warm","name":"Warm","colours":[six hexes]}]`, chosen by `series`)
  * ?opacity=80           the house's cards' surface (fluvy's settings → Appearance → Cards): how opaque every card is
  *                        that says none of its own, in 5 % steps; &blur=0 what shows through it unblurred; &border=0
- *                        every card without its border
+ *                        every card without its border; &stretch=1 every card as tall as its row (a section frame)
  * ?sliders={"style":"bar"} the house's slider settings (fluvy's settings → Appearance → Sliders), as JSON: the
  *                        style every slider is drawn in where a card says none (ruler | bar | liquid | fill) and the
  *                        words under a bar or a liquid (`"words":"none"`), each read as the settings read it

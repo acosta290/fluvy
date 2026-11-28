@@ -66,7 +66,7 @@ const COLUMN = 80;
 /**
  * Where everyone is: Home Assistant's own map on a plate (`map`), the house's zones as columns with the faces in
  * each (`zones`, nothing fetched), or a row a person (`rows`). Who is away stands in the head; the map button
- * goes to Home Assistant's map page.
+ * goes to Home Assistant's map page. As tall as its row (`stretch`, #276), its map takes the room.
  */
 export class FluvyMapCard extends Card<MapCardConfig> {
   static override layoutHeight(config: MapCardConfig): number {
@@ -424,7 +424,7 @@ export class FluvyMapCard extends Card<MapCardConfig> {
         panel
           ? html`<div class="am-rows">${panel}</div>`
           : variant === 'map'
-            ? html`<div class="fv-plate mp-plate" style="height:${this.plateHeight()}px">
+            ? html`<div class="fv-plate mp-plate" style="height:${this.plateHeight()}px" data-grow>
                   ${this.map?.element ?? nothing}
                 </div>
                 ${this.renderWhoWhere(people)}`

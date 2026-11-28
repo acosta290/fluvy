@@ -2056,7 +2056,8 @@
     "head_end": "头部末尾显示",
     "head_end_helper": "自动：房间的开关；多行样式下为显示开启数量的徽章",
     "sheet_dial": "详情面板中的表盘",
-    "sheet_dial_helper": "未设置：沿用 Fluvy 设置中所有详情面板的设置"
+    "sheet_dial_helper": "未设置：沿用 Fluvy 设置中所有详情面板的设置",
+    "stretch": "与所在行等高"
   },
   "energy-period-card": {
     "name": "能源周期",
@@ -3083,7 +3084,9 @@
     "dashboard.every_view": "每个视图",
     "dashboard.first_view": "仅第一个视图",
     "dashboard.greeting_hidden": "隐藏",
-    "cards.sheets_dial": "带表盘的详情面板"
+    "cards.sheets_dial": "带表盘的详情面板",
+    "cards.stretch": "与所在行等高",
+    "cards.stretch_sub": "同一分节中并排的卡片"
   },
   "customise": {
     "title": "自定义",

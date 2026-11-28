@@ -357,6 +357,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   state_entity: 'Another entity whose state says what the thermostat is doing.',
   stats: 'The figures shown in the row under the gauge, in this order.',
   status: 'What each camera’s line says.',
+  stretch:
+    'Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.',
   style: 'Draws the card on its own surface, or plain on the page.',
   subtitle: 'The line under the title: your own words, an entity’s state or a template.',
   suction_style: 'Draws the suction speeds as chips that fill the row, or as content-sized chips.',

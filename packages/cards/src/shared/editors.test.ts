@@ -275,6 +275,15 @@ describe('the editors’ contract', () => {
   );
 
   it.each(cards)(
+    '$tag: offers to be as tall as its row wherever it offers its opacity, and honours both (#276)',
+    ({ editor }) => {
+      const shown = names(editor.getConfigForm().schema);
+      expect(shown.includes('stretch')).toBe(shown.includes('card_opacity'));
+      expect(editor.base.includes('stretch')).toBe(editor.base.includes('card_opacity'));
+    },
+  );
+
+  it.each(cards)(
     '$tag: offers its colours as named wherever it offers a colour, its own or an item’s, and honours it (#250)',
     ({ editor, lists }) => {
       const colours = [editor.getConfigForm().schema, ...lists.map((list) => list.schema)].some(
@@ -385,6 +394,9 @@ describe('the editors’ contract', () => {
     const web = cards.find((c) => c.tag === 'fluvy-web-card')!.editor.getConfigForm();
     expect(names(visibleFields(web.schema, { variant: 'bare' }))).not.toContain('card_opacity');
     expect(names(visibleFields(web.schema, { variant: 'plate' }))).toContain('card_opacity');
+    // nor to be as tall as its row (#276): a card with no surface has none to stretch
+    expect(names(visibleFields(web.schema, { variant: 'bare' }))).not.toContain('stretch');
+    expect(names(visibleFields(web.schema, { variant: 'plate' }))).toContain('stretch');
   });
 
   it.each(cards)(

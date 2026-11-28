@@ -1354,11 +1354,11 @@ export function withoutLists(
  * them does — on a card with a head (`show_icon`), the circle that shows by itself (`auto`), its own badge shown
  * (`show_badge`), and a name on one line (`name_lines`, a small tile's too); on a card of a list
  * (`hide_empty`), a list that stays in sight while it is empty, its items by Home Assistant's names where it may name
- * them otherwise (`names`); on a card with a surface (`card_opacity`), the house's opacity, border and blur for every
- * card (the blur as it falls at the card's opacity: none at 0 %); on a card with a colour (`exact_colors`), whether
- * the house wears its colours as named; on a card of entities (`unavailable`), how the house draws every card out of
- * reach; on a card with a slider (`slider_style`), the house's style and the words under it; on a device card
- * (`tint_style`), when the house's devices show their state's colour, and as what.
+ * them otherwise (`names`); on a card with a surface (`card_opacity`), the house's opacity, border, blur and height
+ * (`stretch`) for every card (the blur as it falls at the card's opacity: none at 0 %); on a card with a colour
+ * (`exact_colors`), whether the house wears its colours as named; on a card of entities (`unavailable`), how the house
+ * draws every card out of reach; on a card with a slider (`slider_style`), the house's style and the words under it;
+ * on a device card (`tint_style`), when the house's devices show their state's colour, and as what.
  */
 export function editorDefaults(
   form: LovelaceConfigForm,
@@ -1388,6 +1388,7 @@ export function editorDefaults(
               card_opacity: cardDefaults().opacity,
               card_border: cardDefaults().border,
               card_blur: cardBlur(config),
+              stretch: cardDefaults().stretch,
             }
           : {}),
         ...(exact ? { exact_colors: exactDefault() } : {}),
@@ -1415,6 +1416,7 @@ export const HOUSE_KEYS: ReadonlySet<string> = new Set([
   'card_opacity',
   'card_border',
   'card_blur',
+  'stretch',
   'exact_colors',
   'unavailable',
   'slider_words',

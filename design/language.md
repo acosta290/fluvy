@@ -179,6 +179,26 @@ What a see-through card wears (its sheet's writer and its rules) is fetched by t
 solid cards never pays for it, and a house under 100 fetches it as the page starts. A see-through card's first frame
 waits for it (1.16): on a cold load it is drawn see-through from the start, never solid a moment before.
 
+## As tall as its row (1.27, #276)
+
+In a section of Home Assistant's grid a row is as tall as its tallest card; a shorter card beside it leaves a ragged
+foot, which on a wall reads as a mistake. A card that asks (`stretch`, its own, else the house's *Appearance › Cards*;
+off, so a dashboard looks as it did) is as tall as its row:
+
+- **The surface reaches the row's foot**, level with the tallest card, its corners and hairline whole; a cell of fixed
+  rows (the Layout tab) is filled the same way. Never shorter than what the card holds: a cell too small leaves the
+  card as tall as it is, as before.
+- **What it holds stands where it stood**: the head at the top, its rows under it, the room below them the surface's
+  own. A one-line tile keeps its row in the middle of its height, as it always draws it.
+- **A part that can take the room takes it**: the Chart card's plot (drawn to its new height in whole fours, its
+  `plot_height` the least), the Map card's map, the Camera card's picture and the Cameras card's (the rows of tiles
+  share it, each picture its tile's share), the Web card's page. What sits on a picture keeps its corner (Live, the
+  clock, the rounds); what is centred on it (an off camera's glyph, a page's waiting words) stays centred, on the 4 grid.
+- **Never a ratchet**: the part's own height is what the card asks of its row; what it draws in the room never makes the
+  row taller, so a row that shrinks takes its cards down with it.
+- **Only in a section**: a masonry or panel view, a stack, an Expander's or a Swipe's card and the columns of a view
+  are left as they are, and a card with no surface of its own (a heading, the greeting) has nothing to stretch.
+
 ## Header pattern (every card except the weather hero)
 
 44 icon circle (20 glyph) · title 16/600 · sub 13/500 secondary · trailing = **one** of: 28 badge (state, content-sized: 14 px sides, text + 28 → 4-grid, tabular numerals), 48×28 switch, 44 round ("…", map, add).

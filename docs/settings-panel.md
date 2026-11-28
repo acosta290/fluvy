@@ -55,18 +55,19 @@ each dashboard's travel in the settings file, and in Home Assistant's backups wi
 
 ## Cards
 
-How solid every card is, whether it draws its border, how one looks while a device is unavailable, whose details it
-opens, which of them show their last 24 hours and which keep their dial, when a device shows its state's colour,
-whether its icon shows a level and whether it wears the colours it names exactly, where a card says nothing of its own
-(1.15, 1.19, 1.16, 1.20, 1.22, 1.23, 1.25, 1.26). Solid, bordered, dashed, every day, every dial, never and off until
-chosen, so a dashboard looks as it did; Fluvy's details sheets are on from 1.20, where Home Assistant's dialog opened
-before:
+How solid every card is, whether it draws its border, whether it is as tall as its row, how one looks while a device is
+unavailable, whose details it opens, which of them show their last 24 hours and which keep their dial, when a device
+shows its state's colour, whether its icon shows a level and whether it wears the colours it names exactly, where a
+card says nothing of its own (1.15, 1.19, 1.27, 1.16, 1.20, 1.22, 1.23, 1.25, 1.26). Solid, bordered, as tall as it
+is, dashed, every day, every dial, never and off until chosen, so a dashboard looks as it did; Fluvy's details sheets
+are on from 1.20, where Home Assistant's dialog opened before:
 
 | Setting | Values | What a card takes from it |
 | --- | --- | --- |
 | **Opacity** | 0 to 100 %, in 5 % steps, on a ruler with its figure beside it (100: solid) | `card_opacity`: under 100 the view's background shows through the card |
 | **Blur what shows through** | on · off (on by default) | `card_blur`: what shows through a see-through card is blurred, so its words read over a busy picture; it covers every see-through card above 0 % (a card at 0 % is clear), the house's and one that sets its own `card_opacity` |
 | **Border** | on · off (on by default) | `card_border`: off, a card draws no border, the hairline round it — round each tile where the card is a tile or a group of them — so it stands on its fill alone, or on its content alone where it is see-through at 0 % |
+| **As tall as their row** | on · off (off by default) | `stretch`: in a sections view, every card as tall as the tallest card of its row, so the cards side by side end level — see [as tall as its row](customising.md#as-tall-as-its-row) |
 | **Fluvy's details sheets** | on · off (on by default) | whose details a `more-info` opens for a light, a thermostat (a climate, a water heater, a humidifier), a cover or a valve, a media player and a fan: Fluvy's own [sheet](customising.md#details-sheets), or, off, Home Assistant's dialog as for every other entity. An action's own `details: fluvy` or `details: home-assistant` wins. Stored as `sheets: fluvy` or `sheets: home-assistant` |
 | **Sheets show their last 24 hours** | Lights · Climate · Blinds · Media · Fans, each on or off (every one by default; shown while the sheets are on) | which sheets end with the last 24 hours (1.25): a kind turned off draws its sheet without them and asks Home Assistant's recorder nothing. An action's own `history: true` or `history: false` wins. Stored as `sheetsHistory` |
 | **Sheets with a dial** | Lights · Climate · Blinds · Media · Fans, each on or off (every one by default; shown while the sheets are on) | which sheets are built round their dial (1.26): a kind turned off draws its control on [a ruler across the sheet](customising.md#a-ruler-in-the-dials-place), shorter on a phone. A card's own `sheet_dial` wins, and an action's own `dial: true` or `dial: false` over both. Stored as `sheetsDial` |

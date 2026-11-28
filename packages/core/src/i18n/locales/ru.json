@@ -2153,7 +2153,8 @@
     "head_end": "В конце заголовка",
     "head_end_helper": "Автоматически: выключатель комнаты; над строками значок с числом включённых",
     "sheet_dial": "Циферблат в подробностях",
-    "sheet_dial_helper": "Не задано: как у всех подробностей в настройках Fluvy"
+    "sheet_dial_helper": "Не задано: как у всех подробностей в настройках Fluvy",
+    "stretch": "По высоте ряда"
   },
   "energy-period-card": {
     "name": "Период энергии",
@@ -3209,7 +3210,9 @@
     "dashboard.every_view": "На каждом виде",
     "dashboard.first_view": "Только на первом виде",
     "dashboard.greeting_hidden": "Скрыто",
-    "cards.sheets_dial": "Подробности с циферблатом"
+    "cards.sheets_dial": "Подробности с циферблатом",
+    "cards.stretch": "По высоте ряда",
+    "cards.stretch_sub": "Карточки рядом в разделе"
   },
   "customise": {
     "title": "Настройка",

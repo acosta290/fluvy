@@ -46,7 +46,8 @@ const until = (test: () => boolean, ms = 4000): Promise<void> =>
 
 /**
  * The house's cards' surface a page asks for: `opacity=` (in 5 % steps), `blur=0` what shows through unblurred,
- * `unavailable=quiet` a card out of reach as it rests, and `border=0` every card without its border.
+ * `unavailable=quiet` a card out of reach as it rests, `border=0` every card without its border, and `stretch=1` every
+ * card as tall as its row in a section of Home Assistant's grid.
  */
 export const cardsFor = (params: URLSearchParams): CardSurface =>
   parseCards({
@@ -54,6 +55,7 @@ export const cardsFor = (params: URLSearchParams): CardSurface =>
     blur: params.get('blur') !== '0',
     unavailable: params.get('unavailable'),
     border: params.get('border') !== '0',
+    stretch: params.get('stretch') === '1',
   });
 
 /** The wall's settings a page asks for: `after=` minutes, `bg=wall` (or `bg=dashboard`, the page's let through), and what the moment needs. */

@@ -50,6 +50,9 @@ export type { CardLanguage };
 
 export const SETTINGS_KEY = 'fluvy';
 /**
+ * 11 since 1.27: the house says whether its cards are as tall as their row in a section of Home Assistant's grid
+ * (`cards.stretch`, #276): off where a 10 stored none, every card as tall as it is, so nothing changes on upgrade (a
+ * 1.26 bundle reads an 11's as its own, and a save of the cards from it writes the default back).
  * 10 since 1.26: the house says which kinds' details sheets keep their dial (`sheetsDial`, #258): every kind where a 9
  * stored none, every sheet built round its dial as before, so nothing changes on upgrade (a 1.25 bundle reads a 10's
  * as its own, and keeps the field on a save).
@@ -85,7 +88,7 @@ export const SETTINGS_KEY = 'fluvy';
  * one added inside such a field (1.16's `cards.unavailable`): a 1.15 bundle draws it as its default, and a save of
  * the cards from it writes the default back.
  */
-export const SETTINGS_VERSION = 10;
+export const SETTINGS_VERSION = 11;
 
 /** A palette saved to the house: a palette file as it was shared. */
 export type SavedPalette = PaletteFile;
@@ -153,14 +156,16 @@ export type UnavailableLook = (typeof UNAVAILABLE_LOOKS)[number];
 /**
  * The cards' surface, the house's for every card that says none of its own (1.15, #121): how opaque it is, in percent
  * (0 to 100 in steps of 5; 100 solid, as before), whether what shows through a see-through card is blurred, how a
- * card out of reach looks (1.16, #126; dashed, as before), and whether it draws its border, the hairline round it
- * (1.19, #171; drawn, as before).
+ * card out of reach looks (1.16, #126; dashed, as before), whether it draws its border, the hairline round it (1.19,
+ * #171; drawn, as before), and whether it is as tall as its row in a section of Home Assistant's grid (1.27, #276; as
+ * tall as it is, as before).
  */
 export interface CardSurface {
   readonly opacity: number;
   readonly blur: boolean;
   readonly unavailable: UnavailableLook;
   readonly border: boolean;
+  readonly stretch: boolean;
 }
 
 /** How the house's wall panels behave (a device says it is one: `DeviceSettings`). */
@@ -356,8 +361,8 @@ export const HOUSE_DEFAULTS: HouseSettings = {
   charts: CHART_DEFAULTS,
   chartSets: [],
   // every card solid, as before 1.15; a see-through one blurs what shows through; one out of reach dashed, as before
-  // 1.16; its border drawn, as before 1.19
-  cards: { opacity: 100, blur: true, unavailable: 'dashed', border: true },
+  // 1.16; its border drawn, as before 1.19; as tall as it is, as before 1.27
+  cards: { opacity: 100, blur: true, unavailable: 'dashed', border: true, stretch: false },
   // every slider the ruler, as before 1.18, until the house chooses a style
   sliders: SLIDER_DEFAULTS,
   // every page plain behind its cards, as before 1.19
@@ -452,6 +457,7 @@ export function parseCards(raw: unknown): CardSurface {
       ? value['unavailable']
       : d.unavailable,
     border: typeof value['border'] === 'boolean' ? value['border'] : d.border,
+    stretch: value['stretch'] === true,
   };
 }
 

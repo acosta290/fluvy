@@ -1,5 +1,10 @@
 // @vitest-environment happy-dom
-import { setCardDefaults, type HaFormSchemaItem, type HomeAssistant } from '@fluvy/core';
+import {
+  HOUSE_DEFAULTS,
+  setCardDefaults,
+  type HaFormSchemaItem,
+  type HomeAssistant,
+} from '@fluvy/core';
 import { describe, expect, it, vi } from 'vitest';
 import {
   accentField,
@@ -100,17 +105,30 @@ describe('a colour field', () => {
     });
     document.documentElement.lang = 'en';
     expect(label(formLabels(), 'card_border')).toBe('Card border');
-    // the opacity, the border, the blur and the colours as named always together, wherever a card offers its surface
+    // the opacity, the border, the blur, the height and the colours as named always together, wherever a card offers
+    // its surface
     expect(cardSurfaceFields().map((field) => field.name)).toEqual([
       'card_opacity',
       'card_border',
       'card_blur',
+      'stretch',
       'exact_colors',
     ]);
   });
 
+  it('offers to be as tall as its row under the blur, a switch, the house’s until chosen (#276)', () => {
+    const [, , , , , stretch] = colourFields();
+    expect(stretch).toEqual({
+      name: 'stretch',
+      selector: { boolean: {} },
+      helper: 'editor.card_border_helper',
+    });
+    document.documentElement.lang = 'en';
+    expect(label(formLabels(), 'stretch')).toBe('As tall as its row');
+  });
+
   it('offers the colours as named under the blur, a switch, the house’s until chosen (#250)', () => {
-    const [, , , , , exact] = colourFields();
+    const [, , , , , , exact] = colourFields();
     expect(exact).toEqual({
       name: 'exact_colors',
       selector: { boolean: {} },
@@ -136,14 +154,14 @@ describe('a colour field', () => {
     expect(shown({ card_opacity: 95 })).toBe(true);
     expect(shown({ card_opacity: 0 })).toBe(true);
     expect(shown({})).toBe(false);
-    setCardDefaults({ opacity: 70, blur: true, unavailable: 'dashed', border: true });
+    setCardDefaults({ ...HOUSE_DEFAULTS.cards, opacity: 70 });
     expect(shown({})).toBe(true);
     expect(shown({ card_opacity: 100 })).toBe(false);
-    setCardDefaults({ opacity: 100, blur: true, unavailable: 'dashed', border: true });
+    setCardDefaults(HOUSE_DEFAULTS.cards);
   });
 
   it('offers how the card looks out of reach after its opacity, dashed or as when off, the house’s until chosen (#126)', () => {
-    const [, , , , , , look] = colourFields();
+    const [, , , , , , , look] = colourFields();
     expect(look).toMatchObject({
       name: 'unavailable',
       helper: 'editor.unavailable_helper',

@@ -26,6 +26,7 @@ entity: light.living_room_lamp
 | `card_opacity` | 0 to 100; under 100 the view's background shows through. | `card_opacity: 80` |
 | `card_border` | `false` leaves out the hairline. | `card_border: false` |
 | `card_blur` | Under 100, whether what shows through is blurred. | `card_blur: false` |
+| `stretch` | In a sections view, as tall as its row, so the cards side by side end level ([below](#as-tall-as-its-row)). | `stretch: true` |
 | `exact_colors` | `true`: the colours the card names as Home Assistant draws them and a hex as typed, not the palette's tones ([theme](theme.md#exact-colours)). | `exact_colors: true` |
 | `unavailable` | Out of reach: `dashed` (the default) or `quiet` (as when off). The card keeps its size either way. | `unavailable: quiet` |
 | `show_icon` | The head's circle: `auto`, `always` or `never`. | `show_icon: never` |
@@ -35,8 +36,8 @@ entity: light.living_room_lamp
 | `slider_style`, `slider_words` | `ruler`, `bar`, `liquid`, `fill` (a tile) or `house`; the figures under the slider: `ends` or `none`. | `slider_style: bar` |
 | `empty_text`, `hide_empty` | What an empty list says; `hide_empty: true` hides the card until something is listed. | `empty_text: All closed` |
 
-- Left out, `card_opacity`, `card_border`, `card_blur`, `exact_colors`, `unavailable` and `slider_style` are the
-  house's ([settings panel](settings-panel.md#cards)).
+- Left out, `card_opacity`, `card_border`, `card_blur`, `stretch`, `exact_colors`, `unavailable` and `slider_style`
+  are the house's ([settings panel](settings-panel.md#cards)).
 - **A card at 0 %** is clear: nothing of it is frosted, whatever the house's blur, so only its words, its circles and
   its hairline stand on the view (`card_border: false` takes the hairline too). A lit tile and a light card lit in its
   light's colour stay solid, and the cards an [Expander](cards/expander.md), a [Swipe](cards/swipe.md) card or a
@@ -128,6 +129,22 @@ quick_actions:
   - light.hall
   - lock.front_door
   - scene.good_night
+```
+
+### As tall as its row
+
+In a sections view, cards side by side are each as tall as they are, so a shorter one leaves a ragged foot under it.
+`stretch: true` (1.27) makes a card as tall as its row: its surface reaches the row's foot, level with the tallest
+card beside it, and what it holds stays where it stands. The Chart card's plot, the Map card's map, the Camera and
+Cameras cards' pictures and the Web card's page take the room instead. A card of a number of rows (Home Assistant's
+*Layout* tab) fills them the same way; without `stretch` it is as tall as it declares, under them. Nothing changes in a
+masonry or panel view, in a stack, or across the columns of a view. For every card at once, turn on *As tall as their
+row* in [*Appearance › Cards*](settings-panel.md#cards); a card's own `stretch: false` keeps it as tall as it is.
+
+```yaml
+type: custom:fluvy-chart-card
+series: [sensor.electricity_price]
+stretch: true # level with the thermostat beside it, the chart taking the room
 ```
 
 ## Details sheets

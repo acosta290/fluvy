@@ -2153,7 +2153,8 @@
     "head_end": "У кінці заголовка",
     "head_end_helper": "Автоматично: перемикач кімнати; над рядками значок із кількістю увімкнених",
     "sheet_dial": "Циферблат у подробицях",
-    "sheet_dial_helper": "Не задано: як у всіх подробиць у налаштуваннях Fluvy"
+    "sheet_dial_helper": "Не задано: як у всіх подробиць у налаштуваннях Fluvy",
+    "stretch": "За висотою ряду"
   },
   "energy-period-card": {
     "name": "Період енергії",
@@ -3209,7 +3210,9 @@
     "dashboard.every_view": "На кожній вкладці",
     "dashboard.first_view": "Лише на першій вкладці",
     "dashboard.greeting_hidden": "Сховано",
-    "cards.sheets_dial": "Подробиці з циферблатом"
+    "cards.sheets_dial": "Подробиці з циферблатом",
+    "cards.stretch": "За висотою ряду",
+    "cards.stretch_sub": "Картки поруч у розділі"
   },
   "customise": {
     "title": "Налаштувати",

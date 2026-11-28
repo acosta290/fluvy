@@ -512,6 +512,8 @@
     "dashboard.every_view": "On every view",
     "dashboard.first_view": "On the first view only",
     "dashboard.greeting_hidden": "Hidden",
-    "cards.sheets_dial": "Sheets with a dial"
+    "cards.sheets_dial": "Sheets with a dial",
+    "cards.stretch": "As tall as their row",
+    "cards.stretch_sub": "Cards side by side in a section"
   }
 }

@@ -632,9 +632,10 @@ export const exactField = (): HaFormSchemaItem => ({
 /**
  * The card's surface beside its colour: how opaque it is (`card_opacity`, 1.15), a percentage on Home Assistant's
  * slider in 5 % steps, its figure in the box beside it, and under it whether it draws its border (`card_border`, 1.19,
- * #171), while it is see-through whether what shows through is blurred (`card_blur`, 1.23, #213), and whether the
- * colours it names are worn as named (`exactField`) — each the house's, shown and never written, until one is chosen
- * (`editorDefaults`), the word under it saying so.
+ * #171), while it is see-through whether what shows through is blurred (`card_blur`, 1.23, #213), whether it is as
+ * tall as its row in a section of Home Assistant's grid (`stretch`, 1.27, #276: the border's words under it, as the
+ * house's is said the same) and whether the colours it names are worn as named (`exactField`) — each the house's,
+ * shown and never written, until one is chosen (`editorDefaults`), the word under it saying so.
  */
 export const cardSurfaceFields = (): HaFormSchemaItem[] => [
   {
@@ -644,6 +645,7 @@ export const cardSurfaceFields = (): HaFormSchemaItem[] => [
   },
   { ...boolField('card_border'), helper: 'editor.card_border_helper' },
   onlyWhen(seeThrough, { ...boolField('card_blur'), helper: 'editor.card_blur_helper' }),
+  { ...boolField('stretch'), helper: 'editor.card_border_helper' },
   exactField(),
 ];
 

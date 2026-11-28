@@ -645,7 +645,8 @@
     "head_end": "A fejléc végén",
     "head_end_helper": "Automatikus: a szoba kapcsolója; soroknál jelvény a bekapcsoltak számával",
     "sheet_dial": "Tárcsa a részleteknél",
-    "sheet_dial_helper": "Érintetlenül: az összes részleté, a Fluvy beállításaiból"
+    "sheet_dial_helper": "Érintetlenül: az összes részleté, a Fluvy beállításaiból",
+    "stretch": "Olyan magas, mint a sora"
   },
   "strategy": {
     "home": "Otthon",
@@ -3164,7 +3165,9 @@
     "dashboard.every_view": "Minden nézetben",
     "dashboard.first_view": "Csak az első nézetben",
     "dashboard.greeting_hidden": "Rejtett",
-    "cards.sheets_dial": "Részletek tárcsával"
+    "cards.sheets_dial": "Részletek tárcsával",
+    "cards.stretch": "Olyan magasak, mint a soruk",
+    "cards.stretch_sub": "Egymás melletti kártyák egy szakaszban"
   },
   "customise": {
     "title": "Testreszabás",

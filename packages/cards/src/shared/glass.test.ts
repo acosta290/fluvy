@@ -1,5 +1,10 @@
 // @vitest-environment happy-dom
-import { setCardDefaults, type HomeAssistant, type LovelaceCardConfig } from '@fluvy/core';
+import {
+  HOUSE_DEFAULTS,
+  setCardDefaults,
+  type HomeAssistant,
+  type LovelaceCardConfig,
+} from '@fluvy/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { FluvyHeadingCard } from '../heading/heading-card.js';
 import { FluvyHelloCard } from '../hello/hello-card.js';
@@ -52,13 +57,13 @@ async function mount(config: LovelaceCardConfig): Promise<HTMLElement> {
 }
 
 afterEach(() => {
-  setCardDefaults({ opacity: 100, blur: true, unavailable: 'dashed', border: true });
+  setCardDefaults(HOUSE_DEFAULTS.cards);
   document.body.replaceChildren();
 });
 
 describe('a see-through house', () => {
   it('reaches a card with a surface, and leaves one without', async () => {
-    setCardDefaults({ opacity: 50, blur: true, unavailable: 'dashed', border: true });
+    setCardDefaults({ ...HOUSE_DEFAULTS.cards, opacity: 50 });
     const tile = await mount({ type: 'custom:fluvy-tile-card', entity: 'light.desk' });
     expect(tile.getAttribute('glass')).toBe('blur');
     expect(tile.style.getPropertyValue('--fv-glass')).toBe('50%');
@@ -77,7 +82,7 @@ describe('a see-through house', () => {
   });
 
   it('keeps a card’s own opacity over the house’s, its own 100 solid', async () => {
-    setCardDefaults({ opacity: 50, blur: false, unavailable: 'dashed', border: true });
+    setCardDefaults({ ...HOUSE_DEFAULTS.cards, opacity: 50, blur: false });
     const own = await mount({
       type: 'custom:fluvy-tile-card',
       entity: 'light.desk',

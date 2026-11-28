@@ -55,6 +55,7 @@ export const base: readonly BaseKey[] = [
   'card_opacity',
   'card_border',
   'card_blur',
+  'stretch',
   'exact_colors',
   'unavailable',
   ...ACTIONS_BASE,

@@ -242,8 +242,7 @@ export interface ChartCardConfig
   _now?: string;
 }
 
-/** The chart's room (the energy card's): its 120 with the bubble's 44 above the plot; the value row's 16 and 64. */
-const CHART = 120;
+/** The bubble's 44 above the plot, in the chart's room (`chartPlot`: the energy card's 120); the value row's 16 and 64. */
 const HEADROOM = 44;
 const ROW = 80;
 /**
@@ -560,8 +559,8 @@ function between(points: ReadonlyArray<number | null>, fraction: number): number
  * colour the line where it crosses them; the cheapest and the dearest windows marked and named; the value now big
  * with its change on the period before; a legend; read by pointing at it or from the keyboard. Its style is the
  * house's or its own (`chart`, and every fine key of the engine). Full (320; 364 with a legend of four series or
- * more), compact (240) or a tile (168): its height is its variant's and its series count's alone — loading, empty or
- * out of reach, it keeps it.
+ * more), compact (240) or a tile (168): its height is its variant's, its series count's and its `plot_height`'s alone
+ * — loading, empty or out of reach, it keeps it; as tall as its row (`stretch`, #276), its chart takes the room.
  */
 export class FluvyChartCard extends Card<ChartCardConfig> {
   static override layoutHeight(config: ChartCardConfig): number {
@@ -963,6 +962,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     'card_opacity',
     'card_border',
     'card_blur',
+    'stretch',
     'exact_colors',
     'unavailable',
     ...ACTIONS_BASE,
@@ -1138,42 +1138,55 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     return variant === 'compact' || variant === 'tile' ? variant : 'full';
   }
 
-  /** Its height where it fills a cell of the rows the Layout tab fixed (`grid_options.rows`). */
-  private cellHeight = 0;
-  private cell: ResizeObserver | undefined;
+  /**
+   * What its row gives the chart past its own room, in whole fours (#276, on #285's): where the card is as tall as its
+   * row (`stretch`), its chart's element is laid out taller than it asks (`data-grow`, interaction.css), and the chart
+   * is drawn to the room it is given; elsewhere none, and the card is as tall as it declares.
+   */
+  private more = 0;
+  /** What watches the chart's element for the room it is given, and the element it watches. */
+  private room: ResizeObserver | undefined;
+  private watching: Element | null = null;
 
-  /** It fills such a cell, in the full and compact cards, where no `plot_height` is written. */
-  private get fills(): boolean {
-    return (
-      this.variant !== 'tile' &&
-      !(Number(this.config?.plot_height) > 0) &&
-      typeof this.config?.grid_options?.rows === 'number'
-    );
-  }
-
-  /** The chart's room: what the cell leaves it where the card fills one (80 at least), else `chartPlot`'s. */
+  /** The chart's room: its own (`chartPlot`: 120, or its `plot_height`) and what its row gives it more. */
   private plot(): number {
-    const config = this.config ?? { type: '' };
-    return this.fills && this.cellHeight > 0
-      ? Math.max(80, down4(this.cellHeight - chartHeight(config) + CHART))
-      : chartPlot(config);
+    return chartPlot(this.config ?? { type: '' }) + this.more;
   }
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this.cell = new ResizeObserver(([entry]) => {
-      const height = Math.round(entry?.contentRect.height ?? 0);
-      if (!this.fills || height === this.cellHeight) return;
-      this.cellHeight = height;
+    this.room = new ResizeObserver(([entry]) => {
+      const chart = entry?.target as HTMLElement | undefined;
+      const laid = Math.round(entry?.contentRect.height ?? 0);
+      const more = chart
+        ? Math.max(0, Math.floor((laid - parseFloat(chart.style.height)) / 4) * 4)
+        : 0;
+      if (more === this.more) return;
+      this.more = more;
       this.requestUpdate();
     });
-    this.cell.observe(this);
+    this.watching = null;
+    this.watch();
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    this.cell?.disconnect();
-    this.cell = undefined;
+    this.room?.disconnect();
+    this.room = undefined;
+  }
+
+  protected override updated(changed: PropertyValues): void {
+    super.updated(changed);
+    this.watch();
+  }
+
+  /** Its chart's element, once drawn (a tile draws none), is watched for the room it is laid out in. */
+  private watch(): void {
+    const chart = this.renderRoot.querySelector('.ch-chart');
+    if (chart === this.watching) return;
+    if (this.watching) this.room?.unobserve(this.watching);
+    if (chart) this.room?.observe(chart);
+    this.watching = chart;
   }
 
   /** Watched: every series' entity. */
@@ -1310,8 +1323,6 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
    */
   protected override willUpdate(changed: PropertyValues): void {
     super.willUpdate(changed);
-    // a cell of fixed rows: the card is as tall as it, its chart taking what its other parts leave (`plot`)
-    this.style.height = this.fills ? '100%' : '';
     const hass = this.hass;
     if (!hass) return;
     this.follower.attach(hass, this.config?.collection_key || undefined);
@@ -2209,6 +2220,8 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
         ? Math.max(TOP, linesTall(total) + (pointed ? POINTS_LINE + POINTS_OVER : 0))
         : TOP;
     const legendMore = under ? UNDER + linesTall(Math.ceil(total / cols)) : row ? rowTall - TOP : 0;
+    // drawn to the room its row gives it besides (`more`), its element asking its own height alone: what it draws in
+    // that room never makes the row taller
     const height = this.plot() + (full && !row ? ROW : 0) + room - legendMore;
     // and 16 a series of states: its strip under the plot, or the plot's own room where the strips take it (and where
     // the chart waits, or has nothing to say)
@@ -2317,7 +2330,8 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
       }
       <div
         class="ch-chart fv-tone--${off ? 'off' : toneOf(config, 'accent')}"
-        style="height:${specs ? height : height + stripRoom}px;width:${width}px"
+        style="height:${(specs ? height : height + stripRoom) - this.more}px;width:${width}px"
+        data-grow
         role="img"
         tabindex="0"
         aria-label=${this.spoken(named, read?.time ?? null, points)}

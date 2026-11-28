@@ -228,6 +228,15 @@ export class FluvyCamerasCard extends Card<CamerasCardConfig> {
       .cm-grid--compact {
         --cm-gap: 8px;
       }
+      /* as tall as its row (stretch, #276): the rows of tiles share the room the row gives, each picture taking its
+         tile's share */
+      :host([stretch]) .cm-grid {
+        align-items: stretch;
+      }
+      :host([stretch]) :is(.cm-tile, .cm-tile > [data-grow]) {
+        display: flex;
+        flex-direction: column;
+      }
       .cm-tile {
         position: relative;
         min-width: 0;
@@ -309,6 +318,7 @@ export class FluvyCamerasCard extends Card<CamerasCardConfig> {
     'card_opacity',
     'card_border',
     'card_blur',
+    'stretch',
     'exact_colors',
     'unavailable',
     ...ACTIONS_BASE,
@@ -866,11 +876,11 @@ export class FluvyCamerasCard extends Card<CamerasCardConfig> {
     );
     const status = this.lines(shown, width - (keep ? CIRCLE : 0));
     const shapes = this.shapes(shown.length, columns);
-    return html`<div class="cm-grid" data-fill-row style="--cm-columns:${columns}">
+    return html`<div class="cm-grid" data-fill-row data-grow style="--cm-columns:${columns}">
       ${shown.map(
         (one, i) =>
           html`<div class="cm-tile" data-cam=${i}>
-            <div data-feed=${i}>${this.plate(i, one, width, shapes[i]!, rounds)}</div>
+            <div data-feed=${i} data-grow>${this.plate(i, one, width, shapes[i]!, rounds)}</div>
             <div class="cm-under">
               ${keep ? this.circle(one) : nothing}
               <span class="fv-row__text"
@@ -888,11 +898,16 @@ export class FluvyCamerasCard extends Card<CamerasCardConfig> {
   /** The pictures alone, each with its name under it: "Live" folds to its dot where it must, no round. */
   private renderCompact(shown: readonly Shown[], columns: number, width: number): TemplateResult {
     const shapes = this.shapes(shown.length, columns);
-    return html`<div class="cm-grid cm-grid--compact" data-fill-row style="--cm-columns:${columns}">
+    return html`<div
+      class="cm-grid cm-grid--compact"
+      data-fill-row
+      data-grow
+      style="--cm-columns:${columns}"
+    >
       ${shown.map(
         (one, i) =>
           html`<div class="cm-tile" data-cam=${i}>
-            <div data-feed=${i}>${this.plate(i, one, width, shapes[i]!, false)}</div>
+            <div data-feed=${i} data-grow>${this.plate(i, one, width, shapes[i]!, false)}</div>
             <span class="cm-caption" data-name>${one.name}</span>
             ${this.press(one, one.name)}
           </div>`,

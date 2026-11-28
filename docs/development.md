@@ -451,7 +451,9 @@ longer seen as listed fails too: the file only shrinks. `--write-known` rewrites
 reasons (a new entry's is `triage`, to be written by hand); `--only climate,home` measures some sheets, `--json
 out.json` keeps every sample with its config. A frame whose spec says its heights hold under the full-card floor too
 (`heights: [152, 172]`, the Energy period strip's half a section) is drawn again at those card widths in every
-language, and there no drift is known.
+language, and there no drift is known. A card as tall as its row (`stretch`, #276) is its row's height, its declared
+height its floor: the run leaves it to `interactions-stretch.mjs`, which holds the rows of the `stretch` sheet's
+sections (laid out as Home Assistant's grid lays them, `FrameSpec.section`) level and never ratcheting.
 
 ### Two engines
 

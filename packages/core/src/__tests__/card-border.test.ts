@@ -4,6 +4,7 @@ import { html, type CSSResultGroup, type TemplateResult } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cardBorder, FluvyCard, setCardDefaults, type FluvyCardConfig } from '../card.js';
 import type { HomeAssistant } from '../ha/types.js';
+import { HOUSE_DEFAULTS } from '../settings/schema.js';
 
 /**
  * A card without its border (1.19, #171): whether a card draws its border is its own `card_border` › the house's ›
@@ -26,7 +27,7 @@ class BareCard extends BorderCard {
 }
 customElements.define('fluvy-card-border-bare-test-card', BareCard);
 
-const HOUSE = { opacity: 100, blur: true, unavailable: 'dashed', border: true } as const;
+const HOUSE = HOUSE_DEFAULTS.cards;
 
 async function mounted(
   config: Omit<FluvyCardConfig, 'type'> = {},

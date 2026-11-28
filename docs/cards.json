@@ -203,6 +203,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -741,6 +749,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -1296,6 +1312,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -1720,6 +1744,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -2259,6 +2291,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -2679,6 +2719,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -3271,6 +3319,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -3859,6 +3915,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -4187,6 +4251,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -4842,6 +4914,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -5356,6 +5436,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -5844,6 +5932,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -6200,6 +6296,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -6519,6 +6623,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -7163,6 +7275,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -7894,6 +8014,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -8436,6 +8564,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -9082,6 +9218,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -9643,6 +9787,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -10107,6 +10259,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -10563,6 +10723,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -11088,6 +11256,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -11584,6 +11760,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -12319,6 +12503,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -13191,6 +13383,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -13882,6 +14082,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -14543,6 +14751,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -14864,6 +15080,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -15416,6 +15640,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -15964,6 +16196,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -16308,6 +16548,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -16704,6 +16952,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -17431,6 +17687,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -18204,6 +18468,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -18925,6 +19197,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -19376,6 +19656,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -20557,6 +20845,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -20793,6 +21089,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -21107,6 +21411,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -21308,6 +21620,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -21555,6 +21875,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -21865,6 +22193,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -22219,6 +22555,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -22547,6 +22891,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -22790,6 +23142,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -23014,6 +23374,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -23466,6 +23834,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -23798,6 +24174,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -24139,6 +24523,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -24624,6 +25016,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -25357,6 +25757,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -25914,6 +26322,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -26296,6 +26712,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -26632,6 +27056,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -27010,6 +27442,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -27274,6 +27714,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -27570,6 +28018,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -27826,6 +28282,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -28311,6 +28775,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -28777,6 +29249,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -29288,6 +29768,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -29913,6 +30401,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -30373,6 +30869,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -31129,6 +31633,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -32005,6 +32517,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -32469,6 +32989,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -32872,6 +33400,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
@@ -33318,6 +33854,14 @@
           "default": true
         },
         {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "exact_colors",
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
@@ -33678,6 +34222,14 @@
           "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "exact_colors",
