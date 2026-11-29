@@ -3,6 +3,7 @@ import { ACTIONS_BASE, type BaseKey } from '../shared/base.js';
 import {
   accentField,
   actionFields,
+  appearanceSection,
   boolField,
   cardSurfaceFields,
   onlyWhen,
@@ -11,6 +12,7 @@ import {
   fieldRow,
   formLabels,
   selectField,
+  showsSection,
   textField,
 } from '../shared/form.js';
 import { resolveHour12 } from './time.js';
@@ -82,23 +84,27 @@ export function getConfigForm(): LovelaceConfigForm {
   const core = formLabels(CORE_LABELS);
   return {
     schema: [
+      // its name, the time it keeps, its face and its layout; then what it shows, its look and what it answers
+      textField('title'),
+      textField('time_zone'),
       fieldRow(
         selectField('face', ['analog', 'digital']),
         selectField('variant', ['hero', 'side', 'tile']),
       ),
-      fieldRow(selectField('numerals', ['none', 'quarters', 'all']), textField('title')),
-      boolField('show_seconds'),
-      boolField('hour12'),
-      boolField('show_date'),
-      boolField('show_week'),
-      entityField(['weather'], 'weather', false),
-      boolField('show_forecast'),
-      textField('time_zone'),
-      accentField(),
-      accentField('card_color', { none: true }),
-      ...cardSurfaceFields(),
-      // what is out of reach on a clock is its weather
-      onlyWhen(({ weather }) => Boolean(weather), unavailableField()),
+      showsSection(
+        selectField('numerals', ['none', 'quarters', 'all']),
+        fieldRow(boolField('show_seconds'), boolField('hour12')),
+        fieldRow(boolField('show_date'), boolField('show_week')),
+        entityField(['weather'], 'weather', false),
+        boolField('show_forecast'),
+      ),
+      appearanceSection(
+        accentField(),
+        accentField('card_color', { none: true }),
+        ...cardSurfaceFields(),
+        // what is out of reach on a clock is its weather
+        onlyWhen(({ weather }) => Boolean(weather), unavailableField()),
+      ),
       // a weather clock's tap opens its weather; a hold nothing until set
       actionFields({ tap: null, hold: 'none' }),
     ],

@@ -31,17 +31,17 @@ The picture above, on the demo house: put your own entities in place of its.
 
 ```yaml
 type: custom:fluvy-clock-card
+# title:
+# time_zone:
 face: analog
 variant: hero
 numerals: none
-# title:
 show_seconds: true
 hour12: true
 show_date: true
 show_week: false
 # weather:
 show_forecast: false
-# time_zone:
 # color:
 # card_color:
 # card_opacity: 100
@@ -59,23 +59,25 @@ show_forecast: false
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| `title` |  | A title over the clock, such as the city it shows. |
+| `time_zone` |  | The time zone the clock shows, as an IANA name. |
 | `face` | `analog` | Draws the time on a dial, or in large digits. `analog` · `digital`. |
 | `variant` | `hero` | The card’s layout. `hero` · `side` · `tile`. |
+| **What it shows** |  |  |
 | `numerals` | `none` | The numbers drawn round the dial. `none` · `quarters` · `all`. |
-| `title` |  | A title over the clock, such as the city it shows. |
 | `show_seconds` | `true` | Shows the seconds: the second hand on a dial, the seconds after the digits. |
 | `hour12` | `true` | Writes the time on a 12-hour clock; left out, as Home Assistant’s profile says. |
 | `show_date` | `true` | Shows the date. |
 | `show_week` | `false` | Shows the week’s number after the date. |
 | `weather` |  | A weather entity: its condition and temperature, and the sky’s tone on the face. A `weather`. |
 | `show_forecast` | `false` | Shows the forecast; hidden, the card is the weather now alone. |
-| `time_zone` |  | The time zone the clock shows, as an IANA name. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Appearance** |  |  |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |
 | `card_opacity` | `100` | How solid the card’s surface is, in percent: under 100 the view’s background shows through. Left out, the house’s. 0 % to 100 %, in steps of 5. |

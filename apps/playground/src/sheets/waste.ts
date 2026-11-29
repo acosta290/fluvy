@@ -346,5 +346,18 @@ export const sheet: SheetSpec = {
     },
     // none yet: the panel and its hint
     { title: 'None yet', cards: [{ type: WASTE, _now: AT, types: [] }] },
+    // the editor (1.27): its head, what it shows and its reminder, its look and its taps, the types under the form
+    {
+      title: 'The editor · the bins, their reminder',
+      // the "Edit card" dialog's width; Home Assistant's form, not a card of ours to measure
+      width: 560,
+      measure: false,
+      cards: [
+        {
+          type: 'custom:pg-editor-card',
+          card: { ...HOME, reminder: true, reminder_until: '07:00:00' },
+        },
+      ],
+    },
   ],
 };

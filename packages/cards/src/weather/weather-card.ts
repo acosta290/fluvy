@@ -40,6 +40,7 @@ import { fitLine } from '../shared/fit.js';
 import {
   accentField,
   actionFields,
+  appearanceSection,
   boolField,
   cardSurfaceFields,
   unavailableField,
@@ -52,6 +53,8 @@ import {
   onlyWhen,
   selectField,
   headFields,
+  headSection,
+  showsSection,
 } from '../shared/form.js';
 import { HeadFit } from '../energy/head.js';
 import type { EditorDefaults } from '../shared/rows-editor.js';
@@ -347,21 +350,28 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
       schema: [
         entityField(['weather']),
         fieldRow(onlyWhen(namesItself, nameField()), iconField()),
-        boolField('show_name'),
-        headFields(),
-        fieldRow(
-          selectField('variant', VARIANTS),
-          selectField('forecast', ['daily', 'hourly', 'both']),
+        selectField('variant', VARIANTS),
+        headSection(boolField('show_name'), headFields()),
+        // the forecast: which, how many days, and every how many hours where it reads hours
+        showsSection(
+          fieldRow(
+            boolField('show_forecast'),
+            selectField('forecast', ['daily', 'hourly', 'both']),
+          ),
+          fieldRow(
+            numberField('days', 1, 10),
+            onlyWhen(
+              (data) => showsHours(forecastModeOf(data)),
+              numberField('hourly_step', 1, MAX_HOUR_STEP),
+            ),
+          ),
         ),
-        fieldRow(numberField('days', 1, 10), boolField('show_forecast')),
-        onlyWhen(
-          (data) => showsHours(forecastModeOf(data)),
-          numberField('hourly_step', 1, MAX_HOUR_STEP),
+        appearanceSection(
+          accentField(),
+          accentField('card_color', { none: true }),
+          ...cardSurfaceFields(),
+          unavailableField(),
         ),
-        accentField(),
-        accentField('card_color', { none: true }),
-        ...cardSurfaceFields(),
-        unavailableField(),
         actionFields({ icon: true }),
       ],
       ...editorLabels(

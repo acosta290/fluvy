@@ -5,16 +5,19 @@ import { WEEKDAYS } from '../shared/dates.js';
 import {
   accentField,
   actionFields,
+  appearanceSection,
   boolField,
   colourFields,
   editorLabels,
   entityField,
   fieldRow,
   headFields,
+  headSection,
   iconField,
   nameIconFields,
   onlyWhen,
   selectField,
+  showsSection,
   textField,
   toneField,
 } from '../shared/form.js';
@@ -82,15 +85,23 @@ export function getConfigForm(): LovelaceConfigForm {
     entityField(['climate']),
     { ...entityField(['schedule'], 'schedule', false), helper: 'schedule.editor.schedule_helper' },
     nameIconFields(),
-    fieldRow(
-      selectField('variant', SCHEDULE_VARIANTS),
-      selectField('first_weekday', ['language', ...WEEKDAYS]),
+    selectField('variant', SCHEDULE_VARIANTS),
+    headSection(
+      fieldRow(
+        onlyWhen(lined, boolField('show_head')),
+        onlyWhen(switched, boolField('show_switch')),
+      ),
+      // a row's circle gives way by its own rule, its name on one line
+      onlyWhen(headed, headFields()),
     ),
-    onlyWhen(lined, fieldRow(boolField('show_head'), boolField('show_presets'))),
-    onlyWhen(switched, fieldRow(boolField('show_switch'))),
-    // a row's circle gives way by its own rule, its name on one line
-    onlyWhen(headed, headFields()),
-    ...colourFields(),
+    // the week's legend of presets, and the day it starts on
+    showsSection(
+      fieldRow(
+        onlyWhen(lined, boolField('show_presets')),
+        selectField('first_weekday', ['language', ...WEEKDAYS]),
+      ),
+    ),
+    appearanceSection(...colourFields()),
     actionFields({ icon: true, tap: null }),
   ];
   return {

@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
-import type { HaFormSchemaItem, HassEntity, HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
+import type { HassEntity, HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { familiesDefined } from '../index.js';
-import { cardForm, drawEditor, nextConfig } from '../shared/fixtures/editor.js';
+import { cardForm, drawEditor, nextConfig, shownFields } from '../shared/fixtures/editor.js';
 import * as calendarEditor from './calendar-editor.js';
 
 // the index defines the cards' tags before a page needs them
@@ -163,7 +163,7 @@ describe('a rolling week (#111)', () => {
       return names;
     };
     const firstDays = (variant: string): string[] => {
-      const field = form.schema.find(
+      const field = shownFields(form.schema).find(
         (item) => item.name === 'first_weekday' && item.when?.({ variant }),
       );
       const select = field?.selector?.['select'] as { options: { value: string }[] } | undefined;
@@ -189,9 +189,7 @@ describe('a rolling week (#111)', () => {
       /** The first day the form shows: its value, and the words the select gives it. */
       const firstDay = (): { value: unknown; words: string | undefined } => {
         const form = cardForm(editor);
-        const fields = (items: readonly HaFormSchemaItem[]): HaFormSchemaItem[] =>
-          items.flatMap((item) => (item.schema ? fields(item.schema) : [item]));
-        const select = fields(form.schema).find((item) => item.name === 'first_weekday')
+        const select = shownFields(form.schema).find((item) => item.name === 'first_weekday')
           ?.selector?.['select'] as { options: { value: string; label: string }[] } | undefined;
         const value = form.data['first_weekday'];
         return { value, words: select?.options.find((option) => option.value === value)?.label };

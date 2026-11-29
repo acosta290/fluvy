@@ -2,6 +2,7 @@ import { strings, type LovelaceConfigForm } from '@fluvy/core';
 import type { BaseKey } from '../shared/base.js';
 import {
   accentField,
+  appearanceSection,
   cardSurfaceFields,
   unavailableField,
   editorLabels,
@@ -14,6 +15,8 @@ import {
   optionChoices,
   selectField,
   headFields,
+  headSection,
+  showsSection,
   textField,
   toneField,
 } from '../shared/form.js';
@@ -107,24 +110,28 @@ export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
       entitiesField('entities', ['calendar'], true),
-      fieldRow(selectField('variant', VIEWS), textField('title')),
-      headFields(),
+      fieldRow(textField('title'), selectField('variant', VIEWS)),
+      headSection(headFields()),
       // what each view reads, shown with it: the tile which of its two, the week and the month their first day — the
       // week's may be today's, a rolling week (#111) — the upcoming list its days, the timeline its hours
-      onlyWhen(viewIs('tile'), selectField('tile', ['date', 'next'])),
-      onlyWhen(viewIs('week'), selectField('first_weekday', ['language', 'today', ...WEEKDAYS])),
-      onlyWhen(
-        viewIs('month', 'month-day'),
-        selectField('first_weekday', ['language', ...WEEKDAYS]),
+      showsSection(
+        onlyWhen(viewIs('tile'), selectField('tile', ['date', 'next'])),
+        onlyWhen(viewIs('week'), selectField('first_weekday', ['language', 'today', ...WEEKDAYS])),
+        onlyWhen(
+          viewIs('month', 'month-day'),
+          selectField('first_weekday', ['language', ...WEEKDAYS]),
+        ),
+        onlyWhen(viewIs('upcoming'), numberField('days', 1, 31)),
+        onlyWhen(
+          viewIs('timeline'),
+          fieldRow(numberField('start_hour', 0, 23), numberField('end_hour', 1, 24)),
+        ),
       ),
-      onlyWhen(viewIs('upcoming'), numberField('days', 1, 31)),
-      onlyWhen(
-        viewIs('timeline'),
-        fieldRow(numberField('start_hour', 0, 23), numberField('end_hour', 1, 24)),
+      appearanceSection(
+        fieldRow(accentField(), accentField('card_color', { none: true })),
+        ...cardSurfaceFields(),
+        unavailableField(),
       ),
-      fieldRow(accentField(), accentField('card_color', { none: true })),
-      ...cardSurfaceFields(),
-      unavailableField(),
     ],
     ...editorLabels(s, EDITOR_LABELS, { days: 'editor.days' }),
   };

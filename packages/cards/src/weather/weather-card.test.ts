@@ -2,6 +2,7 @@
 import type { HomeAssistant } from '@fluvy/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { familiesDefined } from '../index.js';
+import { shownFields } from '../shared/fixtures/editor.js';
 import { weatherHeight } from '../weather-family.js';
 import type { FluvyWeatherCard } from './weather-card.js';
 
@@ -152,9 +153,7 @@ describe('show_name (#145)', () => {
   });
 
   it('takes the name field away from the editor while the name is hidden', () => {
-    const fields = FluvyWeatherCardClass.getConfigForm().schema.flatMap(
-      (item) => item.schema ?? [item],
-    );
+    const fields = shownFields(FluvyWeatherCardClass.getConfigForm().schema);
     const name = fields.find((item) => item.name === 'name');
     expect(fields.some((item) => item.name === 'show_name')).toBe(true);
     expect(name?.when?.({ show_name: false })).toBe(false);
@@ -212,7 +211,7 @@ describe('hourly_step (#146)', () => {
   });
 
   it('is offered only while the forecast shows hours', () => {
-    const field = FluvyWeatherCardClass.getConfigForm().schema.find(
+    const field = shownFields(FluvyWeatherCardClass.getConfigForm().schema).find(
       (item) => item.name === 'hourly_step',
     );
     expect(field?.when?.({ forecast: 'hourly' })).toBe(true);

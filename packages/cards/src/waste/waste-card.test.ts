@@ -2,10 +2,12 @@
 import type { HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { familiesDefined } from '../index.js';
+import { shownFields } from '../shared/fixtures/editor.js';
 import { stylesOf } from '../shared/fixtures/styles.js';
+import { editorWord, visibleFields } from '../shared/form.js';
 import { wasteHeaded, wasteHeight } from '../waste-family.js';
 import { FluvyWasteCard } from './waste-card.js';
-import { lists as typeLists } from './waste-editor.js';
+import { getConfigForm, lists as typeLists } from './waste-editor.js';
 
 // the index fetches the lazy families, the waste card among them: its tag is defined before a page needs it
 beforeAll(() => familiesDefined);
@@ -409,5 +411,35 @@ describe('the Waste collection card (#282)', () => {
       list!.schemaOf!({ entity }, {}, house()).map((field) => field.name);
     expect(names('calendar.afval')).toContain('match');
     expect(names('sensor.afvalwijzer_gft')).not.toContain('match');
+  });
+});
+
+describe('its editor (1.27)', () => {
+  it('says what the card answers in one section: its head’s taps, nothing until set, or the tile’s, its next type’s details', () => {
+    const { schema } = getConfigForm();
+    expect(schema.filter((item) => item.title === editorWord('editor.interactions'))).toHaveLength(
+      1,
+    );
+    /** Each action the form shows for `data`, with what it does where none is chosen. */
+    const answers = (data: Record<string, unknown>): [string, unknown][] =>
+      shownFields(visibleFields(schema, data))
+        .filter((field) => field.name.endsWith('_action'))
+        .map((field) => [
+          field.name,
+          (field.selector as { ui_action: { default_action?: string } }).ui_action.default_action,
+        ]);
+    expect(answers({})).toEqual([
+      ['tap_action', 'none'],
+      ['hold_action', 'none'],
+      ['double_tap_action', 'none'],
+      ['icon_tap_action', 'none'],
+      ['icon_hold_action', 'none'],
+      ['icon_double_tap_action', 'none'],
+    ]);
+    expect(answers({ variant: 'tile' })).toEqual([
+      ['tap_action', 'more-info'],
+      ['hold_action', 'more-info'],
+      ['double_tap_action', 'none'],
+    ]);
   });
 });

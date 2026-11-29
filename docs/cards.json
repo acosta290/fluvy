@@ -4633,33 +4633,9 @@
           }
         },
         {
-          "key": "first_weekday",
-          "label": "Week starts on",
-          "does": "The day the weeks and the months start on.",
-          "type": "choice",
-          "default": "language",
-          "values": {
-            "language": "As the language does",
-            "sunday": "Sunday",
-            "monday": "Monday",
-            "tuesday": "Tuesday",
-            "wednesday": "Wednesday",
-            "thursday": "Thursday",
-            "friday": "Friday",
-            "saturday": "Saturday"
-          }
-        },
-        {
           "key": "show_head",
           "label": "Show the head",
           "does": "Shows the head: the room, what the thermostat is doing, the preset in force and the schedule’s switch.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "show_presets",
-          "label": "Show the presets",
-          "does": "Shows the presets and their temperatures under the hours.",
           "type": "boolean",
           "default": true
         },
@@ -4692,6 +4668,30 @@
             "0": "0",
             "1": "1",
             "2": "2"
+          }
+        },
+        {
+          "key": "show_presets",
+          "label": "Show the presets",
+          "does": "Shows the presets and their temperatures under the hours.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "first_weekday",
+          "label": "Week starts on",
+          "does": "The day the weeks and the months start on.",
+          "type": "choice",
+          "default": "language",
+          "values": {
+            "language": "As the language does",
+            "sunday": "Sunday",
+            "monday": "Monday",
+            "tuesday": "Tuesday",
+            "wednesday": "Wednesday",
+            "thursday": "Thursday",
+            "friday": "Friday",
+            "saturday": "Saturday"
           }
         },
         {
@@ -17174,6 +17174,17 @@
           "type": "icon"
         },
         {
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "full",
+          "values": {
+            "full": "Full",
+            "compact": "Compact"
+          }
+        },
+        {
           "key": "show_name",
           "label": "Show the name",
           "does": "Shows the entity’s name; hidden, the condition says what the card is.",
@@ -17205,15 +17216,11 @@
           }
         },
         {
-          "key": "variant",
-          "label": "Style",
-          "does": "The card’s layout.",
-          "type": "choice",
-          "default": "full",
-          "values": {
-            "full": "Full",
-            "compact": "Compact"
-          }
+          "key": "show_forecast",
+          "label": "Show the forecast",
+          "does": "Shows the forecast; hidden, the card is the weather now alone.",
+          "type": "boolean",
+          "default": true
         },
         {
           "key": "forecast",
@@ -17233,13 +17240,6 @@
           "does": "How many days the forecast shows.",
           "type": "number",
           "range": "1 to 10"
-        },
-        {
-          "key": "show_forecast",
-          "label": "Show the forecast",
-          "does": "Shows the forecast; hidden, the card is the weather now alone.",
-          "type": "boolean",
-          "default": true
         },
         {
           "key": "hourly_step",
@@ -37214,6 +37214,18 @@
       },
       "keys": [
         {
+          "key": "title",
+          "label": "Title",
+          "does": "A title over the clock, such as the city it shows.",
+          "type": "text"
+        },
+        {
+          "key": "time_zone",
+          "label": "Time zone (IANA, e.g. Europe/Madrid)",
+          "does": "The time zone the clock shows, as an IANA name.",
+          "type": "text"
+        },
+        {
           "key": "face",
           "label": "Face",
           "does": "Draws the time on a dial, or in large digits.",
@@ -37247,12 +37259,6 @@
             "quarters": "Quarters",
             "all": "All"
           }
-        },
-        {
-          "key": "title",
-          "label": "Title",
-          "does": "A title over the clock, such as the city it shows.",
-          "type": "text"
         },
         {
           "key": "show_seconds",
@@ -37294,12 +37300,6 @@
           "does": "Shows the forecast; hidden, the card is the weather now alone.",
           "type": "boolean",
           "default": false
-        },
-        {
-          "key": "time_zone",
-          "label": "Time zone (IANA, e.g. Europe/Madrid)",
-          "does": "The time zone the clock shows, as an IANA name.",
-          "type": "text"
         },
         {
           "key": "color",
@@ -37576,6 +37576,12 @@
       },
       "keys": [
         {
+          "key": "title",
+          "label": "Title",
+          "does": "The title at the top of the card.",
+          "type": "text"
+        },
+        {
           "key": "variant",
           "label": "Style",
           "does": "The card’s layout.",
@@ -37590,12 +37596,6 @@
             "upcoming": "Upcoming",
             "tile": "Tile"
           }
-        },
-        {
-          "key": "title",
-          "label": "Title",
-          "does": "The title at the top of the card.",
-          "type": "text"
         },
         {
           "key": "show_icon",
@@ -37923,12 +37923,6 @@
           "type": "icon"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template. Left out, the house’s name.",
-          "type": "text"
-        },
-        {
           "key": "variant",
           "label": "Style",
           "does": "The card’s layout.",
@@ -37963,6 +37957,12 @@
             "1": "1",
             "2": "2"
           }
+        },
+        {
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template. Left out, the house’s name.",
+          "type": "text"
         },
         {
           "key": "show_next",

@@ -245,5 +245,26 @@ export const sheet: SheetSpec = {
         { type: 'custom:fluvy-clock-card', variant: 'digital', seconds: true, week: true },
       ],
     },
+    // the editor (1.27): its time and its layout, then what it shows, its look and its taps in their sections
+    {
+      title: 'The editor · a clock of London with its weather',
+      // the "Edit card" dialog's width; Home Assistant's form, not a card of ours to measure
+      width: 560,
+      measure: false,
+      cards: [
+        {
+          type: 'custom:pg-editor-card',
+          card: {
+            type: 'custom:fluvy-clock-card',
+            face: 'digital',
+            variant: 'side',
+            title: 'London',
+            time_zone: 'Europe/London',
+            show_week: true,
+            weather: 'weather.home',
+          },
+        },
+      ],
+    },
   ],
 };

@@ -4,6 +4,7 @@ import { configKeys } from '../shared/config.js';
 import {
   accentField,
   actionFields,
+  appearanceSection,
   boolField,
   choiceField,
   colourFields,
@@ -12,11 +13,13 @@ import {
   fieldRow,
   formLabels,
   headFields,
+  headSection,
   iconField,
   nameIconFields,
   namesField,
   numberField,
   onlyWhen,
+  showsSection,
   textField,
 } from '../shared/form.js';
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
@@ -140,49 +143,62 @@ export const defaults: EditorDefaults = () => ({
 /** A time of day in Home Assistant's own picker. */
 const timeField = (name: string): HaFormSchemaItem => ({ name, selector: { time: {} } });
 
+/**
+ * What the card answers, in one section: its head's taps where it draws one (each row answers its own), the tile's
+ * its next type's details.
+ */
+const answers = (): HaFormSchemaItem => {
+  const each = (when: (data: Data) => boolean, section: HaFormSchemaItem): HaFormSchemaItem[] =>
+    (section.schema ?? []).map((field) => onlyWhen(when, field));
+  const head = actionFields({ icon: true, many: true });
+  return {
+    ...head,
+    schema: [...each(headed, head), ...each((data) => !notTile(data), actionFields())],
+  };
+};
+
 export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
       fieldRow(textField('title'), iconField()),
-      onlyWhen(notTile, textField('subtitle')),
       choiceField(
         'variant',
         WASTE_VARIANTS.map((variant) => [variant, `option.${variant}`] as const),
       ),
-      onlyWhen(notTile, headFields()),
-      // the full card's parts, each its own
-      onlyWhen(
-        full,
-        fieldRow(boolField('show_next'), boolField('show_timeline'), boolField('show_rows')),
-      ),
-      onlyWhen(ahead, numberField('days', 7, 31)),
-      onlyWhen(
-        inRows,
-        fieldRow(
-          choiceField(
-            'label',
-            WASTE_LABELS.map(
-              (one) => [one, one === 'date' ? 'option.date' : 'waste.relative'] as const,
+      onlyWhen(notTile, headSection(headFields(), textField('subtitle'))),
+      showsSection(
+        // the full card's parts, each its own
+        onlyWhen(
+          full,
+          fieldRow(boolField('show_next'), boolField('show_timeline'), boolField('show_rows')),
+        ),
+        onlyWhen(ahead, numberField('days', 7, 31)),
+        onlyWhen(
+          inRows,
+          fieldRow(
+            choiceField(
+              'label',
+              WASTE_LABELS.map(
+                (one) => [one, one === 'date' ? 'option.date' : 'waste.relative'] as const,
+              ),
             ),
-          ),
-          choiceField(
-            'sort',
-            WASTE_SORTS.map(
-              (one) => [one, one === 'date' ? 'waste.soonest' : 'waste.as_written'] as const,
+            choiceField(
+              'sort',
+              WASTE_SORTS.map(
+                (one) => [one, one === 'date' ? 'waste.soonest' : 'waste.as_written'] as const,
+              ),
             ),
           ),
         ),
+        // the evening before, and the day itself until a time
+        boolField('reminder'),
+        onlyWhen(reminds, fieldRow(timeField('reminder_from'), timeField('reminder_until'))),
+        // the list is edited type by type (the rows editor takes the field out of the form)
+        { name: 'types', selector: { object: {} } },
+        namesField(),
       ),
-      // the evening before, and the day itself until a time
-      boolField('reminder'),
-      onlyWhen(reminds, fieldRow(timeField('reminder_from'), timeField('reminder_until'))),
-      // the list is edited type by type (the rows editor takes the field out of the form)
-      { name: 'types', selector: { object: {} } },
-      namesField(),
-      ...colourFields(),
-      // the head's taps where it draws one (each row answers its own), the tile's its next type's details
-      onlyWhen(headed, actionFields({ icon: true, many: true })),
-      onlyWhen((data) => !notTile(data), actionFields()),
+      appearanceSection(...colourFields()),
+      answers(),
     ],
     ...formLabels({
       types: 'waste.types',

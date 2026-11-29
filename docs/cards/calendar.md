@@ -52,8 +52,8 @@ calendars:
   - calendar.ona
   - calendar.personal
   - calendar.services
-variant: agenda
 # title:
+variant: agenda
 show_icon: auto
 name_lines: 1
 # color:
@@ -70,22 +70,25 @@ first_weekday: monday
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| `variant` | `agenda` | The card’s layout. `agenda` · `month` · `week` · `month-day` (Month and day) · `timeline` · `upcoming` · `tile`. |
 | `title` |  | The title at the top of the card. |
+| `variant` | `agenda` | The card’s layout. `agenda` · `month` · `week` · `month-day` (Month and day) · `timeline` · `upcoming` · `tile`. |
+| [`calendars`](#calendars) |  | The calendars whose events the card shows. A list: [its items](#calendars). |
+| **What it shows** |  |  |
 | `tile` | `date` | What the tile shows: the date, or the next event. `date` (The date) · `next` (The next event). |
 | `first_weekday` | `language` | The day the weeks and the months start on. `language` (As the language does) · `today` · `sunday` · `monday` · `tuesday` · `wednesday` · `thursday` · `friday` · `saturday`. |
 | `days` |  | How many days ahead the agenda shows. 1 to 31. |
 | `start_hour` |  | The hour the timeline starts at. 0 to 23. |
 | `end_hour` |  | The hour the timeline ends at. 1 to 24. |
-| [`calendars`](#calendars) |  | The calendars whose events the card shows. A list: [its items](#calendars). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |
 | `card_opacity` | `100` | How solid the card’s surface is, in percent: under 100 the view’s background shows through. Left out, the house’s. 0 % to 100 %, in steps of 5. |

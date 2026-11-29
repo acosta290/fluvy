@@ -41,10 +41,10 @@ The picture above, on the demo house: put your own entities in place of its.
 type: custom:fluvy-waste-card
 # title:
 # icon:
-subtitle: Home
 variant: full
 show_icon: auto
 name_lines: 1
+subtitle: Home
 show_next: true
 show_timeline: true
 show_rows: true
@@ -88,8 +88,11 @@ names: full
 | --- | --- | --- |
 | `title` |  | The title at the top of the card. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. Left out, the house’s name. |
 | `variant` | `full` | The card’s layout. `full` · `compact` · `tile`. |
+| [`types`](#types) |  | The types of waste, each a sensor that says its next collection (a date, or the days to it), a date helper or a calendar. A list: [its items](#types). |
+| **Head** |  |  |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. Left out, the house’s name. |
+| **What it shows** |  |  |
 | `show_next` | `true` | Shows the next collection in large type, with its day and the days to go. |
 | `show_timeline` | `true` | Shows the days ahead as a line, a marker on each day with a collection. |
 | `show_rows` | `true` | Shows a row a type, with its day and the days to go. |
@@ -100,15 +103,16 @@ names: full
 | `reminder_from` | `18:00` | When the evening before a collection begins. |
 | `reminder_until` |  | Until when the reminder stays on the collection’s own day; left out, the evening before alone. |
 | `names` | `full` | How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
-| [`types`](#types) |  | The types of waste, each a sensor that says its next collection (a date, or the days to it), a date helper or a calendar. A list: [its items](#types). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

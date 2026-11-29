@@ -433,6 +433,11 @@ const SECTIONED = new Set([
   // the energy cards and the charts
   // the cards of lists
   // the time and the structure
+  'fluvy-clock-card',
+  'fluvy-calendar-card',
+  'fluvy-weather-card',
+  'fluvy-schedule-card',
+  'fluvy-waste-card',
 ]);
 
 /** An editor of more fields than this folds all but its identity. */

@@ -37,12 +37,12 @@ entity: climate.bedroom_radiator
 # name:
 # icon:
 variant: week
-first_weekday: language
 show_head: true
-show_presets: true
 show_switch: true
 show_icon: auto
 name_lines: 1
+show_presets: true
+first_weekday: language
 # tone:
 # color:
 # card_color:
@@ -74,19 +74,23 @@ name_lines: 1
 | `name` |  | The name the card shows, in place of the entity’s own. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `week` | The week, a line a day; today’s line alone; or a row: the room, the preset in force, its target and the next change. `week` · `today` · `row`. |
-| `first_weekday` | `language` | The day the weeks and the months start on. `language` (As the language does) · `sunday` · `monday` · `tuesday` · `wednesday` · `thursday` · `friday` · `saturday`. |
-| `show_head` | `true` | Shows the head: the room, what the thermostat is doing, the preset in force and the schedule’s switch. |
-| `show_presets` | `true` | Shows the presets and their temperatures under the hours. |
-| `show_switch` | `true` | Shows the switch that turns the schedule on and off. |
 | [`presets`](#presets) |  | How a preset looks on this card: its name, icon and colour, by its key. A list: [its items](#presets). |
+| **Head** |  |  |
+| `show_head` | `true` | Shows the head: the room, what the thermostat is doing, the preset in force and the schedule’s switch. |
+| `show_switch` | `true` | Shows the switch that turns the schedule on and off. |
+| **What it shows** |  |  |
+| `show_presets` | `true` | Shows the presets and their temperatures under the hours. |
+| `first_weekday` | `language` | The day the weeks and the months start on. `language` (As the language does) · `sunday` · `monday` · `tuesday` · `wednesday` · `thursday` · `friday` · `saturday`. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |
