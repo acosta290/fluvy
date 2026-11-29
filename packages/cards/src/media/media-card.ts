@@ -951,6 +951,7 @@ export class FluvyMediaCard extends Card<MediaCardConfig> {
       const size = Math.min(200, Math.floor((this.contentWidth - clear) / 4) * 4);
       return html`<div
         class="md-hero__head ${heads}"
+        data-head
         .fvHold=${onHold}
         @pointerdown=${pressed ? startPress : nothing}
         @contextmenu=${onHold ? preventMenu : nothing}
@@ -990,6 +991,7 @@ export class FluvyMediaCard extends Card<MediaCardConfig> {
       const source = this.head.fitSub(speaker, room - SPEAKER_GLYPH);
       return html`<div
         class="md-now ${keepsArt ? '' : 'md-now--bare'} ${heads}"
+        data-head
         .fvHold=${onHold}
         @pointerdown=${pressed ? startPress : nothing}
         @contextmenu=${onHold ? preventMenu : nothing}

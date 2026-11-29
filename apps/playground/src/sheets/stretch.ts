@@ -9,12 +9,16 @@ import { sheet as climate } from './climate.js';
 import { sheet as devicesSecurity } from './devices-security.js';
 import { cardsOf } from './hero.js';
 import { sheet as home } from './home.js';
+import { sheet as lists } from './lists.js';
+import { sheet as rooms } from './rooms.js';
 import { sheet as web } from './web.js';
 
 /*
  * Cards as tall as their row (#276), in sections of Home Assistant's grid (`section`), a row as tall as its tallest
  * card. The reporter's row in a section two columns wide: the supply's voltage at the meter and in the house on gauges
- * beside the house's electricity, level with `stretch` and ragged as in 1.26; a chart, a camera and the map beside
+ * beside the house's electricity, level with `stretch` and ragged as in 1.26, the flow's diagram (and its figures
+ * under it) in the middle of the room under its head; cards of every kind composing the room beside a thermostat (a
+ * head over its parts, a tile, a clock, a room's photo, a list); a chart, a camera and the map beside
  * taller cards, each taking the room in its part (the plot, the picture, the map) — those four a picture at their own
  * width (Home Assistant folds a section two columns wide to one on a phone: no probe squeezes them); half a section, a
  * tile beside a chart and the flow beside a gauge, level; and cells of fixed rows (#285), which a chart, the map, the
@@ -56,6 +60,12 @@ const REPORTER: FrameSpec['cards'] = [
   { ...FLOW, cols: 12 },
 ];
 
+/** The house's electricity with today's figures under it: what came from the grid, and what the house used. */
+const FIGURED: LovelaceCardConfig = {
+  ...FLOW,
+  readouts: ['sensor.sr_imported_today', 'sensor.sr_used_today'],
+};
+
 /** Every card of a row as tall as the row. */
 const stretched = (cards: FrameSpec['cards']): FrameSpec['cards'] =>
   cards.map((card) => ({ ...card, stretch: true }));
@@ -78,6 +88,8 @@ const CAMERAS: LovelaceCardConfig = {
   columns: 2,
 };
 const PAGE = cardsOf(web, 'Plate · 16:9')[0]!;
+/** The kitchen's list of seven, as the gallery shows it. */
+const KITCHEN = cardsOf(lists, 'Entities')[0]!;
 /** Two of the household on Home Assistant's map: Emma at home, Oliver out. */
 const MAP: LovelaceCardConfig = {
   type: 'custom:fluvy-map-card',
@@ -95,10 +107,19 @@ const measured = (unit: string, device: string, name: string) => ({
   state_class: 'measurement',
 });
 
+const totalled = (name: string) => ({
+  friendly_name: name,
+  unit_of_measurement: 'kWh',
+  device_class: 'energy',
+  state_class: 'total_increasing',
+});
+
 const STATES: readonly StateSeed[] = [
   ['sensor.sr_voltage_in', '237', measured('V', 'voltage', 'Incoming voltage')],
   ['sensor.sr_voltage_house', '213', measured('V', 'voltage', 'House voltage')],
   ['sensor.sr_grid_power', '0.5', measured('kW', 'power', 'Grid power')],
+  ['sensor.sr_imported_today', '4.1', totalled('Imported today')],
+  ['sensor.sr_used_today', '6.8', totalled('Used today')],
   ['sensor.sr_house_power', '0.2', measured('kW', 'power', 'House power')],
   ['person.sr_emma', 'home', { friendly_name: 'Emma', latitude: 51.5072, longitude: -0.1276 }],
   [
@@ -110,7 +131,7 @@ const STATES: readonly StateSeed[] = [
 
 export const sheet: SheetSpec = {
   states: STATES,
-  on: [chart, climate, devicesSecurity, cameras, ambient, home, web],
+  on: [chart, climate, devicesSecurity, cameras, ambient, home, lists, rooms, web],
   frames: [
     {
       title: 'Stretch · the reporter’s row',
@@ -129,6 +150,45 @@ export const sheet: SheetSpec = {
       dashboard: false,
       measure: false,
       cards: REPORTER,
+    },
+    {
+      title: 'Stretch · the flow and its figures beside a thermostat',
+      section: true,
+      columns: 24,
+      width: 960,
+      dashboard: false,
+      measure: false,
+      cards: stretched([
+        { ...THERMOSTAT, cols: 12 },
+        { ...FIGURED, cols: 12 },
+      ]),
+    },
+    {
+      title: 'Stretch · each card composes its room',
+      section: true,
+      columns: 24,
+      width: 960,
+      dashboard: false,
+      measure: false,
+      cards: stretched([
+        { ...THERMOSTAT, cols: 8 },
+        { type: 'custom:fluvy-tile-card', entity: 'light.ceiling', cols: 4 },
+        { ...voltage('sensor.sr_voltage_in', 'Incoming'), cols: 6 },
+        { type: 'custom:fluvy-clock-card', cols: 6 },
+      ]),
+    },
+    {
+      title: 'Stretch · a room’s photo and a list beside a thermostat',
+      section: true,
+      columns: 24,
+      width: 960,
+      dashboard: false,
+      measure: false,
+      cards: stretched([
+        { type: 'custom:fluvy-room-card', area: 'rm_living', cols: 8 },
+        { ...THERMOSTAT, cols: 8 },
+        { ...KITCHEN, cols: 8 },
+      ]),
     },
     {
       title: 'Stretch · a chart and a camera beside a thermostat',

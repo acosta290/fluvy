@@ -1555,6 +1555,7 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
       <div
         class="sw-track ${config.auto_height ? 'is-auto' : ''}"
         data-scroll-row
+        data-grow
         style="--sw-columns:${this.columns};--sw-gap:${swipeGap(config)}px"
         @pointerdown=${this.onPress}
         @touchstart=${this.touches}

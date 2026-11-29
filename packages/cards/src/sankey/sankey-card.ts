@@ -532,7 +532,7 @@ export class FluvyEnergySankeyCard extends Card<EnergySankeyCardConfig> {
       })}
       ${
         configured && this.config?.show_period !== false && !this.follower.following
-          ? html`<div class="en-period">
+          ? html`<div class="en-period" data-head>
               ${chipRow(
                 PERIODS.map((p) => ({
                   key: p,

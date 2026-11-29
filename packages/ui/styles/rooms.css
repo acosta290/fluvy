@@ -357,6 +357,12 @@
   margin-top: 16px;
 }
 
+/* its first line's 8 folds into its own 16, also in a column of parts that does not fold margins (stretched,
+   interaction.css) */
+:host([stretch]) .fv-card__head:first-child ~ .lt-chips > :first-child {
+  margin-top: 0;
+}
+
 /* the ruler's 16 above it is its own (padding, not margin): a press a little high is the ruler's, never the room's */
 .lt-ruler {
   padding-top: 16px;

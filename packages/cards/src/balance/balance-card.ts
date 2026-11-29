@@ -629,7 +629,7 @@ export class FluvyEnergyBalanceCard extends Card<EnergyBalanceCardConfig> {
       })}
       ${
         period && this.config?.show_period !== false && !this.follower.following
-          ? html`<div class="en-period">
+          ? html`<div class="en-period" data-head>
               ${chipRow(
                 PERIODS.map((p) => ({
                   key: p,

@@ -981,7 +981,7 @@ export class FluvyRoomCard extends FluvyTileCard {
         this.rounds(this.contentWidth + 12)
       : // what the pill keeps: its 28 and its glyph's 28 beside the name's room
         this.rounds(this.contentWidth - 56, 'am-area__badge', name);
-    return html`<div class="rm-hero ${top ? 'rm-hero--top' : ''}">
+    return html`<div class="rm-hero ${top ? 'rm-hero--top' : ''}" data-grow>
       ${picture ? this.photo.render() : nothing}
       ${picture ? html`<span class="rm-hero__scrim" data-measure="skip"></span>` : nothing}
       ${this.renderBadge(name, glyph, this.contentWidth - (top ? 0 : quick.taken))}

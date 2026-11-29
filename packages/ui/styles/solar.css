@@ -74,6 +74,11 @@
   margin-top: 8px;
 }
 
+/* its bar's 8 folds into its own, also in a column of parts that does not fold margins (stretched, interaction.css) */
+:host([stretch]) .fv-card__head:first-child ~ .so-level > :first-child {
+  margin-top: 0;
+}
+
 .so-band {
   position: relative;
   margin-top: 8px;

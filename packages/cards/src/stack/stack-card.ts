@@ -89,7 +89,8 @@ export class FluvyStackCard extends Card<StackCardConfig> {
         --fv-page-text: var(--fluvy-text);
         --fv-page-text-secondary: var(--fluvy-text-secondary);
       }
-      /* a card given more height than its cards take (a section's row) gives it to them, on its surface or joined */
+      /* a card given more height than its cards take (a section's row) gives it to them, joined (on its surface and as
+         tall as its row, they stand in the middle of it: below) */
       .st-card,
       .st-plain {
         display: flex;
@@ -104,6 +105,14 @@ export class FluvyStackCard extends Card<StackCardConfig> {
       }
       .fv-card__head + :is(.st-cards, .st-empty) {
         margin-top: var(--st-under);
+      }
+      /* on its surface and as tall as its row (\`stretch\`, interaction.css): its cards are what it holds under its head,
+         one group in the middle of the room, as any card's parts are */
+      :host([stretch]) .st-card {
+        justify-content: center;
+      }
+      :host([stretch]) .st-card > .st-cards {
+        flex-grow: 0;
       }
       .st-cards ::slotted(*) {
         position: relative;

@@ -37,21 +37,74 @@
 }
 
 /* a card as tall as its row in a section of Home Assistant's grid (`stretch`, 1.27, #276; core marks it): its surface
-   reaches its cell's foot and what it holds stands where it stood, but for a part that takes the room (`data-grow`: a
-   chart's plot, a picture, a map), its card then a column; never shorter than what it holds, in a cell of fixed rows
-   too, and what a part draws in the room never makes the row taller (its own height is its flex basis) */
+   reaches its cell's foot, never shorter than what it holds (in a cell of fixed rows too), and composes the room. A
+   part that takes the room takes it (`data-grow`: a chart's plot, a picture, a map, a room's photo, a swipe's pages),
+   its card then a column, and what it draws there never makes the row taller (its own height is its flex basis).
+   Else a card that starts with its head keeps it at the top, level with its row's, with what is joined to it
+   (`data-head`: a period's chips), and the rest stands as one group in the middle of the room under it, its own rhythm
+   kept: two spacers share the room, nothing where the cell fits the card. A card with no head first is centred whole
+   (a line, readouts, a clock, parts in a person's own order); a tile keeps its icon and its words at the top, where
+   its neighbours' stand, and lays its foot at its foot (its slider, its readings, its line) */
 :host([stretch]) {
   height: 100%;
 }
 
 :host([stretch]) :is(.fv-card, .fv-tile) {
   min-height: 100%;
-  align-content: start;
+  align-content: center;
 }
 
-:host([stretch]) .fv-card:has(> [data-grow]) {
+:host([stretch]) .fv-tile--mini {
+  justify-content: center;
+}
+
+/* a card that starts with its head, one with a part that takes the room, a tile with a head: a column */
+:host([stretch])
+  :is(
+    .fv-card:has(> :is(.fv-card__head, [data-head]):first-child + *),
+    .fv-card:has(> [data-grow]),
+    .fv-tile:has(> .fv-tile__head)
+  ) {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
+  row-gap: 0;
+}
+
+/* its parts at their own heights and widths, as the page lays out a card's parts: none gives way to the others */
+:host([stretch])
+  :is(
+    .fv-card:has(> :is(.fv-card__head, [data-head]):first-child + *),
+    .fv-card:has(> [data-grow]),
+    .fv-tile:has(> .fv-tile__head)
+  )
+  > * {
+  flex-shrink: 0;
+}
+
+/* the room, shared over and under what a card holds under its head; a tile's, over its foot */
+:host([stretch])
+  .fv-card:has(> :is(.fv-card__head, [data-head]):first-child + *):not(:has(> [data-grow]))::before,
+:host([stretch])
+  .fv-card:has(> :is(.fv-card__head, [data-head]):first-child + *):not(:has(> [data-grow]))::after,
+:host([stretch]) .fv-tile:has(> .fv-tile__head)::after {
+  content: '';
+  flex-grow: 1;
+}
+
+/* the head before the room, and what is joined to it */
+:host([stretch]) .fv-card > :is(.fv-card__head, [data-head]):first-child,
+:host([stretch]) .fv-card > :is(.fv-card__head, [data-head]):first-child + [data-head] {
+  order: -1;
+}
+
+/* a tile's room before its foot */
+:host([stretch]) .fv-tile::after {
+  order: 1;
+}
+
+:host([stretch]) .fv-tile > :is(fluvy-ruler, .fv-tile__foot, .ch-spark, .am-spark) {
+  order: 2;
 }
 
 :host([stretch]) [data-grow] {

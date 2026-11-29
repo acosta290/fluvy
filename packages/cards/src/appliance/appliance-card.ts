@@ -1008,6 +1008,11 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
       .ap-programs {
         margin-top: 16px;
       }
+      /* their chips' 8 folds into their 16, also in a column of parts that does not fold margins (stretched,
+         interaction.css) */
+      :host([stretch]) .fv-card__head:first-child ~ :is(.ap-modes, .ap-programs) > :first-child {
+        margin-top: 0;
+      }
       .ap-actions {
         display: grid;
         grid-template-columns: repeat(var(--ap-actions, 2), minmax(0, 1fr));
@@ -1134,6 +1139,10 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
       /* the hero: 108 where it holds, so a dashboard's row of appliances keeps its hairlines level */
       .ap-region {
         margin-top: 16px;
+      }
+      /* its first row's 16 folds into its own, also in a column of parts that does not fold margins (stretched) */
+      :host([stretch]) .fv-card__head:first-child ~ .ap-region > :first-child {
+        margin-top: 0;
       }
       .ap-region.is-fixed {
         min-height: 108px;

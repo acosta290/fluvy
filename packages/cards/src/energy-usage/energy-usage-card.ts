@@ -1293,7 +1293,7 @@ export class FluvyEnergyUsageCard extends Card<EnergyUsageCardConfig> {
       })}
       ${
         chips
-          ? html`<div class="en-period">
+          ? html`<div class="en-period" data-head>
               ${chipRow(
                 PERIODS.map((p) => ({
                   key: p,

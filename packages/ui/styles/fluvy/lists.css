@@ -62,6 +62,12 @@
   margin-top: 16px;
 }
 
+/* in a column of parts that does not fold margins (stretched, interaction.css) the list's own 8 stands over it: the
+   rest of the 16 is its */
+:host([stretch]) .fv-card__head:first-child ~ .fv-rows:not(.fv-rows--bare) > .fv-empty-state {
+  margin-top: 8px;
+}
+
 .fv-rows--bare > .fv-empty-state {
   margin: 8px 0;
 }

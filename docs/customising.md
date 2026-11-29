@@ -141,8 +141,11 @@ quick_actions:
 
 In a sections view, cards side by side are each as tall as they are, so a shorter one leaves a ragged foot under it.
 `stretch: true` (1.27) makes a card as tall as its row: its surface reaches the row's foot, level with the tallest
-card beside it, and what it holds stays where it stands. The Chart card's plot, the Map card's map, the Camera and
-Cameras cards' pictures and the Web card's page take the room instead. A card of a number of rows (Home Assistant's
+card beside it, and it composes the room: its head stays at the top, level with the heads beside it, and what it holds
+stands in the middle of the room under it (a card with no head, such as a clock, in the middle of the card; a tile
+keeps its icon and its name at the top and its slider at its foot). The Chart card's plot, the Map card's map, the
+Camera and Cameras cards' pictures, the Web card's page, the Room card's photo and the Swipe card's pages take the
+room instead. A card of a number of rows (Home Assistant's
 *Layout* tab) fills them the same way; without `stretch` it is as tall as it declares, under them. Nothing changes in a
 masonry or panel view, in a stack, or across the columns of a view. For every card at once, turn on *As tall as their
 row* in [*Appearance › Cards*](settings-panel.md#cards); a card's own `stretch: false` keeps it as tall as it is.
@@ -153,7 +156,7 @@ series: [sensor.electricity_price]
 stretch: true # level with the thermostat beside it, the chart taking the room
 ```
 
-![A row of two voltage gauges beside the house's electricity in a section: ragged as before, then level with stretch, in light and in dark](images/1.27/stretch.webp)
+![A row of two voltage gauges beside the house's electricity in a section: ragged as before, then level with stretch, the flow's diagram in the middle of the room under its head, in light and in dark](images/1.27/stretch.webp)
 
 ## Details sheets
 

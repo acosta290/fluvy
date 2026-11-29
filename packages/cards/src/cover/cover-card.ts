@@ -219,6 +219,11 @@ export class FluvyCoverCard extends Card<CoverCardConfig> {
         margin-top: 24px;
         margin-bottom: 8px;
       }
+      /* the 8 under it folds into what follows it, also in a column of parts that does not fold margins (stretched,
+         interaction.css) */
+      :host([stretch]) .fv-card__head:first-child ~ .dv-cover:not(:last-child) {
+        margin-bottom: 0;
+      }
       /* a side column too narrow for the tilt's stepper beside its readout: the stepper under it (its halves at 44
          under 96), the 24 from the ruler closed to 16, then the ruler's words given way (sideFit) */
       .dv-cover--tight .dv-cover__side {

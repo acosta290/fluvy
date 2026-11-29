@@ -189,12 +189,24 @@ off, so a dashboard looks as it did) is as tall as its row:
 - **The surface reaches the row's foot**, level with the tallest card, its corners and hairline whole; a cell of fixed
   rows (the Layout tab) is filled the same way. Never shorter than what the card holds: a cell too small leaves the
   card as tall as it is, as before.
-- **What it holds stands where it stood**: the head at the top, its rows under it, the room below them the surface's
-  own. A one-line tile keeps its row in the middle of its height, as it always draws it.
 - **A part that can take the room takes it**: the Chart card's plot (drawn to its new height in whole fours, its
   `plot_height` the least), the Map card's map, the Camera card's picture and the Cameras card's (the rows of tiles
-  share it, each picture its tile's share), the Web card's page. What sits on a picture keeps its corner (Live, the
-  clock, the rounds); what is centred on it (an off camera's glyph, a page's waiting words) stays centred, on the 4 grid.
+  share it, each picture its tile's share), the Web card's page, the Room card's photo, the Swipe card's pages (their
+  marks at its foot). What sits on a picture keeps its corner (Live, the clock, the rounds); what is centred on it (an
+  off camera's glyph, a page's waiting words) stays centred, on the 4 grid.
+- **Else the card composes the room, never a block left empty at its foot** (the 1.27 review): the head stays at the
+  top, level with the heads beside it, with what is joined to it (a period's chips); what it holds under the head
+  stands as one group in the middle of the room below, its own rhythm kept (a dial, a diagram and its figures, a list
+  with its actions over it), so the cards of a row share a head line and a middle. A card with no head first is
+  centred whole: a line, readouts, a clock, a card whose parts a person ordered with its head among them. A tile keeps
+  its icon and its words at its top, where its neighbours' stand, and lays its foot at its foot (its slider, its
+  readings, its line); a mini tile is centred; a one-line tile keeps its row in the middle, as it always draws it. A
+  Stack's cards are its group, in the middle under its head. Where the cell fits the card, nothing moves: the room
+  is shared by two spacers that are then nothing, and the parts keep their own heights and margins as the page lays
+  them out.
+  The runner-up, kept for the record: the card's figure in the middle and what follows it (its figures, its keys) at
+  its foot, so feet stand level as heads do; it pulls a diagram from its own figures and a chart from its axis, and
+  needs each card to name its figure, where one rule serves every card.
 - **Never a ratchet**: the part's own height is what the card asks of its row; what it draws in the room never makes the
   row taller, so a row that shrinks takes its cards down with it.
 - **Only in a section**: a masonry or panel view, a stack, an Expander's or a Swipe's card and the columns of a view

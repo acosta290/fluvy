@@ -6,7 +6,10 @@
  * nothing outside a section asked; the chart's plot, the camera's picture and the map take the room, each part asking
  * its own height still; a row that shrinks takes its stretched cards down with it, to what they need and no more (no
  * card ratchets its row); a cell of fixed rows (#285) is filled only by a card that asks; the house's setting makes
- * every card of a row as tall as it, a card's own `stretch: false` winning, and draws nothing else anew.
+ * every card of a row as tall as it, a card's own `stretch: false` winning, and draws nothing else anew. A card whose
+ * parts cannot take the room composes it (1.27 review): its head at the top, level with the row's, what it holds in the
+ * middle of the room under it, nothing moved where the cell fits it; a card with no head centred whole; a tile's icon
+ * and words at its top and its slider at its foot; a room's photo takes the room.
  * Real cards on the playground's simulated hass. Exit code 1 on any failure.
  *   PLAYGROUND=http://127.0.0.1:5502/ node interactions-stretch.mjs
  */
@@ -31,6 +34,46 @@ const cardsOf = (page, title) =>
         cell: box(cell),
         surface: box(surface),
         declared: card.constructor.layoutHeight?.(card.config),
+      };
+    }),
+  );
+
+/**
+ * Every card of a frame, in its order, as its surface lays it out: the surface's top, its padding's top and its
+ * content's foot, and the parts it holds that the page draws (their tag, classes, top and bottom).
+ */
+const anatomyOf = (page, title) =>
+  frame(page, title).evaluate((el) =>
+    [...el.querySelectorAll('.pg-cell')].map((cell) => {
+      const card = cell.querySelector('hui-card > *');
+      const surface = [...card.shadowRoot.children].find(
+        (node) => node.classList?.contains('fv-card') || node.classList?.contains('fv-tile'),
+      );
+      const style = getComputedStyle(surface);
+      const { top, bottom } = surface.getBoundingClientRect();
+      const parts = [...surface.children]
+        .filter((node) => {
+          const own = getComputedStyle(node);
+          return (
+            node.localName !== 'style' &&
+            own.position !== 'absolute' &&
+            node.getClientRects().length
+          );
+        })
+        .map((node) => {
+          const box = node.getBoundingClientRect();
+          return {
+            tag: node.localName,
+            cls: node.className,
+            top: Math.round(box.top),
+            bottom: Math.round(box.bottom),
+          };
+        });
+      return {
+        top: Math.round(top),
+        padTop: parseFloat(style.paddingTop),
+        foot: Math.round(bottom - parseFloat(style.paddingBottom)),
+        parts,
       };
     }),
   );
@@ -88,6 +131,73 @@ const page = await suite.sheet('stretch', { extra: '&at=2026-09-17T19:50:00Z' })
     'a stretched row is as tall as its tallest card, never more',
     cards[0].surface.height === off[0].surface.height,
     `${cards[0].surface.height} against ${off[0].surface.height}`,
+  );
+}
+
+/* ---------- a card composes the room it is given ---------- */
+{
+  const reporter = await anatomyOf(page, 'Stretch · the reporter’s row');
+  const off = await anatomyOf(page, 'Stretch · off, as in 1.26');
+  const [gauge, , flow] = reporter;
+  check(
+    'the heads of a stretched row stand level, each at its card’s top',
+    reporter.every((card) => card.parts[0].top === gauge.parts[0].top),
+    JSON.stringify(reporter.map((card) => card.parts[0])),
+  );
+  // the room the flow's diagram is given above it beyond its own margin, and under it
+  const stage = flow.parts[1];
+  const margin = off[2].parts[1].top - off[2].parts[0].bottom;
+  const above = stage.top - flow.parts[0].bottom - margin;
+  const below = flow.foot - stage.bottom;
+  check(
+    'the flow’s diagram stands in the middle of the room under its head, where it left that room under it',
+    stage.cls.includes('en-stage') && above > 20 && Math.abs(above - below) <= 1,
+    JSON.stringify({ above, below, margin }),
+  );
+  check(
+    'a stretched card its cell fits draws as without: the tallest gauge’s parts where 1.26 drew them',
+    JSON.stringify(gauge.parts.map((p) => [p.top - gauge.top, p.bottom - gauge.top])) ===
+      JSON.stringify(off[0].parts.map((p) => [p.top - off[0].top, p.bottom - off[0].top])),
+    JSON.stringify({ stretched: gauge.parts, off: off[0].parts }),
+  );
+
+  const [thermostat, tile, dial, clock] = await anatomyOf(
+    page,
+    'Stretch · each card composes its room',
+  );
+  const name = tile.parts.find((p) => p.cls.includes('fv-tile__name'));
+  const ruler = tile.parts.find((p) => p.tag === 'fluvy-ruler');
+  check(
+    'a tile keeps its icon and its words at its top and lays its slider at its foot',
+    tile.parts[0].top === tile.top + tile.padTop &&
+      name.top - tile.parts[0].bottom <= 16 &&
+      ruler.bottom === tile.foot &&
+      ruler.top - name.bottom > 100,
+    JSON.stringify(tile),
+  );
+  const own = off[0].parts[1].top - off[0].parts[0].bottom;
+  const over = dial.parts[1].top - dial.parts[0].bottom - own;
+  const under = dial.foot - dial.parts.at(-1).bottom;
+  check(
+    'a gauge’s head stands level with the thermostat’s, its dial in the middle of the room under it',
+    dial.parts[0].top === thermostat.parts[0].top && over > 100 && Math.abs(over - under) <= 1,
+    JSON.stringify({ over, under, own }),
+  );
+  const first = clock.parts[0];
+  const last = clock.parts.at(-1);
+  check(
+    'a card with no head (a clock) stands whole in the middle of its card',
+    Math.abs(first.top - (clock.top + clock.padTop) - (clock.foot - last.bottom)) <= 1 &&
+      first.top - clock.top > 100,
+    JSON.stringify(clock),
+  );
+
+  const [room] = await anatomyOf(page, 'Stretch · a room’s photo and a list beside a thermostat');
+  const photo = room.parts.find((p) => p.cls.includes('rm-hero'));
+  check(
+    'a room’s photo takes the room, what is under it at the card’s foot',
+    photo.bottom - photo.top > 160 && room.parts.at(-1).bottom === room.foot,
+    JSON.stringify(room),
   );
 }
 

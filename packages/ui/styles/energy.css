@@ -600,6 +600,12 @@
   margin-top: 20px;
 }
 
+/* what it starts with folds its margin into the block's 20, also in a column of parts that does not fold margins
+   (stretched, interaction.css) */
+:host([stretch]) .fv-card__head:first-child ~ .en-block > :first-child {
+  margin-top: 0;
+}
+
 .en-block__head {
   display: flex;
   justify-content: space-between;

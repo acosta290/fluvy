@@ -902,7 +902,7 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
       this.contentWidth - 64 - 12;
 
     return html`<article class="fv-card am-card ${usable ? '' : 'is-off'}" data-card>
-      <div class="am-weather__hero ${wide ? 'am-weather__hero--wide' : ''}">
+      <div class="am-weather__hero ${wide ? 'am-weather__hero--wide' : ''}" data-head>
         <div class="am-weather__now">
           <div class="fv-readout ${large ? 'fv-readout--l' : ''}">
             <p class="fv-readout__label am-weather__label">
