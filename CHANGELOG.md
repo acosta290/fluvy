@@ -93,6 +93,8 @@ of their own. Everything else that changes without being asked is a fix:
 - Fluvy's sheets open and close with their scrim fading by its colour and the sheet fading by itself, where the whole
   dialog faded as one and a see-through sheet lost the page it blurs while it did; at rest every sheet looks as before
   (#289).
+- The Swipe card stands as tall as its tallest page from the first, where a taller page further on than the next made
+  it grow the first time a chip of its header, a mark or a swipe turned to it, moving everything under it once.
 
 ### Added
 
