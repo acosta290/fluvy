@@ -41,12 +41,11 @@ type: custom:fluvy-template-card
 entity: light.tp_desk
 # name:
 icon: '{{ ''mdi:lamp'' if is_state(entity, ''on'') else ''mdi:lamp-outline'' }}'
+variant: compact
+switch_style: toggle
+name_lines: 1
 secondary: '{{ states(''sensor.tp_temperature'') }} °C here'
 # since:
-variant: compact
-active: auto
-name_lines: 1
-switch_style: toggle
 # quick_actions:
 # tone:
 # color:
@@ -56,6 +55,7 @@ switch_style: toggle
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
+active: auto
 # tint: 'on'
 # tap_action:
 # hold_action:
@@ -76,23 +76,28 @@ switch_style: toggle
 | `entity` |  | The entity the card is about: what it shows, and what its controls act on. |
 | `name` |  | The name the card shows, in place of the entity’s own. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
-| `secondary` | `none` | The line under the name: a keyword, your own words, or a template. `state` · `area` · `last-changed` · `none`, or your own. |
-| `since` | none | Where the time of the last change is read from, in place of Home Assistant’s own. |
 | `variant` | `compact` | The card’s layout. `compact` · `mini` · `large` · `card`. |
-| `active` | `auto` | Decides when the card looks on: its colour and its switch follow it. `auto` · `always` · `never`, or your own. |
-| `show_switch` | `true` | Shows the switch. `true` (Shown) · `false` (Hidden) · `value` (Its value instead). |
-| `switch_style` | `toggle` | Draws the switch as a toggle, or as a wall rocker that only switches. `toggle` · `rocker` (Wall rocker). |
-| `slider` | `false` | Makes the compact tile its own slider: a drag along it sets its brightness, position, speed, volume or value, and a tap still switches it. |
-| `tint` | `on` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `on` (When on) · `always`. |
 | [`readouts`](#readouts) |  | Sensors shown as readouts on the tile, in this order. A list: [its items](#readouts). |
 | [`quick_actions`](#quick_actions) |  | Small rounds at the compact tile’s end, as many as its width holds: `controls`, its entity’s own, or entities with their own icon, colour and actions, as the Tile card’s. A list: [its items](#quick_actions). |
+| **Head** |  |  |
+| `show_switch` | `true` | Shows the switch. `true` (Shown) · `false` (Hidden) · `value` (Its value instead). |
+| `switch_style` | `toggle` | Draws the switch as a toggle, or as a wall rocker that only switches. `toggle` · `rocker` (Wall rocker). |
+| **What it shows** |  |  |
+| `secondary` | `none` | The line under the name: a keyword, your own words, or a template. `state` · `area` · `last-changed` · `none`, or your own. |
+| `since` | none | Where the time of the last change is read from, in place of Home Assistant’s own. |
+| `slider` | `false` | Makes the compact tile its own slider: a drag along it sets its brightness, position, speed, volume or value, and a tap still switches it. |
+| **Appearance** |  |  |
+| `active` | `auto` | Decides when the card looks on: its colour and its switch follow it. `auto` · `always` · `never`, or your own. |
+| `tint` | `on` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `on` (When on) · `always`. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `name_lines` | `1` | Lets the tile’s name take two lines where one would cut it, the tile a line taller. `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

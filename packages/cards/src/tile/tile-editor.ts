@@ -7,6 +7,7 @@ import {
 import {
   actionFields,
   acts,
+  appearanceSection,
   askedSliderStyle,
   boolField,
   choiceField,
@@ -17,29 +18,29 @@ import {
   entityField,
   fieldRow,
   formLabels,
+  headSection,
   joinsReadouts,
   lightColourFields,
   lineReadoutsField,
   listed,
   nameField,
   nameIconFields,
-  nameLinesField,
   numberFields,
   onlyWhen,
   readoutsLayoutField,
   selectField,
   showActionField,
-  showSwitchField,
+  showsSection,
   sinceChoices,
   sinceField,
   sliderFields,
   switches,
-  switchStyleField,
   thresholdsList,
   tintField,
   unitChoices,
 } from '../shared/form.js';
 import { roundsList, type RoundSets } from '../room/room-editor.js';
+import { tileHeadFields } from '../tiles/tiles-editor.js';
 import { ENTITY_BASE, ICON_ACTIONS_BASE, SLIDER_BASE, type BaseKey } from '../shared/base.js';
 import { configKeys } from '../shared/config.js';
 import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
@@ -173,37 +174,44 @@ export function getConfigForm(): LovelaceConfigForm {
     schema: [
       entityField(),
       nameIconFields(),
-      // a small tile's name may take two lines; a large one's switch may give way to its circle, where it has one
-      fieldRow(
-        selectField('size', TILE_SIZES),
-        onlyWhen(({ size }) => size !== 'large', nameLinesField()),
-        onlyWhen(({ size, entity }) => large(size) && switches(entity), showSwitchField()),
+      selectField('size', TILE_SIZES),
+      headSection(
+        ...tileHeadFields(
+          ({ size }) => large(size),
+          ({ entity }) => switches(entity),
+          styled,
+        ),
       ),
-      // its switch's style where it draws one: a large tile that shows it, a compact one's at its row's end
-      onlyWhen(styled, switchStyleField()),
-      // a climate or a humidifier says what it is doing and what it is set to, where it said its mode
-      onlyWhen(({ entity }) => acts(entity), showActionField()),
-      // a compact tile its own slider, and rounds at its end (1.27, Discussion #262; the rows editor takes the list
-      // out of the form)
-      onlyWhen(compactRuled, boolField('slider')),
-      { name: 'quick_actions', selector: { object: {} } },
-      sinceField(),
-      ...colourFields(),
-      onlyWhen(tintsAtRest, tintField()),
+      showsSection(
+        // a climate or a humidifier says what it is doing and what it is set to, where it said its mode; a compact
+        // tile is its own slider, with rounds at its end (1.27, Discussion #262; the rows editor takes the list out
+        // of the form)
+        fieldRow(
+          onlyWhen(({ entity }) => acts(entity), showActionField()),
+          onlyWhen(compactRuled, boolField('slider')),
+        ),
+        sinceField(),
+        { name: 'quick_actions', selector: { object: {} } },
+        // the readouts are edited item by item, and how they stand over them (the rows editor takes the three out of
+        // the form): at a compact tile's end, and on a small one's line the first, or every one, where it has two or
+        // more
+        entitiesField('readouts', ['sensor']),
+        onlyWhen(
+          (data) => endsReadouts(data['size'], listed(data, 'readouts').length),
+          readoutsLayoutField(),
+        ),
+        onlyWhen(
+          (data) =>
+            joinsReadouts(data['size'], listed(data, 'readouts').length, data['readouts_layout']),
+          lineReadoutsField(),
+        ),
+      ),
       // a light's colours, for a light; the slider's style where a large tile's foot is one
-      onlyWhen(({ entity }) => String(entity).startsWith('light.'), lightColourFields()),
-      ...sliderFields(true).map((row) => onlyWhen(largeRuled, row)),
-      // the readouts are edited item by item, and how they stand over them (the rows editor takes the three out of
-      // the form): at a compact tile's end, and on a small one's line the first, or every one, where it has two or more
-      entitiesField('readouts', ['sensor']),
-      onlyWhen(
-        (data) => endsReadouts(data['size'], listed(data, 'readouts').length),
-        readoutsLayoutField(),
-      ),
-      onlyWhen(
-        (data) =>
-          joinsReadouts(data['size'], listed(data, 'readouts').length, data['readouts_layout']),
-        lineReadoutsField(),
+      appearanceSection(
+        ...colourFields(),
+        onlyWhen(tintsAtRest, tintField()),
+        onlyWhen(({ entity }) => String(entity).startsWith('light.'), lightColourFields()),
+        ...sliderFields(true).map((row) => onlyWhen(largeRuled, row)),
       ),
       // a small tile's tap toggles what toggles, a large one's opens; its circle may be its switch
       actionFields({ icon: true, tap: null, iconTap: null }),

@@ -6,6 +6,7 @@ import { ENTITY_BASE, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js'
 import { configKeys } from '../shared/config.js';
 import {
   actionFields,
+  appearanceSection,
   boolField,
   colourFields,
   drawsSwitch,
@@ -15,19 +16,19 @@ import {
   entitiesField,
   entityField,
   fieldRow,
+  headSection,
   iconField,
-  nameLinesField,
   onlyWhen,
   selectField,
-  showSwitchField,
+  showsSection,
   sinceChoices,
   sinceField,
   switches,
-  switchStyleField,
   textField,
   tintField,
 } from '../shared/form.js';
 import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
+import { tileHeadFields } from '../tiles/tiles-editor.js';
 import { KEYWORDS, VARIANTS, type TemplateCardConfig } from './template-card.js';
 
 /** The template card's editor: fetched by its `editor()` the first time the card is edited, never by a dashboard. */
@@ -91,40 +92,44 @@ export function getConfigForm(): LovelaceConfigForm {
     schema: [
       entityField(undefined, 'entity', false),
       fieldRow(textField('name'), iconField()),
-      selectField('secondary', KEYWORDS, { custom: true }),
-      // where the last change is read from: an entity's
-      onlyWhen((data) => Boolean(data['entity']), sinceField()),
-      fieldRow(
-        selectField('variant', VARIANTS),
-        selectField('active', ['auto', 'always', 'never'], { custom: true }),
+      selectField('variant', VARIANTS),
+      // its head, as a tile's: its switch where its entity is one that switches
+      headSection(
+        ...tileHeadFields(
+          (data) => data['variant'] === 'large',
+          (data) => switches(data['entity']),
+          (data) => drawsSwitch(data['variant'], data['show_switch']) && switches(data['entity']),
+        ),
       ),
-      // a compact or mini tile's name may take two lines; a large one's switch may give way to its circle, where
-      // its entity is one that switches
-      onlyWhen((data) => data['variant'] !== 'large', nameLinesField()),
-      onlyWhen(
-        (data) => data['variant'] === 'large' && switches(data['entity']),
-        showSwitchField(),
+      showsSection(
+        selectField('secondary', KEYWORDS, { custom: true }),
+        // where the last change is read from: an entity's
+        onlyWhen((data) => Boolean(data['entity']), sinceField()),
+        // a compact tile its own slider where its entity is set to a level and it has no rocker, and rounds at its
+        // end (1.27, Discussion #262); the readouts are edited item by item (the rows editor takes the lists out of
+        // the form)
+        onlyWhen(
+          (data, hass) =>
+            compact(data) &&
+            !(switches(data['entity']) && data['switch_style'] === 'rocker') &&
+            ruled(resolveEntity(hass, String(data['entity'] ?? ''))),
+          boolField('slider'),
+        ),
+        { name: 'quick_actions', selector: { object: {} } },
+        entitiesField('readouts', ['sensor']),
       ),
-      // its switch's style where it draws one: a large tile that shows it, a compact one's at its row's end
-      onlyWhen(
-        (data) => drawsSwitch(data['variant'], data['show_switch']) && switches(data['entity']),
-        switchStyleField(),
+      // what lights it, and a colour at rest, which needs a rest and something to show then (a colour, or a tone
+      // that washes)
+      appearanceSection(
+        ...colourFields(),
+        fieldRow(
+          selectField('active', ['auto', 'always', 'never'], { custom: true }),
+          onlyWhen(
+            (data, hass) => data['active'] !== 'always' && tintsAtRest(data, hass),
+            tintField(),
+          ),
+        ),
       ),
-      // a compact tile its own slider where its entity is set to a level and it has no rocker, and rounds at its end
-      // (1.27, Discussion #262; the rows editor takes the list out of the form)
-      onlyWhen(
-        (data, hass) =>
-          compact(data) &&
-          !(switches(data['entity']) && data['switch_style'] === 'rocker') &&
-          ruled(resolveEntity(hass, String(data['entity'] ?? ''))),
-        boolField('slider'),
-      ),
-      { name: 'quick_actions', selector: { object: {} } },
-      ...colourFields(),
-      // a colour at rest needs a rest and something to show then (a colour, or a tone that washes); the readouts
-      // are edited item by item (the rows editor takes the field out of the form)
-      onlyWhen((data, hass) => data['active'] !== 'always' && tintsAtRest(data, hass), tintField()),
-      entitiesField('readouts', ['sensor']),
       // a small tile's tap toggles what toggles, a large one's opens; its circle may be its switch
       actionFields({ icon: true, tap: null, iconTap: null }),
     ],

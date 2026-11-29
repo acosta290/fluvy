@@ -39,6 +39,7 @@ size: large
 show_switch: true
 switch_style: toggle
 # since:
+# readouts:
 # tone:
 # color:
 # card_color:
@@ -49,7 +50,6 @@ switch_style: toggle
 # unavailable: dashed
 # tint: 'on'
 # light_colors: false
-# readouts:
 # tap_action:
 # hold_action:
 #   action: more-info
@@ -71,28 +71,33 @@ switch_style: toggle
 | `name` |  | The name the card shows, in place of the entity’s own. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `size` | `large` | The tile’s size. `large` · `compact` · `mini`. |
+| [`readouts`](#readouts) |  | Sensors shown as readouts on the tile, in this order. A list: [its items](#readouts). |
+| [`thresholds`](#thresholds) |  | Values past which the reading takes a colour, each with its tone, and a label and an icon of its own. A list: [its items](#thresholds). |
+| [`quick_actions`](#quick_actions) |  | Small rounds at the compact tile’s end, as many as its width holds: `controls`, its entity’s own (a blind’s open, stop and close; a player’s play and next; a robot’s start and dock), or entities with their own icon, colour and actions (a scene, a script, a select’s next option). A list: [its items](#quick_actions). |
+| **Head** |  |  |
 | `show_switch` | `true` | Shows the switch. `true` (Shown) · `false` (Hidden) · `value` (Its value instead). |
 | `switch_style` | `toggle` | Draws the switch as a toggle, or as a wall rocker that only switches. `toggle` · `rocker` (Wall rocker). |
+| **What it shows** |  |  |
 | `show_action` | `false` | Says on its line what a climate is doing and what it is set to. |
 | `slider` | `false` | Makes the compact tile its own slider: a drag along it sets its brightness, position, speed, volume or value, and a tap still switches it. |
 | `since` | none | Where the time of the last change is read from, in place of Home Assistant’s own. |
+| `readouts_layout` | `line` | Where a compact tile’s readouts stand: on its line, or as columns at its end. `line` (On the line) · `end` (Columns at the end). |
+| `line_readouts` | `first` | How many readouts the tile’s line says: the first, or every one that can be read. `first` (The first) · `all`. |
+| **Appearance** |  |  |
 | `tint` | `on` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `on` (When on) · `always`. |
 | `light_colors` | `false` | Shows each light that is on in its bulb’s own colour. |
 | `light_whites` | `temperature` | Draws a lit white by its colour temperature, or as the palette’s light. `palette` (The theme’s light) · `temperature` (The bulb’s white). |
 | `slider_style` | `house` | The slider’s style; left out, the style set for every slider. `house` · `ruler` · `bar` · `liquid` · `fill`. |
 | `slider_words` | `ends` | Writes the words at the slider’s ends, or none. `ends` · `none`. |
-| `readouts_layout` | `line` | Where a compact tile’s readouts stand: on its line, or as columns at its end. `line` (On the line) · `end` (Columns at the end). |
-| `line_readouts` | `first` | How many readouts the tile’s line says: the first, or every one that can be read. `first` (The first) · `all`. |
-| [`readouts`](#readouts) |  | Sensors shown as readouts on the tile, in this order. A list: [its items](#readouts). |
-| [`thresholds`](#thresholds) |  | Values past which the reading takes a colour, each with its tone, and a label and an icon of its own. A list: [its items](#thresholds). |
-| [`quick_actions`](#quick_actions) |  | Small rounds at the compact tile’s end, as many as its width holds: `controls`, its entity’s own (a blind’s open, stop and close; a player’s play and next; a robot’s start and dock), or entities with their own icon, colour and actions (a scene, a script, a select’s next option). A list: [its items](#quick_actions). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `name_lines` | `1` | Lets the tile’s name take two lines where one would cut it, the tile a line taller. `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

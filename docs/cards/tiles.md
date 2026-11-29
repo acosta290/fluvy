@@ -41,12 +41,15 @@ tiles:
     readouts:
       - sensor.desk_plug_power
   - entity: switch.patio
-names: full
 size: compact
 columns: 2
 group_by: none
-name_lines: 1
+names: full
 switch_style: toggle
+name_lines: 1
+readouts_layout: line
+# empty_text:
+hide_empty: false
 # tone:
 # color:
 # card_color:
@@ -56,42 +59,43 @@ switch_style: toggle
 # exact_colors: false
 # unavailable: dashed
 # tint: 'on'
-readouts_layout: line
-# empty_text:
-hide_empty: false
 ```
 
 ## Options
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| `names` | `full` | How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
 | `size` | `compact` | The tiles’ size. `compact` · `mini` · `large`. |
 | `columns` | `2` | How many items stand side by side in a row. `1` · `2` · `3` · `4` · `auto`. |
+| [`tiles`](#tiles) |  | The tiles, in the order they are drawn. A list: [its items](#tiles). |
+| **What it shows** |  |  |
 | `group_by` | `none` | Groups the items under the name of their room or their floor. `none` · `area` · `floor`. |
 | `group_order` | `auto` | The order of the groups: the house’s order of its rooms, or by name. `auto` · `name`. |
 | `short_names` | `true` | Shortens a name inside a group by the group’s own name. |
+| `names` | `full` | How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
 | `show_switch` | `true` | Shows the switch. `true` (Shown) · `false` (Hidden) · `value` (Its value instead). |
 | `switch_style` | `toggle` | Draws the switch as a toggle, or as a wall rocker that only switches. `toggle` · `rocker` (Wall rocker). |
 | `show_action` | `false` | Says on its line what a climate is doing and what it is set to. |
 | `slider` | `false` | Makes the compact tiles their own sliders, a drag along each setting its level; a tile may say otherwise. |
+| `readouts_layout` | `line` | Where a compact tile’s readouts stand: on its line, or as columns at its end. `line` (On the line) · `end` (Columns at the end). |
+| `line_readouts` | `first` | How many readouts the tile’s line says: the first, or every one that can be read. `first` (The first) · `all`. |
+| `empty_text` |  | What the card says while it has nothing to show. |
+| `hide_empty` | `false` | Hides the whole card while it has nothing to show. |
+| **Appearance** |  |  |
 | `tint` | `on` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `on` (When on) · `always`. |
 | `light_colors` | `false` | Shows each light that is on in its bulb’s own colour. |
 | `light_whites` | `temperature` | Draws a lit white by its colour temperature, or as the palette’s light. `palette` (The theme’s light) · `temperature` (The bulb’s white). |
 | `slider_style` | `house` | The slider’s style; left out, the style set for every slider. `house` · `ruler` · `bar` · `liquid` · `fill`. |
 | `slider_words` | `ends` | Writes the words at the slider’s ends, or none. `ends` · `none`. |
-| `readouts_layout` | `line` | Where a compact tile’s readouts stand: on its line, or as columns at its end. `line` (On the line) · `end` (Columns at the end). |
-| `line_readouts` | `first` | How many readouts the tile’s line says: the first, or every one that can be read. `first` (The first) · `all`. |
-| `empty_text` |  | What the card says while it has nothing to show. |
-| `hide_empty` | `false` | Hides the whole card while it has nothing to show. |
-| [`tiles`](#tiles) |  | The tiles, in the order they are drawn. A list: [its items](#tiles). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **What it shows** |  |  |
 | `name_lines` | `1` | Lets each tile’s name take two lines where one would cut it, every tile a line taller. `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

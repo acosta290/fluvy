@@ -8,6 +8,7 @@ import {
   drawEditor,
   listTitles,
   nextConfig,
+  shownFields,
   shownNames,
   type FormStub,
 } from '../shared/fixtures/editor.js';
@@ -497,7 +498,9 @@ describe('the editors offer the style where a switch is drawn', () => {
 
   it('as a dropdown of the two styles, the toggle shown until the rocker is chosen and never written', async () => {
     const editor = await editorOf(FluvyTileCard, TILE);
-    const field = cardForm(editor).schema.find((item) => item.name === 'switch_style')!;
+    const field = shownFields(cardForm(editor).schema).find(
+      (item) => item.name === 'switch_style',
+    )!;
     // the dropdown every editor's choice is, its words the editor's own
     expect(field.selector!['select']).toEqual({
       mode: 'dropdown',

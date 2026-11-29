@@ -13,6 +13,7 @@ import {
   actionField,
   actionFields,
   acts,
+  appearanceSection,
   boolField,
   choiceField,
   colourFields,
@@ -43,6 +44,7 @@ import {
   readoutsLayoutField,
   selectField,
   showActionField,
+  showsSection,
   showSwitchField,
   sinceChoices,
   sinceField,
@@ -109,6 +111,25 @@ export const keys = configKeys<TilesCardConfig>()([
   ...GROUP_KEYS,
   ...EMPTY_KEYS,
 ]);
+
+type When = NonNullable<HaFormSchemaItem['when']>;
+
+/**
+ * A tile's head, in every editor of tiles (1.27: the tile's, the template card's, the tiles card's): a large one's
+ * switch, which may give way to its circle, where it has one (`switches`), beside the switch's style, where it draws one
+ * (`styled`); a small one's name in one line or two, beside a compact one's switch's style, at its row's end. A row
+ * stands whole where its two fields show.
+ */
+export const tileHeadFields = (large: When, switches: When, styled: When): HaFormSchemaItem[] => [
+  onlyWhen(
+    large,
+    fieldRow(onlyWhen(switches, showSwitchField()), onlyWhen(styled, switchStyleField())),
+  ),
+  onlyWhen(
+    (data, hass) => !large(data, hass),
+    fieldRow(nameLinesField(), onlyWhen(styled, switchStyleField())),
+  ),
+];
 
 /** Whether an entity is one a compact tile slides (`ruled`): what its `slider` acts on. */
 const slides = (entity: unknown, hass: HomeAssistant | undefined): boolean =>
@@ -312,51 +333,53 @@ export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
       entitiesField('entities', undefined, true),
-      onlyWhen(holdsDevice('tiles', 'entities'), namesField()),
       fieldRow(selectField('size', SIZES), selectField('columns', COLUMNS)),
-      ...groupFields('tiles', 'entities'),
-      // a small tile's name may take two lines; a large one's switch may give way to its circle, where a tile has one
-      onlyWhen(({ size }) => size !== 'large', nameLinesField()),
-      onlyWhen(
-        (data) => data['size'] === 'large' && holdsSwitch('tiles', 'entities')(data),
-        showSwitchField(),
-      ),
-      // their switches' style where they draw one: large tiles that show them, compact ones' at their rows' ends
-      onlyWhen(
-        (data) =>
-          drawsSwitch(data['size'], data['show_switch']) && holdsSwitch('tiles', 'entities')(data),
-        switchStyleField(),
-      ),
-      // its thermostats say what they are doing and what they are set to, where they said their mode
-      onlyWhen(holdsActing('tiles', 'entities'), showActionField()),
-      // its compact tiles their own sliders, where one is set to a level (1.27, Discussion #262)
-      onlyWhen(
-        (data, hass) => data['size'] === 'compact' && holdsLevel(data, hass),
-        boolField('slider'),
-      ),
-      ...colourFields(),
-      tintField(),
-      // a light's colours where the group holds a light; its large tiles' sliders in a style (the fill is theirs)
-      onlyWhen(holdsLight('tiles', 'entities'), lightColourFields()),
-      ...sliderFields(true).map((row) => onlyWhen(({ size }) => size === 'large', row)),
-      // its tiles' readouts: at a compact tile's end, and on a small one's line the first, or every one, where a tile
-      // has two or more
-      fieldRow(
-        onlyWhen(
-          (data) => endsReadouts(data['size'], mostReadouts(data, 'tiles', 'entities')),
-          readoutsLayoutField(),
-        ),
-        onlyWhen(
+      showsSection(
+        ...groupFields('tiles', 'entities'),
+        onlyWhen(holdsDevice('tiles', 'entities'), namesField()),
+        // their heads, as a tile's: their switches where a tile has one, in a style where they draw them
+        ...tileHeadFields(
+          ({ size }) => size === 'large',
+          holdsSwitch('tiles', 'entities'),
           (data) =>
-            joinsReadouts(
-              data['size'],
-              mostReadouts(data, 'tiles', 'entities'),
-              data['readouts_layout'],
-            ),
-          lineReadoutsField(),
+            drawsSwitch(data['size'], data['show_switch']) &&
+            holdsSwitch('tiles', 'entities')(data),
         ),
+        // its thermostats say what they are doing and what they are set to, where they said their mode; its compact
+        // tiles are their own sliders, where one is set to a level (1.27, Discussion #262)
+        fieldRow(
+          onlyWhen(holdsActing('tiles', 'entities'), showActionField()),
+          onlyWhen(
+            (data, hass) => data['size'] === 'compact' && holdsLevel(data, hass),
+            boolField('slider'),
+          ),
+        ),
+        // its tiles' readouts: at a compact tile's end, and on a small one's line the first, or every one, where a
+        // tile has two or more
+        fieldRow(
+          onlyWhen(
+            (data) => endsReadouts(data['size'], mostReadouts(data, 'tiles', 'entities')),
+            readoutsLayoutField(),
+          ),
+          onlyWhen(
+            (data) =>
+              joinsReadouts(
+                data['size'],
+                mostReadouts(data, 'tiles', 'entities'),
+                data['readouts_layout'],
+              ),
+            lineReadoutsField(),
+          ),
+        ),
+        emptyFields(),
       ),
-      emptyFields(),
+      // a light's colours where the group holds a light; its large tiles' sliders in a style (the fill is theirs)
+      appearanceSection(
+        ...colourFields(),
+        tintField(),
+        onlyWhen(holdsLight('tiles', 'entities'), lightColourFields()),
+        ...sliderFields(true).map((row) => onlyWhen(({ size }) => size === 'large', row)),
+      ),
     ],
     ...formLabels({ slider: 'cards.slider', quick_actions: 'room-editor.quick_actions' }),
   };

@@ -86,17 +86,6 @@
           }
         },
         {
-          "key": "name_lines",
-          "label": "Lines for the name",
-          "does": "Lets the tile’s name take two lines where one would cut it, the tile a line taller.",
-          "type": "choice",
-          "default": "1",
-          "values": {
-            "1": "1",
-            "2": "2"
-          }
-        },
-        {
           "key": "show_switch",
           "label": "Switch",
           "does": "Shows the switch.",
@@ -122,6 +111,17 @@
           }
         },
         {
+          "key": "name_lines",
+          "label": "Lines for the name",
+          "does": "Lets the tile’s name take two lines where one would cut it, the tile a line taller.",
+          "type": "choice",
+          "default": "1",
+          "values": {
+            "1": "1",
+            "2": "2"
+          }
+        },
+        {
           "key": "show_action",
           "label": "Show what it is doing",
           "does": "Says on its line what a climate is doing and what it is set to.",
@@ -142,6 +142,29 @@
           "helper": "A timestamp sensor, or attribute:name",
           "type": "choice or text",
           "default": ""
+        },
+        {
+          "key": "readouts_layout",
+          "label": "Readouts layout",
+          "does": "Where a compact tile’s readouts stand: on its line, or as columns at its end.",
+          "helper": "Columns: each under its label, as many as the tile holds; the rest on the line",
+          "type": "choice",
+          "default": "line",
+          "values": {
+            "line": "On the line",
+            "end": "Columns at the end"
+          }
+        },
+        {
+          "key": "line_readouts",
+          "label": "Readouts on the line",
+          "does": "How many readouts the tile’s line says: the first, or every one that can be read.",
+          "type": "choice",
+          "default": "first",
+          "values": {
+            "first": "The first",
+            "all": "All of them"
+          }
         },
         {
           "key": "tone",
@@ -290,29 +313,6 @@
           "values": {
             "ends": "Ends and middle",
             "none": "None"
-          }
-        },
-        {
-          "key": "readouts_layout",
-          "label": "Readouts layout",
-          "does": "Where a compact tile’s readouts stand: on its line, or as columns at its end.",
-          "helper": "Columns: each under its label, as many as the tile holds; the rest on the line",
-          "type": "choice",
-          "default": "line",
-          "values": {
-            "line": "On the line",
-            "end": "Columns at the end"
-          }
-        },
-        {
-          "key": "line_readouts",
-          "label": "Readouts on the line",
-          "does": "How many readouts the tile’s line says: the first, or every one that can be read.",
-          "type": "choice",
-          "default": "first",
-          "values": {
-            "first": "The first",
-            "all": "All of them"
           }
         },
         {
@@ -729,19 +729,6 @@
       },
       "keys": [
         {
-          "key": "names",
-          "label": "Names",
-          "does": "How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s.",
-          "helper": "Where no name of its own is set",
-          "type": "choice",
-          "default": "full",
-          "values": {
-            "full": "Full name",
-            "entity": "Entity name",
-            "device": "Device name"
-          }
-        },
-        {
           "key": "size",
           "label": "Size",
           "does": "The tiles’ size.",
@@ -799,14 +786,16 @@
           "default": true
         },
         {
-          "key": "name_lines",
-          "label": "Lines for the name",
-          "does": "Lets each tile’s name take two lines where one would cut it, every tile a line taller.",
+          "key": "names",
+          "label": "Names",
+          "does": "How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s.",
+          "helper": "Where no name of its own is set",
           "type": "choice",
-          "default": "1",
+          "default": "full",
           "values": {
-            "1": "1",
-            "2": "2"
+            "full": "Full name",
+            "entity": "Entity name",
+            "device": "Device name"
           }
         },
         {
@@ -835,6 +824,17 @@
           }
         },
         {
+          "key": "name_lines",
+          "label": "Lines for the name",
+          "does": "Lets each tile’s name take two lines where one would cut it, every tile a line taller.",
+          "type": "choice",
+          "default": "1",
+          "values": {
+            "1": "1",
+            "2": "2"
+          }
+        },
+        {
           "key": "show_action",
           "label": "Show what it is doing",
           "does": "Says on its line what a climate is doing and what it is set to.",
@@ -845,6 +845,42 @@
           "key": "slider",
           "label": "Slider",
           "does": "Makes the compact tiles their own sliders, a drag along each setting its level; a tile may say otherwise.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "readouts_layout",
+          "label": "Readouts layout",
+          "does": "Where a compact tile’s readouts stand: on its line, or as columns at its end.",
+          "helper": "Columns: each under its label, as many as the tile holds; the rest on the line",
+          "type": "choice",
+          "default": "line",
+          "values": {
+            "line": "On the line",
+            "end": "Columns at the end"
+          }
+        },
+        {
+          "key": "line_readouts",
+          "label": "Readouts on the line",
+          "does": "How many readouts the tile’s line says: the first, or every one that can be read.",
+          "type": "choice",
+          "default": "first",
+          "values": {
+            "first": "The first",
+            "all": "All of them"
+          }
+        },
+        {
+          "key": "empty_text",
+          "label": "Text when empty",
+          "does": "What the card says while it has nothing to show.",
+          "type": "text"
+        },
+        {
+          "key": "hide_empty",
+          "label": "Hide when empty",
+          "does": "Hides the whole card while it has nothing to show.",
           "type": "boolean",
           "default": false
         },
@@ -996,42 +1032,6 @@
             "ends": "Ends and middle",
             "none": "None"
           }
-        },
-        {
-          "key": "readouts_layout",
-          "label": "Readouts layout",
-          "does": "Where a compact tile’s readouts stand: on its line, or as columns at its end.",
-          "helper": "Columns: each under its label, as many as the tile holds; the rest on the line",
-          "type": "choice",
-          "default": "line",
-          "values": {
-            "line": "On the line",
-            "end": "Columns at the end"
-          }
-        },
-        {
-          "key": "line_readouts",
-          "label": "Readouts on the line",
-          "does": "How many readouts the tile’s line says: the first, or every one that can be read.",
-          "type": "choice",
-          "default": "first",
-          "values": {
-            "first": "The first",
-            "all": "All of them"
-          }
-        },
-        {
-          "key": "empty_text",
-          "label": "Text when empty",
-          "does": "What the card says while it has nothing to show.",
-          "type": "text"
-        },
-        {
-          "key": "hide_empty",
-          "label": "Hide when empty",
-          "does": "Hides the whole card while it has nothing to show.",
-          "type": "boolean",
-          "default": false
         }
       ],
       "lists": [
@@ -1342,28 +1342,6 @@
           "type": "icon"
         },
         {
-          "key": "secondary",
-          "label": "Secondary text",
-          "does": "The line under the name: a keyword, your own words, or a template.",
-          "helper": "A keyword, or a template such as {{ states('sensor.x') }}",
-          "type": "choice or text",
-          "default": "none",
-          "values": {
-            "state": "State",
-            "area": "Area",
-            "last-changed": "Last changed",
-            "none": "None"
-          }
-        },
-        {
-          "key": "since",
-          "label": "Last change from",
-          "does": "Where the time of the last change is read from, in place of Home Assistant’s own.",
-          "helper": "A timestamp sensor, or attribute:name",
-          "type": "choice or text",
-          "default": ""
-        },
-        {
           "key": "variant",
           "label": "Style",
           "does": "The card’s layout.",
@@ -1374,30 +1352,6 @@
             "mini": "Mini",
             "large": "Large",
             "card": "Card"
-          }
-        },
-        {
-          "key": "active",
-          "label": "Shows as on",
-          "does": "Decides when the card looks on: its colour and its switch follow it.",
-          "helper": "Automatic follows the entity. A template is on unless it gives off, false, no or 0",
-          "type": "choice or text",
-          "default": "auto",
-          "values": {
-            "auto": "Automatic",
-            "always": "Always",
-            "never": "Never"
-          }
-        },
-        {
-          "key": "name_lines",
-          "label": "Lines for the name",
-          "does": "Lets the tile’s name take two lines where one would cut it, the tile a line taller.",
-          "type": "choice",
-          "default": "1",
-          "values": {
-            "1": "1",
-            "2": "2"
           }
         },
         {
@@ -1424,6 +1378,39 @@
             "toggle": "Toggle",
             "rocker": "Wall rocker"
           }
+        },
+        {
+          "key": "name_lines",
+          "label": "Lines for the name",
+          "does": "Lets the tile’s name take two lines where one would cut it, the tile a line taller.",
+          "type": "choice",
+          "default": "1",
+          "values": {
+            "1": "1",
+            "2": "2"
+          }
+        },
+        {
+          "key": "secondary",
+          "label": "Secondary text",
+          "does": "The line under the name: a keyword, your own words, or a template.",
+          "helper": "A keyword, or a template such as {{ states('sensor.x') }}",
+          "type": "choice or text",
+          "default": "none",
+          "values": {
+            "state": "State",
+            "area": "Area",
+            "last-changed": "Last changed",
+            "none": "None"
+          }
+        },
+        {
+          "key": "since",
+          "label": "Last change from",
+          "does": "Where the time of the last change is read from, in place of Home Assistant’s own.",
+          "helper": "A timestamp sensor, or attribute:name",
+          "type": "choice or text",
+          "default": ""
         },
         {
           "key": "slider",
@@ -1525,6 +1512,19 @@
           "values": {
             "dashed": "Dashed",
             "quiet": "As when off"
+          }
+        },
+        {
+          "key": "active",
+          "label": "Shows as on",
+          "does": "Decides when the card looks on: its colour and its switch follow it.",
+          "helper": "Automatic follows the entity. A template is on unless it gives off, false, no or 0",
+          "type": "choice or text",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "always": "Always",
+            "never": "Never"
           }
         },
         {

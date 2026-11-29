@@ -288,10 +288,11 @@ describe('a head’s name hidden (#237)', () => {
       schema?: Field[];
       selector?: { select?: { options: { value: string }[] } };
     };
+    // through its rows and its sections, however deep it stands (1.27)
+    const flat = (schema: readonly Field[]): Field[] =>
+      schema.flatMap((item) => (item.schema ? flat(item.schema) : [item]));
     const field = (schema: readonly Field[]): Field | undefined =>
-      schema
-        .flatMap((item) => (item.schema ? item.schema : [item]))
-        .find((item) => item.name === 'name_lines');
+      flat(schema).find((item) => item.name === 'name_lines');
     const values = (tag: string) =>
       field(
         forms.find((f) => f.tag === tag)!.form.schema as Field[],
