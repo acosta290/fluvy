@@ -1905,6 +1905,18 @@
           "type": "icon"
         },
         {
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "full": "Full",
+            "compact": "Compact"
+          }
+        },
+        {
           "key": "show_icon",
           "label": "Show the icon",
           "does": "Shows the icon, hides it, or lets the card decide.",
@@ -1962,18 +1974,6 @@
           }
         },
         {
-          "key": "variant",
-          "label": "Style",
-          "does": "The card’s layout.",
-          "type": "choice",
-          "default": "auto",
-          "values": {
-            "auto": "Automatic",
-            "full": "Full",
-            "compact": "Compact"
-          }
-        },
-        {
           "key": "show_stepper",
           "label": "Show the − and + buttons",
           "does": "Shows the − and + buttons.",
@@ -1988,31 +1988,6 @@
           "default": false
         },
         {
-          "key": "slider_style",
-          "label": "Slider style",
-          "does": "The slider’s style; left out, the style set for every slider.",
-          "helper": "Untouched: every slider’s, from Fluvy’s settings",
-          "type": "choice",
-          "default": "house",
-          "values": {
-            "house": "House (Ruler)",
-            "ruler": "Ruler",
-            "bar": "Bar",
-            "liquid": "Liquid"
-          }
-        },
-        {
-          "key": "slider_words",
-          "label": "Words under it",
-          "does": "Writes the words at the slider’s ends, or none.",
-          "type": "choice",
-          "default": "ends",
-          "values": {
-            "ends": "Ends and middle",
-            "none": "None"
-          }
-        },
-        {
           "key": "show_temperature",
           "label": "Colour temperature",
           "does": "Shows the colour temperature ruler.",
@@ -2023,13 +1998,6 @@
           "key": "show_color",
           "label": "Show colour",
           "does": "Shows the colour controls.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "temperature_tint",
-          "label": "Tint the colour temperature ruler",
-          "does": "Tints the colour temperature ruler from warm to cool.",
           "type": "boolean",
           "default": true
         },
@@ -2194,6 +2162,38 @@
           "values": {
             "palette": "The theme’s light",
             "temperature": "The bulb’s white"
+          }
+        },
+        {
+          "key": "temperature_tint",
+          "label": "Tint the colour temperature ruler",
+          "does": "Tints the colour temperature ruler from warm to cool.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "slider_style",
+          "label": "Slider style",
+          "does": "The slider’s style; left out, the style set for every slider.",
+          "helper": "Untouched: every slider’s, from Fluvy’s settings",
+          "type": "choice",
+          "default": "house",
+          "values": {
+            "house": "House (Ruler)",
+            "ruler": "Ruler",
+            "bar": "Bar",
+            "liquid": "Liquid"
+          }
+        },
+        {
+          "key": "slider_words",
+          "label": "Words under it",
+          "does": "Writes the words at the slider’s ends, or none.",
+          "type": "choice",
+          "default": "ends",
+          "values": {
+            "ends": "Ends and middle",
+            "none": "None"
           }
         },
         {
@@ -2698,6 +2698,18 @@
           "type": "icon"
         },
         {
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "full",
+          "values": {
+            "full": "Full",
+            "compact": "Compact",
+            "tile": "Tile"
+          }
+        },
+        {
           "key": "show_icon",
           "label": "Show the icon",
           "does": "Shows the icon, hides it, or lets the card decide.",
@@ -2722,25 +2734,6 @@
           }
         },
         {
-          "key": "variant",
-          "label": "Style",
-          "does": "The card’s layout.",
-          "type": "choice",
-          "default": "full",
-          "values": {
-            "full": "Full",
-            "compact": "Compact",
-            "tile": "Tile"
-          }
-        },
-        {
-          "key": "show_stepper",
-          "label": "Show the − and + buttons",
-          "does": "Shows the − and + buttons.",
-          "type": "boolean",
-          "default": true
-        },
-        {
           "key": "control",
           "label": "Control in the head",
           "does": "What the round in the head switches.",
@@ -2762,6 +2755,20 @@
           "type": "entity (switch, input_boolean, light, fan, media_player)"
         },
         {
+          "key": "show_stepper",
+          "label": "Show the − and + buttons",
+          "does": "Shows the − and + buttons.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "live_update",
+          "label": "Update while dragging",
+          "does": "Sends the value while the slider is dragged, not only when it is let go.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "min",
           "label": "Minimum",
           "does": "The bottom of the slider, in the entity’s unit.",
@@ -2778,39 +2785,6 @@
           "label": "Label",
           "does": "The words over the slider.",
           "type": "text"
-        },
-        {
-          "key": "live_update",
-          "label": "Update while dragging",
-          "does": "Sends the value while the slider is dragged, not only when it is let go.",
-          "type": "boolean",
-          "default": false
-        },
-        {
-          "key": "slider_style",
-          "label": "Slider style",
-          "does": "The slider’s style; left out, the style set for every slider.",
-          "helper": "Untouched: every slider’s, from Fluvy’s settings",
-          "type": "choice",
-          "default": "house",
-          "values": {
-            "house": "House (Ruler)",
-            "ruler": "Ruler",
-            "bar": "Bar",
-            "liquid": "Liquid",
-            "fill": "Fill"
-          }
-        },
-        {
-          "key": "slider_words",
-          "label": "Words under it",
-          "does": "Writes the words at the slider’s ends, or none.",
-          "type": "choice",
-          "default": "ends",
-          "values": {
-            "ends": "Ends and middle",
-            "none": "None"
-          }
         },
         {
           "key": "tone",
@@ -2916,6 +2890,32 @@
             "off": "Never",
             "on": "When on",
             "always": "Always"
+          }
+        },
+        {
+          "key": "slider_style",
+          "label": "Slider style",
+          "does": "The slider’s style; left out, the style set for every slider.",
+          "helper": "Untouched: every slider’s, from Fluvy’s settings",
+          "type": "choice",
+          "default": "house",
+          "values": {
+            "house": "House (Ruler)",
+            "ruler": "Ruler",
+            "bar": "Bar",
+            "liquid": "Liquid",
+            "fill": "Fill"
+          }
+        },
+        {
+          "key": "slider_words",
+          "label": "Words under it",
+          "does": "Writes the words at the slider’s ends, or none.",
+          "type": "choice",
+          "default": "ends",
+          "values": {
+            "ends": "Ends and middle",
+            "none": "None"
           }
         },
         {

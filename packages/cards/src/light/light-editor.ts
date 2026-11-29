@@ -9,6 +9,7 @@ import { HEAD_BASE, SLIDER_BASE } from '../shared/base.js';
 import { configKeys } from '../shared/config.js';
 import {
   actionFields,
+  appearanceSection,
   boolField,
   choiceField,
   colourFields,
@@ -18,6 +19,7 @@ import {
   fieldRow,
   formLabels,
   headFields,
+  headSection,
   nameIconFields,
   notCompact,
   onlyWhen,
@@ -25,6 +27,7 @@ import {
   rowsList,
   selectField,
   sheetDialDefault,
+  showsSection,
   sliderFields,
   textField,
   tintField,
@@ -280,51 +283,53 @@ export function getConfigForm(): LovelaceConfigForm {
     schema: [
       entityField(['light']),
       nameIconFields(),
-      headFields(),
-      // the card's parts in an order of its own (#284): the ones it can draw, dragged into order, the rest left out
-      parts.field,
+      // its layout, where it shows the dimmer
+      onlyWhen(shown(bulbDims), selectField('variant', ['auto', 'full', 'compact'])),
+      headSection(headFields()),
       // the editor offers what the bulb does (#65): when the card shows its brightness while it dims (#124); then,
-      // where it shows it, the dimmer's layout, stepper and live update, the temperature ruler's options with a white,
-      // the colours' with a colour
-      onlyWhen(
-        bulbDims,
+      // where it shows it, the dimmer's stepper and live update, the temperature ruler with a white, the colours with
+      // a colour
+      showsSection(
+        // the card's parts in an order of its own (#284): the ones it can draw, dragged into order, the rest left out
+        parts.field,
+        onlyWhen(bulbDims, brightnessField()),
+        onlyWhen(shown(bulbDims), fieldRow(boolField('show_stepper'), boolField('live_update'))),
         fieldRow(
-          brightnessField(),
-          onlyWhen(shown(bulbDims), selectField('variant', ['auto', 'full', 'compact'])),
+          onlyWhen(shown(bulbWarms), boolField('show_temperature')),
+          onlyWhen(shown(bulbColours), boolField('show_color')),
         ),
+        // the list is edited row by row (the rows editor takes the field out of the form)
+        { name: 'colors', selector: { object: {} } },
+        ...rowsFields(notCompact, parts.partSwitch('show_rows')),
+        // what the quick actions say of their state, and where (#284, as a room's)
+        ...quickFields(),
       ),
-      onlyWhen(shown(bulbDims), fieldRow(boolField('show_stepper'), boolField('live_update'))),
-      // its rulers' style, where it draws any: the brightness's, the temperature's, the hue's
-      ...sliderFields().map((row) => onlyWhen(shown(bulbDims), row)),
-      fieldRow(
-        onlyWhen(shown(bulbWarms), boolField('show_temperature')),
-        onlyWhen(shown(bulbColours), boolField('show_color')),
-      ),
-      // the list is edited row by row (the rows editor takes the field out of the form)
-      { name: 'colors', selector: { object: {} } },
-      onlyWhen(shown(bulbWarms), boolField('temperature_tint')),
-      ...rowsFields(notCompact, parts.partSwitch('show_rows')),
-      // what the quick actions say of their state, and where (#284, as a room's)
-      ...quickFields(),
-      // its colour follows the light's unless one is given (Home Assistant's State, as its own tile's)
-      ...colourFields({ state: true }),
-      fieldRow(
-        tintField(['off', 'on', 'always']),
-        // a strength is a lit surface's: none to choose while the light never shows its colour — by its own tint,
-        // else by the house's
-        onlyWhen(
-          ({ tint }) => tint === 'on' || tint === 'always',
-          selectField('tint_strength', STRENGTHS, { words: { full: 'full_colour' } }),
+      appearanceSection(
+        // its colour follows the light's unless one is given (Home Assistant's State, as its own tile's)
+        ...colourFields({ state: true }),
+        fieldRow(
+          tintField(['off', 'on', 'always']),
+          // a strength is a lit surface's: none to choose while the light never shows its colour — by its own tint,
+          // else by the house's
+          onlyWhen(
+            ({ tint }) => tint === 'on' || tint === 'always',
+            selectField('tint_strength', STRENGTHS, { words: { full: 'full_colour' } }),
+          ),
         ),
-      ),
-      // how a white shows is the bulb's: none to choose while the card wears a colour or a tone of its own, nor
-      // for a bulb that is never white
-      onlyWhen(
-        (data, hass) =>
-          (!data['color'] || data['color'] === 'state') &&
-          !data['tone'] &&
-          (bulbWarms(data, hass) || bulbColours(data, hass)),
-        selectField('light_whites', ['palette', 'temperature']),
+        fieldRow(
+          // how a white shows is the bulb's: none to choose while the card wears a colour or a tone of its own, nor
+          // for a bulb that is never white
+          onlyWhen(
+            (data, hass) =>
+              (!data['color'] || data['color'] === 'state') &&
+              !data['tone'] &&
+              (bulbWarms(data, hass) || bulbColours(data, hass)),
+            selectField('light_whites', ['palette', 'temperature']),
+          ),
+          onlyWhen(shown(bulbWarms), boolField('temperature_tint')),
+        ),
+        // its rulers' style, where it draws any: the brightness's, the temperature's, the hue's
+        ...sliderFields().map((row) => onlyWhen(shown(bulbDims), row)),
       ),
       // its sheet's dial is its brightness: none to keep for a bulb that only switches
       actionFields({ icon: true, dial: bulbDims }),

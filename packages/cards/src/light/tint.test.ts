@@ -396,9 +396,9 @@ describe('the light card’s editor (#41)', () => {
       ['full_brightness', 'Full colour, with the brightness'],
     ]);
     expect(options('light_whites').map((o) => o.value)).toEqual(['palette', 'temperature']);
-    const row = lightEditor
-      .getConfigForm()
-      .schema.find((item) => item.schema?.some((inner) => inner.name === 'tint'));
+    // in its Appearance section
+    const look = lightEditor.getConfigForm().schema.find((item) => item.title === 'Appearance');
+    const row = look?.schema?.find((item) => item.schema?.some((inner) => inner.name === 'tint'));
     expect(row?.schema?.map((item) => item.name)).toEqual(['tint', 'tint_strength']);
   });
 

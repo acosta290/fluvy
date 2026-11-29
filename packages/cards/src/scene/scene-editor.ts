@@ -2,11 +2,13 @@ import type { LovelaceConfigForm } from '@fluvy/core';
 import { ACTIONS_BASE, type BaseKey } from '../shared/base.js';
 import {
   actionFields,
+  appearanceSection,
   boolField,
   colourFields,
   entityField,
   fieldRow,
   formLabels,
+  headSection,
   nameIconFields,
   textField,
 } from '../shared/form.js';
@@ -46,8 +48,8 @@ export function getConfigForm(): LovelaceConfigForm {
     schema: [
       entityField(DOMAINS),
       nameIconFields(),
-      fieldRow(textField('subtitle'), boolField('show_subtitle')),
-      ...colourFields(),
+      headSection(fieldRow(textField('subtitle'), boolField('show_subtitle'))),
+      appearanceSection(...colourFields()),
       // a tap runs the scene where none is chosen
       actionFields({ tap: null }),
     ],

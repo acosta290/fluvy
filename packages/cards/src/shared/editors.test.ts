@@ -429,6 +429,9 @@ describe('the editors’ contract', () => {
 const SECTIONED = new Set([
   'fluvy-appliance-card',
   // the device cards
+  'fluvy-light-card',
+  'fluvy-slider-card',
+  'fluvy-scene-card',
   // the tiles and the rooms
   'fluvy-tile-card',
   'fluvy-tiles-card',

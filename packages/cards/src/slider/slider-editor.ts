@@ -3,6 +3,7 @@ import { HEAD_BASE, SLIDER_BASE } from '../shared/base.js';
 import { configKeys } from '../shared/config.js';
 import {
   actionFields,
+  appearanceSection,
   boolField,
   colourFields,
   editorLabels,
@@ -13,6 +14,8 @@ import {
   onlyWhen,
   selectField,
   headFields,
+  headSection,
+  showsSection,
   sliderFields,
   textField,
   tintField,
@@ -68,30 +71,38 @@ export function getConfigForm(): LovelaceConfigForm {
     schema: [
       entityField(DOMAINS),
       nameIconFields(),
-      onlyWhen((data) => !tile(data), headFields()),
-      fieldRow(
-        selectField('variant', VARIANTS),
-        // the − and + are the full card's
+      selectField('variant', VARIANTS),
+      // its head (the tile has none of the card's) and what ends it
+      headSection(
+        onlyWhen((data) => !tile(data), headFields()),
+        selectField('control', CONTROLS),
         onlyWhen(
-          (data) => !data['variant'] || data['variant'] === 'full',
-          boolField('show_stepper'),
+          switches,
+          entityField(
+            ['switch', 'input_boolean', 'light', 'fan', 'media_player'],
+            'toggle_entity',
+            false,
+          ),
         ),
       ),
-      selectField('control', CONTROLS),
-      onlyWhen(
-        switches,
-        entityField(
-          ['switch', 'input_boolean', 'light', 'fan', 'media_player'],
-          'toggle_entity',
-          false,
+      showsSection(
+        fieldRow(
+          // the − and + are the full card's
+          onlyWhen(
+            (data) => !data['variant'] || data['variant'] === 'full',
+            boolField('show_stepper'),
+          ),
+          boolField('live_update'),
         ),
+        onlyWhen(ranged, fieldRow(end('min'), end('max'))),
+        textField('label'),
       ),
-      onlyWhen(ranged, fieldRow(end('min'), end('max'))),
-      fieldRow(textField('label'), boolField('live_update')),
-      // the slider's style: the fill is the tile's
-      ...sliderFields(tile),
-      ...colourFields(),
-      tintField(['off', 'on', 'always']),
+      appearanceSection(
+        ...colourFields(),
+        tintField(['off', 'on', 'always']),
+        // the slider's style: the fill is the tile's
+        ...sliderFields(tile),
+      ),
       actionFields({ icon: true }),
     ],
     ...editorLabels(s, { control: 'editor.control', toggle_entity: 'editor.toggle_entity' }),

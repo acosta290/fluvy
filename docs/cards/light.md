@@ -38,6 +38,7 @@ type: custom:fluvy-light-card
 entity: light.ceiling
 # name:
 # icon:
+variant: auto
 show_icon: auto
 name_lines: 1
 # sections:
@@ -47,10 +48,8 @@ name_lines: 1
 #   - colors
 #   - rows
 show_brightness: true
-variant: auto
 show_stepper: true
 live_update: false
-slider_style: house
 show_temperature: true
 show_color: true
 colors:
@@ -60,7 +59,6 @@ colors:
   - blue
   - purple
   - pink
-temperature_tint: true
 show_rows: true
 # max_rows:
 rows:
@@ -76,6 +74,8 @@ rows:
 # unavailable: dashed
 # tint: 'off'
 light_whites: temperature
+temperature_tint: true
+slider_style: house
 # tap_action:
 #   action: more-info
 # hold_action:
@@ -100,27 +100,29 @@ light_whites: temperature
 | `entity` | **required** | The entity the card is about: what it shows, and what its controls act on. A `light`. |
 | `name` |  | The name the card shows, in place of the entity’s own. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
-| `sections` | `head`, `brightness`, `color`, `colors` | The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand. Any of `head` · `brightness` · `color` (Colour) · `colors` (Quick colours) · `buttons` · `rows` · `quick_actions`. |
-| `show_brightness` | `true` | Shows the brightness ruler. `true` (Always) · `when_on` · `false` (Never). |
 | `variant` | `auto` | The card’s layout. `auto` · `full` · `compact`. |
-| `show_stepper` | `true` | Shows the − and + buttons. |
-| `live_update` | `false` | Sends the value while the slider is dragged, not only when it is let go. |
-| `slider_style` | `house` | The slider’s style; left out, the style set for every slider. `house` · `ruler` · `bar` · `liquid`. |
-| `slider_words` | `ends` | Writes the words at the slider’s ends, or none. `ends` · `none`. |
-| `show_temperature` | `true` | Shows the colour temperature ruler. |
-| `show_color` | `true` | Shows the colour controls. |
-| `temperature_tint` | `true` | Tints the colour temperature ruler from warm to cool. |
-| `show_rows` | `true` | Shows the rows under the main control. |
-| `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
-| `show_quick_states` | `false` | Shows every quick action’s state in its round, unless the action says otherwise. |
-| `quick_state_position` | `under` | Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider. `under` · `beside`. |
-| `tint` | `off` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `off` (Never) · `on` (When on) · `always`. |
-| `tint_strength` | `full` | How much colour the card shows: a soft wash, the whole fill, or as much as the light is bright. `soft` · `brightness` (Soft, with the brightness) · `full` · `full_brightness` (Full colour, with the brightness). |
-| `light_whites` | `temperature` | Draws a lit white by its colour temperature, or as the palette’s light. `palette` (The theme’s light) · `temperature` (The bulb’s white). |
 | [`colors`](#colors) |  | Quick colours offered as rounds, in this order. A list: [its items](#colors). |
 | [`rows`](#rows) |  | The rows the card lists, in this order. A list: [its items](#rows). |
 | [`buttons`](#buttons) |  | Keys of your own under the card’s commands, each a round with its name: an entity pressed, switched or run by what it is, or an action. A list: [its items](#buttons). |
 | [`quick_actions`](#quick_actions) |  | Small rounds across the card, each an entity with its own icon, colour and actions, lit while on: a tap switches what is safe to switch, a hold opens its details. A list: [its items](#quick_actions). |
+| **What it shows** |  |  |
+| `sections` | `head`, `brightness`, `color`, `colors` | The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand. Any of `head` · `brightness` · `color` (Colour) · `colors` (Quick colours) · `buttons` · `rows` · `quick_actions`. |
+| `show_brightness` | `true` | Shows the brightness ruler. `true` (Always) · `when_on` · `false` (Never). |
+| `show_stepper` | `true` | Shows the − and + buttons. |
+| `live_update` | `false` | Sends the value while the slider is dragged, not only when it is let go. |
+| `show_temperature` | `true` | Shows the colour temperature ruler. |
+| `show_color` | `true` | Shows the colour controls. |
+| `show_rows` | `true` | Shows the rows under the main control. |
+| `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
+| `show_quick_states` | `false` | Shows every quick action’s state in its round, unless the action says otherwise. |
+| `quick_state_position` | `under` | Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider. `under` · `beside`. |
+| **Appearance** |  |  |
+| `tint` | `off` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `off` (Never) · `on` (When on) · `always`. |
+| `tint_strength` | `full` | How much colour the card shows: a soft wash, the whole fill, or as much as the light is bright. `soft` · `brightness` (Soft, with the brightness) · `full` · `full_brightness` (Full colour, with the brightness). |
+| `light_whites` | `temperature` | Draws a lit white by its colour temperature, or as the palette’s light. `palette` (The theme’s light) · `temperature` (The bulb’s white). |
+| `temperature_tint` | `true` | Tints the colour temperature ruler from warm to cool. |
+| `slider_style` | `house` | The slider’s style; left out, the style set for every slider. `house` · `ruler` · `bar` · `liquid`. |
+| `slider_words` | `ends` | Writes the words at the slider’s ends, or none. `ends` · `none`. |
 | **Interactions** |  |  |
 | `sheet_dial` | `true` | Whether the details sheet the card opens keeps its dial; off, its control is a ruler across the sheet. Left out, the house’s. |
 
@@ -129,8 +131,10 @@ light_whites: temperature
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

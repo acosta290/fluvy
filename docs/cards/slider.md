@@ -35,17 +35,16 @@ type: custom:fluvy-slider-card
 entity: media_player.sl_soundbar
 # name:
 # icon:
+variant: full
 show_icon: auto
 name_lines: 1
-variant: full
-show_stepper: true
 control: auto
 # toggle_entity:
+show_stepper: true
+live_update: false
 # min:
 # max:
 # label:
-live_update: false
-slider_style: house
 # tone:
 # color:
 # card_color:
@@ -55,6 +54,7 @@ slider_style: house
 # exact_colors: false
 # unavailable: dashed
 # tint: 'off'
+slider_style: house
 # tap_action:
 #   action: more-info
 # hold_action:
@@ -77,24 +77,29 @@ slider_style: house
 | `name` |  | The name the card shows, in place of the entity’s own. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `full` | The card’s layout. `full` · `compact` · `tile`. |
-| `show_stepper` | `true` | Shows the − and + buttons. |
+| **Head** |  |  |
 | `control` | `auto` | What the round in the head switches. `auto` · `mute` · `switch` · `none`. |
 | `toggle_entity` |  | Another entity whose switch stands in the head, such as a soundbar’s power. A `switch`, `input_boolean`, `light`, `fan` or `media_player`. |
+| **What it shows** |  |  |
+| `show_stepper` | `true` | Shows the − and + buttons. |
+| `live_update` | `false` | Sends the value while the slider is dragged, not only when it is let go. |
 | `min` |  | The bottom of the slider, in the entity’s unit. |
 | `max` |  | The top of the slider, in the entity’s unit. |
 | `label` |  | The words over the slider. |
-| `live_update` | `false` | Sends the value while the slider is dragged, not only when it is let go. |
+| **Appearance** |  |  |
+| `tint` | `off` | When the card shows its colour on its surface. `off` (Never) · `on` (When on) · `always`. |
 | `slider_style` | `house` | The slider’s style; left out, the style set for every slider. `house` · `ruler` · `bar` · `liquid` · `fill`. |
 | `slider_words` | `ends` | Writes the words at the slider’s ends, or none. `ends` · `none`. |
-| `tint` | `off` | When the card shows its colour on its surface. `off` (Never) · `on` (When on) · `always`. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

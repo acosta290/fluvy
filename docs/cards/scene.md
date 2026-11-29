@@ -49,6 +49,7 @@ show_subtitle: true
 | `entity` | **required** | The scene, script or button the tile runs. A `scene`, `script`, `button`, `input_button` or `automation`. |
 | `name` |  | The name the card shows, in place of the entity’s own. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
+| **Head** |  |  |
 | `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `show_subtitle` | `true` | Shows the line under the name. |
 
@@ -57,6 +58,7 @@ show_subtitle: true
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |
