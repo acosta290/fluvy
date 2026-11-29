@@ -311,7 +311,6 @@ export function getConfigForm(): LovelaceConfigForm {
         ...PARTS_LABELS,
         modes: 'editor.modes',
         modes_style: 'editor.modes_style',
-        show_presets: 'climate.preset',
         preset_style: 'editor.preset_style',
         show_fan: 'climate.fan',
         fan_style: 'editor.fan_style',

@@ -136,7 +136,7 @@
     "source_style": "Sources as",
     "show_source": "Show sources",
     "show_volume": "Show volume",
-    "show_power": "Show power",
+    "show_power": "Show the power button",
     "favorites": "Favourites",
     "position": "Position",
     "tilt": "Tilt",
@@ -295,6 +295,8 @@
     "confirm": "Ask first",
     "stretch": "As tall as its row",
     "section_show": "What it shows",
-    "section_look": "Appearance"
+    "section_look": "Appearance",
+    "show_presets": "Show the presets",
+    "first_weekday": "Week starts on"
   }
 }

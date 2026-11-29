@@ -128,6 +128,6 @@ export function getConfigForm(): LovelaceConfigForm {
       ...stateTintFields(STATES),
       actionFields({ icon: true, dial: sets }),
     ],
-    ...stateLabels(formLabels({ ...PARTS_LABELS, show_presets: 'fan.preset' }), STATES, 'fan'),
+    ...stateLabels(formLabels(PARTS_LABELS), STATES, 'fan'),
   };
 }

@@ -3758,7 +3758,7 @@
         },
         {
           "key": "show_presets",
-          "label": "Preset",
+          "label": "Show the presets",
           "does": "Shows the presets.",
           "type": "boolean",
           "default": true
@@ -4634,7 +4634,7 @@
         },
         {
           "key": "first_weekday",
-          "label": "First day of the week",
+          "label": "Week starts on",
           "does": "The day the weeks and the months start on.",
           "type": "choice",
           "default": "language",
@@ -7137,7 +7137,7 @@
         },
         {
           "key": "show_power",
-          "label": "Show power",
+          "label": "Show the power button",
           "does": "Shows the power button.",
           "type": "boolean",
           "default": true
@@ -7723,7 +7723,7 @@
         },
         {
           "key": "show_power",
-          "label": "Show power",
+          "label": "Show the power button",
           "does": "Shows the power button.",
           "type": "boolean",
           "default": true
@@ -9890,7 +9890,7 @@
         },
         {
           "key": "show_presets",
-          "label": "Preset",
+          "label": "Show the presets",
           "does": "Shows the presets.",
           "type": "boolean",
           "default": true
@@ -26746,7 +26746,7 @@
         },
         {
           "key": "show_switch",
-          "label": "Show the switch",
+          "label": "Switch",
           "does": "Shows each automation’s switch.",
           "type": "boolean",
           "default": true
@@ -34194,7 +34194,7 @@
         },
         {
           "key": "show_grid",
-          "label": "Show the gridlines",
+          "label": "Gridlines",
           "does": "Draws gridlines behind the bars.",
           "type": "boolean",
           "default": true

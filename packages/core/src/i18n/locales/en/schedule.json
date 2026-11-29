@@ -54,8 +54,6 @@
     "editor.schedule": "Schedule",
     "editor.schedule_helper": "Found by its automation when left empty",
     "editor.show_head": "Show the head",
-    "editor.show_presets": "Show the presets",
-    "editor.first_weekday": "First day of the week",
     "editor.presets": "Presets",
     "editor.preset": "Preset",
     "editor.preset_helper": "comfort, eco, away, home, sleep, boost, activity, or the name of one of your own",

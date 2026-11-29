@@ -398,7 +398,6 @@ export function getConfigForm(): LovelaceConfigForm {
           show_suction: word('show_suction'),
           map: word('map'),
           show_map: word('show_map'),
-          show_presets: word('show_presets'),
           presets_style: word('presets_style'),
           image: word('image'),
           calibration: word('calibration'),

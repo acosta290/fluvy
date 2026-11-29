@@ -433,7 +433,6 @@ export class FluvyAutomationsCard extends Card<AutomationsCardConfig> {
         {
           show: 'editor.show',
           sort: 'editor.sort',
-          show_switch: 'editor.show_switch',
           show_last: 'editor.show_last',
           show_next: 'editor.show_next',
           show_filters: 'editor.show_filters',

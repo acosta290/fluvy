@@ -1956,7 +1956,6 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
         time: 'editor_time',
         picture: 'editor_picture',
         picture_min: 'editor_picture_min',
-        show_power: 'editor_show_power',
         power_action: 'editor_power_action',
         show_notify: 'editor_show_notify',
         show_hero: 'editor_show_hero',

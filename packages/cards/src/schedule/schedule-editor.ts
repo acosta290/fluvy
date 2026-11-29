@@ -98,8 +98,6 @@ export function getConfigForm(): LovelaceConfigForm {
     ...editorLabels(s, {
       schedule: 'editor.schedule',
       show_head: 'editor.show_head',
-      show_presets: 'editor.show_presets',
-      first_weekday: 'editor.first_weekday',
     }),
   };
 }

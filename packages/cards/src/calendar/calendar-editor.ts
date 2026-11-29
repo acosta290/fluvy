@@ -29,7 +29,6 @@ const s = strings('calendar');
 
 const EDITOR_LABELS = {
   tile: 'editor_tile',
-  first_weekday: 'editor_first_weekday',
   start_hour: 'editor_start_hour',
   end_hour: 'editor_end_hour',
 } as const;

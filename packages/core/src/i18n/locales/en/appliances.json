@@ -274,7 +274,6 @@
     "editor_picture": "Picture",
     "editor_picture_min": "Smallest picture",
     "editor_picture_min_helper": "Automatic: the picture shrinks, then makes room, before the name is shortened. A size keeps the picture at least that large; a long name then ends in “…”.",
-    "editor_show_power": "Show the power button",
     "editor_power_action": "Power button",
     "editor_show_hero": "Show the figures",
     "editor_show_zones": "Show the compartments or zones",

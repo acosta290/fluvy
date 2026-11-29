@@ -494,7 +494,6 @@ export function getConfigForm(): LovelaceConfigForm {
         show_head: 'editor_show_head',
         show_values: 'editor_show_values',
         show_axis: 'editor_show_axis',
-        show_grid: 'editor_show_grid',
         show_dates: 'editor_show_dates',
         show_facts: 'editor_show_facts',
         date_format: 'editor_date_format',
