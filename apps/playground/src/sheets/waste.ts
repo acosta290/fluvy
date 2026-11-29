@@ -37,6 +37,12 @@ const PAPER = { entity: 'sensor.afvalwijzer_papier', name: 'Paper' };
 const PACKAGING = { entity: 'sensor.afvalwijzer_pmd', name: 'Packaging' };
 /** Every card's clock stands at the sheets' moment, unless it says another of its own. */
 const AT = NOW.toISOString();
+/**
+ * The reminder's two moments on the house's wall, written with its offset (Madrid's in September) so the browser's own
+ * zone never moves them: the evening before residual's Monday, and that Monday's morning before 08:00.
+ */
+const EVENING = '2026-09-20T20:15:00+02:00';
+const MORNING = '2026-09-21T06:40:00+02:00';
 const HOME = { type: WASTE, subtitle: 'Adegeest', _now: AT, types: [RESIDUAL, ORGANIC, PAPER] };
 
 /**
@@ -44,7 +50,7 @@ const HOME = { type: WASTE, subtitle: 'Adegeest', _now: AT, types: [RESIDUAL, OR
  * UTC, as Madrid's): residual on Monday 30 November, organic on Monday 7 December, paper on Wednesday 23 December. At
  * 22:43 the collection at midnight four days on is "in 4 days", never the 3 its hours round to.
  */
-const ISSUE = '2026-11-26T22:43:00';
+const ISSUE = '2026-11-26T22:43:00+01:00';
 const winter = (day: string): string =>
   new Date(`${day}T00:00:00+01:00`).toISOString().replace('.000Z', '+00:00');
 const PICTURE = {
@@ -184,14 +190,14 @@ export const sheet: SheetSpec = {
     {
       title: 'The reminder',
       cards: [
-        { ...HOME, reminder: true, _now: '2026-09-20T20:15:00' },
-        { ...HOME, variant: 'tile', reminder: true, _now: '2026-09-20T20:15:00', cols: 6 },
+        { ...HOME, reminder: true, _now: EVENING },
+        { ...HOME, variant: 'tile', reminder: true, _now: EVENING, cols: 6 },
         {
           ...HOME,
           variant: 'tile',
           reminder: true,
           reminder_until: '08:00',
-          _now: '2026-09-21T06:40:00',
+          _now: MORNING,
           cols: 6,
         },
       ],
@@ -199,7 +205,7 @@ export const sheet: SheetSpec = {
     // the next collection hidden: the reminder says itself in the head's line
     {
       title: 'The reminder in the head',
-      cards: [{ ...HOME, reminder: true, show_next: false, _now: '2026-09-20T20:15:00' }],
+      cards: [{ ...HOME, reminder: true, show_next: false, _now: EVENING }],
     },
     // a council's one sensor of every bin (Waste Collection Schedule), each type told by its words; two the same day
     {
@@ -276,7 +282,7 @@ export const sheet: SheetSpec = {
       heights: [152, 172],
       cards: [
         { ...HOME, cols: 6 },
-        { ...HOME, variant: 'compact', reminder: true, _now: '2026-09-20T20:15:00', cols: 6 },
+        { ...HOME, variant: 'compact', reminder: true, _now: EVENING, cols: 6 },
       ],
     },
     // a desktop's section: the card, the compact card and two tiles
@@ -287,7 +293,7 @@ export const sheet: SheetSpec = {
         { ...HOME, types: [RESIDUAL, ORGANIC, PAPER, PACKAGING], cols: 4 },
         { ...HOME, variant: 'compact', cols: 4 },
         { ...HOME, variant: 'tile', cols: 4 },
-        { ...HOME, variant: 'tile', reminder: true, _now: '2026-09-20T20:15:00', cols: 4 },
+        { ...HOME, variant: 'tile', reminder: true, _now: EVENING, cols: 4 },
       ],
     },
     // none yet: the panel and its hint
