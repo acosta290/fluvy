@@ -736,6 +736,11 @@ const PILLS = css`
   .lt-bulbs--keys > .lt-bulb--bare > .lt-said {
     display: none;
   }
+  /* a key an odd number of pixels wide (what the line's division leaves) keeps the odd one at its end where its
+     glyph stands over its words: the glyph on its middle on a whole pixel */
+  .lt-bulbs--keys[data-odd] > .lt-bulb--under {
+    padding-right: 9px;
+  }
 `;
 
 /** The rounds' sheet on the card's root, after its own, once. */
@@ -955,8 +960,10 @@ export function roundsAcross(
       ${rounds.map((round) => drawRound(host, round, undefined, under))}
     </div>`;
   const key = Math.floor((width - (count - 1) * ROUND_GAP) / count);
-  const states = keyStates(host, rounds, key, under);
-  return html`<div class="lt-bulbs lt-bulbs--keys" data-fill-row>
+  // an odd key keeps its odd pixel at its end (`data-odd`): its words under its glyph stand in the even box it leaves
+  const odd = key % 2;
+  const states = keyStates(host, rounds, under ? key - odd : key, under);
+  return html`<div class="lt-bulbs lt-bulbs--keys" data-fill-row data-odd=${odd ? '' : nothing}>
     ${rounds.map((round, index) => drawRound(host, round, states[index] ?? '', under, key))}
   </div>`;
 }

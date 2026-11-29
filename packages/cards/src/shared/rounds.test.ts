@@ -199,6 +199,24 @@ describe('rounds across a line', () => {
     expect(widths(last(140))).toEqual(['', '']);
   });
 
+  it('keys an odd number of pixels wide keep the odd one at their end: a glyph over its words on a whole pixel, the words for the even box', () => {
+    // 348 leaves four keys of 81, 8 apart: the line says so; 352's 82 are even
+    const odd = across(348, { states: true });
+    expect(widths(odd)).toEqual(Array(4).fill('81px'));
+    expect(odd.hasAttribute('data-odd')).toBe(true);
+    expect(across(352, { states: true }).hasAttribute('data-odd')).toBe(false);
+    // a figure 65 wide holds in 81 less 8 a side, never in the 80 left beside the odd pixel: its glyph alone
+    const wider = {
+      ...host,
+      ruler: { ...host.ruler, width: (_cls: string, text: string) => text.length * 8 + 1 },
+      look: { states: true },
+    };
+    const box = document.createElement('div');
+    document.body.append(box);
+    render(roundsAcross(wider, QUICK, 348), box);
+    expect(said(box.firstElementChild as HTMLElement)).toEqual(['On', '4', '', 'Closed']);
+  });
+
   it('pills beside their glyphs: 96 at the least, their words in their middle', () => {
     const line = across(320, { states: true, beside: true });
     expect(widths(line)).toEqual(Array(3).fill('101px'));
