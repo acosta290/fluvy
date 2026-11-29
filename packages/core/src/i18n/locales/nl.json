@@ -3226,8 +3226,8 @@
     "editor.indicators": "Paginamarkeringen als",
     "editor.auto_height": "Zo hoog als de getoonde pagina",
     "editor.header": "Koptekst",
-    "editor.o_top": "Boven de pagina's",
-    "editor.o_bottom": "Onder de pagina's",
+    "editor.o_top": "Boven de pagina’s",
+    "editor.o_bottom": "Onder de pagina’s",
     "editor.id_helper": "Een andere kaart opent deze pagina met deze actie in haar YAML: {action}"
   },
   "web": {
