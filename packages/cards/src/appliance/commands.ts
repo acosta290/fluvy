@@ -1,5 +1,6 @@
 import {
   offCall,
+  onCall,
   resolveEntity,
   type HassEntity,
   type HomeAssistant,
@@ -355,15 +356,14 @@ function callAt(
   action: Action,
   amount?: number,
 ): ServiceCall | undefined {
-  // a thermostat that is the appliance itself (#278): on as Home Assistant's toggle turns any climate on, off as it
-  // takes it (`offCall`: its own, else its Off mode); never its plug's switch, which would cut what it runs
+  // a thermostat that is the appliance itself (#278): on and off as Home Assistant's toggle switches it (`onCall`: its
+  // own turn_on, else the mode Home Assistant's would set; `offCall`: its own, else its Off mode), none where nothing
+  // does; never its plug's switch, which would cut what it runs
   if (roles.climate && (action === 'power_on' || action === 'power_off')) {
     const id = roles.climate;
-    const call =
-      action === 'power_on'
-        ? (['climate', 'turn_on'] as const)
-        : // a view reads the states alone here
-          offCall(resolveEntity(hass as HomeAssistant | undefined, id));
+    // a view reads the states alone here
+    const view = resolveEntity(hass as HomeAssistant | undefined, id);
+    const call = action === 'power_on' ? onCall(view) : offCall(view);
     return call && { domain: call[0], service: call[1], data: { entity_id: id, ...call[2] } };
   }
   if (writable(platform, action)) {

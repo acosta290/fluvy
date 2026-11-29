@@ -248,13 +248,30 @@ describe('an air conditioner and a heater, read', () => {
       service: 'turn_on',
       data: { entity_id: 'climate.study' },
     });
-    // a thermostat with no off of its own goes to its Off mode
+    // a thermostat with no off of its own goes to its Off mode; with no on of its own, off, to the mode Home
+    // Assistant's own turn_on would set (Home Assistant refuses `climate.turn_on` there)
     const bare = house({ 'climate.study': { attributes: { supported_features: 1 } } });
     expect(callFor(bare, 'shelly', roles, 'power_off')).toEqual({
       domain: 'climate',
       service: 'set_hvac_mode',
       data: { entity_id: 'climate.study', hvac_mode: 'off' },
     });
+    const bareOff = house({
+      'climate.study': { state: 'off', attributes: { supported_features: 1 } },
+    });
+    expect(callFor(bareOff, 'shelly', roles, 'power_on')).toEqual({
+      domain: 'climate',
+      service: 'set_hvac_mode',
+      data: { entity_id: 'climate.study', hvac_mode: 'heat' },
+    });
+    // nothing turns on one whose modes offer none Home Assistant would turn on, as no toggle does
+    const fanOnly = house({
+      'climate.study': {
+        state: 'off',
+        attributes: { supported_features: 1, hvac_modes: ['off', 'fan_only', 'dry'] },
+      },
+    });
+    expect(callFor(fanOnly, 'shelly', roles, 'power_on')).toBeUndefined();
     // on a plug alone, its switch
     expect(
       callFor(hass, 'shelly', findAppliance(hass, BATHROOM).entities.roles, 'power_off'),
@@ -406,6 +423,30 @@ describe('the appliance card, as an air conditioner or a heater', () => {
     expect(hass.calls).toEqual([
       { domain: 'climate', service: 'turn_off', data: { entity_id: 'climate.study' } },
     ]);
+    // a thermostat off with no on of its own comes on in its mode, its power key live
+    const bare = house({
+      'climate.study': { state: 'off', attributes: { supported_features: 1 } },
+    });
+    const off = await mount({ ...STUDY, show_controls: true, controls: ['power'] }, bare);
+    const key = root(off).querySelector<HTMLButtonElement>('[data-action="power"]');
+    expect(key?.disabled).toBe(false);
+    root(off).querySelector<HTMLButtonElement>('.fv-card__head .ap-power')?.click();
+    expect(bare.calls).toEqual([
+      {
+        domain: 'climate',
+        service: 'set_hvac_mode',
+        data: { entity_id: 'climate.study', hvac_mode: 'heat' },
+      },
+    ]);
+    // one that neither comes on nor goes off draws no power key
+    const fixed = house({
+      'climate.study': {
+        state: 'off',
+        attributes: { supported_features: 1, hvac_modes: ['fan_only', 'dry'] },
+      },
+    });
+    const none = await mount({ ...STUDY, show_controls: true, controls: ['power'] }, fixed);
+    expect(root(none).querySelector('[data-action="power"]')).toBeNull();
     const handed: Array<{ entityId?: string }> = [];
     const listen = (event: Event): void => void handed.push((event as CustomEvent).detail);
     document.body.addEventListener('hass-more-info', listen);

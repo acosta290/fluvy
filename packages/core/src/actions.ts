@@ -152,7 +152,7 @@ export function offCall(view: EntityView): HassCall | undefined {
  * its two modes where one is Off, else heat and cool, heat, cool — and has none where it offers none of them. One that
  * cannot be read keeps `turn_on`, its control disabled as it was.
  */
-function onCall(view: EntityView): HassCall | undefined {
+export function onCall(view: EntityView): HassCall | undefined {
   if (view.domain !== 'climate' || view.status !== 'ok' || view.supports(CLIMATE_TURN_ON))
     return [view.domain, 'turn_on'];
   const modes = view.attr<unknown[]>('hvac_modes') ?? [];
