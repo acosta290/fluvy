@@ -41,9 +41,13 @@ export async function drawEditor(
 export const cardForm = (editor: FluvyRowsEditor): FormStub =>
   editor.shadowRoot!.querySelector<FormStub>('ha-form')!;
 
-/** The names of the fields a form shows, through its rows. */
+/** The fields a form shows, through its rows and its sections, however deep a field stands. */
+export const shownFields = (schema: readonly HaFormSchemaItem[]): HaFormSchemaItem[] =>
+  schema.flatMap((item) => (item.schema ? shownFields(item.schema) : [item]));
+
+/** The names of the fields a form shows, through its rows and its sections. */
 export const shownNames = (schema: readonly HaFormSchemaItem[]): string[] =>
-  schema.flatMap((item) => (item.schema ? shownNames(item.schema) : [item.name]));
+  shownFields(schema).map((item) => item.name);
 
 /** The titles of the lists the editor draws, in their order. */
 export const listTitles = (editor: FluvyRowsEditor): string[] =>
