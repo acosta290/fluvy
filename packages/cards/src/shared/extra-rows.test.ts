@@ -269,7 +269,7 @@ describe('a card’s declared height with its rows (#262)', () => {
   });
 
   it('adds none to the compact light, fan and cover, nor to the mini player; a bulb that only switches adds them under its head', () => {
-    expect(lightHeight(config({ variant: 'compact', rows: ['sensor.a'] }))).toBe(188);
+    expect(lightHeight(config({ variant: 'compact', rows: ['sensor.a'] }))).toBe(164);
     expect(fanHeight(config({ variant: 'compact', rows: ['sensor.a'] }))).toBe(144);
     expect(coverHeight(config({ variant: 'compact', rows: ['sensor.a'] }))).toBe(144);
     expect(mediaHeight(config({ variant: 'mini', rows: ['sensor.a'] }))).toBe(76);

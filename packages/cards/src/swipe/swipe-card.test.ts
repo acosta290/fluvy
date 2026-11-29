@@ -121,7 +121,7 @@ describe('its height (config only)', () => {
     // a card turns its padding out into the surface's; a row its 16, the surface's 4 past it above and below
     const lamp = { type: 'custom:fluvy-light-card', entity: 'light.sofa', variant: 'compact' };
     const player = { type: 'custom:fluvy-media-card', entity: 'media_player.den', variant: 'mini' };
-    expect(swipeHeight({ type: TYPE, cards: [lamp], show_indicators: false })).toBe(188);
+    expect(swipeHeight({ type: TYPE, cards: [lamp], show_indicators: false })).toBe(164);
     expect(swipeHeight({ type: TYPE, cards: [player] })).toBe(4 + 76 + 4);
     expect(swipeHeight({ type: TYPE, cards: [player], style: 'plain' })).toBe(76);
   });

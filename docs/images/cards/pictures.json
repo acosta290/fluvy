@@ -62,7 +62,7 @@
   "light.compact": {
     "example": "66b3e9d40726",
     "width": 784,
-    "height": 440
+    "height": 392
   },
   "slider": {
     "example": "a20ca8d6c37a",
@@ -72,7 +72,7 @@
   "slider.compact": {
     "example": "664a6d2a2890",
     "width": 784,
-    "height": 440
+    "height": 392
   },
   "slider.tile": {
     "example": "6b1c2f39fee8",

@@ -3993,7 +3993,8 @@ signed range lit from zero (D), the house's tile (F); no vertical form ("too muc
   bubble rises into, the ruler (44, knob 36: relative drag, slower away from the axis, the fine scale on a hold, the
   keys) and its words 11/500 under it. The level is held until the entity reports it, a stepper's taps are one call
   once they stop, a drag is sent on release or as it moves (`live_update`): the light card's `Level`. Heights by the
-  config alone: full 268, compact 188 (the head, the 40, the ruler and its words), tile 168.
+  config alone: full 268, compact 164 (the head, 16, the ruler and its words: the 40 is 16 there, and the bubble rises
+  on over the head's foot, as a compact fan's does; 1.27, #295), tile 168.
 - **What it sets.** A media player's volume (0–100 %, `volume_set`), a `number` or an `input_number` (its range, step
   and unit; `set_value`), a fan's speed (its speeds as stops, the fan card's words under them; `set_percentage` on the
   speed's floor). `min` and `max` narrow the range within the entity's; ends that make no range are let go. `label`
@@ -4546,12 +4547,13 @@ editor (`shared/parts-editor.ts`, with the forms).
   `direction`, `presets`, `buttons`, `rows`, `quick_actions`. The oscillation and the direction that follow one
   another are one list, as they always were (`joinedRows`); apart, each a list of its own. The compact card: its head,
   its speed, the keys and the small icons.
-- **Light**: `head`, `brightness` (the level and its stepper over the ruler; the compact card's ruler), `color` (the
-  temperature's ruler or the hue's), `colors` (the quick colours: a row of rounds of their own without the ruler,
-  16 under what they follow), `buttons`, `rows`, `quick_actions`. Shown while on (`when_on`), each run of the
-  brightness, the colour and the quick colours that follow one another folds where it stands; a fold that starts the
-  card lets the part under it stand at the card's padding while it is closed, easing down as it opens. The compact
-  card: its head, its brightness, the keys and the small icons.
+- **Light**: `head`, `brightness` (the level and its stepper over the ruler; the compact card's ruler, the 16 over it
+  its own, #295), `color` (the temperature's ruler or the hue's), `colors` (the quick colours: a row of rounds of their
+  own without the ruler, 16 under what they follow), `buttons`, `rows`, `quick_actions`. Shown while on (`when_on`),
+  each run of the brightness, the colour and the quick colours that follow one another folds where it stands; a fold
+  that starts the card lets the part under it stand at the card's padding while it is closed, easing down as it opens. A
+  fold reaches 20 over what stands above it, taking no finger there, so a compact card's bubble over the head's foot is
+  whole. The compact card: its head, its brightness, the keys and the small icons.
 - **Media**: `head` (the art and what plays; the hero's art and its words, its 24 over it wherever it stands), `seek`,
   `transport`, `volume`, `sources`, `buttons`, `rows`, `quick_actions`, on the player and the hero; the mini row has
   none, and its editor offers none.

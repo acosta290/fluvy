@@ -9,9 +9,9 @@ import type { FamilyEntry } from './energy-family.js';
 
 /**
  * The light card's heights, from the config alone: the full card (the head, the value with its stepper, the ruler
- * and its words) 268, the compact one (the head and the ruler) 188, the house's large tile 168.
+ * and its words) 268, the compact one (the head, 16, the ruler and its words, #295) 164, the house's large tile 168.
  */
 export const sliderHeight = (config: LovelaceCardConfig): number =>
-  config['variant'] === 'tile' ? 168 : config['variant'] === 'compact' ? 188 : 268;
+  config['variant'] === 'tile' ? 168 : config['variant'] === 'compact' ? 164 : 268;
 
 export const SLIDER_FAMILY: readonly FamilyEntry[] = [['fluvy-slider-card', sliderHeight]];

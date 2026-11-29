@@ -1881,7 +1881,7 @@
           "light": "images/cards/light.compact-light.webp",
           "dark": "images/cards/light.compact-dark.webp",
           "width": 784,
-          "height": 440
+          "height": 392
         }
       },
       "keys": [
@@ -2668,7 +2668,7 @@
           "light": "images/cards/slider.compact-light.webp",
           "dark": "images/cards/slider.compact-dark.webp",
           "width": 784,
-          "height": 440
+          "height": 392
         },
         "tile": {
           "light": "images/cards/slider.tile-light.webp",

@@ -108,12 +108,12 @@ afterEach(() => {
 });
 
 describe('the Slider card (#77)', () => {
-  it('declares the light card’s heights by its config alone: 268 full, 188 compact, 168 as a tile', () => {
+  it('declares the light card’s heights by its config alone: 268 full, 164 compact, 168 as a tile', () => {
     expect(sliderHeight({ type: 'x' })).toBe(268);
     expect(sliderHeight({ type: 'x', variant: 'full' })).toBe(268);
-    expect(sliderHeight({ type: 'x', variant: 'compact' })).toBe(188);
+    expect(sliderHeight({ type: 'x', variant: 'compact' })).toBe(164);
     expect(sliderHeight({ type: 'x', variant: 'tile' })).toBe(168);
-    expect(FluvySliderCard.layoutHeight({ type: 'x', variant: 'compact' })).toBe(188);
+    expect(FluvySliderCard.layoutHeight({ type: 'x', variant: 'compact' })).toBe(164);
   });
 
   it('a player’s volume: its mute round in the head, its source on the line, 0–100 % under the ruler', async () => {

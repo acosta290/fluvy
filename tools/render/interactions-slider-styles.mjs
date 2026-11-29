@@ -5,7 +5,8 @@
  * relative (grabbing away from the level never jumps it) and the keyboard walks a step; a press held still before
  * moving raises the ruler's fine scale (its words relabelled) and leaves a bar's and a liquid's alone; the fill is
  * the tile itself — a drag sets the level, a still press is the tile's tap (`light.turn_off`), a still press of 500 ms
- * its hold (the details); a card asked for the fill draws the ruler; the heights never move with the style.
+ * its hold (the details); a card asked for the fill draws the ruler; the heights never move with the style; the
+ * compact light card is its head, 16, then its slider (#295), a drag's bubble rising over the head's foot.
  * Real cards on the playground's simulated hass. Exit code 1 on any failure.
  *   PLAYGROUND=http://127.0.0.1:5183/ node interactions-slider-styles.mjs
  */
@@ -57,8 +58,8 @@ const drawn = (of) =>
     heights.push(await height(light));
   }
   check(
-    'the compact Slider card is 188 in every style',
-    heights.join(' ') === '188 188 188',
+    'the compact Slider card is 164 in every style (#295)',
+    heights.join(' ') === '164 164 164',
     heights.join(' '),
   );
   const tiles = ['Tiles · Ruler and Bar', 'Tiles · Liquid and Fill'];
@@ -79,6 +80,66 @@ const drawn = (of) =>
     (await drawn(card('A card asked for Fill'))) === 'ruler' &&
       (await drawn(card('A card asked for Fill', 0, 'fluvy-slider-card'))) === 'ruler',
   );
+}
+
+/* ---------- the compact light card: its head, 16, then its slider, in every style (#295) ---------- */
+{
+  /** Where a compact card's parts stand: the head's foot to the slider's band, its words to the card's foot. */
+  const laid = (of) =>
+    of.evaluate((el) => {
+      const root = el.shadowRoot;
+      const box = (selector) => root.querySelector(selector).getBoundingClientRect();
+      const article = box('article');
+      return {
+        over: Math.round(box('fluvy-ruler').top - box('.fv-card__head').bottom),
+        under: Math.round(article.bottom - box('.fv-ruler-labels').bottom),
+        height: Math.round(article.height),
+      };
+    });
+  const cards = [];
+  for (const style of ['Ruler', 'Bar', 'Liquid'])
+    for (const n of [0, 1]) cards.push(await laid(card(`Compact · half a section · ${style}`, n)));
+  check(
+    'the compact light card half a section wide: its head, 16, then its slider and its words, then its 20, 164 tall, in every style (#295)',
+    cards.every((c) => c.over === 16 && c.under === 20 && c.height === 164),
+    JSON.stringify(cards),
+  );
+  // dragged, its bubble rises over the head's foot, inside the card, and the level is sent once on release
+  await reset(page);
+  const light = card('Compact · half a section · Ruler');
+  const geo = await slider(light);
+  await pointer.move(geo.at(100), geo.y);
+  await pointer.down();
+  await pointer.move(geo.at(80), geo.y, 6);
+  await pointer.move(geo.at(60), geo.y, 8);
+  await settle(page, 300);
+  const risen = await light.evaluate((el) => {
+    const root = el.shadowRoot;
+    const article = root.querySelector('article').getBoundingClientRect();
+    const head = root.querySelector('.fv-card__head').getBoundingClientRect();
+    const bubble = root
+      .querySelector('fluvy-ruler')
+      .shadowRoot.querySelector('.fv-bubble')
+      .getBoundingClientRect();
+    return {
+      top: Math.round(bubble.top - article.top),
+      foot: Math.round(head.bottom - article.top),
+      words: root.querySelector('fluvy-ruler').shadowRoot.querySelector('.fv-bubble').textContent,
+    };
+  });
+  await pointer.up();
+  await settle(page, 120);
+  const sent = await calls(page);
+  check(
+    'dragged, the compact card’s bubble rises over its head’s foot inside the card, and the level is sent once on release',
+    risen.top > 0 &&
+      risen.top < risen.foot &&
+      risen.words.replace(/\s/g, '') === '60%' &&
+      sent.length === 1 &&
+      sent[0].d.brightness_pct === 60,
+    JSON.stringify({ risen, sent }),
+  );
+  await settle(page, 600);
 }
 
 /* ---------- a drag lands on its value in every style, sent once ---------- */

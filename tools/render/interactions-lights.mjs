@@ -966,6 +966,42 @@ const ids = (call) => [].concat(call?.d?.entity_id ?? call?.t?.entity_id ?? []);
       own.every((f) => f.height === open.height && f.shows === 1),
     JSON.stringify([reduced.slice(0, 3), own.slice(0, 3)]),
   );
+
+  // the compact card's fold (#295): its ruler 16 under the head, the bubble of a drag whole over the head's foot (the
+  // fold reaches up to hold it), and a finger at the head's foot still on the head's switch
+  const compact = frame(page, 'Brightness · when on, compact').locator('fluvy-light-card').first();
+  const band = compact.locator('fluvy-ruler .fv-ruler').first();
+  await band.scrollIntoViewIfNeeded();
+  const box = await band.boundingBox();
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + box.width * 0.9, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.7, y, { steps: 6 });
+  await page.mouse.move(box.x + box.width * 0.5, y, { steps: 8 });
+  await settle(page, 300);
+  const reach = await compact.evaluate((el) => {
+    const root = el.shadowRoot;
+    const rect = (node) => node.getBoundingClientRect();
+    const head = rect(root.querySelector('.fv-card__head'));
+    const ruler = rect(root.querySelector('fluvy-ruler'));
+    const body = rect(root.querySelector('.sl-fold__body'));
+    const bubble = rect(root.querySelector('fluvy-ruler').shadowRoot.querySelector('.fv-bubble'));
+    const toggle = rect(root.querySelector('.fv-card__head .fv-switch'));
+    const found = root.elementFromPoint(toggle.left + toggle.width / 2, toggle.bottom - 2);
+    return {
+      over: Math.round(ruler.top - head.bottom),
+      bubble: Math.round(bubble.top - head.bottom),
+      held: bubble.top >= body.top && bubble.bottom <= body.bottom,
+      switch: Boolean(found?.closest('.fv-switch')),
+    };
+  });
+  await page.mouse.up();
+  await settle(page, 300);
+  check(
+    'compact, shown while on: its ruler 16 under the head, a drag’s bubble whole over the head’s foot, the switch still the finger’s there (#295)',
+    reach.over === 16 && reach.bubble < 0 && reach.held && reach.switch,
+    JSON.stringify(reach),
+  );
   await page.close();
 }
 

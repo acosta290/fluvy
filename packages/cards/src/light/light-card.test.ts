@@ -10,6 +10,7 @@ import {
   nextConfig,
   shownNames,
 } from '../shared/fixtures/editor.js';
+import { stylesOf } from '../shared/fixtures/styles.js';
 import { FluvyLightCard, lightHeight, type BulbDoes, type LightCardConfig } from './light-card.js';
 import * as lightEditor from './light-editor.js';
 
@@ -204,7 +205,7 @@ describe('the card of a bulb that only switches (#65)', () => {
       expect(lightHeight(config({ variant }), SWITCH)).toBe(84);
       expect(lightHeight(config({ variant, colors: ['red', 'blue'] }), SWITCH)).toBe(84);
     }
-    expect(lightHeight(config({ variant: 'compact' }), { ...SWITCH, dimmable: true })).toBe(188);
+    expect(lightHeight(config({ variant: 'compact' }), { ...SWITCH, dimmable: true })).toBe(164);
   });
 
   it('draws its head alone — no level, no ruler — with its switch, in the full and the compact style alike', async () => {
@@ -416,5 +417,59 @@ describe('the brightness always, never, or while the light is on (#124)', () => 
       await editor.updateComplete;
       expect((await written('true'))['show_brightness']).toBe(true);
     });
+  });
+});
+
+/*
+ * #295: the compact card is its head, 16, then its slider and its words, then its padding, in every slider style: the
+ * 40 the full card keeps over its ruler for the bubble is 16 there, and the bubble rises on over the head's foot. A
+ * card that folds its brightness while off reaches 20 over the head's foot to hold that bubble whole, and takes no
+ * pointer there.
+ */
+describe('the compact card: its head, 16, then its slider (#295)', () => {
+  /** The config of #295: the compact card, no stepper, no colour temperature, no colour. */
+  const PLAIN = {
+    variant: 'compact',
+    show_stepper: false,
+    show_temperature: false,
+    show_color: false,
+  };
+  afterEach(() => {
+    document.body.replaceChildren();
+  });
+
+  it('declares its head, 16, its ruler and its words, in every slider style, for every bulb that dims', () => {
+    const bulbs: BulbDoes[] = [
+      { colour: false, temperature: false, dimmable: true },
+      { colour: false, temperature: true, dimmable: true },
+      { colour: true, temperature: true, dimmable: true },
+    ];
+    for (const slider_style of [undefined, 'ruler', 'bar', 'liquid'])
+      for (const bulb of bulbs) {
+        expect(lightHeight(config({ ...PLAIN, slider_style }), bulb)).toBe(
+          20 + 44 + 16 + 44 + 20 + 20,
+        );
+        expect(lightHeight(config({ variant: 'compact', slider_style }), bulb)).toBe(164);
+      }
+  });
+
+  it('draws nothing between its head and its slider but the 16 its bubble rises from', async () => {
+    const element = await card(
+      PLAIN,
+      lamp('on', {
+        supported_color_modes: ['brightness'],
+        color_mode: 'brightness',
+        brightness: 255,
+      }),
+    );
+    const parts = [...element.shadowRoot!.querySelector('article')!.children].map(
+      (part) => part.classList[0] ?? part.localName,
+    );
+    expect(parts).toEqual(['fv-card__head', 'sl-bubble-row', 'fluvy-ruler', 'fv-ruler-labels']);
+    const text = stylesOf('fluvy-light-card');
+    expect(text).toContain('.sl-card--compact .sl-bubble-row{height:16px}');
+    // the fold reaches over what it stands under, and gives a finger there to it
+    expect(text).toContain('margin: -20px; padding: 20px; overflow: clip; pointer-events: none;');
+    expect(text).toContain('.sl-fold__body > :not(.sl-bubble-row) { pointer-events: auto; }');
   });
 });

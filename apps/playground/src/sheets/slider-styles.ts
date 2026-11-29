@@ -55,6 +55,8 @@ const light = (style: Style, more: Record<string, unknown> = {}) => ({
   slider_style: style,
   ...more,
 });
+/** The compact card as #295 asked for it: no stepper, no colour temperature, no colour. */
+const PLAIN = { show_stepper: false, show_temperature: false, show_color: false };
 const tile = (style: Style, entity = 'light.ss_kitchen', more: Record<string, unknown> = {}) => ({
   type: TILE,
   entity,
@@ -94,6 +96,7 @@ export const sheet: SheetSpec = {
       { friendly_name: 'Garage', supported_color_modes: ['brightness'] },
     ],
     ['light.ss_lamp', 'on', { friendly_name: 'Lamp', ...DIMMER, brightness: 90 }],
+    ['light.ss_lounge', 'on', { friendly_name: 'Living room lights', ...DIMMER, brightness: 255 }],
     [
       'media_player.ss_soundbar',
       'on',
@@ -130,6 +133,16 @@ export const sheet: SheetSpec = {
           variant: 'compact',
           slider_style: style,
         },
+      ],
+    })),
+    // two compact light cards half a section wide each (#295): the head, 16, then the slider and its words, in each
+    // style, as tall as they declare at every half card's width
+    ...STYLES.map((style) => ({
+      title: `Compact · half a section · ${WORD[style]}`,
+      heights: [152, 172, 211, 266],
+      cards: [
+        light(style, { ...PLAIN, entity: 'light.ss_lounge', name: 'Lights', cols: 6 }),
+        light(style, { ...PLAIN, cols: 6 }),
       ],
     })),
     // the light card in full: the brightness and the colour temperature in each style

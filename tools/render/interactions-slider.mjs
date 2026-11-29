@@ -40,8 +40,8 @@ const height = (of) => of.evaluate((el) => Math.round(el.getBoundingClientRect()
     await height(card('Out of reach · compact')),
   ];
   check(
-    'full 268, compact 188, the tile 168 — out of reach the same',
-    drawn.join(' ') === '268 188 168 268 188',
+    'full 268, compact 164 (#295), the tile 168 — out of reach the same',
+    drawn.join(' ') === '268 164 168 268 164',
     drawn.join(' '),
   );
 }

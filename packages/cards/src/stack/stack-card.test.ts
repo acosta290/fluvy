@@ -58,7 +58,7 @@ const house = (states: readonly HassEntity[] = []): HomeAssistant =>
     callWS: () => Promise.resolve({}),
   }) as unknown as HomeAssistant;
 
-/** A lamp on its compact card (188 tall), a player's row (76) and a lamp's tile (76, on the page by itself). */
+/** A lamp on its compact card (164 tall), a player's row (76) and a lamp's tile (76, on the page by itself). */
 const LAMP: LovelaceCardConfig = {
   type: 'custom:fluvy-light-card',
   entity: 'light.sofa',
@@ -111,12 +111,12 @@ afterEach(() => {
 describe('its height (config only)', () => {
   it('is the sum of its cards one under another, each turning its padding out into the surface’s', () => {
     // a card's 20 and 20 the surface's, a card's own 16 between them; 40 with a hairline in its middle
-    expect(stackHeight({ type: TYPE, cards: [LAMP, LAMP] })).toBe(20 + 148 + 16 + 148 + 20);
+    expect(stackHeight({ type: TYPE, cards: [LAMP, LAMP] })).toBe(20 + 124 + 16 + 124 + 20);
     expect(stackHeight({ type: TYPE, cards: [LAMP, LAMP], divider: true })).toBe(
-      20 + 148 + 40 + 148 + 20,
+      20 + 124 + 40 + 124 + 20,
     );
     expect(stackHeight({ type: TYPE, cards: [LAMP, LAMP], gap: 22 })).toBe(
-      20 + 148 + 24 + 148 + 20,
+      20 + 124 + 24 + 124 + 20,
     );
     // a row turns out its 16, the surface's 4 past it; a tile stands on the page, the surface's 20 round it
     expect(stackHeight({ type: TYPE, cards: [PLAYER] })).toBe(4 + 76 + 4);
@@ -124,32 +124,32 @@ describe('its height (config only)', () => {
   });
 
   it('is its tallest card where a 360 column holds its row, the sum where it does not', () => {
-    expect(stackHeight({ type: TYPE, cards: [LAMP, PLAYER], direction: 'row' })).toBe(188);
+    expect(stackHeight({ type: TYPE, cards: [LAMP, PLAYER], direction: 'row' })).toBe(164);
     // three of them would each be less than half a phone's section: one under another
     expect(stackHeight({ type: TYPE, cards: [LAMP, LAMP, LAMP], direction: 'row' })).toBe(
       stackHeight({ type: TYPE, cards: [LAMP, LAMP, LAMP] }),
     );
     expect(
       stackHeight({ type: TYPE, cards: [LAMP, LAMP, LAMP], direction: 'row', wrap: 120 }),
-    ).toBe(188);
+    ).toBe(164);
   });
 
   it('stands each card as tall as it declares where each keeps its surface, joined', () => {
-    expect(stackHeight({ type: TYPE, cards: [LAMP, PLAYER], keep_cards: true })).toBe(188 + 76);
+    expect(stackHeight({ type: TYPE, cards: [LAMP, PLAYER], keep_cards: true })).toBe(164 + 76);
     expect(
       stackHeight({ type: TYPE, cards: [LAMP, PLAYER], keep_cards: true, direction: 'row' }),
-    ).toBe(188);
+    ).toBe(164);
   });
 
   it('counts its head where it has a title, and none where the head is left with nothing in it', () => {
     const cards = [LAMP];
-    expect(stackHeight({ type: TYPE, cards, title: 'Living room' })).toBe(188 + 44 + 16);
+    expect(stackHeight({ type: TYPE, cards, title: 'Living room' })).toBe(164 + 44 + 16);
     expect(stackHeight({ type: TYPE, cards, title: 'Living room', divider: true })).toBe(
-      188 + 44 + 40,
+      164 + 44 + 40,
     );
     // on the page, over cards that keep their surfaces: its 44 and a section's 16
     expect(stackHeight({ type: TYPE, cards, title: 'Living room', keep_cards: true })).toBe(
-      188 + 44 + 16,
+      164 + 44 + 16,
     );
     expect(
       stackHeight({
@@ -159,7 +159,7 @@ describe('its height (config only)', () => {
         show_icon: 'never',
         name_lines: 0,
       }),
-    ).toBe(188);
+    ).toBe(164);
   });
 
   it('counts a card of another maker as a head, and one with no type not at all; no card is its quiet line', () => {
@@ -171,7 +171,7 @@ describe('its height (config only)', () => {
   });
 
   it('counts its cards’ heads a line taller where their names take two', () => {
-    expect(stackHeight({ type: TYPE, cards: [{ ...LAMP, name_lines: 2 }] })).toBe(188 + 24);
+    expect(stackHeight({ type: TYPE, cards: [{ ...LAMP, name_lines: 2 }] })).toBe(164 + 24);
   });
 
   it('is counted with the house where the automatic dashboard reads its cards so', () => {

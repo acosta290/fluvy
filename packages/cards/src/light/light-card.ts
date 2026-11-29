@@ -159,9 +159,9 @@ export function lightSections(config: LightCardConfig): LightSection[] {
 /**
  * The card's height at a 360 column, for the automatic dashboard's columns: its parts (`lightSections`) in their order
  * (#284) — the head; the brightness (the level, the 40 its bubble rises into, the ruler and its labels: 168, the
- * compact card's 104 with its bubble's room in place of the 16 over it); the colour's slot (a label, the ruler and its
- * labels: 84) when a temperature or a hue ruler may show, and the quick colours (44 rounds, six a row, 8 between, as
- * many rows as the count takes; a named entry counts one) when they may — for what the bulb does, as the house
+ * compact card's 80 with its bubble's 16 in place of the 16 over it, #295); the colour's slot (a label, the ruler and
+ * its labels: 84) when a temperature or a hue ruler may show, and the quick colours (44 rounds, six a row, 8 between,
+ * as many rows as the count takes; a named entry counts one) when they may — for what the bulb does, as the house
  * describes it (`house-heights.ts`), a colour bulb's where it is not there to say; a list of none draws no row; the
  * keys, the rows (#262) and the quick actions. A bulb that only switches is its head, 84, whatever the config asks, as
  * a card that never shows the brightness is; one that shows it while the light is on declares its head, which it is
@@ -175,7 +175,7 @@ export function lightHeight(config: LightCardConfig, bulb: BulbDoes = COLOUR_BUL
     lightSections(config),
     {
       ...deviceHeights(config, false),
-      brightness: body ? (compact ? 104 : 168) : null,
+      brightness: body ? (compact ? 80 : 168) : null,
       color:
         body &&
         ((config.show_temperature !== false && bulb.temperature) ||
@@ -238,18 +238,24 @@ export class FluvyLightCard extends Card<LightCardConfig> {
         grid-template-rows: 1fr;
         transition-delay: 0s;
       }
-      /* out to the card's edges (its padding given back inside), so what reaches past the column is never cut: the
-         ruler's knob at its ends, a focus ring; folded, it is not there at all once it has faded */
+      /* out to the card's edges and 20 over what stands above it (its padding given back inside), so what reaches past
+         the column is never cut: the ruler's knob at its ends, a focus ring, a compact card's bubble rising over the
+         head's foot (#295); that reach takes no pointer, what it holds does. Folded, it is not there at all once it
+         has faded */
       .sl-fold__body {
         min-height: 0;
-        margin: 0 -20px -20px;
-        padding: 0 20px 20px;
+        margin: -20px;
+        padding: 20px;
         overflow: clip;
+        pointer-events: none;
         opacity: 0;
         visibility: hidden;
         transition:
           opacity var(--fv-fast) var(--fv-ease),
           visibility 0s linear var(--fv-fast);
+      }
+      .sl-fold__body > :not(.sl-bubble-row) {
+        pointer-events: auto;
       }
       .sl-fold.is-open > .sl-fold__body {
         opacity: 1;

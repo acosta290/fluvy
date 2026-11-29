@@ -11,6 +11,12 @@
   pointer-events: none;
 }
 
+/* the compact card's (the head, then the ruler): the 16 between parts, its bubble rising on over the head's foot as
+   a compact fan's does (#295) */
+.sl-card--compact .sl-bubble-row {
+  height: 16px;
+}
+
 .sl-hint {
   display: block;
   font-size: 12px;
