@@ -14,9 +14,10 @@ import {
 } from '@fluvy/core';
 
 import {
-  dialDiscRadius,
+  dialLabelRoom,
   dialLabelTop,
   head,
+  NAME_ROOM,
   readout,
   rulerLabels,
   sheetStyles,
@@ -122,9 +123,13 @@ export const dialOf = (config: Readonly<Record<string, unknown>> | undefined): G
   return wanted === 'ruler' ? 'ticks' : wanted;
 };
 
-/** The sheet's ring: R 96 with 12 px ticks needs a 240 box, which a 300 px card still holds. */
+/**
+ * The sheet's ring: R 96 with 12 px ticks needs a 240 box, which a 300 px card still holds. A column that holds no R 48
+ * with them and their 12 of air (half a section) draws the small dial: a tile's 8 ticks, 4 of air, R 44 at most.
+ */
 const RADIUS = 96;
 const TICK = 12;
+const SMALL = { radius: 44, tick: 8, air: 4 } as const;
 /** The history cache in core lives five minutes; asking again sooner would only return the same window. */
 /** Below this share of the range the source is resting: the badge says so and the head goes neutral. */
 const IDLE = 0.02;
@@ -222,9 +227,10 @@ const LABEL = 'fv-readout__label';
 
 /**
  * The word over a gauge's figure, in the room its drawing gives it (`width` measuring it in its type): a person's own
- * (`label`) is a name and stays, ending in an ellipsis where its drawing ends one; the device class's word, Home
- * Assistant's own or ours, is never cut nor laid over the figure: where its line cannot hold it, it leaves (Danish
- * "Elektrisk effekt" in a half column), on the signed ring, the ring, the dial and the bar alike. None for no word.
+ * (`label`) is a name and stays, ending in an ellipsis where its drawing ends one (where the room holds its first
+ * letters, `NAME_ROOM`); the device class's word, Home Assistant's own or ours, is never cut nor laid over the figure: where its
+ * line cannot hold it, it leaves (Danish "Elektrisk effekt" in a half column), on the signed ring, the ring, the dial
+ * and the bar alike. None for no word.
  */
 export function gaugeLabel(
   own: string | undefined,
@@ -235,7 +241,7 @@ export function gaugeLabel(
   const text = own ?? word;
   if (!text) return null;
   const fits = width(text) <= room;
-  return fits || own !== undefined ? { text, fits } : null;
+  return fits || (own !== undefined && room >= NAME_ROOM) ? { text, fits } : null;
 }
 
 /**
@@ -314,6 +320,18 @@ export class FluvyGaugeCard extends Card<GaugeCardConfig> {
       .so-cols .fv-readout__label {
         white-space: nowrap;
       } /* a label never drops onto its value */
+      /* a head that holds its badge alone over a ring (no circle, its name hidden, no line): the badge is the dial's,
+         centred over it; the head's button still lies over the whole row */
+      :host([name-lines='0'])
+        .fv-card__head:not(:has(.fv-ico, .fv-card__sub)):has(+ :is(.so-gauge, .en-gauge)) {
+        justify-content: center;
+        gap: 0;
+      }
+      :host([name-lines='0'])
+        .fv-card__head:not(:has(.fv-ico, .fv-card__sub)):has(+ :is(.so-gauge, .en-gauge))
+        > .fv-card__titles {
+        flex: 0 0 0;
+      }
       /* a reading past a threshold says its figure in the band's colour (1.22, #204): a style's ring's, a moving
          gauge's out of its water, the signed ring's */
       .so-gauge [data-ink] :is(.fc-gauge__value, .fc-reading:not(.is-wet) .fc-reading__figure) > b,
@@ -569,15 +587,24 @@ export class FluvyGaugeCard extends Card<GaugeCardConfig> {
     const tinted = bandTint(this.accents, this.config, band);
 
     const width = this.contentWidth;
-    const radius = Math.min(RADIUS, Math.max(48, Math.floor((width / 2 - TICK - 12) / 4) * 4));
-    const box = Math.ceil((radius + TICK + 12) / 4) * 8; // the dial's own box: twice its half, which sits on the 4 grid
+    // the dial's ticks and their air across the column, on the 4 grid; the small dial's where the column holds no R 48
+    const small = width / 2 - TICK - 12 < 48;
+    const ticks = small ? SMALL : { radius: RADIUS, tick: TICK, air: 12 };
+    const { tick, air } = ticks;
+    const radius = Math.min(
+      ticks.radius,
+      Math.max(24, Math.floor((width / 2 - tick - air) / 4) * 4),
+    );
+    const box = Math.ceil((radius + tick + air) / 4) * 8; // the dial's own box: twice its half, which sits on the 4 grid
     const inset = Math.max(0, Math.floor((width - box) / 2));
     // the room a style's ring is drawn in: the dial's box, centred; a moving gauge's, the column's width
     const [left, room] = style?.motion ? [0, width] : [inset, box];
-    // the dial's height, down to its range's labels: the room a style's ring keeps
-    const tall = dialLabelTop(radius, TICK) + 16;
-    // the word's line: the bar's whole column; a dial's disc (the engine's read dial is drawn at the card's radius); a
-    // ring's box. A moving gauge's scene sets its word in its own type and keeps it only where it fits (`fitReading`)
+    // the dial's height, down to its range's labels: the room a style's ring keeps, a ring no wider than its box
+    const tall = dialLabelTop(radius, tick, air) + 16;
+    const ringSize = Math.min(tall, room);
+    // the word's line: the bar's whole column; the opening of the dial (its ticks', a read dial's disc) or of the ring,
+    // the word as low as it goes. A moving gauge's scene sets its word in its own type and keeps it only where it fits
+    // (`fitReading`)
     const label = this.labelIn(
       view,
       this.bar
@@ -585,8 +612,10 @@ export class FluvyGaugeCard extends Card<GaugeCardConfig> {
         : style?.motion
           ? Infinity
           : dial === 'ring'
-            ? tall
-            : 2 * dialDiscRadius(radius),
+            ? (engine?.ringLabelRoom(ringSize, small) ?? 0)
+            : dial === 'dial'
+              ? dialLabelRoom(engine?.dialRadius(room, tick) ?? radius, true)
+              : dialLabelRoom(radius),
     );
 
     const stats = statsOf(this.config).map((stat) => {
@@ -658,8 +687,10 @@ export class FluvyGaugeCard extends Card<GaugeCardConfig> {
                     style &&
                     engine?.drawGauge({
                       style,
-                      // a ring as tall as the dial's room, a dial its box, a moving gauge its room
-                      size: dial === 'ring' ? tall : room,
+                      // a ring as tall as the dial's room (no wider than its box), a dial its box, a moving gauge its room;
+                      // the small dial's ring and dial a tile's
+                      size: dial === 'ring' ? ringSize : room,
+                      small: small && !style.motion,
                       height: tall,
                       reads,
                       // how fast it moves an hour, over the window's last two slots (an hour of a day's), in the
@@ -674,6 +705,7 @@ export class FluvyGaugeCard extends Card<GaugeCardConfig> {
                       format: shown,
                       unit: scale.unit,
                       label: label?.text ?? '',
+                      labelCut: label?.fits === false,
                       minLabel: edge(min),
                       maxLabel: max === null ? '—' : edge(max),
                       tone,
@@ -687,7 +719,8 @@ export class FluvyGaugeCard extends Card<GaugeCardConfig> {
                   style="margin-left:${inset}px"
                   data-ink=${band?.ink ?? nothing}
                   .radius=${radius}
-                  .tick=${TICK}
+                  .tick=${tick}
+                  .air=${air}
                   .large=${true}
                   .stepper=${false}
                   .tone=${unusable ? 'neutral' : tone}

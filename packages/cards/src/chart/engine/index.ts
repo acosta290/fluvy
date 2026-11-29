@@ -132,7 +132,7 @@ export {
   type BubbleOptions,
   type LegendItem,
 } from './decor.js';
-export { dialRadius, drawGauge, type GaugeOptions } from './gauge.js';
+export { dialRadius, drawGauge, ringLabelRoom, type GaugeOptions } from './gauge.js';
 export {
   chartDefaultsFor,
   chartKeysFor,

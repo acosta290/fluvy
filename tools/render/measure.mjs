@@ -59,7 +59,8 @@
  *   `raw-key`      a catalogue key on screen (`wall.back`): a word that never arrived — a catalogue namespace, or an
  *                  underscore, before its dotted rest (an entity id the house has is a name; "p.m." is a word);
  *   `head-target`  a card head's button (`.fv-card__tap`, its overlay stretched over the head) that keeps no free
- *                  44 × 44 beside the controls raised over it.
+ *                  44 × 44 beside the controls raised over it (a passive badge, positioned in none of its boxes, lies
+ *                  under the overlay: the button's face).
  */
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
@@ -623,6 +624,25 @@ function audit(opts) {
       return false;
     });
 
+  /** The box a head's button stretches its overlay over: its first positioned ancestor (the head row). */
+  const overlayBlock = (tap, frame) => {
+    let block = tap;
+    while (block && block !== frame && globalThis.getComputedStyle(block).position === 'static')
+      block = up(block);
+    return block;
+  };
+
+  /**
+   * Whether a control in a head is raised over its button's overlay, which lies over whatever in its row is positioned
+   * in none of its boxes (a passive badge: the button's face, a tap on it the head's).
+   */
+  const raisedOver = (node, tap, frame) => {
+    const block = overlayBlock(tap, frame);
+    for (let n = node; n && n !== block; n = up(n))
+      if (globalThis.getComputedStyle(n).position !== 'static') return true;
+    return false;
+  };
+
   /**
    * A head's tap target (`.fv-card__tap`): the box its stretched overlay covers — the overlay's containing block (the
    * head row) inset as the `::after` says — or the button itself when it has no overlay.
@@ -630,9 +650,7 @@ function audit(opts) {
   const tapArea = (tap, frame) => {
     const after = globalThis.getComputedStyle(tap, '::after');
     if (after.position !== 'absolute') return tap.getBoundingClientRect();
-    let block = tap;
-    while (block && block !== frame && globalThis.getComputedStyle(block).position === 'static')
-      block = up(block);
+    const block = overlayBlock(tap, frame);
     const box = paddingBox(block && block !== frame ? block : tap);
     const inset = (value, size) =>
       value.endsWith('%') ? (parseFloat(value) / 100) * size : parseFloat(value) || 0;
@@ -1366,7 +1384,14 @@ function audit(opts) {
       if (el.classList.contains('fv-card__tap') && seen(el)) {
         const area = tapArea(el, frame);
         const blocks = Array.from(el.getRootNode().querySelectorAll(PRESSABLE))
-          .filter((node) => node !== el && !holds(el, node) && !holds(node, el) && seen(node))
+          .filter(
+            (node) =>
+              node !== el &&
+              !holds(el, node) &&
+              !holds(node, el) &&
+              seen(node) &&
+              raisedOver(node, el, frame),
+          )
           .map((node) => node.getBoundingClientRect())
           .map((b) => ({
             left: Math.max(b.left, area.left),

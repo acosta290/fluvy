@@ -32,6 +32,8 @@ export interface GaugeOptions {
   readonly unit?: string;
   /** The words over the figure inside a dial (the gauge card's label). */
   readonly label?: string;
+  /** The label is a person's own, wider than the ring's room (`ringLabelRoom`): it ends in an ellipsis there. */
+  readonly labelCut?: boolean;
   /** The range's ends, written under a dial. */
   readonly minLabel?: string;
   readonly maxLabel?: string;
@@ -91,13 +93,28 @@ function dial(o: GaugeOptions, readonly: boolean): TemplateResult {
   ></fluvy-dial>`;
 }
 
+/** The ring in a box of `size`: its stroke, its knob, and its radius, the knob's ring (2) inside the box. */
+const ringOf = (size: number, small = false) => {
+  const knob = small ? 20 : 24;
+  return { stroke: small ? 8 : 10, knob, r: size / 2 - knob / 2 - 2 };
+};
+
+/**
+ * The widest word the ring in a box of `size` holds over its figure and its unit, its capitals 8 inside the ring (their
+ * lines centred, the word's ink 4 into its 16): a word wider leaves (the gauge card's `gaugeLabel`), a person's own
+ * ends in an ellipsis there.
+ */
+export function ringLabelRoom(size: number, small = false): number {
+  const { stroke, r } = ringOf(size, small);
+  const edge = r - stroke / 2 - 8;
+  const top = small ? 26 : 30;
+  return edge > top ? 2 * Math.sqrt(edge * edge - top * top) : 0;
+}
+
 /** The ring: the border's circle, lit from the top to the value in the tone (round caps), Fluvy's knob at its end. */
 function ring(o: GaugeOptions): TemplateResult {
-  const stroke = o.small ? 8 : 10;
-  const knob = o.small ? 20 : 24;
+  const { stroke, knob, r } = ringOf(o.size, o.small);
   const c = o.size / 2;
-  // the knob's ring (2) stays inside the box
-  const r = c - knob / 2 - 2;
   const f = share(o);
   const [kx, ky] = knobAt(c, c, r, -90, 360, f ?? 0);
   const text = f === null ? '—' : o.format(o.value as number);
@@ -129,7 +146,16 @@ function ring(o: GaugeOptions): TemplateResult {
           ></span>`
     }
     <div class="fc-gauge__value">
-      ${o.label ? html`<span class="fc-gauge__label">${o.label}</span>` : nothing}
+      ${
+        o.label
+          ? html`<span
+              class="fc-gauge__label"
+              data-name=${o.labelCut ? '' : nothing}
+              style="max-width:${Math.floor(ringLabelRoom(o.size, o.small))}px"
+              >${o.label}</span
+            >`
+          : nothing
+      }
       <b data-measure="value">${text}</b
       >${o.unit && f !== null ? html`<span>${o.unit}</span>` : nothing}
     </div>

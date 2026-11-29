@@ -410,9 +410,13 @@ export const chartStyles = css`
     line-height: 16px;
     color: var(--fluvy-text-secondary);
   }
+  /* the word over the ring's figure, on one line in the ring's room (ringLabelRoom): a person's own ends in an ellipsis */
   .fc-gauge__label {
+    overflow: hidden;
     text-transform: uppercase;
     letter-spacing: 0.04em;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
   .fc-gauge--small .fc-gauge__value b {
     font-size: 22px;

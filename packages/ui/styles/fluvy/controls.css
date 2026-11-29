@@ -242,14 +242,19 @@
   box-shadow: none; /* a gauge has no disc: the value sits in the open centre */
 }
 
+/* the word over a gauge's figure, on one line: a person's own that the opening cannot hold clear of its edge ends in
+   an ellipsis there (the dial sets its room) */
 .fv-dial__label-in {
   height: 16px;
   margin-bottom: 4px;
+  overflow: hidden;
   font-size: 11px;
   font-weight: 600;
   line-height: 16px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   color: var(--fluvy-text-secondary);
 }
 

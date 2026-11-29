@@ -99,6 +99,26 @@ describe('the ring’s gauge styles', () => {
     expect(card.shadowRoot!.querySelector('.fc-gauge')).toBeNull();
   });
 
+  it('draws the small dial in half a section, inside its column: a tile’s ticks, 4 of air, R 44 at most', async () => {
+    const card = await ring();
+    const dial = (): HTMLElement & { radius: number; tick: number; air: number } =>
+      card.shadowRoot!.querySelector('.so-gauge > fluvy-dial')!;
+    for (const [columns, radius, tick, air] of [
+      [152, 44, 8, 4],
+      [172, 44, 8, 4],
+      [192, 52, 12, 12],
+      [360, 96, 12, 12],
+    ] as const) {
+      (card as unknown as { width: number }).width = columns;
+      await card.updateComplete;
+      expect([dial().radius, dial().tick, dial().air], `${columns}`).toEqual([radius, tick, air]);
+      // its box, twice its radius, ticks and air on the 4 grid, within the card's 40 of padding
+      expect(Math.ceil((radius + tick + air) / 4) * 8, `${columns}`).toBeLessThanOrEqual(
+        columns - 40,
+      );
+    }
+  });
+
   it('draws the thermostat’s dial read, and a ring with its knob, in the dial’s room', async () => {
     const dial = await ring('dial');
     const read = dial.shadowRoot!.querySelector('.so-gauge fluvy-dial');
@@ -523,7 +543,7 @@ describe('the word over the figure', () => {
   /** A word's width at 7 a letter: "Elektrisk effekt" is 112, "Power" 35. */
   const width = (text: string): number => text.length * 7;
 
-  it('is a person’s own whatever its width, the device class’s word only where its line holds it', () => {
+  it('is a person’s own whatever its width where its first letters hold, the device class’s word only where its line holds it', () => {
     expect(gaugeLabel(undefined, 'Power', 100, width)).toEqual({ text: 'Power', fits: true });
     expect(gaugeLabel(undefined, 'Elektrisk effekt', 100, width)).toBeNull();
     expect(gaugeLabel(undefined, 'Elektrisk effekt', 112, width)).toEqual({
@@ -535,6 +555,8 @@ describe('the word over the figure', () => {
       fits: false,
     });
     expect(gaugeLabel('', 'Power', 100, width)).toBeNull();
+    // a room that holds not even a name's first three letters and its ellipsis (a small read dial's disc): none
+    expect(gaugeLabel('Solar on the south roof', 'Power', 31, width)).toBeNull();
   });
 
   it('leaves the bar, the dial and the signed ring where Home Assistant’s word does not fit, and stays where it does', async () => {

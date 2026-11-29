@@ -34,15 +34,65 @@ const STEPS = 54;
 
 /**
  * Where a dial of radius `R` writes its range, under its ticks' end on the 4 grid: its height is 16 more (and the
- * stepper's row where it has one) — the room a gauge drawn in a dial's place keeps.
+ * stepper's row where it has one) — the room a gauge drawn in a dial's place keeps. `air`: what its box keeps round
+ * its ticks.
  */
-export function dialLabelTop(R: number, tick: number): number {
-  const half = Math.ceil((R + tick + 12) / 4) * 4; // half-size on the 4 grid so the box centres on it
+export function dialLabelTop(R: number, tick: number, air = 12): number {
+  const half = Math.ceil((R + tick + air) / 4) * 4; // half-size on the 4 grid so the box centres on it
   return Math.ceil((half + (R + tick) * Math.SQRT1_2 + 8) / 4) * 4;
 }
 
 /** The disc a dial of radius `R` writes its label and figure on (a gauge's open centre): 10 inside its ticks, on the 4 grid. */
 export const dialDiscRadius = (R: number): number => Math.floor((R - 10) / 4) * 4;
+
+/** What a gauge's opening keeps between its ticks' inner ends and the ink inside it; a read dial's disc, its rim's 4. */
+const CLEAR = 8;
+
+/** The least room a person's label over a gauge's figure is cut to: its first three capitals and the ellipsis. */
+export const NAME_ROOM = 32;
+
+/** A line of a gauge's opening: its height, where its ink starts and ends in it, and its width. */
+type Line = readonly [height: number, top: number, foot: number, width: number];
+
+/** A word's line, the label's (11/600 uppercase on 16, its capitals 4 to 12) or the sub's under the figure. */
+const wordLine = (width: number): Line => [16, 4, 12, width];
+
+/** The figure's line at `size`, 4 taller than its type: its digits from their cap height down to the baseline (Inter's). */
+const figureLine = (size: number, width: number): Line => {
+  const base = (4 - 0.2109 * size) / 2 + 0.96875 * size;
+  return [size + 4, base - 0.727 * size, base, width];
+};
+
+/** Whether `lines`, 4 apart and centred as the disc centres them (a pixel high), keep their ink inside a circle of `r`. */
+function inside(lines: readonly Line[], r: number): boolean {
+  let y = -lines.reduce((sum, [height]) => sum + height + 4, -4) / 2 - 1;
+  return lines.every(([height, top, foot, width]) => {
+    const far = Math.max(Math.abs(y + top), Math.abs(y + foot));
+    y += height + 4;
+    return Math.hypot(width / 2, far) <= r;
+  });
+}
+
+/** The width the word over the figure (the first of `lines`) has where they stand: its capitals' chord of `r`. */
+function wordRoom(lines: readonly Line[], r: number): number {
+  const top = lines.reduce((sum, [height]) => sum + height + 4, -4) / 2 + 1 - 4;
+  return 2 * Math.sqrt(Math.max(0, r * r - top * top));
+}
+
+/** The opening a gauge dial of radius `R` keeps its ink in: its ticks' inside `CLEAR` in, or a read dial's disc 4 in. */
+const openingOf = (R: number, readonly: boolean): number =>
+  readonly ? dialDiscRadius(R) - 4 : R - CLEAR;
+
+/**
+ * The widest word a gauge dial of radius `R` (`readonly`: the thermostat's dial read) holds over its figure, the
+ * figure at its smallest (16) and the word as low as it goes: a word wider leaves (the gauge card's `gaugeLabel`), a
+ * person's own label ends in an ellipsis there.
+ */
+export function dialLabelRoom(R: number, readonly = false): number {
+  const r = openingOf(R, readonly);
+  const top = 17; // the label's capitals over a 16 figure: its line 21 over the centre, its ink 4 into it
+  return r > top ? 2 * Math.sqrt(r * r - top * top) : 0;
+}
 
 /**
  * The fluvy dial: a circular ruler. Ticks radiate outward from radius R across a 270° sweep, a soft
@@ -93,6 +143,7 @@ export class FluvyDial extends LitElement {
     step: { type: Number },
     radius: { type: Number },
     tick: { type: Number },
+    air: { type: Number },
     tone: { type: String },
     arc: { type: String },
     fill: { type: Number },
@@ -127,6 +178,8 @@ export class FluvyDial extends LitElement {
   declare step: number;
   declare radius: number;
   declare tick: number;
+  /** What the dial's box keeps round its ticks (12; a gauge's small dial in half a section, 4). */
+  declare air: number;
   declare tone: string;
   declare arc: DialArc;
   /** Gauge mode: lit fraction of the sweep, 0..1. */
@@ -175,6 +228,7 @@ export class FluvyDial extends LitElement {
     this.step = 0.5;
     this.radius = 120;
     this.tick = 12;
+    this.air = 12;
     this.tone = 'accent';
     this.arc = 'to-target';
     this.unit = '';
@@ -486,11 +540,15 @@ export class FluvyDial extends LitElement {
   protected override render(): TemplateResult {
     const R = Number.isFinite(this.radius) && this.radius >= 24 ? this.radius : 120;
     const tick = Number.isFinite(this.tick) && this.tick > 0 ? this.tick : 12;
-    const half = Math.ceil((R + tick + 12) / 4) * 4; // half-size on the 4 grid so the box centres on it
+    const air = Number.isFinite(this.air) && this.air >= 0 ? this.air : 12;
+    const half = Math.ceil((R + tick + air) / 4) * 4; // half-size on the 4 grid so the box centres on it
     const w = half * 2;
     const cx = half;
     const cy = half;
-    const labelTop = dialLabelTop(R, tick);
+    const labelTop = dialLabelTop(R, tick, air);
+    // the scale's ends under the arc's ends, 32 in from them, never nearer each other than 16 (a small dial's)
+    const end = (R + tick) * Math.SQRT1_2;
+    const inward = Math.min(32, end - 8);
     const stepTop = labelTop + 16 + 12;
     const showStepper = this.stepper && !this.gauge && !this.readonly;
     const h = showStepper ? stepTop + 44 : labelTop + 16;
@@ -549,19 +607,48 @@ export class FluvyDial extends LitElement {
     // the figure at its size where the disc holds it with its unit, else the largest size that does (a range's two
     // ends in a small dial) — measured on what the dial says at rest, so a knob under the finger never resizes it
     const unit = this.unit && this.text === undefined ? this.unit : '';
-    const room =
-      discR * 2 -
-      16 -
-      (unit ? 4 + textWidth(unit, { size: this.large ? 18 : 14, weight: 600 }) : 0);
-    const holds = (size: number): boolean =>
+    // a gauge's opening (and a read dial's disc) keeps its words and its figure clear of its edge, each line as tall as
+    // its type: the figure steps down until it does with the word over it, which then stands clear at every size
+    const opening = this.gauge || this.readonly ? openingOf(R, this.readonly) : 0;
+    // there the unit steps down with its figure, three fifths of it (24 → 14, 12 at least) and 4 from it, so it never
+    // outgrows it
+    const unitType = this.large ? 18 : 14;
+    const unitSize = (size: number): number =>
+      opening ? Math.min(unitType, Math.max(12, Math.round((size * 0.6) / 2) * 2)) : unitType;
+    const unitWidth = (size: number): number =>
+      unit ? 4 + textWidth(unit, { size: unitSize(size), weight: 600 }) : 0;
+    const figureWidth = (size: number): number =>
       textWidth(this.isRange && this.text === undefined ? both : figure, {
         size,
         weight: 600,
         tracking: -0.02,
         tabular: true,
-      }) <= room;
+      });
+    const label = this.label
+      ? wordLine(textWidth(this.label, { size: 11, weight: 600, tracking: 0.06, upper: true }))
+      : null;
+    const sub = this.sub ? wordLine(textWidth(this.sub, { size: 13, weight: 500 })) : null;
+    const stacked = (size: number, words: Line | null): Line[] =>
+      [words, figureLine(size, figureWidth(size) + unitWidth(size)), sub].filter(
+        (line): line is Line => line !== null,
+      );
+    const clear = (size: number, words = label): boolean =>
+      !opening || inside(stacked(size, words), opening);
     const own = long ? 28 : this.large ? 48 : 32;
-    const size = holds(own) ? own : ([24, 20, 16].find(holds) ?? 16);
+    const ladder = [own, 24, 20, 16];
+    const fits = (size: number): boolean => figureWidth(size) <= discR * 2 - 16 - unitWidth(size);
+    // a word that stands clear at no size (a person's long label) ends in an ellipsis where it stands, the figure
+    // stepping down until the word keeps its first letters (`NAME_ROOM`)
+    const size =
+      ladder.find((s) => fits(s) && clear(s)) ??
+      ladder.find(
+        (s) =>
+          fits(s) &&
+          clear(s, label && wordLine(0)) &&
+          wordRoom(stacked(s, label), opening) >= NAME_ROOM,
+      ) ??
+      16;
+    const labelRoom = label && !clear(size) ? wordRoom(stacked(size, label), opening) : undefined;
 
     return html`<div
       class="fv-dial fv-dial--${this.tone} ${this.large ? 'fv-dial--l' : 'fv-dial--s'}${this.disabled ? ' is-off' : ''}${this.gauge ? ' fv-dial--gauge' : ''}${this.dragIndex !== -1 && !this.waiting ? ' is-dragging' : ''}"
@@ -572,12 +659,40 @@ export class FluvyDial extends LitElement {
         class="fv-dial__disc${this.gauge ? ' fv-dial__disc--bare' : ''}"
         style="left:${cx - discR}px;top:${cy - discR}px;width:${discR * 2}px;height:${discR * 2}px"
       >
-        ${this.label ? html`<p class="fv-dial__label-in">${this.label}</p>` : nothing}
+        ${
+          this.label
+            ? html`<p
+                class="fv-dial__label-in"
+                data-name=${labelRoom === undefined ? nothing : ''}
+                style=${labelRoom === undefined ? nothing : `max-width:${Math.floor(labelRoom)}px`}
+              >
+                ${this.label}
+              </p>`
+            : nothing
+        }
         <p
           class="fv-dial__value${this.disabled ? ' is-off' : ''}${long ? ' is-long' : ''}"
-          style=${size === own ? nothing : `font-size:${size}px`}
+          style=${
+            opening
+              ? `font-size:${size}px;line-height:${size + 4}px`
+              : size === own
+                ? nothing
+                : `font-size:${size}px`
+          }
         >
-          <span>${figure}</span>${unit ? html`<span class="fv-unit">${unit}</span>` : nothing}
+          <span>${figure}</span>${
+            unit
+              ? html`<span
+                  class="fv-unit"
+                  style=${
+                    unitSize(size) === unitType
+                      ? nothing
+                      : `font-size:${unitSize(size)}px;margin-left:4px`
+                  }
+                  >${unit}</span
+                >`
+              : nothing
+          }
         </p>
         ${this.sub ? html`<p class="fv-dial__sub">${this.sub}</p>` : nothing}
       </div>
@@ -618,8 +733,8 @@ export class FluvyDial extends LitElement {
           ${held && this.waiting ? holdRing(knobSize, this.waiting) : nothing}
         </span>`;
       })}
-      ${this.minLabel ? html`<span class="fv-dial__label fv-dial__label--min" style="top:${labelTop}px;right:${w - Math.round(cx - (R + tick) * Math.SQRT1_2 + 32)}px">${this.minLabel}</span>` : nothing}
-      ${this.maxLabel ? html`<span class="fv-dial__label fv-dial__label--max" style="top:${labelTop}px;left:${Math.round(cx + (R + tick) * Math.SQRT1_2 - 32)}px">${this.maxLabel}</span>` : nothing}
+      ${this.minLabel ? html`<span class="fv-dial__label fv-dial__label--min" style="top:${labelTop}px;right:${w - Math.round(cx - end + inward)}px">${this.minLabel}</span>` : nothing}
+      ${this.maxLabel ? html`<span class="fv-dial__label fv-dial__label--max" style="top:${labelTop}px;left:${Math.round(cx + end - inward)}px">${this.maxLabel}</span>` : nothing}
       ${
         showStepper
           ? html`<div

@@ -745,6 +745,27 @@ Nothing by itself: `tint` is off where the card and the house say nothing, and a
   A card of another kind hands its own house default; a tone that is not a state's (a reading past a threshold) is
   said the same way.
 
+## A gauge's open centre and its badge (1.27, the owner's review of the Stack)
+
+- **The open centre keeps its ink clear of its edge.** Inside a gauge's ticks (`<fluvy-dial gauge>`: the Gauge card,
+  an appliance's or a car's dial) and on a read dial's disc, the word over the figure, the figure and its unit and the
+  line under them stand 8 inside the ticks' inner ends (4 inside a read dial's disc), measured to their ink, at every
+  size. Each line is as tall as its type and 4 more (the figure's 52 at 48, 28 at 24), the word 4 over the figure, the
+  lines centred together: a figure that steps down takes its word down with it, into the wider part of the circle. The
+  figure is the largest of the dial's sizes (48, 32 on a small dial, then 24, 20, 16) that its disc holds and that
+  keeps it and the word clear; its unit steps down with it, three fifths of it (14 at 24, 12 at least), never as tall
+  as the figure. Home Assistant's word that stands clear at no size leaves (`dialLabelRoom`, the word as low as it
+  goes); a person's label stays on one line, cut with its ellipsis where it stands, the figure stepping down until it
+  keeps its first three letters (`NAME_ROOM`, 32), and leaves only where not even those would hold. The ring style's
+  word keeps the same distance inside its ring (`ringLabelRoom`).
+- **Half a section draws the small dial.** A column that holds no R 48 with the 12 ticks and their 12 of air (the
+  card's content under 144) draws a tile's 8 ticks with 4 of air, R 44 at most, the ring and the read dial their tile
+  sizes: the dial never runs past the card's padding. The range's two ends keep 16 between them.
+- **A badge alone belongs to its dial.** A head that holds nothing but its badge over a ring (no circle, the name
+  hidden, no line: the Stack's two voltages) centres the badge over the dial, in the head's 44, so two side by side
+  each read as their own dial's. The head's button still spans the row; a passive badge is its face, never a control
+  raised over it. The bar keeps its badge at the head's end, over a reading that starts at the left.
+
 ## A reading past a threshold (1.22, #204)
 
 A reading may say it is out of the ordinary in a colour: the Gauge, the Sensor card, a Readouts row, a stat tile and a

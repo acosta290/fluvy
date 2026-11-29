@@ -38,8 +38,10 @@ export {
 } from './controls/ruler.js';
 export {
   dialDiscRadius,
+  dialLabelRoom,
   dialLabelTop,
   FluvyDial,
+  NAME_ROOM,
   type DialArc,
   type DialChangeDetail,
 } from './controls/dial.js';
