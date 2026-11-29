@@ -37790,7 +37790,7 @@
       },
       "example": {
         "type": "custom:fluvy-waste-card",
-        "subtitle": "Adegeest",
+        "subtitle": "Home",
         "types": [
           {
             "entity": "sensor.afvalwijzer_restafval",
@@ -37818,7 +37818,7 @@
       "layouts": {
         "compact": {
           "type": "custom:fluvy-waste-card",
-          "subtitle": "Adegeest",
+          "subtitle": "Home",
           "types": [
             {
               "entity": "sensor.afvalwijzer_restafval",
@@ -37837,7 +37837,7 @@
         },
         "tile": {
           "type": "custom:fluvy-waste-card",
-          "subtitle": "Adegeest",
+          "subtitle": "Home",
           "types": [
             {
               "entity": "sensor.afvalwijzer_restafval",

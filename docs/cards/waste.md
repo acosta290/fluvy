@@ -12,7 +12,7 @@ The days the bins go out, from Afvalwijzer, Waste Collection Schedule, Garbage C
 
 ```yaml
 type: custom:fluvy-waste-card
-subtitle: Adegeest
+subtitle: Home
 types:
   - entity: sensor.afvalwijzer_restafval
     name: Residual
@@ -41,7 +41,7 @@ The picture above, on the demo house: put your own entities in place of its.
 type: custom:fluvy-waste-card
 # title:
 # icon:
-subtitle: Adegeest
+subtitle: Home
 variant: full
 show_icon: auto
 name_lines: 1
@@ -158,7 +158,7 @@ at 22:43 a collection at midnight four days on is "in 4 days".
 
 ```yaml
 type: custom:fluvy-waste-card
-subtitle: Adegeest # left out, the house's name
+subtitle: Home # left out, the house's name
 reminder: true # "Put out tonight" from 18:00 the evening before
 reminder_until: "08:00" # and on the day itself until 08:00 (left out, none)
 types:

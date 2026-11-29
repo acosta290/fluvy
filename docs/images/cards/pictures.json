@@ -895,17 +895,17 @@
     "height": 400
   },
   "waste": {
-    "example": "78b40b4472b1",
+    "example": "734611a0b7e1",
     "width": 784,
     "height": 1088
   },
   "waste.compact": {
-    "example": "0212c5a40b30",
+    "example": "1a3eeb8cc57b",
     "width": 784,
     "height": 504
   },
   "waste.tile": {
-    "example": "6dd6e64c212c",
+    "example": "c8ffc936bec4",
     "width": 408,
     "height": 216
   }

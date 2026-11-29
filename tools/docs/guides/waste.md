@@ -6,7 +6,7 @@ at 22:43 a collection at midnight four days on is "in 4 days".
 
 ```yaml
 type: custom:fluvy-waste-card
-subtitle: Adegeest # left out, the house's name
+subtitle: Home # left out, the house's name
 reminder: true # "Put out tonight" from 18:00 the evening before
 reminder_until: "08:00" # and on the day itself until 08:00 (left out, none)
 types:

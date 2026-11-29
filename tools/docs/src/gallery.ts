@@ -951,11 +951,11 @@ export const GALLERY: Readonly<Record<string, Example>> = {
     variants: { month: {}, week: {}, 'month-day': {}, timeline: {}, upcoming: {}, tile: {} },
   },
   'fluvy-waste-card': {
-    // the reporter's own (#282): his three Afvalwijzer sensors, named as his picture names them, his place under the
+    // the reporter's own (#282): his three Afvalwijzer sensors, named as his picture names them, a place under its
     // title
     config: {
       type: 'custom:fluvy-waste-card',
-      subtitle: 'Adegeest',
+      subtitle: 'Home',
       types: [
         { entity: 'sensor.afvalwijzer_restafval', name: 'Residual' },
         { entity: 'sensor.afvalwijzer_gft', name: 'Organic' },

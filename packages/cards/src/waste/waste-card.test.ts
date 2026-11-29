@@ -47,7 +47,7 @@ const STATES = {
 const RESIDUAL = { entity: 'sensor.afvalwijzer_restafval', name: 'Residual' };
 const ORGANIC = { entity: 'sensor.afvalwijzer_gft', name: 'Organic' };
 const PAPER = { entity: 'sensor.afvalwijzer_papier', name: 'Paper' };
-const HIS = { subtitle: 'Adegeest', _now: AT, types: [PAPER, RESIDUAL, ORGANIC] };
+const HIS = { subtitle: 'Home', _now: AT, types: [PAPER, RESIDUAL, ORGANIC] };
 
 /** The calendar's events, as Home Assistant serves them. */
 const EVENTS = [
@@ -101,7 +101,7 @@ describe('the Waste collection card (#282)', () => {
   it('draws his picture: the head and its place, the next collection, the two weeks, a row a type soonest first', async () => {
     const card = await drawn(HIS);
     expect(text(card, '.fv-card__title')).toEqual(['Collection days']);
-    expect(text(card, '.fv-card__sub')).toEqual(['Adegeest']);
+    expect(text(card, '.fv-card__sub')).toEqual(['Home']);
     // at 22:43 the collection at midnight four days on is "in 4 days", never the 3 its hours round to
     expect(text(card, '.ws-next > *')).toEqual([
       'Next collection',

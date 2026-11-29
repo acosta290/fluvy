@@ -43,7 +43,7 @@ const AT = NOW.toISOString();
  */
 const EVENING = '2026-09-20T20:15:00+02:00';
 const MORNING = '2026-09-21T06:40:00+02:00';
-const HOME = { type: WASTE, subtitle: 'Adegeest', _now: AT, types: [RESIDUAL, ORGANIC, PAPER] };
+const HOME = { type: WASTE, subtitle: 'Home', _now: AT, types: [RESIDUAL, ORGANIC, PAPER] };
 
 /**
  * The issue's own moment: Thursday 26 November 2026 at 22:43, his picture's (in the Netherlands' zone, an hour after
@@ -55,12 +55,12 @@ const winter = (day: string): string =>
   new Date(`${day}T00:00:00+01:00`).toISOString().replace('.000Z', '+00:00');
 const PICTURE = {
   type: WASTE,
-  subtitle: 'Adegeest',
+  subtitle: 'Home',
   _now: ISSUE,
   types: [
-    { entity: 'sensor.adegeest_restafval', name: 'Residual' },
-    { entity: 'sensor.adegeest_gft', name: 'Organic' },
-    { entity: 'sensor.adegeest_papier', name: 'Paper' },
+    { entity: 'sensor.home_restafval', name: 'Residual' },
+    { entity: 'sensor.home_gft', name: 'Organic' },
+    { entity: 'sensor.home_papier', name: 'Paper' },
   ],
 };
 
@@ -98,17 +98,17 @@ export const sheet: SheetSpec = {
     ],
     // the issue's moment's sensors (see `PICTURE`)
     [
-      'sensor.adegeest_restafval',
+      'sensor.home_restafval',
       winter('2026-11-30'),
       { friendly_name: 'Restafval', device_class: 'timestamp', days_until_collection_date: 4 },
     ],
     [
-      'sensor.adegeest_gft',
+      'sensor.home_gft',
       winter('2026-12-07'),
       { friendly_name: 'GFT', device_class: 'timestamp', days_until_collection_date: 11 },
     ],
     [
-      'sensor.adegeest_papier',
+      'sensor.home_papier',
       winter('2026-12-23'),
       { friendly_name: 'Papier', device_class: 'timestamp', days_until_collection_date: 27 },
     ],

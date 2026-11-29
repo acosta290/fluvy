@@ -67,7 +67,7 @@ await press(page, rows.nth(0), true);
 await press(page, picture.locator('.fv-card__title'));
 check(
   'a tap on paper’s row opens its details, a hold on residual’s its own; the head runs nothing',
-  JSON.stringify(await moreInfo(page)) === '["sensor.adegeest_papier","sensor.adegeest_restafval"]',
+  JSON.stringify(await moreInfo(page)) === '["sensor.home_papier","sensor.home_restafval"]',
   JSON.stringify(await moreInfo(page)),
 );
 
