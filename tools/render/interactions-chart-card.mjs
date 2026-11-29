@@ -26,9 +26,9 @@
  * - a series that names a colour of the palette's (`graph-4`) wears each palette's own (`?palette=`), its line and its
  *   legend's swatch;
  * - a statistic by the day as columns and as a line (#273): each point of the line on its column's top, the pointer
- *   past the scale's column read where it is — the hairline under it on the column's middle, both readouts that day's,
- *   its left quarter, its middle and its right quarter alike, today's so far, the axis saying its date — at a phone's
- *   column and across a desktop's.
+ *   past the scale's column read where it is — that day's column lit, its middle under the pointer, no cursor line over
+ *   the columns, both readouts that day's, its left quarter, its middle and its right quarter alike, today's so far, the
+ *   axis saying its date — at a phone's column and across a desktop's.
  */
 import { frame, settle, startSuite } from './lib/suite.mjs';
 
@@ -777,15 +777,16 @@ await page.close();
     const read = () =>
       card.evaluate((card) => {
         const root = card.shadowRoot;
-        const cursor = root.querySelector('svg.fc-chart .fc-cursor, svg.fc-chart .curve-cursor');
+        // under a line the column read is lit, and is the chart's cursor: no line is drawn over the columns
+        const lit = [...root.querySelectorAll('svg.fc-chart .fc-bar.is-read')];
+        const box = lit[0]?.getBoundingClientRect();
         return {
           values: [...root.querySelectorAll('.ch-reads .fv-readout__value')].map((v) =>
             v.textContent.replace(/\s+/g, ''),
           ),
           when: root.querySelector('.ch-when')?.textContent.trim(),
-          cursor:
-            cursor &&
-            cursor.getBoundingClientRect().left + cursor.getBoundingClientRect().width / 2,
+          cursor: lit.length === 1 && box ? box.left + box.width / 2 : null,
+          line: root.querySelector('svg.fc-chart :is(.fc-cursor, .curve-cursor)') !== null,
         };
       });
     // the second column, one a third of the way, the one before today's and today's: each at three places
@@ -800,7 +801,9 @@ await page.close();
       }
       const [first] = said;
       const same = said.every((r) => JSON.stringify(r.values) === JSON.stringify(first.values));
-      const under = said.every((r) => Math.abs(r.cursor - (laid.left + bar.x)) < 1);
+      const under = said.every(
+        (r) => r.cursor !== null && !r.line && Math.abs(r.cursor - (laid.left + bar.x)) < 1,
+      );
       const today = k === laid.bars.length - 1;
       const dated = today
         ? first.when === 'Now'
@@ -818,10 +821,71 @@ await page.close();
     await page.close();
   }
   check(
-    'a statistic by the day as columns and as a line (#273): its points on the columns’ tops, the pointer read where it is past the scale, both readouts the day under it, today so far, the day said by its date',
+    'a statistic by the day as columns and as a line (#273): its points on the columns’ tops, the pointer read where it is past the scale, the day under it lit with no cursor line, both readouts that day, today so far, the day said by its date',
     wrong.length === 0,
     wrong.slice(0, 4).join(' | '),
   );
+}
+
+/* ---------- columns and lines together: the styles, two kinds of columns, a band ---------- */
+{
+  const page = await suite.sheet('chart', { width: 360 });
+  await settle(page, 1200);
+  // a line over columns in each style: no fill nor soft copy over the columns, the columns solid in their soft tone
+  const styles = await frame(page, 'Chart · a line over columns in each style')
+    .locator('fluvy-chart-card')
+    .evaluateAll((cards) =>
+      cards.map((card) => {
+        const [columns, lines] = card.shadowRoot.querySelectorAll('svg.fc-chart');
+        const bar = columns.querySelector('.fc-bar:not(.fc-bar--quiet):not(.is-lit)');
+        return {
+          under: lines.querySelectorAll('.fc-area, .curve-area, .fc-glow').length,
+          combined: columns.classList.contains('fc-combined'),
+          opacity: bar ? getComputedStyle(bar).fillOpacity : '1',
+        };
+      }),
+    );
+  check(
+    'a line over columns in each style: nothing of the line’s fills or copies over the columns, the columns solid',
+    styles.length === 4 && styles.every((s) => s.under === 0 && s.combined && s.opacity === '1'),
+    JSON.stringify(styles),
+  );
+  // two kinds of columns stand side by side, never one over another
+  const boxes = await frame(page, 'Chart · two kinds of columns')
+    .locator('fluvy-chart-card')
+    .first()
+    .evaluate((card) =>
+      [...card.shadowRoot.querySelectorAll('svg.fc-chart .fc-bar')]
+        .map((bar) => bar.getBBox())
+        .map((box) => [box.x, box.width])
+        .sort((a, b) => a[0] - b[0]),
+    );
+  check(
+    'two kinds of columns: side by side, a day’s two apart, none over another',
+    boxes.length > 2 &&
+      boxes.length % 2 === 0 &&
+      boxes.every(([x], i) => i === 0 || x >= boxes[i - 1][0] + boxes[i - 1][1] + 1),
+    JSON.stringify(boxes.slice(0, 4)),
+  );
+  // a band of the line's stands behind the columns, in the columns' drawing; the line's own draws none
+  const band = await frame(page, 'Chart · columns under a band')
+    .locator('fluvy-chart-card')
+    .first()
+    .evaluate((card) => {
+      const [columns, lines] = card.shadowRoot.querySelectorAll('svg.fc-chart');
+      const drawn = columns.querySelector('.fc-band');
+      const bar = columns.querySelector('.fc-bar');
+      return {
+        behind: Boolean(drawn && bar && drawn.compareDocumentPosition(bar) & 4),
+        over: lines.querySelectorAll('.fc-band').length,
+      };
+    });
+  check(
+    'columns under a band: the band behind the columns, none over them',
+    band.behind && band.over === 0,
+    JSON.stringify(band),
+  );
+  await page.close();
 }
 
 await suite.finish();

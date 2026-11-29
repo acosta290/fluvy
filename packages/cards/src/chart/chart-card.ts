@@ -465,6 +465,8 @@ interface Readouts {
   readonly points: ReadonlyMap<number, Points>;
   /** A series asks for its points: each readout keeps their line under it. */
   readonly tall: boolean;
+  /** The series drawn in columns: each one's key is a column. */
+  readonly bars: readonly Drawn[];
 }
 
 /**
@@ -814,6 +816,12 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
         display: flex;
         flex-direction: column;
         min-width: 0;
+      }
+      /* a series drawn in columns keys its readout with a column, 6 × 10, its top round as theirs */
+      .am-key.is-bar {
+        width: 6px;
+        height: 10px;
+        border-radius: 3px 3px 1px 1px;
       }
       /* its lowest and highest points under it, led by their glyphs: the figure 12/600 in the text's ink (its band's
          past a threshold), the time after it in the secondary's; over the legend's lines (#268), 8 over them, the
@@ -2323,7 +2331,16 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
               showHead,
               inRow,
               height: rowTall,
-              readouts: fit && readouts ? { fit, columns, points, tall } : null,
+              readouts:
+                fit && readouts
+                  ? {
+                      fit,
+                      columns,
+                      points,
+                      tall,
+                      bars: specs?.main.kind === 'bars' ? specs.of[0] : [],
+                    }
+                  : null,
               over,
             })
           : nothing
@@ -2704,21 +2721,20 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     if (!lined.length) return { main, over: null, of: [columned, []] };
     const plot = plotOf(main);
     const ticks = plot.ticks ?? niceTicks(0, 1, 4, true);
-    return {
-      main,
-      over: {
-        ...common,
-        frame: { ...common.frame, left: plot.left },
-        stretches: [],
-        series: lined.map((d) => asSeries(d, false)),
-        style: { ...style, grid: { ...style.grid, axes: 'none' }, axis: false },
-        kind: 'line',
-        scale: { min: ticks.min, max: ticks.max },
-        unit,
-        id: 'ch-over',
-      },
-      of: [columned, lined],
+    const over: ChartSpec = {
+      ...common,
+      frame: { ...common.frame, left: plot.left },
+      stretches: [],
+      series: lined.map((d) => asSeries(d, false)),
+      style: { ...style, grid: { ...style.grid, axes: 'none' }, axis: false },
+      kind: 'line',
+      combined: true,
+      scale: { min: ticks.min, max: ticks.max },
+      unit,
+      id: 'ch-over',
     };
+    // the columns are the lines' ground (`combined`), told of them: their bands stand behind the columns
+    return { main: { ...main, combined: true, lines: over }, over, of: [columned, lined] };
   }
 
   /**
@@ -3026,12 +3042,13 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
 
   /**
    * A readout a series (#264), the several sensors' card's row: equal columns, `columns` to a line, a hairline between
-   * two of a line; each its name with its key in the series' colour over its reading (where the chart is read, else
-   * now) at the size they all hold, in its band's ink past a threshold; under it, where the card's series ask for
-   * them, its lowest and highest points, in the longest form every readout's room holds (`pointsForm`).
+   * two of a line; each its name with its key in the series' colour (a line, or a column where it is drawn in columns)
+   * over its reading (where the chart is read, else now) at the size they all hold, in its band's ink past a threshold;
+   * under it, where the card's series ask for them, its lowest and highest points, in the longest form every readout's
+   * room holds (`pointsForm`).
    */
   private readoutsRow(named: readonly Named[], reads: Readouts): TemplateResult {
-    const { fit, columns, points, tall } = reads;
+    const { fit, columns, points, tall, bars } = reads;
     const room = (this.contentWidth - fit.gap * (columns - 1)) / columns;
     const form = tall ? this.pointsForm(points.values(), room) : POINT_FORMS;
     return html`<div
@@ -3049,7 +3066,10 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
             ${readout({
               ink: n.ink,
               label: html`<span class="am-name">${n.name}</span
-                ><i class="am-key" data-measure="skip"></i>`,
+                ><i
+                  class="am-key ${bars.some((d) => d.index === n.index) ? 'is-bar' : ''}"
+                  data-measure="skip"
+                ></i>`,
               value: n.value,
               unit: n.unit,
               size: fit.size,

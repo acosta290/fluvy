@@ -2,9 +2,9 @@ import { html, nothing, svg, type SVGTemplateResult, type TemplateResult } from 
 import { AXIS_GAP } from './axis.js';
 import { columns, type Column } from './bars.js';
 import { chartBubble, cursorLine, dot, knob, nowLine, point, shadowCopy } from './decor.js';
-import type { ChartSeries, Curve, Stretch, ThresholdBand } from './model.js';
+import type { ChartSeries, Stretch, ThresholdBand } from './model.js';
 import { seriesPaint, type SeriesPaint } from './palette.js';
-import { areaPath, bandPath, linePath, splitAt, yAt, type Pt } from './path.js';
+import { areaPath, bandPath, linePath, splitAt, yAt, type Join, type Pt } from './path.js';
 import { isBars, type ResolvedStyle } from './presets.js';
 import {
   airScale,
@@ -95,6 +95,16 @@ export interface ChartSpec {
   readonly value?: (value: number, series: number) => string;
   /** The word on the highest bar's line ("MAX"), where the style draws one. */
   readonly maxWord?: string;
+  /**
+   * Columns and lines on one chart, each drawing told (the Chart card draws its lines over its columns): the columns
+   * wider and soft in their ink, the one read and the ones the style lights whole; the lines over them bare (no fill
+   * nor soft copy of the style's: the columns are their ground), a smooth one monotone through its points, no lone
+   * line's marks, their bands behind the columns (`lines`); no cursor line, the lit column and the marks on the lines
+   * say where the chart is read.
+   */
+  readonly combined?: boolean;
+  /** The columns' drawing told of the lines drawn over it (`combined`): it draws their bands, behind its columns. */
+  readonly lines?: ChartSpec;
   /** The ids' prefix, unique in the card's shadow root: `fv` draws the classic lone curve's `fv-fill`. */
   readonly id: string;
   /** Classes of the card's own on the drawing (`am-multi`). */
@@ -130,6 +140,9 @@ interface Laid {
   readonly cursorX: number;
 }
 
+/** The share of its slot a column takes under lines: wider than a lone one's, a calm ground for the line over it. */
+const COMBINED = 0.6;
+
 const px = (n: number): string => n.toFixed(2);
 const clamp01 = (n: number): number => Math.min(1, Math.max(0, n));
 const given = (n: number | null | undefined): n is number =>
@@ -137,11 +150,16 @@ const given = (n: number | null | undefined): n is number =>
 const finite = (values: ReadonlyArray<number | null>): number[] =>
   values.filter((v): v is number => v !== null && Number.isFinite(v));
 
-/** How a series joins its readings, and what lies under it: its own, else the style's. */
-const curveOf = (spec: ChartSpec, index: number): Curve =>
-  spec.series[index]?.curve ?? spec.style.curve;
+/**
+ * How a series joins its readings, and what lies under it: its own, else the style's — over columns a smooth curve
+ * monotone, and none of the style's fill.
+ */
+const curveOf = (spec: ChartSpec, index: number): Join => {
+  const curve = spec.series[index]?.curve ?? spec.style.curve;
+  return spec.combined && curve === 'smooth' ? 'monotone' : curve;
+};
 const fillOf = (spec: ChartSpec, index: number): NonNullable<ChartSeries['fill']> =>
-  spec.series[index]?.fill ?? spec.style.fill;
+  spec.series[index]?.fill ?? (spec.combined ? 'none' : spec.style.fill);
 /** Whether a series holds each reading across an even slot: a step, where its readings do not stand at their own times. */
 const slotted = (spec: ChartSpec, index: number): boolean =>
   curveOf(spec, index) === 'step' && !spec.series[index]?.at;
@@ -600,23 +618,28 @@ function litBars(
 
 /**
  * The bars of one or several series, clipped to the plot: the classic gradient, the ink, the quiet ones, the forecast
- * hollow. A bar that hangs from the zero line says so in its class (`fc-bar--hanging`), for a card that draws what went
- * out apart from what came in.
+ * hollow; under lines (`combined`) the ink flat, the slot read lit (`is-read`) and the ones the style lights said
+ * (`is-lit`). A bar that hangs from the zero line says so in its class (`fc-bar--hanging`), for a card that draws what
+ * went out apart from what came in.
  */
 function barsBody(spec: ChartSpec, laid: Laid, drawn: readonly Column[]): SVGTemplateResult {
   const { style } = spec;
   const lit = litBars(spec, laid);
-  const gradient = `${spec.id}-bar`;
+  const gradient = style.bars === 'gradient' && !spec.combined ? `${spec.id}-bar` : '';
+  const read =
+    spec.combined && given(spec.cursor)
+      ? Math.min(laid.count - 1, Math.floor((laid.cursorX - laid.left) / laid.slot))
+      : -1;
   return svg`${
-    style.bars === 'gradient'
+    gradient
       ? svg`<defs><linearGradient id=${gradient} x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="fc-bar-a" /><stop offset="1" class="fc-bar-b" /></linearGradient></defs>`
       : nothing
   }${drawn.map((c) => {
     const hollow = laid.nowIndex !== null && c.slot > laid.nowIndex;
-    const quiet = !hollow && lit(c.slot, c.series) === false;
+    const on = lit(c.slot, c.series);
     // the slot still running reads so far: paler than a whole one, never hollow (it has readings)
     const soFar = spec.series[c.series]?.soFar === true && c.slot === laid.count - 1;
-    const bar = svg`<path class="fc-bar ${hollow ? 'fc-bar--hollow' : quiet ? 'fc-bar--quiet' : ''} ${soFar ? 'fc-bar--sofar' : ''} ${c.sign < 0 ? 'fc-bar--hanging' : ''}" d=${c.d} fill=${style.bars === 'gradient' && !hollow ? `url(#${gradient})` : nothing} style=${`animation-delay:${c.slot * 18}ms`} />`;
+    const bar = svg`<path class="fc-bar ${hollow ? 'fc-bar--hollow' : on === false ? 'fc-bar--quiet' : on ? 'is-lit' : ''} ${soFar ? 'fc-bar--sofar' : ''} ${!hollow && c.slot === read ? 'is-read' : ''} ${c.sign < 0 ? 'fc-bar--hanging' : ''}" d=${c.d} fill=${gradient && !hollow ? `url(#${gradient})` : nothing} style=${`animation-delay:${c.slot * 18}ms`} />`;
     // a bar in a threshold's stretch wears its ink
     const over = thresholdAt(spec, c.series, c.value);
     return over ? bandPaint(over, bar) : group(spec, c.series, bar);
@@ -625,8 +648,9 @@ function barsBody(spec: ChartSpec, laid: Laid, drawn: readonly Column[]): SVGTem
 
 /**
  * What is written over bars, outside the clip: the highest bar's dashed line and its word (the soft style), and a
- * bar's value centred over it (under a hanging one) — a lone series' every bar where a slot holds it, else its lit
- * ones; of several, those of a series that asks for its lowest and highest (#264), each lit one its point's figure.
+ * bar's value centred over it (under a hanging one) — a lone series' every bar where a slot holds it and no line
+ * stands over it, else its lit ones; of several, those of a series that asks for its lowest and highest (#264), each
+ * lit one its point's figure.
  */
 function barsWords(spec: ChartSpec, laid: Laid, drawn: readonly Column[]): SVGTemplateResult {
   const { style, frame } = spec;
@@ -645,7 +669,7 @@ function barsWords(spec: ChartSpec, laid: Laid, drawn: readonly Column[]): SVGTe
   const shown = (c: Column): boolean => {
     const on = lit(c.slot, c.series);
     if (spec.series[c.series]?.highlight) return on === true;
-    return lone && (on ?? laid.slot >= 30);
+    return lone && (on ?? (laid.slot >= 30 && !spec.combined));
   };
   const value = spec.value;
   return svg`${
@@ -668,6 +692,17 @@ function barsWords(spec: ChartSpec, laid: Laid, drawn: readonly Column[]): SVGTe
   }`;
 }
 
+/** A series' band where it draws one, through its points: its highs across and its lows back ('' where none). */
+function bandOf(spec: ChartSpec, laid: Laid, index: number): string {
+  const band = spec.series[index]?.band;
+  if (!band || fillOf(spec, index) !== 'band') return '';
+  const scale = laid.scales[index] as Scale;
+  const xs = (laid.points[index] ?? []).map((p) => p?.[0] ?? laid.left);
+  const at = (values: readonly number[]): Pt[] =>
+    values.map((v, i): Pt => [xs[i] ?? laid.left, yOf(v, scale, laid.box)]);
+  return bandPath(at(band.low), at(band.high));
+}
+
 /**
  * One series' line and what lies under it (its group clips it to the plot): its band, its fill, its soft copy, the
  * line, its forecast. A series with fewer than two readings draws nothing (its readout says what there is).
@@ -676,7 +711,6 @@ function lineBody(spec: ChartSpec, laid: Laid, index: number): SVGTemplateResult
   const { style, frame } = spec;
   const series = spec.series[index] as ChartSeries;
   const pts = laid.points[index] as ReadonlyArray<Pt | null>;
-  const scale = laid.scales[index] as Scale;
   const several = spec.series.length > 1;
   const curve = curveOf(spec, index);
   const fill = fillOf(spec, index);
@@ -712,14 +746,8 @@ function lineBody(spec: ChartSpec, laid: Laid, index: number): SVGTemplateResult
           : nothing
       }${thresholdRuns(spec, laid, index, { line, forecast, lineClass: 'curve-line' })}`;
   }
-  const xs = (pts as ReadonlyArray<Pt | null>).map((p) => p?.[0] ?? laid.left);
-  const band =
-    fill === 'band' && series.band
-      ? bandPath(
-          series.band.low.map((v, i): Pt => [xs[i] ?? laid.left, yOf(v, scale, laid.box)]),
-          series.band.high.map((v, i): Pt => [xs[i] ?? laid.left, yOf(v, scale, laid.box)]),
-        )
-      : '';
+  // over columns its band stands behind them: the columns' drawing draws it
+  const band = spec.combined ? '' : bandOf(spec, laid, index);
   const filled = fill === 'gradient' || fill === 'flat';
   const area = filled ? areaPath(past, curve, laid.box.bottom) : '';
   const blurId = style.glow.kind === 'blur' ? `${spec.id}-blur-${index}` : undefined;
@@ -731,7 +759,7 @@ function lineBody(spec: ChartSpec, laid: Laid, index: number): SVGTemplateResult
         ? svg`<path class="fc-area fc-area--flat" d=${area} />`
         : nothing
   }${
-    style.glow.kind !== 'none' && line
+    style.glow.kind !== 'none' && line && !spec.combined
       ? svg`${
           blurId
             ? svg`<defs><filter id=${blurId} x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="3" /></filter></defs>`
@@ -769,7 +797,8 @@ export function drawChart(spec: ChartSpec): TemplateResult {
   const laid = layout(spec, spec.cursor);
   const clip = `${spec.id}-clip`;
   const scrubbed = given(spec.cursor);
-  const several = spec.series.length > 1;
+  // a line over columns is one of several, never a lone one
+  const several = spec.series.length > 1 || spec.combined === true;
   // where each line is read: at the cursor, or at rest on the end of what has happened
   const at = scrubbed ? laid.cursorX : laid.restX;
   const ys = laid.bars ? [] : laid.points.map((pts, i) => yAt(pts, curveOf(spec, i), at));
@@ -785,6 +814,7 @@ export function drawChart(spec: ChartSpec): TemplateResult {
         stacked: style.preset === 'columns',
         caps: style.caps,
         least: 2,
+        ...(spec.combined ? { share: COMBINED } : {}),
       })
     : [];
   // now: a hairline over the plot, the knob on the first line where the style has one (and the line's end under it)
@@ -794,8 +824,9 @@ export function drawChart(spec: ChartSpec): TemplateResult {
   const knobAtNow = !scrubbed && style.now === 'knob' && nowY !== null;
   // the cursor hangs from the highest mark: under a lone dot (its stroke is the card's), from the marks of several
   const cursorTop = marked.length ? Math.min(...marked) + (several ? 0 : 7) : laid.box.top;
-  const cursor =
-    style.cursor === 'dashed' && !laid.bars
+  const cursor = spec.combined
+    ? nothing
+    : style.cursor === 'dashed' && !laid.bars
       ? cursorLine(laid.cursorX, Math.max(laid.box.top, cursorTop), frame.height, 'dashed')
       : scrubbed && style.cursor !== 'none'
         ? cursorLine(at, laid.box.top - 8, laid.box.bottom, 'hairline')
@@ -866,8 +897,22 @@ export function drawChart(spec: ChartSpec): TemplateResult {
   // line's group under its dot, before the groups of several (1.10's order, both)
   const clipped = (content: unknown): SVGTemplateResult =>
     svg`<g clip-path=${`url(#${clip})`}>${content}</g>`;
+  // the bands of the lines over the columns, behind them
+  const lines = spec.lines;
+  const under = lines ? layout(lines, null) : null;
   const layers = laid.bars
-    ? clipped(barsBody(spec, laid, drawn))
+    ? clipped(
+        svg`${
+          lines && under
+            ? lines.series.map((_s, index) => {
+                const band = bandOf(lines, under, index);
+                return band
+                  ? group(lines, index, svg`<path class="fc-band" d=${band} />`)
+                  : nothing;
+              })
+            : nothing
+        }${barsBody(spec, laid, drawn)}`,
+      )
     : spec.series.map((_s, index) => {
         const body = lineBody(spec, laid, index);
         const marks = marksOf(index, ys[index] ?? null);
@@ -881,7 +926,7 @@ export function drawChart(spec: ChartSpec): TemplateResult {
   if (knobAtNow && nowX !== null && nowY !== null)
     knobs.push(knob(nowX, nowY, paintOf(spec, 0), spec.series[0]?.accent));
   return html`<svg
-      class="fv-curve fc-chart ${style.preset === 'classic' ? '' : `fc-chart--${style.preset}`} ${style.animate ? '' : 'is-still'} ${spec.className ?? ''}"
+      class="fv-curve fc-chart ${style.preset === 'classic' ? '' : `fc-chart--${style.preset}`} ${style.animate ? '' : 'is-still'} ${spec.combined ? 'fc-combined ' : ''}${spec.className ?? ''}"
       width=${frame.width}
       height=${frame.height}
       viewBox="0 0 ${frame.width} ${frame.height}"

@@ -89,11 +89,14 @@ readouts: true # a readout each over the chart, in place of the legend
   own lowest and highest.
 - A line of statistics by the `period` (a day, a week, a month) stands each period's own figure in its middle, over
   its column, and reads the period under the pointer.
+- Under a line, columns are drawn in a softer tone of their colour and the one read lights up; the line over them has
+  no fill and never curves past its points, and a band stands behind them. Two series of columns stand side by side
+  (the `columns` style stacks them).
 - `thresholds` on a series are written in its own unit and take the card's place for it.
 
 ![A room's temperature beside its heating as a strip, its lowest and highest said on a line over the legend, in light and dark](../images/1.27/chart-268.webp)
 
-![Thirty days of use as columns with a line of the same statistics over them, each day's point over its column, read at the day under the pointer, in light and dark](../images/1.27/chart-273.webp)
+![Thirty days of use as soft columns with a line of the same statistics over them, each day's point over its column, the day under the pointer lit, in light and dark](../images/1.27/chart-273.webp)
 
 ### Window
 

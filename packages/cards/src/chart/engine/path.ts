@@ -2,17 +2,66 @@ import type { Curve } from './model.js';
 
 /**
  * The paths a chart's lines are made of, pure: one Catmull-Rom (tension 1/6, as every curve of the house has been
- * drawn since 1.0), straight joins, steps that hold a value across its slot, the area under a line and the band a
- * summary moved in, every coordinate written to two decimals. A gap in the readings breaks the line: a new `M`.
+ * drawn since 1.0), a monotone curve, straight joins, steps that hold a value across its slot, the area under a line
+ * and the band a summary moved in, every coordinate written to two decimals. A gap in the readings breaks the line: a
+ * new `M`.
  */
 
 /** A point of the plot in px, or a gap. */
 export type Pt = readonly [x: number, y: number];
 
+/**
+ * How a path joins its points: a line's curve, or `monotone`, smooth but never past the points it joins (no bulge over
+ * a peak, no dip under a trough): a line over columns, whose points are what the columns read.
+ */
+export type Join = Curve | 'monotone';
+
 const px = (n: number): string => n.toFixed(2);
 
+/**
+ * A monotone curve's slope at each of its points (Steffen's): flat where the line turns, else no steeper than either
+ * side allows, so no stretch of it rises above or sinks below both its ends; an end's is its stretch's own.
+ */
+function slopes(points: readonly Pt[]): number[] {
+  const rise = points.slice(1).map((p, i) => {
+    const q = points[i] as Pt;
+    return (p[1] - q[1]) / (p[0] - q[0] || 1);
+  });
+  return points.map((p, i) => {
+    const a = rise[i - 1] ?? (rise[i] as number);
+    const b = rise[i] ?? a;
+    if (a * b <= 0) return 0;
+    const h0 = p[0] - (points[i - 1] ?? p)[0];
+    const h1 = (points[i + 1] ?? p)[0] - p[0];
+    const mean = (a * h1 + b * h0) / (h0 + h1 || 1);
+    return Math.sign(a) * Math.min(2 * Math.abs(a), 2 * Math.abs(b), Math.abs(mean));
+  });
+}
+
+/**
+ * The control points of a smooth run's segment from its point `i`: Catmull-Rom's, or a monotone curve's from its
+ * slopes (`m`), a third of the way in from each end.
+ */
+function controls(points: readonly Pt[], i: number, m?: readonly number[]): readonly [Pt, Pt] {
+  const p1 = points[i] as Pt;
+  const p2 = points[i + 1] as Pt;
+  if (m) {
+    const third = (p2[0] - p1[0]) / 3;
+    return [
+      [p1[0] + third, p1[1] + (m[i] as number) * third],
+      [p2[0] - third, p2[1] - (m[i + 1] as number) * third],
+    ];
+  }
+  const p0 = points[i - 1] ?? p1;
+  const p3 = points[i + 2] ?? p2;
+  return [
+    [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6],
+    [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6],
+  ];
+}
+
 /** The points of a run (between gaps) as one open path. */
-function runPath(points: readonly Pt[], curve: Curve): string {
+function runPath(points: readonly Pt[], curve: Join): string {
   const [first] = points;
   if (!first) return '';
   let d = `M${px(first[0])},${px(first[1])}`;
@@ -24,13 +73,10 @@ function runPath(points: readonly Pt[], curve: Curve): string {
     for (const [x, y] of points.slice(1)) d += ` L${px(x)},${px(y)}`;
     return d;
   }
+  const m = curve === 'monotone' ? slopes(points) : undefined;
   for (let i = 0; i < points.length - 1; i++) {
-    const p0 = points[i - 1] ?? (points[i] as Pt);
-    const p1 = points[i] as Pt;
+    const [c1, c2] = controls(points, i, m);
     const p2 = points[i + 1] as Pt;
-    const p3 = points[i + 2] ?? p2;
-    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6] as const;
-    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6] as const;
     d += ` C${px(c1[0])},${px(c1[1])} ${px(c2[0])},${px(c2[1])} ${px(p2[0])},${px(p2[1])}`;
   }
   return d;
@@ -52,7 +98,7 @@ export function runsOf(points: ReadonlyArray<Pt | null>): Array<{ at: number; po
  * The line through the points: a run of two or more readings draws, a gap starts a new one, a lone reading between
  * gaps draws nothing (a dot is its card's to place). Fewer than two readings in all is no line at all.
  */
-export function linePath(points: ReadonlyArray<Pt | null>, curve: Curve): string {
+export function linePath(points: ReadonlyArray<Pt | null>, curve: Join): string {
   return runsOf(points)
     .filter((run) => run.points.length > 1)
     .map((run) => runPath(run.points, curve))
@@ -70,7 +116,7 @@ const short = (n: number): string => String(Number(n.toFixed(2)));
  */
 export function areaPath(
   points: ReadonlyArray<Pt | null>,
-  curve: Curve,
+  curve: Join,
   floor: number,
   written = px(floor),
 ): string {
@@ -107,7 +153,7 @@ const bez = (a: number, b: number, c: number, e: number, t: number): number => {
  * reads this, never the raw series — the line is drawn from samples, and a dot placed on a value the line does not
  * pass through hangs off it. Null in a gap, past the ends, or where there is no line.
  */
-export function yAt(points: ReadonlyArray<Pt | null>, curve: Curve, x: number): number | null {
+export function yAt(points: ReadonlyArray<Pt | null>, curve: Join, x: number): number | null {
   const run = runsOf(points).find(
     (r) =>
       r.points.length > 1 &&
@@ -125,12 +171,7 @@ export function yAt(points: ReadonlyArray<Pt | null>, curve: Curve, x: number): 
   const width = p2[0] - p1[0] || 1;
   if (curve === 'straight') return p1[1] + ((p2[1] - p1[1]) * (x - p1[0])) / width;
   // the segment's control points, as linePath builds them
-  const p0 = pts[i - 1] ?? p1;
-  const p3 = pts[i + 2] ?? p2;
-  const cx1 = p1[0] + (p2[0] - p0[0]) / 6;
-  const cx2 = p2[0] - (p3[0] - p1[0]) / 6;
-  const cy1 = p1[1] + (p2[1] - p0[1]) / 6;
-  const cy2 = p2[1] - (p3[1] - p1[1]) / 6;
+  const [[cx1, cy1], [cx2, cy2]] = controls(pts, i, curve === 'monotone' ? slopes(pts) : undefined);
   // x moves with t nearly linearly on evenly spaced samples: four Newton passes land on it
   let t = (x - p1[0]) / width;
   for (let pass = 0; pass < 4; pass++) {
@@ -151,7 +192,7 @@ export function yAt(points: ReadonlyArray<Pt | null>, curve: Curve, x: number): 
 export function splitAt(
   points: ReadonlyArray<Pt | null>,
   index: number,
-  curve: Curve,
+  curve: Join,
 ): { readonly past: Array<Pt | null>; readonly future: Array<Pt | null> } {
   // a step's points end on the last slot's end, one past its last reading
   const last = points.length - (curve === 'step' ? 2 : 1);

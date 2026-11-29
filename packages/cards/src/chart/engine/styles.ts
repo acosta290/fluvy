@@ -226,6 +226,19 @@ export const chartStyles = css`
   .fc-bar--sofar {
     fill-opacity: 0.42;
   }
+  /* columns under lines (combined): their ink softened into the card, solid (a band behind them never shows through),
+     so the line over them reads first, the one so far softer; the ones the style lights whole, and the one read in its
+     ink whatever the style quiets */
+  .fc-combined .fc-bar:not(.fc-bar--quiet, .fc-bar--hollow, .is-lit) {
+    fill: color-mix(in srgb, var(--tone-ink, var(--fluvy-accent)) 38%, var(--fluvy-card));
+    fill-opacity: 1;
+  }
+  .fc-combined .fc-bar--sofar:not(.is-lit) {
+    fill: color-mix(in srgb, var(--tone-ink, var(--fluvy-accent)) 20%, var(--fluvy-card));
+  }
+  .fc-combined .fc-bar.is-read {
+    fill: var(--tone-ink, var(--fluvy-accent));
+  }
   .fc-bar-a {
     stop-color: var(--tone-ink, var(--fluvy-accent));
     stop-opacity: 0.6;

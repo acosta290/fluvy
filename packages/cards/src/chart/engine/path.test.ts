@@ -20,6 +20,32 @@ describe('a line', () => {
     expect(linePath(points, 'step')).toBe('M0.00,50.00 H50.00 V0.00 H100.00 V50.00');
   });
 
+  it('joins them monotone where asked: through each point, flat where it turns, never past a point it joins', () => {
+    const peak: Pt[] = [
+      [0, 50],
+      [50, 0],
+      [100, 50],
+    ];
+    expect(linePath(peak, 'monotone')).toBe(
+      'M0.00,50.00 C16.67,33.33 33.33,0.00 50.00,0.00 C66.67,0.00 83.33,33.33 100.00,50.00',
+    );
+    // two days alike between two lower ones: Catmull-Rom bulges over them, the monotone curve holds them level
+    const plateau: Pt[] = [
+      [0, 40],
+      [50, 0],
+      [100, 0],
+      [150, 40],
+    ];
+    expect(linePath(plateau, 'smooth')).toContain('C66.67,-6.67 83.33,-6.67 100.00,0.00');
+    expect(linePath(plateau, 'monotone')).toContain('C66.67,0.00 83.33,0.00 100.00,0.00');
+    for (let x = 0; x <= 150; x += 5) {
+      const y = yAt(plateau, 'monotone', x) as number;
+      expect(y).toBeGreaterThanOrEqual(0);
+      expect(y).toBeLessThanOrEqual(40);
+    }
+    expect(yAt(plateau, 'monotone', 75)).toBe(0);
+  });
+
   it('breaks at a gap (a new M), draws nothing for a lone reading between gaps, nothing for one reading', () => {
     expect(linePath(plot([1, 2, null, 4, 5]), 'straight')).toBe(
       'M0.00,45.00 L30.00,40.00 M90.00,30.00 L120.00,25.00',

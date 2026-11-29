@@ -2237,7 +2237,8 @@ counter, power, energy, rain, a price, a battery); a temperature, a humidity or 
 may lay its own nice scale and hand it over (`ChartSpec.ticks`: the Energy usage card's, which hugs its stacks).
 **Bars** stand for what adds up (a counter, energy, power, rain, gas, water, a price — never a measurement of a
 state): a window reads in at most 24 of them (an hour each over a day), each a slot's mean, or what a counter gained
-in it. A bar is 40 % of its slot, 2–40 wide, corners min(4, w/2). A `null` reading breaks the line.
+in it. A bar is 40 % of its slot, 2–40 wide, corners min(4, w/2) (under a line 60 %; several side by side share 70 %,
+§ Chart → Columns and lines together). A `null` reading breaks the line.
 
 **Clipping and what stands proud.** Every line, area, copy and bar is clipped to the plot (after the scale's column,
 the line's half width either side for its round caps). Only the dot, Fluvy's knob and the bubble stand proud of it,
@@ -2409,6 +2410,29 @@ forecast. It is the engine's (§ Charts) in its house's style or its own.
   columns, a line of 2 in the text's ink at 24 % behind a line; the scale reaches it.
 - Its chunk is its own (`chart-card`, beside the engine's `chart`): every page carries only its tag and height
   (`chart-family.ts`).
+
+### Columns and lines together (1.27, #273)
+
+Where a line stands over columns, the columns are the ground and the line the figure (`ChartSpec.combined`, both
+drawings told), in every style.
+
+- **The columns** take 60 % of their slot (a lone series' 40 %), rounded as the house's bars, in their colour mixed
+  38 % into the card's (20 % for the period still running): solid, so a band behind them never shows through and a
+  see-through card keeps them whole. The ones the style lights keep their ink (the soft style's highest, the step
+  style's lowest and highest), and the column read is lit in its ink whatever the style quiets: it is the cursor, and
+  no line is drawn across the plot. No bar's value is written over every column: only over the ones a style lights.
+- **The line** has no fill nor soft copy of the style's (a series' own `fill`, and `kind: area`, keep theirs). A smooth
+  one is monotone (Steffen's slopes): through each point, flat where it turns, never past the two points a stretch
+  joins, so it never bulges over a peak no column reaches; its points stand on the columns' middles. A line's band
+  stands behind the columns (the columns' drawing draws it). A line over columns is one of several: it marks no lone
+  line's lowest and highest in the ok and danger tones.
+- **The keys.** In the readouts a series drawn in columns is keyed by a column (6 × 10, its top round), a line by its
+  line.
+- **Two kinds of columns** stand side by side in their slot, a lane a series in the series' order, across 70 % of it,
+  2 apart; the `columns` style stacks them, each unit's stack in a lane of its own.
+- Seen and set aside (2026-11-30): the columns fading to the floor under a ring of the card round the line. The fade
+  takes away a column's foot, where its value starts, and the ring cuts the columns and paints the card's colour over a
+  see-through card.
 
 ### A series of states (1.23, #228)
 

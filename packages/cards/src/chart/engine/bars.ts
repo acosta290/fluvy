@@ -1,21 +1,21 @@
 /**
  * Bars and columns, pure: a bar in its slot (40 % of it, 2 to 40 wide, corners of 4 at most), a bar as a path
- * rounded at one end or both, the columns of one or several series stacked on a zero line, and how many of a
- * row's date labels hold.
+ * rounded at one end or both, the columns of one or several series stacked on a zero line or side by side, and how
+ * many of a row's date labels hold.
  */
 
 export interface BarGeometry {
   /** A bar's slot: the plot's width over the count. */
   readonly slot: number;
-  /** The bar in its slot: 40 % of it, never under 2 nor over 40, on whole pixels. */
+  /** The bar in its slot: its share of it (40 %), never under 2 nor over 40, on whole pixels. */
   readonly bar: number;
   /** The rounded end's corners: 4, or half the bar when it is thinner. */
   readonly radius: number;
 }
 
-export function barGeometry(count: number, width: number): BarGeometry {
+export function barGeometry(count: number, width: number, share = 0.4): BarGeometry {
   const slot = count > 0 ? width / count : width;
-  const bar = Math.max(2, Math.min(40, Math.round(slot * 0.4)));
+  const bar = Math.max(2, Math.min(40, Math.round(slot * share)));
   return { slot, bar, radius: Math.min(4, bar / 2) };
 }
 
@@ -79,20 +79,37 @@ export interface ColumnsOptions {
   readonly caps?: 'top' | 'both';
   /** A bar's least height when its value is not zero: a trickle still reads as a bar. */
   readonly least?: number;
+  /** The share of its slot a lone column takes (`barGeometry`'s 40 % where none is given). */
+  readonly share?: number;
 }
+
+/** The gap between two columns side by side in a slot. */
+const BESIDE = 2;
 
 /**
  * The columns of a chart: one bar per slot for one series; for several, their segments stacked by sign on the zero
- * line (every rise on the rises, every fall on the falls) — each unit's on its own (`stack`) — only the outermost
- * segment of each sign rounded, so the column reads as one bar of parts. A slot with nothing in it draws nothing.
+ * line (every rise on the rises, every fall on the falls), only the outermost segment of each sign rounded, so the
+ * column reads as one bar of parts. A stack of each unit (`stack`), or each series where they are not stacked, stands
+ * in a lane of its own beside the others, the slot's columns side by side across 70 % of it, 2 apart, in the series'
+ * order. A slot with nothing in it draws nothing.
  */
 export function columns(o: ColumnsOptions): Column[] {
-  const geometry = barGeometry(o.count, o.width);
+  const geometry = barGeometry(o.count, o.width, o.share);
   const out: Column[] = [];
   const least = o.least ?? 0;
   const stackOf = (part: { readonly series: number }): string | undefined => o.stack?.(part.series);
+  const laneOf = (series: number): string | number | undefined =>
+    o.stacked === false ? series : o.stack?.(series);
+  const lanes = [...new Set(o.series.map((_values, series) => laneOf(series)))];
+  const many = lanes.length;
+  const bar =
+    many > 1
+      ? Math.max(2, Math.min(40, Math.round((geometry.slot * 0.7 - BESIDE * (many - 1)) / many)))
+      : geometry.bar;
+  const radius = Math.min(4, bar / 2);
+  const group = many * bar + BESIDE * (many - 1);
   for (let slot = 0; slot < o.count; slot++) {
-    const x = o.left + slot * geometry.slot + (geometry.slot - geometry.bar) / 2;
+    const start = o.left + slot * geometry.slot + (geometry.slot - group) / 2;
     const parts: Array<{ series: number; value: number }> = [];
     o.series.forEach((values, series) => {
       const value = values[slot];
@@ -122,10 +139,11 @@ export function columns(o: ColumnsOptions): Column[] {
             : sign > 0
               ? 'top'
               : 'bottom';
+        const x = start + lanes.indexOf(laneOf(part.series)) * (bar + BESIDE);
         const d =
           outer || o.caps === 'both'
-            ? barPath(x, y, geometry.bar, height, geometry.radius, rounded)
-            : barPath(x, y, geometry.bar, height, 0, 'top');
+            ? barPath(x, y, bar, height, radius, rounded)
+            : barPath(x, y, bar, height, 0, 'top');
         out.push({
           d,
           series: part.series,
@@ -133,7 +151,7 @@ export function columns(o: ColumnsOptions): Column[] {
           value: part.value,
           x,
           y,
-          width: geometry.bar,
+          width: bar,
           height,
           sign,
           outer,

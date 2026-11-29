@@ -2491,7 +2491,18 @@ describe('a statistic as columns and as a line (#273, reported by alcohol)', () 
       .forEach(([, y], i) => expect(Math.abs(y - (tops[i] as number))).toBeLessThan(0.2));
   });
 
-  it('reads the day under the hairline in both, its left quarter, its middle and its right quarter alike, and today so far', async () => {
+  it('keys the columns’ readout with a column and the line’s with its line, both drawings told they stand together', async () => {
+    const card = await reporter();
+    expect(
+      [...root(card).querySelectorAll('.ch-reads .am-key')].map((key) =>
+        key.classList.contains('is-bar'),
+      ),
+    ).toEqual([true, false]);
+    const svgs = [...root(card).querySelectorAll('svg.fc-chart')];
+    expect(svgs.map((svg) => svg.classList.contains('fc-combined'))).toEqual([true, true]);
+  });
+
+  it('reads the day under the pointer in both, its left quarter, its middle and its right quarter alike, and today so far', async () => {
     const card = await reporter();
     const { count } = plotOf(card);
     const figure = (date: string): string => `${MEASURED[date]?.toFixed(3)}m³`;
@@ -2515,7 +2526,7 @@ describe('a statistic as columns and as a line (#273, reported by alcohol)', () 
     expect(texts(card, '.ch-when')).toEqual(['Now']);
   });
 
-  it('puts the hairline under the pointer, past the scale’s column: the column the pointer is over is the one read', async () => {
+  it('lights the column under the pointer, past the scale’s column: the column the pointer is over is the one read', async () => {
     const card = await reporter();
     const { left, count, slot, width } = plotOf(card);
     expect(left).toBeGreaterThan(0);
@@ -2536,11 +2547,15 @@ describe('a statistic as columns and as a line (#273, reported by alcohol)', () 
         `${MEASURED[date]?.toFixed(3)}m³`,
         `${MEASURED[date]?.toFixed(3)}m³`,
       ]);
-      // the hairline stands on the column's middle, under the pointer
-      const cursor = root(card).querySelector(
-        'svg.fc-chart .fc-cursor, svg.fc-chart .curve-cursor',
-      );
-      expect(Number(cursor?.getAttribute('x1'))).toBeCloseTo(at, 1);
+      // the column lit is the one under the pointer, its middle there: under a line it is the chart's cursor, no
+      // hairline over it
+      const lit = root(card).querySelectorAll('svg.fc-chart .fc-bar.is-read');
+      expect(lit).toHaveLength(1);
+      const x = Number(lit[0]?.getAttribute('d')?.match(/^M([\d.]+)/)?.[1]);
+      expect(x + Math.round(slot * 0.6) / 2).toBeCloseTo(at, 0);
+      expect(
+        root(card).querySelector('svg.fc-chart .fc-cursor, svg.fc-chart .curve-cursor'),
+      ).toBeNull();
     }
     // over the scale's column, the plot's start
     const first = `${changeOf(TODAY - (count - 1) * DAY).toFixed(3)}m³`;

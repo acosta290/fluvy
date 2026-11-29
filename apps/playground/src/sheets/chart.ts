@@ -23,7 +23,9 @@ if (!customElements.get('fluvy-chart-card'))
  * where the readouts give way to the legend's lines; out of reach; and the supply read every half minute, a surge and
  * a sag of half a minute each that the line's points average away, said by the figures of its lowest and highest.
  * And #273: the house's electricity a day from the recorder's statistics, as columns and as a line (the reporter's
- * card), beside the outside's mean of the day, and ninety days of it by the week.
+ * card), beside the outside's mean of the day, and ninety days of it by the week; a line over columns in each style, two
+ * weeks of what the house used beside what its panels made as two kinds of columns, and its days under the outside's
+ * band.
  */
 
 const QUARTER = 15 * 60_000;
@@ -279,11 +281,20 @@ const outside = (t: number): number =>
     (12.4 - 6.8 * wintry(t) + 1.8 * Math.sin(t / (1.3 * 8.64e7)) + 1.2 * (jitter(t * 3) - 0.5)) *
       10,
   ) / 10;
+/** What the panels made a day (kWh): a sunny September day's 10 or so, less on a grey one; today's sun has set. */
+const solar = (t: number): number =>
+  Math.round((6 - 9 * wintry(t)) * (0.45 + 0.55 * jitter(t * 7)) * 100) / 100;
 /** Each day's figure, by statistic id. */
 const DAILY: Readonly<Record<string, (t: number) => number>> = {
   'sensor.ch_electricity_used': electricity,
+  'sensor.ch_solar_produced': solar,
   'sensor.ch_outside_temperature': outside,
 };
+/** A day's swing about its mean outside (°C): the night's low under it, the afternoon's high over it. */
+const swing = (t: number): readonly [number, number] => [
+  2.6 + 2 * jitter(t * 5),
+  3.4 + 2.2 * jitter(t * 11),
+];
 
 /** Where the bucket of `period` that holds a day starts and ends (Home Assistant's weeks start on Monday). */
 const bucketOf = (t: number, period: string): readonly [number, number] => {
@@ -298,8 +309,9 @@ const bucketOf = (t: number, period: string): readonly [number, number] => {
 };
 
 /**
- * What the recorder keeps of the meter and the outside by the day, the week or the month (`DAILY`), up to today so
- * far: a meter's `change` added up, a measurement's `mean` the days' (their lowest and highest with it).
+ * What the recorder keeps of the meters and the outside by the day, the week or the month (`DAILY`), up to today so
+ * far: a meter's `change` added up, a measurement's `mean` the days' (their lowest and highest with it, each day's
+ * swing about its mean).
  */
 const dailyStatistics = (message: Record<string, unknown>): unknown => {
   const period = String(message['period'] ?? 'hour');
@@ -314,22 +326,24 @@ const dailyStatistics = (message: Record<string, unknown>): unknown => {
       const buckets = new Map<number, number[]>();
       for (const t of days) {
         const [start] = bucketOf(t, period);
-        if (t >= from && t < to) buckets.set(start, [...(buckets.get(start) ?? []), figure(t)]);
+        if (t >= from && t < to) buckets.set(start, [...(buckets.get(start) ?? []), t]);
       }
-      const meter = id === 'sensor.ch_electricity_used';
+      const meter = id !== 'sensor.ch_outside_temperature';
       return [
         id,
-        [...buckets].map(([start, figures]) => {
+        [...buckets].map(([start, ts]) => {
+          const figures = ts.map(figure);
           const sum = figures.reduce((total, v) => total + v, 0);
+          const tenth = (v: number): number => Math.round(v * 10) / 10;
           return {
             start,
             end: bucketOf(start, period)[1],
             ...(meter
               ? { change: Math.round(sum * 100) / 100 }
               : {
-                  mean: Math.round((sum / figures.length) * 10) / 10,
-                  min: Math.min(...figures),
-                  max: Math.max(...figures),
+                  mean: tenth(sum / figures.length),
+                  min: tenth(Math.min(...ts.map((t) => figure(t) - swing(t)[0]))),
+                  max: tenth(Math.max(...ts.map((t) => figure(t) + swing(t)[1]))),
                 }),
           };
         }),
@@ -488,6 +502,28 @@ const DAYS_AND_WEATHER = card({
   chart: 'soft',
   readouts: true,
 });
+/** Two weeks of what the house used beside what its panels made: two columns a day, each series its own. */
+const USED_AND_MADE = card({
+  title: 'Used and made',
+  icon: 'bolt',
+  series: [
+    byDay('sensor.ch_electricity_used', { stat: 'change', kind: 'columns', name: 'Used' }),
+    byDay('sensor.ch_solar_produced', { stat: 'change', kind: 'columns', name: 'Solar' }),
+  ],
+  span: '14d',
+  readouts: true,
+});
+/** The house's days under the outside's: kWh as columns, the day's mean in the band of its lowest and highest. */
+const DAYS_UNDER_BAND = card({
+  title: 'Electricity and weather',
+  icon: 'bolt',
+  series: [
+    byDay('sensor.ch_electricity_used', { stat: 'change', kind: 'columns', name: 'Used' }),
+    byDay('sensor.ch_outside_temperature', { stat: 'mean', kind: 'band', name: 'Outside' }),
+  ],
+  span: '14d',
+  readouts: true,
+});
 /** Ninety days of the meter by the week: a point a week, each in its week's middle. */
 const BY_WEEK = card({
   title: 'Electricity by the week',
@@ -586,6 +622,11 @@ export const sheet: SheetSpec = {
       state_class: 'total_increasing',
     }),
     sensor('sensor.ch_outside_temperature', '13.8', 'Outside temperature', TEMPERATURE),
+    sensor('sensor.ch_solar_produced', '4210.37', 'Solar produced', {
+      unit_of_measurement: 'kWh',
+      device_class: 'energy',
+      state_class: 'total_increasing',
+    }),
   ],
   history: {
     'sensor.ch_living_temperature': LIVING,
@@ -924,5 +965,19 @@ export const sheet: SheetSpec = {
         }),
       ],
     },
+    // columns with a line over them, in the house's styles: the columns quiet in their tone, the read one lit, the line
+    // over them bare and honest to its points; two kinds of columns side by side; columns under a band
+    {
+      title: 'Chart · a line over columns in each style',
+      width: 360,
+      cards: [
+        { ...DAYS_AND_WEATHER, chart: 'classic' },
+        DAYS_AND_WEATHER,
+        { ...DAYS_AND_WEATHER, chart: 'glow' },
+        { ...DAYS_AND_WEATHER, chart: 'step' },
+      ],
+    },
+    { title: 'Chart · two kinds of columns', width: 360, cards: [USED_AND_MADE] },
+    { title: 'Chart · columns under a band', width: 360, cards: [DAYS_UNDER_BAND] },
   ],
 };

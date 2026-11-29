@@ -269,6 +269,123 @@ describe('bars', () => {
     const given = { min: -2, max: 4, step: 2, ticks: [-2, 0, 2, 4], decimals: 0 };
     expect(plotOf({ ...columns, ticks: given }).ticks).toBe(given);
   });
+
+  it('stand side by side where they are not stacked, a lane a series in the order of the series', () => {
+    const drawing = host(
+      drawChart(
+        spec('classic', { series: [{ values: [4, 2] }, { values: [3, 5] }], kind: 'bars' }),
+      ),
+    );
+    const xs = [...drawing.querySelectorAll('.fc-bar')].map((bar) =>
+      Number(bar.getAttribute('d')?.match(/^M([\d.]+)/)?.[1]),
+    );
+    // two slots of 160: two columns across 70 % of each (40 at the most), 2 apart, centred in it
+    expect(xs).toEqual([breadth(0, 0), breadth(0, 1), breadth(1, 0), breadth(1, 1)]);
+  });
+});
+
+/** Where a column of two side by side starts: in slot `slot` of two across 320, in lane `lane`. */
+const breadth = (slot: number, lane: number): number => {
+  const bar = Math.min(40, Math.round((160 * 0.7 - 2) / 2));
+  return Math.round((slot * 160 + (160 - (2 * bar + 2)) / 2 + lane * (bar + 2)) * 10) / 10;
+};
+
+describe('columns with lines over them (combined, #273)', () => {
+  const USED = [9.8, 12.6, 7.1, 8.4, 13.3, 9.9];
+  const OUTSIDE = [14.2, 9.1, 6.3, 11.8, 12.4, 8.2];
+  const both = (preset: Parameters<typeof resolveStyle>[0], cursor?: number) => {
+    const style = resolveStyle(preset, {}, caps);
+    const lines: ChartSpec = {
+      frame,
+      series: [
+        {
+          values: OUTSIDE,
+          fill: 'band',
+          band: { low: OUTSIDE.map((v) => v - 3), high: OUTSIDE.map((v) => v + 3) },
+        },
+      ],
+      style,
+      kind: 'line',
+      combined: true,
+      scale: { min: 0, max: 15 },
+      id: 'o',
+      ...(cursor === undefined ? {} : { cursor }),
+    };
+    const columns: ChartSpec = {
+      ...spec(preset, { series: [{ values: USED }], kind: 'bars', combined: true, lines }),
+      ...(cursor === undefined ? {} : { cursor }),
+    };
+    return { columns, lines };
+  };
+
+  it.each(['classic', 'soft', 'glow', 'minimal'] as const)(
+    '%s: the columns flat and wider, the lines bare and monotone, no cursor line, the read column lit',
+    (preset) => {
+      const { columns, lines } = both(preset, 0.42);
+      const under = host(drawChart(columns));
+      expect(under.querySelector('svg')?.classList.contains('fc-combined')).toBe(true);
+      // flat (no gradient), 60 % of their slot, the one under the cursor lit
+      expect(under.querySelector('linearGradient')).toBeNull();
+      const read = [...under.querySelectorAll('.fc-bar')].map((bar) =>
+        bar.classList.contains('is-read'),
+      );
+      expect(read).toEqual([false, false, true, false, false, false]);
+      const x = Number(
+        under
+          .querySelector('.fc-bar')
+          ?.getAttribute('d')
+          ?.match(/^M([\d.]+)/)?.[1],
+      );
+      expect(x).toBeCloseTo((320 / 6 - Math.round((320 / 6) * 0.6)) / 2, 1);
+      expect(under.querySelector('.fc-cursor, .curve-cursor')).toBeNull();
+      // the lines: no fill of the style's, no soft copy, no cursor line, their band behind the columns instead
+      const over = host(drawChart({ ...lines, style: { ...lines.style, fill: 'gradient' } }));
+      expect(over.querySelector('.fc-area, .curve-area, .fc-glow, .fc-band')).toBeNull();
+      expect(over.querySelector('.fc-cursor, .curve-cursor')).toBeNull();
+      const band = under.querySelector('.fc-band');
+      expect(band).not.toBeNull();
+      expect(
+        (band as Element).compareDocumentPosition(under.querySelector('.fc-bar') as Element) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    },
+  );
+
+  it('draws a smooth line monotone: through its points, never past them', () => {
+    const { lines } = both('classic');
+    const d = host(drawChart(lines)).querySelector('.fc-line')?.getAttribute('d') ?? '';
+    // the start, then each segment's two control points and its end
+    const ys = [...d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((m) => Number(m[2]));
+    expect(ys).toHaveLength(1 + 3 * (OUTSIDE.length - 1));
+    // every control point between its segment's ends: the curve stays between the two readings it joins
+    for (let i = 0; i < OUTSIDE.length - 1; i++) {
+      const [a, b] = [ys[3 * i] as number, ys[3 * i + 3] as number];
+      for (const c of ys.slice(1 + 3 * i, 3 + 3 * i)) {
+        expect(c).toBeGreaterThanOrEqual(Math.min(a, b) - 0.01);
+        expect(c).toBeLessThanOrEqual(Math.max(a, b) + 0.01);
+      }
+    }
+  });
+
+  it('marks no lone line’s lowest and highest on a line over columns: it is one of several', () => {
+    const { lines } = both('step');
+    expect(host(drawChart(lines)).querySelector('.curve-dot.fv-tone--ok')).toBeNull();
+  });
+
+  it('keeps the soft style’s highest whole and lights the read one in its ink whatever the style quiets', () => {
+    const { columns } = both('soft', 0.1);
+    const bars = [...host(drawChart(columns)).querySelectorAll('.fc-bar')];
+    expect(bars.map((bar) => bar.classList.contains('is-lit'))).toEqual([
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+    ]);
+    expect(bars[0]?.classList.contains('is-read')).toBe(true);
+    expect(bars[0]?.classList.contains('fc-bar--quiet')).toBe(true);
+  });
 });
 
 describe('a chart of its series’ own (the Chart card’s)', () => {
