@@ -417,7 +417,6 @@ export class FluvyEnergyUsageCard extends Card<EnergyUsageCardConfig> {
         margin-top: 16px;
         outline-offset: 2px;
         border-radius: 4px;
-        touch-action: pan-y;
         --eu-other: color-mix(in srgb, var(--fluvy-text) 62%, var(--fluvy-card));
       }
       .eu-chart > svg {

@@ -313,9 +313,6 @@ export class FluvyProductionCard extends Card<ProductionCardConfig> {
       .pr-legend {
         --ink: var(--tone-ink, var(--fluvy-state-energy-solar));
       }
-      .pr-chart {
-        touch-action: pan-y;
-      }
       /* with badge: hour, the badge's slot as wide as its widest words, the words at its end */
       .pr-badge {
         display: flex;

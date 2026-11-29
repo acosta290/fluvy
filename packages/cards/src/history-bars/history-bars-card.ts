@@ -384,7 +384,6 @@ export class FluvyHistoryBarsCard extends Card<HistoryBarsCardConfig> {
         --ink: var(--tone-ink, var(--fluvy-accent));
         position: relative;
         margin-top: 20px;
-        touch-action: pan-y;
         outline: none;
       }
       .hb-chart:focus-visible {

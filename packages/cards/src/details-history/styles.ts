@@ -42,11 +42,10 @@ export const detailsStyles = css`
     margin-top: 4px;
   }
 
-  /* the chart, read by hand: a finger on it reads it, a swipe down the dialog still scrolls */
+  /* the chart, read by hand (a finger's slide along it: the engine's sheet) */
   .dh-plot {
     position: relative;
     margin-top: 8px;
-    touch-action: pan-y;
     outline: none;
   }
   .dh-plot:focus-visible {

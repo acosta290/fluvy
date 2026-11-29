@@ -119,6 +119,12 @@ export const chartStyles = css`
   [data-read] .fc-chart ~ .fc-knob {
     animation: fv-fade var(--fv-fast) var(--fv-ease) both;
   }
+  /* every surface that reads a chart (scrub.ts marks it) keeps a finger's slide along it: a browser that may pan it
+     sideways takes the slide from the reading (pointercancel), which falls back to now; up and down the page still
+     scrolls (#166) */
+  [data-scrub] {
+    touch-action: pan-y;
+  }
   /* the forecast: dashed in the disabled ink, or the line's own, faint */
   .fc-future {
     fill: none;

@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
-import type { ReactiveControllerHost } from 'lit';
+import { html, render, type ReactiveControllerHost } from 'lit';
 import { describe, expect, it } from 'vitest';
 
-import { ScrubController } from './scrub.js';
+import { scrub, ScrubController } from './scrub.js';
+import { chartStyles } from './styles.js';
 
 /** A controller on a host that draws nothing: what the keys read is its value. */
 const reader = (snap?: (fraction: number) => number): ScrubController => {
@@ -67,5 +68,18 @@ describe('the keys that read a chart', () => {
     const scrubber = reader((fraction) => (Math.min(3, Math.floor(fraction * 4)) + 0.5) / 4);
     press(scrubber, 'ArrowLeft', { step: 1 / 4, rest: 2.5 / 4 });
     expect(scrubber.value).toBe(1.5 / 4);
+  });
+});
+
+describe('a finger on a chart', () => {
+  it('keeps its slide along every surface that reads a chart, the page only up and down', () => {
+    // the cause of 1.27's report: a surface whose card gave it no touch-action of its own (the Energy card's whole
+    // house and sources, the Chart card's plot and strips) let the browser pan it sideways, which took the finger from
+    // the reading (pointercancel) and the chart read now again. The surface says so itself, the engine's sheet says how
+    const host = document.createElement('div');
+    render(html`<div class="any-chart" ${scrub(reader())}></div>`, host);
+    expect(host.querySelector('.any-chart')?.hasAttribute('data-scrub')).toBe(true);
+    const rule = /\[data-scrub\]\s*\{([^}]*)\}/.exec(chartStyles.cssText)?.[1] ?? '';
+    expect(rule.trim()).toBe('touch-action: pan-y;');
   });
 });

@@ -201,8 +201,6 @@ export const historyStyles = css`
   .hs-plot {
     position: relative;
     margin-top: 8px;
-    /* a finger on a chart reads it; a swipe down the page still scrolls */
-    touch-action: pan-y;
   }
 
   .hs-lines:focus-visible,
@@ -365,8 +363,6 @@ export const historyStyles = css`
   .hs-lines {
     position: relative;
     margin-top: 8px;
-    /* a finger on the lines reads them; a swipe down the page still scrolls */
-    touch-action: pan-y;
   }
 
   /* the stretches are the row: the name and the state sit over them, and they take the card's whole column —

@@ -131,6 +131,8 @@ class ScrubDirective extends Directive {
     this.inset = inset;
     if (this.element !== part.element) {
       this.element = part.element;
+      // a finger that slides along the surface reads it: the page takes only a swipe up or down (the engine's sheet)
+      part.element.setAttribute('data-scrub', '');
       const move = (event: Event): void => this.controller?.move(event as PointerEvent, this.inset);
       const end = (event: Event): void => this.controller?.end(event as PointerEvent);
       for (const type of ['pointerdown', 'pointermove']) part.element.addEventListener(type, move);
@@ -146,6 +148,7 @@ class ScrubDirective extends Directive {
 
 /**
  * Makes an element a chart's scrubbing surface for `controller` (see `ScrubController`): read along its plot, after
- * the `inset` px of a scale's column where it draws one.
+ * the `inset` px of a scale's column where it draws one, and marked `data-scrub`, so that a finger sliding along it
+ * keeps reading it whatever the card's own rules say (the engine's sheet).
  */
 export const scrub = directive(ScrubDirective);
