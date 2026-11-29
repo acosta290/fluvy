@@ -110,6 +110,23 @@ show_controls: false
 show_rows: false # every part hidden: the card is the picture, its tap the card's
 ```
 
+### Its battery and its tank in any look
+
+![The same car four times, its battery on the needle's ruler, as a thin bar, as a liquid and as a ring, each card as tall](../images/1.27/vehicle-looks.webp)
+
+```yaml
+type: custom:fluvy-vehicle-card
+device: 9b2d…
+reading_style: ring # needle, bar, liquid, ring, or house (left out)
+```
+
+- Every look stands in the ruler's room: the card is as tall in each, and a plug-in hybrid's two gauges take the same
+  look, one over the other.
+- The needle and the bar say the scale's figures under them unless `reading_scale: false`; the liquid moves unless
+  `animate: false`; the ring says the figure in its middle with the range under it.
+- Left out (or `house`), the needle or the bar as Fluvy's settings say (Appearance › Sliders). 1.26's `hero: liquid`
+  and `hero: ring` still read as these looks.
+
 ### A liquid, a mini map and its parts in your own order
 
 ![A car's fuel as a liquid at 58 %, and in dark a battery as a liquid while it charges, its charge limit a line across it](../images/1.26/vehicle-liquid.webp)
@@ -119,15 +136,15 @@ show_rows: false # every part hidden: the card is the picture, its tap the card'
 ```yaml
 type: custom:fluvy-vehicle-card
 device: 9b2d…
-hero: liquid    # ruler (the default), ring, liquid
+reading_style: liquid
 map: auto       # the car's own tracker; or an entity, or a list, the car's first
 map_size: 160px # as image_size: a share of the card's width, or a height
 map_zoom: 15    # 1 to 20; without it Home Assistant fits the trackers
 sections: [head, map, hero, controls, tyres, rows]
 ```
 
-- `hero: liquid` draws the battery or the tank as the gauges' liquid, a hybrid's both: bubbles rise while the battery
-  charges, the charge limit is a line across it, and `animate: false` rests it.
+- `reading_style: liquid` draws the battery or the tank as the gauges' liquid, a hybrid's both: bubbles rise while the
+  battery charges, the charge limit is a line across it, and `animate: false` rests it.
 - The map is Home Assistant's own, with its own tiles: no key and no account, and the car's position is never sent
   anywhere to look its address up. The pill over its foot says the address the car's integration gives (a sensor named
   in `roles` as `address`), else the place's name; `show_address: false` hides it.

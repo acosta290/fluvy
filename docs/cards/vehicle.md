@@ -14,7 +14,7 @@ A car, electric, petrol, diesel or plug-in hybrid: its battery or tank, range an
 type: custom:fluvy-vehicle-card
 device: d-niro
 energy: hybrid
-hero: liquid
+reading_style: liquid
 ```
 
 The picture above, on the demo house: put your own entities in place of its.
@@ -51,7 +51,7 @@ variant: full
 #   - rows
 energy: hybrid
 # tank_size:
-hero: liquid
+reading_style: liquid
 # animate: true
 # image:
 # map:
@@ -114,10 +114,9 @@ power_decimals: auto
 | `sections` | `head`, `hero`, `controls`, `rows` | The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand. Any of `head` · `image` (Picture) · `hero` (Battery) · `controls` · `rows` · `tyres` · `map` · `quick_actions`. |
 | `energy` | `auto` | What the car runs on: its battery, its tank, or both; automatic, its tank where it has one and no battery, else its battery. `auto` · `electric` · `fuel` · `hybrid` (Plug-in hybrid). |
 | `tank_size` |  | The tank’s size, so that a car which says only how much is in it shows its level. 0 to 500. |
-| `hero` | `ruler` | Draws the battery or the tank on a ruler, as a ring, or as a liquid. `ruler` · `ring` · `liquid`. |
+| `reading_style` | `house` | Draws the battery and the tank as a needle on the ruler, a thin bar, a liquid or a ring, the card as tall in each; left out, as set for every reading. `house` · `needle` · `bar` · `liquid` · `ring`. |
+| `reading_scale` | `true` | Writes the scale’s figures under the reading; left out, it does. |
 | `animate` | `true` | Lets the liquid move, its waves and its bubbles while the battery charges; off, it rests on its first frame. |
-| `reading_style` | `house` | Draws the reading as a needle on the ruler or as a thin bar, which makes the card shorter; left out, as set for every reading. `house` · `needle` · `bar`. |
-| `reading_scale` | `true` | Writes the scale’s figures under the reading; left out, under all but a bar of the card’s own. |
 | `image` |  | A picture of the car: an address, an entity whose picture it is, or the integration’s own. |
 | `image_position` | `hero` | Where the car’s picture stands: over its battery or its tank, or in the head. `hero` (Over the battery) · `head` (The head). |
 | `image_size` |  | The picture’s size over the battery: a share of the card’s width (50%) or a height (120px), the card’s height following it. |
@@ -364,6 +363,23 @@ show_controls: false
 show_rows: false # every part hidden: the card is the picture, its tap the card's
 ```
 
+### Its battery and its tank in any look
+
+![The same car four times, its battery on the needle's ruler, as a thin bar, as a liquid and as a ring, each card as tall](../images/1.27/vehicle-looks.webp)
+
+```yaml
+type: custom:fluvy-vehicle-card
+device: 9b2d…
+reading_style: ring # needle, bar, liquid, ring, or house (left out)
+```
+
+- Every look stands in the ruler's room: the card is as tall in each, and a plug-in hybrid's two gauges take the same
+  look, one over the other.
+- The needle and the bar say the scale's figures under them unless `reading_scale: false`; the liquid moves unless
+  `animate: false`; the ring says the figure in its middle with the range under it.
+- Left out (or `house`), the needle or the bar as Fluvy's settings say (Appearance › Sliders). 1.26's `hero: liquid`
+  and `hero: ring` still read as these looks.
+
 ### A liquid, a mini map and its parts in your own order
 
 ![A car's fuel as a liquid at 58 %, and in dark a battery as a liquid while it charges, its charge limit a line across it](../images/1.26/vehicle-liquid.webp)
@@ -373,15 +389,15 @@ show_rows: false # every part hidden: the card is the picture, its tap the card'
 ```yaml
 type: custom:fluvy-vehicle-card
 device: 9b2d…
-hero: liquid    # ruler (the default), ring, liquid
+reading_style: liquid
 map: auto       # the car's own tracker; or an entity, or a list, the car's first
 map_size: 160px # as image_size: a share of the card's width, or a height
 map_zoom: 15    # 1 to 20; without it Home Assistant fits the trackers
 sections: [head, map, hero, controls, tyres, rows]
 ```
 
-- `hero: liquid` draws the battery or the tank as the gauges' liquid, a hybrid's both: bubbles rise while the battery
-  charges, the charge limit is a line across it, and `animate: false` rests it.
+- `reading_style: liquid` draws the battery or the tank as the gauges' liquid, a hybrid's both: bubbles rise while the
+  battery charges, the charge limit is a line across it, and `animate: false` rests it.
 - The map is Home Assistant's own, with its own tiles: no key and no account, and the car's position is never sent
   anywhere to look its address up. The pill over its foot says the address the car's integration gives (a sensor named
   in `roles` as `address`), else the place's name; `show_address: false` hides it.
@@ -400,6 +416,8 @@ sections: [head, map, hero, controls, tyres, rows]
 | `show_tires` | `show_tyres` |
 | `tire_decimals` | `tyre_decimals` |
 | `tire_low` | `tyre_low` |
+| `hero` | `reading_style` (some of its values) |
+| `hero` | folded into the keys above |
 | `layout` | `variant` |
 | `view` | `variant` |
 | `accent` | `color` |

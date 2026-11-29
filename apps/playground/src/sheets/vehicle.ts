@@ -1083,7 +1083,7 @@ export const sheet: SheetSpec = {
     { title: 'Hyundai · charging away from home', cards: [card('d-ioniq-5')] },
     { title: 'BMW CarData · a few entities', cards: [card('d-i4')] },
     { title: 'Out of reach', cards: [card('d-leaf')] },
-    { title: 'The battery as a ring', cards: [card('d-model-y', { hero: 'ring' })] },
+    { title: 'The battery as a ring', cards: [card('d-model-y', { reading_style: 'ring' })] },
     {
       title: 'Its picture over the battery',
       cards: [card('d-model-y', { image: PICTURE, show_rows: false })],
@@ -1233,7 +1233,7 @@ export const sheet: SheetSpec = {
         }),
       ],
     },
-    { title: 'The tank as a ring', cards: [card('d-yaris', { hero: 'ring' })] },
+    { title: 'The tank as a ring', cards: [card('d-yaris', { reading_style: 'ring' })] },
     {
       title: 'Compact · petrol and plug-in hybrid',
       cards: [
@@ -1432,33 +1432,36 @@ export const sheet: SheetSpec = {
       ],
     },
     // #256: the tank and the battery as a liquid, in the ruler's room
-    { title: 'Its tank as a liquid', cards: [haval({ hero: 'liquid', show_rows: false })] },
+    {
+      title: 'Its tank as a liquid',
+      cards: [haval({ reading_style: 'liquid', show_rows: false })],
+    },
     {
       title: 'Its battery as a liquid · charging to its limit',
-      cards: [card('d-model-y', { hero: 'liquid', show_rows: false })],
+      cards: [card('d-model-y', { reading_style: 'liquid', show_rows: false })],
     },
     {
       title: 'A plug-in hybrid · both as liquids',
-      cards: [card('d-niro', { energy: 'hybrid', hero: 'liquid', show_rows: false })],
+      cards: [card('d-niro', { energy: 'hybrid', reading_style: 'liquid', show_rows: false })],
     },
     {
       title: 'A liquid · running low',
-      cards: [card('d-208', { hero: 'liquid', show_rows: false })],
+      cards: [card('d-208', { reading_style: 'liquid', show_rows: false })],
     },
     {
       title: 'A liquid in the card’s own colour',
-      cards: [card('d-model-y', { hero: 'liquid', color: 'teal', show_rows: false })],
+      cards: [card('d-model-y', { reading_style: 'liquid', color: 'teal', show_rows: false })],
     },
     {
       title: 'A liquid · out of reach',
-      cards: [card('d-leaf', { hero: 'liquid', show_rows: false })],
+      cards: [card('d-leaf', { reading_style: 'liquid', show_rows: false })],
     },
     {
       title: 'Liquids · half a section',
       width: 360,
       cards: [
-        card('d-model-y', { hero: 'liquid', show_rows: false, cols: 6 }),
-        card('d-208', { hero: 'liquid', show_rows: false, cols: 6 }),
+        card('d-model-y', { reading_style: 'liquid', show_rows: false, cols: 6 }),
+        card('d-208', { reading_style: 'liquid', show_rows: false, cols: 6 }),
       ],
     },
     // #266: a mini map, Home Assistant's own (the playground's still plan stands in for it)
@@ -1559,13 +1562,15 @@ export const sheet: SheetSpec = {
     {
       title: 'The map first · no head',
       hass: said({ 'device_tracker.haval_h6_location': 'not_home' }),
-      cards: [haval({ map: 'auto', hero: 'liquid', sections: ['map', 'hero', 'controls'] })],
+      cards: [
+        haval({ map: 'auto', reading_style: 'liquid', sections: ['map', 'hero', 'controls'] }),
+      ],
     },
     {
       title: 'A head, its battery and its small icons alone',
       cards: [
         haval({
-          hero: 'liquid',
+          reading_style: 'liquid',
           quick_actions: HAVAL_QUICK,
           sections: ['head', 'hero', 'quick_actions'],
         }),
@@ -1581,7 +1586,12 @@ export const sheet: SheetSpec = {
       hass: said({ 'device_tracker.haval_h6_location': 'not_home' }),
       cards: [
         haval({ sections: ['head', 'controls', 'hero', 'tyres'], tyre_low: HAVAL_LOW, cols: 6 }),
-        haval({ map: 'auto', hero: 'liquid', sections: ['map', 'hero', 'controls'], cols: 6 }),
+        haval({
+          map: 'auto',
+          reading_style: 'liquid',
+          sections: ['map', 'hero', 'controls'],
+          cols: 6,
+        }),
       ],
     },
     {

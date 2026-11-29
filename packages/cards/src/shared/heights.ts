@@ -1,10 +1,4 @@
-import {
-  capabilitiesOf,
-  entriesOf,
-  readingOf,
-  type EntityView,
-  type LovelaceCardConfig,
-} from '@fluvy/core';
+import { capabilitiesOf, entriesOf, type EntityView, type LovelaceCardConfig } from '@fluvy/core';
 import { optionColumns } from '@fluvy/ui';
 import { folded, isRow, listedOf, shownOf } from './lists.js';
 
@@ -62,16 +56,6 @@ const firstList = (config: LovelaceCardConfig, keys: readonly string[]): unknown
 /** How many things a config lists, under the first of `keys` that is an array. */
 export const listLength = (config: LovelaceCardConfig, keys: readonly string[]): number =>
   firstList(config, keys)?.length ?? 0;
-
-/**
- * What a card's own say on its readings takes off its height (1.27, #271; `readingOf`): a bar of its own stands in 16
- * where the ruler's slot is 44, and the scale's figures give their row up (`figures`: 20 where the card draws one)
- * where they are not said. The house's choice takes nothing: its bar is drawn in the ruler's slot.
- */
-export const readingSaves = (config: LovelaceCardConfig, figures = 20): number => {
-  const { band, scale } = readingOf(config);
-  return 44 - band + (scale ? 0 : figures);
-};
 
 /** The rows a card of one device lists under its body (`rows`, a lock's, #262): none while they are hidden. */
 export const listedRows = (config: LovelaceCardConfig | undefined): number =>

@@ -115,7 +115,7 @@ describe('a reading’s bar (#271)', () => {
     expect([track.style.top, track.style.height]).toEqual(['4px', '8px']);
     expect(host.querySelector<HTMLElement>('.sb-read__fill')!.style.width).toBe('208px');
     expect(host.querySelector('.sb-bar, .sb-bar__handle')).toBeNull();
-    // in the ruler's own 44 (the house's bar), the same 8 in its middle
+    // on the ruler's own 44 (a timer's elapsed time), the same 8 in its middle
     expect(
       drawn(drawBar(drawing({ marker: true }))).querySelector<HTMLElement>('.sb-read')!.style.top,
     ).toBe('18px');

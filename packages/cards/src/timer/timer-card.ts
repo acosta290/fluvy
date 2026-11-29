@@ -18,7 +18,6 @@ import { Card, type CardEditor } from '../shared/base.js';
 
 import { iconOf } from '../shared/domain.js';
 import { toneOf } from '../shared/colour.js';
-import { readingSaves } from '../shared/heights.js';
 import { HeadFit } from '../energy/head.js';
 import { fitValueRow, valueRowClass } from '../shared/value-row.js';
 
@@ -61,11 +60,11 @@ function parseDuration(raw: unknown): number | null {
  */
 export class FluvyTimerCard extends Card<TimerCardConfig> {
   /**
-   * The card's height at a 360 column, for the automatic dashboard's columns: its gauge's ruler has no scale under it,
-   * and a bar of the card's own stands in less (`readingSaves`).
+   * The card's height at a 360 column, for the automatic dashboard's columns: its gauge's ruler (no scale under it) in
+   * its band, its needle's or its bar's alike (#271).
    */
   static override layoutHeight(config: TimerCardConfig): number {
-    return config.show_gauge === false ? 164 : 252 - readingSaves(config, 0);
+    return config.show_gauge === false ? 164 : 252;
   }
 
   static override styles: CSSResultGroup = [
@@ -301,7 +300,7 @@ export class FluvyTimerCard extends Card<TimerCardConfig> {
                   ?disabled=${unusable || !timed}
                   marker
                   .look=${reading.look}
-                  .band=${reading.band}
+                  .band=${44}
                   .label=${`${name} · ${s(this.hass, 'elapsed')}`}
                   .format=${(value: number) => formatDuration(value)}
                 ></fluvy-ruler>

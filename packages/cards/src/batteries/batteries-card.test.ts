@@ -86,28 +86,34 @@ describe('the charge as a bar (#271)', () => {
     };
     return {
       ruler: [ruler.marker, ruler.look, ruler.band],
-      bar: root.querySelector('.ef-gauge')?.classList.contains('is-bar'),
-      mark: root.querySelector('.ef-gauge.en-mark') !== null,
-      covered: root.querySelector('.ef-gauge.is-covered') !== null,
+      room: root.querySelector('.ef-gauge')?.className.split(/\s+/).filter(Boolean),
+      mark: root.querySelector('.en-band.en-mark') !== null,
+      covered: root.querySelector('.en-band.is-covered') !== null,
       labels: [...root.querySelectorAll('.en-mark-label')].map((l) => l.textContent?.trim()),
     };
   };
 
-  it('fills a bar of 16 to the charge, the reserve a line across it that nothing covers, no scale under it', async () => {
+  it('fills a bar of 16 to the charge in the ruler’s room, the reserve a line across it that nothing covers, its scale under it', async () => {
     // the reserve at the charge's own 64 %: the needle stands over it, the bar has none
     expect(gauge(await mount(false, { reading_style: 'bar', reserve: 64 }))).toEqual({
       ruler: [true, 'bar', 16],
-      bar: true,
+      room: ['ef-gauge', 'fv-reading', 'is-bar'],
       mark: true,
       covered: false,
-      labels: [],
+      labels: ['0', '50', 'Reserve', '100'],
     });
     expect(gauge(await mount(false, { reserve: 64 })).covered).toBe(true);
   });
 
-  it('says its scale under it where asked, the reserve’s word at its place', async () => {
+  it('says no scale under it where asked, the reserve’s word with it', async () => {
     expect(
-      gauge(await mount(false, { reading_style: 'bar', reading_scale: true, reserve: 20 })).labels,
-    ).toEqual(['0', 'Reserve', '50', '100']);
+      gauge(await mount(false, { reading_style: 'bar', reading_scale: false, reserve: 20 })).labels,
+    ).toEqual([]);
+    expect(gauge(await mount(false, { reading_style: 'bar', reserve: 20 })).labels).toEqual([
+      '0',
+      'Reserve',
+      '50',
+      '100',
+    ]);
   });
 });

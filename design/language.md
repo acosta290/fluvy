@@ -411,8 +411,8 @@ key hold.
 | --- | --- | --- |
 | Continuous value | ruler (lit from its origin — left, or bottom on a vertical — up to the knob; value-based ticks: minor 5 %, major 25 %; tile rulers 1/12 & 1/4, temperature tiles 1 °C / 5 °C; fine mode 1 % / 2 %) + knob | ruler 44 high (vertical: 44 wide, ticks and knob centred on the band's centre line); end ticks keep their full 2 px stroke |
 | Knob | white disc, tone ring 2 px, centre dot, drop lift (falls on the halo), and a 4 px halo of the surface colour outside the ring (`--knob-halo`); a ruler tick that would meet the halo is omitted — ticks are whole or absent | **28 compact** (tiles, seek bar, small dial) · **36 standard** (card rulers, vertical ruler, large dial) |
-| Read-only marker | a needle: the reading's own tick drawn tall and bold in the tone's ink (4 wide, 32 tall), the ticks within 4 of it giving way, standing whole inside the ruler's ends. No ring, no dot, no lift: there is nothing to hold, and a knob asks to be moved (the owner's review of 1.26; a ring without its dot until 1.25) | battery, a car's battery or tank, vacuum battery, timer elapsed |
-| Read-only bar | a reading's quieter choice (1.27, #271, § A reading as a bar): a track 8 thick with round ends, the inset ground in the hairline, filled to the reading in the tone's ink; no ticks, no knob, no bubble, no focus. The ruler's marks stay on it (a limit, a target, a reserve: a 2 × 16 line across it; a comfort band: a 16 pill round it) | a card's own: a 16 band (8 + 4 either side), the scale's figures only where asked; the house's: the ruler's 44 band, its scale under it |
+| Read-only marker | a needle: the reading's own tick drawn tall and bold in the tone's ink (4 wide, 32 tall), the ticks within 4 of it giving way, standing whole inside the ruler's ends; a lit tick, it glows in dark as they do (1.27). No ring, no dot, no lift: there is nothing to hold, and a knob asks to be moved (the owner's review of 1.26; a ring without its dot until 1.25) | battery, a car's battery or tank, vacuum battery, timer elapsed |
+| Read-only bar | a reading's quieter choice (1.27, #271, § A reading as a bar): a track 8 thick with round ends, the inset ground in the hairline, filled to the reading in the tone's ink; no ticks, no knob, no bubble, no focus. The ruler's marks stay on it (a limit, a target, a reserve: a 2 × 16 line across it; a comfort band: a 16 pill round it) | a 16 band (8 + 4 either side) and its scale's figures 8 under it, one group in the middle of the ruler's room (64); the card's own and the house's alike |
 | Nudge | stepper pill 96 × 44 (− │ +); with its value (1.23, #215) − 21.5° +: its halves at 44, the value 20/600 in the accent's ink between them on a room laid out from every figure it can show | on the value row; centred under a dial |
 | Setpoint | dial: soft disc, tick ring, knob riding the ring, current-temperature dot, min/max labels, stepper below | `dial({ min, max, target | range, current })` — real units, never fractions; a range dial keeps the stepper and marks the selected knob with the focus halo (tap to select); its ring comes from the column (84 where it has 216, down to 56: twice the ring, its ticks and their 12, on the 4 grid), and its figure takes the largest size the disc holds with its unit, measured on what it says at rest (a range's two ends), so a knob under the finger never resizes it; `show_stepper: false` draws none, 56 shorter |
 | Toggle | 48 × 28 switch in a 56 × 44 hit; a group some of which is on, where a card asks (1.23, #219: the room lights' `show_mixed`), the tone's fill in its hairline with the thumb in the middle (the tone's ink in dark), `aria-checked="mixed"`, a tap turning it off | tile heads, rows, sheet heads |
@@ -4019,17 +4019,29 @@ quieter choice (@sebfrie's sketch: a thin rounded bar, nothing else), drawn by t
   stand over it); its word stands under it where the scale is said. The humidity's comfort band is its pastel pill,
   16 tall round the bar between the thresholds, so the band reads where the fill covers it. A low battery is its
   warning's colour, as on the needle; the card's `color` is the fill's.
-- **Two rooms.** A card's own `reading_style: bar` stands in a 16 band, the bar in its middle, and gives its scale's
-  row up unless `reading_scale: true`: the card is 28 shorter, 48 without the scale (`readingSaves`, from the config
-  alone; the timer's elapsed time has no scale). The house's bar (Settings › Appearance › Sliders) is drawn in the
-  ruler's own 44 with its scale under it, centred where the ticks were: a setting never moves a card's height. An
-  unavailable card keeps the room it has while it reads.
+- **One room.** Every look stands in the ruler's room (`fv-reading`: its 44 band, 4, its figures' 16), so a card is
+  as tall whichever look it has, the card's own or the house's (Settings › Appearance › Sliders), and cards side by
+  side keep their rows level (the owner's review of 1.27). The needle's band fills it over its figures, as in 1.26;
+  the bar's band (16) and its figures stand as one group in its middle, 8 between them, so the bar sits 28 under the
+  label over it and its figures 28 over what follows; without the figures (`reading_scale: false`) the band, the
+  needle's or the bar's, stands alone in the middle. The timer's elapsed time has no figures: its bar is centred in
+  the ruler's 44. An unavailable card keeps the room it has while it reads.
+- **The car's looks.** The Vehicle card's battery and tank take any look a reading has (`reading_style`): the needle,
+  the bar, the gauges' liquid (1.26, #256) or a ring, every one in that room (the value row's 64 and the ruler's 76),
+  a hybrid's two alike, one over the other. The ring is the gauges' ticks (`<fluvy-dial gauge>`, the small figure)
+  at the column's radius up to 60, its ticks (from their top to the ends of their opening) in the middle of the room,
+  the limit's dot never over it; its word and its range in the disc where the disc holds them, else over the ring and
+  under it (a narrow column), the ring as large as the room then leaves it; the room the ruler's look has at that
+  width (its value row stacked in a narrow column). 1.26's `hero: liquid` and `hero: ring` read as these looks (the
+  1.26 ring stood 208 tall and now stands in the room); a hybrid's `hero: ring`, which 1.26 drew as its rulers, stays
+  its rulers.
 - **Where.** The Vacuum card's battery, the Batteries, Car charger and Vehicle cards' charge (each of a hybrid's two),
   the Timer card's elapsed time and the Humidity card's comfort band; and the ruler style of the house's gauges, which
   drew a knob on a reading until 1.27 and now draws the needle, or the house's bar. A slider a person can move is not
   touched by any of this.
-- **The editor** offers the style as a dropdown (House (Needle), Needle, Bar), its word saying that a bar chosen there
-  makes the card shorter, beside "Show the scale"; only where the card draws a ruler (not beside a liquid or a ring).
+- **The editor** offers the style as a dropdown (House (Needle), Needle, Bar; the Vehicle card's Liquid and Ring
+  too, as "Battery as"), beside "Show the scale" where the look has a scale, and the liquid's motion beside the liquid;
+  only where the card draws a ruler (not beside the humidity's liquid).
 
 ## Rocker (1.20)
 
@@ -4187,8 +4199,9 @@ panel) and the controls' row (the map's zone columns as buttons: a circle and it
   place's word, then the time alone.
 - **The battery** is the car charger's (`valueRow` and `markedRuler`): "Battery 64 %" at l, "Range 312 km" at s on its
   baseline (stacked where the column cannot hold both), the read-only ruler with the charge limit marked and named
-  ("Limit"), in the card's colour, the warning's while the range is low. `hero: ring` is the appliances' gauge (R 88 at
-  a 360 column, from the column), the charge in its disc, the range under it, the limit a dot outside the ring. The
+  ("Limit"), in the card's colour, the warning's while the range is low. `reading_style: ring` (1.26's `hero: ring`) is
+  the appliances' gauge in the ruler's room (R 60 at a 360 column, from the column; R 88 and 208 tall until 1.27), the
+  charge in its disc, the range under it, the limit a dot outside the ring (§ A reading as a bar: the car's looks). The
   battery is a button of its own (its details; `hero_tap_action`, `hero_hold_action`).
 - **The line under it** (13/500, one line, its parts fitted, a short form before a part goes) says the most pressing:
   why charging failed (warning); while charging, when it will be at its limit — the clock time, its day when another,
@@ -4260,8 +4273,8 @@ A petrol or diesel car is the same card with its tank where the battery is: noth
   own on the tank, a lone tank's the car's whole range where it says no other), no mark. Its tone is the gas tone (a
   lone tank's the card's colour where the card names one), the warning's when low — its own warning on, else under
   `low_range`, else at 15 % — the range in the warning's ink with it. A car that says only its litres (Renault, Volvo)
-  fills the ruler from `tank_size`; without it the litres are the figure ("29 L"), the ruler still. `hero: ring` draws
-  a lone tank in the appliances' gauge.
+  fills the ruler from `tank_size`; without it the litres are the figure ("29 L"), the ruler still. A ring draws the
+  tank in the appliances' gauge.
 - **The line** puts a tank's calls after a charge's and before what stands open: low fuel; AdBlue low (15 %, or
   1,000 km; "AdBlue low · 850 km", its figure giving way first); "Check the oil" (its warning, or 15 %); "Service due"
   (no distance or no day left, or its warning) — each in the warning's ink. At rest it says what is in the tank and
@@ -4270,8 +4283,8 @@ A petrol or diesel car is the same card with its tank where the battery is: noth
   burns fuel, a hybrid's too.
 - **A plug-in hybrid** (`energy: hybrid`): the battery's hero as an electric car's (its limit marked, its electric
   range), 16 under it the tank's (its range on fuel); one line, the charge's first. A hybrid's battery running down is
-  no warning: its tank takes over. `hero: ring` is not offered (two rings would not hold side by side on a phone's
-  half column): its gauges are rulers. **Compact**: two bars 8 apart, each led by its 20 glyph (the battery, the pump)
+  no warning: its tank takes over. Its two gauges take one look, each in its room (1.27: two rings one over the other,
+  as two rings would not hold side by side on a phone's half column). **Compact**: two bars 8 apart, each led by its 20 glyph (the battery, the pump)
   in the secondary ink; the head leads with how far both take it (their ranges added). **The strip**: its ring in two
   halves, each 2 px on the strip's r 26.5, filled from the foot up, 8° clear of the other at the foot and the head — the
   battery's on the left (the line's first figure), the tank's on the right — then "64 % · Fuel 54 % · 558 km".
@@ -4333,12 +4346,12 @@ glyph; every addition is off until a config asks for it.
 
 Asked by @SentinelXS. Three looks on one card, each off until a config asks: the card of 1.25 draws as it did.
 
-- **The battery or the tank as a liquid** (`hero: liquid`): the gauges' water (§ Charts: the liquid) in the marked
+- **The battery or the tank as a liquid** (`reading_style: liquid`, 1.26's `hero: liquid`): the gauges' water (§ Charts: the liquid) in the marked
   ruler's room, so the card keeps its height — the value row as it was (the figure and its unit, the range at its
   side), 12 under it the band, 64 tall across the column, the drawing alone (`bare`: the row says the figure), in the
   water's own corners (16; 12 in a column under 168). Its tone is the ruler's: the card's colour for the battery, the
   gas tone for a tank, the warning's while it runs low (the water, the range's figure and the line together), the grey
-  empty band out of reach or without a level. A hybrid draws both as liquids; `ring` stays a lone gauge's.
+  empty band out of reach or without a level. A hybrid draws both as liquids.
   - **Bubbles while the battery charges**: the tank's quicker waves and its bubbles, as many and as fast as it fills —
     what is left to its limit over the time the car says it takes, a home charger's pace (10 % an hour) where it says
     none, twice the bubbles from 30 % an hour (a fast charger). None at rest, none on a tank, none where motion is off

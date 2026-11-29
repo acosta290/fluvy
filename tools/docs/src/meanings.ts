@@ -113,7 +113,6 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'Cards that stand in the head in place of its icon and title, and stay while it is folded.',
   heading_style: 'The heading’s size: a page’s title, a group’s, or a quiet label.',
   height: 'The page’s height in pixels: it wins over the shape.',
-  hero: 'Draws the battery or the tank on a ruler, as a ring, or as a liquid.',
   hero_double_tap_action: 'What two taps on the battery or the tank do.',
   hero_hold_action: 'What a long press on the battery or the tank does.',
   hero_tap_action: 'What a tap on the battery or the tank does.',
@@ -226,10 +225,9 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider.',
   range_decimals: 'How many decimals the range has.',
   range_unit: 'The unit the range is written in.',
-  reading_scale:
-    'Writes the scale’s figures under the reading; left out, under all but a bar of the card’s own.',
+  reading_scale: 'Writes the scale’s figures under the reading; left out, it does.',
   reading_style:
-    'Draws the reading as a needle on the ruler or as a thin bar, which makes the card shorter; left out, as set for every reading.',
+    'Draws the reading as a needle on the ruler or as a thin bar, the card as tall either way; left out, as set for every reading.',
   readout_labels: 'How the readouts are labelled: words, icons, or nothing.',
   readout_style: 'Keeps the readouts on one row, or lets them wrap.',
   readouts_layout: 'Where a compact tile’s readouts stand: on its line, or as columns at its end.',
@@ -751,6 +749,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'vehicle.map_zoom': 'How close the map is drawn; left out, as Home Assistant fits its trackers.',
   'vehicle.quick_state_position':
     'Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider.',
+  'vehicle.reading_style':
+    'Draws the battery and the tank as a needle on the ruler, a thin bar, a liquid or a ring, the card as tall in each; left out, as set for every reading.',
   'vehicle.sections':
     'The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand.',
   'vehicle.show_address':

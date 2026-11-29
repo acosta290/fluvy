@@ -339,7 +339,7 @@ export const GALLERY: Readonly<Record<string, Example>> = {
       type: 'custom:fluvy-vehicle-card',
       device: 'd-niro',
       energy: 'hybrid',
-      hero: 'liquid',
+      reading_style: 'liquid',
     },
     variants: { compact: {}, mini: {} },
   },

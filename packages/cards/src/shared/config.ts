@@ -11,8 +11,11 @@ import type { HeadConfig } from './base.js';
 export interface Move {
   readonly from: string;
   readonly to: string;
-  /** Applies only when the old value passes (`forecast: none` → `show_forecast: false`, not every `forecast`). */
-  readonly when?: (value: unknown) => boolean;
+  /**
+   * Applies only when the old value passes (`forecast: none` → `show_forecast: false`, not every `forecast`), read with
+   * the rest of the config where that matters too.
+   */
+  readonly when?: (value: unknown, config: Readonly<Record<string, unknown>>) => boolean;
   /** The new value from the old one (`hide_completed: true` → `show_completed: false`); identity when absent. */
   readonly map?: (value: unknown) => unknown;
 }
@@ -109,7 +112,7 @@ function applyMoves(bag: Bag, moves: readonly Move[]): Bag {
   for (const { from, to, when, map } of moves) {
     if (!(from in next)) continue;
     const value = next[from];
-    if (when && !when(value)) continue;
+    if (when && !when(value, next)) continue;
     if (next === bag) next = { ...bag };
     if (!(to in next)) next[to] = map ? map(value) : value;
     delete next[from];

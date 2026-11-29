@@ -26,6 +26,7 @@ import {
   listRow,
   pressCover,
   sheetStyles,
+  dialDiscRadius,
   type GlyphName,
   type Tone,
 } from '@fluvy/ui';
@@ -68,7 +69,7 @@ import {
 } from '../shared/buttons.js';
 import { roundsOf, type RoundSpec, type RoundsHost } from '../shared/rounds.js';
 import { PENDING_LINE } from '../shared/templates.js';
-import { valueRow } from '../shared/value-row.js';
+import { sideStacked, valueRow } from '../shared/value-row.js';
 import {
   pictureAt,
   picturePlate,
@@ -250,11 +251,6 @@ export interface VehicleCardConfig extends FluvyCardConfig, HeadConfig {
   energy?: 'auto' | 'electric' | 'fuel' | 'hybrid';
   /** Its tank's size, in the unit of what is in it (L, gal): the level, where the car says only what is in it. */
   tank_size?: number;
-  /**
-   * The battery (or the tank) on its ruler (the default), as a ring, or as a liquid (#256: the gauges' water, its
-   * bubbles rising while the battery charges, its limit a hairline across it); a hybrid's two are rulers or liquids.
-   */
-  hero?: 'ruler' | 'ring' | 'liquid';
   /** Whether a liquid moves (its waves, its bubbles): the house's charts' unless the card says. */
   animate?: boolean;
   /**
@@ -472,10 +468,20 @@ interface Line {
   readonly ink: '' | 'warning' | 'ok' | 'cool' | 'heat';
 }
 
-/** A ring's radius, its ticks' length and its box, as the appliances' ring draws them. */
-const RING_MAX = 88;
-const RING_MIN = 56;
+/**
+ * The ruler's room every look stands in (#271): its value row (64; stacked where the column cannot hold its two
+ * readouts, the reading's 64, 12 and the side's 44) and the marked ruler with its labels (12 + 44 + 4 + 16).
+ */
+const VALUE_ROW = 64;
+const VALUE_STACKED = 64 + 12 + 44;
+const MARKED = 76;
+/** A ring in that room: its radius the column's up to 60, its ticks 12 long, as the appliances' ring draws them. */
+const RING_MAX = 60;
 const RING_TICK = 12;
+/** The limit's dot outside the ticks: 6 past their end, 3 its radius. */
+const RING_DOT = 6 + 3;
+/** A ring's word over it and its range under it where its disc cannot hold them: a 16 line, 8 from the ring. */
+const RING_WORD = 16 + 8;
 /** The strip's ring round its circle (the printer's): 2 px at r 26.5, 3.5 clear of the 44 circle. */
 const STRIP_RADIUS = 26.5;
 /** A gauge as a liquid (#256): its band in the marked ruler's room, 12 under the value row. */
@@ -577,13 +583,23 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
    * `roles` written as a map (`{ fuel: sensor.x }`) reads as the list it means, in the card and in its editor, an entry
    * that names several entities (a tyre's warnings, #288) as one entry for each; the tyres as an American writes them
    * (`show_tires`, `tire_decimals`, `tire_low`, a role `tire_fl` or `tire_fl_warning`) read as the card's own where it
-   * names them no other way (#267), a tyre's warnings, which gather, either way.
+   * names them no other way (#267), a tyre's warnings, which gather, either way. 1.26's `hero: liquid` and `hero: ring`
+   * are the looks `reading_style` names (#271), as 1.26 drew them: a hybrid's ring and `hero: ruler` the card's own.
    */
   static override aliases: AliasSpec = {
-    keys: ['show_tires', 'tire_decimals', 'tire_low'].map((from) => ({
-      from,
-      to: from.replace('tire', 'tyre'),
-    })),
+    keys: [
+      ...['show_tires', 'tire_decimals', 'tire_low'].map((from) => ({
+        from,
+        to: from.replace('tire', 'tyre'),
+      })),
+      {
+        from: 'hero',
+        to: 'reading_style',
+        when: (look, config) =>
+          look === 'liquid' || (look === 'ring' && config['energy'] !== 'hybrid'),
+      },
+    ],
+    drop: ['hero'],
     upgrade: (config) => {
       const roles = config['roles'];
       const listed =
@@ -797,10 +813,34 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
       .vh-hero.is-low .ef-top__side .fv-readout__value {
         color: var(--fluvy-warning);
       }
+      /* a ring in the ruler's room (#271), placed in it by the card: its ticks' span in the flow, the dial laid over it
+         (the rest of its box, the scale's words a gauge does not say here, past it); where the disc cannot hold them,
+         its word over it and its range under it, centred, 8 from the ring */
       .vh-dial {
         display: flex;
-        justify-content: center;
+        flex-direction: column;
+        box-sizing: border-box;
         margin-top: 16px;
+      }
+      .vh-dial__ring {
+        position: relative;
+        display: block;
+      }
+      .vh-dial__ring > fluvy-dial {
+        position: absolute;
+      }
+      .vh-dial__word {
+        height: 16px;
+        margin: 0;
+        line-height: 16px;
+        text-align: center;
+        white-space: nowrap;
+      }
+      .vh-dial__word.fv-dial__label-in {
+        margin-bottom: 8px;
+      }
+      .vh-dial__word.fv-dial__sub {
+        margin-top: 8px;
       }
       /* the battery (or the tank) as a liquid (#256): the gauges' water in the marked ruler's room, 12 under the value
          row, in the water's own corners */
@@ -2769,15 +2809,25 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
     return eta && left > 0 ? (left * 3600) / eta.left : RISE;
   }
 
-  /** The heroes: each gauge on its ruler or as a liquid (or a lone one as a ring), or the compact card's bars. */
+  /**
+   * How the whole card draws its battery and its tank (#271): as a liquid or a ring where `reading_style` says so (1.26's
+   * `hero`, read as it), else on the ruler, its needle or a bar as the card or the house says (`readingOf`).
+   */
+  private get look(): 'ruler' | 'liquid' | 'ring' {
+    const own = this.config?.reading_style;
+    return own === 'liquid' || own === 'ring' ? own : 'ruler';
+  }
+
+  /** The heroes: each gauge in the card's look, each in the ruler's room, or the compact card's bars. */
   private renderHeroes(r: Reading): TemplateResult | TemplateResult[] {
     const gauges = this.gauges(r);
-    const [lone] = gauges.length === 1 ? gauges : [];
     if (this.variant === 'compact')
-      return lone ? this.renderBar(r, lone, false) : gauges.map((g) => this.renderBar(r, g, true));
-    if (lone)
-      return this.config?.hero === 'ring' ? this.renderRing(r, lone) : this.renderRuler(r, lone);
-    return gauges.map((g) => this.renderRuler(r, g));
+      return gauges.length === 1
+        ? this.renderBar(r, gauges[0]!, false)
+        : gauges.map((g) => this.renderBar(r, g, true));
+    return gauges.map((g) =>
+      this.look === 'ring' ? this.renderRing(r, g) : this.renderRuler(r, g),
+    );
   }
 
   /**
@@ -2861,6 +2911,35 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
     };
   }
 
+  /**
+   * A gauge's value row: its level (what is in a tank where it has no level) and its range beside it, laid out for its
+   * widest figures — a full charge (a full tank's contents), a range of three figures — so a car charging, driving or
+   * out of reach never moves the row.
+   */
+  private heroRow(g: Gauge) {
+    const main = {
+      label: g.label,
+      value: g.amount?.value ?? (g.level === null ? '—' : this.figure(g.level, 0)),
+      unit: g.amount?.unit ?? (g.level === null ? '' : '%'),
+    };
+    const range = s(this.hass, 'range');
+    const side =
+      this.config?.show_range !== false
+        ? { figure: { label: range, value: g.range.value, unit: g.range.unit } }
+        : null;
+    const forms = {
+      main: [
+        main,
+        { ...main, value: this.figure(100, 0), unit: '%' },
+        ...(g.amount ? [{ ...main, value: this.figure(888, 0), unit: g.amount.unit }] : []),
+      ],
+      side: side
+        ? [side.figure, { label: range, value: this.figure(888, 0), unit: g.rangeUnit }]
+        : [],
+    };
+    return { main, side, forms };
+  }
+
   /** A gauge's figure as a reader hears it: its level, what is in the tank, or the dash. */
   private gaugeText(g: Gauge): string {
     if (g.amount) return `${g.amount.value} ${g.amount.unit}`;
@@ -2888,38 +2967,17 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
 
   /**
    * A gauge on the charge cards' ruler (its needle, or a thin bar: `reading_style`, #271), or as a liquid in the
-   * ruler's room (`hero: liquid`, #256): its level (what is in a tank where it has no level) and its range over it, a
-   * battery's limit marked.
+   * ruler's room (`reading_style: liquid`, #256): its level (what is in a tank where it has no level) and its range
+   * over it, a battery's limit marked.
    */
   private renderRuler(r: Reading, g: Gauge): TemplateResult {
     const w = this.contentWidth;
     const tone: Tone = r.unavailable ? 'off' : g.low ? 'warning' : g.tone;
-    const showRange = this.config?.show_range !== false;
-    const main = {
-      label: g.label,
-      value: g.amount?.value ?? (g.level === null ? '—' : this.figure(g.level, 0)),
-      unit: g.amount?.unit ?? (g.level === null ? '' : '%'),
-    };
-    const range = s(this.hass, 'range');
-    const side = showRange
-      ? { figure: { label: range, value: g.range.value, unit: g.range.unit } }
-      : null;
-    // laid out for its widest figures — a full charge (a full tank's contents), a range of three figures — so a car
-    // charging, driving or out of reach never moves the row
-    const forms = {
-      main: [
-        main,
-        { ...main, value: this.figure(100, 0), unit: '%' },
-        ...(g.amount ? [{ ...main, value: this.figure(888, 0), unit: g.amount.unit }] : []),
-      ],
-      side: side
-        ? [side.figure, { label: range, value: this.figure(888, 0), unit: g.rangeUnit }]
-        : [],
-    };
+    const { main, side, forms } = this.heroRow(g);
     return html`<div class="vh-hero ${g.low && !r.unavailable ? 'is-low' : ''}">
       ${valueRow(this.head.ruler, w, main, side, forms)}
       ${
-        this.config?.hero === 'liquid'
+        this.look === 'liquid'
           ? this.renderLiquid(r, g, tone)
           : markedRuler({
               hass: this.hass,
@@ -2968,41 +3026,68 @@ export class FluvyVehicleCard extends Card<VehicleCardConfig> {
     </div>`;
   }
 
-  /** A gauge as a ring: its level (or what is in a tank) in the disc, its range under it, a limit a dot outside it. */
+  /**
+   * A gauge as a ring in the ruler's room (#271), as tall as the ruler's look at every width: its level (or what is in
+   * a tank) in the disc, its word over the figure and its range under it, a limit a dot outside the ring. The ring is
+   * the column's up to 60, its ticks (from their top to the ends of their opening) in the middle of the room, the dot
+   * never above it. Where the disc cannot hold its word or its range (a narrow column), both stand outside it, the
+   * word over the ring and the range under it, the ring as large as the room then leaves it.
+   */
   private renderRing(r: Reading, g: Gauge): TemplateResult {
     const w = this.contentWidth;
-    const radius = Math.min(
-      RING_MAX,
-      Math.max(RING_MIN, Math.floor((w / 2 - RING_TICK - 12) / 4) * 4),
-    );
-    const tone: Tone = r.unavailable ? 'neutral' : g.low ? 'warning' : g.tone;
-    const dash = (g.level === null && !g.amount) || r.unavailable;
-    const level = dash ? null : g.level;
-    const sub =
+    const { forms } = this.heroRow(g);
+    const room =
+      (sideStacked(this.head.ruler, w, forms.main, forms.side) ? VALUE_STACKED : VALUE_ROW) +
+      MARKED;
+    const range =
       this.config?.show_range !== false
         ? `${g.range.value}${g.range.unit ? ` ${g.range.unit}` : ''}`
         : '';
-    return html`<div class="vh-hero vh-dial">
-      <fluvy-dial
-        gauge
-        .radius=${radius}
-        .tick=${RING_TICK}
-        .large=${true}
-        .stepper=${false}
-        .tone=${tone}
-        .min=${0}
-        .max=${100}
-        .fill=${level === null ? 0 : level / 100}
-        .value=${level ?? undefined}
-        .format=${level === null ? undefined : (n: number) => this.figure(n, 0)}
-        .text=${dash ? '—' : level === null ? g.amount?.value : undefined}
-        .unit=${dash ? '' : level === null ? (g.amount?.unit ?? '') : '%'}
-        .label=${g.label}
-        .sub=${sub}
-        .current=${g.limit ?? undefined}
-        ?disabled=${r.unavailable}
-      ></fluvy-dial>
-      ${this.heroCover(g)}
+    const across = (radius: number): number => Math.max(24, Math.floor(radius / 4) * 4);
+    const wide = across(Math.min(RING_MAX, w / 2 - RING_TICK - 12));
+    const disc = dialDiscRadius(wide) * 2 - 16;
+    const inside =
+      this.head.ruler.width('fv-dial__label-in', g.label) <= disc &&
+      (!range || this.head.ruler.width('fv-dial--s > fv-dial__sub', range) <= disc);
+    const words = inside ? 0 : RING_WORD * (range ? 2 : 1);
+    // outside, the ring gives the words their lines where the room is short of them
+    const radius = inside
+      ? wide
+      : across(Math.min(wide, (room - words - RING_DOT) / (1 + Math.SQRT1_2) - RING_TICK));
+    const reach = radius + RING_TICK;
+    const half = Math.ceil((reach + 12) / 4) * 4;
+    const tall = Math.round(reach * (1 + Math.SQRT1_2));
+    const top = Math.max(RING_DOT, Math.round((room - words - tall) / 2));
+    const tone: Tone = r.unavailable ? 'neutral' : g.low ? 'warning' : g.tone;
+    const dash = (g.level === null && !g.amount) || r.unavailable;
+    const level = dash ? null : g.level;
+    const word = (text: string, cls: string): TemplateResult =>
+      html`<p class="vh-dial__word ${cls}">${text}</p>`;
+    return html`<div class="vh-hero vh-dial" style="height:${room}px;padding-top:${top}px">
+      ${inside ? nothing : word(g.label, 'fv-dial__label-in')}
+      <span class="vh-dial__ring" style="height:${tall}px">
+        <fluvy-dial
+          gauge
+          style="left:${Math.round(w / 2) - half}px;top:${reach - half}px"
+          .radius=${radius}
+          .tick=${RING_TICK}
+          .large=${false}
+          .stepper=${false}
+          .tone=${tone}
+          .min=${0}
+          .max=${100}
+          .fill=${level === null ? 0 : level / 100}
+          .value=${level ?? undefined}
+          .format=${level === null ? undefined : (n: number) => this.figure(n, 0)}
+          .text=${dash ? '—' : level === null ? g.amount?.value : undefined}
+          .unit=${dash ? '' : level === null ? (g.amount?.unit ?? '') : '%'}
+          .label=${inside ? g.label : ''}
+          .sub=${inside ? range : ''}
+          .current=${g.limit ?? undefined}
+          ?disabled=${r.unavailable}
+        ></fluvy-dial>
+      </span>
+      ${inside || !range ? nothing : word(range, 'fv-dial__sub')} ${this.heroCover(g)}
     </div>`;
   }
 

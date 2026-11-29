@@ -40,7 +40,8 @@
 
 /* read-only (a battery's level, a tank's, a timer's elapsed): there is nothing to hold, so nothing a finger would
    reach for — no ring, no lift: a needle, the reading's own tick drawn tall and bold in the tone's ink (4 wide, 32
-   tall), the ticks within 4 of it giving way (the owner's review of 1.26: a knob asks to be moved) */
+   tall), the ticks within 4 of it giving way (the owner's review of 1.26: a knob asks to be moved); a lit tick, it
+   glows in dark mode as they do (`--fv-tick-glow`, unset in light: no filter) */
 .fv-knob--marker {
   border-radius: 0;
   background: none;
@@ -50,6 +51,7 @@
 .fv-knob--marker::after {
   inset: 2px calc(50% - 2px);
   border-radius: 2px;
+  filter: drop-shadow(0 0 var(--fv-tick-glow) var(--tk-glow, var(--tone-ink)));
 }
 
 .fv-knob.is-focus {
@@ -166,6 +168,21 @@
   position: relative;
   height: 16px;
   margin-top: 4px;
+}
+
+/* a reading nobody can move stands in the ruler's room whatever its look (1.27, #271), so no card's height moves with
+   it: its band and its scale's figures, 64 tall. The needle's band fills it over its figures, as in 1.26; a bar's band
+   (16, the bar 8 in its middle) and its figures stand as one group in the middle of it, 8 between them; without its
+   figures, the band alone in the middle */
+.fv-reading {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 64px;
+}
+
+.fv-reading.is-bar > .fv-ruler-labels {
+  margin-top: 8px;
 }
 
 .fv-ruler-labels span {

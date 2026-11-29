@@ -1,7 +1,7 @@
 import type { LovelaceCardConfig } from '@fluvy/core';
 import { cameraRatio, plateHeight } from './devices-family.js';
 import type { FamilyEntry } from './energy-family.js';
-import { CHIP_GLYPH, chipBlock, chipRows, COLUMN, readingSaves } from './shared/heights.js';
+import { CHIP_GLYPH, chipBlock, chipRows, COLUMN } from './shared/heights.js';
 import { pretty } from './shared/mode-words.js';
 import { deviceHeights, deviceParts, ordersParts, partsHeight, partsOf } from './shared/parts.js';
 
@@ -164,9 +164,8 @@ export function vacuumSections(config: LovelaceCardConfig): VacuumSection[] {
 /**
  * The card's height at a 360 column, for the automatic dashboard's columns: its padding and each part it draws
  * (`vacuumSections`) 16 under the one before, in any order (#284). The head (44); the map's plate; the presets' rows
- * of chips; the readouts' row (44); the battery (a label, the gauge and its marks: 96, less what a reading of its own
- * style gives up: `readingSaves`, #271) where the robot has one; the
- * commands (44) it takes (the compact card's always); its suction as a row of chips under a label — what it does as
+ * of chips; the readouts' row (44); the battery (a label, the gauge and its marks: 96, its needle's or its bar's room
+ * alike, #271) where the robot has one; the commands (44) it takes (the compact card's always); its suction as a row of chips under a label — what it does as
  * the house describes it (`house-heights.ts`); where the house is not there to say, every part, and two rows of suction
  * chips. The drive pad's ring where it is a part; the extra rows (60 each), the person's own keys, the quick actions'
  * line. A head left with nothing in it goes, with the 16 under it (#259).
@@ -186,8 +185,7 @@ export function vacuumHeight(config: LovelaceCardConfig, does?: RobotDoes): numb
     map: map ? mapPlate(map) : null,
     presets: presetsBlock(presetRows(config), config['presets_style']) - 16,
     readouts: 44,
-    battery:
-      config['battery_entity'] || does?.level || has('battery') ? 96 - readingSaves(config) : null,
+    battery: config['battery_entity'] || does?.level || has('battery') ? 96 : null,
     controls:
       compact || has('start') || has('pause') || has('stop') || has('dock') || has('locate')
         ? 44

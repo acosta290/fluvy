@@ -6,7 +6,8 @@ import { html, nothing, type TemplateResult } from 'lit';
  * A state of charge on a read-only ruler (the batteries' and the car's): the marker at the level, a mark at a value
  * that matters (the reserve, the target) and the labels under it — `0 · 50 · 100` and the mark's word at its place.
  * Asked for a bar (1.27, #271), the level is a thin bar's fill and the mark a line across it, never hidden: there is
- * no needle to stand over it; the labels stand under it where its scale is said.
+ * no needle to stand over it; the labels stand under it where its scale is said. Either stands in the ruler's room
+ * (`fv-reading`).
  */
 
 /**
@@ -104,8 +105,9 @@ export function markedRuler(o: MarkedRulerOptions): TemplateResult {
         o.measure,
       )
     : [];
-  return html`<div
-      class="ef-gauge ${at ? 'en-mark' : ''} ${at?.covered ? 'is-covered' : ''} ${bar ? 'is-bar' : ''}"
+  return html`<div class="ef-gauge fv-reading ${bar ? 'is-bar' : ''}">
+    <div
+      class="en-band ${at ? 'en-mark' : ''} ${at?.covered ? 'is-covered' : ''}"
       style=${at ? `--at:${at.x}px` : nothing}
     >
       <fluvy-ruler
@@ -135,5 +137,6 @@ export function markedRuler(o: MarkedRulerOptions): TemplateResult {
             )}
           </div>`
         : nothing
-    }`;
+    }
+  </div>`;
 }

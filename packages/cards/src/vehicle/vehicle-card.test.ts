@@ -361,7 +361,7 @@ describe('the vehicle card', () => {
       FluvyVehicleCard.layoutHeight({ type: 'x', ...config } as LovelaceCardConfig);
     expect(at({})).toBe(vehicleHeight({ type: 'x' }));
     expect(at({})).toBe(100 + 140 + 28 + 80 + 16 + 96);
-    expect(at({ hero: 'ring' })).toBe(100 + 208 + 28 + 80 + 16 + 96);
+    expect(at({ reading_style: 'ring' })).toBe(at({}));
     expect(at({ image: '/local/car.png' })).toBe(at({}) + 176);
     expect(at({ image: '/local/car.png', image_position: 'head' })).toBe(at({}));
     expect(at({ show_tyres: true, show_rows: false })).toBe(100 + 140 + 28 + 80 + 112);
@@ -1512,24 +1512,47 @@ describe('the battery and the tank as a liquid (#256)', () => {
     expect(root(tank).querySelector('.vh-liquid__limit')).toBeNull();
   });
 
-  it('offers the liquid in the editor, a hybrid’s rulers or liquids, and its motion while it is one', async () => {
-    const { choices, getConfigForm, defaults } = await import('./vehicle-editor.js');
-    const looks = (config: Record<string, unknown>) =>
-      choices({ type: 'x', ...config } as LovelaceCardConfig, undefined)['hero']?.map(
-        (option) => option.value,
-      );
-    // a lone gauge keeps the form's own three; a hybrid's two gauges are never rings
-    expect(looks({})).toBeUndefined();
-    expect(JSON.stringify(getConfigForm().schema)).toContain('"value":"liquid"');
-    expect(looks({ energy: 'hybrid' })).toEqual(['ruler', 'liquid']);
+  it('offers every look in one choice, its scale beside the needle and the bar, its motion beside the liquid', async () => {
+    const { getConfigForm } = await import('./vehicle-editor.js');
+    const schema = getConfigForm().schema;
+    const style = JSON.stringify(schema).match(/"name":"reading_style".*?\]/)?.[0] ?? '';
+    for (const look of ['house', 'needle', 'bar', 'liquid', 'ring'])
+      expect(style).toContain(`"value":"${look}"`);
     const shown = (data: Record<string, unknown>) =>
-      fieldsShown(getConfigForm().schema, { ...defaults({ type: 'x' }, undefined), ...data });
-    expect(shown({})).toContain('hero');
-    expect(shown({ energy: 'hybrid' })).toContain('hero');
+      fieldsShown(schema, { reading_style: 'house', ...data });
+    // a hybrid's two gauges take the same choice
+    for (const energy of ['auto', 'hybrid']) {
+      expect(shown({ energy })).toEqual(expect.arrayContaining(['reading_style', 'reading_scale']));
+      expect(shown({ energy, reading_style: 'bar' })).toContain('reading_scale');
+      expect(shown({ energy, reading_style: 'ring' })).not.toContain('reading_scale');
+    }
     expect(shown({})).not.toContain('animate');
-    expect(shown({ hero: 'liquid' })).toContain('animate');
-    expect(shown({ hero: 'liquid', show_hero: false })).not.toContain('animate');
-    expect(shown({ hero: 'liquid', variant: 'compact' })).not.toContain('hero');
+    expect(shown({ reading_style: 'liquid' })).toContain('animate');
+    expect(shown({ reading_style: 'liquid' })).not.toContain('reading_scale');
+    expect(shown({ reading_style: 'liquid', show_hero: false })).not.toContain('animate');
+    expect(shown({ reading_style: 'liquid', variant: 'compact' })).not.toContain('reading_style');
+  });
+
+  it('reads 1.26’s `hero` as the look it named, `hero: ruler` as the card’s own', async () => {
+    const read = async (config: Record<string, unknown>) => {
+      document.body.replaceChildren();
+      return root(await mount({ device: TESLA.device, ...config }));
+    };
+    expect((await read({ hero: 'ring' })).querySelector('.vh-dial fluvy-dial')).not.toBeNull();
+    expect((await read({ hero: 'liquid' })).querySelector('.vh-liquid')).not.toBeNull();
+    expect((await read({ hero: 'ruler' })).querySelector('.vh-hero fluvy-ruler')).not.toBeNull();
+    // a hybrid's ring, which 1.26 drew as its rulers, stays its rulers; a ring of the newer key is two rings
+    const hybrid = { device: NIRO.device, energy: 'hybrid' };
+    expect((await read({ ...hybrid, hero: 'ring' })).querySelectorAll('fluvy-ruler')).toHaveLength(
+      2,
+    );
+    expect(
+      (await read({ ...hybrid, reading_style: 'ring' })).querySelectorAll('.vh-dial fluvy-dial'),
+    ).toHaveLength(2);
+    // the look said with the newer key wins
+    expect(
+      (await read({ hero: 'ring', reading_style: 'liquid' })).querySelector('.vh-liquid'),
+    ).not.toBeNull();
   });
 });
 

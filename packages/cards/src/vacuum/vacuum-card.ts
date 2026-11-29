@@ -877,7 +877,7 @@ export class FluvyVacuumCard extends RowsCard<VacuumCardConfig> {
         hasBattery
           ? html`<div class="vc-part">
               ${label(batteryText)}
-              <div class="dv-gauge">
+              <div class="dv-gauge fv-reading ${reading.look === 'bar' ? 'is-bar' : ''}">
                 <fluvy-ruler
                   marker
                   .look=${reading.look}
@@ -893,8 +893,8 @@ export class FluvyVacuumCard extends RowsCard<VacuumCardConfig> {
                   .label=${`${name} · ${this.t('vacuum.battery')}`}
                   .format=${(value: number) => formatNumber(this.hass, value, { digits: 0 })}
                 ></fluvy-ruler>
+                ${reading.scale ? rulerLabels(GAUGE.map(([fraction, value]) => [fraction, formatNumber(this.hass, value, { digits: 0 })] as const)) : nothing}
               </div>
-              ${reading.scale ? rulerLabels(GAUGE.map(([fraction, value]) => [fraction, formatNumber(this.hass, value, { digits: 0 })] as const)) : nothing}
             </div>`
           : nothing,
       controls: () =>

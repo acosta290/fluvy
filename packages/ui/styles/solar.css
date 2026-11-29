@@ -79,6 +79,11 @@
   margin-top: 8px;
 }
 
+/* the comfort ruler: its band, the zone behind its ticks, in the reading's room (`fv-reading`) over its figures */
+.so-band__ruler {
+  position: relative;
+}
+
 .so-band__zone {
   position: absolute;
   top: 8px;

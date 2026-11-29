@@ -517,7 +517,7 @@
     "cards.sheets_members": "A group’s sheet lists its lights",
     "cards.sheets_members_sub": "Each with its switch; a tap opens its own sheet",
     "sliders.reading": "A reading is drawn as",
-    "sliders.reading_note": "A battery’s level, a timer’s elapsed time. The cards keep their height: a bar chosen on a card makes it shorter.",
+    "sliders.reading_note": "A battery’s level, a timer’s elapsed time. The cards keep their height.",
     "dashboard.room_lights": "Lights on a room’s page",
     "cards.dialogs": "See-through dialogs",
     "cards.dialogs_sub": "Home Assistant’s dialogs and Fluvy’s sheets, never under {opacity}",

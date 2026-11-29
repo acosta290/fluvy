@@ -768,7 +768,7 @@
 
 /* on a reading's bar (1.27, #271) the mark is a line across the bar, 4 past it on each side: the bar's 8 in the
    middle of its band, whatever the band */
-.en-mark.is-bar::after {
+.is-bar > .en-mark::after {
   top: calc(50% - 8px);
   height: 16px;
 }

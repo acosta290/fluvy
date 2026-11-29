@@ -17,7 +17,7 @@ sliderStylesSheet.replaceSync(sliderStylesCss);
 const HANDLE = 20;
 /** The handle under a finger standing still on it (hold to slide, #166). */
 const HANDLE_HELD = 28;
-/** A reading's bar across its band: 8, in the middle of the 16 a card of its own gives it, or of the ruler's 44. */
+/** A reading's bar across its band: 8, in the middle of the 16 a card gives it, or of the ruler's 44 (a timer's). */
 const READING = 8;
 /** A fill's handle stands this far inside the level's end (its 4 and the 8 before the end), never nearer the start than 4. */
 const FILL_HANDLE = 12;

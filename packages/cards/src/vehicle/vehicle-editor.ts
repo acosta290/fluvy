@@ -27,11 +27,10 @@ import {
   numberField,
   onlyWhen,
   optionalActions,
-  optionChoices,
   orderedField,
   ownTextField,
   READING_BASE,
-  readingFields,
+  readingStyleField,
   selectField,
   textField,
   unitChoices,
@@ -210,7 +209,6 @@ export const keys = configKeys<VehicleCardConfig>()([
   'roles',
   'energy',
   'tank_size',
-  'hero',
   'animate',
   'badge',
   'image',
@@ -364,12 +362,10 @@ export const lists: readonly RowsListSpec[] = [
 ];
 
 /**
- * What the card's selects offer in its house and for its config (#256, #266): a hybrid's two gauges are rulers or
- * liquids, never rings; the map's trackers are the car's own first, then the house's trackers and people; and the
- * list of parts holds the ones the card can draw.
+ * What the card's selects offer in its house and for its config (#266): the map's trackers are the car's own first,
+ * then the house's trackers and people; and the list of parts holds the ones the card can draw.
  */
 export const choices: EditorChoices = (config, hass) => ({
-  ...(config['energy'] === 'hybrid' ? { hero: optionChoices(['ruler', 'liquid']) } : {}),
   map: [
     { value: 'auto', label: editorWord('vehicle.editor.map_auto') },
     ...Object.values(hass?.states ?? {})
@@ -387,7 +383,6 @@ export const defaults: EditorDefaults = (config) => ({
   variant: 'full',
   scan: true,
   energy: 'auto',
-  hero: 'ruler',
   animate: chartDefaults().settings.animate,
   sections: parts.standing(config),
   map_theme: 'auto',
@@ -454,26 +449,18 @@ export function getConfigForm(): LovelaceConfigForm {
         ]),
         onlyWhen(tanked, numberField('tank_size', 0, 500)),
       ),
-      // the battery's looks (a hybrid's: `choices`); a liquid moves, or rests on its first frame (#256)
-      fieldRow(
-        onlyWhen(
-          (data) => full(data) && heroed(data),
-          selectField('hero', ['ruler', 'ring', 'liquid']),
-        ),
-        onlyWhen(
-          (data) => full(data) && heroed(data) && data['hero'] === 'liquid',
-          boolField('animate'),
-        ),
-      ),
-      // the battery on its ruler, a hybrid's two alike: its needle or a thin bar, its scale under it (#271); a ring
-      // and a liquid draw no ruler
+      // the battery's look, a hybrid's two alike, each in the ruler's room (#271): its needle or a bar with its scale
+      // under it or not, a liquid that moves or rests on its first frame (#256), or a ring
       onlyWhen(
-        (data) =>
-          full(data) &&
-          heroed(data) &&
-          data['hero'] !== 'liquid' &&
-          (data['hero'] !== 'ring' || data['energy'] === 'hybrid'),
-        readingFields(),
+        (data) => full(data) && heroed(data),
+        fieldRow(
+          readingStyleField(['liquid', 'ring']),
+          onlyWhen(
+            (data) => data['reading_style'] !== 'liquid' && data['reading_style'] !== 'ring',
+            boolField('reading_scale'),
+          ),
+          onlyWhen((data) => data['reading_style'] === 'liquid', boolField('animate')),
+        ),
       ),
       onlyWhen(notMini, textField('image')),
       onlyWhen(
@@ -545,7 +532,7 @@ export function getConfigForm(): LovelaceConfigForm {
         scan: 'editor.scan',
         energy: 'editor.energy',
         tank_size: 'editor.tank_size',
-        hero: 'editor.hero',
+        reading_style: 'editor.hero',
         image_position: 'editor.image_position',
         image_size: 'editor.image_size',
         map_size: 'editor.map_size',

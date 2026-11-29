@@ -36,7 +36,7 @@ import { muted } from '../shared/head-lines.js';
 import { Refresher } from '../shared/refresh.js';
 import type { AliasSpec } from '../shared/config.js';
 import { toneOf } from '../shared/colour.js';
-import { listedRows, readingSaves, ROW } from '../shared/heights.js';
+import { listedRows, ROW } from '../shared/heights.js';
 import type { PartsConfig } from '../shared/buttons.js';
 import {
   deviceHeights,
@@ -82,8 +82,8 @@ export interface HumidityCardConfig extends RowsCardConfig, PartsConfig {
 
 /**
  * The comfort band's style: the liquid where its own `gauge` says so, else where the house's does and the card says
- * nothing of its reading (a `reading_style` of its own, or no scale under it: a card that does asks for the ruler, and
- * its height says so from its config alone; the scale said, as it is by default, asks nothing); else the ruler's ticks.
+ * nothing of its reading (a `reading_style` of its own, or no scale under it: a card that does asks for the ruler; the
+ * scale said, as it is by default, asks nothing); else the ruler's ticks.
  */
 export const bandOf = (
   config: Readonly<Record<string, unknown>> | undefined,
@@ -149,8 +149,7 @@ export class FluvyHumidityCard extends Card<HumidityCardConfig> {
   /**
    * The card's height at a 360 column, for the automatic dashboard's columns: its parts (`humiditySections`) in their
    * order (#284) — the head, the value row (64), the band or the liquid (64, 8 under its value, 16 under any other
-   * part; less what a reading of its own style gives up of the ruler's room, `readingSaves`, a liquid of its own
-   * standing in the whole of it), the trend and the humidifier (60 each, one list where they follow one another), the
+   * part; its needle's, its bar's and the liquid's room alike), the trend and the humidifier (60 each, one list where they follow one another), the
    * keys, the rows it lists (#262), the quick actions; a head left with nothing in it goes, with the 16 under it (#259).
    */
   static override layoutHeight(config: HumidityCardConfig): number {
@@ -160,7 +159,7 @@ export class FluvyHumidityCard extends Card<HumidityCardConfig> {
       {
         ...deviceHeights(config),
         value: 64,
-        band: 64 - (config.gauge === 'liquid' ? 0 : readingSaves(config)),
+        band: 64,
         trend: ROW,
         humidifier: ROW,
       },
@@ -516,7 +515,8 @@ export class FluvyHumidityCard extends Card<HumidityCardConfig> {
                 bare: true,
               })}
             </div>`
-          : html`<div class="so-band ${reading.look === 'bar' ? 'is-bar' : ''}">
+          : html`<div class="so-band fv-reading ${reading.look === 'bar' ? 'is-bar' : ''}">
+              <div class="so-band__ruler">
                 <span
                   class="so-band__zone"
                   data-measure="value"
@@ -540,7 +540,8 @@ export class FluvyHumidityCard extends Card<HumidityCardConfig> {
                   .format=${(raw: number) => formatNumber(this.hass, raw, { digits: 0 })}
                 ></fluvy-ruler>
               </div>
-              ${reading.scale ? rulerLabels(labels) : nothing}`,
+              ${reading.scale ? rulerLabels(labels) : nothing}
+            </div>`,
       trend: () => list('trend'),
       humidifier: () => list('humidifier'),
       ...this.sharedParts(this.head),

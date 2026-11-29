@@ -83,8 +83,8 @@ describe('the slider style a card draws', () => {
 
 /**
  * How a card draws a reading nobody can move (1.27, #271): its own `reading_style` › the house's › the needle, as in
- * 1.26. A bar of the card's own stands in 16 and says no scale unless asked; the house's is drawn in the ruler's own
- * 44 with its scale, so a setting never moves a card's height.
+ * 1.26. A bar, the card's own or the house's, stands on a band of 16 and the needle on the ruler's 44, each in the
+ * ruler's room with its scale unless asked otherwise, so no look moves a card's height.
  */
 describe('the reading a card draws', () => {
   const NEEDLE = { look: 'ruler', band: 44, scale: true };
@@ -98,31 +98,33 @@ describe('the reading a card draws', () => {
     expect(readingOf({ reading_style: 'knob' as never })).toEqual(NEEDLE);
   });
 
-  it('is a bar in 16 with no scale where the card asks for one, whatever the house says', () => {
-    const bar = { look: 'bar', band: 16, scale: false };
+  it('is a bar on 16 with its scale where the card asks for one, whatever the house says', () => {
+    const bar = { look: 'bar', band: 16, scale: true };
     expect(readingOf({ reading_style: 'bar' })).toEqual(bar);
     setSliderDefaults({ ...SLIDER_DEFAULTS, reading: 'bar' });
     expect(readingOf({ reading_style: 'bar' })).toEqual(bar);
   });
 
-  it('is the house’s bar in the ruler’s own slot, its scale under it: no height moves with the setting', () => {
+  it('is the house’s bar, the same bar, where the card says nothing or `house`', () => {
     setSliderDefaults({ ...SLIDER_DEFAULTS, reading: 'bar' });
-    const house = { look: 'bar', band: 44, scale: true };
+    const house = { look: 'bar', band: 16, scale: true };
     expect(readingOf(undefined)).toEqual(house);
     expect(readingOf({})).toEqual(house);
     expect(readingOf({ reading_style: 'house' })).toEqual(house);
+    // a look of the Vehicle card's own is no reading on a ruler: the house's
+    expect(readingOf({ reading_style: 'ring' })).toEqual(house);
     // a card that keeps its needle in a house of bars
     expect(readingOf({ reading_style: 'needle' })).toEqual(NEEDLE);
   });
 
-  it('says its scale as the card asks: under a bar of its own, or under no needle', () => {
-    expect(readingOf({ reading_style: 'bar', reading_scale: true })).toEqual({
+  it('says no scale where the card asks for none, under the needle or the bar', () => {
+    expect(readingOf({ reading_style: 'bar', reading_scale: false })).toEqual({
       look: 'bar',
       band: 16,
-      scale: true,
+      scale: false,
     });
     expect(readingOf({ reading_scale: false })).toEqual({ ...NEEDLE, scale: false });
     setSliderDefaults({ ...SLIDER_DEFAULTS, reading: 'bar' });
-    expect(readingOf({ reading_scale: false })).toEqual({ look: 'bar', band: 44, scale: false });
+    expect(readingOf({ reading_scale: false })).toEqual({ look: 'bar', band: 16, scale: false });
   });
 });

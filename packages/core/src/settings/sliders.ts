@@ -20,8 +20,8 @@ export type SliderWords = (typeof SLIDER_WORDS)[number];
 
 /**
  * How a reading is drawn on a ruler nobody can move (1.27, #271): its needle on the ticks (1.26's), or a thin bar
- * filled to it. The house's bar stands in the ruler's own slot, so no height moves with the setting; a card's own
- * `reading_style` makes the card shorter.
+ * filled to it. Either stands in the ruler's own room, so no height moves with the setting or a card's own
+ * `reading_style`.
  */
 export const READING_STYLES = ['needle', 'bar'] as const;
 export type ReadingStyle = (typeof READING_STYLES)[number];

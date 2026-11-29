@@ -96,29 +96,28 @@ describe('the humidity’s reading as a bar (#271)', () => {
     };
   };
 
-  it('draws a bar of its own in 16 through its band, no scale unless asked, the card that much shorter', async () => {
+  it('draws a bar of its own in 16 through its band, its scale under it unless asked otherwise, the card as tall', async () => {
     expect(look(await mount({ reading_style: 'bar' }))).toEqual({
       look: 'bar',
       band: 16,
       bar: true,
-      scale: false,
+      scale: true,
     });
-    expect(look(await mount({ reading_style: 'bar', reading_scale: true })).scale).toBe(true);
+    expect(look(await mount({ reading_style: 'bar', reading_scale: false })).scale).toBe(false);
     const base = {
       type: 'custom:fluvy-humidity-card',
       entity: 'sensor.humidity',
       show_trend: false,
     };
-    expect(FluvyHumidityCard.layoutHeight(base)).toBe(236);
-    expect(FluvyHumidityCard.layoutHeight({ ...base, reading_style: 'bar' })).toBe(236 - 48);
-    expect(
-      FluvyHumidityCard.layoutHeight({ ...base, reading_style: 'bar', reading_scale: true }),
-    ).toBe(236 - 28);
-    expect(FluvyHumidityCard.layoutHeight({ ...base, reading_scale: false })).toBe(236 - 20);
-    // a liquid of its own stands in the whole room, whatever is said of a reading
-    expect(FluvyHumidityCard.layoutHeight({ ...base, gauge: 'liquid', reading_style: 'bar' })).toBe(
-      236,
-    );
+    // the needle, the bar, either without its scale and the liquid: one room
+    for (const config of [
+      {},
+      { reading_style: 'bar' },
+      { reading_style: 'bar', reading_scale: false },
+      { reading_scale: false },
+      { gauge: 'liquid', reading_style: 'bar' },
+    ] as const)
+      expect(FluvyHumidityCard.layoutHeight({ ...base, ...config })).toBe(236);
   });
 
   it('asks for the ruler in a house of liquids where it says how its reading is drawn, and only then', async () => {

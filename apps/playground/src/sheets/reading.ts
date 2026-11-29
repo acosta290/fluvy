@@ -23,12 +23,13 @@ for (const [tag, element] of [
  * A reading nobody can move, as its needle or as a thin bar (1.27, #271): the six cards that draw one on a ruler — the
  * robot's battery, the house's batteries with their reserve, the car charger's car with its target, the car's battery
  * with its limit, the timer's elapsed time, the room's humidity in its comfort band — each with the needle of 1.26 and
- * beside it with `reading_style: bar`, the card that much shorter. Then what the bar carries: a low battery's colour,
- * the scale's figures where they are asked for, a needle that says none, a car's two gauges, a reading out of reach;
- * and each card at half a section and at a narrow column's width.
+ * beside it with `reading_style: bar`, the card as tall: the bar and its figures in the middle of the ruler's room. Then
+ * what the bar carries: a low battery's colour, a bar and a needle without their figures, a car's two gauges, a reading
+ * out of reach; the car in each of its looks (its needle, a bar, a liquid, a ring), a hybrid's two alike; and each
+ * card at half a section and at a narrow column's width.
  *
  * The house's choice is the page's (`&sliders={"reading":"bar"}`): the frames that say nothing of their own then draw
- * the bar in the ruler's own room, as tall as they were, the last frame's card keeping its needle.
+ * the bar, as tall as they were, the last frame's card keeping its needle.
  *   ?sheet=reading&at=2026-09-17T19:50:00Z
  */
 
@@ -47,7 +48,7 @@ const robot = (name: string, battery: number) => ({
 const HUMIDITY = { unit_of_measurement: '%', device_class: 'humidity' };
 
 /** How a frame's cards draw their reading: as the house does (nothing said), or as their own key says. */
-type Style = 'needle' | 'bar';
+type Style = 'needle' | 'bar' | 'liquid' | 'ring';
 type Card = FrameSpec['cards'][number];
 const drawn = (card: Card, style?: Style, more: Record<string, unknown> = {}): Card => ({
   ...card,
@@ -177,7 +178,7 @@ export const sheet: SheetSpec = {
     ),
   },
   frames: [
-    // each card as 1.26 drew it, then with the bar of its own: the same reading, the card shorter
+    // each card as 1.26 drew it, then with the bar of its own: the same reading, the card as tall
     ...CARDS.flatMap(([name, card]): FrameSpec[] => [
       { title: `${name} · needle`, cards: [card] },
       { title: `${name} · bar`, cards: [drawn(card, 'bar')] },
@@ -201,23 +202,45 @@ export const sheet: SheetSpec = {
     // a plug-in hybrid: its battery and its tank, two bars
     { title: 'A hybrid’s two · needle', cards: [HYBRID] },
     { title: 'A hybrid’s two · bar', cards: [drawn(HYBRID, 'bar')] },
-    // the scale's figures under the bar where they are asked for: the mark's word at its place, the band's ends
+    // the car in each of its looks, the card as tall in every one: its needle, a bar, a liquid, a ring (#271)
+    ...(['needle', 'bar', 'liquid', 'ring'] as const).map((look): FrameSpec => ({
+      title: `The car · ${look}`,
+      cards: [drawn(CAR, look)],
+    })),
+    { title: 'A hybrid’s two · liquid', cards: [drawn(HYBRID, 'liquid')] },
+    { title: 'A hybrid’s two · ring', cards: [drawn(HYBRID, 'ring')] },
+    // 1.26's key for the ring, read as the look it names; the car's petrol tank as a ring, out of reach
+    { title: 'The car · 1.26’s hero: ring', cards: [{ ...CAR, hero: 'ring' }] },
+    {
+      title: 'A ring · a tank, and out of reach',
+      cards: [
+        drawn({ ...CAR, device: 'd-yaris', show_controls: false }, 'ring'),
+        drawn({ ...CAR, device: 'd-leaf', show_controls: false }, 'ring'),
+      ],
+    },
+    // the car's looks at half a section: the ring from the column, its words where the disc holds them
+    {
+      title: 'The car’s looks · half a section',
+      cards: (['bar', 'liquid', 'ring'] as const).map((look) => ({
+        ...drawn({ ...CAR, show_controls: false }, look),
+        cols: 6,
+      })),
+    },
+    // the scale's figures under the bar: the mark's word at its place, the band's ends
     {
       title: 'A bar with its scale',
-      cards: [
-        drawn(BATTERY, 'bar', { reading_scale: true }),
-        drawn(CHARGER, 'bar', { reading_scale: true }),
-        drawn(AIR, 'bar', { reading_scale: true }),
-      ],
+      cards: [drawn(BATTERY, 'bar'), drawn(CHARGER, 'bar'), drawn(AIR, 'bar')],
     },
+    // … and a bar without them, alone in the middle of its room
     {
-      title: 'A bar with its scale · the robot and the car',
+      title: 'A bar without its scale',
       cards: [
-        drawn({ ...VACUUM, show_suction: false }, 'bar', { reading_scale: true }),
-        drawn(CAR, 'bar', { reading_scale: true }),
+        drawn({ ...VACUUM, show_suction: false }, 'bar', { reading_scale: false }),
+        drawn(CAR, 'bar', { reading_scale: false }),
+        drawn(AIR, 'bar', { reading_scale: false }),
       ],
     },
-    // … and a needle that says none
+    // … and a needle that says none, its ticks in the middle of its room
     {
       title: 'A needle without its scale',
       cards: [
@@ -233,7 +256,7 @@ export const sheet: SheetSpec = {
         { ...AIR, entity: 'sensor.rd_cellar_humidity' },
         drawn({ ...AIR, entity: 'sensor.rd_cellar_humidity' }, 'bar'),
         drawn({ ...AIR, entity: 'sensor.rd_cellar_humidity', low: 40, high: 55 }, 'bar', {
-          reading_scale: true,
+          reading_scale: false,
         }),
       ],
     },

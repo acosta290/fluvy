@@ -81,10 +81,11 @@ export interface FluvyCardConfig extends LovelaceCardConfig {
   slider_words?: SliderWords;
   /**
    * How a reading of its that nobody can move is drawn (1.27, #271: a battery's level, a timer's elapsed time): its
-   * needle or a thin bar, which makes the card shorter; unset or `house`, the house's, in the ruler's room (`readingOf`).
+   * needle or a thin bar (the Vehicle card's also its liquid or its ring), each in the ruler's room; unset or `house`,
+   * the house's (`readingOf`).
    */
-  reading_style?: 'house' | ReadingStyle;
-  /** Whether the scale's figures stand under that reading; unset, under all but a bar of its own. */
+  reading_style?: 'house' | ReadingStyle | 'liquid' | 'ring';
+  /** Whether the scale's figures stand under that reading; unset, they do. */
   reading_scale?: boolean;
   tap_action?: ActionConfig;
   hold_action?: ActionConfig;
@@ -324,19 +325,18 @@ export interface Reading {
 
 /**
  * How a card draws a reading nobody can move (1.27, #271: a battery's level, a tank's, a timer's elapsed time): as its
- * own `reading_style` says, else the house's (`house` says so out loud) — the ruler's needle, or a thin bar. A bar of
- * the card's own stands in 16 and the card is that much shorter (`readingSaves`); the house's is drawn in the ruler's
- * own 44, so no card's height moves with a setting. The scale's figures stand under it as `reading_scale` says, else
- * under all but a bar of the card's own.
+ * own `reading_style` says, else the house's (`house` says so out loud) — the ruler's needle on its 44 band, or a thin
+ * bar on a band of 16. Whichever, and whoever chose it, the reading stands in the ruler's room (`fv-reading`): no
+ * card's height moves with its look. The scale's figures stand under it unless `reading_scale` says otherwise.
  */
 export function readingOf(config: Readonly<Record<string, unknown>> | undefined): Reading {
   const own = config?.['reading_style'];
   const scale = config?.['reading_scale'];
-  const bar = own === 'bar';
+  const bar = own === 'bar' || (own !== 'needle' && houseSliders.reading === 'bar');
   return {
-    look: bar || (own !== 'needle' && houseSliders.reading === 'bar') ? 'bar' : 'ruler',
+    look: bar ? 'bar' : 'ruler',
     band: bar ? 16 : 44,
-    scale: typeof scale === 'boolean' ? scale : !bar,
+    scale: scale !== false,
   };
 }
 

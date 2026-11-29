@@ -355,17 +355,17 @@
     "height": 2000
   },
   "vehicle": {
-    "example": "70fa1ff4d936",
+    "example": "24d8664439e2",
     "width": 784,
     "height": 1296
   },
   "vehicle.compact": {
-    "example": "84e73f1ea2f6",
+    "example": "15e5f0c2b09a",
     "width": 784,
     "height": 536
   },
   "vehicle.mini": {
-    "example": "f50a59356035",
+    "example": "c213a2f6578e",
     "width": 784,
     "height": 216
   },

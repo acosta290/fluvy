@@ -23,7 +23,7 @@ const read = (card) =>
   card.evaluate((c) => {
     const root = c.shadowRoot;
     const t = (el) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
-    const gauge = root.querySelector('.ef-gauge');
+    const gauge = root.querySelector('.ef-gauge > .en-band');
     const ruler = root.querySelector('fluvy-ruler');
     return {
       title: t(root.querySelector('.fv-card__title')),

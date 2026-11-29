@@ -761,34 +761,36 @@ export const sliderFields = (
 export const READING_BASE: readonly BaseKey[] = ['reading_style', 'reading_scale'];
 
 /**
- * How a card's readings are drawn (`reading_style`, 1.27, #271) and whether the scale's figures stand under them
- * (`reading_scale`), on one row: the house's, named with what it draws ("House (Needle)"), the needle or a bar — a
- * bar chosen here making the card shorter, as the word under it says, where the house's keeps the ruler's room. The
- * house's, shown and never written, until one is chosen (`editorDefaults`); the scale is said under all but a bar of
- * the card's own until it is asked otherwise. `scale: false` where the reading has no scale to say (a timer's).
+ * How a card's readings are drawn (`reading_style`, 1.27, #271): the house's, named with what it draws ("House
+ * (Needle)"), the needle or a bar, and the looks of its own a card offers besides (`more`: the Vehicle card's liquid
+ * and ring), each in the ruler's room. The house's, shown and never written, until one is chosen (`editorDefaults`).
+ */
+export const readingStyleField = (more: readonly OptionWord[] = []): HaFormSchemaItem => ({
+  name: 'reading_style',
+  selector: {
+    select: {
+      mode: 'dropdown',
+      options: [
+        {
+          value: 'house',
+          label: localize(editorLanguage(), 'option.house_style', {
+            style: editorWord(`option.${sliderDefaults().reading}`),
+          }),
+        },
+        ...optionChoices([...READING_STYLES, ...more]),
+      ],
+    },
+  },
+  helper: 'editor.reading_style_helper',
+});
+
+/**
+ * How a card's readings are drawn (`readingStyleField`) and whether the scale's figures stand under them
+ * (`reading_scale`, said until asked otherwise), on one row. `scale: false` where the reading has no scale to say (a
+ * timer's).
  */
 export const readingFields = ({ scale = true } = {}): HaFormSchemaItem =>
-  fieldRow(
-    {
-      name: 'reading_style',
-      selector: {
-        select: {
-          mode: 'dropdown',
-          options: [
-            {
-              value: 'house',
-              label: localize(editorLanguage(), 'option.house_style', {
-                style: editorWord(`option.${sliderDefaults().reading}`),
-              }),
-            },
-            ...optionChoices(READING_STYLES),
-          ],
-        },
-      },
-      helper: 'editor.reading_style_helper',
-    },
-    ...(scale ? [boolField('reading_scale')] : []),
-  );
+  fieldRow(readingStyleField(), ...(scale ? [boolField('reading_scale')] : []));
 
 /**
  * A tone and a colour on one row, then the card's own surface: its colour (`card_color`, none by default), its opacity,

@@ -10740,8 +10740,8 @@
         {
           "key": "reading_style",
           "label": "Reading style",
-          "does": "Draws the reading as a needle on the ruler or as a thin bar, which makes the card shorter; left out, as set for every reading.",
-          "helper": "Untouched: every reading’s, from Fluvy’s settings. A bar chosen here makes the card shorter",
+          "does": "Draws the reading as a needle on the ruler or as a thin bar, the card as tall either way; left out, as set for every reading.",
+          "helper": "Untouched: every reading’s, from Fluvy’s settings",
           "type": "choice",
           "default": "house",
           "values": {
@@ -10753,7 +10753,7 @@
         {
           "key": "reading_scale",
           "label": "Show the scale",
-          "does": "Writes the scale’s figures under the reading; left out, under all but a bar of the card’s own.",
+          "does": "Writes the scale’s figures under the reading; left out, it does.",
           "type": "boolean",
           "default": true
         },
@@ -16101,7 +16101,7 @@
         "type": "custom:fluvy-vehicle-card",
         "device": "d-niro",
         "energy": "hybrid",
-        "hero": "liquid"
+        "reading_style": "liquid"
       },
       "layout": {
         "key": "variant",
@@ -16117,14 +16117,14 @@
           "type": "custom:fluvy-vehicle-card",
           "device": "d-niro",
           "energy": "hybrid",
-          "hero": "liquid",
+          "reading_style": "liquid",
           "variant": "compact"
         },
         "mini": {
           "type": "custom:fluvy-vehicle-card",
           "device": "d-niro",
           "energy": "hybrid",
-          "hero": "liquid",
+          "reading_style": "liquid",
           "variant": "mini"
         }
       },
@@ -16269,41 +16269,31 @@
           "range": "0 to 500"
         },
         {
-          "key": "hero",
-          "label": "Battery as",
-          "does": "Draws the battery or the tank on a ruler, as a ring, or as a liquid.",
-          "type": "choice",
-          "default": "ruler",
-          "values": {
-            "ruler": "Ruler",
-            "ring": "Ring",
-            "liquid": "Liquid"
-          }
-        },
-        {
-          "key": "animate",
-          "label": "Animate",
-          "does": "Lets the liquid move, its waves and its bubbles while the battery charges; off, it rests on its first frame.",
-          "type": "boolean",
-          "default": true
-        },
-        {
           "key": "reading_style",
-          "label": "Reading style",
-          "does": "Draws the reading as a needle on the ruler or as a thin bar, which makes the card shorter; left out, as set for every reading.",
-          "helper": "Untouched: every reading’s, from Fluvy’s settings. A bar chosen here makes the card shorter",
+          "label": "Battery as",
+          "does": "Draws the battery and the tank as a needle on the ruler, a thin bar, a liquid or a ring, the card as tall in each; left out, as set for every reading.",
+          "helper": "Untouched: every reading’s, from Fluvy’s settings",
           "type": "choice",
           "default": "house",
           "values": {
             "house": "House (Needle)",
             "needle": "Needle",
-            "bar": "Bar"
+            "bar": "Bar",
+            "liquid": "Liquid",
+            "ring": "Ring"
           }
         },
         {
           "key": "reading_scale",
           "label": "Show the scale",
-          "does": "Writes the scale’s figures under the reading; left out, under all but a bar of the card’s own.",
+          "does": "Writes the scale’s figures under the reading; left out, it does.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "animate",
+          "label": "Animate",
+          "does": "Lets the liquid move, its waves and its bubbles while the battery charges; off, it rests on its first frame.",
           "type": "boolean",
           "default": true
         },
@@ -17096,6 +17086,14 @@
         {
           "from": "tire_low",
           "to": "tyre_low"
+        },
+        {
+          "from": "hero",
+          "to": "reading_style",
+          "some_values_only": true
+        },
+        {
+          "from": "hero"
         },
         {
           "from": "layout",
@@ -26269,8 +26267,8 @@
         {
           "key": "reading_style",
           "label": "Reading style",
-          "does": "Draws the reading as a needle on the ruler or as a thin bar, which makes the card shorter; left out, as set for every reading.",
-          "helper": "Untouched: every reading’s, from Fluvy’s settings. A bar chosen here makes the card shorter",
+          "does": "Draws the reading as a needle on the ruler or as a thin bar, the card as tall either way; left out, as set for every reading.",
+          "helper": "Untouched: every reading’s, from Fluvy’s settings",
           "type": "choice",
           "default": "house",
           "values": {
@@ -30139,8 +30137,8 @@
         {
           "key": "reading_style",
           "label": "Reading style",
-          "does": "Draws the reading as a needle on the ruler or as a thin bar, which makes the card shorter; left out, as set for every reading.",
-          "helper": "Untouched: every reading’s, from Fluvy’s settings. A bar chosen here makes the card shorter",
+          "does": "Draws the reading as a needle on the ruler or as a thin bar, the card as tall either way; left out, as set for every reading.",
+          "helper": "Untouched: every reading’s, from Fluvy’s settings",
           "type": "choice",
           "default": "house",
           "values": {
@@ -30152,7 +30150,7 @@
         {
           "key": "reading_scale",
           "label": "Show the scale",
-          "does": "Writes the scale’s figures under the reading; left out, under all but a bar of the card’s own.",
+          "does": "Writes the scale’s figures under the reading; left out, it does.",
           "type": "boolean",
           "default": true
         },
@@ -30513,8 +30511,8 @@
         {
           "key": "reading_style",
           "label": "Reading style",
-          "does": "Draws the reading as a needle on the ruler or as a thin bar, which makes the card shorter; left out, as set for every reading.",
-          "helper": "Untouched: every reading’s, from Fluvy’s settings. A bar chosen here makes the card shorter",
+          "does": "Draws the reading as a needle on the ruler or as a thin bar, the card as tall either way; left out, as set for every reading.",
+          "helper": "Untouched: every reading’s, from Fluvy’s settings",
           "type": "choice",
           "default": "house",
           "values": {
@@ -30526,7 +30524,7 @@
         {
           "key": "reading_scale",
           "label": "Show the scale",
-          "does": "Writes the scale’s figures under the reading; left out, under all but a bar of the card’s own.",
+          "does": "Writes the scale’s figures under the reading; left out, it does.",
           "type": "boolean",
           "default": true
         },
@@ -36705,8 +36703,8 @@
         {
           "key": "reading_style",
           "label": "Reading style",
-          "does": "Draws the reading as a needle on the ruler or as a thin bar, which makes the card shorter; left out, as set for every reading.",
-          "helper": "Untouched: every reading’s, from Fluvy’s settings. A bar chosen here makes the card shorter",
+          "does": "Draws the reading as a needle on the ruler or as a thin bar, the card as tall either way; left out, as set for every reading.",
+          "helper": "Untouched: every reading’s, from Fluvy’s settings",
           "type": "choice",
           "default": "house",
           "values": {
@@ -36718,7 +36716,7 @@
         {
           "key": "reading_scale",
           "label": "Show the scale",
-          "does": "Writes the scale’s figures under the reading; left out, under all but a bar of the card’s own.",
+          "does": "Writes the scale’s figures under the reading; left out, it does.",
           "type": "boolean",
           "default": true
         },
