@@ -4919,9 +4919,12 @@ pages in view and the next one on each side hold their cards.
   stands on the page elsewhere (a tile, a set of tiles, chips) stands on the card here in the surface's 20 and keeps
   its own surface. `plain` leaves each card its own surface, the row on the page. A card it holds is built the first
   time its page comes near (in view, or the next on either side) and leaves the page as the row goes on, told nothing
-  of the house meanwhile; a card with conditions of its own is built from the first frame, so the row knows whether
-  it is a page. A card hidden by its conditions, or by itself, is no page and has no mark, and stays built to show
-  itself again; every card hidden, the swipe card hides, as a stack does.
+  of the house meanwhile; at a width whose height it has not read (its first, and each new one), every card stands in
+  the row until their cards have drawn what they measure (a frame after the faces are ready, and the frame they draw
+  again in), so its height is read with each of them, then those far off leave; a card with conditions of its own is
+  built from the first frame, so the row knows whether it is a page. A card hidden by its conditions, or by itself,
+  is no page and has no mark, and stays built to show itself again; every card hidden, the swipe card hides, as a
+  stack does.
 - **By itself (`autoplay`).** A wall's cameras may turn by themselves, a page every so many seconds (3 at least, time
   to read one), on to the first from the last (a fade where the row does not go round). The clock waits while a
   finger, the pointer or the focus is on the card and while it is out of sight or the page is hidden, starts again
@@ -4934,10 +4937,10 @@ pages in view and the next one on each side hold their cards.
 - **Heights** are the config's: its tallest card as each declares itself (with the house, where the automatic
   dashboard reads it so), its marks (24 on the surface, 44 on the page; 20 more with names) and its header (a chips'
   or rounds' line 44 and the 40 round it on the surface, 16 from the cards on the page, its lines at a 360 column; a
-  card's as it declares itself; 20 less under the marks). It stands as tall as the tallest of its pages has stood at
-  its width (a shorter page leaves room under its card, top-aligned), so turning a page never moves what is under it.
-  A card with no surface held on the surface keeps the surface's 20 round it: 40 taller than it declares, the one
-  drift a config cannot say.
+  card's as it declares itself; 20 less under the marks). It stands as tall as its tallest page at its width from the
+  first, a page far off included (a shorter page leaves room under its card, top-aligned), so turning a page, to the
+  next or to one a header's chip names, never moves what is under it. A card with no surface held on the surface
+  keeps the surface's 20 round it: 40 taller than it declares, the one drift a config cannot say.
 - **As tall as the page in view (`auto_height`, 1.27, #286).** The row stands as tall as the page it shows (the
   tallest of those in view, side by side), read as it comes into view and as it grows after it is drawn (a chart
   that loads), never from the house; the change is eased in the Expander's fold (240 ms), at once with reduced motion,

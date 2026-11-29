@@ -267,6 +267,18 @@ const watchConfigs = (page) =>
     `${JSON.stringify(turn)} · ${JSON.stringify(now)}`,
   );
 
+  // its furthest page the tallest, never built before a chip turns to it: the card stood as tall from the first
+  const far = card(page, 'Header · the furthest page the tallest');
+  await far.scrollIntoViewIfNeeded();
+  const first = await seen(far);
+  await tapItem(far, 2);
+  now = await seen(far);
+  check(
+    'its furthest page the tallest, it stands as tall from the first, that page’s card left out: a chip’s turn to it moves nothing under it',
+    first.held.join() === '0,1' && now.at === 2 && now.height === first.height,
+    `${first.height} → ${now.height} · held ${first.held.join()} → ${now.held.join()}`,
+  );
+
   check('no tap wrote a config', (await page.evaluate(() => window.__configs?.length ?? 0)) === 0);
   await page.close();
 }

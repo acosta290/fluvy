@@ -97,6 +97,16 @@ const STATES: readonly StateSeed[] = [
       state_class: 'measurement',
     },
   ],
+  [
+    'sensor.sp_grid_power',
+    '-1120',
+    {
+      friendly_name: 'Grid power',
+      unit_of_measurement: 'W',
+      device_class: 'power',
+      state_class: 'measurement',
+    },
+  ],
 ];
 
 const sensor = (name: string, unit: string, deviceClass: string): Attributes => ({
@@ -227,6 +237,30 @@ const OWN_HEADER = {
 /** The flat's rooms and its climate, a wall's carousel. */
 const WALL = [...ROOMS, CLIMATE_PAGE, BLINDS_PAGE, WINDOWS_PAGE];
 
+/** The grid at the meter, in W: the panels on the roof sending the afternoon's sun out, a kettle's evening. */
+const GRID_POWER = Array.from({ length: 44 }, (_unused, i) => {
+  const hour = i / 2;
+  return Math.round(
+    420 - 2600 * Math.exp(-((hour - 14) ** 2) / 8) + 900 * Math.exp(-((hour - 19) ** 2) / 2),
+  );
+});
+
+/**
+ * A lamp, a thermometer and the grid's gauge, the gauge the tallest page and the furthest: as a real Home Assistant
+ * showed the card growing the first time a chip turned to it, never built until then.
+ */
+const FAR_TALLEST = [
+  { type: 'custom:fluvy-light-card', entity: 'light.sp_sofa' },
+  { type: 'custom:fluvy-sensor-card', entity: 'sensor.sp_living_temperature', name: 'Living room' },
+  {
+    type: 'custom:fluvy-gauge-card',
+    entity: 'sensor.sp_grid_power',
+    name: 'Grid',
+    min: -3000,
+    max: 3000,
+  },
+];
+
 /** A view's background behind see-through cards: dusk over the garden. */
 const DUSK = 'linear-gradient(160deg, #1f2f4f 0%, #6f5a86 52%, #e39a72 100%)';
 
@@ -241,6 +275,7 @@ export const sheet: SheetSpec = {
     'sensor.sp_living_temperature': DAY,
     'sensor.sp_indoors': INDOORS,
     'sensor.sp_outdoors': OUTDOORS,
+    'sensor.sp_grid_power': GRID_POWER,
   },
   registry: {
     entities: { ...rooms.registry?.entities, ...cameras.registry?.entities },
@@ -347,6 +382,11 @@ export const sheet: SheetSpec = {
     {
       title: 'Header · two lines of rounds',
       cards: [swipe([...WALL, ...ONE_EACH.slice(0, 2)], { header: 'rounds' })],
+    },
+    // its furthest page the tallest: as tall as that page from the first, so a chip's turn to it moves nothing under it
+    {
+      title: 'Header · the furthest page the tallest',
+      cards: [swipe(FAR_TALLEST, { header: 'chips', indicators: 'icons' })],
     },
   ],
 };

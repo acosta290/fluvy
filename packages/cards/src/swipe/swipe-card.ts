@@ -206,9 +206,10 @@ const ASK_EVENT = 'll-custom';
  * laid out round the one it is on (CSS `order`), so the next one is always beside it, never a rewind. It opens on
  * `start`, and where a person left it is remembered in this tab (`remember`), never written into the config. On one
  * surface (`style: card`, the default) the cards draw none of their own, held as the Expander holds them (`held.ts`);
- * `plain` leaves each its own. It declares its tallest card's height, and stands as tall as the tallest of its pages
- * has stood at its width, so turning to a shorter one never moves what is under it — or, asked (`auto_height`, #286),
- * as tall as the page in view, easing to each.
+ * `plain` leaves each its own. It declares its tallest card's height, and stands as tall as its tallest page at its
+ * width from the first — every page stands in the row there for a moment as it is first drawn, its height read with
+ * each of them — so turning never moves what is under it; or, asked (`auto_height`, #286), as tall as the page in
+ * view, easing to each.
  *
  * Its pages may say who they are (`page: { id, name, icon }` beside a card, else what the card itself says): its marks
  * are then their icons, with their names where asked (`indicators`, #286), and a header over the pages or under them
@@ -641,6 +642,11 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
   private offset: number | undefined;
   /** How tall the row has stood at this width: it stays so as its cards leave the page (`--sw-tallest`). */
   private tallest = 0;
+  /**
+   * At a width whose height it has not read, every page stands in the row, built, until their cards have drawn what
+   * they measure (`measure`): its height is read with each of them then, so it holds the pages far off too.
+   */
+  private measuring = false;
   /** With `auto_height`, what reads the pages in view as they grow, and which pages it reads. */
   private gauge: ResizeObserver | undefined;
   private gauged = '';
@@ -1166,15 +1172,16 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
   /* ---------- its cards ---------- */
 
   /**
-   * Its cards into the page: those in view and the next one on each side (round the row with `loop`), each built the
-   * first time it comes near and told the house as it is now; the rest leave it, the row keeping the height it stood
-   * at with them. A card with conditions of its own (`visibility`) is in the page from the first frame, so the row
-   * knows whether it is one of its pages; one that hides itself stays, in its page that is no page, to show itself
-   * again. The page a slide leaves stays until the row comes to rest (`bridge_`); its header's card stands with them.
+   * Its cards into the page: those in view and the next one on each side (round the row with `loop`), and every one
+   * while the row reads its height at a width (`measuring`), each built the first time it comes near and told the
+   * house as it is now; the rest leave it, the row keeping the height it stood at with them. A card with conditions of
+   * its own (`visibility`) is in the page from the first frame, so the row knows whether it is one of its pages; one
+   * that hides itself stays, in its page that is no page, to show itself again. The page a slide leaves stays until
+   * the row comes to rest (`bridge_`); its header's card stands with them.
    */
   private stand(): void {
     const near = new Set([
-      ...this.around(-1, this.columns),
+      ...(this.measuring ? this.cards.keys() : this.around(-1, this.columns)),
       ...this.cards.flatMap((card, page) => (card['visibility'] ? [page] : [])),
       ...(this.bridge_ ? [this.bridge_.from] : []),
     ]);
@@ -1199,15 +1206,35 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
   }
 
   /**
-   * The row keeps the height it stands at now, its tallest at this width: its pages to come stand in it. Not where it
-   * is as tall as the page in view (`auto_height`).
+   * The row keeps the height it stands at now, its tallest at this width: its pages to come stand in it. Read as it is
+   * laid out, not as it is drawn, which the card's entrance scales. Not where it is as tall as the page in view
+   * (`auto_height`).
    */
   private standTall(): void {
-    if (this.config?.auto_height) return;
-    const height = Math.ceil(this.track?.getBoundingClientRect().height ?? 0);
-    if (height <= this.tallest) return;
+    const track = this.track;
+    if (this.config?.auto_height || !track) return;
+    const height = Math.ceil(parseFloat(getComputedStyle(track).height));
+    if (!(height > this.tallest)) return;
     this.tallest = height;
     this.style.setProperty('--sw-tallest', `${height}px`);
+  }
+
+  /**
+   * Every page into the row, built, and its height read with each of them once their cards have drawn what they
+   * measure on the faces they draw with (`FontsSettled`: a frame after the faces are ready, and the frame they draw
+   * again in); then those far off leave it, the row keeping that height.
+   */
+  private measure(): void {
+    this.measuring = true;
+    this.stand();
+    const read = (): void => {
+      this.measuring = false;
+      this.standTall();
+      this.stand();
+    };
+    void Promise.resolve(document.fonts?.ready).then(() =>
+      requestAnimationFrame(() => requestAnimationFrame(read)),
+    );
   }
 
   private build(config: LovelaceCardConfig, slot: string): Held {
@@ -1292,6 +1319,9 @@ export class FluvySwipeCard extends Card<SwipeCardConfig> {
       for (const card of [...this.held, this.headed]) card?.preview(this.preview);
     if (changed.has('config') || changed.has('preview')) this.wind();
     const track = this.track;
+    // at a width whose height it has not read, every page stands in the row until it is read with them
+    if (!this.tallest && !this.measuring && !this.config?.auto_height && track?.clientWidth)
+      this.measure();
     // brought to the page it opens on once the row has a width, and watched from there
     if (!this.placed && track && track.clientWidth > 0) {
       this.placed = true;

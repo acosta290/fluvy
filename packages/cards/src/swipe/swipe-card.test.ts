@@ -207,6 +207,30 @@ describe('the card', () => {
     expect(pages.map((page) => page.getAttribute('role'))).toEqual(Array(4).fill('group'));
   });
 
+  it('stands every page in the row as it first has a width, its height read with each of them, then those far off leave', async () => {
+    /** The card given a width to stand at (happy-dom lays nothing out: none until then). */
+    const laid = async ({ card, root }: { card: Card; root: ShadowRoot }) => {
+      Object.defineProperty(root.querySelector('.sw-track'), 'clientWidth', { value: 320 });
+      card.requestUpdate();
+      await card.updateComplete;
+      return card;
+    };
+    const frame = () => new Promise((done) => requestAnimationFrame(done));
+    const { card, root } = await drawn();
+    expect(held(card)).toEqual([0, 1]);
+    await laid({ card, root });
+    expect(held(card)).toEqual([0, 1, 2, 3]);
+    // its cards draw what they measure a frame after the faces are ready: the pages far off still in the row, then gone
+    await frame();
+    expect(held(card)).toEqual([0, 1, 2, 3]);
+    await frame();
+    await frame();
+    expect(held(card)).toEqual([0, 1]);
+    // as tall as the page in view, it reads no height: the page in view and the next alone
+    const auto = await laid(await drawn({ cards: PAGES, auto_height: true }));
+    expect(held(auto)).toEqual([0, 1]);
+  });
+
   it('hands the house to the cards in the page alone', async () => {
     const { card } = await drawn();
     const next = house([state('light.sofa', 'on')]);
