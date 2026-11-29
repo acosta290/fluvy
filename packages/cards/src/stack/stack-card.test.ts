@@ -3,6 +3,7 @@ import type { HassEntity, HomeAssistant, LovelaceCardConfig } from '@fluvy/core'
 import { afterEach, describe, expect, it } from 'vitest';
 import { houseHeightOf } from '../house-heights.js';
 import { familiesDefined } from '../index.js';
+import { stylesOf } from '../shared/fixtures/styles.js';
 import { stackGap, stackHeight, stackRow, stackWeights } from '../stack-family.js';
 import type { FluvyStackCard } from './stack-card.js';
 
@@ -345,6 +346,13 @@ describe('the card', () => {
     expect(joined.map((element) => element.hasAttribute('fill'))).toEqual([true, false]);
     const onSurface = await land((await drawn({ cards: LOCKS })).card);
     expect(onSurface.some((element) => element.hasAttribute('fill'))).toBe(false);
+  });
+
+  it('holds its cards on its surface, each drawing none of its own', () => {
+    const text = stylesOf('fluvy-stack-card');
+    // the holder's rule as the source writes it: a selector a formatter read as a declaration would hold nothing
+    expect(text).toContain('.st-held { --fv-held: none;');
+    expect(text).toContain('.st-held ::slotted(.ex-other)');
   });
 
   it('keeps a wash on its surface', async () => {

@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vites
 import { expanderHeight } from '../expander-family.js';
 import { familiesDefined } from '../index.js';
 import { cardForm, drawEditor, nextConfig, shownNames } from '../shared/fixtures/editor.js';
+import { stylesOf } from '../shared/fixtures/styles.js';
 import type { FormHelper } from '../shared/rows-editor.js';
 import type { FluvyExpanderCard } from './expander-card.js';
 import { getConfigForm } from './expander-editor.js';
@@ -422,6 +423,13 @@ describe('its cards', () => {
     held(card)[0]?.show(false);
     expect(heard).not.toHaveBeenCalled();
     document.body.removeEventListener('card-visibility-changed', heard);
+  });
+
+  it('holds its cards on its surface, each drawing none of its own', () => {
+    const text = stylesOf('fluvy-expander-card');
+    // the holder's rule as the source writes it: a selector a formatter read as a declaration would hold nothing
+    expect(text).toContain('.ex-card .ex-cards { --fv-held: none;');
+    expect(text).toContain('.ex-card .ex-cards ::slotted(.ex-other)');
   });
 
   it('is always open in the editor’s preview, its cards told they are previewed', async () => {
