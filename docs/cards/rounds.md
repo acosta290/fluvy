@@ -48,8 +48,8 @@ type: custom:fluvy-rounds-card
 title: Quick picks
 # icon:
 variant: rounds
-show_count: true
 show_head: true
+show_count: true
 show_icon: auto
 name_lines: 1
 show_names: false
@@ -98,23 +98,28 @@ names: full
 | `title` |  | The title at the top of the card. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `rounds` | The card’s layout. `rounds` · `row` · `labels` (With their states). |
-| `show_count` | `true` | Says on the head’s line how many are on. |
+| [`items`](#items) |  | The entities the card draws as rounds, in this order. A list: [its items](#items). |
+| **Head** |  |  |
 | `show_head` | `true` | Shows the head; off, the card is its list alone, its name still read aloud. |
+| `show_count` | `true` | Says on the head’s line how many are on. |
+| **What it shows** |  |  |
 | `show_names` | `false` | Shows each round’s name under it. |
 | `columns` |  | How many rounds stand on a line, at most as many as the width holds. 1 to 12. |
 | `align` | `fill` | Where the rounds stand on their line: in equal shares of it (rounds alone from its start), from its start, in its middle, or from edge to edge. `fill` (Evenly) · `start` (From the start) · `center` (In the middle) · `spread` (Edge to edge). |
 | `names` | `full` | How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
+| **Appearance** |  |  |
 | `light_colors` | `false` | Shows each light that is on in its bulb’s own colour. |
 | `light_whites` | `temperature` | Draws a lit white by its colour temperature, or as the palette’s light. `palette` (The theme’s light) · `temperature` (The bulb’s white). |
-| [`items`](#items) |  | The entities the card draws as rounds, in this order. A list: [its items](#items). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

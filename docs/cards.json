@@ -5637,16 +5637,16 @@
           }
         },
         {
-          "key": "show_count",
-          "label": "Show how many are on",
-          "does": "Says on the head’s line how many are on.",
+          "key": "show_head",
+          "label": "Show the head",
+          "does": "Shows the head; off, the card is its list alone, its name still read aloud.",
           "type": "boolean",
           "default": true
         },
         {
-          "key": "show_head",
-          "label": "Show the head",
-          "does": "Shows the head; off, the card is its list alone, its name still read aloud.",
+          "key": "show_count",
+          "label": "Show how many are on",
+          "does": "Says on the head’s line how many are on.",
           "type": "boolean",
           "default": true
         },
@@ -6144,6 +6144,29 @@
           "type": "icon"
         },
         {
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "rows",
+          "values": {
+            "rows": "Rows",
+            "compact": "Compact",
+            "tiles": "Tiles"
+          }
+        },
+        {
+          "key": "control",
+          "label": "Each row ends in",
+          "does": "What each row ends in: the room’s temperature, or the target between − and + (the room’s temperature then leads its line).",
+          "type": "choice",
+          "default": "none",
+          "values": {
+            "none": "The room’s temperature",
+            "stepper": "The target, with − and +"
+          }
+        },
+        {
           "key": "show_count",
           "label": "Say how many are heating",
           "does": "Says on the head’s line how many heat (or cool, else are on) of those that can be read.",
@@ -6186,29 +6209,6 @@
             "0": "0",
             "1": "1",
             "2": "2"
-          }
-        },
-        {
-          "key": "variant",
-          "label": "Style",
-          "does": "The card’s layout.",
-          "type": "choice",
-          "default": "rows",
-          "values": {
-            "rows": "Rows",
-            "compact": "Compact",
-            "tiles": "Tiles"
-          }
-        },
-        {
-          "key": "control",
-          "label": "Each row ends in",
-          "does": "What each row ends in: the room’s temperature, or the target between − and + (the room’s temperature then leads its line).",
-          "type": "choice",
-          "default": "none",
-          "values": {
-            "none": "The room’s temperature",
-            "stepper": "The target, with − and +"
           }
         },
         {

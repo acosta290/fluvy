@@ -5,6 +5,7 @@ import { configKeys } from '../shared/config.js';
 import {
   accentField,
   actionFields,
+  appearanceSection,
   areaField,
   boolField,
   choiceField,
@@ -14,12 +15,14 @@ import {
   fieldRow,
   formLabels,
   headFields,
+  headSection,
   iconField,
   listed,
   nameIconFields,
   numberField,
   onlyWhen,
   orderedField,
+  showsSection,
   textField,
   toneField,
 } from '../shared/form.js';
@@ -137,8 +140,6 @@ export function getConfigForm(): LovelaceConfigForm {
       // where its thermostats are found while it lists none: an area, else the house
       onlyWhen(unlisted, area),
       fieldRow(textField('title'), iconField()),
-      fieldRow(boolField('show_count'), boolField('show_average')),
-      onlyWhen(headed, headFields({ head: true })),
       fieldRow(
         choiceField(
           'variant',
@@ -156,29 +157,36 @@ export function getConfigForm(): LovelaceConfigForm {
           ),
         ),
       ),
-      // the round to each one's details, and the thermostats before the rest folds away (#290)
-      fieldRow(onlyWhen(inRows, boolField('show_round')), numberField('max_rows', 1)),
-      // All off and the presets for every thermostat, in the order chosen
-      orderedField(
-        'house_actions',
-        HOUSE_ACTIONS.map((action) => ({
-          value: action,
-          label: editorWord(action === 'all_off' ? 'thermostats.all_off' : 'thermostats.presets'),
-        })),
+      // the count and the average, which draw a head as a title does
+      headSection(
+        fieldRow(boolField('show_count'), boolField('show_average')),
+        onlyWhen(headed, headFields({ head: true })),
       ),
-      // the list is edited row by row (the rows editor takes the field out of the form)
-      { name: 'thermostats', selector: { object: {} } },
-      // by its room first: a list of thermostats is a list of rooms
-      {
-        ...choiceField('names', [
-          ['area', 'thermostats.names_area'],
-          ['full', 'editor.names_full'],
-          ['entity', 'editor.names_entity'],
-          ['device', 'editor.names_device'],
-        ]),
-        helper: 'editor.names_helper',
-      },
-      ...colourFields(),
+      showsSection(
+        // the round to each one's details, and the thermostats before the rest folds away (#290)
+        fieldRow(onlyWhen(inRows, boolField('show_round')), numberField('max_rows', 1)),
+        // All off and the presets for every thermostat, in the order chosen
+        orderedField(
+          'house_actions',
+          HOUSE_ACTIONS.map((action) => ({
+            value: action,
+            label: editorWord(action === 'all_off' ? 'thermostats.all_off' : 'thermostats.presets'),
+          })),
+        ),
+        // the list is edited row by row (the rows editor takes the field out of the form)
+        { name: 'thermostats', selector: { object: {} } },
+        // by its room first: a list of thermostats is a list of rooms
+        {
+          ...choiceField('names', [
+            ['area', 'thermostats.names_area'],
+            ['full', 'editor.names_full'],
+            ['entity', 'editor.names_entity'],
+            ['device', 'editor.names_device'],
+          ]),
+          helper: 'editor.names_helper',
+        },
+      ),
+      appearanceSection(...colourFields()),
       // the head's taps, where there is one: each row answers its own
       onlyWhen(headed, actionFields({ icon: true, many: true })),
     ],

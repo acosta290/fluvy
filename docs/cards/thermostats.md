@@ -45,13 +45,13 @@ The picture above, on the demo house: put your own entities in place of its.
 type: custom:fluvy-thermostats-card
 title: Heating
 # icon:
+variant: rows
+control: none
 show_count: true
 show_average: true
 show_head: true
 show_icon: auto
 name_lines: 1
-variant: rows
-control: none
 show_round: true
 # max_rows:
 house_actions:
@@ -93,24 +93,28 @@ names: area
 | `area` |  | Lists the climates of this area where the card lists none; left out, every one of the house. |
 | `title` |  | The title at the top of the card. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
+| `variant` | `rows` | The card’s layout. `rows` · `compact` · `tiles`. |
+| `control` | `none` | What each row ends in: the room’s temperature, or the target between − and + (the room’s temperature then leads its line). `none` (The room’s temperature) · `stepper` (The target, with − and +). |
+| [`thermostats`](#thermostats) |  | The thermostats, in this order; left out, every climate of the area, else of the house. A list: [its items](#thermostats). |
+| **Head** |  |  |
 | `show_count` | `false` | Says on the head’s line how many heat (or cool, else are on) of those that can be read. |
 | `show_average` | `false` | Says on the head’s line the average of what the rooms measure. |
 | `show_head` | `true` | Shows the head; off, the card is its list alone, its name still read aloud. |
-| `variant` | `rows` | The card’s layout. `rows` · `compact` · `tiles`. |
-| `control` | `none` | What each row ends in: the room’s temperature, or the target between − and + (the room’s temperature then leads its line). `none` (The room’s temperature) · `stepper` (The target, with − and +). |
+| **What it shows** |  |  |
 | `show_round` | `true` | Ends each row in a round that opens its details, before the row’s own rounds. |
 | `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | `house_actions` | none | Chips over the list for every thermostat at once, in this order: All off, which asks first, and the presets they offer. Any of `all_off` · `presets` (Their presets). |
 | `names` | `area` | How a row is named where it has no name of its own: by its area where it is the card’s only one there, else as Home Assistant says it; or by the entity’s full name, its own, or its device’s. `area` · `full` · `entity` · `device`. |
-| [`thermostats`](#thermostats) |  | The thermostats, in this order; left out, every climate of the area, else of the house. A list: [its items](#thermostats). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

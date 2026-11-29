@@ -4,12 +4,14 @@ import { ACTIONS_BASE, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js
 import { configKeys } from '../shared/config.js';
 import {
   actionFields,
+  appearanceSection,
   boolField,
   choiceField,
   colourFields,
   fieldRow,
   formLabels,
   headFields,
+  headSection,
   headShown,
   holdsDevice,
   holdsLight,
@@ -18,6 +20,7 @@ import {
   namesField,
   numberField,
   onlyWhen,
+  showsSection,
   textField,
 } from '../shared/form.js';
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
@@ -82,35 +85,40 @@ export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
       fieldRow(textField('title'), iconField()),
-      fieldRow(
-        choiceField(
-          'variant',
-          ROUNDS_VARIANTS.map(
-            (variant) =>
-              [
-                variant,
-                variant === 'row' ? 'option.rows' : (`rounds.${variant}` as const),
-              ] as const,
+      choiceField(
+        'variant',
+        ROUNDS_VARIANTS.map(
+          (variant) =>
+            [variant, variant === 'row' ? 'option.rows' : (`rounds.${variant}` as const)] as const,
+        ),
+      ),
+      // the head a title draws, and while it shows, how many are on
+      headSection(
+        onlyWhen(
+          titled,
+          fieldRow(boolField('show_head'), onlyWhen(headShown, boolField('show_count'))),
+        ),
+        onlyWhen((data) => titled(data) && headShown(data), headFields()),
+      ),
+      showsSection(
+        // their names under them, how many a line, where they stand on it: the lines' alone
+        onlyWhen(inLines, fieldRow(boolField('show_names'), numberField('columns', 1, 12))),
+        onlyWhen(
+          inLines,
+          choiceField(
+            'align',
+            ROUNDS_ALIGNS.map((align) => [align, `rounds.${align}`] as const),
           ),
         ),
-        onlyWhen(titled, boolField('show_count')),
+        // the list is edited item by item (the rows editor takes the field out of the form)
+        { name: 'items', selector: { object: {} } },
+        onlyWhen(holdsDevice('items', 'entities'), namesField()),
       ),
-      onlyWhen(titled, headFields({ head: true })),
-      // their names under them, how many a line, where they stand on it: the lines' alone
-      onlyWhen(inLines, fieldRow(boolField('show_names'), numberField('columns', 1, 12))),
-      onlyWhen(
-        inLines,
-        choiceField(
-          'align',
-          ROUNDS_ALIGNS.map((align) => [align, `rounds.${align}`] as const),
-        ),
-      ),
-      // the list is edited item by item (the rows editor takes the field out of the form)
-      { name: 'items', selector: { object: {} } },
-      onlyWhen(holdsDevice('items', 'entities'), namesField()),
-      ...colourFields(),
       // a light's colours where the rounds hold a light
-      onlyWhen(holdsLight('items', 'entities'), lightColourFields()),
+      appearanceSection(
+        ...colourFields(),
+        onlyWhen(holdsLight('items', 'entities'), lightColourFields()),
+      ),
       // the head's taps, where there is one: each round answers its own
       onlyWhen((data) => titled(data) && headShown(data), actionFields({ icon: true, many: true })),
     ],
