@@ -20854,6 +20854,19 @@
           "default": true
         },
         {
+          "key": "names",
+          "label": "Names",
+          "does": "How a readout of a sensor is named where it has no name of its own: the entity’s full name, its own, or its device’s.",
+          "helper": "Where no name of its own is set",
+          "type": "choice",
+          "default": "full",
+          "values": {
+            "full": "Full name",
+            "entity": "Entity name",
+            "device": "Device name"
+          }
+        },
+        {
           "key": "readout_style",
           "label": "Readouts as",
           "does": "Keeps the readouts on one row, or lets them wrap.",

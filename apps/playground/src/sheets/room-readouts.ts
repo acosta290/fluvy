@@ -1,4 +1,5 @@
 import { FluvyRoomCard } from '../../../../packages/cards/src/room/room-card.js';
+import '../editor-card.js';
 import type { StateSeed } from '../hass.js';
 import type { SheetSpec } from '../scenes.js';
 
@@ -220,6 +221,40 @@ export const sheet: SheetSpec = {
         strip({ area: 'rr_landing', show_name: true }),
         strip({ area: 'rr_landing', readouts: ['temperature', 'humidity', 'lights'] }),
         strip({ area: 'rr_attic', show_name: true }),
+      ],
+    },
+    // the editor (1.27): how a sensor of a device the readouts list names, where it says no name of its own, over
+    // them; the television's plug a device of its own in this frame
+    {
+      title: 'The editor · the readouts, a device’s sensor named as asked',
+      // the "Edit card" dialog's width; Home Assistant's form, not a card of ours to measure
+      width: 560,
+      measure: false,
+      hass: (house) => ({
+        ...house,
+        entities: {
+          ...house.entities,
+          'sensor.rr_living_tv_power': {
+            entity_id: 'sensor.rr_living_tv_power',
+            area_id: 'rr_living',
+            device_id: 'rr_tv_plug',
+          },
+        },
+        devices: {
+          ...house.devices,
+          rr_tv_plug: {
+            id: 'rr_tv_plug',
+            name: 'TV plug',
+            name_by_user: null,
+            area_id: 'rr_living',
+          },
+        },
+      }),
+      cards: [
+        {
+          type: 'custom:pg-editor-card',
+          card: strip({ area: 'rr_living', show_name: true, readouts: AIR, names: 'entity' }),
+        },
       ],
     },
   ],

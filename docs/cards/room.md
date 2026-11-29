@@ -47,6 +47,7 @@ name_position: bottom
 show_climate: true
 show_count: true
 # readouts:
+names: full
 readout_style: row
 readout_labels: auto
 show_quick_actions: true
@@ -96,6 +97,7 @@ lamp_switches: false
 | `name_position` | `bottom` | Where the photo carries the room’s name: at its foot, or at its top. `bottom` (At the bottom) · `top` (At the top). |
 | `show_climate` | `true` | Shows the room’s temperature and humidity. |
 | `show_count` | `true` | Says how many of the room’s devices are on. |
+| `names` | `full` | How a readout of a sensor is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
 | `readout_style` | `row` | Keeps the readouts on one row, or lets them wrap. `row` (One row) · `wrap` (Several rows). |
 | `readout_labels` | `auto` | How the readouts are labelled: words, icons, or nothing. `auto` · `words` · `icons` · `none`. |
 | `show_quick_actions` | `true` | Shows the quick actions at the end of the room’s head, its row or its photo. |

@@ -9,7 +9,13 @@ import {
   type HomeAssistant,
 } from '@fluvy/core';
 import { familiesDefined } from '../index.js';
-import { cardForm, drawEditor, listTitles, shownNames } from '../shared/fixtures/editor.js';
+import {
+  cardForm,
+  drawEditor,
+  type FormStub,
+  listTitles,
+  shownNames,
+} from '../shared/fixtures/editor.js';
 import { ROW } from '../shared/heights.js';
 import {
   FluvyRoomCard,
@@ -2275,6 +2281,40 @@ describe('a room’s readouts alone (#292)', () => {
     expect(roomEditor.defaults(config(), lounge())).toMatchObject({ show_name: false });
     for (const name of ['show_name', 'readouts']) expect(roomEditor.keys).toContain(name);
     document.body.replaceChildren();
+  });
+
+  it('offers over its readouts how a sensor of a device it lists is named, where it lists one (names)', async () => {
+    const loose = lounge();
+    const plugged = {
+      ...loose,
+      entities: {
+        ...loose.entities,
+        'sensor.lounge_power': {
+          entity_id: 'sensor.lounge_power',
+          area_id: 'lounge',
+          device_id: 'lounge_plug',
+        },
+      },
+    } as unknown as HomeAssistant;
+    const offered = async (readouts: readonly unknown[], hass: HomeAssistant) => {
+      const element = await FluvyRoomCard.getConfigElement();
+      (element as HTMLElement & { hass: HomeAssistant }).hass = hass;
+      const editor = await drawEditor(element, {
+        type: 'custom:fluvy-room-card',
+        ...STRIP,
+        readouts,
+      });
+      const [card, ...lists] = editor.shadowRoot!.querySelectorAll<FormStub>('ha-form');
+      // never in the card's own form: the readouts' section draws it over them
+      expect(shownNames(card!.schema)).not.toContain('names');
+      document.body.replaceChildren();
+      return lists.some((form) => shownNames(form.schema).includes('names'));
+    };
+    expect(await offered(['temperature', 'sensor.lounge_power'], plugged)).toBe(true);
+    // a sensor of no device has one name, its own; the room's own readouts name themselves
+    expect(await offered(['temperature', 'sensor.lounge_power'], loose)).toBe(false);
+    expect(await offered(['temperature', 'lights'], plugged)).toBe(false);
+    expect(roomEditor.base).toContain('names');
   });
 
   it('writes its list as the card reads it: a word, a sensor alone as its id, a sensor with what it says of its own', () => {

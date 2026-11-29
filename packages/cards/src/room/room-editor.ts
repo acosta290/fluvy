@@ -29,6 +29,7 @@ import {
   fieldRow,
   figureField,
   formLabels,
+  holdsDevice,
   iconField,
   joinsReadouts,
   itemToggleField,
@@ -38,6 +39,7 @@ import {
   mostReadouts,
   nameIconFields,
   nameLinesField,
+  namesField,
   numberField,
   numberFields,
   onlyWhen,
@@ -189,6 +191,8 @@ export const base: readonly BaseKey[] = [
   'show_icon',
   // its controls' names, not its head's (#100)
   'name_lines',
+  // its readouts' sensors' names, where they say none of their own
+  'names',
   ...ICON_ACTIONS_BASE,
 ];
 
@@ -252,6 +256,8 @@ const readoutsList: RowsListSpec = {
   idKey: 'readout',
   also: ['entity'],
   title: 'editor.readouts',
+  // how the sensors that say no name are named stands over them
+  fields: ['names'],
   keys: ['readout', 'entity', 'name', 'icon', 'unit', 'decimals'],
   picker: readoutField,
   computeLabel: (schema) =>
@@ -679,8 +685,10 @@ export function getConfigForm(): LovelaceConfigForm {
         (form) => !listsReadouts(form),
         fieldRow(boolField('show_climate'), boolField('show_count')),
       ),
-      // the readouts its row says, edited item by item (the rows editor takes the list out of the form)
+      // the readouts its row says, edited item by item (the rows editor takes the list out of the form), and how a
+      // sensor of a device among them that says no name is named, drawn over them
       { name: 'readouts', selector: { object: {} } },
+      onlyWhen(holdsDevice('readouts'), namesField()),
       // the photo's readouts: on one row or wrapped (words alone wrap; the readouts alone keep one row), and what stands
       // over their figures
       fieldRow(

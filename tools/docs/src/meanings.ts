@@ -593,6 +593,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'remote.icons':
     'An icon of your own for a key, by the key’s name (assistant: mdi:microsoft-xbox).',
   'room.controls': 'Draws the room’s controls as rows, as tiles, or not at all.',
+  'room.names':
+    'How a readout of a sensor is named where it has no name of its own: the entity’s full name, its own, or its device’s.',
   'room.picture': 'A picture of the room, as an address; left out, the area’s own.',
   'room.name_lines':
     'Lets the names of the room’s tiles take two lines where one would cut them, every tile a line taller.',
