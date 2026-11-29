@@ -90,6 +90,9 @@ of their own. Everything else that changes without being asked is a fix:
 - Russian, Ukrainian and Bulgarian call a dial Регулятор (Bulgarian Регулатор), a round control, where they said
   Циферблат, a clock's face, which a clock keeps; American English says an appliance's "Service needed", where it said
   "Needs service".
+- Fluvy's sheets open and close with their scrim fading by its colour and the sheet fading by itself, where the whole
+  dialog faded as one and a see-through sheet lost the page it blurs while it did; at rest every sheet looks as before
+  (#289).
 
 ### Added
 
