@@ -14,6 +14,7 @@ import {
   drawEditor,
   type FormStub,
   listTitles,
+  shownFields,
   shownNames,
 } from '../shared/fixtures/editor.js';
 import { ROW } from '../shared/heights.js';
@@ -1596,10 +1597,8 @@ describe('a room’s own include and exclude (#95)', () => {
     const element = await FluvyRoomCard.getConfigElement();
     (element as HTMLElement & { hass: HomeAssistant }).hass = house();
     const editor = await drawEditor(element, { type: 'custom:fluvy-room-card', area: 'flur' });
-    const selects = [...editor.shadowRoot!.querySelectorAll('ha-form')]
-      .flatMap(
-        (form) => (form as unknown as { schema: { name: string; selector?: unknown }[] }).schema,
-      )
+    const selects = [...editor.shadowRoot!.querySelectorAll<FormStub>('ha-form')]
+      .flatMap((form) => shownFields(form.schema))
       .filter((item) => item.name === 'include' || item.name === 'exclude')
       .map(
         (item) =>

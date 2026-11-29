@@ -12,6 +12,7 @@ import { configKeys } from '../shared/config.js';
 import {
   accentField,
   actionFields,
+  appearanceSection,
   areaField,
   boolField,
   choiceField,
@@ -20,6 +21,7 @@ import {
   entityField,
   fieldRow,
   formLabels,
+  headSection,
   holdsDevice,
   iconField,
   lightColourFields,
@@ -30,6 +32,7 @@ import {
   listed,
   onlyWhen,
   showIconField,
+  showsSection,
   sliderFields,
   switchStyleField,
   textField,
@@ -182,66 +185,80 @@ export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
       areaField(),
-      // the area's lamps on plugs among its lights, where the card finds them there (#219)
-      onlyWhen((form) => Boolean(form['area']) && !listed(form, 'lights', 'entities').length, {
-        ...boolField('lamp_switches'),
-        helper: 'editor.lamp_switches_help',
-      }),
-      // the lights' names, the list's or the area's: the room's own name is the card's
-      onlyWhen(holdsDevice('lights', 'entities', 'light'), namesField()),
       fieldRow(textField('name'), iconField()),
-      showIconField(),
-      fieldRow(choiceField('variant', VARIANTS), boolField('show_brightness')),
-      // the lights before the rest folds away, where each is a row (#290)
-      onlyWhen(({ variant }) => variant === 'rows', numberField('max_rows', 1)),
-      // what ends the head (#261): the rounds stand at its end themselves
-      onlyWhen(headed, {
-        ...choiceField('control', [
-          ['auto', 'option.auto'],
-          ['switch', 'option.switch'],
-          ['badge', 'editor.badge'],
-          ['none', 'option.none'],
-        ]),
-        helper: 'editor.head_end_helper',
-      }),
-      fieldRow(boolField('show_count'), boolField('show_level')),
-      // the room's switch says when only some are on, where the head ends in it
-      onlyWhen(switched, boolField('show_mixed')),
-      // the colour round (#137), where a light of the room takes a colour; while it is on, what it opens — the
-      // details only where the card is one light (a group counts as one) — and the sheet's control
-      onlyWhen(
-        roomColours,
+      choiceField('variant', VARIANTS),
+      headSection(
+        // what ends the head (#261): the rounds stand at its end themselves
         fieldRow(
-          boolField('show_color'),
-          onlyWhen(
-            (config, hass) => colourOn(config) && lightsOf(config, hass).length === 1,
-            choiceField('color_action', [
-              ['sheet', 'editor.color_sheet'],
-              ['more-info', 'editor.color_details'],
+          showIconField(),
+          onlyWhen(headed, {
+            ...choiceField('control', [
+              ['auto', 'option.auto'],
+              ['switch', 'option.switch'],
+              ['badge', 'editor.badge'],
+              ['none', 'option.none'],
             ]),
+            helper: 'editor.head_end_helper',
+          }),
+        ),
+        fieldRow(boolField('show_count'), boolField('show_level')),
+        // the room's switch says when only some are on, where the head ends in it
+        onlyWhen(switched, boolField('show_mixed')),
+      ),
+      showsSection(
+        // the area's lamps on plugs among its lights, where the card finds them there (#219)
+        onlyWhen((form) => Boolean(form['area']) && !listed(form, 'lights', 'entities').length, {
+          ...boolField('lamp_switches'),
+          helper: 'editor.lamp_switches_help',
+        }),
+        // the lights' names, the list's or the area's: the room's own name is the card's
+        onlyWhen(holdsDevice('lights', 'entities', 'light'), namesField()),
+        // the room's one brightness; the lights before the rest folds away, where each is a row (#290)
+        fieldRow(
+          boolField('show_brightness'),
+          onlyWhen(({ variant }) => variant === 'rows', numberField('max_rows', 1)),
+        ),
+        // the colour round (#137), where a light of the room takes a colour; while it is on, what it opens — the
+        // details only where the card is one light (a group counts as one) — and the sheet's control
+        onlyWhen(
+          roomColours,
+          fieldRow(
+            boolField('show_color'),
+            onlyWhen(
+              (config, hass) => colourOn(config) && lightsOf(config, hass).length === 1,
+              choiceField('color_action', [
+                ['sheet', 'editor.color_sheet'],
+                ['more-info', 'editor.color_details'],
+              ]),
+            ),
           ),
         ),
+        onlyWhen(
+          sheetOpens,
+          choiceField('color_control', [
+            ['ruler', 'option.ruler'],
+            ['wheel', 'editor.color_wheel'],
+          ]),
+        ),
+        // the list is edited row by row (the rows editor takes the field out of the form)
+        { name: 'colors', selector: { object: {} } },
+        // the tiles' names' lines, and their switches as wall rockers, each at its tile's end
+        onlyWhen(
+          ({ variant }) => variant === 'tiles',
+          fieldRow(nameLinesField(), switchStyleField()),
+        ),
+        emptyFields(),
       ),
-      onlyWhen(
-        sheetOpens,
-        choiceField('color_control', [
-          ['ruler', 'option.ruler'],
-          ['wheel', 'editor.color_wheel'],
-        ]),
+      appearanceSection(
+        ...colourFields(),
+        lightColourFields(),
+        // the room's brightness in a style, where the card draws it (its tiles are compact: no slider of theirs)
+        ...sliderFields().map((row) =>
+          onlyWhen(({ show_brightness }) => show_brightness === true, row),
+        ),
+        // the tiles' colour at rest: the row and the chips have no surface to wash, no tile
+        onlyWhen(({ variant }) => variant === 'tiles', tintField()),
       ),
-      // the list is edited row by row (the rows editor takes the field out of the form)
-      { name: 'colors', selector: { object: {} } },
-      lightColourFields(),
-      // the room's brightness in a style, where the card draws it (its tiles are compact: no slider of theirs)
-      ...sliderFields().map((row) =>
-        onlyWhen(({ show_brightness }) => show_brightness === true, row),
-      ),
-      ...colourFields(),
-      // the tiles' colour at rest and their names' lines: the row and the chips have no surface to wash, no tile
-      onlyWhen(({ variant }) => variant === 'tiles', fieldRow(tintField(), nameLinesField())),
-      // the tiles' switches as wall rockers, each at its tile's end
-      onlyWhen(({ variant }) => variant === 'tiles', switchStyleField()),
-      emptyFields(),
       // the room on or off where it names no tap of its own
       actionFields({ icon: true, many: true, tap: null }),
     ],

@@ -39,10 +39,10 @@ The picture above, on the demo house: put your own entities in place of its.
 
 ```yaml
 type: custom:fluvy-rooms-card
-variant: rows
-show_head: true
 # title:
 # icon:
+variant: rows
+show_head: true
 show_average: true
 show_icon: auto
 name_lines: 1
@@ -84,27 +84,32 @@ rooms:
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| `variant` | `rows` | The card’s layout. `rows` · `compact` · `tiles`. |
-| `show_head` | `true` | Shows the head: its title, its icon, how many rooms and their average temperature. |
 | `title` |  | The title at the top of the card. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
+| `variant` | `rows` | The card’s layout. `rows` · `compact` · `tiles`. |
+| [`rooms`](#rooms) |  | The rooms, in this order; left out, every area with something to show, in the house’s order. A list: [its items](#rooms). |
+| **Head** |  |  |
+| `show_head` | `true` | Shows the head: its title, its icon, how many rooms and their average temperature. |
 | `show_average` | `true` | Says the rooms’ average temperature on the head’s line. |
+| **What it shows** |  |  |
 | `show_climate` | `true` | Shows the room’s temperature and humidity. |
 | `show_count` | `false` | Says how many of each room’s devices are on, after its readings. |
 | `show_arrow` | `true` | Shows the arrows that say the room opens. |
 | `max_rooms` |  | Draws this many rooms at most, the first in their order. 1 to 99. |
 | `default_actions` | none | The quick actions of every room that names none of its own, each where the room has it: its lights, its thermostat, its blinds, its fans, its players. Any of `lights` · `climate` · `covers` (Blinds) · `fans` · `media`. |
+| **Appearance** |  |  |
 | `light_colors` | `false` | Shows each light that is on in its bulb’s own colour. |
 | `light_whites` | `temperature` | Draws a lit white by its colour temperature, or as the palette’s light. `palette` (The theme’s light) · `temperature` (The bulb’s white). |
-| [`rooms`](#rooms) |  | The rooms, in this order; left out, every area with something to show, in the house’s order. A list: [its items](#rooms). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

@@ -7,6 +7,7 @@ import {
   accentField,
   actionField,
   actionFields,
+  appearanceSection,
   areaField,
   boolField,
   choiceField,
@@ -16,6 +17,7 @@ import {
   fieldRow,
   formLabels,
   headFields,
+  headSection,
   iconField,
   lightColourFields,
   listed,
@@ -23,6 +25,7 @@ import {
   onlyWhen,
   orderedField,
   selectField,
+  showsSection,
   textField,
   toneField,
 } from '../shared/form.js';
@@ -255,26 +258,30 @@ export const defaults: EditorDefaults = (_config, hass) => ({
 export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
-      fieldRow(selectField('variant', ROOMS_VARIANTS), boolField('show_head')),
       onlyWhen(headed, fieldRow(textField('title'), iconField())),
-      onlyWhen(headed, fieldRow(boolField('show_average'), headFields())),
-      fieldRow(boolField('show_climate'), onlyWhen(lined, boolField('show_count'))),
-      fieldRow(boolField('show_arrow'), numberField('max_rooms', 1, 99)),
-      {
-        ...orderedField(
-          'default_actions',
-          ROOMS_ACTIONS.map((action) => ({
-            value: action,
-            label: editorWord(ACTION_WORDS[action]),
-          })),
-        ),
-        helper: 'rooms-card.default_actions_help',
-      },
-      // the list is edited item by item (the rows editor takes the field out of the form)
-      { name: 'rooms', selector: { object: {} } },
-      ...colourFields(),
+      selectField('variant', ROOMS_VARIANTS),
+      headSection(
+        fieldRow(boolField('show_head'), onlyWhen(headed, boolField('show_average'))),
+        onlyWhen(headed, headFields()),
+      ),
+      showsSection(
+        fieldRow(boolField('show_climate'), onlyWhen(lined, boolField('show_count'))),
+        fieldRow(boolField('show_arrow'), numberField('max_rooms', 1, 99)),
+        {
+          ...orderedField(
+            'default_actions',
+            ROOMS_ACTIONS.map((action) => ({
+              value: action,
+              label: editorWord(ACTION_WORDS[action]),
+            })),
+          ),
+          helper: 'rooms-card.default_actions_help',
+        },
+        // the list is edited item by item (the rows editor takes the field out of the form)
+        { name: 'rooms', selector: { object: {} } },
+      ),
       // a light's colours where a room's rounds may hold one
-      onlyWhen(holdsLights, lightColourFields()),
+      appearanceSection(...colourFields(), onlyWhen(holdsLights, lightColourFields())),
       // the head's taps, where there is one (it opens every room where the house's rooms open on a dashboard): each
       // room answers its own
       onlyWhen(headed, actionFields({ icon: true, many: true, tap: null })),

@@ -18,6 +18,7 @@ import {
   actionField,
   actionFields,
   acts,
+  appearanceSection,
   areaField,
   boolField,
   choiceField,
@@ -29,6 +30,7 @@ import {
   fieldRow,
   figureField,
   formLabels,
+  headSection,
   holdsDevice,
   iconField,
   joinsReadouts,
@@ -44,9 +46,11 @@ import {
   numberFields,
   onlyWhen,
   readoutsLayoutField,
+  sectionField,
   selectField,
   showActionField,
   showIconField,
+  showsSection,
   sinceChoices,
   switches,
   switchStyleField,
@@ -659,8 +663,6 @@ export function getConfigForm(): LovelaceConfigForm {
     schema: [
       areaField(),
       fieldRow(textField('name'), iconField()),
-      // the readouts alone draw the room's icon beside its name, where they show it
-      onlyWhen((form) => !isStrip(form) || form['show_name'] === true, showIconField()),
       fieldRow(
         choiceField('variant', [
           ['photo', 'option.photo'],
@@ -669,98 +671,122 @@ export function getConfigForm(): LovelaceConfigForm {
           ['readouts', 'editor.readouts'],
         ]),
         onlyWhen(drawsControls, selectField('controls', ['rows', 'tiles', 'none'])),
-        // the readouts alone: the room's name over them (#292)
-        onlyWhen(isStrip, boolField('show_name')),
       ),
-      // where the photo carries the name (#159): at its foot beside the quick actions, or at its top
-      onlyWhen(
-        isPhoto,
-        choiceField('name_position', [
-          ['bottom', 'room-editor.bottom'],
-          ['top', 'room-editor.top'],
-        ]),
-      ),
-      // the readouts the room shows where it lists none, and its line's
-      onlyWhen(
-        (form) => !listsReadouts(form),
-        fieldRow(boolField('show_climate'), boolField('show_count')),
-      ),
-      // the readouts its row says, edited item by item (the rows editor takes the list out of the form), and how a
-      // sensor of a device among them that says no name is named, drawn over them
-      { name: 'readouts', selector: { object: {} } },
-      onlyWhen(holdsDevice('readouts'), namesField()),
-      // the photo's readouts: on one row or wrapped (words alone wrap; the readouts alone keep one row), and what stands
-      // over their figures
-      fieldRow(
+      headSection(
+        // the readouts alone: the room's name over them (#292), and its icon beside it where they show it
         onlyWhen(
-          (form) => isPhoto(form) && drawsReadouts(form) && keepsWords(form),
-          choiceField('readout_style', [
-            ['row', 'room-editor.one_row'],
-            ['wrap', 'room-editor.several_rows'],
-          ]),
+          isStrip,
+          fieldRow(
+            boolField('show_name'),
+            onlyWhen((form) => form['show_name'] === true, showIconField()),
+          ),
         ),
+        // the room's icon; where the photo carries the name (#159): at its foot beside the quick actions, or at its top
         onlyWhen(
-          drawsReadouts,
-          choiceField('readout_labels', [
-            ['auto', 'option.auto'],
-            ['words', 'room-editor.words'],
-            ['icons', 'room-editor.icons'],
-            ['none', 'option.none'],
-          ]),
+          (form) => !isStrip(form),
+          fieldRow(
+            showIconField(),
+            onlyWhen(
+              isPhoto,
+              choiceField('name_position', [
+                ['bottom', 'room-editor.bottom'],
+                ['top', 'room-editor.top'],
+              ]),
+            ),
+          ),
+        ),
+        // a picture is the photo's alone (the default where the room has one)
+        fieldRow(onlyWhen(isPhoto, textField('picture')), textField('path')),
+      ),
+      showsSection(
+        // the readouts the room shows where it lists none, and its line's
+        onlyWhen(
+          (form) => !listsReadouts(form),
+          fieldRow(boolField('show_climate'), boolField('show_count')),
+        ),
+        // the readouts its row says, edited item by item (the rows editor takes the list out of the form), and how a
+        // sensor of a device among them that says no name is named, drawn over them
+        { name: 'readouts', selector: { object: {} } },
+        onlyWhen(holdsDevice('readouts'), namesField()),
+        // the photo's readouts: on one row or wrapped (words alone wrap; the readouts alone keep one row), and what
+        // stands over their figures
+        fieldRow(
+          onlyWhen(
+            (form) => isPhoto(form) && drawsReadouts(form) && keepsWords(form),
+            choiceField('readout_style', [
+              ['row', 'room-editor.one_row'],
+              ['wrap', 'room-editor.several_rows'],
+            ]),
+          ),
+          onlyWhen(
+            drawsReadouts,
+            choiceField('readout_labels', [
+              ['auto', 'option.auto'],
+              ['words', 'room-editor.words'],
+              ['icons', 'room-editor.icons'],
+              ['none', 'option.none'],
+            ]),
+          ),
+        ),
+        fieldRow(
+          onlyWhen((form) => !isStrip(form), boolField('show_quick_actions')),
+          onlyWhen(drawsArrows, boolField('show_arrow')),
+        ),
+        // what the quick actions say of their state, and where (#205)
+        ...quickStateFields(drawsQuick),
+        // the list is edited item by item (the rows editor takes the field out of the form)
+        { name: 'quick_actions', selector: { object: {} } },
+        // its tiles' names' lines, and the row's (a compact tile); its tiles' switches as wall rockers, each at its
+        // tile's end
+        fieldRow(
+          onlyWhen((form) => drawsTiles(form) || form['variant'] === 'row', nameLinesField()),
+          onlyWhen(drawsTiles, switchStyleField()),
+        ),
+        // its climate row and its thermostats' tiles say what they are doing, where they said their mode; its tiles
+        // are their own sliders (1.27, Discussion #262)
+        fieldRow(
+          onlyWhen(holdsThermostat, showActionField()),
+          onlyWhen(drawsTiles, boolField('slider')),
+        ),
+        // its tiles' readouts: at a tile's end, and on its line the first, or every one, where a tile has two or more
+        fieldRow(
+          onlyWhen(
+            (form) => drawsTiles(form) && endsReadouts('compact', mostReadouts(form, 'tiles')),
+            readoutsLayoutField(),
+          ),
+          onlyWhen(
+            (form) =>
+              drawsTiles(form) &&
+              joinsReadouts('compact', mostReadouts(form, 'tiles'), form['readouts_layout']),
+            lineReadoutsField(),
+          ),
         ),
       ),
-      fieldRow(
-        onlyWhen((form) => !isStrip(form), boolField('show_quick_actions')),
-        onlyWhen(drawsArrows, boolField('show_arrow')),
-      ),
-      // what the quick actions say of their state, and where (#205)
-      ...quickStateFields(drawsQuick),
-      // its climate row and its thermostats' tiles say what they are doing, where they said their mode
-      onlyWhen(holdsThermostat, showActionField()),
-      // the list is edited item by item (the rows editor takes the field out of the form)
-      { name: 'quick_actions', selector: { object: {} } },
-      // a picture is the photo's alone (the default where the room has one)
-      fieldRow(onlyWhen(isPhoto, textField('picture')), textField('path')),
-      // the lights its row, its lights' round and its lights' readout count and switch: a lamp on a plug among them
-      onlyWhen(countsLights, {
-        ...entitiesField('lights', ['light', 'switch']),
-        helper: 'room-editor.lights_help',
-      }),
-      // …or, where it lists none, the room's lamps on plugs among them by their names (#219)
-      onlyWhen((form) => countsLights(form) && !listed(form, 'lights').length, {
-        ...boolField('lamp_switches'),
-        helper: 'editor.lamp_switches_help',
-      }),
-      fieldRow(
-        readingField('temperature', 'climate'),
-        readingField('humidity', 'climate', 'humidifier'),
-      ),
-      entriesField('include'),
-      entriesField('exclude'),
-      ...colourFields(),
-      // its tiles' colour at rest; their names' lines, and the row's (a compact tile)
-      fieldRow(
+      // what the room counts and reads its climate from: its lights (the lights its row, its lights' round and its
+      // lights' readout count and switch), with a lamp on a plug among them, or, where it lists none, the room's lamps
+      // on plugs among them by their names (#219); its readings' sensors; what else it counts, and what it leaves out
+      sectionField('editor.entities', [
+        onlyWhen(countsLights, {
+          ...entitiesField('lights', ['light', 'switch']),
+          helper: 'room-editor.lights_help',
+        }),
+        onlyWhen((form) => countsLights(form) && !listed(form, 'lights').length, {
+          ...boolField('lamp_switches'),
+          helper: 'editor.lamp_switches_help',
+        }),
+        fieldRow(
+          readingField('temperature', 'climate'),
+          readingField('humidity', 'climate', 'humidifier'),
+        ),
+        entriesField('include'),
+        entriesField('exclude'),
+      ]),
+      // its colours, its tiles' colour at rest and its lights' own
+      appearanceSection(
+        ...colourFields(),
         onlyWhen(drawsTiles, tintField()),
-        onlyWhen((form) => drawsTiles(form) || form['variant'] === 'row', nameLinesField()),
+        onlyWhen(drawsLights, lightColourFields()),
       ),
-      // its tiles' switches as wall rockers, each at its tile's end
-      onlyWhen(drawsTiles, switchStyleField()),
-      // its tiles their own sliders (1.27, Discussion #262)
-      onlyWhen(drawsTiles, boolField('slider')),
-      // its tiles' readouts: at a tile's end, and on its line the first, or every one, where a tile has two or more
-      fieldRow(
-        onlyWhen(
-          (form) => drawsTiles(form) && endsReadouts('compact', mostReadouts(form, 'tiles')),
-          readoutsLayoutField(),
-        ),
-        onlyWhen(
-          (form) =>
-            drawsTiles(form) &&
-            joinsReadouts('compact', mostReadouts(form, 'tiles'), form['readouts_layout']),
-          lineReadoutsField(),
-        ),
-      ),
-      onlyWhen(drawsLights, lightColourFields()),
       // where the room opens, where none is chosen
       actionFields({ icon: true, tap: null }),
     ],

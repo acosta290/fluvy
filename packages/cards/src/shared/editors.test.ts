@@ -433,6 +433,9 @@ const SECTIONED = new Set([
   'fluvy-tile-card',
   'fluvy-tiles-card',
   'fluvy-template-card',
+  'fluvy-room-card',
+  'fluvy-rooms-card',
+  'fluvy-lights-card',
   // the energy cards and the charts
   // the cards of lists
   // the time and the structure

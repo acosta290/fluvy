@@ -41,17 +41,17 @@ The picture above, on the demo house: put your own entities in place of its.
 ```yaml
 type: custom:fluvy-lights-card
 # area:
-names: full
 name: Living room
 # icon:
-show_icon: auto
 variant: row
-show_brightness: false
+show_icon: auto
 show_count: true
 show_level: true
+names: full
+show_brightness: false
 show_color: false
-# light_colors: true
-light_whites: temperature
+# empty_text:
+hide_empty: false
 # tone:
 # color:
 # card_color:
@@ -60,8 +60,8 @@ light_whites: temperature
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
-# empty_text:
-hide_empty: false
+# light_colors: true
+light_whites: temperature
 # tap_action:
 # hold_action:
 #   action: none
@@ -84,37 +84,44 @@ lights:
 | Option | Default | What it does |
 | --- | --- | --- |
 | `area` | **required** | Limits the card to the entities of this area. |
-| `lamp_switches` | `false` | Counts a switch whose name says it is a lamp, such as Workbench lamp, among the room’s lights. |
-| `names` | `full` | How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
 | `name` |  | The name the card shows, in place of the entity’s own. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `row` | The card’s layout. `row` (Rounds) · `chips` · `tiles` · `rows`. |
-| `show_brightness` | `false` | Shows one brightness ruler for the whole room. |
-| `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
+| [`lights`](#lights) |  | The lights, in the order they are drawn; left out, the area’s. A list: [its items](#lights). |
+| [`colors`](#colors) |  | Quick colours offered as rounds, in this order. A list: [its items](#colors). |
+| **Head** |  |  |
 | `control` | `auto` | What ends the head over chips, tiles and rows: the room’s switch, a badge that says how many are on, or nothing. Left out, the switch, and the badge over rows. `auto` · `switch` · `badge` · `none`. |
 | `show_count` | `true` | Says on the head’s line how many lights are on. |
 | `show_level` | `true` | Shows the lights’ brightness: the average, and a ring round each round. |
 | `show_mixed` | `false` | Gives the room’s switch a look of its own while only some lights are on: its thumb in the middle. |
+| **What it shows** |  |  |
+| `lamp_switches` | `false` | Counts a switch whose name says it is a lamp, such as Workbench lamp, among the room’s lights. |
+| `names` | `full` | How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
+| `show_brightness` | `false` | Shows one brightness ruler for the whole room. |
+| `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | `show_color` | `false` | Shows a colour round in the head for the room’s colours. |
 | `color_action` | `sheet` | What a tap on the colour round opens: Fluvy’s sheet for the room, or Home Assistant’s details. `sheet` (Fluvy’s colour sheet) · `more-info` (Home Assistant’s details). |
 | `color_control` | `ruler` | How the colour sheet picks a hue: a ruler, or a wheel. `ruler` · `wheel`. |
+| `switch_style` | `toggle` | Draws the switch as a toggle, or as a wall rocker that only switches. `toggle` · `rocker` (Wall rocker). |
+| `empty_text` |  | What the card says while it has nothing to show. |
+| `hide_empty` | `false` | Hides the whole card while it has nothing to show. |
+| **Appearance** |  |  |
 | `light_colors` | `true` | Shows each light that is on in its bulb’s own colour. |
 | `light_whites` | `temperature` | Draws a lit white by its colour temperature, or as the palette’s light. `palette` (The theme’s light) · `temperature` (The bulb’s white). |
 | `slider_style` | `house` | The slider’s style; left out, the style set for every slider. `house` · `ruler` · `bar` · `liquid`. |
 | `slider_words` | `ends` | Writes the words at the slider’s ends, or none. `ends` · `none`. |
 | `tint` | `on` | When each light’s tile shows its colour. `on` (When on) · `always`. |
-| `switch_style` | `toggle` | Draws the switch as a toggle, or as a wall rocker that only switches. `toggle` · `rocker` (Wall rocker). |
-| `empty_text` |  | What the card says while it has nothing to show. |
-| `hide_empty` | `false` | Hides the whole card while it has nothing to show. |
-| [`lights`](#lights) |  | The lights, in the order they are drawn; left out, the area’s. A list: [its items](#lights). |
-| [`colors`](#colors) |  | Quick colours offered as rounds, in this order. A list: [its items](#colors). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
+| **What it shows** |  |  |
+| `name_lines` | `1` | Lets each light tile’s name take two lines where one would cut it, every tile a line taller. `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |
@@ -124,7 +131,6 @@ lights:
 | `stretch` | `false` | Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s. |
 | `exact_colors` | `false` | Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s. |
 | `unavailable` | `dashed` | How the card looks while its entity is unavailable: dashed, or quiet as when it is off. Left out, the house’s. `dashed` · `quiet` (As when off). |
-| `name_lines` | `1` | Lets each light tile’s name take two lines where one would cut it, every tile a line taller. `1` · `2`. |
 | **Interactions** |  |  |
 | `tap_action` | the card’s own | What a tap on the card does. |
 | `hold_action` | `none` | What a long press on the card does. |

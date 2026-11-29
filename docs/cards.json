@@ -3071,27 +3071,6 @@
           "required": true
         },
         {
-          "key": "lamp_switches",
-          "label": "Count lamps on plugs",
-          "does": "Counts a switch whose name says it is a lamp, such as Workbench lamp, among the room’s lights.",
-          "helper": "A switch whose name says it is a lamp, such as Workshop lamp, counts as one of the room’s lights.",
-          "type": "boolean",
-          "default": false
-        },
-        {
-          "key": "names",
-          "label": "Names",
-          "does": "How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s.",
-          "helper": "Where no name of its own is set",
-          "type": "choice",
-          "default": "full",
-          "values": {
-            "full": "Full name",
-            "entity": "Entity name",
-            "device": "Device name"
-          }
-        },
-        {
           "key": "name",
           "label": "Name",
           "does": "The name the card shows, in place of the entity’s own.",
@@ -3102,18 +3081,6 @@
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
           "type": "icon"
-        },
-        {
-          "key": "show_icon",
-          "label": "Show the icon",
-          "does": "Shows the icon, hides it, or lets the card decide.",
-          "type": "choice",
-          "default": "auto",
-          "values": {
-            "auto": "Automatic",
-            "always": "Always",
-            "never": "Never"
-          }
         },
         {
           "key": "variant",
@@ -3129,18 +3096,16 @@
           }
         },
         {
-          "key": "show_brightness",
-          "label": "One brightness for the room",
-          "does": "Shows one brightness ruler for the whole room.",
-          "type": "boolean",
-          "default": false
-        },
-        {
-          "key": "max_rows",
-          "label": "Rows at most",
-          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
-          "type": "number",
-          "range": "1 or more"
+          "key": "show_icon",
+          "label": "Show the icon",
+          "does": "Shows the icon, hides it, or lets the card decide.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "always": "Always",
+            "never": "Never"
+          }
         },
         {
           "key": "control",
@@ -3178,6 +3143,41 @@
           "default": false
         },
         {
+          "key": "lamp_switches",
+          "label": "Count lamps on plugs",
+          "does": "Counts a switch whose name says it is a lamp, such as Workbench lamp, among the room’s lights.",
+          "helper": "A switch whose name says it is a lamp, such as Workshop lamp, counts as one of the room’s lights.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "names",
+          "label": "Names",
+          "does": "How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s.",
+          "helper": "Where no name of its own is set",
+          "type": "choice",
+          "default": "full",
+          "values": {
+            "full": "Full name",
+            "entity": "Entity name",
+            "device": "Device name"
+          }
+        },
+        {
+          "key": "show_brightness",
+          "label": "One brightness for the room",
+          "does": "Shows one brightness ruler for the whole room.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "max_rows",
+          "label": "Rows at most",
+          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
+          "type": "number",
+          "range": "1 or more"
+        },
+        {
           "key": "show_color",
           "label": "Colour round for the room",
           "does": "Shows a colour round in the head for the room’s colours.",
@@ -3207,47 +3207,40 @@
           }
         },
         {
-          "key": "light_colors",
-          "label": "Each light on in its bulb’s colour",
-          "does": "Shows each light that is on in its bulb’s own colour.",
+          "key": "name_lines",
+          "label": "Lines for the name",
+          "does": "Lets each light tile’s name take two lines where one would cut it, every tile a line taller.",
+          "type": "choice",
+          "default": "1",
+          "values": {
+            "1": "1",
+            "2": "2"
+          }
+        },
+        {
+          "key": "switch_style",
+          "label": "Switch style",
+          "does": "Draws the switch as a toggle, or as a wall rocker that only switches.",
+          "helper": "Wall rocker: on and off alone, no slider and no level",
+          "type": "choice",
+          "default": "toggle",
+          "values": {
+            "toggle": "Toggle",
+            "rocker": "Wall rocker"
+          }
+        },
+        {
+          "key": "empty_text",
+          "label": "Text when empty",
+          "does": "What the card says while it has nothing to show.",
+          "type": "text"
+        },
+        {
+          "key": "hide_empty",
+          "label": "Hide when empty",
+          "does": "Hides the whole card while it has nothing to show.",
           "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "light_whites",
-          "label": "Whites",
-          "does": "Draws a lit white by its colour temperature, or as the palette’s light.",
-          "type": "choice",
-          "default": "temperature",
-          "values": {
-            "palette": "The theme’s light",
-            "temperature": "The bulb’s white"
-          }
-        },
-        {
-          "key": "slider_style",
-          "label": "Slider style",
-          "does": "The slider’s style; left out, the style set for every slider.",
-          "helper": "Untouched: every slider’s, from Fluvy’s settings",
-          "type": "choice",
-          "default": "house",
-          "values": {
-            "house": "House (Ruler)",
-            "ruler": "Ruler",
-            "bar": "Bar",
-            "liquid": "Liquid"
-          }
-        },
-        {
-          "key": "slider_words",
-          "label": "Words under it",
-          "does": "Writes the words at the slider’s ends, or none.",
-          "type": "choice",
-          "default": "ends",
-          "values": {
-            "ends": "Ends and middle",
-            "none": "None"
-          }
+          "default": false
         },
         {
           "key": "tone",
@@ -3344,6 +3337,49 @@
           }
         },
         {
+          "key": "light_colors",
+          "label": "Each light on in its bulb’s colour",
+          "does": "Shows each light that is on in its bulb’s own colour.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "light_whites",
+          "label": "Whites",
+          "does": "Draws a lit white by its colour temperature, or as the palette’s light.",
+          "type": "choice",
+          "default": "temperature",
+          "values": {
+            "palette": "The theme’s light",
+            "temperature": "The bulb’s white"
+          }
+        },
+        {
+          "key": "slider_style",
+          "label": "Slider style",
+          "does": "The slider’s style; left out, the style set for every slider.",
+          "helper": "Untouched: every slider’s, from Fluvy’s settings",
+          "type": "choice",
+          "default": "house",
+          "values": {
+            "house": "House (Ruler)",
+            "ruler": "Ruler",
+            "bar": "Bar",
+            "liquid": "Liquid"
+          }
+        },
+        {
+          "key": "slider_words",
+          "label": "Words under it",
+          "does": "Writes the words at the slider’s ends, or none.",
+          "type": "choice",
+          "default": "ends",
+          "values": {
+            "ends": "Ends and middle",
+            "none": "None"
+          }
+        },
+        {
           "key": "tint",
           "label": "Show each tile’s colour",
           "does": "When each light’s tile shows its colour.",
@@ -3353,42 +3389,6 @@
             "on": "When on",
             "always": "Always"
           }
-        },
-        {
-          "key": "name_lines",
-          "label": "Lines for the name",
-          "does": "Lets each light tile’s name take two lines where one would cut it, every tile a line taller.",
-          "type": "choice",
-          "default": "1",
-          "values": {
-            "1": "1",
-            "2": "2"
-          }
-        },
-        {
-          "key": "switch_style",
-          "label": "Switch style",
-          "does": "Draws the switch as a toggle, or as a wall rocker that only switches.",
-          "helper": "Wall rocker: on and off alone, no slider and no level",
-          "type": "choice",
-          "default": "toggle",
-          "values": {
-            "toggle": "Toggle",
-            "rocker": "Wall rocker"
-          }
-        },
-        {
-          "key": "empty_text",
-          "label": "Text when empty",
-          "does": "What the card says while it has nothing to show.",
-          "type": "text"
-        },
-        {
-          "key": "hide_empty",
-          "label": "Hide when empty",
-          "does": "Hides the whole card while it has nothing to show.",
-          "type": "boolean",
-          "default": false
         },
         {
           "key": "tap_action",
@@ -20783,18 +20783,6 @@
           "type": "icon"
         },
         {
-          "key": "show_icon",
-          "label": "Show the icon",
-          "does": "Shows the icon, hides it, or lets the card decide.",
-          "type": "choice",
-          "default": "auto",
-          "values": {
-            "auto": "Automatic",
-            "always": "Always",
-            "never": "Never"
-          }
-        },
-        {
           "key": "variant",
           "label": "Style",
           "does": "The card’s layout.",
@@ -20827,6 +20815,18 @@
           "default": false
         },
         {
+          "key": "show_icon",
+          "label": "Show the icon",
+          "does": "Shows the icon, hides it, or lets the card decide.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "always": "Always",
+            "never": "Never"
+          }
+        },
+        {
           "key": "name_position",
           "label": "Name on the photo",
           "does": "Where the photo carries the room’s name: at its foot, or at its top.",
@@ -20836,6 +20836,18 @@
             "bottom": "At the bottom",
             "top": "At the top"
           }
+        },
+        {
+          "key": "picture",
+          "label": "Picture",
+          "does": "A picture of the room, as an address; left out, the area’s own.",
+          "type": "text"
+        },
+        {
+          "key": "path",
+          "label": "Opens (path)",
+          "does": "Where a tap on the room goes.",
+          "type": "text"
         },
         {
           "key": "show_climate",
@@ -20922,6 +20934,29 @@
           }
         },
         {
+          "key": "name_lines",
+          "label": "Lines for the name",
+          "does": "Lets the names of the room’s tiles take two lines where one would cut them, every tile a line taller.",
+          "type": "choice",
+          "default": "1",
+          "values": {
+            "1": "1",
+            "2": "2"
+          }
+        },
+        {
+          "key": "switch_style",
+          "label": "Switch style",
+          "does": "Draws the switch as a toggle, or as a wall rocker that only switches.",
+          "helper": "Wall rocker: on and off alone, no slider and no level",
+          "type": "choice",
+          "default": "toggle",
+          "values": {
+            "toggle": "Toggle",
+            "rocker": "Wall rocker"
+          }
+        },
+        {
           "key": "show_action",
           "label": "Show what it is doing",
           "does": "Says on its line what a climate is doing and what it is set to.",
@@ -20929,16 +20964,34 @@
           "default": false
         },
         {
-          "key": "picture",
-          "label": "Picture",
-          "does": "A picture of the room, as an address; left out, the area’s own.",
-          "type": "text"
+          "key": "slider",
+          "label": "Slider",
+          "does": "Makes the room’s tiles their own sliders, a drag along each setting its level; a tile may say otherwise.",
+          "type": "boolean",
+          "default": false
         },
         {
-          "key": "path",
-          "label": "Opens (path)",
-          "does": "Where a tap on the room goes.",
-          "type": "text"
+          "key": "readouts_layout",
+          "label": "Readouts layout",
+          "does": "Where a compact tile’s readouts stand: on its line, or as columns at its end.",
+          "helper": "Columns: each under its label, as many as the tile holds; the rest on the line",
+          "type": "choice",
+          "default": "line",
+          "values": {
+            "line": "On the line",
+            "end": "Columns at the end"
+          }
+        },
+        {
+          "key": "line_readouts",
+          "label": "Readouts on the line",
+          "does": "How many readouts the tile’s line says: the first, or every one that can be read.",
+          "type": "choice",
+          "default": "first",
+          "values": {
+            "first": "The first",
+            "all": "All of them"
+          }
         },
         {
           "key": "lights",
@@ -21087,59 +21140,6 @@
           "values": {
             "on": "When on",
             "always": "Always"
-          }
-        },
-        {
-          "key": "name_lines",
-          "label": "Lines for the name",
-          "does": "Lets the names of the room’s tiles take two lines where one would cut them, every tile a line taller.",
-          "type": "choice",
-          "default": "1",
-          "values": {
-            "1": "1",
-            "2": "2"
-          }
-        },
-        {
-          "key": "switch_style",
-          "label": "Switch style",
-          "does": "Draws the switch as a toggle, or as a wall rocker that only switches.",
-          "helper": "Wall rocker: on and off alone, no slider and no level",
-          "type": "choice",
-          "default": "toggle",
-          "values": {
-            "toggle": "Toggle",
-            "rocker": "Wall rocker"
-          }
-        },
-        {
-          "key": "slider",
-          "label": "Slider",
-          "does": "Makes the room’s tiles their own sliders, a drag along each setting its level; a tile may say otherwise.",
-          "type": "boolean",
-          "default": false
-        },
-        {
-          "key": "readouts_layout",
-          "label": "Readouts layout",
-          "does": "Where a compact tile’s readouts stand: on its line, or as columns at its end.",
-          "helper": "Columns: each under its label, as many as the tile holds; the rest on the line",
-          "type": "choice",
-          "default": "line",
-          "values": {
-            "line": "On the line",
-            "end": "Columns at the end"
-          }
-        },
-        {
-          "key": "line_readouts",
-          "label": "Readouts on the line",
-          "does": "How many readouts the tile’s line says: the first, or every one that can be read.",
-          "type": "choice",
-          "default": "first",
-          "values": {
-            "first": "The first",
-            "all": "All of them"
           }
         },
         {
@@ -21698,6 +21698,18 @@
       },
       "keys": [
         {
+          "key": "title",
+          "label": "Title",
+          "does": "The title at the top of the card.",
+          "type": "text"
+        },
+        {
+          "key": "icon",
+          "label": "Icon",
+          "does": "The card’s icon, in place of the entity’s own.",
+          "type": "icon"
+        },
+        {
           "key": "variant",
           "label": "Style",
           "does": "The card’s layout.",
@@ -21715,18 +21727,6 @@
           "does": "Shows the head: its title, its icon, how many rooms and their average temperature.",
           "type": "boolean",
           "default": true
-        },
-        {
-          "key": "title",
-          "label": "Title",
-          "does": "The title at the top of the card.",
-          "type": "text"
-        },
-        {
-          "key": "icon",
-          "label": "Icon",
-          "does": "The card’s icon, in place of the entity’s own.",
-          "type": "icon"
         },
         {
           "key": "show_average",

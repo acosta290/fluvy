@@ -1278,5 +1278,18 @@ export const sheet: SheetSpec = {
         return roomPage(TWINS_AREA, TWINS, TWINS_ENTITIES, ...TWINS_DEVICES);
       },
     } satisfies FrameSpec,
+    // the editor (1.27): its identity, then its head, what it shows, its look and what it answers
+    {
+      title: 'The editor · a room, in its sections',
+      // the "Edit card" dialog's width; Home Assistant's form, not a card of ours to measure
+      width: 560,
+      measure: false,
+      cards: [
+        {
+          type: 'custom:pg-editor-card',
+          card: room({ area: 'rm_living', controls: 'tiles', path: '/fluvy-auto/room-rm_living' }),
+        },
+      ],
+    },
   ],
 };

@@ -40,10 +40,12 @@ type: custom:fluvy-room-card
 area: rm_living
 # name:
 # icon:
-show_icon: auto
 variant: photo
 controls: rows
+show_icon: auto
 name_position: bottom
+# picture:
+path: /fluvy-auto/room-rm_living
 show_climate: true
 show_count: true
 # readouts:
@@ -54,8 +56,6 @@ show_quick_actions: true
 show_arrow: true
 show_quick_states: false
 # quick_actions:
-# picture:
-path: /fluvy-auto/room-rm_living
 # lights:
 lamp_switches: false
 # temperature_entity:
@@ -93,8 +93,15 @@ lamp_switches: false
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `tile` | The card’s layout. `photo` · `tile` · `row` · `readouts`. |
 | `controls` | `rows` | Draws the room’s controls as rows, as tiles, or not at all. `rows` · `tiles` · `none`. |
+| [`tiles`](#tiles) |  | Tiles of the room’s entities, in this order. A list: [its items](#tiles). |
+| [`quick_actions`](#quick_actions) |  | The quick actions in the room’s head, each on a group of its devices or on one entity. A list: [its items](#quick_actions). |
+| [`readouts`](#readouts) |  | What the room’s readouts say, in this order, under its photo or alone: its own by their words, or sensors. Left out, its temperature, its humidity and its devices on. A list: [its items](#readouts). |
+| **Head** |  |  |
 | `show_name` | `false` | Shows the room’s name over its readouts alone. |
 | `name_position` | `bottom` | Where the photo carries the room’s name: at its foot, or at its top. `bottom` (At the bottom) · `top` (At the top). |
+| `picture` |  | A picture of the room, as an address; left out, the area’s own. |
+| `path` |  | Where a tap on the room goes. |
+| **What it shows** |  |  |
 | `show_climate` | `true` | Shows the room’s temperature and humidity. |
 | `show_count` | `true` | Says how many of the room’s devices are on. |
 | `names` | `full` | How a readout of a sensor is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
@@ -104,32 +111,33 @@ lamp_switches: false
 | `show_arrow` | `true` | Shows the arrows that say the room opens. |
 | `show_quick_states` | `false` | Shows every quick action’s state in its round, unless the action says otherwise. |
 | `quick_state_position` | `under` | Where the quick actions’ states stand: under their icons, the head a line taller, or beside them, the rounds wider. `under` · `beside`. |
+| `switch_style` | `toggle` | Draws the switch as a toggle, or as a wall rocker that only switches. `toggle` · `rocker` (Wall rocker). |
 | `show_action` | `false` | Says on its line what a climate is doing and what it is set to. |
-| `picture` |  | A picture of the room, as an address; left out, the area’s own. |
-| `path` |  | Where a tap on the room goes. |
+| `slider` | `false` | Makes the room’s tiles their own sliders, a drag along each setting its level; a tile may say otherwise. |
+| `readouts_layout` | `line` | Where a compact tile’s readouts stand: on its line, or as columns at its end. `line` (On the line) · `end` (Columns at the end). |
+| `line_readouts` | `first` | How many readouts the tile’s line says: the first, or every one that can be read. `first` (The first) · `all`. |
+| **Entities** |  |  |
 | `lights` | none | The lights the room counts and its lights action switches; a lamp on a plug may be one of them. A list of `light` or `switch` entities. |
 | `lamp_switches` | `false` | Counts a switch whose name says it is a lamp, such as Workbench lamp, among the room’s lights. |
 | `temperature_entity` | none | The room’s temperature sensor, or a thermostat; left out, the area’s. |
 | `humidity_entity` | none | The humidity sensor the card reads, where it is not the one found by itself. |
 | `include` | nothing more | Counts these entities, devices or domains as the room’s too. A list. |
 | `exclude` | nothing | Leaves these entities, devices or domains out of what the card counts. A list. |
+| **Appearance** |  |  |
 | `tint` | `on` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `on` (When on) · `always`. |
-| `switch_style` | `toggle` | Draws the switch as a toggle, or as a wall rocker that only switches. `toggle` · `rocker` (Wall rocker). |
-| `slider` | `false` | Makes the room’s tiles their own sliders, a drag along each setting its level; a tile may say otherwise. |
-| `readouts_layout` | `line` | Where a compact tile’s readouts stand: on its line, or as columns at its end. `line` (On the line) · `end` (Columns at the end). |
-| `line_readouts` | `first` | How many readouts the tile’s line says: the first, or every one that can be read. `first` (The first) · `all`. |
 | `light_colors` | `false` | Shows each light that is on in its bulb’s own colour. |
 | `light_whites` | `temperature` | Draws a lit white by its colour temperature, or as the palette’s light. `palette` (The theme’s light) · `temperature` (The bulb’s white). |
-| [`tiles`](#tiles) |  | Tiles of the room’s entities, in this order. A list: [its items](#tiles). |
-| [`quick_actions`](#quick_actions) |  | The quick actions in the room’s head, each on a group of its devices or on one entity. A list: [its items](#quick_actions). |
-| [`readouts`](#readouts) |  | What the room’s readouts say, in this order, under its photo or alone: its own by their words, or sensors. Left out, its temperature, its humidity and its devices on. A list: [its items](#readouts). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
+| **What it shows** |  |  |
+| `name_lines` | `1` | Lets the names of the room’s tiles take two lines where one would cut them, every tile a line taller. `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |
@@ -139,7 +147,6 @@ lamp_switches: false
 | `stretch` | `false` | Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s. |
 | `exact_colors` | `false` | Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s. |
 | `unavailable` | `dashed` | How the card looks while its entity is unavailable: dashed, or quiet as when it is off. Left out, the house’s. `dashed` · `quiet` (As when off). |
-| `name_lines` | `1` | Lets the names of the room’s tiles take two lines where one would cut them, every tile a line taller. `1` · `2`. |
 | **Interactions** |  |  |
 | `tap_action` | the card’s own | What a tap on the card does. |
 | `hold_action` | `more-info` | What a long press on the card does. |
