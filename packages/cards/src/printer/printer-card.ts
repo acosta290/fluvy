@@ -38,11 +38,9 @@ import { configKeys } from '../shared/config.js';
 import { durationText, spanText, widestDuration, withUnit } from '../shared/duration.js';
 import { fitLine } from '../shared/fit.js';
 import {
-  accentField,
   actionFields,
   boolField,
-  cardSurfaceFields,
-  unavailableField,
+  colourFields,
   editorLabels,
   editorWord,
   entityField,
@@ -568,6 +566,7 @@ export class FluvyPrinterCard extends Card<PrinterCardConfig> {
     'entity',
     'name',
     'icon',
+    'tone',
     'color',
     'card_color',
     'card_opacity',
@@ -651,10 +650,7 @@ export class FluvyPrinterCard extends Card<PrinterCardConfig> {
         ),
         selectField('aspect_ratio', CAMERA_RATIOS),
         fieldRow(boolField('show_filament'), boolField('show_controls')),
-        accentField(),
-        accentField('card_color', { none: true }),
-        ...cardSurfaceFields(),
-        unavailableField(),
+        ...colourFields(),
         actionFields({ icon: true }),
       ],
       ...editorLabels(

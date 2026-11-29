@@ -1,4 +1,5 @@
 import { FluvyPrinterCard } from '../../../../packages/cards/src/printer/printer-card.js';
+import '../editor-card.js';
 import type { StateSeed } from '../hass.js';
 import type { SheetSpec } from '../scenes.js';
 
@@ -1504,6 +1505,19 @@ export const sheet: SheetSpec = {
     {
       title: 'Bambu Lab 2.2 · two AMS, an AMS HT, two spools',
       cards: [{ type: 'custom:fluvy-printer-card', device: 'd-h2d', _now: NOW }],
+    },
+    // the editor (1.27): the tone the card wears while it prints, offered beside its colour
+    {
+      title: 'The editor · a printer, its tone beside its colour',
+      // the "Edit card" dialog's width; Home Assistant's form, not a card of ours to measure
+      width: 560,
+      measure: false,
+      cards: [
+        {
+          type: 'custom:pg-editor-card',
+          card: { type: 'custom:fluvy-printer-card', device: 'd-p1s', tone: 'cool' },
+        },
+      ],
     },
   ],
 };
