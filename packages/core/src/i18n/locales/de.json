@@ -704,7 +704,9 @@
     "section_head": "Kopfzeile",
     "buttons": "Tasten",
     "confirm": "Vorher fragen",
-    "stretch": "So hoch wie ihre Reihe"
+    "stretch": "So hoch wie ihre Reihe",
+    "section_show": "Anzeige",
+    "section_look": "Erscheinungsbild"
   },
   "strategy": {
     "home": "Zuhause",
@@ -2798,7 +2800,6 @@
     "o_both_units": "Beide",
     "o_busy": "Nur die laufenden",
     "o_status": "Nach Zustand",
-    "section_show": "Anzeige",
     "section_reminders": "Erinnerungen",
     "section_plug": "An einer smarten Steckdose",
     "editor_device": "Gerät",
@@ -3029,9 +3030,7 @@
     "role_last_pet": "Letztes Tier",
     "role_online": "Verbindung",
     "kind_air_conditioner": "Klimaanlage",
-    "kind_heater": "Heizgerät",
-    "section_head": "Kopfzeile",
-    "section_look": "Erscheinungsbild"
+    "kind_heater": "Heizgerät"
   },
   "alerts": {
     "preset.low_battery": "Schwache Batterien",

@@ -346,7 +346,6 @@
     "o_both_units": "Obe",
     "o_busy": "Len aktívne",
     "o_status": "Podľa činnosti",
-    "section_show": "Čo sa zobrazuje",
     "section_reminders": "Upozornenia na údržbu",
     "section_plug": "Na inteligentnej zásuvke",
     "editor_device": "Spotrebič",
@@ -579,9 +578,7 @@
     "role_last_pet": "Posledné zviera",
     "role_online": "Pripojenie",
     "kind_air_conditioner": "Klimatizácia",
-    "kind_heater": "Ohrievač",
-    "section_head": "Hlavička",
-    "section_look": "Vzhľad"
+    "kind_heater": "Ohrievač"
   },
   "automations": {
     "title": "Automatizácie",
@@ -1474,7 +1471,9 @@
     "section_head": "Hlavička",
     "buttons": "Tlačidlá",
     "confirm": "Najprv potvrdiť",
-    "stretch": "Vysoká ako rad"
+    "stretch": "Vysoká ako rad",
+    "section_show": "Čo sa zobrazuje",
+    "section_look": "Vzhľad"
   },
   "page": {
     "menu": "Otvoriť ponuku",

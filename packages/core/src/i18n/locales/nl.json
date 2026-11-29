@@ -704,7 +704,9 @@
     "section_head": "Kop",
     "buttons": "Knoppen",
     "confirm": "Eerst vragen",
-    "stretch": "Even hoog als de rij"
+    "stretch": "Even hoog als de rij",
+    "section_show": "Wat ze toont",
+    "section_look": "Uiterlijk"
   },
   "strategy": {
     "home": "Thuis",
@@ -2798,7 +2800,6 @@
     "o_both_units": "Beide",
     "o_busy": "Alleen wat bezig is",
     "o_status": "Naar wat ze doen",
-    "section_show": "Wat ze toont",
     "section_reminders": "Herinneringen",
     "section_plug": "Aan een slimme stekker",
     "editor_device": "Apparaat",
@@ -3029,9 +3030,7 @@
     "role_last_pet": "Laatste dier",
     "role_online": "Verbinding",
     "kind_air_conditioner": "Airco",
-    "kind_heater": "Kachel",
-    "section_head": "Kop",
-    "section_look": "Uiterlijk"
+    "kind_heater": "Kachel"
   },
   "alerts": {
     "preset.low_battery": "Batterijen bijna leeg",

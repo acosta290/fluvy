@@ -1193,7 +1193,6 @@
     "o_both_units": "Båda",
     "o_busy": "Bara de som är igång",
     "o_status": "Efter vad de gör",
-    "section_show": "Vad den visar",
     "section_reminders": "Påminnelser",
     "section_plug": "På ett smart uttag",
     "editor_device": "Apparat",
@@ -1424,9 +1423,7 @@
     "role_last_pet": "Senaste djur",
     "role_online": "Anslutning",
     "kind_air_conditioner": "Luftkonditionering",
-    "kind_heater": "Värmeelement",
-    "section_head": "Huvud",
-    "section_look": "Utseende"
+    "kind_heater": "Värmeelement"
   },
   "automations": {
     "title": "Automatiseringar",
@@ -2177,7 +2174,9 @@
     "section_head": "Huvud",
     "buttons": "Knappar",
     "confirm": "Fråga först",
-    "stretch": "Lika hög som raden"
+    "stretch": "Lika hög som raden",
+    "section_show": "Vad kortet visar",
+    "section_look": "Utseende"
   },
   "energy-period-card": {
     "name": "Energiperiod",

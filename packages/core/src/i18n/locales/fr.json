@@ -704,7 +704,9 @@
     "section_head": "En-tête",
     "buttons": "Boutons",
     "confirm": "Demander avant",
-    "stretch": "Aussi haute que sa rangée"
+    "stretch": "Aussi haute que sa rangée",
+    "section_show": "Ce qu’elle montre",
+    "section_look": "Apparence"
   },
   "strategy": {
     "home": "Accueil",
@@ -2798,7 +2800,6 @@
     "o_both_units": "Les deux",
     "o_busy": "Seulement ceux en marche",
     "o_status": "Selon ce qu’ils font",
-    "section_show": "Ce qu’elle montre",
     "section_reminders": "Rappels",
     "section_plug": "Sur une prise connectée",
     "editor_device": "Appareil",
@@ -3029,9 +3030,7 @@
     "role_last_pet": "Dernier animal",
     "role_online": "Connexion",
     "kind_air_conditioner": "Climatiseur",
-    "kind_heater": "Radiateur",
-    "section_head": "En-tête",
-    "section_look": "Apparence"
+    "kind_heater": "Radiateur"
   },
   "alerts": {
     "preset.low_battery": "Batteries faibles",

@@ -654,7 +654,9 @@
     "section_head": "ヘッダー",
     "buttons": "ボタン",
     "confirm": "確認する",
-    "stretch": "行と同じ高さ"
+    "stretch": "行と同じ高さ",
+    "section_show": "表示内容",
+    "section_look": "外観"
   },
   "strategy": {
     "home": "ホーム",
@@ -1576,7 +1578,6 @@
     "o_both_units": "両方",
     "o_busy": "運転中のみ",
     "o_status": "動作別",
-    "section_show": "表示内容",
     "section_reminders": "リマインダー",
     "section_plug": "スマートプラグ経由",
     "editor_device": "家電",
@@ -1807,9 +1808,7 @@
     "role_last_pet": "最後のペット",
     "role_online": "接続",
     "kind_air_conditioner": "エアコン",
-    "kind_heater": "ヒーター",
-    "section_head": "ヘッダー",
-    "section_look": "外観"
+    "kind_heater": "ヒーター"
   },
   "automations": {
     "title": "オートメーション",

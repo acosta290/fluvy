@@ -1193,7 +1193,6 @@
     "o_both_units": "Begge",
     "o_busy": "Kun de aktive",
     "o_status": "Efter hvad de laver",
-    "section_show": "Det, den viser",
     "section_reminders": "Påmindelser",
     "section_plug": "På et smart stik",
     "editor_device": "Apparat",
@@ -1424,9 +1423,7 @@
     "role_last_pet": "Seneste dyr",
     "role_online": "Forbindelse",
     "kind_air_conditioner": "Klimaanlæg",
-    "kind_heater": "Varmeovn",
-    "section_head": "Hoved",
-    "section_look": "Udseende"
+    "kind_heater": "Varmeovn"
   },
   "automations": {
     "title": "Automatiseringer",
@@ -2177,7 +2174,9 @@
     "section_head": "Hoved",
     "buttons": "Knapper",
     "confirm": "Spørg først",
-    "stretch": "Lige så høj som rækken"
+    "stretch": "Lige så høj som rækken",
+    "section_show": "Det, kortet viser",
+    "section_look": "Udseende"
   },
   "energy-period-card": {
     "name": "Energiperiode",

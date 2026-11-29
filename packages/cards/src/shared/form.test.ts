@@ -8,6 +8,7 @@ import {
 import { describe, expect, it, vi } from 'vitest';
 import {
   accentField,
+  appearanceSection,
   boolField,
   byName,
   cardSurfaceFields,
@@ -15,6 +16,7 @@ import {
   editorLabels,
   fieldRow,
   formLabels,
+  headSection,
   holdsDevice,
   namesField,
   onlyWhen,
@@ -23,6 +25,7 @@ import {
   selectField,
   sheetDialDefault,
   sheetDialField,
+  showsSection,
   textField,
   toneField,
   visibleFields,
@@ -289,8 +292,26 @@ describe('a form that shows only what can act', () => {
     ).toBe(rows[0]);
   });
 
+  it('titles the sections every card’s editor shares in the editors’ words, folded until opened (1.27)', () => {
+    document.documentElement.lang = 'en';
+    const icon = boolField('show_icon');
+    expect(headSection(icon)).toEqual({
+      type: 'expandable',
+      name: '',
+      title: 'Head',
+      flatten: true,
+      schema: [icon],
+    });
+    expect(showsSection(icon).title).toBe('What it shows');
+    expect(appearanceSection(...colourFields()).schema).toEqual(colourFields());
+    expect(appearanceSection(...colourFields()).title).toBe('Appearance');
+    document.documentElement.lang = 'de';
+    expect(showsSection(icon).title).toBe('Anzeige');
+    document.documentElement.lang = 'en';
+  });
+
   it('a section whose row is down to one field keeps its title over what it has left, though it holds as many items as before', () => {
-    const group = sectionField('appliance.section_show', [
+    const group = sectionField('editor.section_show', [
       fieldRow(textField('title'), textField('subtitle')),
       textField('icon'),
     ]);
@@ -307,7 +328,7 @@ describe('a form that shows only what can act', () => {
     document.documentElement.lang = 'en';
     const sections: HaFormSchemaItem[] = [
       selectField('variant', ['full', 'compact']),
-      sectionField('appliance.section_show', [
+      sectionField('editor.section_show', [
         boolField('show_hero'),
         onlyWhen(full, boolField('show_rows')),
       ]),

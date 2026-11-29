@@ -704,7 +704,9 @@
     "section_head": "Cabecera",
     "buttons": "Botones",
     "confirm": "Preguntar antes",
-    "stretch": "Tan alta como su fila"
+    "stretch": "Tan alta como su fila",
+    "section_show": "Qué muestra",
+    "section_look": "Apariencia"
   },
   "strategy": {
     "home": "Inicio",
@@ -2798,7 +2800,6 @@
     "o_both_units": "Las dos",
     "o_busy": "Solo los que están en marcha",
     "o_status": "Por lo que hacen",
-    "section_show": "Qué muestra",
     "section_reminders": "Avisos",
     "section_plug": "En un enchufe inteligente",
     "editor_device": "Electrodoméstico",
@@ -3029,9 +3030,7 @@
     "role_last_pet": "Última mascota",
     "role_online": "Conexión",
     "kind_air_conditioner": "Aire acondicionado",
-    "kind_heater": "Calefactor",
-    "section_head": "Cabecera",
-    "section_look": "Apariencia"
+    "kind_heater": "Calefactor"
   },
   "alerts": {
     "preset.low_battery": "Baterías bajas",

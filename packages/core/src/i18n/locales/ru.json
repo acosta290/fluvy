@@ -1289,7 +1289,6 @@
     "o_both_units": "Оба",
     "o_busy": "Только работающие",
     "o_status": "По состоянию",
-    "section_show": "Что показывать",
     "section_reminders": "Напоминания",
     "section_plug": "Через умную розетку",
     "editor_device": "Прибор",
@@ -1522,9 +1521,7 @@
     "role_last_pet": "Последний питомец",
     "role_online": "Подключение",
     "kind_air_conditioner": "Кондиционер",
-    "kind_heater": "Обогреватель",
-    "section_head": "Заголовок",
-    "section_look": "Оформление"
+    "kind_heater": "Обогреватель"
   },
   "automations": {
     "title": "Автоматизации",
@@ -2170,7 +2167,9 @@
     "section_head": "Заголовок",
     "buttons": "Кнопки",
     "confirm": "Запрашивать подтверждение",
-    "stretch": "По высоте ряда"
+    "stretch": "По высоте ряда",
+    "section_show": "Что показывать",
+    "section_look": "Оформление"
   },
   "energy-period-card": {
     "name": "Период энергии",

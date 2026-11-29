@@ -471,6 +471,32 @@ export const sectionField = (
   schema,
 });
 
+/*
+ * The sections every card's editor stands in, in this order (1.27, the Appliance's made every card's): its identity
+ * unfolded (the subject, its name and icon, its layout's row: about four rows at most), its head (`headSection`), what
+ * it shows (`showsSection`), its own sections under the names they have (Chart, Buttons, Reminders…), its look
+ * (`appearanceSection`) and what it answers (`actionFields`), nothing after them but the cards it holds; its lists
+ * under the form. A section that holds nothing for the card and its layout is not drawn (`pickFields`).
+ */
+
+/** Its head's section: what the head shows (`headFields`), then its subtitle, a badge, the head's own control, a picture. */
+export const headSection = (...schema: readonly HaFormSchemaItem[]): HaFormSchemaItem =>
+  sectionField('editor.section_head', schema);
+
+/**
+ * What it shows: its `show_*` switches in pairs and its parts in their order, its readouts and rows, their unit and
+ * decimals, what it says while empty, how it names and groups its items.
+ */
+export const showsSection = (...schema: readonly HaFormSchemaItem[]): HaFormSchemaItem =>
+  sectionField('editor.section_show', schema);
+
+/**
+ * Its look: its colours and its surface (`colourFields`), then what else colours it (a tint, its lights' colours, its
+ * sliders' and its readings' styles).
+ */
+export const appearanceSection = (...schema: readonly HaFormSchemaItem[]): HaFormSchemaItem =>
+  sectionField('editor.section_look', schema);
+
 /**
  * A form with only the items `keep` takes, asked of every row and every field: a row it refuses goes whole, and a row
  * that loses one of its fields keeps the other on its own line; a group that holds its fields under a key of its own

@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
-import type { HaFormSchemaItem, LovelaceCardConfig } from '@fluvy/core';
+import type { HaFormSchemaItem, LovelaceCardConfig, MessageKey } from '@fluvy/core';
 import { describe, expect, it } from 'vitest';
 import { CATALOGUE, catalogue } from '../index.js';
 import type { Card, CardEditor } from './base.js';
 import { COMMON_ALIASES } from './config.js';
-import { holdsOwn, visibleFields } from './form.js';
+import { editorWord, holdsOwn, visibleFields } from './form.js';
 import { editorDefaults, FluvyRowsEditor, itemHelpers, itemLabels } from './rows-editor.js';
 
 /**
@@ -417,6 +417,124 @@ describe('the editors’ contract', () => {
         ...lists.flatMap((list) => [list.key, ...(list.alias ? [list.alias] : [])]),
       ]);
       expect([...shown].sort()).toEqual([...new Set([...editor.base, ...editor.keys])].sort());
+    },
+  );
+});
+
+/**
+ * The cards whose editors stand in the sections every card's editor shares (1.27, the Appliance's made every card's:
+ * `headSection`, `showsSection` and `appearanceSection` in form.ts). A card joins the list, under its kind's line, once
+ * its editor is moved onto them; the list grows until it is every card, and the rule then holds without it.
+ */
+const SECTIONED = new Set([
+  'fluvy-appliance-card',
+  // the device cards
+  // the tiles and the rooms
+  // the energy cards and the charts
+  // the cards of lists
+  // the time and the structure
+]);
+
+/** An editor of more fields than this folds all but its identity. */
+const FOLDS_PAST = 12;
+/** The rows of an editor's identity, unfolded over its sections: its subject, its name and icon, its layout. */
+const IDENTITY_ROWS = 4;
+/** A card's surface, in its Appearance section wherever its editor offers it. */
+const SURFACE = [
+  'card_color',
+  'card_opacity',
+  'card_border',
+  'card_blur',
+  'stretch',
+  'exact_colors',
+  'unavailable',
+];
+
+/** A section of a form: a group folded under a title, its fields the card's (never a key's of its own). */
+const isSection = (item: HaFormSchemaItem): boolean =>
+  item.type === 'expandable' && !holdsOwn(item);
+
+describe('the editors’ sections (1.27)', () => {
+  const sectioned = cards.filter(({ tag }) => SECTIONED.has(tag));
+
+  /**
+   * A card's form as its editor draws it (its lists and the fields their sections draw taken out), in English, and the
+   * keys of the cards it holds (an Expander's, a Stack's): the base's element reads them from its class.
+   */
+  const drawn = async (
+    card: CardClass,
+  ): Promise<{ schema: readonly HaFormSchemaItem[]; held: ReadonlySet<string> }> => {
+    document.documentElement.lang = 'en';
+    const element = (await card.getConfigElement()) as FluvyRowsEditor;
+    const { cardLists = [] } = element.constructor as { cardLists?: readonly string[] };
+    return { schema: element.spec!.schema, held: new Set(cardLists) };
+  };
+
+  /** The sections every editor shares, in their order. */
+  const SHARED: readonly MessageKey[] = [
+    'editor.section_head',
+    'editor.section_show',
+    'editor.section_look',
+    'editor.interactions',
+  ];
+  /**
+   * A section's place in the order: a shared one's by its title, a card's own (Chart, Buttons, Reminders…) between what
+   * it shows and its look.
+   */
+  const placeOf = (title: string | undefined): number => {
+    const at = SHARED.findIndex((key) => editorWord(key) === title);
+    return at === -1 ? 1.5 : at;
+  };
+  const LOOK = SHARED.indexOf('editor.section_look');
+
+  it('names cards of the catalogue', () => {
+    for (const tag of SECTIONED)
+      expect(
+        cards.some((c) => c.tag === tag),
+        tag,
+      ).toBe(true);
+  });
+
+  it.each(sectioned)(
+    '$tag: its sections run Head, What it shows, its own, Appearance and Interactions, the shared ones once, none empty',
+    async ({ card }) => {
+      const sections = (await drawn(card)).schema.filter(isSection);
+      const places = sections.map((section) => placeOf(section.title));
+      expect(places).toEqual([...places].sort((a, b) => a - b));
+      for (const place of SHARED.keys())
+        expect(places.filter((p) => p === place).length, SHARED[place]).toBeLessThan(2);
+      for (const section of sections)
+        expect(fields(section.schema ?? []).length, section.title).toBeGreaterThan(0);
+    },
+  );
+
+  it.each(sectioned)('$tag: its surface stands in its Appearance section', async ({ card }) => {
+    const { schema } = await drawn(card);
+    const look = schema.find((item) => isSection(item) && placeOf(item.title) === LOOK);
+    const inLook = new Set(names(look?.schema ?? []));
+    for (const key of SURFACE.filter((key) => names(schema).includes(key)))
+      expect(inLook.has(key), key).toBe(true);
+  });
+
+  it.each(sectioned)(
+    '$tag: nothing follows its last section but the cards it holds',
+    async ({ card }) => {
+      const { schema, held } = await drawn(card);
+      const last = schema.reduce((at, item, index) => (isSection(item) ? index : at), -1);
+      for (const item of schema.slice(last + 1)) expect(held.has(item.name), item.name).toBe(true);
+    },
+  );
+
+  it.each(sectioned)(
+    `$tag: past ${FOLDS_PAST} fields, folds all but its identity, ${IDENTITY_ROWS} rows at most`,
+    async ({ card }) => {
+      const { schema, held } = await drawn(card);
+      if (fields(schema).length <= FOLDS_PAST) return;
+      const first = schema.findIndex(isSection);
+      expect(first).toBeGreaterThan(-1);
+      expect(first).toBeLessThanOrEqual(IDENTITY_ROWS);
+      for (const item of schema.slice(first))
+        expect(isSection(item) || held.has(item.name), item.name || item.title).toBe(true);
     },
   );
 });

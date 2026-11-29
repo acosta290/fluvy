@@ -76,9 +76,9 @@ import {
   accentField,
   actionField,
   actionFields,
+  appearanceSection,
   boolField,
-  cardSurfaceFields,
-  unavailableField,
+  colourFields,
   editorLabels,
   editorLanguage,
   editorWord,
@@ -93,8 +93,9 @@ import {
   orderedField,
   selectField,
   headFields,
+  headSection,
+  showsSection,
   textField,
-  toneField,
 } from '../shared/form.js';
 import { jobWords, when, whenText } from '../shared/job-time.js';
 import { modeWord } from '../shared/mode-words.js';
@@ -1701,7 +1702,7 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
         fieldRow(kindField(), selectField('variant', APPLIANCE_VARIANTS)),
         nameIconFields(),
         // under the appliance, each setting in its section, offered where it acts on the appliance and its layout (#269)
-        sectionField('appliance.section_head', [
+        headSection(
           // the compact and ring heads' circle and badge (a state's hero says its state in its line), a fridge's
           // compartments' circles in their rows
           headFields({
@@ -1737,9 +1738,9 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
             (data, hass) => laidOut('full')(data) && figured(data, hass),
             boolField('show_notify'),
           ),
-        ]),
+        ),
         // the kind's hero, then its rows or its readouts
-        sectionField('appliance.section_show', [
+        showsSection(
           fieldRow(
             onlyWhen(
               (data, hass) =>
@@ -1861,7 +1862,7 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
               APPLIANCE_READOUTS.map((key) => ({ value: key, label: word(key) })),
             ),
           ),
-        ]),
+        ),
         // its buttons, of what the appliance can do at all (`choices`), what asks first, a meal's amount
         sectionField('appliance.editor_controls', [
           fieldRow(
@@ -1937,12 +1938,7 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
             fieldRow(numberField('running_power', 1, 3000), numberField('finished_after', 1, 120)),
           ]),
         ),
-        sectionField('appliance.section_look', [
-          fieldRow(toneField(), accentField()),
-          accentField('card_color', { none: true }),
-          ...cardSurfaceFields(),
-          unavailableField(),
-        ]),
+        appearanceSection(...colourFields()),
         actionFields({ icon: true }),
         // drawn in the roles' section; `device: none` has no device to search
         onlyWhen(({ device }) => device !== NO_DEVICE, {

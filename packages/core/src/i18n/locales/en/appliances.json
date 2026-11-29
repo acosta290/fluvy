@@ -138,7 +138,6 @@
     "o_both_units": "Both",
     "o_busy": "Only the busy ones",
     "o_status": "By what it does",
-    "section_show": "What it shows",
     "section_reminders": "Reminders",
     "section_plug": "On a smart plug",
     "editor_device": "Appliance",
@@ -369,8 +368,6 @@
     "role_last_pet": "Last pet",
     "role_online": "Connection",
     "kind_air_conditioner": "Air conditioner",
-    "kind_heater": "Heater",
-    "section_head": "Head",
-    "section_look": "Appearance"
+    "kind_heater": "Heater"
   }
 }

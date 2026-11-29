@@ -1275,7 +1275,6 @@
     "o_both_units": "И двата",
     "o_busy": "Само работещите",
     "o_status": "По състояние",
-    "section_show": "Какво показва",
     "section_reminders": "Напомняния",
     "section_plug": "На умен контакт",
     "editor_device": "Уред",
@@ -1506,9 +1505,7 @@
     "role_last_pet": "Последен любимец",
     "role_online": "Връзка",
     "kind_air_conditioner": "Климатик",
-    "kind_heater": "Отоплителен уред",
-    "section_head": "Заглавие",
-    "section_look": "Външен вид"
+    "kind_heater": "Отоплителен уред"
   },
   "automations": {
     "title": "Автоматизации",
@@ -2177,7 +2174,9 @@
     "section_head": "Заглавие",
     "buttons": "Бутони",
     "confirm": "Искане на потвърждение",
-    "stretch": "Висока колкото реда"
+    "stretch": "Висока колкото реда",
+    "section_show": "Какво показва",
+    "section_look": "Външен вид"
   },
   "energy-period-card": {
     "name": "Енергиен период",

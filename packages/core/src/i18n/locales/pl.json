@@ -397,7 +397,6 @@
     "o_both_units": "Obie",
     "o_busy": "Tylko pracujące",
     "o_status": "Według tego, co robi",
-    "section_show": "Co pokazuje",
     "section_reminders": "Przypomnienia",
     "section_plug": "Przez inteligentne gniazdko",
     "editor_device": "Urządzenie",
@@ -630,9 +629,7 @@
     "role_last_pet": "Ostatnie zwierzę",
     "role_online": "Połączenie",
     "kind_air_conditioner": "Klimatyzator",
-    "kind_heater": "Grzejnik",
-    "section_head": "Nagłówek",
-    "section_look": "Wygląd"
+    "kind_heater": "Grzejnik"
   },
   "automations": {
     "title": "Automatyzacje",
@@ -1410,7 +1407,9 @@
     "section_head": "Nagłówek",
     "buttons": "Przyciski",
     "confirm": "Pytaj przed wykonaniem",
-    "stretch": "Tak wysoka jak rząd"
+    "stretch": "Tak wysoka jak rząd",
+    "section_show": "Co pokazuje",
+    "section_look": "Wygląd"
   },
   "energy": {
     "solar": "PV",

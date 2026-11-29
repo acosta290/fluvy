@@ -1289,7 +1289,6 @@
     "o_both_units": "Обидва",
     "o_busy": "Лише активні",
     "o_status": "За станом",
-    "section_show": "Що показувати",
     "section_reminders": "Нагадування",
     "section_plug": "Через розумну розетку",
     "editor_device": "Прилад",
@@ -1522,9 +1521,7 @@
     "role_last_pet": "Остання тварина",
     "role_online": "Підключення",
     "kind_air_conditioner": "Кондиціонер",
-    "kind_heater": "Обігрівач",
-    "section_head": "Заголовок",
-    "section_look": "Вигляд"
+    "kind_heater": "Обігрівач"
   },
   "automations": {
     "title": "Автоматизації",
@@ -2170,7 +2167,9 @@
     "section_head": "Заголовок",
     "buttons": "Кнопки",
     "confirm": "Запитувати підтвердження",
-    "stretch": "За висотою ряду"
+    "stretch": "За висотою ряду",
+    "section_show": "Що показувати",
+    "section_look": "Вигляд"
   },
   "energy-period-card": {
     "name": "Період енергії",

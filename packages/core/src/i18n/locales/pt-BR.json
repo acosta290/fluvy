@@ -704,7 +704,9 @@
     "section_head": "Cabeçalho",
     "buttons": "Botões",
     "confirm": "Perguntar antes",
-    "stretch": "Da altura da sua linha"
+    "stretch": "Da altura da sua linha",
+    "section_show": "O que mostra",
+    "section_look": "Aparência"
   },
   "strategy": {
     "home": "Início",
@@ -2798,7 +2800,6 @@
     "o_both_units": "As duas",
     "o_busy": "Só os que estão funcionando",
     "o_status": "Pelo que fazem",
-    "section_show": "O que mostra",
     "section_reminders": "Lembretes",
     "section_plug": "Em uma tomada inteligente",
     "editor_device": "Eletrodoméstico",
@@ -3029,9 +3030,7 @@
     "role_last_pet": "Último pet",
     "role_online": "Conexão",
     "kind_air_conditioner": "Ar-condicionado",
-    "kind_heater": "Aquecedor",
-    "section_head": "Cabeçalho",
-    "section_look": "Aparência"
+    "kind_heater": "Aquecedor"
   },
   "alerts": {
     "preset.low_battery": "Baterias fracas",

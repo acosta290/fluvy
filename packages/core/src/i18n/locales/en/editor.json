@@ -293,6 +293,8 @@
     "section_head": "Head",
     "buttons": "Buttons",
     "confirm": "Ask first",
-    "stretch": "As tall as its row"
+    "stretch": "As tall as its row",
+    "section_show": "What it shows",
+    "section_look": "Appearance"
   }
 }

@@ -331,7 +331,6 @@
     "o_both_units": "两者",
     "o_busy": "仅运行中的",
     "o_status": "按运行状态",
-    "section_show": "显示内容",
     "section_reminders": "提醒",
     "section_plug": "接智能插座",
     "editor_device": "家电",
@@ -562,9 +561,7 @@
     "role_last_pet": "最近使用的宠物",
     "role_online": "连接状态",
     "kind_air_conditioner": "空调",
-    "kind_heater": "取暖器",
-    "section_head": "标题栏",
-    "section_look": "外观"
+    "kind_heater": "取暖器"
   },
   "automations": {
     "title": "自动化",
@@ -2073,7 +2070,9 @@
     "section_head": "标题栏",
     "buttons": "按钮",
     "confirm": "先确认",
-    "stretch": "与所在行等高"
+    "stretch": "与所在行等高",
+    "section_show": "显示内容",
+    "section_look": "外观"
   },
   "energy-period-card": {
     "name": "能源周期",

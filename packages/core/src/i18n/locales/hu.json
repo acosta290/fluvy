@@ -654,7 +654,9 @@
     "section_head": "Fejléc",
     "buttons": "Gombok",
     "confirm": "Rákérdezés előtte",
-    "stretch": "Olyan magas, mint a sora"
+    "stretch": "Olyan magas, mint a sora",
+    "section_show": "Amit megjelenít",
+    "section_look": "Megjelenés"
   },
   "strategy": {
     "home": "Otthon",
@@ -1576,7 +1578,6 @@
     "o_both_units": "Mindkettő",
     "o_busy": "Csak a működők",
     "o_status": "Tevékenység szerint",
-    "section_show": "Amit megjelenít",
     "section_reminders": "Emlékeztetők",
     "section_plug": "Okos konnektoron",
     "editor_device": "Készülék",
@@ -1807,9 +1808,7 @@
     "role_last_pet": "Utolsó állat",
     "role_online": "Kapcsolat",
     "kind_air_conditioner": "Légkondicionáló",
-    "kind_heater": "Fűtőkészülék",
-    "section_head": "Fejléc",
-    "section_look": "Megjelenés"
+    "kind_heater": "Fűtőkészülék"
   },
   "automations": {
     "title": "Automatizálások",

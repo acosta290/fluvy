@@ -704,7 +704,9 @@
     "section_head": "Intestazione",
     "buttons": "Pulsanti",
     "confirm": "Chiedi prima",
-    "stretch": "Alta quanto la sua riga"
+    "stretch": "Alta quanto la sua riga",
+    "section_show": "Cosa mostra",
+    "section_look": "Aspetto"
   },
   "strategy": {
     "home": "Casa",
@@ -2798,7 +2800,6 @@
     "o_both_units": "Entrambe",
     "o_busy": "Solo quelli in funzione",
     "o_status": "Per quello che fanno",
-    "section_show": "Cosa mostra",
     "section_reminders": "Promemoria",
     "section_plug": "Su una presa smart",
     "editor_device": "Elettrodomestico",
@@ -3029,9 +3030,7 @@
     "role_last_pet": "Ultimo animale",
     "role_online": "Connessione",
     "kind_air_conditioner": "Condizionatore",
-    "kind_heater": "Stufa",
-    "section_head": "Intestazione",
-    "section_look": "Aspetto"
+    "kind_heater": "Stufa"
   },
   "alerts": {
     "preset.low_battery": "Batterie scariche",

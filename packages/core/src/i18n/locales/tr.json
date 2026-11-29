@@ -704,7 +704,9 @@
     "section_head": "Başlık",
     "buttons": "Düğmeler",
     "confirm": "Önce sor",
-    "stretch": "Satırı kadar yüksek"
+    "stretch": "Satırı kadar yüksek",
+    "section_show": "Gösterdikleri",
+    "section_look": "Görünüm"
   },
   "strategy": {
     "home": "Ana sayfa",
@@ -2798,7 +2800,6 @@
     "o_both_units": "İkisi de",
     "o_busy": "Yalnızca çalışanlar",
     "o_status": "Ne yaptıklarına göre",
-    "section_show": "Gösterdikleri",
     "section_reminders": "Hatırlatmalar",
     "section_plug": "Akıllı prizde",
     "editor_device": "Ev aleti",
@@ -3029,9 +3030,7 @@
     "role_last_pet": "Son evcil hayvan",
     "role_online": "Bağlantı",
     "kind_air_conditioner": "Klima",
-    "kind_heater": "Isıtıcı",
-    "section_head": "Başlık",
-    "section_look": "Görünüm"
+    "kind_heater": "Isıtıcı"
   },
   "alerts": {
     "preset.low_battery": "Zayıf piller",
