@@ -22,11 +22,17 @@ export const maxRows = (config: LovelaceCardConfig): number => {
 /** The columns' headings over the rows: a label's line. */
 export const HEADINGS = 20;
 
-/** Whether the rows draw their columns' headings (`show_columns`, #272): where they end in values of the config's own. */
+/**
+ * Whether the rows draw their columns' headings (`show_columns`, #272): where they end in values of the config's own,
+ * never under the preset it asks for or names (`preset: flights`, an `attribute: flights` it finds one by), which draws
+ * the rows itself.
+ */
 export const headed = (config: LovelaceCardConfig): boolean =>
   config['show_columns'] === true &&
   Array.isArray(config['item_values']) &&
-  config['item_values'].length > 0;
+  config['item_values'].length > 0 &&
+  config['preset'] !== 'flights' &&
+  !((config['preset'] ?? 'auto') === 'auto' && config['attribute'] === 'flights');
 
 /**
  * The list's box under the head, from the config alone: `max_rows` rows of 60 (`rows`, a value that would not hold

@@ -516,6 +516,12 @@ describe('several values a row (#272)', () => {
     expect(height({ item_value: 'power', show_columns: true })).toBe(280);
     expect(height({ item_values: ['power'], show_columns: true, variant: 'compact' })).toBe(244);
     expect(height({ item_values: ['power'], show_columns: true, variant: 'tiles' })).toBe(260);
+    // a preset draws the rows, and no headings: one asked for, or the flights its attribute names
+    expect(height({ item_values: ['power'], show_columns: true, preset: 'flights' })).toBe(280);
+    expect(height({ item_values: ['power'], show_columns: true, attribute: 'flights' })).toBe(280);
+    expect(
+      height({ item_values: ['power'], show_columns: true, attribute: 'flights', preset: 'none' }),
+    ).toBe(300);
   });
 
   it('ends each row in its values, each column as wide as its widest over the list, under its heading, in its colour', async () => {
