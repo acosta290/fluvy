@@ -12,6 +12,7 @@ import {
   type HomeAssistant,
   type LovelaceGridOptions,
 } from '@fluvy/core';
+import { PALETTE_TOKEN } from '@fluvy/tokens/config';
 import { head, ico, label, pressCover, sheetStyles, type Tone } from '@fluvy/ui';
 import {
   css,
@@ -26,6 +27,7 @@ import { dateLocale, dateText } from '../clock/time.js';
 import { HeadFit, ROW_NAME_MIN } from '../energy/head.js';
 import { Card, MORE_INFO, type CardEditor } from '../shared/base.js';
 import { toneOf } from '../shared/colour.js';
+import { colourOf } from '../shared/colour-word.js';
 import type { AliasSpec } from '../shared/config.js';
 import { stateWord } from '../shared/domain.js';
 import { namesOf } from '../shared/names-list.js';
@@ -39,6 +41,7 @@ import {
 } from '../waste-family.js';
 import { kindOf } from './kinds.js';
 import { calendarListed, coming, DAY, sensorDays, wallDay, wallZone } from './sources.js';
+import { asTyped, TYPED, typedChunk, typedCss, typedWorn } from './typed.js';
 
 /** What a row ends in: the days to go ("In 4 days", the default), or the date ("Mon 30 Nov"). */
 export type WasteLabel = 'relative' | 'date';
@@ -54,6 +57,8 @@ export interface WasteType {
   match?: string;
   name?: EntityName;
   icon?: string;
+  /** Any colour: `#rrggbb` or `rgb(…)` worn as typed, a Home Assistant colour's name or a tone of the palette (`water`)
+   * in the palette's tone of it; its kind's where it names none. */
   color?: string;
   tap_action?: ActionConfig;
   hold_action?: ActionConfig;
@@ -251,7 +256,8 @@ export class FluvyWasteCard extends Card<WasteCardConfig> {
         background: var(--fluvy-border);
       }
       /* a marker: the type's colour (several, side by side, on a day of several), set off the line and its neighbour
-         by a ring of the card's fill */
+         by a ring of the card's fill, each colour edged halfway to its words' ink: no edge to see where the colour
+         reads, one where a colour as typed would melt into the card (a cream on the light card, a black on the dark) */
       .ws-mark {
         position: absolute;
         top: 0;
@@ -265,9 +271,20 @@ export class FluvyWasteCard extends Card<WasteCardConfig> {
       .ws-mark > span {
         flex: 1 1 0;
         background: var(--fluvy-accent);
+        box-shadow: inset 0 0 0 1px
+          color-mix(in srgb, var(--fluvy-accent-text) 50%, var(--fluvy-accent));
+      }
+      .ws-mark > :first-child {
+        border-start-start-radius: inherit;
+        border-end-start-radius: inherit;
+      }
+      .ws-mark > :last-child {
+        border-start-end-radius: inherit;
+        border-end-end-radius: inherit;
       }
       .ws-mark > .is-neutral {
         background: var(--fluvy-text-secondary);
+        box-shadow: none;
       }
       .ws-scale {
         position: relative;
@@ -306,6 +323,13 @@ export class FluvyWasteCard extends Card<WasteCardConfig> {
       /* at rest on the well, a circle of no colour wears the card's fill, as an inner tile's does */
       .ws-row > .fv-ico--neutral {
         background: var(--fluvy-card);
+      }
+      /* a type's glyph in a colour as typed (its accent marked so, TYPED) or as named reads as its words do: the colour
+         where it reads, the step of it that does where it would not (a yellow on the light card, a black on the dark);
+         the palette's tones read already */
+      :host([exact-colors]) :is(.ws-row, .ws-tile) > .fv-ico--accent,
+      :is(.ws-row, .ws-tile)[data-accent^='typed '] > .fv-ico--accent {
+        --tone-ink: var(--fluvy-accent-text);
       }
       .ws-row.is-tinted {
         background: var(
@@ -346,6 +370,12 @@ export class FluvyWasteCard extends Card<WasteCardConfig> {
   private asked = '';
   /** The day and the reminder the card last drew: a minute that changes either draws it again. */
   private drawn = '';
+  /** The palette it is drawn in (`readLook`): what its types' colours as typed are worn on. */
+  private paletteKey = '';
+  /** The hexes typed for its types this render, the sheet that wears them (`typedCss`) and what it last wrote it for. */
+  private typed = new Set<string>();
+  private readonly typedSheet = new CSSStyleSheet();
+  private typedFor = '';
 
   constructor() {
     super();
@@ -455,6 +485,37 @@ export class FluvyWasteCard extends Card<WasteCardConfig> {
     });
   }
 
+  /** The palette it is drawn in, kept for its colours as typed. */
+  protected override readLook(computed: CSSStyleDeclaration): void {
+    this.paletteKey = computed.getPropertyValue(PALETTE_TOKEN).trim();
+    super.readLook(computed);
+  }
+
+  /** A type in a colour as typed draws the first frame once what wears it is here, never in the palette's before. */
+  protected override wearing(): Promise<void> | undefined {
+    return (
+      super.wearing() ??
+      (this.items().some(({ color }) => asTyped(color)) && !typedChunk.settled
+        ? typedChunk.fetch()
+        : undefined)
+    );
+  }
+
+  /** Its colours as typed, worn on the palette and in the mode it is drawn in once it has drawn them. */
+  protected override updated(changed: PropertyValues): void {
+    super.updated(changed);
+    const hexes = [...this.typed];
+    const mode = this.dark ? 'dark' : 'light';
+    const key = `${this.paletteKey}|${mode}|${typedWorn()}|${hexes.join()}`;
+    const root = this.renderRoot;
+    if (key === this.typedFor || !(root instanceof ShadowRoot)) return;
+    this.typedFor = key;
+    this.typedSheet.replaceSync(typedCss(this.paletteKey, mode, hexes));
+    // first: the sheet of the card's own colours stays its last
+    if (!root.adoptedStyleSheets.includes(this.typedSheet))
+      root.adoptedStyleSheets = [this.typedSheet, ...root.adoptedStyleSheets];
+  }
+
   protected override watched(): readonly string[] {
     return this.items().map(({ entity }) => entity);
   }
@@ -468,6 +529,7 @@ export class FluvyWasteCard extends Card<WasteCardConfig> {
    */
   private drawnTypes(today: number): Drawn[] {
     const zone = wallZone(this.hass);
+    this.typed = new Set();
     return this.items().map((item) => {
       const view = this.entity(item.entity);
       const calendar = view.domain === 'calendar';
@@ -489,10 +551,33 @@ export class FluvyWasteCard extends Card<WasteCardConfig> {
         reading,
         name,
         glyph: item.icon ?? view.registryIcon ?? kind.glyph,
-        accent: this.accents.item(item.color ?? kind.color),
+        accent: this.accentOf(item.color ?? kind.color),
         days,
       };
     });
+  }
+
+  /**
+   * A type's colour as its `data-accent`: a hex or `rgb(…)` as typed (`TYPED`, its own family worn exactly; the
+   * palette's tone of it until what wears it is here); a Home Assistant colour's name as the card's palette draws it, a
+   * tone of the palette's (`heat`, `water`) by its ink (`colourOf`); none for the neutral or a word no colour answers to.
+   */
+  private accentOf(choice: unknown): string | undefined {
+    if (asTyped(choice)) {
+      const hex = this.accents.pick(choice);
+      if (hex && typedWorn()) {
+        this.typed.add(hex);
+        return TYPED + hex;
+      }
+      // a colour typed once the card has drawn (in the editor): what wears it is fetched, the card drawn again
+      if (!typedChunk.settled) void typedChunk.fetch().then(() => this.requestUpdate());
+      return this.accents.item(hex);
+    }
+    if (typeof choice !== 'string') return undefined;
+    const { tone, color } = colourOf(choice, (word) => this.accents.pick(word));
+    return this.accents.item(
+      tone && tone !== 'accent' ? this.accents.inkOf(tone) : (tone ?? color),
+    );
   }
 
   /**

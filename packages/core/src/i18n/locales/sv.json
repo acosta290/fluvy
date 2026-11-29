@@ -3964,7 +3964,8 @@
     "reminder": "Påminn kvällen före",
     "reminder_from": "Kväll från",
     "reminder_until": "Samma dag till",
-    "match": "Sökord"
+    "match": "Sökord",
+    "color_helper": "Tomt: efter namnet (papper är blått). Skriv en #hex för valfri färg, används som den skrevs"
   },
   "stack": {
     "editor.direction": "Riktning",

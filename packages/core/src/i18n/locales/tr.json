@@ -3964,7 +3964,8 @@
     "reminder": "Önceki akşam hatırlat",
     "reminder_from": "Akşam şu saatten",
     "reminder_until": "O gün şu saate kadar",
-    "match": "Anahtar kelimeler"
+    "match": "Anahtar kelimeler",
+    "color_helper": "Boşsa, adına göre (kâğıt mavi). Herhangi bir renk için #hex yazın, yazıldığı gibi kullanılır"
   },
   "stack": {
     "editor.direction": "Yön",

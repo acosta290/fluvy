@@ -118,6 +118,9 @@ export const lists: readonly RowsListSpec[] = [
         : SINGLE_FIELDS;
     },
     computeLabel: (schema) => (schema.name === 'match' ? editorWord('waste.match') : undefined),
+    // a colour is Home Assistant's picker: its swatches, or any colour typed into it
+    computeHelper: (schema) =>
+      schema.name === 'color' ? editorWord('waste.color_helper') : undefined,
   },
 ];
 

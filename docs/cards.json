@@ -38182,8 +38182,8 @@
             {
               "key": "color",
               "label": "Colour",
-              "does": "The item’s colour, in place of the one the card gives it.",
-              "helper": "Empty: the colour the card gives it",
+              "does": "The type’s colour, on its circle, its row, its marker and its days to go: `#rrggbb` or `rgb(…)` worn as typed, a colour’s name or a tone of the palette in the palette’s tone of it. Left out, the one its name tells.",
+              "helper": "Empty: from its name (paper is blue). Type a #hex for any colour, worn as typed",
               "type": "colour"
             },
             {

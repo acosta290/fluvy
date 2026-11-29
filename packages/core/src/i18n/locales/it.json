@@ -3964,7 +3964,8 @@
     "reminder": "Ricorda la sera prima",
     "reminder_from": "La sera dalle",
     "reminder_until": "Il giorno stesso fino alle",
-    "match": "Parole chiave"
+    "match": "Parole chiave",
+    "color_helper": "Vuoto, in base al nome (la carta è blu). Scrivi un #hex per qualsiasi colore, usato così com’è"
   },
   "stack": {
     "editor.direction": "Direzione",

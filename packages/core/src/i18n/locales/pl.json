@@ -4097,7 +4097,8 @@
     "reminder": "Przypomnij poprzedniego wieczoru",
     "reminder_from": "Wieczorem od",
     "reminder_until": "W dniu wywozu do",
-    "match": "Słowa kluczowe"
+    "match": "Słowa kluczowe",
+    "color_helper": "Puste: według nazwy (papier jest niebieski). Wpisz #hex dowolnego koloru, użyty dokładnie tak"
   },
   "stack": {
     "editor.direction": "Kierunek",

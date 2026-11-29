@@ -3964,7 +3964,8 @@
     "reminder": "Avisar la noche anterior",
     "reminder_from": "Por la noche desde",
     "reminder_until": "El mismo día hasta",
-    "match": "Palabras clave"
+    "match": "Palabras clave",
+    "color_helper": "Vacío, según su nombre (el papel es azul). Escribe un #hex para cualquier color, tal cual"
   },
   "stack": {
     "editor.direction": "Dirección",

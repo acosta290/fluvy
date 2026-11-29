@@ -1144,6 +1144,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'Shows this round’s state under its icon, or hides it, whatever the layout says.',
   'schedule.presets[].preset':
     'The preset’s key: comfort, eco, away, home, sleep, boost, activity, or the name of one of your own.',
+  'waste.types[].color':
+    'The type’s colour, on its circle, its row, its marker and its days to go: `#rrggbb` or `rgb(…)` worn as typed, a colour’s name or a tone of the palette in the palette’s tone of it. Left out, the one its name tells.',
   'waste.types[].match':
     'Where one calendar or one sensor says several types: the words that tell this one (`Paper`). Left out, all of them.',
   'template.quick_actions[].attribute': 'An attribute its gauge reads in place of the state.',

@@ -2,6 +2,7 @@
 import type { HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { familiesDefined } from '../index.js';
+import { stylesOf } from '../shared/fixtures/styles.js';
 import { wasteHeaded, wasteHeight } from '../waste-family.js';
 import { FluvyWasteCard } from './waste-card.js';
 import { lists as typeLists } from './waste-editor.js';
@@ -308,6 +309,68 @@ describe('the Waste collection card (#282)', () => {
     expect(text(await drawn({ ...HIS, days: 90 }), '.ws-ahead')).toEqual(['Next 31 days']);
     const empty = await drawn({ types: [] });
     expect(text(empty, '.fv-empty-state__text')).toEqual(['No collections']);
+  });
+
+  it('wears a hex or rgb typed for a type as typed, a name or a tone in the palette’s tone of it', async () => {
+    const config = {
+      ...HIS,
+      days: 28,
+      types: [
+        { ...RESIDUAL, color: '#f2c200' },
+        { ...ORGANIC, color: 'purple' },
+        { ...PAPER, color: 'heat' },
+      ],
+    };
+    /** What a card wears of its own (its colours' sheets), as one line without spaces. */
+    const sheets = (card: CardElement): string =>
+      card
+        .shadowRoot!.adoptedStyleSheets.flatMap((sheet) => [...sheet.cssRules])
+        .map((rule) => rule.cssText)
+        .join('')
+        .replace(/\s+/g, '');
+    for (const darkMode of [false, true]) {
+      const card = await drawn(config, { ...house(), themes: { darkMode } } as HomeAssistant);
+      expect(card.hasAttribute('dark')).toBe(darkMode);
+      const accents = rows(card).map((row) => row.dataset['accent']);
+      // the hex its own, marked as typed, on its row and its marker; the name and the tone each a hex of the palette's
+      expect(accents[0]).toBe('typed #f2c200');
+      expect(accents.slice(1).every((accent) => /^#[0-9a-f]{6}$/.test(accent ?? ''))).toBe(true);
+      const { accents: palette } = card as unknown as {
+        accents: { inkOf(source: string): string | undefined };
+      };
+      expect(accents[2]).toBe(palette.inkOf('heat'));
+      expect(rows(card).every((row) => row.classList.contains('is-tinted'))).toBe(true);
+      const marks = [...root(card).querySelectorAll<HTMLElement>('.ws-mark > span')];
+      expect(marks.map((mark) => mark.dataset['accent'])).toEqual(accents);
+      // drawn #f2c200 itself on the default palette, light and dark; its washes at a see-through card's opacity
+      const typed = /\[data-accent="typed#f2c200"\]\{([^}]*)\}/.exec(sheets(card))?.[1] ?? '';
+      expect(typed).toContain('--fluvy-accent:#f2c200;');
+      expect(typed).toMatch(
+        /--fluvy-accent-rest-inner:color-mix\(insrgb,#[0-9a-f]{6}var\(--fv-glass,100%\),transparent\)/,
+      );
+    }
+    // the same yellow by its name is the palette's tone of it
+    const named = await drawn({ ...HIS, types: [{ ...RESIDUAL, color: 'yellow' }] });
+    expect(rows(named)[0]!.dataset['accent']).toMatch(/^#[0-9a-f]{6}$/);
+    // the neutral is no colour: the well, its marker grey
+    const plain = await drawn({ ...HIS, types: [{ ...RESIDUAL, color: 'neutral' }] });
+    expect(rows(plain)[0]!.classList.contains('is-tinted')).toBe(false);
+    expect(root(plain).querySelector('.ws-mark > span')!.classList.contains('is-neutral')).toBe(
+      true,
+    );
+    // as typed or as named, a type's glyph reads as its words do, and a marker is edged halfway to them
+    const styles = stylesOf('fluvy-waste-card');
+    expect(styles).toContain(
+      ":host([exact-colors]) :is(.ws-row, .ws-tile) > .fv-ico--accent, :is(.ws-row, .ws-tile)[data-accent^='typed '] > .fv-ico--accent { --tone-ink: var(--fluvy-accent-text); }",
+    );
+    expect(styles).toContain(
+      'box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fluvy-accent-text) 50%, var(--fluvy-accent));',
+    );
+    // the editor says what an empty colour is, and that a hex typed is worn as typed
+    const [list] = typeLists;
+    expect(list!.computeHelper!({ name: 'color' }, (key: string) => key, {})).toBe(
+      'Empty: from its name (paper is blue). Type a #hex for any colour, worn as typed',
+    );
   });
 
   it('declares its height from its config alone, as its parts and its types say', () => {

@@ -40,6 +40,10 @@ types:
 
 - A type with no icon and no colour of its own is drawn by its words: residual the bin, organic the leaf in green,
   paper in blue, packaging in yellow, glass in teal, recycling the arrows in blue, in any language Fluvy speaks.
+- A type's `color` is any colour. A hex (`"#f2c200"`) or `rgb(242, 194, 0)` is worn exactly as typed, its icon and
+  its words a step deeper or lighter only where they would not read; a colour's name (`yellow`) or a tone of your
+  palette (`water`) follows your palette, as every colour does. In the editor, pick one or type its hex into the
+  picker.
 - `label: date` ends each row in its date, the days to go under its name; `sort: none` keeps the rows as written.
 - A type that cannot be read keeps its row and says why: "No date", "Unavailable".
 - `variant: compact` is the head and the next collection; `variant: tile` the next collection as a tile, its tap

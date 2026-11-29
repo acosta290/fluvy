@@ -3964,7 +3964,8 @@
     "reminder": "Emlékeztető előző este",
     "reminder_from": "Este ettől",
     "reminder_until": "Aznap eddig",
-    "match": "Kulcsszavak"
+    "match": "Kulcsszavak",
+    "color_helper": "Üresen: a neve szerint (a papír kék). Bármely színhez írj be egy #hex kódot, pontosan így jelenik meg"
   },
   "stack": {
     "editor.direction": "Irány",

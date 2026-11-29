@@ -3964,7 +3964,8 @@
     "reminder": "前日の夜に通知",
     "reminder_from": "前夜の開始時刻",
     "reminder_until": "当日の終了時刻",
-    "match": "キーワード"
+    "match": "キーワード",
+    "color_helper": "空のときは名前から（紙は青）。#hex を入力すると、その色をそのまま使います"
   },
   "stack": {
     "editor.direction": "向き",

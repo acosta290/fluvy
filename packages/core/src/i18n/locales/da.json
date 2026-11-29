@@ -3964,7 +3964,8 @@
     "reminder": "Påmind aftenen før",
     "reminder_from": "Aften fra",
     "reminder_until": "På dagen indtil",
-    "match": "Søgeord"
+    "match": "Søgeord",
+    "color_helper": "Tom: efter navnet (papir er blå). Skriv en #hex for enhver farve, brugt som skrevet"
   },
   "stack": {
     "editor.direction": "Retning",

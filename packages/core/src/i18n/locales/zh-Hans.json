@@ -3964,7 +3964,8 @@
     "reminder": "前一晚提醒",
     "reminder_from": "前一晚开始时间",
     "reminder_until": "当天截止时间",
-    "match": "匹配关键词"
+    "match": "匹配关键词",
+    "color_helper": "留空：按名称决定（纸类为蓝色）。输入 #hex 可使用任意颜色，按原样显示"
   },
   "stack": {
     "editor.direction": "方向",

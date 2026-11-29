@@ -3711,6 +3711,15 @@ says its next collection, and the card says when, in days the house counts.
   stemmed glass in teal (three glyphs of the set's hand, added by the card's chunk), recycling the outdoors' arrows in
   blue (`fluvy:recycle`, outlined as Home Assistant fetches it); of two kinds' words the first listed wins ("paper
   recycling" is paper).
+- **Any colour** (the owner's review of 1.27: "si alguien quiere poner un amarillo y no un azul, pueda"): a type's
+  `color` is `#rrggbb` or `rgb(…)`, a Home Assistant colour's name or a tone of the palette's (`water`, by its ink), in
+  the editor Home Assistant's picker or a hex typed into it. A hex or `rgb(…)` is the person's exact choice and is worn
+  as typed, that type alone (`waste/typed.ts`: the family a card worn as named has, `data-accent="typed #f2c200"`, its
+  washes at a see-through card's opacity); a name or a tone follows the palette, as every colour does, and
+  `exact_colors` keeps its meaning for them. What is worn as typed or as named and would melt into the card is drawn
+  so it reads: its glyph in its words' ink (the colour where it reads, a step of it where it would not: a yellow on the
+  light card, a black on the dark), each marker edged by a hairline halfway from the colour to that ink (none to see
+  where the colour reads, a cream's on the light card, a black's on the dark).
 - **The reminder** (`reminder`, off): from `reminder_from` (18:00) the evening before a collection, and on its day
   until `reminder_until` where one is set, the panel's label says "Put out tonight" ("Put out now"; "Tonight", "Now"
   in a narrow well) in the type's text ink, the well washed in its colour with its hairline; the next collection

@@ -3964,7 +3964,8 @@
     "reminder": "Rappeler la veille au soir",
     "reminder_from": "Le soir à partir de",
     "reminder_until": "Le jour même jusqu’à",
-    "match": "Mots-clés"
+    "match": "Mots-clés",
+    "color_helper": "Vide, d’après son nom (le papier est bleu). Saisissez un #hex pour toute couleur, gardée telle quelle"
   },
   "stack": {
     "editor.direction": "Direction",

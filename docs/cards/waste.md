@@ -142,7 +142,7 @@ An item is an entity id, or a map with `entity` and any of these fields.
 | `match` | Where one calendar or one sensor says several types: the words that tell this one (`Paper`). Left out, all of them. |
 | `name` | The item’s own name, in place of the one the card would give it. |
 | `icon` | The item’s own icon, in place of the one the card would give it. |
-| `color` | The item’s colour, in place of the one the card gives it. |
+| `color` | The type’s colour, on its circle, its row, its marker and its days to go: `#rrggbb` or `rgb(…)` worn as typed, a colour’s name or a tone of the palette in the palette’s tone of it. Left out, the one its name tells. |
 | **Interactions** |  |
 | `tap_action` | What a tap on the item does. |
 | `hold_action` | What a long press on the item does. |
@@ -192,6 +192,10 @@ types:
 
 - A type with no icon and no colour of its own is drawn by its words: residual the bin, organic the leaf in green,
   paper in blue, packaging in yellow, glass in teal, recycling the arrows in blue, in any language Fluvy speaks.
+- A type's `color` is any colour. A hex (`"#f2c200"`) or `rgb(242, 194, 0)` is worn exactly as typed, its icon and
+  its words a step deeper or lighter only where they would not read; a colour's name (`yellow`) or a tone of your
+  palette (`water`) follows your palette, as every colour does. In the editor, pick one or type its hex into the
+  picker.
 - `label: date` ends each row in its date, the days to go under its name; `sort: none` keeps the rows as written.
 - A type that cannot be read keeps its row and says why: "No date", "Unavailable".
 - `variant: compact` is the head and the next collection; `variant: tile` the next collection as a tile, its tap

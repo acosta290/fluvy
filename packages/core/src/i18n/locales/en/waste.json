@@ -19,6 +19,7 @@
     "reminder": "Remind the evening before",
     "reminder_from": "Evening from",
     "reminder_until": "On the day until",
-    "match": "Matching words"
+    "match": "Matching words",
+    "color_helper": "Empty: from its name (paper is blue). Type a #hex for any colour, worn as typed"
   }
 }

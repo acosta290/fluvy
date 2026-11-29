@@ -3964,7 +3964,8 @@
     "reminder": "Am Vorabend erinnern",
     "reminder_from": "Abends ab",
     "reminder_until": "Am Abfuhrtag bis",
-    "match": "Suchbegriffe"
+    "match": "Suchbegriffe",
+    "color_helper": "Leer: nach dem Namen (Papier ist blau). Für jede Farbe einen #Hex-Wert eingeben, genau wie eingegeben"
   },
   "stack": {
     "editor.direction": "Richtung",

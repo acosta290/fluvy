@@ -64,6 +64,24 @@ const PICTURE = {
   ],
 };
 
+/** The evening before residual's Monday at the issue's, on the house's wall. */
+const SUNDAY = '2026-11-29T20:15:00+01:00';
+
+/**
+ * The issue's three in colours of the person's own (the owner's review of 1.27: "if someone wants a yellow and not a
+ * blue"): residual a brown as a hex and paper a yellow as rgb, each worn as typed, organic Home Assistant's purple in
+ * the palette's tone of it; the line ahead four weeks long, so each has its marker on it.
+ */
+const OWN = {
+  ...PICTURE,
+  days: 28,
+  types: [
+    { entity: 'sensor.home_restafval', name: 'Residual', color: '#8b5a2b' },
+    { entity: 'sensor.home_gft', name: 'Organic', color: 'purple' },
+    { entity: 'sensor.home_papier', name: 'Paper', color: 'rgb(255, 204, 0)' },
+  ],
+};
+
 /**
  * A council in England on Waste Collection Schedule: one sensor for every bin (`details_format: upcoming`, the dates
  * and what goes out then, `add_days_to`), its state its own sentence; and the same council's calendar.
@@ -172,6 +190,18 @@ export const sheet: SheetSpec = {
     // the issue's picture (282-3), at its own moment: its head with the place, the next collection, the next two
     // weeks with their markers, a row a type washed in its colour
     { title: 'The issue’s picture', cards: [PICTURE] },
+    // each type in a colour of the person's own: a hex and rgb as typed, a name in the palette's tone; then as named
+    { title: 'Colours of your own', cards: [OWN] },
+    { title: 'Colours as named', cards: [{ ...OWN, exact_colors: true }] },
+    // the evening before residual's Monday, put out in its brown; organic's and paper's tiles in theirs
+    {
+      title: 'Colours of your own, the evening before',
+      cards: [
+        { ...OWN, variant: 'compact', reminder: true, _now: SUNDAY },
+        { ...OWN, variant: 'tile', types: OWN.types.slice(1, 2), cols: 6 },
+        { ...OWN, variant: 'tile', types: OWN.types.slice(2), cols: 6 },
+      ],
+    },
     // the same bins on the sheets' evening, with packaging on Friday
     {
       title: 'Collection days',
@@ -220,6 +250,24 @@ export const sheet: SheetSpec = {
             { entity: COUNCIL, match: 'General waste' },
             { entity: COUNCIL, match: 'Recycling' },
             { entity: COUNCIL, match: 'Garden waste' },
+          ],
+        },
+      ],
+    },
+    // the council's bins in their own colours as named: the black one still has its marker on a dark card's line
+    {
+      title: 'Black, blue and brown bins',
+      cards: [
+        {
+          type: WASTE,
+          title: 'Bin day',
+          subtitle: 'Hartley Road',
+          _now: AT,
+          exact_colors: true,
+          types: [
+            { entity: COUNCIL, match: 'General waste', color: 'black' },
+            { entity: COUNCIL, match: 'Recycling', color: '#1e5aa8' },
+            { entity: COUNCIL, match: 'Garden waste', color: '#6d4c41' },
           ],
         },
       ],

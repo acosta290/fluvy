@@ -3964,7 +3964,8 @@
     "reminder": "De avond ervoor herinneren",
     "reminder_from": "Avond vanaf",
     "reminder_until": "Op de dag tot",
-    "match": "Zoekwoorden"
+    "match": "Zoekwoorden",
+    "color_helper": "Leeg: naar de naam (papier is blauw). Typ een #hex voor elke kleur, precies zoals getypt"
   },
   "stack": {
     "editor.direction": "Richting",

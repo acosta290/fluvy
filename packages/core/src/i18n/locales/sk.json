@@ -4028,7 +4028,8 @@
     "reminder": "Pripomenúť večer vopred",
     "reminder_from": "Večer od",
     "reminder_until": "V deň vývozu do",
-    "match": "Kľúčové slová"
+    "match": "Kľúčové slová",
+    "color_helper": "Prázdne: podľa názvu (papier je modrý). Zadajte #hex pre akúkoľvek farbu, použije sa presne"
   },
   "stack": {
     "editor.direction": "Smer",

@@ -3964,7 +3964,8 @@
     "reminder": "前一晚提醒",
     "reminder_from": "前一晚開始時間",
     "reminder_until": "當天截止時間",
-    "match": "比對關鍵字"
+    "match": "比對關鍵字",
+    "color_helper": "留空：依名稱決定（紙類為藍色）。輸入 #hex 可使用任何顏色，依原樣顯示"
   },
   "stack": {
     "editor.direction": "方向",
