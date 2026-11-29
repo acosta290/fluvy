@@ -667,7 +667,8 @@ export const exactField = (): HaFormSchemaItem => ({
  * #171), while it is see-through whether what shows through is blurred (`card_blur`, 1.23, #213), whether it is as
  * tall as its row in a section of Home Assistant's grid (`stretch`, 1.27, #276: the border's words under it, as the
  * house's is said the same) and whether the colours it names are worn as named (`exactField`) — each the house's,
- * shown and never written, until one is chosen (`editorDefaults`), the word under it saying so.
+ * shown and never written, until one is chosen (`editorDefaults`), the word under it saying so. The switches stand in
+ * pairs: the border beside the blur (alone while the card is opaque), the height beside the colours as named.
  */
 export const cardSurfaceFields = (): HaFormSchemaItem[] => [
   {
@@ -675,10 +676,11 @@ export const cardSurfaceFields = (): HaFormSchemaItem[] => [
     selector: { number: { min: 0, max: 100, step: 5, mode: 'slider', unit_of_measurement: '%' } },
     helper: 'editor.card_opacity_helper',
   },
-  { ...boolField('card_border'), helper: 'editor.card_border_helper' },
-  onlyWhen(seeThrough, { ...boolField('card_blur'), helper: 'editor.card_blur_helper' }),
-  { ...boolField('stretch'), helper: 'editor.card_border_helper' },
-  exactField(),
+  fieldRow(
+    { ...boolField('card_border'), helper: 'editor.card_border_helper' },
+    onlyWhen(seeThrough, { ...boolField('card_blur'), helper: 'editor.card_blur_helper' }),
+  ),
+  fieldRow({ ...boolField('stretch'), helper: 'editor.card_border_helper' }, exactField()),
 ];
 
 /**

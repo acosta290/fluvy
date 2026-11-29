@@ -1,4 +1,4 @@
-import { strings, type LovelaceConfigForm } from '@fluvy/core';
+import { strings, type HaFormSchemaItem, type LovelaceConfigForm } from '@fluvy/core';
 import { EXPANDER_COLUMN } from '../expander-family.js';
 import { FluvyExpanderEditor, withCards, type ListKey } from '../expander/expander-editor.js';
 import { ACTIONS_BASE, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
@@ -68,6 +68,13 @@ const inRow = (data: Data): boolean =>
   data['direction'] === 'row' && listed(data, 'cards').length > 1;
 /** What a stack without a surface still wears: its hairline, and its own colour as it is named. */
 const OF_ITS_OWN: ReadonlySet<string> = new Set(['card_border', 'exact_colors']);
+/** A field of its surface, or each of a row of them: shown while its cards stand on it, but what it wears of its own. */
+const ofSurface = (field: HaFormSchemaItem): HaFormSchemaItem =>
+  field.schema
+    ? { ...field, schema: field.schema.map(ofSurface) }
+    : OF_ITS_OWN.has(field.name)
+      ? field
+      : onlyWhen(onSurface, field);
 
 /** What the editor shows where the config says nothing: what the card does then. */
 export const defaults: EditorDefaults = (config) => ({
@@ -113,7 +120,7 @@ export function getConfigForm(): LovelaceConfigForm {
           ]
         : []),
       // a wash, an opacity and a blur are a surface's: joined, the hairline is all the stack draws of its own
-      ...surface.map((field) => (OF_ITS_OWN.has(field.name) ? field : onlyWhen(onSurface, field))),
+      ...surface.map(ofSurface),
       onlyWhen(titled, actionFields({ icon: true, many: true })),
       // the code view of its cards: what edits them where Home Assistant's stack editor is not to be had
       { name: 'cards', selector: { object: {} } },

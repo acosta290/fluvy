@@ -33,6 +33,14 @@ import {
 
 const label = (form: ReturnType<typeof formLabels>, name: string): string | undefined =>
   form.computeLabel?.({ name } as HaFormSchemaItem, (key) => key);
+/** A form as names, a row or a section as the list of its own. */
+const shape = (form: readonly HaFormSchemaItem[]): unknown[] =>
+  form.map((item) => (item.schema ? shape(item.schema) : item.name));
+/** A field of a card's colours, by its name, through their rows. */
+const colour = (name: string): HaFormSchemaItem | undefined =>
+  colourFields()
+    .flatMap((item) => item.schema ?? [item])
+    .find((field) => field.name === name);
 
 describe('editor labels', () => {
   it('name the shared fields without a card listing them', () => {
@@ -100,9 +108,9 @@ describe('a colour field', () => {
   });
 
   it('offers the card’s border under its opacity, a switch, the house’s until chosen (1.19, #171)', () => {
-    const [, , opacity, border] = colourFields();
+    const [, , opacity] = colourFields();
     expect(opacity!.name).toBe('card_opacity');
-    expect(border).toEqual({
+    expect(colour('card_border')).toEqual({
       name: 'card_border',
       selector: { boolean: {} },
       helper: 'editor.card_border_helper',
@@ -110,19 +118,27 @@ describe('a colour field', () => {
     document.documentElement.lang = 'en';
     expect(label(formLabels(), 'card_border')).toBe('Card border');
     // the opacity, the border, the blur, the height and the colours as named always together, wherever a card offers
-    // its surface
-    expect(cardSurfaceFields().map((field) => field.name)).toEqual([
+    // its surface: the switches in pairs, the border beside the blur, the height beside the colours as named (1.27)
+    expect(shape(cardSurfaceFields())).toEqual([
+      'card_opacity',
+      ['card_border', 'card_blur'],
+      ['stretch', 'exact_colors'],
+    ]);
+    // the border on its own line while the card is opaque, with no blur to stand beside
+    expect(shape(visibleFields(cardSurfaceFields(), { card_opacity: 100 }))).toEqual([
       'card_opacity',
       'card_border',
-      'card_blur',
-      'stretch',
-      'exact_colors',
+      ['stretch', 'exact_colors'],
+    ]);
+    expect(shape(visibleFields(cardSurfaceFields(), { card_opacity: 60 }))).toEqual([
+      'card_opacity',
+      ['card_border', 'card_blur'],
+      ['stretch', 'exact_colors'],
     ]);
   });
 
   it('offers to be as tall as its row under the blur, a switch, the house’s until chosen (#276)', () => {
-    const [, , , , , stretch] = colourFields();
-    expect(stretch).toEqual({
+    expect(colour('stretch')).toEqual({
       name: 'stretch',
       selector: { boolean: {} },
       helper: 'editor.card_border_helper',
@@ -132,8 +148,7 @@ describe('a colour field', () => {
   });
 
   it('offers the colours as named under the blur, a switch, the house’s until chosen (#250)', () => {
-    const [, , , , , , exact] = colourFields();
-    expect(exact).toEqual({
+    expect(colour('exact_colors')).toEqual({
       name: 'exact_colors',
       selector: { boolean: {} },
       helper: 'editor.exact_colors_helper',
@@ -143,7 +158,7 @@ describe('a colour field', () => {
   });
 
   it('offers the blur of what shows through under its border, a switch, only while the card is see-through (#213)', () => {
-    const [, , , , blur] = colourFields();
+    const blur = colour('card_blur');
     expect(blur).toMatchObject({
       name: 'card_blur',
       selector: { boolean: {} },
@@ -165,7 +180,7 @@ describe('a colour field', () => {
   });
 
   it('offers how the card looks out of reach after its opacity, dashed or as when off, the house’s until chosen (#126)', () => {
-    const [, , , , , , , look] = colourFields();
+    const look = colourFields().at(-1);
     expect(look).toMatchObject({
       name: 'unavailable',
       helper: 'editor.unavailable_helper',
@@ -209,9 +224,6 @@ describe('a form that shows only what can act', () => {
     onlyWhen(full, fieldRow(boolField('show_rows'), boolField('show_icon'))),
     boolField('live_update'),
   ];
-  /** A form as names, a row as the list of its own. */
-  const shape = (form: readonly HaFormSchemaItem[]): unknown[] =>
-    form.map((item) => (item.schema ? shape(item.schema) : item.name));
   /** Whether anything in a form is a function. */
   const callable = (form: readonly HaFormSchemaItem[]): boolean =>
     form.some(
