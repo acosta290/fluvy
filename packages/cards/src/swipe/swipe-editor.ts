@@ -252,6 +252,11 @@ class FluvySwipeEditor extends FluvyExpanderEditor {
     return [s(this.hass, 'editor.cards'), s(this.hass, 'editor.cards_helper')];
   }
 
+  /** A header of none is no header: its key leaves the config, as it was before one was chosen. */
+  protected override commit(next: LovelaceCardConfig): void {
+    super.commit(next['header'] === 'none' ? without(next, 'header') : next);
+  }
+
   /** A page's words as its row's form says them: its card's `page`, which leaves the card with its last word. */
   private onPage(
     at: number,

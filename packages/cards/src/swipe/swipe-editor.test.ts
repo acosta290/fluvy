@@ -260,6 +260,15 @@ describe('its header in the editor (#291)', () => {
     expect(field?.selector).toEqual({ object: {} });
   });
 
+  it('takes the header out of the config where None is chosen, as before one was', async () => {
+    const { editor } = await edited({ ...CHIPS, header_position: 'bottom' });
+    const written = nextConfig(editor);
+    cardForm(editor).change('header', 'none');
+    const config = await written;
+    expect(config).not.toHaveProperty('header');
+    expect(config).toMatchObject({ cards: CARDS, header_position: 'bottom' });
+  });
+
   it('shows each page’s id under its name and its icon, with the action another card turns to it with', async () => {
     const { editor } = await edited({
       ...CHIPS,
