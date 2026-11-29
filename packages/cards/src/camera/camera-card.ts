@@ -38,7 +38,7 @@ import { toneOf } from '../shared/colour.js';
 import { rowEndStyles } from '../shared/row-end.js';
 import { CameraFeed } from './feed.js';
 import { plateLayout, plateStyles, renderPlate } from './plate.js';
-import { fillWindow, leaveWindow } from './window.js';
+import { enlarge, leaveWindow } from './window.js';
 import { CAMERA_RATIOS, cameraHeight, cameraRatio, plateHeight } from '../devices-family.js';
 
 const s = strings('camera');
@@ -243,16 +243,14 @@ export class FluvyCameraCard extends RowsCard<CameraCardConfig> {
       return;
     }
     // iPhone has no full screen for an element: the picture takes the window; Home Assistant's dialog is what is left
-    const window = (): void => {
-      if (!fillWindow(box)) {
-        this.moreInfo();
-        return;
-      }
-      this.fullscreen_ = true;
-      this.feed.resized();
-    };
-    if (typeof box.requestFullscreen !== 'function') window();
-    else box.requestFullscreen().catch(window);
+    enlarge(
+      box,
+      () => {
+        this.fullscreen_ = true;
+        this.feed.resized();
+      },
+      () => this.moreInfo(),
+    );
   }
 
   /* ---------- render ---------- */

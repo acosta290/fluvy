@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
 
-import { fillWindow, fillsWindow, leaveWindow } from './window.js';
+import { enlarge, fillWindow, leaveWindow } from './window.js';
 
 /** A plate, with the popover methods a browser that has them gives it. */
 function plate(popovers = true): HTMLElement {
@@ -23,7 +23,7 @@ describe('a picture over the whole window', () => {
     expect(el.getAttribute('popover')).toBe('manual');
     expect(el.showPopover).toHaveBeenCalledOnce();
     expect(el.parentElement).toBe(parent);
-    expect(fillsWindow(el)).toBe(true);
+    expect(el.hasAttribute('popover')).toBe(true);
   });
 
   it('comes back to its card', () => {
@@ -32,7 +32,6 @@ describe('a picture over the whole window', () => {
     leaveWindow(el);
     expect(el.hidePopover).toHaveBeenCalledOnce();
     expect(el.hasAttribute('popover')).toBe(false);
-    expect(fillsWindow(el)).toBe(false);
   });
 
   it('is refused by a browser without popovers, and the plate is left as it was', () => {
@@ -65,5 +64,33 @@ describe('a picture over the whole window', () => {
     });
     expect(() => leaveWindow(el)).not.toThrow();
     expect(el.hasAttribute('popover')).toBe(false);
+  });
+
+  it('is as large as the browser lets it be: full screen, else the window, else nothing of ours', async () => {
+    const filled = vi.fn();
+    const none = vi.fn();
+    // full screen where the browser has it: never the window
+    const full = plate();
+    Object.assign(full, { requestFullscreen: vi.fn(() => Promise.resolve()) });
+    enlarge(full, filled, none);
+    await Promise.resolve();
+    expect(full.requestFullscreen).toHaveBeenCalledOnce();
+    expect(full.hasAttribute('popover')).toBe(false);
+    // an iPhone: no full screen for an element, the window
+    const phone = plate();
+    Object.assign(phone, { requestFullscreen: undefined });
+    enlarge(phone, filled, none);
+    expect(phone.getAttribute('popover')).toBe('manual');
+    expect(filled).toHaveBeenCalledOnce();
+    // full screen refused: the window
+    const refused = plate();
+    Object.assign(refused, { requestFullscreen: vi.fn(() => Promise.reject(new Error('denied'))) });
+    enlarge(refused, filled, none);
+    await vi.waitFor(() => expect(filled).toHaveBeenCalledTimes(2));
+    // neither: Home Assistant's dialog, the caller's
+    const bare = plate(false);
+    Object.assign(bare, { requestFullscreen: undefined });
+    enlarge(bare, filled, none);
+    expect(none).toHaveBeenCalledOnce();
   });
 });

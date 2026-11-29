@@ -7,10 +7,6 @@
  * A browser with neither full screen nor popovers gets Home Assistant's dialog, as before: the caller's to open.
  */
 
-/** Whether the plate is over the window now. */
-export const fillsWindow = (plate: Element | null | undefined): boolean =>
-  !!plate && plate.hasAttribute('popover');
-
 /** The plate over the whole window. `false` where the browser cannot, and the plate is left as it was. */
 export function fillWindow(plate: HTMLElement): boolean {
   if (typeof plate.showPopover !== 'function') return false;
@@ -33,4 +29,14 @@ export function leaveWindow(plate: Element | null | undefined): void {
     // already hidden (the element left the document while it was shown)
   }
   plate.removeAttribute('popover');
+}
+
+/**
+ * The plate as large as the browser lets it be: full screen where it has it, else over the window (`filled`, once it
+ * is), else nothing of ours (`none`: Home Assistant's dialog, the caller's to open).
+ */
+export function enlarge(plate: HTMLElement, filled: () => void, none: () => void): void {
+  const fill = (): void => (fillWindow(plate) ? filled() : none());
+  if (typeof plate.requestFullscreen !== 'function') fill();
+  else plate.requestFullscreen().catch(fill);
 }

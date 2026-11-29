@@ -67,7 +67,7 @@ import { EMPTY_KEYS, hideEmpty, itemsOf, listOf, type EmptyList } from '../share
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { CameraFeed } from './feed.js';
 import { plateLayout, plateStyles, renderPlate } from './plate.js';
-import { fillWindow, leaveWindow } from './window.js';
+import { enlarge, leaveWindow } from './window.js';
 import type { CamerasSheetHost, FluvyCamerasSheet } from './sheet/cameras-sheet.js';
 import {
   cameraRowStyles,
@@ -642,16 +642,14 @@ export class FluvyCamerasCard extends Card<CamerasCardConfig> {
       return;
     }
     // iPhone has no full screen for an element: the plate takes the window; Home Assistant's dialog is what is left
-    const window = (): void => {
-      if (!fillWindow(plate)) {
-        this.tap(item.entity, MORE_INFO);
-        return;
-      }
-      this.fullscreen_ = i;
-      for (const feed of this.feeds) feed.resized();
-    };
-    if (typeof plate.requestFullscreen !== 'function') window();
-    else plate.requestFullscreen().catch(window);
+    enlarge(
+      plate,
+      () => {
+        this.fullscreen_ = i;
+        for (const feed of this.feeds) feed.resized();
+      },
+      () => this.tap(item.entity, MORE_INFO),
+    );
   }
 
   /* ---------- the head's round and the sheet ---------- */

@@ -95,6 +95,9 @@ of their own. Everything else that changes without being asked is a fix:
   (#289).
 - The Swipe card stands as tall as its tallest page from the first, where a taller page further on than the next made
   it grow the first time a chip of its header, a mark or a swipe turned to it, moving everything under it once.
+- On an iPhone, the Camera and Cameras cards' full-screen round puts the picture over the whole window, with the same
+  round and Esc to leave it, and the stream or the stills play on, where it opened Home Assistant's camera dialog,
+  an iPhone having no full screen for a picture; a browser with neither keeps the dialog (#296, by @gdarko).
 
 ### Added
 
@@ -272,12 +275,6 @@ of their own. Everything else that changes without being asked is a fix:
   Connect Local's appliances among the fixtures, and the suites `interactions-stack.mjs`, `interactions-waste.mjs`,
   `interactions-tile-line.mjs`, `interactions-device-sheets.mjs` and `interactions-swipe-header.mjs`, the last in
   Chromium and in WebKit (`ENGINE=webkit`).
-
-### Changed
-
-- On an iPhone, the Camera and Cameras cards' full-screen button now puts the picture over the whole window, with the
-  same button to leave it, and the stream or the stills play on. It opened Home Assistant's camera dialog there, because
-  an iPhone has no full screen for a picture; the dialog is still what a browser without popovers gets.
 
 ## [1.26.0] — 2026-11-26
 
