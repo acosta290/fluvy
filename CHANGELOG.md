@@ -11,6 +11,12 @@ and the versions follow [Semantic Versioning](https://semver.org/).
   the Energy usage card's does, and its editor offers it. Without it, a Chart card given a fixed number of rows in
   Home Assistant's Layout tab fills them, its chart taking the room, where it kept its own height under them.
 
+### Changed
+
+- On an iPhone, the Camera and Cameras cards' full-screen button now puts the picture over the whole window, with the
+  same button to leave it, and the stream or the stills play on. It opened Home Assistant's camera dialog there, because
+  an iPhone has no full screen for a picture; the dialog is still what a browser without popovers gets.
+
 ## [1.26.0] — 2026-11-26
 
 ### Visible on upgrade

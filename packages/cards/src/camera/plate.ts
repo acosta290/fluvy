@@ -237,18 +237,32 @@ export const plateStyles = css`
     -webkit-line-clamp: 2;
     overflow: hidden;
   }
-  .dv-cam:fullscreen {
+  .dv-cam:is(:fullscreen, :popover-open) {
     border-radius: 0;
     background: var(--fluvy-neutral-05);
   }
-  .dv-cam:fullscreen .fv-plate__img {
+  /* over the whole window, where the browser has no full screen for an element (an iPhone): the top layer has it,
+     and the browser's own popover box (fit-content, centred, bordered, padded) is undone */
+  .dv-cam:popover-open {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100% !important; /* over the plate's own height, as full screen's sheet is */
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  .dv-cam:is(:fullscreen, :popover-open) .fv-plate__img {
     object-fit: contain;
   }
   /* a low picture leaves its clock out (the rounds would sit on it); full screen has the room for it */
   .dv-cam__time.is-low {
     display: none;
   }
-  .dv-cam:fullscreen .dv-cam__time.is-low {
+  .dv-cam:is(:fullscreen, :popover-open) .dv-cam__time.is-low {
     display: inline-flex;
   }
   /* the snapshot round, left out of a low narrow plate, is back in full screen */
@@ -258,7 +272,7 @@ export const plateStyles = css`
   .dv-cam__snap.is-low {
     display: none;
   }
-  .dv-cam:fullscreen .dv-cam__snap.is-low {
+  .dv-cam:is(:fullscreen, :popover-open) .dv-cam__snap.is-low {
     display: contents;
   }
   /* the whole picture: what the shape does not fill is the screen's dark, as a player's bands are */
@@ -280,7 +294,7 @@ export const plateStyles = css`
     width: 100%;
     height: 100%;
   }
-  .dv-cam:fullscreen .dv-cam__shade {
+  .dv-cam:is(:fullscreen, :popover-open) .dv-cam__shade {
     display: none;
   }
 `;

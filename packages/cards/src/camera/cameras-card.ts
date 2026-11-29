@@ -67,6 +67,7 @@ import { EMPTY_KEYS, hideEmpty, itemsOf, listOf, type EmptyList } from '../share
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { CameraFeed } from './feed.js';
 import { plateLayout, plateStyles, renderPlate } from './plate.js';
+import { fillWindow, leaveWindow } from './window.js';
 import type { CamerasSheetHost, FluvyCamerasSheet } from './sheet/cameras-sheet.js';
 import {
   cameraRowStyles,
@@ -581,11 +582,14 @@ export class FluvyCamerasCard extends Card<CamerasCardConfig> {
   override connectedCallback(): void {
     super.connectedCallback();
     document.addEventListener('fullscreenchange', this.onFullscreen);
+    document.addEventListener('keydown', this.onKey);
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     document.removeEventListener('fullscreenchange', this.onFullscreen);
+    document.removeEventListener('keydown', this.onKey);
+    leaveWindow(this.windowed()); // a popover left shown would stay over the page
   }
 
   /** Full screen entered or left (by the round, Esc or the system): the round follows, the still is asked again. */
@@ -596,18 +600,48 @@ export class FluvyCamerasCard extends Card<CamerasCardConfig> {
     for (const feed of this.feeds) feed.resized();
   };
 
+  /** The plate that is over the window, where the browser has no full screen for an element. */
+  private windowed(): HTMLElement | null {
+    return this.renderRoot.querySelector<HTMLElement>('.dv-cam[popover]');
+  }
+
+  /** The picture over the window is left as full screen is: its round, or Esc. */
+  private readonly onKey = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape' && this.windowed()) this.leave();
+  };
+
+  private leave(): void {
+    leaveWindow(this.windowed());
+    this.fullscreen_ = -1;
+    for (const feed of this.feeds) feed.resized();
+  }
+
   private fullscreen(i: number, item: CameraItem): void {
     haptic(this, 'light');
     if (this.renderRoot instanceof ShadowRoot && this.renderRoot.fullscreenElement) {
       void document.exitFullscreen();
       return;
     }
+    if (this.windowed()) {
+      this.leave();
+      return;
+    }
     const plate = this.renderRoot.querySelector<HTMLElement>(`[data-cam="${i}"] .dv-cam`);
-    if (!plate || typeof plate.requestFullscreen !== 'function') {
+    if (!plate) {
       this.tap(item.entity, MORE_INFO);
       return;
-    } // iPhone: Home Assistant's dialog has the player
-    plate.requestFullscreen().catch(() => this.tap(item.entity, MORE_INFO));
+    }
+    // iPhone has no full screen for an element: the plate takes the window; Home Assistant's dialog is what is left
+    const window = (): void => {
+      if (!fillWindow(plate)) {
+        this.tap(item.entity, MORE_INFO);
+        return;
+      }
+      this.fullscreen_ = i;
+      for (const feed of this.feeds) feed.resized();
+    };
+    if (typeof plate.requestFullscreen !== 'function') window();
+    else plate.requestFullscreen().catch(window);
   }
 
   /* ---------- the head's round and the sheet ---------- */

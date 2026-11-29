@@ -38,6 +38,7 @@ import { toneOf } from '../shared/colour.js';
 import { rowEndStyles } from '../shared/row-end.js';
 import { CameraFeed } from './feed.js';
 import { plateLayout, plateStyles, renderPlate } from './plate.js';
+import { fillWindow, leaveWindow } from './window.js';
 import { CAMERA_RATIOS, cameraHeight, cameraRatio, plateHeight } from '../devices-family.js';
 
 const s = strings('camera');
@@ -177,11 +178,30 @@ export class FluvyCameraCard extends RowsCard<CameraCardConfig> {
   override connectedCallback(): void {
     super.connectedCallback();
     document.addEventListener('fullscreenchange', this.onFullscreen);
+    document.addEventListener('keydown', this.onKey);
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     document.removeEventListener('fullscreenchange', this.onFullscreen);
+    document.removeEventListener('keydown', this.onKey);
+    leaveWindow(this.windowed()); // a popover left shown would stay over the page
+  }
+
+  /** The picture, where it is over the window: the browser has no full screen for an element. */
+  private windowed(): HTMLElement | null {
+    return this.renderRoot.querySelector<HTMLElement>('.dv-cam[popover]');
+  }
+
+  /** The picture over the window is left as full screen is: its button, or Esc. */
+  private readonly onKey = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape' && this.windowed()) this.leave();
+  };
+
+  private leave(): void {
+    leaveWindow(this.windowed());
+    this.fullscreen_ = false;
+    this.feed.resized();
   }
 
   /** Full screen entered or left (by the button, Esc or the system): the button follows. */
@@ -199,6 +219,10 @@ export class FluvyCameraCard extends RowsCard<CameraCardConfig> {
       void document.exitFullscreen();
       return;
     } // the dialog would open behind the picture
+    if (this.windowed()) {
+      this.leave();
+      return;
+    }
     this.tap(this.config?.entity, { action: 'more-info' });
   }
 
@@ -208,12 +232,26 @@ export class FluvyCameraCard extends RowsCard<CameraCardConfig> {
       void document.exitFullscreen();
       return;
     }
+    if (this.windowed()) {
+      this.leave();
+      return;
+    }
     const box = this.renderRoot.querySelector<HTMLElement>('.dv-cam');
-    if (!box || typeof box.requestFullscreen !== 'function') {
+    if (!box) {
       this.moreInfo();
       return;
-    } // iPhone: Home Assistant's dialog has the player
-    box.requestFullscreen().catch(() => this.moreInfo());
+    }
+    // iPhone has no full screen for an element: the picture takes the window; Home Assistant's dialog is what is left
+    const window = (): void => {
+      if (!fillWindow(box)) {
+        this.moreInfo();
+        return;
+      }
+      this.fullscreen_ = true;
+      this.feed.resized();
+    };
+    if (typeof box.requestFullscreen !== 'function') window();
+    else box.requestFullscreen().catch(window);
   }
 
   /* ---------- render ---------- */
