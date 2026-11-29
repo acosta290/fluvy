@@ -4,6 +4,7 @@ import {
   strings,
   type ActionConfig,
   type EntityName,
+  type EntityView,
   type FluvyCardConfig,
   type HomeAssistant,
   type LovelaceGridOptions,
@@ -16,6 +17,7 @@ import {
   preventMenu,
   sheetStyles,
   startPress,
+  unitSpan,
 } from '@fluvy/ui';
 import {
   css,
@@ -25,9 +27,16 @@ import {
   type PropertyValues,
   type TemplateResult,
 } from 'lit';
-import { contentWidth } from '../hello/fit.js';
 import { Card, type CardEditor } from '../shared/base.js';
+import { TextRuler } from '../shared/fit.js';
 import { FontsSettled } from '../shared/fonts.js';
+import {
+  figureWidth,
+  giving,
+  roomsOf,
+  type GivingFigure,
+  type StatSize,
+} from '../shared/readouts.js';
 import { askedParts, type NumberKeys } from '../shared/units.js';
 import { ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
 import { EMPTY, entryCount, rowsOf } from '../shared/heights.js';
@@ -61,13 +70,48 @@ interface Baseline {
   readonly range: number;
 }
 
+/** A readout as its row lays it out: its config and entity, its name, its figure (with its short form), its arrow. */
+interface Cell extends GivingFigure {
+  readonly item: ReadoutConfig;
+  readonly view: EntityView;
+  readonly label: string;
+  readonly trend: 'up' | 'down' | null;
+}
+
+/** A figure as its row gives way: its size, its arrow, its unit's short form ("21.4°"). */
+interface Step {
+  readonly size: StatSize | 'm';
+  readonly arrow: boolean;
+  readonly short: boolean;
+}
+
+/** The row as laid out: its columns, its names untracked or not, and its figures' step. */
+interface Laid {
+  readonly columns: number;
+  readonly untracked: boolean;
+  readonly step: Step;
+}
+
 const MAX = 4;
 const GAP = 16;
-/** Narrower than this a column cannot hold an 11/600 uppercase label ("TEMPERATURE" is 90 px): the strip drops a column instead of clipping one. */
-const MIN_CELL = 88;
+/**
+ * The most a readout's name asks of its column, what every column was given before the row was measured (1.27, #294):
+ * a longer name ends in its ellipsis there, as a name may, and costs the row no column it held before.
+ */
+const NAME = 88;
+const LABEL = 'fv-readout__label';
+const UNTRACKED = `${LABEL} ${LABEL}--untracked`;
+/** What a figure gives way through, in order: its size, its arrow (the sizes again without it), then its unit. */
+const STEPS: readonly Step[] = [
+  ...[true, false].flatMap((arrow) =>
+    (['m', 's', 'xs'] as const).map((size) => ({ size, arrow, short: false })),
+  ),
+  { size: 'xs', arrow: false, short: true },
+];
+/** The arrow and the space before it at each size, as the sheet draws them: 20 after 6, 16 after 6, 12 after 4. */
+const ARROW = { m: 26, s: 22, xs: 16 } as const;
 const POINTS = 48;
 const REFRESH = 5 * 60_000; // `fetchHistory` caches for five minutes; asking sooner is a map lookup
-const TIERS = ['fv-readout--m', 'fv-readout--s', 'fv-readout--xs'] as const;
 
 function baselineOf(values: readonly number[], min: number, max: number): Baseline | null {
   if (values.length < 4) return null;
@@ -85,9 +129,9 @@ function baselineOf(values: readonly number[], min: number, max: number): Baseli
  * gets no arrow at all.
  *
  * Three readouts are the design (3 × 96 in a 320 column); one and two share the column, four make a
- * 2 × 2, and a column too narrow for a label (under 88) gives one up, so three wrap to 2 + 1 in a 260
- * column. Columns start on the 4 px grid at any width. After each render `fit()` picks the largest
- * readout size (m → s → xs) at which every value fits its column — a value is never clipped.
+ * 2 × 2 (`row`: as many across as hold), and the row is laid out from what it measures (`laid`): three
+ * hold one row in a phone's 288 (#294) and wrap to 2 + 1 only where a name or a figure would not hold a
+ * third, even after giving way. A value is never clipped.
  */
 export class FluvyReadoutsCard extends Card<ReadoutsCardConfig> {
   /** The card's height at a 360 column, for the automatic dashboard's columns. */
@@ -95,9 +139,9 @@ export class FluvyReadoutsCard extends Card<ReadoutsCardConfig> {
     const n = entryCount(config, ['rows', 'entities']);
     // none: the empty panel alone in the card (20 + 120 + 20)
     if (!n) return 40 + EMPTY;
-    // rows of 48 readouts in the card's 20, 16 between rows: as many a row as 88 cells 16 apart hold in a 320 column
-    // (three), four as two by two in the grid
-    const fit = Math.floor((320 + GAP) / (MIN_CELL + GAP));
+    // rows of 48 readouts in the card's 20, 16 between rows: as many a row as hold any name (88) 16 apart in a 320
+    // column (three), four as two by two in the grid
+    const fit = Math.floor((320 + GAP) / (NAME + GAP));
     const columns = Math.max(1, Math.min(n === 4 && config.variant !== 'row' ? 2 : n, fit));
     return 40 + rowsOf(n, columns) * 64 - 16;
   }
@@ -132,13 +176,7 @@ export class FluvyReadoutsCard extends Card<ReadoutsCardConfig> {
       .fv-readout__value {
         white-space: nowrap;
       }
-      /* the fit measures right after it flips a size: nothing in the value may be mid-transition (a measurement
-         taken inside one reads the previous size) */
-      .fv-readout__value,
-      .fv-readout__value * {
-        transition-property: none;
-      }
-      /* a state that is a word, not a number, may ellipsize; a number never gets here (see fit) */
+      /* a state that is a word, not a number, may ellipsize in one column; a number never gets here (see laid) */
       .fv-readout__value > :first-child {
         min-width: 0;
         overflow: hidden;
@@ -164,9 +202,6 @@ export class FluvyReadoutsCard extends Card<ReadoutsCardConfig> {
         height: 12px;
         stroke-width: 2.5;
       }
-      .is-bare .fv-trend {
-        display: none;
-      }
       @media (hover: hover) {
         .hm-stat:hover .fv-readout__label {
           color: var(--fluvy-text);
@@ -175,10 +210,15 @@ export class FluvyReadoutsCard extends Card<ReadoutsCardConfig> {
     `,
   ];
 
+  private readonly ruler = new TextRuler(() => this.renderRoot as ParentNode | undefined);
+
   constructor() {
     super();
-    // the fit measures laid-out text: it runs again once a web font is in use
-    new FontsSettled(this);
+    // the row is laid out from measured text: it is measured again once a web font is in use
+    new FontsSettled(this, () => {
+      this.ruler.clear();
+      this.requestUpdate();
+    });
   }
 
   static override editor(): Promise<CardEditor> {
@@ -244,11 +284,10 @@ export class FluvyReadoutsCard extends Card<ReadoutsCardConfig> {
     return delta > 0 ? 'up' : 'down';
   }
 
-  /* ---------- fit ---------- */
+  /* ---------- layout ---------- */
 
   protected override updated(changed: PropertyValues): void {
     super.updated(changed);
-    this.fit();
     if (!this.hass) return;
     for (const { entity } of this.items()) {
       if (this.entity(entity).number !== null)
@@ -257,71 +296,67 @@ export class FluvyReadoutsCard extends Card<ReadoutsCardConfig> {
   }
 
   /**
-   * The largest size at which every value (with unit and arrow) fits its column; when even `xs` is
-   * too wide the arrows go and the sizes are tried again, before anything is clipped. Classes are
-   * set on the elements outside Lit's bindings, like `fitPills`: no second render, nothing painted
-   * in between.
+   * The row laid out from what it measures in the card's own classes (1.27, #294: 88 a column, fixed, laid three as two
+   * and one in a phone's 288): a column for each readout (four two by two in the grid), and what does not hold its
+   * column gives way in order — the names' tracking (the row's, where one would be cut), the figures' size (m → s →
+   * xs), their arrows (the sizes again without them), then their unit ("21.4°") — before a column goes, a shorter
+   * last row's one readout taking the whole row. A name asks for `NAME` at most; one column holds whatever is left, a
+   * state that is a word ending in its ellipsis.
    */
-  private fit(): void {
-    const card = this.renderRoot.querySelector<HTMLElement>('.hm-stats');
-    if (!card) return;
-    const cells = [...card.querySelectorAll<HTMLElement>('.fv-readout')];
-    // the figure is the one part the row may squeeze, so its width is read from its text, the rest from the layout
-    const fits = (): boolean =>
-      cells.every((cell) => {
-        const figure = cell.querySelector('.fv-readout__value > :first-child');
-        const last = cell.querySelector('.fv-readout__value > :last-child');
-        if (!figure || !last) return true;
-        const tail = last.getBoundingClientRect().right - figure.getBoundingClientRect().right;
-        return contentWidth(figure) + tail <= cell.getBoundingClientRect().width + 0.01;
-      });
-    for (const bare of [false, true]) {
-      card.classList.toggle('is-bare', bare);
-      for (const tier of TIERS) {
-        for (const cell of cells) {
-          cell.classList.remove(...TIERS);
-          cell.classList.add(tier);
-        }
-        if (fits()) return;
-      }
+  private laid(cells: readonly Cell[]): Laid {
+    const most = cells.length === MAX && this.config?.variant !== 'row' ? 2 : cells.length;
+    for (let columns = Math.max(1, most); ; columns -= 1) {
+      const room = roomsOf(this.contentWidth, cells.length, columns);
+      const holds = (wide: (cell: Cell) => number): boolean =>
+        cells.every((cell, index) => wide(cell) <= room(index));
+      const named = (cls: string, most = Infinity): boolean =>
+        holds(({ label }) => Math.min(most, this.ruler.width(cls, label)));
+      const untracked = !named(LABEL);
+      const step = STEPS.find(({ size, arrow, short }) =>
+        holds(
+          (cell) =>
+            figureWidth(this.ruler, cell, size, short) + (arrow && cell.trend ? ARROW[size] : 0),
+        ),
+      );
+      if ((step && named(untracked ? UNTRACKED : LABEL, NAME)) || columns < 2)
+        return { columns, untracked, step: step ?? STEPS[STEPS.length - 1]! };
     }
   }
 
   /* ---------- render ---------- */
 
-  /** Equal cells: the readouts are centred in them, so the row reads as one evenly distributed set at any width. */
-  private columns(count: number): string {
-    return `repeat(${count}, minmax(0, 1fr))`;
-  }
-
   protected renderCard(): TemplateResult {
-    const items = this.items();
-    const panel = emptyPanel(this, !items.length, 'chart', 'common.no_readings');
-    const fit = Math.max(1, Math.floor((this.contentWidth + GAP) / (MIN_CELL + GAP)));
+    const cells = this.items().map((item): Cell => {
+      const view = this.entity(item.entity);
+      return {
+        item,
+        view,
+        label: this.nameFor(view, item.name),
+        ...giving(askedParts(this.hass, view, { ...this.config, ...item })),
+        trend: view.status === 'ok' ? this.trend(item.entity, view.number) : null,
+      };
+    });
+    const panel = emptyPanel(this, !cells.length, 'chart', 'common.no_readings');
     // the panel takes the strip's one column
-    const columns = Math.max(
-      1,
-      Math.min(items.length === 4 && this.config?.variant !== 'row' ? 2 : items.length, fit),
-    );
+    const { columns, untracked, step } = this.laid(cells);
     // three readouts in two columns: the third is centred under the pair, not left under one of them
-    const orphan = columns > 1 && items.length % columns === 1 ? items[items.length - 1] : null;
+    const orphan = cells.length % columns ? cells[cells.length - 1] : null;
 
+    // equal cells: the readouts are centred in them, so the row reads as one evenly distributed set at any width
     return html`<article
       class="fv-card hm-stats"
       data-card
-      style="grid-template-columns:${this.columns(columns)}"
+      style="grid-template-columns:repeat(${columns}, minmax(0, 1fr))"
     >
       ${panel}
-      ${items.map((item) => {
-        const view = this.entity(item.entity);
-        const label = this.nameFor(view, item.name);
-        const parts = askedParts(this.hass, view, { ...this.config, ...item });
-        const trend = view.status === 'ok' ? this.trend(item.entity, view.number) : null;
+      ${cells.map((cell) => {
+        const { item, view, label, trend } = cell;
+        const { value, unit, tight } = (step.short && cell.short) || cell;
         // a reading past a threshold (1.22, #204): its figure in the band's colour, its icon and words beside its name
         const band = this.band(item, view);
         const said = [
           view.status === 'ok'
-            ? `${parts.value}${parts.unit ? ` ${parts.unit}` : ''}`
+            ? `${cell.value}${cell.unit ? ` ${cell.unit}` : ''}`
             : stateText(this.hass, view),
           band?.label,
           trend && s(this.hass, trend === 'up' ? 'rising' : 'falling'),
@@ -330,7 +365,7 @@ export class FluvyReadoutsCard extends Card<ReadoutsCardConfig> {
           .join(', ');
         const { onTap, onHold } = this.pressOf(item, item.entity);
         return html`<div
-          class="fv-readout hm-stat ${view.status === 'ok' ? '' : 'is-off'} ${orphan === item ? 'is-orphan' : ''}"
+          class="fv-readout hm-stat fv-readout--${step.size} ${view.status === 'ok' ? '' : 'is-off'} ${orphan === cell ? 'is-orphan' : ''}"
           role="button"
           tabindex="0"
           data-target
@@ -344,11 +379,10 @@ export class FluvyReadoutsCard extends Card<ReadoutsCardConfig> {
           @contextmenu=${onHold ? preventMenu : nothing}
           @keydown=${activateKey(onTap, onHold)}
         >
-          <p class="fv-readout__label">${banded(label, band)}</p>
+          <p class=${untracked ? UNTRACKED : LABEL}>${banded(label, band)}</p>
           <p class="fv-readout__value">
-            <span>${parts.value}</span
-            >${parts.unit ? html`<span class="fv-unit">${parts.unit}</span>` : nothing}${
-              trend
+            <span>${value}</span>${unit ? unitSpan(unit, tight) : nothing}${
+              trend && step.arrow
                 ? html`<span class="fv-trend ${trend === 'down' ? 'fv-trend--down' : ''}"
                     >${glyph(trend === 'down' ? 'trendDown' : 'trendUp')}</span
                   >`

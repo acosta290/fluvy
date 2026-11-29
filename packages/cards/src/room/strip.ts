@@ -3,10 +3,9 @@ import { icon } from '@fluvy/ui';
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { iconOf } from '../shared/domain.js';
 import type { TextRuler } from '../shared/fit.js';
-import { readoutName, readoutsRow, type ReadoutsRow } from '../shared/readouts.js';
+import { giving, readoutName, readoutsRow, type ReadoutsRow } from '../shared/readouts.js';
 import { askedParts } from '../shared/units.js';
 import {
-  giving,
   listedReadouts,
   readoutsAsk,
   type RoomCardConfig,

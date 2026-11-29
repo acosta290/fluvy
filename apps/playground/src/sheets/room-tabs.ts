@@ -2,6 +2,7 @@ import { resolveLanguage, wordsIn, type HomeAssistant, type LovelaceCardConfig }
 import { moreHost } from '../../../../packages/cards/src/strategy/caps.js';
 import { findEnergyRoles } from '../../../../packages/cards/src/strategy/energy-roles.js';
 import { HomeRegistry } from '../../../../packages/cards/src/strategy/home-registry.js';
+import { roomView } from '../../../../packages/cards/src/strategy/rooms.js';
 import { templateById, viewsOf } from '../../../../packages/cards/src/strategy/templates.js';
 import type {
   CardStyle,
@@ -366,18 +367,20 @@ const dayOf = (value: number, swing: number): number[] =>
   );
 
 /**
- * A view of one of the dashboards as its strategy writes it for this house, with the dashboard's options as its panel
- * sets them: every card of its columns, each at the columns the strategy gives it. Read when the frame is drawn, once
- * the page's words have landed.
+ * A view of one of the dashboards as its strategy writes it for a house of a sheet's own (its states and registries,
+ * its weather), with the dashboard's options as its panel sets them: every card of its columns, each at the columns
+ * the strategy gives it. Read when the frame is drawn, once the page's words have landed.
  */
-function viewCards(
+export function viewCards(
+  own: object,
   id: TemplateId,
   path: string,
   style: CardStyle,
+  weather?: string,
 ): (LovelaceCardConfig & { cols?: number })[] {
   const t = wordsIn(resolveLanguage(new URLSearchParams(location.search).get('lang') ?? 'en'));
   const hass = {
-    ...HOUSE,
+    ...own,
     language: 'en',
     user: { id: 'u1', name: 'Marta', is_admin: true },
   } as unknown as HomeAssistant;
@@ -388,7 +391,7 @@ function viewCards(
     t,
     base: `/${template.url}`,
     panelUrl: template.url,
-    weather: 'weather.rt_home',
+    weather,
     energy: findEnergyRoles(home, null),
     style,
     areas: undefined,
@@ -399,8 +402,14 @@ function viewCards(
     caps: {},
     more: moreHost(path, '', '', template.columns),
   };
-  const view = viewsOf(template, ctx).find((spec) => spec.key === path);
-  return (view?.build(ctx) ?? [])
+  const views = viewsOf(template, ctx);
+  // a room's own page, opened from its card (`room-<area>`), under its way back
+  const paths = views.map((spec) => spec.key);
+  const room = template.rooms?.(ctx, paths).find(({ area }) => `room-${area.area_id}` === path);
+  const sections =
+    views.find((spec) => spec.key === path)?.build(ctx) ??
+    (room ? roomView(ctx, room.area, template.columns, room.back).sections : []);
+  return sections
     .flatMap((section) => section.cards)
     .map((card) => ({
       ...card,
@@ -417,7 +426,7 @@ const view = (title: string, id: TemplateId, path: string, style: CardStyle = {}
   hass: house,
   heights: [152, 172],
   get cards() {
-    return viewCards(id, path, style);
+    return viewCards(HOUSE, id, path, style, 'weather.rt_home');
   },
 });
 

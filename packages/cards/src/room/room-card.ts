@@ -61,6 +61,7 @@ import { EMPTY, NAME_LINE, ROW, rowsOf, statsRows, twoLines } from '../shared/he
 import { statesUnder } from '../shared/parts.js';
 import { fitLine, type Segment } from '../shared/fit.js';
 import {
+  giving,
   readoutsRow,
   type GivingFigure,
   type GivingStat,
@@ -227,12 +228,6 @@ const READOUT = 44;
 const READOUT_BARE = 24;
 /** What a reading usually writes: two digits and a tenth of a degree, two of a percent. Its readout keeps that room. */
 const USUAL = 88.8;
-
-/** A reading as it can give way: degrees without their scale ("21.4°"), the degree attached. */
-export const giving = (parts: ValueParts): GivingFigure => ({
-  ...parts,
-  ...(parts.unit.startsWith('°') ? { short: { value: parts.value, unit: '°', tight: true } } : {}),
-});
 const TILES = 4;
 /** An inner tile (a compact tile inside a card) is 84 tall. */
 const INNER = 84;

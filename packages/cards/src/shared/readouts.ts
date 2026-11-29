@@ -1,4 +1,4 @@
-import { localize, type EntityView, type HomeAssistant } from '@fluvy/core';
+import { localize, type EntityView, type HomeAssistant, type ValueParts } from '@fluvy/core';
 import type { TextRuler } from './fit.js';
 
 /** A sensor's readout as a card names it: its words, and whether they are a name (which may end in an ellipsis). */
@@ -48,7 +48,7 @@ export type StatSize = 's' | 'xs';
  * The room each readout of a row has in `columns` equal columns 16 apart (`fv-cols`): its column, or — the one
  * readout of a shorter last row, which takes the whole row — the whole row.
  */
-const roomsOf =
+export const roomsOf =
   (width: number, count: number, columns: number) =>
   (index: number): number =>
     count % columns !== 0 && index === count - 1 ? width : (width - 16 * (columns - 1)) / columns;
@@ -132,6 +132,12 @@ export interface GivingFigure extends StatFigure {
   readonly short?: StatFigure | undefined;
 }
 
+/** A reading as it can give way: degrees without their scale ("21.4°"), the degree attached. */
+export const giving = (parts: ValueParts): GivingFigure => ({
+  ...parts,
+  ...(parts.unit.startsWith('°') ? { short: { value: parts.value, unit: '°', tight: true } } : {}),
+});
+
 /**
  * A statistic that can give way (`GivingFigure`), with the figure its kind usually writes (`usual`): the room it keeps
  * whatever it reads now — a dash out of reach, a single digit — so a row is laid out by what it shows, never by what
@@ -163,10 +169,10 @@ const FIGURES = [
 ] as const;
 
 /** A figure's width at a readout's size, in its short form where that is asked and it has one. */
-function figureWidth(
+export function figureWidth(
   ruler: TextRuler,
   figure: GivingFigure,
-  size: StatSize,
+  size: StatSize | 'm',
   short: boolean,
 ): number {
   const { value, unit = '', tight = false }: StatFigure = (short && figure.short) || figure;

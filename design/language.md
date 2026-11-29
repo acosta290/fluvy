@@ -564,6 +564,12 @@ Rectangular tappables share **one radius: 12** (option tiles, buttons, keys, fie
 - **Stat tiles a row**: as asked, or measured; and fewer, down to one a row, where a cell would not hold the widest
   figure — a figure never wraps (1.9: the full variant's "21.5 °C" no longer breaks under its number at 211) — or
   would be narrower than a finger's 44 (1.11: three single digits asked in a 172 column were 36 wide; two a row).
+- **The readouts card's row is measured (1.27, #294)**: a column for each readout (four two by two in the grid), and
+  what does not hold its column gives way first — the names' tracking (the row's, where one would be cut), the
+  figures' size (m → s → xs), their arrows, then their unit ("21.4°") — before a column goes, a shorter last row's one
+  readout across the row. A name asks its column for 88 at most and ends in its ellipsis past that, as it always did:
+  where 88 a column, fixed, laid three as two and one in a phone's 288 (a 360 phone in Fluvy's theme), every name and
+  figure that holds 85 keeps one row.
 - Energy: see § Energy (1.4) below — the flow, its motion and the companion cards.
 - Charts are scrubbable: a mouse over a curve or a bar strip reads the value under it (a finger while pressing, held across the whole chart as it slides; a vertical swipe still scrolls: every surface `scrub()` makes says `touch-action: pan-y` through the engine's sheet, never a card's own rule, 1.27) — the dot, the dashed cursor and the bubble follow, the bubble adds the time ("3.1 kW · 10:15"), the card's big readout shows the scrubbed figure with the time as its label; on leaving, everything returns to now.
 - The colour-temperature ruler tints its ticks with a faint warm → cool gradient (amber → cool grey-blue, opacity 0.85) and the knob's dot takes the colour under it; the ring keeps the tone. `temperature_tint: false` gives the neutral ticks of the brightness ruler.
