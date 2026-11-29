@@ -8,8 +8,8 @@
  * card ratchets its row); a cell of fixed rows (#285) is filled only by a card that asks; the house's setting makes
  * every card of a row as tall as it, a card's own `stretch: false` winning, and draws nothing else anew. A card whose
  * parts cannot take the room composes it (1.27 review): its head at the top, level with the row's, what it holds in the
- * middle of the room under it, nothing moved where the cell fits it; a card with no head centred whole; a tile's icon
- * and words at its top and its slider at its foot; a room's photo takes the room.
+ * middle of the room under it, nothing moved where the cell fits it, a list right under it; a card with no head centred
+ * whole; a tile's icon and words at its top and its slider at its foot; a room's photo takes the room.
  * Real cards on the playground's simulated hass. Exit code 1 on any failure.
  *   PLAYGROUND=http://127.0.0.1:5502/ node interactions-stretch.mjs
  */
@@ -192,7 +192,16 @@ const page = await suite.sheet('stretch', { extra: '&at=2026-09-17T19:50:00Z' })
     JSON.stringify(clock),
   );
 
-  const [room] = await anatomyOf(page, 'Stretch · a room’s photo and a list beside a thermostat');
+  const [room, , list] = await anatomyOf(
+    page,
+    'Stretch · a room’s photo and a list beside a thermostat',
+  );
+  const rows = list.parts.find((p) => p.cls.includes('fv-rows'));
+  check(
+    'a list reads from its head down: its rows right under the head, the room at its foot',
+    rows.top - list.parts[0].bottom <= 16 && list.foot - rows.bottom > 100,
+    JSON.stringify(list),
+  );
   const photo = room.parts.find((p) => p.cls.includes('rm-hero'));
   check(
     'a room’s photo takes the room, what is under it at the card’s foot',

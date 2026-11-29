@@ -42,7 +42,8 @@
    its card then a column, and what it draws there never makes the row taller (its own height is its flex basis).
    Else a card that starts with its head keeps it at the top, level with its row's, with what is joined to it
    (`data-head`: a period's chips), and the rest stands as one group in the middle of the room under it, its own rhythm
-   kept: two spacers share the room, nothing where the cell fits the card. A card with no head first is centred whole
+   kept: two spacers share the room, nothing where the cell fits the card; a list hangs from its head, the room at its
+   foot. A card with no head first is centred whole
    (a line, readouts, a clock, parts in a person's own order); a tile keeps its icon and its words at the top, where
    its neighbours' stand, and lays its foot at its foot (its slider, its readings, its line) */
 :host([stretch]) {
@@ -82,9 +83,44 @@
   flex-shrink: 0;
 }
 
-/* the room, shared over and under what a card holds under its head; a tile's, over its foot */
+/* the room, under what a card holds under its head, and over it too where that is one thing or one group (a dial, a
+   diagram and its figures, a gauge, a dial over its modes); a card that holds nothing but a list (its rows, its tiles,
+   its inputs: Entities, Rooms, Thermostats, Automations, Updates…) reads from its head down, the room at its foot
+   alone; a tile's, over its foot */
 :host([stretch])
-  .fv-card:has(> :is(.fv-card__head, [data-head]):first-child + *):not(:has(> [data-grow]))::before,
+  .fv-card:has(> :is(.fv-card__head, [data-head]):first-child + *):has(
+    > :not(
+      .fv-card__head,
+      [data-head],
+      .fv-sr,
+      .fv-rows,
+      .fv-tiles,
+      .fv-swap,
+      .am-rows,
+      .so-rows,
+      .in-rows,
+      .in-actions,
+      .in-todo,
+      .au-rows,
+      .au-tiles,
+      .it-list,
+      .rs-rows,
+      .rs-tiles,
+      .ts-actions,
+      .ts-list,
+      .al-rows,
+      .al-tiles,
+      .ef-rows,
+      .ef-meter,
+      .cd-rows,
+      .cd-upcoming,
+      .rd-rows,
+      .cm-list,
+      .lt-chips,
+      .rm-controls,
+      .dv-rows
+    )
+  ):not(:has(> :is([data-grow], .in-field)))::before,
 :host([stretch])
   .fv-card:has(> :is(.fv-card__head, [data-head]):first-child + *):not(:has(> [data-grow]))::after,
 :host([stretch]) .fv-tile:has(> .fv-tile__head)::after {

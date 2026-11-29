@@ -142,8 +142,9 @@ quick_actions:
 In a sections view, cards side by side are each as tall as they are, so a shorter one leaves a ragged foot under it.
 `stretch: true` (1.27) makes a card as tall as its row: its surface reaches the row's foot, level with the tallest
 card beside it, and it composes the room: its head stays at the top, level with the heads beside it, and what it holds
-stands in the middle of the room under it (a card with no head, such as a clock, in the middle of the card; a tile
-keeps its icon and its name at the top and its slider at its foot). The Chart card's plot, the Map card's map, the
+stands in the middle of the room under it (a card with no head, such as a clock, in the middle of the card; a list of
+rows right under its head, the room at its foot; a tile keeps its icon and its name at the top and its slider at its
+foot). The Chart card's plot, the Map card's map, the
 Camera and Cameras cards' pictures, the Web card's page, the Room card's photo and the Swipe card's pages take the
 room instead. A card of a number of rows (Home Assistant's
 *Layout* tab) fills them the same way; without `stretch` it is as tall as it declares, under them. Nothing changes in a

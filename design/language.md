@@ -196,8 +196,10 @@ off, so a dashboard looks as it did) is as tall as its row:
   off camera's glyph, a page's waiting words) stays centred, on the 4 grid.
 - **Else the card composes the room, never a block left empty at its foot** (the 1.27 review): the head stays at the
   top, level with the heads beside it, with what is joined to it (a period's chips); what it holds under the head
-  stands as one group in the middle of the room below, its own rhythm kept (a dial, a diagram and its figures, a list
-  with its actions over it), so the cards of a row share a head line and a middle. A card with no head first is
+  stands as one group in the middle of the room below, its own rhythm kept (a dial, a diagram and its figures, a gauge,
+  a dial over its modes), so the cards of a row share a head line and a middle. A card that holds nothing but a list
+  (its rows, its tiles, its inputs: Entities, Rooms, Thermostats, Automations, Updates, Items, Bars, Helpers) reads
+  from its head down: its rows stay right under the head and the room is at its foot. A card with no head first is
   centred whole: a line, readouts, a clock, a card whose parts a person ordered with its head among them. A tile keeps
   its icon and its words at its top, where its neighbours' stand, and lays its foot at its foot (its slider, its
   readings, its line); a mini tile is centred; a one-line tile keeps its row in the middle, as it always draws it. A
