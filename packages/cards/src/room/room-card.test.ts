@@ -2147,6 +2147,25 @@ describe('a room’s readouts alone (#292)', () => {
     expect(row(leer).figures).toEqual(['640ppm']);
   });
 
+  it('follows a sensor it lists from outside the room: its new figure redraws the card, under the photo too', async () => {
+    const outside = lounge([temperature('sensor.terrace_t', '9.5')]);
+    for (const variant of ['readouts', 'photo'] as const) {
+      const card = await drawn(
+        { variant, controls: 'none', readouts: ['temperature', 'sensor.terrace_t'] },
+        360,
+        outside,
+      );
+      expect(row(card).figures, variant).toEqual(['18.2°C', '9.5°C']);
+      // Home Assistant hands over the same registries with that one state new
+      card.hass = {
+        ...outside,
+        states: { ...outside.states, ...states([temperature('sensor.terrace_t', '7.1')]) },
+      };
+      await card.updateComplete;
+      expect(row(card).figures, variant).toEqual(['18.2°C', '7.1°C']);
+    }
+  });
+
   it('keeps one row as the card narrows: what does not hold gives way, then the last readouts leave', async () => {
     const at = async (width: number) => row(await drawn({}, width));
     expect(await at(266)).toMatchObject({

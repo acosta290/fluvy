@@ -7,6 +7,7 @@ import {
   holdsSomething,
   idsOf,
   isActive,
+  isEntityId,
   isUsable,
   lightDefaults,
   listOf,
@@ -601,7 +602,8 @@ export class FluvyRoomCard extends FluvyTileCard {
     const { members, entities, climate } = this.contents();
     // every entity the area holds, shown or not: one whose state comes late fills the room, a hidden one moves the hint;
     // what it includes from elsewhere, its quick actions' own and its lights; a light group's members (its colour is
-    // theirs); and what a tile's readouts and its last change are read from (`readouts`, `since`)
+    // theirs); what a tile's readouts and its last change are read from (`readouts`, `since`); and the sensors the
+    // card's own readouts list, from anywhere in the house (#292: the room's words among them name no entity)
     const tiles = this.tiles();
     return withMembers(
       [
@@ -615,6 +617,7 @@ export class FluvyRoomCard extends FluvyTileCard {
           climate.temperature,
           climate.humidity,
         ]),
+        ...idsOf(listedReadouts(this.room)).filter(isEntityId),
         ...sinceIds(tiles),
       ],
       this.hass,
