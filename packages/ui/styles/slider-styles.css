@@ -207,36 +207,64 @@
 }
 
 /* ---------- the fill: the tile itself is the slider ---------- */
-/* the lit wash to the level under the tile's words (the ruler covers the tile: tiles.css), stopping on a 2 px edge
-   of the fill's hairline; the edge takes the tone's ink under a finger */
+/* the level, from the tile's start under its words (the ruler covers the tile: tiles.css), its end round at the
+   tile's own corners, so it reads as a shape in the tile and never as a cut; no line on it. Lit, the tone's whole fill
+   on the tile's paler wash of it (tiles.css); awake and not lit (a number, a paused player's volume) or quiet (a muted
+   player's), the words' ink at 6 % on whatever ground the tile has, as what is not on says no colour. Read by its
+   edges (E-ink), its end is the edge's line */
+:host([look='fill']) .fv-ruler {
+  border-radius: inherit;
+}
+
 .sb-fill {
   position: absolute;
   left: 0;
   top: 0;
   bottom: 0;
+  border-top-right-radius: inherit;
+  border-bottom-right-radius: inherit;
+  background: color-mix(in srgb, var(--fluvy-text) 6%, transparent);
+  box-shadow: inset -1px 0 0 var(--fluvy-edge, transparent);
+}
+
+:host([on-fill]) .fv-ruler:not(.fv-ruler--neutral) .sb-fill {
   background: var(--tone-fill);
 }
 
-.sb-fill__edge {
+/* under a finger the level's end is held by a handle: a 4 × 32 pill in the tone's ink (the words' quieter ink where
+   the tile is not lit), 8 inside the end in the middle of the tile, growing from its middle as the finger moves; at
+   rest it is not there, so nothing stands in the tile's words */
+.sb-fill__handle {
   position: absolute;
+  top: 50%;
   left: 0;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: var(--tone-border);
+  width: 4px;
+  height: 32px;
+  margin-top: -16px;
+  border-radius: 2px;
+  background: var(--fluvy-text-secondary);
+  opacity: 0;
+  scale: 1 0;
+  transition:
+    opacity var(--fv-fast) var(--fv-ease),
+    scale var(--fv-fast) var(--fv-ease);
 }
 
-.is-dragging .sb-fill__edge {
+:host([on-fill]) .fv-ruler:not(.fv-ruler--neutral) .sb-fill__handle {
   background: var(--tone-ink);
 }
 
-/* hold to slide (#166): under a finger standing still, the edge takes the ink from its middle out to its ends over the
-   wait; armed, the whole edge is in ink, its drag look */
-.sb-fill__edge.is-waiting::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--tone-ink);
+.is-dragging .sb-fill__handle {
+  opacity: 1;
+  scale: 1;
+}
+
+/* hold to slide (#166): under a finger standing still, the handle grows from its middle to its ends over the wait;
+   armed, it is whole, its drag look */
+.sb-fill__handle.is-waiting {
+  opacity: 1;
+  scale: 1;
+  transition: none;
   animation: sb-wait var(--fv-wait) linear both;
 }
 

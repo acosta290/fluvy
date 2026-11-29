@@ -4084,21 +4084,32 @@ phone): a room on a few lines that still sets every level and runs every control
 the tile is the house's own compact tile, its height its config's (76, 88 with two name lines, 84 inside a card or in
 the Template card's card look), and nothing of it changes without the keys.
 
-- **Its own slider** (`slider`): the house's Fill at a row's height. The tile's ruler covers it in the fill's look,
-  first of its parts: the lit wash reaches the level from its start on the card's own ground, stopping on the 2 px
-  edge of the fill's hairline (the tone's ink under a finger), and the tile wears the plain card's ground with the lit
-  hairline, as a large tile's fill does. Its circle, its words and its readouts stand over the band and take no press:
-  a drag is the ruler's (relative, never a jump on grab; slower away from its axis; a finger that sets off across it
-  is the page's scroll; hold to slide holds), a still press the tile's tap (its toggle) and one of 500 ms its hold
-  (the details). Its line says the figure under the finger as it moves, and the choice until the entity reports it;
-  where the whole line does not hold, its state gives way and the figure stays. Asleep, the tile is its plain self
-  and a drag wakes it at the level (a lamp, a fan; a player's volume waits for the player). Only what is set to a
-  level slides (`ruled`: a light that dims, a cover with a position, a fan's speed, a player's volume, a number); a
-  rocker's tile switches and nothing more. Never the house's slider style alone: every compact tile of every house
-  would change.
-- **Over the wash** the circle and the rounds are discs of the card's colour inside the fill's hairline — on a lit
-  tile, and on one awake that is not on (a number, a paused player's volume) — so each reads whole on the wash and on
-  the ground it has not reached. Inside a card the ground past the wash is the page's fill, as an inner tile's at rest.
+- **Its own slider** (`slider`): the house's Fill at a row's height. The tile's ruler covers it, first of its parts,
+  and its circle, its words and its readouts stand over it and take no press: a drag is the ruler's (relative, never a
+  jump on grab; slower away from its axis; a finger that sets off across it is the page's scroll; hold to slide
+  holds), a still press the tile's tap (its toggle) and one of 500 ms its hold (the details). Its line says the figure
+  under the finger as it moves, and the choice until the entity reports it; where the whole line does not hold, its
+  state gives way and the figure stays. Asleep, the tile is its plain self and a drag wakes it at the level (a lamp, a
+  fan; a player's volume waits for the player). Only what is set to a level slides (`ruled`: a light that dims, a
+  cover with a position, a fan's speed, a player's volume, a number); a rocker's tile switches and nothing more. Never
+  the house's slider style alone: every compact tile of every house would change.
+- **The Fill's look** (the owner's review of 1.27: one colour in two strengths, after Google Home's tiles rather than
+  a bar laid on a card), the same on a large tile asked for the Fill:
+  - **Lit**, the tile is its tone's wash, two fifths of its fill over the card (four fifths on a solid palette, so the
+    fill's words read on it too: every palette's words clear 4.5 on both), with the lit tile's words, its state line
+    at 80 % and its hairline; the level is the tone's whole fill from the tile's start. At 100 % the tile is the plain
+    lit tile, so a group that mixes sliders and plain tiles reads as one family. A lamp shown in its own colour
+    (`light_colors`) washes and fills in its bulb's.
+  - **Its end** is round at the tile's own corners (16; a card's tile 12, the Template card's card look 20), so the
+    level reads as a shape in the tile, never a cut, and no line stands on it; read by its edges (E-ink), the end is
+    the edge's line. The tile's hairline is drawn over the level, round the whole tile.
+  - **Under the finger** a handle holds the end: a 4 × 32 pill in the tone's ink 8 inside it, in the middle of the
+    tile, growing from its middle as the finger moves (120 ms) and over hold to slide's wait; at rest it is not there,
+    so nothing stands in the words.
+  - **Awake and not lit** (a number, a paused player's volume) **or quiet** (a muted player's), the level is the words'
+    ink at 6 % on the tile's ground: what is not on says no colour.
+- **The circle** is the lit tile's (the card's disc and the tone's ink) and the resting one's elsewhere; inside a card
+  the wash is over the page's fill, as an inner tile's ground at rest.
 - **Rounds at its end** (`quick_actions`): 44 rounds 8 apart and 12 after the words, as a room's row ends in its quick
   actions, above the band and the tile's press (a press on one is its own; the tile under it does not give). As many
   stand as hold beside the name, all of a short one and 96 of a long one (a row's rule beside its quick actions), and
@@ -4108,13 +4119,19 @@ the Template card's card look), and nothing of it changes without the keys.
   one column.
 - **A kind's own controls** by one word (`controls`), each a plain round of its glyph: a blind's or a valve's open,
   stop and close (stop steps aside first, as on the Cover card; then the set); a player's play or pause and next; a
-  robot's or a mower's start or pause and its dock. A light has none: its tile is its switch and its slider. A round
-  with nothing to do now (a blind all the way open cannot open) keeps its place, its glyph in the disabled ink, and
-  takes no tap. An entity's round is a room's quick action: lit in its tone with a ring of its level, its tap what it
-  stands for (a scene, a script, a button; a select steps to its next option), its hold its details, its own name,
-  icon, colour, state (beside its glyph: the tile keeps its height) and actions.
+  robot's or a mower's start or pause and its dock. A light has none: its tile is its switch and its slider. An
+  entity's round is a room's quick action: lit in its tone with a ring of its level, its tap what it stands for (a
+  scene, a script, a button; a select steps to its next option), its hold its details, its own name, icon, colour,
+  state (beside its glyph: the tile keeps its height) and actions.
+- **A round is quiet until a finger needs it**: at rest a disc of an ink at 10 % on whatever passes under it (the
+  level, the wash, the tile's ground, the page's fill out of reach), one step off any ground in light and dark, never
+  a slab on it nor a hole in it, and no hairline: on a lit tile the tone's ink (the fill's on a solid palette), a
+  deeper step of the tile's own colour with its glyph in the lit words' ink; elsewhere the words' ink. Under the
+  finger 20 %. A round with nothing to do now (a blind all the way open cannot open) keeps its place and its disc, its
+  glyph at two fifths of the ink, and takes no tap. A round that is on is lit in its own tone, closed by its tone's
+  hairline.
 - **Out of reach** the tile keeps its anatomy: the band takes nothing, its tap opens the details, its own controls are
-  dashed in their places; another entity's round stays live, a disc of the card's fill on the off skin.
+  dashed in their places; another entity's round stays live, its quiet disc on the off skin.
 - **The editors** offer the switch only where it can act (a compact tile whose entity is set to a level, without a
   rocker) and the rounds as the rows editor every card with quick actions has, "Acts on" its own controls or an
   entity; a group says the slider for its tiles and each tile its own (empty: the group's), each tile its rounds in

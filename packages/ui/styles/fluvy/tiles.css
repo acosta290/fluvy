@@ -183,11 +183,13 @@
   color: var(--tone-ink);
 }
 
-/* a tile that is its own slider (`slider_style: fill`, 1.18, #144): its ruler covers the tile, first of its parts, and
-   draws the lit wash to the level under the words (slider-styles.css), so the tile keeps the plain card's ground and
-   inks over it with the lit hairline (after the lit tile's rules, which it answers at their own weight); its words
-   stand over the wash and take no press — the ruler's is the tile's tap and hold — its controls keep theirs, and
-   its button is the keyboard's alone */
+/* a tile that is its own slider (`slider_style: fill`, 1.18, #144; a compact tile's `slider`, 1.27): its ruler covers
+   the tile, first of its parts, and draws the level under the words (slider-styles.css). Lit, the tile is its tone's
+   wash — two fifths of its fill over the card, four fifths on a solid palette, where the fill's words read on it too
+   — with the lit tile's words and hairline, so the level is the whole fill on a paler ground of its own colour and
+   one ink reads on both; the hairline is drawn over the level, round the whole tile. Its words stand over the level
+   and take no press — the ruler's is the tile's tap and hold — its controls keep theirs, and its button is the
+   keyboard's alone */
 .fv-tile > fluvy-ruler[look='fill'] {
   position: absolute;
   inset: 0;
@@ -198,13 +200,21 @@
 }
 
 .fv-tile--fill.is-on {
-  background: var(--fluvy-card);
-  color: var(--fluvy-text);
+  background: color-mix(
+    in srgb,
+    var(--tone-fill) calc(40% + 0.4 * var(--fluvy-solid, 0%)),
+    var(--fluvy-card)
+  );
 }
 
-.fv-tile--fill.is-on :is(.fv-tile__state, .fv-readout__label, .fv-unit) {
-  color: var(--fluvy-text-secondary);
-  opacity: 1;
+.fv-tile--fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow: inherit;
+  pointer-events: none;
 }
 
 .fv-tile--fill > :is(.fv-tile__head, .fv-tile__name, .fv-tile__state, .fv-tile__foot) {

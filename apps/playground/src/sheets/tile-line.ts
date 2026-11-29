@@ -43,6 +43,21 @@ const dimmed = (percent: number) => ({
 });
 /** A bulb that dims, asleep. */
 const DIMS = { supported_color_modes: ['brightness'] };
+/** A colour bulb at `percent`, lit in `rgb`. */
+const coloured = (percent: number, rgb: readonly number[]) => ({
+  brightness: Math.round(percent * 2.55),
+  supported_color_modes: ['hs', 'color_temp'],
+  color_mode: 'hs',
+  rgb_color: rgb,
+});
+/** A white bulb at `percent`, warm (2700 K): its colour as Home Assistant reports it beside its temperature. */
+const warm = (percent: number) => ({
+  brightness: Math.round(percent * 2.55),
+  supported_color_modes: ['color_temp'],
+  color_mode: 'color_temp',
+  color_temp_kelvin: 2700,
+  rgb_color: [255, 167, 87],
+});
 /** A cover that opens, closes, stops and takes a position; one that only opens and closes. */
 const TRAVELS = 15;
 const OPENS = 3;
@@ -212,6 +227,24 @@ export const sheet: SheetSpec = {
         is_volume_muted: false,
       },
     ],
+    [
+      'media_player.tl_muted',
+      'playing',
+      {
+        friendly_name: 'Bathroom speaker',
+        device_class: 'speaker',
+        supported_features: PLAYER,
+        volume_level: 0.6,
+        is_volume_muted: true,
+      },
+    ],
+    [
+      'light.tl_backlight',
+      'on',
+      { friendly_name: 'TV backlight', ...coloured(70, [124, 77, 255]) },
+    ],
+    ['light.tl_globe', 'on', { friendly_name: 'Garden globe', ...coloured(40, [0, 176, 255]) }],
+    ['light.tl_bedside', 'on', { friendly_name: 'Bedside lamp', ...warm(25) }],
     ['light.tl_terrace', 'on', { friendly_name: 'Terrace', ...dimmed(55) }],
     ['light.tl_steps', 'off', { friendly_name: 'Steps', ...DIMS }],
     [
@@ -245,7 +278,7 @@ export const sheet: SheetSpec = {
       ]),
     ]),
     // every kind a tile slides: a fan's speed, a number from its zero, a paused player's volume and an off one's, a
-    // blind on its way (its stop beside it)
+    // blind on its way (its stop beside it), a player muted while it plays (its level quiet on its lit tile)
     frame('Every kind it slides', [
       lines([
         'fan.tl_fan',
@@ -253,7 +286,19 @@ export const sheet: SheetSpec = {
         { entity: 'media_player.tl_kitchen', quick_actions: CONTROLS },
         { entity: 'media_player.tl_tv', quick_actions: CONTROLS },
         { entity: 'cover.tl_awning', quick_actions: CONTROLS },
+        { entity: 'media_player.tl_muted', quick_actions: CONTROLS },
       ]),
+    ]),
+    // lamps in their own colours (`light_colors`): each tile's wash and level its bulb's, a warm white's too
+    frame("In a lamp's own colour", [
+      lines(
+        [
+          { entity: 'light.tl_backlight', quick_actions: ['scene.tl_movie'] },
+          'light.tl_globe',
+          'light.tl_bedside',
+        ],
+        { light_colors: true },
+      ),
     ]),
     // every set of controls: a valve's, a curtain's that only opens and closes, a shutter shut (nothing to close), a
     // robot docked and one cleaning; a select stepping through a strip's scenes, a scene beside it

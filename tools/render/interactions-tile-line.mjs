@@ -39,6 +39,12 @@ const level = async (of) =>
   Number(await of.locator('fluvy-ruler .fv-ruler').first().getAttribute('aria-valuenow'));
 /** What a tile's line says. */
 const line = (of) => of.locator('.fv-tile__state').first().textContent();
+/** How much of its level's handle a tile's band shows: 1 under a finger that moves it, 0 at rest. */
+const handle = (of) =>
+  of
+    .locator('fluvy-ruler')
+    .first()
+    .evaluate((el) => getComputedStyle(el.shadowRoot.querySelector('.sb-fill__handle')).opacity);
 /** A round at a tile's end, by what a reader hears for it. */
 const round = (of, name) => of.locator(`.lt-bulbs .lt-bulb[aria-label^="${name}"]`).first();
 const height = (of) => of.evaluate((el) => Math.round(el.getBoundingClientRect().height));
@@ -82,9 +88,17 @@ const height = (of) => of.evaluate((el) => Math.round(el.getBoundingClientRect()
   await pointer.move(geo.at(35), geo.y, 4);
   await pointer.move(geo.at(30), geo.y, 6);
   const moving = await line(ceiling);
+  await pointer.wait(200);
+  const gripped = await handle(ceiling);
   await pointer.up();
   await settle(page, 150);
   const slid = await calls(page);
+  const rested = await handle(ceiling);
+  check(
+    'under the finger the level’s end shows its handle, and at rest none',
+    gripped === '1' && rested === '0',
+    `${gripped} → ${rested}`,
+  );
   check(
     `a drag along the tile sets the brightness once, relative: light.turn_on ${from - 10} %`,
     slid.length === 1 && slid[0].s === 'light.turn_on' && slid[0].d.brightness_pct === from - 10,

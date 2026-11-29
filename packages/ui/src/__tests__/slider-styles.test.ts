@@ -168,10 +168,10 @@ describe('the liquid', () => {
 });
 
 describe('the fill', () => {
-  it('washes the tile to the level with a 2 px edge there; asleep, nothing', () => {
+  it('draws the level to its value and its handle 8 inside its end; asleep, nothing', () => {
     const host = drawn(drawFill(drawing({ len: 172 })));
     expect(host.querySelector<HTMLElement>('.sb-fill')!.style.width).toBe('112px');
-    expect(host.querySelector<HTMLElement>('.sb-fill__edge')!.style.translate).toBe('111px 0');
+    expect(host.querySelector<HTMLElement>('.sb-fill__handle')!.style.translate).toBe('100px 0');
     expect(drawn(drawFill(drawing({ inactive: true }))).children).toHaveLength(0);
   });
 });

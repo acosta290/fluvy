@@ -120,7 +120,7 @@ lives in the ruler's slot, so no card or tile changes height with it.
 
 | Setting | Values (the factory's first) | What it draws |
 | --- | --- | --- |
-| **Style** | Ruler · Bar · Liquid · Fill | `slider_style` where a card names none (`house`): the **Ruler**, ticks by value lit from the origin to the knob, and the fine scale on a hold (1 % ticks); the **Bar**, Home Assistant's idea in the same slot, the track the inset ground, the fill the tone's ink and a 4 × 20 handle of the card's colour 8 inside its end (a colour temperature's is the gradient itself, the handle alone); the **Liquid**, the bar's slot with its fill as water, two slow waves at its edge that rest when motion is off (Charts › Motion, or the system's reduced motion); the **Fill**, a tile's: the whole tile is the slider, its lit wash reaching the level and stopping on a 2 px edge, the figure in its line and the foot free for its readouts. Fill acts on tiles (the tile card, the tiles card, the Slider card's tile); a card asked for it draws the ruler, and a card's editor offers it only where the card draws a tile |
+| **Style** | Ruler · Bar · Liquid · Fill | `slider_style` where a card names none (`house`): the **Ruler**, ticks by value lit from the origin to the knob, and the fine scale on a hold (1 % ticks); the **Bar**, Home Assistant's idea in the same slot, the track the inset ground, the fill the tone's ink and a 4 × 20 handle of the card's colour 8 inside its end (a colour temperature's is the gradient itself, the handle alone); the **Liquid**, the bar's slot with its fill as water, two slow waves at its edge that rest when motion is off (Charts › Motion, or the system's reduced motion); the **Fill**, a tile's: the whole tile is the slider, lit in a pale wash of its colour with the level the whole colour from its start, its end round at the tile's corners and a handle there only under the finger, the figure in its line and the foot free for its readouts. Fill acts on tiles (the tile card, the tiles card, the Slider card's tile); a card asked for it draws the ruler, and a card's editor offers it only where the card draws a tile |
 | **Words under a bar or a liquid** | Ends and middle · None | `slider_words`: the figures under a bar or a liquid say the ends and the middle (a ruler says its own); none leaves the row empty, so no height moves |
 | **A reading is drawn as** | Needle · Bar | `reading_style` where a card names none (`house`, 1.27, #271): a reading nobody can move (a battery's charge, a car's tank, a timer's elapsed time, a room's humidity) as the **Needle** on the ruler's ticks, the one 1.26 drew, or as a thin **Bar**, a rounded track 8 thick filled to the reading in its colour, with no ticks and nothing to hold. The house's bar is drawn in the ruler's own room with its scale under it, so **no card changes height** with this setting; a card set to `reading_style: bar` of its own is the shorter one |
 
@@ -141,16 +141,16 @@ carries on a bar too: a charge limit, a target or a reserve is a line across it,
 it, and a low charge its warning colour. A card that wants the bar whatever the house says, and the room it saves, says
 so itself ([customising](customising.md#readings-as-a-bar)).
 
-**Hold to slide** (*Preferences › Just for you*, 1.19, #166) is each person's, off from the factory, and acts on a touch
-screen alone: a slider moves only after the finger has stood still on it for 200 ms. Meanwhile a ring of the slider's
-ink closes round the knob (a bar's handle grows to 28, a liquid's handle surfaces at its level, a tile's fill takes the
-ink along its edge from the middle); a finger that moves more than 10 px first is the page's scroll, and one lifted
-before is a tap, which never moves a value (a tile's fill keeps its tap and its hold of 500 ms). Armed, the slider buzzes
-and takes its drag look, and the finger is its whichever way it goes: the page stays still under it. On the Ruler the
-fine scale comes 450 ms after the slider is armed, 650 ms after the press. It holds for every slider: the four styles,
-the cover's position, the thermostat's dial, the room's hue wheel and the History page's time rail; with it on, the
-dial's knob and the hue wheel let the page scroll from them too. A mouse and the keys never wait, and the steppers' −
-and + stay taps.
+**Hold to slide** (*Preferences › Just for you*, 1.19, #166) is each person's, off from the factory, and acts on a
+touch screen alone: a slider moves only after the finger has stood still on it for 200 ms. Meanwhile a ring of the
+slider's ink closes round the knob (a bar's handle grows to 28, a liquid's handle surfaces at its level, a tile's fill
+grows the handle at its level's end from its middle); a finger that moves more than 10 px first is the page's scroll,
+and one lifted before is a tap, which never moves a value (a tile's fill keeps its tap and its hold of 500 ms). Armed,
+the slider buzzes and takes its drag look, and the finger is its whichever way it goes: the page stays still under it.
+On the Ruler the fine scale comes 450 ms after the slider is armed, 650 ms after the press. It holds for every slider:
+the four styles, the cover's position, the thermostat's dial, the room's hue wheel and the History page's time rail;
+with it on, the dial's knob and the hue wheel let the page scroll from them too. A mouse and the keys never wait, and
+the steppers' − and + stay taps.
 
 **When unavailable** covers every card that shows a device: a tile, the tiles of a group (each may say its own: a
 tile's `unavailable` in `tiles`), the light card, rows, rounds, chips, a room's tiles, an appliance's and a printer's

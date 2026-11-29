@@ -217,7 +217,7 @@ describe('the ruler, holding to slide', () => {
     expect(said).toEqual([]);
   });
 
-  it('keeps a tile’s fill the tile’s: a quick tap taps, a still press of 500 ms holds, its edge inked meanwhile', async () => {
+  it('keeps a tile’s fill the tile’s: a quick tap taps, a still press of 500 ms holds, its handle growing meanwhile', async () => {
     await fetchSliderStyles();
     const { el, band, said, root } = await ruler({ look: 'fill', band: 168, length: 160 });
     band.dispatchEvent(pointer('pointerdown', { clientX: 60, clientY: 80 }));
@@ -225,7 +225,7 @@ describe('the ruler, holding to slide', () => {
     expect(said).toEqual(['fluvy-tap']);
     band.dispatchEvent(pointer('pointerdown', { clientX: 60, clientY: 80 }));
     await el.updateComplete;
-    expect(root.querySelector('.sb-fill__edge.is-waiting')).not.toBeNull();
+    expect(root.querySelector('.sb-fill__handle.is-waiting')).not.toBeNull();
     vi.advanceTimersByTime(500);
     band.dispatchEvent(pointer('pointerup', { clientX: 60, clientY: 80 }));
     expect(said).toEqual(['fluvy-tap', 'fluvy-hold']);

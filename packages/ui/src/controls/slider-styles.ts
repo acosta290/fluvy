@@ -19,6 +19,8 @@ const HANDLE = 20;
 const HANDLE_HELD = 28;
 /** A reading's bar across its band: 8, in the middle of the 16 a card of its own gives it, or of the ruler's 44. */
 const READING = 8;
+/** A fill's handle stands this far inside the level's end (its 4 and the 8 before the end), never nearer the start than 4. */
+const FILL_HANDLE = 12;
 
 /** What a style is drawn from: the band, the level as the ruler shows it, and the state the ruler is in. */
 export interface StyleDrawing {
@@ -153,18 +155,18 @@ export function drawLiquid(o: StyleDrawing): TemplateResult {
 }
 
 /**
- * A tile's fill: the lit wash from the tile's start to the level, stopping on a 2 px edge of the fill's hairline (the
- * tone's ink under a finger); the tile's words stand over it (tiles.css). Under a finger standing still on it (hold to
- * slide), the edge takes the ink from its middle out to its ends over the wait. Asleep, nothing: the tile is its plain
- * self.
+ * A tile's fill: the level from the tile's start, its end round at the tile's own corners (the sheet), under the
+ * tile's words (tiles.css); and its handle, a 4 × 32 pill 8 inside the end that the sheet shows only under a finger —
+ * as it moves, and over the wait of one standing still (hold to slide), growing from its middle. Asleep, nothing: the
+ * tile is its plain self.
  */
 export function drawFill(o: StyleDrawing): TemplateResult | typeof nothing {
   if (o.inactive) return nothing;
   const x = Math.round(o.fraction * o.len);
   return html`<span class="sb-fill" data-measure="value" style="width:${x}px"></span
     ><span
-      class="sb-fill__edge${o.wait ? ' is-waiting' : ''}"
+      class="sb-fill__handle${o.wait ? ' is-waiting' : ''}"
       data-measure="value"
-      style="translate:${x - 1}px 0${o.wait ? `;--fv-wait:${o.wait}ms` : ''}"
+      style="translate:${Math.max(x - FILL_HANDLE, 4)}px 0${o.wait ? `;--fv-wait:${o.wait}ms` : ''}"
     ></span>`;
 }

@@ -174,7 +174,6 @@ describe('the tile its own slider (`slider`)', () => {
     expect(ruler).not.toBeNull();
     expect([ruler.length, ruler.band, ruler.value]).toEqual([360, 76, 35]);
     expect(article(card).classList.contains('fv-tile--fill')).toBe(true);
-    expect(article(card).classList.contains('fv-tile--washed')).toBe(true);
   });
 
   it('is asked only where its entity is set to a level: a plug, a bulb that does not dim', async () => {

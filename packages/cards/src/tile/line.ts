@@ -56,33 +56,44 @@ const SHEET = css`
   .fv-tile--fill > .fv-ico--tap {
     pointer-events: auto;
   }
-  /* inside a card (a room's tiles) the ground past its wash is the page's fill, as an inner tile's at rest: never the
+  /* inside a card (a room's tiles) the wash is over the page's fill, as an inner tile's ground at rest: never the
      card's own, which would leave the tile no edge */
   .fv-tile--inner.fv-tile--fill.is-on {
-    background: var(--fluvy-page);
+    background: color-mix(
+      in srgb,
+      var(--tone-fill) calc(40% + 0.4 * var(--fluvy-solid, 0%)),
+      var(--fluvy-page)
+    );
   }
-  /* what stands over a band's wash is a small surface the wash passes under: its circle and its rounds are discs of
-     the card's colour inside the fill's hairline — a lit tile's, and one awake that is not on (a number, a paused
-     player's volume) — so each reads whole on the wash and on the ground the wash has not reached; a round that is on
-     closes with its own tone's hairline on any tile, as a lit tile does, and reads on a fill of its own tone */
-  .fv-tile--washed > .fv-ico,
-  .fv-tile--washed > .lt-bulbs .lt-bulb:not(.fv-ico--off, .is-on) {
-    background: var(--fluvy-card);
+  /* its rounds are quiet until a finger needs them: at rest a disc of an ink at 10 % on whatever passes under it — the
+     level, the tile's wash, its ground, the page's fill out of reach — so it is one step off any ground, light or
+     dark, never a hole in it nor a slab on it, and no hairline; on a lit tile the tone's ink (the fill's on a solid
+     palette), so the disc is a deeper step of the tile's own colour, its glyph in the lit words' ink; else the words'
+     ink, both. Under the finger 20 %. A round that is on is lit in its own tone, closed by its tone's hairline, which
+     reads on a fill of the same tone */
+  .fv-tile {
+    --fv-round-ink: var(--fluvy-text);
+    --fv-round-disc: var(--fluvy-text);
   }
-  .fv-tile--washed > .fv-ico,
-  .fv-tile--washed > .lt-bulbs .lt-bulb:not(.fv-ico--off),
+  .fv-tile.is-on {
+    --fv-round-ink: var(--tone-on);
+    --fv-round-disc: var(--tone-fill-ink);
+  }
+  .fv-tile > .lt-bulbs .lt-bulb:not(.fv-ico--off, .is-on) {
+    background: color-mix(in srgb, var(--fv-round-disc) 10%, transparent);
+    box-shadow: none;
+    color: var(--fv-round-ink);
+  }
+  .fv-tile > .lt-bulbs .lt-bulb:not(.fv-ico--off, .is-on, [aria-disabled='true']):active {
+    background: color-mix(in srgb, var(--fv-round-disc) 20%, transparent);
+  }
   .fv-tile > .lt-bulbs .lt-bulb.is-on {
     box-shadow: inset 0 0 0 1px var(--fluvy-edge, var(--tone-border, var(--fluvy-border)));
   }
-  /* on the page's fill (a tile out of reach, an inner tile at rest) a round at rest is the card's fill, as an inner
-     tile's circle is: one step off its ground */
-  :is(.fv-tile--off, .fv-tile--inner:not(.is-on)) > .lt-bulbs .lt-bulb:not(.fv-ico--off, .is-on) {
-    background: var(--fluvy-card);
-  }
-  /* a round with nothing to do now (a blind all the way up cannot open) keeps its place, its glyph in the disabled
-     ink; a press on a round is the round's, and the tile under it does not give */
-  .fv-tile > .lt-bulbs .lt-bulb[aria-disabled='true']:not(.fv-ico--off) {
-    color: var(--fluvy-text-disabled);
+  /* a round with nothing to do now (a blind all the way up cannot open) keeps its place and its disc, its glyph at two
+     fifths of the ink; a press on a round is the round's, and the tile under it does not give */
+  .fv-tile > .lt-bulbs .lt-bulb[aria-disabled='true']:not(.fv-ico--off, .is-on) {
+    color: color-mix(in srgb, var(--fv-round-ink) 40%, transparent);
   }
   .fv-tile--tap:has(> .lt-bulbs .lt-bulb:active) {
     scale: none;
@@ -142,8 +153,8 @@ export interface Line {
   /** Its line says its level whatever its entity's state: the level is awake, or a finger moves it. */
   readonly says: boolean;
   /**
-   * The band: the tile's ruler in the fill's look, as large as the tile; and the classes the tile wears with it, its
-   * fill's and, while the band draws its wash, `fv-tile--washed`.
+   * The band: the tile's ruler in the fill's look, as large as the tile; and the class the tile wears with it, its
+   * fill's.
    */
   readonly band: TemplateResult | typeof nothing;
   readonly worn: string;
@@ -438,7 +449,7 @@ export function lineOf(
     level: shown,
     says,
     band,
-    worn: level ? ` fv-tile--fill${level.awake ? ' fv-tile--washed' : ''}` : '',
+    worn: level ? ' fv-tile--fill' : '',
     taken,
     rounds: template,
   };
