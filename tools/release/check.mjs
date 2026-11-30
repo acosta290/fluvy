@@ -42,15 +42,20 @@ const BUDGETS = {
   // card's edges, #287, settings 11, 1.3 KB: measured at 244.6 KB). 247 KB since 2026-11-30 (1.27, the owner's review:
   // a gauge's lone badge centred and its words kept off the ticks at every size, a small dial in half a section, 0.8 KB;
   // a stretched card's room composed, a list hung from its head, a reading's bar in the needle's room, a car's reading
-  // style, a one-line tile's slider and keys, a list's rows measured, 0.5 KB: measured at 245.9 KB)
-  core: 252_928,
+  // style, a one-line tile's slider and keys, a list's rows measured, 0.5 KB: measured at 245.9 KB). 248 KB since
+  // 2026-11-30 (the fields' faces: Home Assistant 2026.11.3 drew every picker as two boxes and a line, and the shell
+  // now draws its fields in the face the house chose, its sheets written once over the face, with the labels over a
+  // box, the hints, the switch rows and the phone editor's footer, 1.0 KB: measured at 247.2 KB)
+  core: 253_952,
   // the settings panel and its English. 44 KB since 2026-11-14 (1.21, 3.3 KB: the form Home Assistant's pencil opens on
   // an automatic dashboard, #188, 1.2 KB; the house's order of its rooms and the dashboards' groups by room and chips,
   // #189, 1.0 KB; a dashboard's Sidebar row, its route and its saves beside the strategy, #187, 0.9 KB; what a
   // thermostat says and the screensaver at the device's size, #185, #190): measured at 42.1 KB; 40 before. 45 KB since
   // 2026-11-25 (1.26: the sheets that keep their dial, #258, the two Englishes in Preferences, #267, the dashboards'
-  // greeting, its avatar and their Room lights cards' style, #260 #261: measured at 44.1 KB)
-  panel: 46_080,
+  // greeting, its avatar and their Room lights cards' style, #260 #261: measured at 44.1 KB). 46 KB since 2026-11-30
+  // (the Fields card: how Home Assistant's fields look, its four tiles, their drawings and its English, 0.4 KB:
+  // measured at 45.0 KB)
+  panel: 47_104,
   // Customise (1.20, #170): the Dashboards tab's section that edits an automatic dashboard's views and cards (what it
   // reads of the dashboard, what it changes of its `edit`, its rows, its sheet, its English), fetched the first time a
   // dashboard is customised. 14 KB since 2026-11-14 (1.21, #188, 3.1 KB: rows dragged to their places and sent to

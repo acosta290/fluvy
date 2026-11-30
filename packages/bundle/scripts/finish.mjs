@@ -134,8 +134,11 @@ for (const name of initial) {
 // Waste collection and Stack cards, a card as tall as its row, see-through dialogs and the devices' sheets, a reading
 // as a bar, the Swipe card's header, a tinted card's edges, settings 11: measured at 244.6 KB). 247 KB since
 // 2026-11-30 (1.27, the owner's review: a gauge's badge and words at every size, a stretched card's room, a reading's
-// bar in the needle's room, a one-line tile's slider and keys: measured at 245.9 KB)
-const BUDGET = 247 * 1024;
+// bar in the needle's room, a one-line tile's slider and keys: measured at 245.9 KB). 248 KB since 2026-11-30 (the
+// fields' faces: Home Assistant 2026.11.3 drew every picker as two boxes and a line, and the shell now draws its fields
+// in the face the house chose, written once over the face, with the labels over a box, the hints, the switch rows and
+// the phone editor's footer, 1.0 KB: measured at 247.2 KB)
+const BUDGET = 248 * 1024;
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
 console.log(
   `Fluvy v${version} · build ${build} · every page ${kb(gzip(initial))} gzip (budget ${BUDGET / 1024} KB: ${[...initial].join(' + ')})`,

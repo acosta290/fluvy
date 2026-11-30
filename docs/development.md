@@ -79,14 +79,14 @@ names its English part, or core keeps it, and every module no group names lands 
 (`vite.config.ts`) where core holds one that only the chunks fetched later reach. Lit is bundled, pinned to Home
 Assistant's version. `finish.mjs` writes
 `manifest.json` with every file's size and hash and a **build stamp**, and fails the build when the initial set goes
-over **247 KB gzip** or carries a family's English; `tools/release/check.mjs --release` holds every chunk to its own
+over **248 KB gzip** or carries a family's English; `tools/release/check.mjs --release` holds every chunk to its own
 budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 
 | Script | Budget (gzip) | What it is |
 | --- | --- | --- |
 | `fluvy.js` | 2 KB | the entry |
-| `core` | 247 KB | what every page loads |
-| `panel` | 45 KB | the settings panel and its English |
+| `core` | 248 KB | what every page loads (248 KB since 2026-11-30: the shell draws Home Assistant's fields in the face the house chose, where 2026.11.3 drew two boxes and a line, measured at 247.2 KB) |
+| `panel` | 46 KB | the settings panel and its English (46 KB since 2026-11-30: the Fields card, measured at 45.0 KB) |
 | `customise` | 14 KB | Customise, the Dashboards tab's section that edits an automatic dashboard's views and cards, and its English: fetched the first time a dashboard is customised |
 | `sidebar-editor` | 6 KB | a dashboard's sidebar in the panel (1.21, #187), the Dashboards tab's section that writes `fluvy_sidebar:` without YAML, and its English: fetched the first time a dashboard's sidebar is opened |
 | `words` | 13 KB | the naming words: every language's, what the automatic dashboards read a house's names by, and the rule that reads a switch's name as a lamp's (1.23, #219), fetched with the strategy and by the first card asked for `lamp_switches` |
