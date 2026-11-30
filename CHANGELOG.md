@@ -5,6 +5,8 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.27.1] — 2026-11-30
+
 ### Visible on upgrade
 
 - A room's "N of M on", the Rooms card's lit circle and a room's tint count a thermostat whose own action is idle or
