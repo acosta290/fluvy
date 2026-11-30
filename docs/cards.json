@@ -7977,6 +7977,19 @@
           "type": "icon"
         },
         {
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "full",
+          "values": {
+            "full": "Full",
+            "compact": "Compact",
+            "pad": "Pad",
+            "row": "Row"
+          }
+        },
+        {
           "key": "show_icon",
           "label": "Show the icon",
           "does": "Shows the icon, hides it, or lets the card decide.",
@@ -8001,31 +8014,6 @@
           }
         },
         {
-          "key": "variant",
-          "label": "Style",
-          "does": "The card’s layout.",
-          "type": "choice",
-          "default": "full",
-          "values": {
-            "full": "Full",
-            "compact": "Compact",
-            "pad": "Pad",
-            "row": "Row"
-          }
-        },
-        {
-          "key": "off_keys",
-          "label": "While the device is off",
-          "does": "Keeps every key alive while the device is off, or only the power key.",
-          "helper": "Every key alive: the integrations that wake on any key do; only power: the rest faded",
-          "type": "choice",
-          "default": "live",
-          "values": {
-            "live": "Live",
-            "power": "Only power"
-          }
-        },
-        {
           "key": "groups",
           "label": "Groups, in order",
           "does": "The groups of keys the remote shows, in this order.",
@@ -8047,243 +8035,6 @@
             "custom": "Custom keys",
             "gamepad": "Controller buttons"
           }
-        },
-        {
-          "key": "dpad",
-          "label": "D-pad",
-          "does": "Draws the arrow keys round a ring, or in a grid.",
-          "type": "choice",
-          "default": "ring",
-          "values": {
-            "ring": "Ring",
-            "grid": "Grid"
-          }
-        },
-        {
-          "key": "ok_label",
-          "label": "OK key",
-          "does": "Writes \"OK\" on the middle key, or leaves it plain.",
-          "type": "choice",
-          "default": "word",
-          "values": {
-            "word": "With the word",
-            "plain": "Plain"
-          }
-        },
-        {
-          "key": "side_keys",
-          "label": "Keys round the pad",
-          "does": "Where the keys round the pad stand.",
-          "helper": "Automatic: beside the pad where the column holds them, in a row under it where not",
-          "type": "choice",
-          "default": "auto",
-          "values": {
-            "auto": "Automatic",
-            "sides": "Beside the pad",
-            "row": "Row"
-          }
-        },
-        {
-          "key": "nav",
-          "label": "The four keys round the pad",
-          "does": "Which keys stand round the arrow pad, in this order.",
-          "type": "choices",
-          "default": [
-            "back",
-            "menu",
-            "captions",
-            "home"
-          ],
-          "values": {
-            "power": "Power",
-            "up": "Up",
-            "down": "Down",
-            "left": "Left",
-            "right": "Right",
-            "ok": "OK",
-            "back": "Back",
-            "home": "Home",
-            "menu": "Menu",
-            "info": "Info",
-            "guide": "Guide",
-            "captions": "Subtitles",
-            "settings": "Settings",
-            "input": "Input",
-            "assistant": "Assistant",
-            "exit": "Exit",
-            "play_pause": "Play or pause",
-            "play": "Play",
-            "pause": "Pause",
-            "stop": "Stop",
-            "rewind": "Rewind",
-            "forward": "Fast forward",
-            "previous": "Previous",
-            "next": "Next",
-            "record": "Record",
-            "volume_up": "Volume up",
-            "volume_down": "Volume down",
-            "mute": "Mute",
-            "channel_up": "Channel up",
-            "channel_down": "Channel down",
-            "a": "A button",
-            "b": "B button",
-            "x": "X button",
-            "y": "Y button",
-            "view": "View",
-            "nexus": "Xbox button"
-          }
-        },
-        {
-          "key": "transport",
-          "label": "Playback keys",
-          "does": "The playback keys, in this order.",
-          "type": "choices",
-          "default": [
-            "rewind",
-            "play_pause",
-            "forward"
-          ],
-          "values": {
-            "power": "Power",
-            "up": "Up",
-            "down": "Down",
-            "left": "Left",
-            "right": "Right",
-            "ok": "OK",
-            "back": "Back",
-            "home": "Home",
-            "menu": "Menu",
-            "info": "Info",
-            "guide": "Guide",
-            "captions": "Subtitles",
-            "settings": "Settings",
-            "input": "Input",
-            "assistant": "Assistant",
-            "exit": "Exit",
-            "play_pause": "Play or pause",
-            "play": "Play",
-            "pause": "Pause",
-            "stop": "Stop",
-            "rewind": "Rewind",
-            "forward": "Fast forward",
-            "previous": "Previous",
-            "next": "Next",
-            "record": "Record",
-            "volume_up": "Volume up",
-            "volume_down": "Volume down",
-            "mute": "Mute",
-            "channel_up": "Channel up",
-            "channel_down": "Channel down",
-            "a": "A button",
-            "b": "B button",
-            "x": "X button",
-            "y": "Y button",
-            "view": "View",
-            "nexus": "Xbox button"
-          }
-        },
-        {
-          "key": "gamepad_tint",
-          "label": "Colours of the buttons",
-          "does": "Letters the controller’s buttons in the console’s colours, or in the card’s ink.",
-          "type": "choice",
-          "default": "console",
-          "values": {
-            "console": "The console’s",
-            "plain": "Plain"
-          }
-        },
-        {
-          "key": "gamepad_keys",
-          "label": "Keys beside the controller buttons",
-          "does": "The keys beside the controller’s A, B, X and Y, three at most, in this order.",
-          "type": "choices",
-          "default": [
-            "view",
-            "nexus",
-            "menu"
-          ],
-          "values": {
-            "power": "Power",
-            "up": "Up",
-            "down": "Down",
-            "left": "Left",
-            "right": "Right",
-            "ok": "OK",
-            "back": "Back",
-            "home": "Home",
-            "menu": "Menu",
-            "info": "Info",
-            "guide": "Guide",
-            "captions": "Subtitles",
-            "settings": "Settings",
-            "input": "Input",
-            "assistant": "Assistant",
-            "exit": "Exit",
-            "play_pause": "Play or pause",
-            "play": "Play",
-            "pause": "Pause",
-            "stop": "Stop",
-            "rewind": "Rewind",
-            "forward": "Fast forward",
-            "previous": "Previous",
-            "next": "Next",
-            "record": "Record",
-            "volume_up": "Volume up",
-            "volume_down": "Volume down",
-            "mute": "Mute",
-            "channel_up": "Channel up",
-            "channel_down": "Channel down",
-            "a": "A button",
-            "b": "B button",
-            "x": "X button",
-            "y": "Y button",
-            "view": "View",
-            "nexus": "Xbox button"
-          }
-        },
-        {
-          "key": "volume",
-          "label": "Volume control",
-          "does": "How the volume is set: a ruler, keys, or − and +.",
-          "helper": "Automatic: the ruler where the device reports a level it can set, keys where not",
-          "type": "choice",
-          "default": "auto",
-          "values": {
-            "auto": "Automatic",
-            "ruler": "Ruler",
-            "keys": "Keys",
-            "stepper": "Stepper"
-          }
-        },
-        {
-          "key": "apps_style",
-          "label": "Apps as",
-          "does": "Draws the apps as rounds with their logos, or as chips.",
-          "type": "choice",
-          "default": "circles",
-          "values": {
-            "circles": "Circles",
-            "chips": "Chips"
-          }
-        },
-        {
-          "key": "apps_tint",
-          "label": "Apps in their colours",
-          "does": "Paints each app in its own colour while it is open, or always.",
-          "type": "choice",
-          "default": "open",
-          "values": {
-            "open": "The open app",
-            "always": "Always"
-          }
-        },
-        {
-          "key": "apps_names",
-          "label": "Names under the apps",
-          "does": "Writes each app’s name under its round, or leaves the rounds alone.",
-          "type": "boolean",
-          "default": true
         },
         {
           "key": "keys",
@@ -8386,6 +8137,148 @@
           }
         },
         {
+          "key": "off_keys",
+          "label": "While the device is off",
+          "does": "Keeps every key alive while the device is off, or only the power key.",
+          "helper": "Every key alive: the integrations that wake on any key do; only power: the rest faded",
+          "type": "choice",
+          "default": "live",
+          "values": {
+            "live": "Live",
+            "power": "Only power"
+          }
+        },
+        {
+          "key": "volume",
+          "label": "Volume control",
+          "does": "How the volume is set: a ruler, keys, or − and +.",
+          "helper": "Automatic: the ruler where the device reports a level it can set, keys where not",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "ruler": "Ruler",
+            "keys": "Keys",
+            "stepper": "Stepper"
+          }
+        },
+        {
+          "key": "transport",
+          "label": "Playback keys",
+          "does": "The playback keys, in this order.",
+          "type": "choices",
+          "default": [
+            "rewind",
+            "play_pause",
+            "forward"
+          ],
+          "values": {
+            "power": "Power",
+            "up": "Up",
+            "down": "Down",
+            "left": "Left",
+            "right": "Right",
+            "ok": "OK",
+            "back": "Back",
+            "home": "Home",
+            "menu": "Menu",
+            "info": "Info",
+            "guide": "Guide",
+            "captions": "Subtitles",
+            "settings": "Settings",
+            "input": "Input",
+            "assistant": "Assistant",
+            "exit": "Exit",
+            "play_pause": "Play or pause",
+            "play": "Play",
+            "pause": "Pause",
+            "stop": "Stop",
+            "rewind": "Rewind",
+            "forward": "Fast forward",
+            "previous": "Previous",
+            "next": "Next",
+            "record": "Record",
+            "volume_up": "Volume up",
+            "volume_down": "Volume down",
+            "mute": "Mute",
+            "channel_up": "Channel up",
+            "channel_down": "Channel down",
+            "a": "A button",
+            "b": "B button",
+            "x": "X button",
+            "y": "Y button",
+            "view": "View",
+            "nexus": "Xbox button"
+          }
+        },
+        {
+          "key": "gamepad_keys",
+          "label": "Keys beside the controller buttons",
+          "does": "The keys beside the controller’s A, B, X and Y, three at most, in this order.",
+          "type": "choices",
+          "default": [
+            "view",
+            "nexus",
+            "menu"
+          ],
+          "values": {
+            "power": "Power",
+            "up": "Up",
+            "down": "Down",
+            "left": "Left",
+            "right": "Right",
+            "ok": "OK",
+            "back": "Back",
+            "home": "Home",
+            "menu": "Menu",
+            "info": "Info",
+            "guide": "Guide",
+            "captions": "Subtitles",
+            "settings": "Settings",
+            "input": "Input",
+            "assistant": "Assistant",
+            "exit": "Exit",
+            "play_pause": "Play or pause",
+            "play": "Play",
+            "pause": "Pause",
+            "stop": "Stop",
+            "rewind": "Rewind",
+            "forward": "Fast forward",
+            "previous": "Previous",
+            "next": "Next",
+            "record": "Record",
+            "volume_up": "Volume up",
+            "volume_down": "Volume down",
+            "mute": "Mute",
+            "channel_up": "Channel up",
+            "channel_down": "Channel down",
+            "a": "A button",
+            "b": "B button",
+            "x": "X button",
+            "y": "Y button",
+            "view": "View",
+            "nexus": "Xbox button"
+          }
+        },
+        {
+          "key": "apps_style",
+          "label": "Apps as",
+          "does": "Draws the apps as rounds with their logos, or as chips.",
+          "type": "choice",
+          "default": "circles",
+          "values": {
+            "circles": "Circles",
+            "chips": "Chips"
+          }
+        },
+        {
+          "key": "apps_names",
+          "label": "Names under the apps",
+          "does": "Writes each app’s name under its round, or leaves the rounds alone.",
+          "type": "boolean",
+          "default": true
+        },
+        {
           "key": "commands",
           "label": "Commands of this device",
           "does": "The command this device takes for a key, where it is not the one Fluvy knows.",
@@ -8398,6 +8291,91 @@
           "does": "An icon of your own for a key, by the key’s name (assistant: mdi:microsoft-xbox).",
           "helper": "A key and the icon it wears, over its own (assistant: mdi:microsoft-xbox)",
           "type": "object"
+        },
+        {
+          "key": "dpad",
+          "label": "D-pad",
+          "does": "Draws the arrow keys round a ring, or in a grid.",
+          "type": "choice",
+          "default": "ring",
+          "values": {
+            "ring": "Ring",
+            "grid": "Grid"
+          }
+        },
+        {
+          "key": "ok_label",
+          "label": "OK key",
+          "does": "Writes \"OK\" on the middle key, or leaves it plain.",
+          "type": "choice",
+          "default": "word",
+          "values": {
+            "word": "With the word",
+            "plain": "Plain"
+          }
+        },
+        {
+          "key": "side_keys",
+          "label": "Keys round the pad",
+          "does": "Where the keys round the pad stand.",
+          "helper": "Automatic: beside the pad where the column holds them, in a row under it where not",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "sides": "Beside the pad",
+            "row": "Row"
+          }
+        },
+        {
+          "key": "nav",
+          "label": "The four keys round the pad",
+          "does": "Which keys stand round the arrow pad, in this order.",
+          "type": "choices",
+          "default": [
+            "back",
+            "menu",
+            "captions",
+            "home"
+          ],
+          "values": {
+            "power": "Power",
+            "up": "Up",
+            "down": "Down",
+            "left": "Left",
+            "right": "Right",
+            "ok": "OK",
+            "back": "Back",
+            "home": "Home",
+            "menu": "Menu",
+            "info": "Info",
+            "guide": "Guide",
+            "captions": "Subtitles",
+            "settings": "Settings",
+            "input": "Input",
+            "assistant": "Assistant",
+            "exit": "Exit",
+            "play_pause": "Play or pause",
+            "play": "Play",
+            "pause": "Pause",
+            "stop": "Stop",
+            "rewind": "Rewind",
+            "forward": "Fast forward",
+            "previous": "Previous",
+            "next": "Next",
+            "record": "Record",
+            "volume_up": "Volume up",
+            "volume_down": "Volume down",
+            "mute": "Mute",
+            "channel_up": "Channel up",
+            "channel_down": "Channel down",
+            "a": "A button",
+            "b": "B button",
+            "x": "X button",
+            "y": "Y button",
+            "view": "View",
+            "nexus": "Xbox button"
+          }
         },
         {
           "key": "tone",
@@ -8491,6 +8469,28 @@
           "values": {
             "dashed": "Dashed",
             "quiet": "As when off"
+          }
+        },
+        {
+          "key": "apps_tint",
+          "label": "Apps in their colours",
+          "does": "Paints each app in its own colour while it is open, or always.",
+          "type": "choice",
+          "default": "open",
+          "values": {
+            "open": "The open app",
+            "always": "Always"
+          }
+        },
+        {
+          "key": "gamepad_tint",
+          "label": "Colours of the buttons",
+          "does": "Letters the controller’s buttons in the console’s colours, or in the card’s ink.",
+          "type": "choice",
+          "default": "console",
+          "values": {
+            "console": "The console’s",
+            "plain": "Plain"
           }
         },
         {
@@ -16156,14 +16156,6 @@
           "type": "entity"
         },
         {
-          "key": "scan",
-          "label": "Find its entities",
-          "does": "Searches the device for the rest of its entities; off, the card reads only those named.",
-          "helper": "Off: only the entities named below",
-          "type": "boolean",
-          "default": true
-        },
-        {
           "key": "name",
           "label": "Name",
           "does": "The name the card shows, in place of the entity’s own.",
@@ -16174,6 +16166,31 @@
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
           "type": "icon"
+        },
+        {
+          "key": "energy",
+          "label": "Energy",
+          "does": "What the car runs on: its battery, its tank, or both; automatic, its tank where it has one and no battery, else its battery.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "electric": "Electric",
+            "fuel": "Fuel",
+            "hybrid": "Plug-in hybrid"
+          }
+        },
+        {
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "full",
+          "values": {
+            "full": "Full",
+            "compact": "Compact",
+            "mini": "Mini"
+          }
         },
         {
           "key": "show_icon",
@@ -16214,90 +16231,6 @@
           "type": "text"
         },
         {
-          "key": "variant",
-          "label": "Style",
-          "does": "The card’s layout.",
-          "type": "choice",
-          "default": "full",
-          "values": {
-            "full": "Full",
-            "compact": "Compact",
-            "mini": "Mini"
-          }
-        },
-        {
-          "key": "sections",
-          "label": "Parts, in order",
-          "does": "The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand.",
-          "type": "choices",
-          "default": [
-            "head",
-            "hero",
-            "controls",
-            "rows"
-          ],
-          "values": {
-            "head": "Head",
-            "image": "Picture",
-            "hero": "Battery",
-            "controls": "Controls",
-            "rows": "Rows",
-            "tyres": "Tyres",
-            "map": "Map",
-            "quick_actions": "Quick actions"
-          }
-        },
-        {
-          "key": "energy",
-          "label": "Energy",
-          "does": "What the car runs on: its battery, its tank, or both; automatic, its tank where it has one and no battery, else its battery.",
-          "type": "choice",
-          "default": "auto",
-          "values": {
-            "auto": "Automatic",
-            "electric": "Electric",
-            "fuel": "Fuel",
-            "hybrid": "Plug-in hybrid"
-          }
-        },
-        {
-          "key": "tank_size",
-          "label": "Tank size",
-          "does": "The tank’s size, so that a car which says only how much is in it shows its level.",
-          "helper": "In the unit of what is in it (L, gal): its level, where the car says only what is in it",
-          "type": "number",
-          "range": "0 to 500"
-        },
-        {
-          "key": "reading_style",
-          "label": "Battery as",
-          "does": "Draws the battery and the tank as a needle on the ruler, a thin bar, a liquid or a ring, the card as tall in each; left out, as set for every reading.",
-          "helper": "Untouched: every reading’s, from Fluvy’s settings",
-          "type": "choice",
-          "default": "house",
-          "values": {
-            "house": "House (Needle)",
-            "needle": "Needle",
-            "bar": "Bar",
-            "liquid": "Liquid",
-            "ring": "Ring"
-          }
-        },
-        {
-          "key": "reading_scale",
-          "label": "Show the scale",
-          "does": "Writes the scale’s figures under the reading; left out, it does.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "animate",
-          "label": "Animate",
-          "does": "Lets the liquid move, its waves and its bubbles while the battery charges; off, it rests on its first frame.",
-          "type": "boolean",
-          "default": true
-        },
-        {
           "key": "image",
           "label": "Picture",
           "does": "A picture of the car: an address, an entity whose picture it is, or the integration’s own.",
@@ -16323,60 +16256,26 @@
           "type": "text"
         },
         {
-          "key": "map",
-          "label": "Map",
-          "does": "A mini map of where the car is, Home Assistant’s own: `auto` for the car’s own tracker, a tracker, or a list of them, the car’s first.",
-          "helper": "Home Assistant’s own map of the trackers you choose, the car’s first",
-          "type": "choices or text",
-          "default_in_words": "none"
-        },
-        {
-          "key": "map_size",
-          "label": "Map size",
-          "does": "The map’s size: a share of the card’s width (50%) or a height (120px); left out, 2:1 across the card.",
-          "helper": "A share of the card’s width, such as 50%, or a height, such as 120px",
-          "type": "text"
-        },
-        {
-          "key": "map_zoom",
-          "label": "Zoom",
-          "does": "How close the map is drawn; left out, as Home Assistant fits its trackers.",
-          "type": "number",
-          "range": "1 to 20"
-        },
-        {
-          "key": "map_theme",
-          "label": "Map colours",
-          "does": "The map’s colours: the card’s own mode, or always light or dark.",
-          "type": "choice",
-          "default": "auto",
+          "key": "sections",
+          "label": "Parts, in order",
+          "does": "The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand.",
+          "type": "choices",
+          "default": [
+            "head",
+            "hero",
+            "controls",
+            "rows"
+          ],
           "values": {
-            "auto": "Automatic",
-            "light": "Light",
-            "dark": "Dark"
+            "head": "Head",
+            "image": "Picture",
+            "hero": "Battery",
+            "controls": "Controls",
+            "rows": "Rows",
+            "tyres": "Tyres",
+            "map": "Map",
+            "quick_actions": "Quick actions"
           }
-        },
-        {
-          "key": "hours_to_show",
-          "label": "Hours of history",
-          "does": "How many hours of the car’s trail its map draws.",
-          "type": "number",
-          "default": 0,
-          "range": "0 to 168"
-        },
-        {
-          "key": "show_address",
-          "label": "Show where it is on the map",
-          "does": "Says where the car is in a pill over the map: its address where its integration gives one, else its place’s name.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "map_interactive",
-          "label": "Pan and zoom the map",
-          "does": "Lets a finger pan and zoom the map; off, it is a still picture whose tap opens the car’s tracker.",
-          "type": "boolean",
-          "default": true
         },
         {
           "key": "show_head",
@@ -16389,20 +16288,6 @@
           "key": "show_hero",
           "label": "Show the battery",
           "does": "Shows the battery or the tank, or a plug-in hybrid’s both.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "show_range",
-          "label": "Show the range",
-          "does": "Shows the range.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "show_limit",
-          "label": "Mark the charge limit",
-          "does": "Marks the charge limit on the battery’s ruler.",
           "type": "boolean",
           "default": true
         },
@@ -16474,6 +16359,28 @@
           }
         },
         {
+          "key": "stale_after",
+          "label": "Say it is not up to date after (min)",
+          "does": "Says when the car last reported, once it has said nothing for this many minutes.",
+          "type": "number",
+          "default": 30,
+          "range": "0 to 1440"
+        },
+        {
+          "key": "show_range",
+          "label": "Show the range",
+          "does": "Shows the range.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "show_limit",
+          "label": "Mark the charge limit",
+          "does": "Marks the charge limit on the battery’s ruler.",
+          "type": "boolean",
+          "default": true
+        },
+        {
           "key": "low_range",
           "label": "Low range under",
           "does": "The range below which the car reads low; left out, a charge of 20 % or less does.",
@@ -16481,12 +16388,12 @@
           "range": "0 to 1000"
         },
         {
-          "key": "stale_after",
-          "label": "Say it is not up to date after (min)",
-          "does": "Says when the car last reported, once it has said nothing for this many minutes.",
+          "key": "tank_size",
+          "label": "Tank size",
+          "does": "The tank’s size, so that a car which says only how much is in it shows its level.",
+          "helper": "In the unit of what is in it (L, gal): its level, where the car says only what is in it",
           "type": "number",
-          "default": 30,
-          "range": "0 to 1440"
+          "range": "0 to 500"
         },
         {
           "key": "range_unit",
@@ -16537,6 +16444,62 @@
             "2": "2",
             "auto": "Automatic"
           }
+        },
+        {
+          "key": "map",
+          "label": "Map",
+          "does": "A mini map of where the car is, Home Assistant’s own: `auto` for the car’s own tracker, a tracker, or a list of them, the car’s first.",
+          "helper": "Home Assistant’s own map of the trackers you choose, the car’s first",
+          "type": "choices or text",
+          "default_in_words": "none"
+        },
+        {
+          "key": "map_size",
+          "label": "Map size",
+          "does": "The map’s size: a share of the card’s width (50%) or a height (120px); left out, 2:1 across the card.",
+          "helper": "A share of the card’s width, such as 50%, or a height, such as 120px",
+          "type": "text"
+        },
+        {
+          "key": "map_zoom",
+          "label": "Zoom",
+          "does": "How close the map is drawn; left out, as Home Assistant fits its trackers.",
+          "type": "number",
+          "range": "1 to 20"
+        },
+        {
+          "key": "map_theme",
+          "label": "Map colours",
+          "does": "The map’s colours: the card’s own mode, or always light or dark.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "light": "Light",
+            "dark": "Dark"
+          }
+        },
+        {
+          "key": "hours_to_show",
+          "label": "Hours of history",
+          "does": "How many hours of the car’s trail its map draws.",
+          "type": "number",
+          "default": 0,
+          "range": "0 to 168"
+        },
+        {
+          "key": "show_address",
+          "label": "Show where it is on the map",
+          "does": "Says where the car is in a pill over the map: its address where its integration gives one, else its place’s name.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "map_interactive",
+          "label": "Pan and zoom the map",
+          "does": "Lets a finger pan and zoom the map; off, it is a still picture whose tap opens the car’s tracker.",
+          "type": "boolean",
+          "default": true
         },
         {
           "key": "tone",
@@ -16633,6 +16596,35 @@
           }
         },
         {
+          "key": "reading_style",
+          "label": "Battery as",
+          "does": "Draws the battery and the tank as a needle on the ruler, a thin bar, a liquid or a ring, the card as tall in each; left out, as set for every reading.",
+          "helper": "Untouched: every reading’s, from Fluvy’s settings",
+          "type": "choice",
+          "default": "house",
+          "values": {
+            "house": "House (Needle)",
+            "needle": "Needle",
+            "bar": "Bar",
+            "liquid": "Liquid",
+            "ring": "Ring"
+          }
+        },
+        {
+          "key": "animate",
+          "label": "Animate",
+          "does": "Lets the liquid move, its waves and its bubbles while the battery charges; off, it rests on its first frame.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "reading_scale",
+          "label": "Show the scale",
+          "does": "Writes the scale’s figures under the reading; left out, it does.",
+          "type": "boolean",
+          "default": true
+        },
+        {
           "key": "tap_action",
           "label": "Tap action",
           "does": "What a tap on the card does.",
@@ -16697,6 +16689,14 @@
           "helper": "A tap waits a moment to tell it from a double tap",
           "type": "action",
           "default": "none"
+        },
+        {
+          "key": "scan",
+          "label": "Find its entities",
+          "does": "Searches the device for the rest of its entities; off, the card reads only those named.",
+          "helper": "Off: only the entities named below",
+          "type": "boolean",
+          "default": true
         }
       ],
       "lists": [

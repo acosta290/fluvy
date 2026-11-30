@@ -12,6 +12,7 @@ import {
   accentField,
   actionField,
   actionFields,
+  appearanceSection,
   boolField,
   choiceField,
   colourFields,
@@ -21,17 +22,19 @@ import {
   entityField,
   fieldRow,
   headFields,
+  headSection,
   iconField,
   listed,
   nameIconFields,
   numberField,
   onlyWhen,
-  optionalActions,
   orderedField,
   ownTextField,
   READING_BASE,
   readingStyleField,
+  sectionField,
   selectField,
+  showsSection,
   textField,
   unitChoices,
 } from '../shared/form.js';
@@ -278,6 +281,31 @@ const draws =
 const partSwitch = (name: string): HaFormSchemaItem =>
   parts.partSwitch(name, name === 'show_tyres');
 
+type When = NonNullable<HaFormSchemaItem['when']>;
+
+/**
+ * What the card answers, in its Interactions section (#179): its own taps where a part of it stands to take them
+ * (`own`), and the battery's tap, hold and double tap (`hero_*`), added as a double tap is, where the battery is drawn
+ * (`heroed`).
+ */
+const answers = (own: When, heroed: When): HaFormSchemaItem => {
+  const section = actionFields({
+    icon: true,
+    parts: [
+      onlyWhen(heroed, actionField('hero_tap_action')),
+      onlyWhen(heroed, actionField('hero_hold_action')),
+      onlyWhen(heroed, doubleTapField('hero_double_tap_action')),
+    ],
+  });
+  const owned = (item: HaFormSchemaItem): HaFormSchemaItem =>
+    item.type === 'optional_actions'
+      ? { ...item, schema: (item.schema ?? []).map(owned) }
+      : item.name.startsWith('hero_')
+        ? item
+        : onlyWhen(own, item);
+  return { ...section, schema: (section.schema ?? []).map(owned) };
+};
+
 export const lists: readonly RowsListSpec[] = [
   {
     key: 'controls',
@@ -358,6 +386,8 @@ export const lists: readonly RowsListSpec[] = [
       schema.name === 'role' ? editorWord('vehicle.editor.role') : undefined,
     picker: rolePicker(),
     schema: [rolePicker(), entityField(undefined, 'entity')],
+    // whether the card searches its device for the rest, over the parts named by hand
+    fields: ['scan'],
   },
 ];
 
@@ -422,6 +452,9 @@ export function getConfigForm(): LovelaceConfigForm {
   const pictured = draws('image');
   const heroed = (data: Readonly<Record<string, unknown>>): boolean =>
     draws('hero')(data) && data['show_hero'] !== false;
+  // the battery drawn as a liquid: beside it whether the liquid moves, beside any other look whether its scale is said
+  const liquid = (data: Readonly<Record<string, unknown>>): boolean =>
+    data['reading_style'] === 'liquid';
   const mapped = draws('map');
   const decimals = ['auto', '0', '1', '2'] as const;
   return {
@@ -433,13 +466,7 @@ export function getConfigForm(): LovelaceConfigForm {
         },
       },
       entityField(undefined, 'entity', false),
-      boolField('scan'),
       nameIconFields(),
-      headFields({ badge: true }),
-      ownTextField('badge'),
-      selectField('variant', VEHICLE_VARIANTS),
-      // the card's parts in an order of its own (#266): the ones it can draw, dragged into order, the rest left out
-      onlyWhen(notMini, parts.field),
       fieldRow(
         choiceField('energy', [
           ['auto', 'option.auto'],
@@ -447,83 +474,103 @@ export function getConfigForm(): LovelaceConfigForm {
           ['fuel', 'vehicle.fuel'],
           ['hybrid', 'vehicle.editor.hybrid'],
         ]),
-        onlyWhen(tanked, numberField('tank_size', 0, 500)),
+        selectField('variant', VEHICLE_VARIANTS),
       ),
-      // the battery's look, a hybrid's two alike, each in the ruler's room (#271): its needle or a bar with its scale
-      // under it or not, a liquid that moves or rests on its first frame (#256), or a ring
-      onlyWhen(
-        (data) => full(data) && heroed(data),
+      headSection(
+        headFields({ badge: true }),
+        // the badge's words of its own, while it shows
+        onlyWhen(({ show_badge }) => show_badge !== false, ownTextField('badge')),
+        // its picture, over the battery or in the head, at a size of its own (#254)
+        onlyWhen(notMini, textField('image')),
         fieldRow(
-          readingStyleField(['liquid', 'ring']),
           onlyWhen(
-            (data) => data['reading_style'] !== 'liquid' && data['reading_style'] !== 'ring',
-            boolField('reading_scale'),
+            (data) => full(data) && hasImage(data),
+            choiceField('image_position', [
+              ['hero', 'vehicle.editor.image_hero'],
+              ['head', 'vehicle.editor.image_head'],
+            ]),
           ),
-          onlyWhen((data) => data['reading_style'] === 'liquid', boolField('animate')),
+          onlyWhen(pictured, textField('image_size')),
         ),
       ),
-      onlyWhen(notMini, textField('image')),
-      onlyWhen(
-        (data) => full(data) && hasImage(data),
-        choiceField('image_position', [
-          ['hero', 'vehicle.editor.image_hero'],
-          ['head', 'vehicle.editor.image_head'],
-        ]),
+      showsSection(
+        // the card's parts in an order of its own (#266): the ones it can draw, dragged into order, the rest left out
+        onlyWhen(notMini, parts.field),
+        onlyWhen(notMini, fieldRow(partSwitch('show_head'), partSwitch('show_hero'))),
+        onlyWhen(notMini, fieldRow(boolField('show_status'), partSwitch('show_controls'))),
+        onlyWhen(full, fieldRow(partSwitch('show_rows'), partSwitch('show_tyres'))),
+        // the tyres' decimals where they are drawn; a low tyre where the tyres or the line can say it
+        fieldRow(
+          onlyWhen(tyred, selectField('tyre_decimals', decimals)),
+          onlyWhen(
+            (data) => tyred(data) || (notMini(data) && data['show_status'] !== false),
+            textField('tyre_low'),
+          ),
+        ),
+        // what the quick actions say of their state, and where (#251, as a room's)
+        fieldRow(...quickFields(notMini)),
+        numberField('stale_after', 0, 1440),
       ),
-      // the picture over the battery at a size of its own (#254)
-      onlyWhen(pictured, textField('image_size')),
+      // the battery and the tank: the range where the battery or the compact card's head says it, the limit where a
+      // battery marks it, a tank's size where one may be drawn, and their figures' units
+      sectionField('vehicle.battery', [
+        fieldRow(
+          onlyWhen(
+            (data) =>
+              heroed(data) || (data['variant'] === 'compact' && data['show_head'] !== false),
+            boolField('show_range'),
+          ),
+          onlyWhen((data) => heroed(data) && charged(data), boolField('show_limit')),
+        ),
+        fieldRow(
+          numberField('low_range', 0, 1000),
+          onlyWhen(tanked, numberField('tank_size', 0, 500)),
+        ),
+        fieldRow(unitField('range_unit', ['km', 'mi']), selectField('range_decimals', decimals)),
+        fieldRow(unitField('power_unit', ['W', 'kW']), selectField('power_decimals', decimals)),
+      ]),
       // a mini map (#266): of the car's own tracker or the ones chosen (a list that holds an entry of Home Assistant's
       // own map is YAML's: the picker holds ids alone); then its size and zoom, its colours and its trail, its pill and
       // whether a finger moves it
-      onlyWhen(
-        (data) => full(data) && listed(data, 'map').every((entry) => typeof entry === 'string'),
-        { ...orderedField('map', [], { custom: true }), helper: 'vehicle.editor.map_helper' },
-      ),
-      onlyWhen(mapped, fieldRow(textField('map_size'), numberField('map_zoom', 1, 20))),
-      onlyWhen(
-        mapped,
-        fieldRow(
-          choiceField('map_theme', [
-            ['auto', 'option.auto'],
-            ['light', 'vehicle.editor.map_light'],
-            ['dark', 'option.dark'],
-          ]),
-          numberField('hours_to_show', 0, 168),
-        ),
-      ),
-      onlyWhen(mapped, fieldRow(boolField('show_address'), boolField('map_interactive'))),
-      onlyWhen(notMini, fieldRow(partSwitch('show_head'), partSwitch('show_hero'))),
-      // the range where the battery or the compact card's head says it; the limit where a battery marks it
-      fieldRow(
+      sectionField('option.map', [
         onlyWhen(
-          (data) => heroed(data) || (data['variant'] === 'compact' && data['show_head'] !== false),
-          boolField('show_range'),
+          (data) => full(data) && listed(data, 'map').every((entry) => typeof entry === 'string'),
+          { ...orderedField('map', [], { custom: true }), helper: 'vehicle.editor.map_helper' },
         ),
-        onlyWhen((data) => heroed(data) && charged(data), boolField('show_limit')),
-      ),
-      onlyWhen(notMini, fieldRow(boolField('show_status'), partSwitch('show_controls'))),
-      onlyWhen(full, fieldRow(partSwitch('show_rows'), partSwitch('show_tyres'))),
-      // the tyres' decimals where they are drawn; a low tyre where the tyres or the line can say it
-      fieldRow(
-        onlyWhen(tyred, selectField('tyre_decimals', decimals)),
+        onlyWhen(mapped, fieldRow(textField('map_size'), numberField('map_zoom', 1, 20))),
         onlyWhen(
-          (data) => tyred(data) || (notMini(data) && data['show_status'] !== false),
-          textField('tyre_low'),
+          mapped,
+          fieldRow(
+            choiceField('map_theme', [
+              ['auto', 'option.auto'],
+              ['light', 'vehicle.editor.map_light'],
+              ['dark', 'option.dark'],
+            ]),
+            numberField('hours_to_show', 0, 168),
+          ),
+        ),
+        onlyWhen(mapped, fieldRow(boolField('show_address'), boolField('map_interactive'))),
+      ]),
+      // the battery's look, a hybrid's two alike, each in the ruler's room (#271): its needle or a bar with its scale
+      // under it or not, a liquid that moves or rests on its first frame (#256), or a ring
+      appearanceSection(
+        ...colourFields(),
+        onlyWhen(
+          (data) => full(data) && heroed(data) && liquid(data),
+          fieldRow(readingStyleField(['liquid', 'ring']), boolField('animate')),
+        ),
+        onlyWhen(
+          (data) => full(data) && heroed(data) && !liquid(data),
+          fieldRow(
+            readingStyleField(['liquid', 'ring']),
+            onlyWhen((data) => data['reading_style'] !== 'ring', boolField('reading_scale')),
+          ),
         ),
       ),
-      // what the quick actions say of their state, and where (#251, as a room's)
-      ...quickFields(notMini),
-      fieldRow(numberField('low_range', 0, 1000), numberField('stale_after', 0, 1440)),
-      fieldRow(unitField('range_unit', ['km', 'mi']), selectField('range_decimals', decimals)),
-      fieldRow(unitField('power_unit', ['W', 'kW']), selectField('power_decimals', decimals)),
-      ...colourFields(),
-      // the card's own: its head's, the strip's, or its picture's where the head is hidden
-      onlyWhen(
-        (data) => !notMini(data) || draws('head')(data) || pictured(data),
-        actionFields({ icon: true }),
-      ),
-      onlyWhen(heroed, fieldRow(actionField('hero_tap_action'), actionField('hero_hold_action'))),
-      onlyWhen(heroed, optionalActions(doubleTapField('hero_double_tap_action'))),
+      // the card's own: its head's, the strip's, or its picture's where the head is hidden; the battery's
+      answers((data) => !notMini(data) || draws('head')(data) || pictured(data), heroed),
+      // drawn in the roles' section
+      boolField('scan'),
     ],
     ...editorLabels(
       s,

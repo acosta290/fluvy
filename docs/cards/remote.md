@@ -43,16 +43,25 @@ remote: remote.rm_tv
 volume_entity: media_player.rm_receiver
 # name:
 # icon:
+variant: full
 show_icon: auto
 name_lines: 1
-variant: full
-off_keys: live
 groups:
   - source
   - dpad
   - transport
   - volume
   - apps
+off_keys: live
+volume: auto
+transport:
+  - rewind
+  - play_pause
+  - forward
+apps_style: circles
+apps_names: true
+# commands:
+# icons:
 dpad: ring
 ok_label: word
 side_keys: auto
@@ -61,16 +70,6 @@ nav:
   - menu
   - captions
   - home
-transport:
-  - rewind
-  - play_pause
-  - forward
-volume: auto
-apps_style: circles
-apps_tint: open
-apps_names: true
-# commands:
-# icons:
 # tone:
 # color:
 # card_color:
@@ -79,6 +78,7 @@ apps_names: true
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
+apps_tint: open
 # tap_action:
 #   action: more-info
 # hold_action:
@@ -104,33 +104,38 @@ apps_names: true
 | `name` |  | The name the card shows, in place of the entity’s own. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `full` | The card’s layout. `full` · `compact` · `pad` · `row`. |
-| `off_keys` | `live` | Keeps every key alive while the device is off, or only the power key. `live` · `power` (Only power). |
+| [`apps`](#apps) |  | The apps the remote opens, as rounds or chips. A list: [its items](#apps). |
+| [`custom`](#custom) |  | Keys of your own, each a command the device takes or any action. A list: [its items](#custom). |
+| **What it shows** |  |  |
 | `groups` | `source`, `dpad`, `transport`, `volume`, `apps` | The groups of keys the remote shows, in this order. Any of `source` · `dpad` (Direction pad) · `transport` (Playback) · `volume` · `channel` · `apps` · `custom` · `gamepad` (Controller buttons). |
+| `keys` | `back`, `home`, `play_pause`, `volume_down`, `volume_up` | The keys the compact remote shows in its row, in this order. Any of `power` · `up` · `down` · `left` · `right` · `ok` · `back` · `home` · `menu` · `info` · `guide` · `captions` (Subtitles) · `settings` · `input` · `assistant` · `exit` · `play_pause` (Play or pause) · `play` · `pause` · `stop` · `rewind` · `forward` (Fast forward) · `previous` · `next` · `record` · `volume_up` · `volume_down` · `mute` · `channel_up` · `channel_down` · `a` · `b` · `x` · `y` · `view` · `nexus` (Xbox button). |
+| `controls` | `back`, `home`, `power` | The rounds of the row layout, in this order. Any of `power` · `up` · `down` · `left` · `right` · `ok` · `back` · `home` · `menu` · `info` · `guide` · `captions` (Subtitles) · `settings` · `input` · `assistant` · `exit` · `play_pause` (Play or pause) · `play` · `pause` · `stop` · `rewind` · `forward` (Fast forward) · `previous` · `next` · `record` · `volume_up` · `volume_down` · `mute` · `channel_up` · `channel_down` · `a` · `b` · `x` · `y` · `view` · `nexus` (Xbox button). |
+| `off_keys` | `live` | Keeps every key alive while the device is off, or only the power key. `live` · `power` (Only power). |
+| `volume` | `auto` | How the volume is set: a ruler, keys, or − and +. `auto` · `ruler` · `keys` · `stepper`. |
+| `transport` | `rewind`, `play_pause`, `forward` | The playback keys, in this order. Any of `power` · `up` · `down` · `left` · `right` · `ok` · `back` · `home` · `menu` · `info` · `guide` · `captions` (Subtitles) · `settings` · `input` · `assistant` · `exit` · `play_pause` (Play or pause) · `play` · `pause` · `stop` · `rewind` · `forward` (Fast forward) · `previous` · `next` · `record` · `volume_up` · `volume_down` · `mute` · `channel_up` · `channel_down` · `a` · `b` · `x` · `y` · `view` · `nexus` (Xbox button). |
+| `gamepad_keys` | `view`, `nexus`, `menu` | The keys beside the controller’s A, B, X and Y, three at most, in this order. Any of `power` · `up` · `down` · `left` · `right` · `ok` · `back` · `home` · `menu` · `info` · `guide` · `captions` (Subtitles) · `settings` · `input` · `assistant` · `exit` · `play_pause` (Play or pause) · `play` · `pause` · `stop` · `rewind` · `forward` (Fast forward) · `previous` · `next` · `record` · `volume_up` · `volume_down` · `mute` · `channel_up` · `channel_down` · `a` · `b` · `x` · `y` · `view` · `nexus` (Xbox button). |
+| `apps_style` | `circles` | Draws the apps as rounds with their logos, or as chips. `circles` · `chips`. |
+| `apps_names` | `true` | Writes each app’s name under its round, or leaves the rounds alone. |
+| `commands` |  | The command this device takes for a key, where it is not the one Fluvy knows. |
+| `icons` |  | An icon of your own for a key, by the key’s name (assistant: mdi:microsoft-xbox). |
+| **Direction pad** |  |  |
 | `dpad` | `ring` | Draws the arrow keys round a ring, or in a grid. `ring` · `grid`. |
 | `ok_label` | `word` | Writes "OK" on the middle key, or leaves it plain. `word` (With the word) · `plain`. |
 | `side_keys` | `auto` | Where the keys round the pad stand. `auto` · `sides` (Beside the pad) · `row`. |
 | `nav` | `back`, `menu`, `captions`, `home` | Which keys stand round the arrow pad, in this order. Any of `power` · `up` · `down` · `left` · `right` · `ok` · `back` · `home` · `menu` · `info` · `guide` · `captions` (Subtitles) · `settings` · `input` · `assistant` · `exit` · `play_pause` (Play or pause) · `play` · `pause` · `stop` · `rewind` · `forward` (Fast forward) · `previous` · `next` · `record` · `volume_up` · `volume_down` · `mute` · `channel_up` · `channel_down` · `a` · `b` · `x` · `y` · `view` · `nexus` (Xbox button). |
-| `transport` | `rewind`, `play_pause`, `forward` | The playback keys, in this order. Any of `power` · `up` · `down` · `left` · `right` · `ok` · `back` · `home` · `menu` · `info` · `guide` · `captions` (Subtitles) · `settings` · `input` · `assistant` · `exit` · `play_pause` (Play or pause) · `play` · `pause` · `stop` · `rewind` · `forward` (Fast forward) · `previous` · `next` · `record` · `volume_up` · `volume_down` · `mute` · `channel_up` · `channel_down` · `a` · `b` · `x` · `y` · `view` · `nexus` (Xbox button). |
-| `gamepad_tint` | `console` | Letters the controller’s buttons in the console’s colours, or in the card’s ink. `console` (The console’s) · `plain`. |
-| `gamepad_keys` | `view`, `nexus`, `menu` | The keys beside the controller’s A, B, X and Y, three at most, in this order. Any of `power` · `up` · `down` · `left` · `right` · `ok` · `back` · `home` · `menu` · `info` · `guide` · `captions` (Subtitles) · `settings` · `input` · `assistant` · `exit` · `play_pause` (Play or pause) · `play` · `pause` · `stop` · `rewind` · `forward` (Fast forward) · `previous` · `next` · `record` · `volume_up` · `volume_down` · `mute` · `channel_up` · `channel_down` · `a` · `b` · `x` · `y` · `view` · `nexus` (Xbox button). |
-| `volume` | `auto` | How the volume is set: a ruler, keys, or − and +. `auto` · `ruler` · `keys` · `stepper`. |
-| `apps_style` | `circles` | Draws the apps as rounds with their logos, or as chips. `circles` · `chips`. |
+| **Appearance** |  |  |
 | `apps_tint` | `open` | Paints each app in its own colour while it is open, or always. `open` (The open app) · `always`. |
-| `apps_names` | `true` | Writes each app’s name under its round, or leaves the rounds alone. |
-| `keys` | `back`, `home`, `play_pause`, `volume_down`, `volume_up` | The keys the compact remote shows in its row, in this order. Any of `power` · `up` · `down` · `left` · `right` · `ok` · `back` · `home` · `menu` · `info` · `guide` · `captions` (Subtitles) · `settings` · `input` · `assistant` · `exit` · `play_pause` (Play or pause) · `play` · `pause` · `stop` · `rewind` · `forward` (Fast forward) · `previous` · `next` · `record` · `volume_up` · `volume_down` · `mute` · `channel_up` · `channel_down` · `a` · `b` · `x` · `y` · `view` · `nexus` (Xbox button). |
-| `controls` | `back`, `home`, `power` | The rounds of the row layout, in this order. Any of `power` · `up` · `down` · `left` · `right` · `ok` · `back` · `home` · `menu` · `info` · `guide` · `captions` (Subtitles) · `settings` · `input` · `assistant` · `exit` · `play_pause` (Play or pause) · `play` · `pause` · `stop` · `rewind` · `forward` (Fast forward) · `previous` · `next` · `record` · `volume_up` · `volume_down` · `mute` · `channel_up` · `channel_down` · `a` · `b` · `x` · `y` · `view` · `nexus` (Xbox button). |
-| `commands` |  | The command this device takes for a key, where it is not the one Fluvy knows. |
-| `icons` |  | An icon of your own for a key, by the key’s name (assistant: mdi:microsoft-xbox). |
-| [`apps`](#apps) |  | The apps the remote opens, as rounds or chips. A list: [its items](#apps). |
-| [`custom`](#custom) |  | Keys of your own, each a command the device takes or any action. A list: [its items](#custom). |
+| `gamepad_tint` | `console` | Letters the controller’s buttons in the console’s colours, or in the card’s ink. `console` (The console’s) · `plain`. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

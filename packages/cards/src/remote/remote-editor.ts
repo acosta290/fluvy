@@ -16,6 +16,7 @@ import { configKeys } from '../shared/config.js';
 import {
   accentField,
   actionFields,
+  appearanceSection,
   boolField,
   choiceField,
   colourFields,
@@ -28,8 +29,11 @@ import {
   nameIconFields,
   onlyWhen,
   orderedField,
+  sectionField,
   selectField,
   headFields,
+  headSection,
+  showsSection,
   textField,
 } from '../shared/form.js';
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
@@ -212,86 +216,102 @@ export function getConfigForm(): LovelaceConfigForm {
         entityField(['media_player'], 'volume_entity', false),
       ),
       nameIconFields(),
-      headFields(),
-      fieldRow(
-        choiceField('variant', [
-          ['full', 'option.full'],
-          ['compact', 'option.compact'],
-          ['pad', 'remote.option.pad'],
-          ['row', 'option.row'],
-        ]),
-        choiceField('off_keys', [
-          ['live', 'option.live'],
-          ['power', 'remote.option.power'],
-        ]),
-      ),
-      onlyWhen(
-        full,
-        orderedField(
-          'groups',
-          REMOTE_GROUPS.map((group) => ({
-            value: group,
-            label: editorWord(`remote.group.${group}`),
-          })),
+      choiceField('variant', [
+        ['full', 'option.full'],
+        ['compact', 'option.compact'],
+        ['pad', 'remote.option.pad'],
+        ['row', 'option.row'],
+      ]),
+      headSection(headFields()),
+      // its groups in their order, or the keys a compact card or a row draws; what its keys do while the device is
+      // off; then each group's own
+      showsSection(
+        onlyWhen(
+          full,
+          orderedField(
+            'groups',
+            REMOTE_GROUPS.map((group) => ({
+              value: group,
+              label: editorWord(`remote.group.${group}`),
+            })),
+          ),
         ),
-      ),
-      onlyWhen(
-        draws('dpad'),
+        onlyWhen(compact, orderedField('keys', keyOptions())),
+        onlyWhen(row, orderedField('controls', keyOptions())),
         fieldRow(
-          selectField('dpad', DPADS),
-          choiceField('ok_label', [
-            ['word', 'remote.option.word'],
-            ['plain', 'option.plain'],
+          choiceField('off_keys', [
+            ['live', 'option.live'],
+            ['power', 'remote.option.power'],
+          ]),
+          onlyWhen(
+            draws('volume'),
+            choiceField('volume', [
+              ['auto', 'option.auto'],
+              ['ruler', 'option.ruler'],
+              ['keys', 'remote.option.keys'],
+              ['stepper', 'remote.option.stepper'],
+            ]),
+          ),
+        ),
+        onlyWhen(draws('transport'), orderedField('transport', keyOptions())),
+        onlyWhen(draws('gamepad'), orderedField('gamepad_keys', keyOptions())),
+        onlyWhen(
+          draws('apps'),
+          fieldRow(
+            choiceField('apps_style', [
+              ['circles', 'remote.option.circles'],
+              ['chips', 'option.chips'],
+            ]),
+            onlyWhen(circles, boolField('apps_names')),
+          ),
+        ),
+        // a key's command for this device, and its icon, over the table's: edited as YAML (Home Assistant's object
+        // field)
+        { name: 'commands', selector: { object: {} } },
+        { name: 'icons', selector: { object: {} } },
+      ),
+      // the pad, the full card's or the pad's alone: its shape and its OK, the keys round it, its four keys
+      sectionField('remote.group.dpad', [
+        onlyWhen(
+          draws('dpad'),
+          fieldRow(
+            selectField('dpad', DPADS),
+            choiceField('ok_label', [
+              ['word', 'remote.option.word'],
+              ['plain', 'option.plain'],
+            ]),
+          ),
+        ),
+        onlyWhen(
+          ring,
+          choiceField('side_keys', [
+            ['auto', 'option.auto'],
+            ['sides', 'remote.option.sides'],
+            ['row', 'option.row'],
           ]),
         ),
-      ),
-      onlyWhen(
-        ring,
-        choiceField('side_keys', [
-          ['auto', 'option.auto'],
-          ['sides', 'remote.option.sides'],
-          ['row', 'option.row'],
-        ]),
-      ),
-      onlyWhen(draws('dpad'), orderedField('nav', keyOptions())),
-      onlyWhen(draws('transport'), orderedField('transport', keyOptions())),
-      onlyWhen(
-        draws('gamepad'),
-        choiceField('gamepad_tint', [
-          ['console', 'remote.option.console'],
-          ['plain', 'option.plain'],
-        ]),
-      ),
-      onlyWhen(draws('gamepad'), orderedField('gamepad_keys', keyOptions())),
-      onlyWhen(
-        draws('volume'),
-        choiceField('volume', [
-          ['auto', 'option.auto'],
-          ['ruler', 'option.ruler'],
-          ['keys', 'remote.option.keys'],
-          ['stepper', 'remote.option.stepper'],
-        ]),
-      ),
-      onlyWhen(
-        draws('apps'),
+        onlyWhen(draws('dpad'), orderedField('nav', keyOptions())),
+      ]),
+      // the apps' colours, and the controller buttons'
+      appearanceSection(
+        ...colourFields(),
         fieldRow(
-          choiceField('apps_style', [
-            ['circles', 'remote.option.circles'],
-            ['chips', 'option.chips'],
-          ]),
-          choiceField('apps_tint', [
-            ['open', 'remote.option.open'],
-            ['always', 'option.always'],
-          ]),
+          onlyWhen(
+            draws('apps'),
+            choiceField('apps_tint', [
+              ['open', 'remote.option.open'],
+              ['always', 'option.always'],
+            ]),
+          ),
+          onlyWhen(
+            draws('gamepad'),
+            choiceField('gamepad_tint', [
+              ['console', 'remote.option.console'],
+              ['plain', 'option.plain'],
+            ]),
+          ),
         ),
       ),
-      onlyWhen(circles, boolField('apps_names')),
-      onlyWhen(compact, orderedField('keys', keyOptions())),
-      onlyWhen(row, orderedField('controls', keyOptions())),
-      // a key's command for this device, and its icon, over the table's: edited as YAML (Home Assistant's object field)
-      { name: 'commands', selector: { object: {} } },
-      { name: 'icons', selector: { object: {} } },
-      ...colourFields(),
       actionFields({ icon: true }),
     ],
     ...editorLabels(s, {

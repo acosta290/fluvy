@@ -36,40 +36,37 @@ The picture above, on the demo house: put your own entities in place of its.
 type: custom:fluvy-vehicle-card
 device: d-niro
 # entity:
-scan: true
 # name:
 # icon:
+energy: hybrid
+variant: full
 show_icon: auto
 show_badge: true
 name_lines: 1
 # badge:
-variant: full
+# image:
 # sections:
 #   - head
 #   - hero
 #   - controls
 #   - rows
-energy: hybrid
-# tank_size:
-reading_style: liquid
-# animate: true
-# image:
-# map:
 show_head: true
 show_hero: true
-show_range: true
-show_limit: true
 show_status: true
 show_controls: true
 show_rows: true
 show_tyres: false
 # tyre_low:
-# low_range:
 stale_after: 30
+show_range: true
+show_limit: true
+# low_range:
+# tank_size:
 range_unit: auto
 range_decimals: auto
 power_unit: auto
 power_decimals: auto
+# map:
 # tone:
 # color:
 # card_color:
@@ -78,6 +75,8 @@ power_decimals: auto
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
+reading_style: liquid
+# animate: true
 # tap_action:
 #   action: more-info
 # hold_action:
@@ -94,6 +93,7 @@ power_decimals: auto
 # hero_hold_action:
 # hero_double_tap_action:
 #   action: none
+scan: true
 # controls:
 # rows:
 # quick_actions:
@@ -106,31 +106,24 @@ power_decimals: auto
 | --- | --- | --- |
 | `device` |  | The device the card reads: every entity it has is found on it. |
 | `entity` |  | An entity of the car, where its device is not named: the device is found from it. |
-| `scan` | `true` | Searches the device for the rest of its entities; off, the card reads only those named. |
 | `name` |  | The name the card shows, in place of the entity’s own. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
-| `badge` |  | Words, an entity’s state or a template of your own in the head’s badge, in place of what the car is doing. |
-| `variant` | `full` | The card’s layout. `full` · `compact` · `mini`. |
-| `sections` | `head`, `hero`, `controls`, `rows` | The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand. Any of `head` · `image` (Picture) · `hero` (Battery) · `controls` · `rows` · `tyres` · `map` · `quick_actions`. |
 | `energy` | `auto` | What the car runs on: its battery, its tank, or both; automatic, its tank where it has one and no battery, else its battery. `auto` · `electric` · `fuel` · `hybrid` (Plug-in hybrid). |
-| `tank_size` |  | The tank’s size, so that a car which says only how much is in it shows its level. 0 to 500. |
-| `reading_style` | `house` | Draws the battery and the tank as a needle on the ruler, a thin bar, a liquid or a ring, the card as tall in each; left out, as set for every reading. `house` · `needle` · `bar` · `liquid` · `ring`. |
-| `reading_scale` | `true` | Writes the scale’s figures under the reading; left out, it does. |
-| `animate` | `true` | Lets the liquid move, its waves and its bubbles while the battery charges; off, it rests on its first frame. |
+| `variant` | `full` | The card’s layout. `full` · `compact` · `mini`. |
+| `scan` | `true` | Searches the device for the rest of its entities; off, the card reads only those named. |
+| [`controls`](#controls) |  | The car’s controls, each a round that acts on it, and entities of your own among them. A list: [its items](#controls). |
+| [`rows`](#rows) |  | The rows of readings under the battery or the tank, in this order. A list: [its items](#rows). |
+| [`quick_actions`](#quick_actions) |  | Small rounds at the card’s foot, each an entity with its own icon, colour and actions: a sensor, a door, a script. A list: [its items](#quick_actions). |
+| [`roles`](#roles) |  | Entities named by hand for a part the card does not find on the device, or should read otherwise. A list: [its items](#roles). |
+| **Head** |  |  |
+| `badge` |  | Words, an entity’s state or a template of your own in the head’s badge, in place of what the car is doing. |
 | `image` |  | A picture of the car: an address, an entity whose picture it is, or the integration’s own. |
 | `image_position` | `hero` | Where the car’s picture stands: over its battery or its tank, or in the head. `hero` (Over the battery) · `head` (The head). |
 | `image_size` |  | The picture’s size over the battery: a share of the card’s width (50%) or a height (120px), the card’s height following it. |
-| `map` | none | A mini map of where the car is, Home Assistant’s own: `auto` for the car’s own tracker, a tracker, or a list of them, the car’s first. A list. |
-| `map_size` |  | The map’s size: a share of the card’s width (50%) or a height (120px); left out, 2:1 across the card. |
-| `map_zoom` |  | How close the map is drawn; left out, as Home Assistant fits its trackers. 1 to 20. |
-| `map_theme` | `auto` | The map’s colours: the card’s own mode, or always light or dark. `auto` · `light` · `dark`. |
-| `hours_to_show` | `0` | How many hours of the car’s trail its map draws. 0 to 168. |
-| `show_address` | `true` | Says where the car is in a pill over the map: its address where its integration gives one, else its place’s name. |
-| `map_interactive` | `true` | Lets a finger pan and zoom the map; off, it is a still picture whose tap opens the car’s tracker. |
+| **What it shows** |  |  |
+| `sections` | `head`, `hero`, `controls`, `rows` | The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand. Any of `head` · `image` (Picture) · `hero` (Battery) · `controls` · `rows` · `tyres` · `map` · `quick_actions`. |
 | `show_head` | `true` | Shows the head: the car, its name, where it is and what it is doing. |
 | `show_hero` | `true` | Shows the battery or the tank, or a plug-in hybrid’s both. |
-| `show_range` | `true` | Shows the range. |
-| `show_limit` | `true` | Marks the charge limit on the battery’s ruler. |
 | `show_status` | `true` | Shows the line under the battery or the tank: when it is full, why it is not charging, a low range. |
 | `show_controls` | `true` | Shows the buttons. |
 | `show_rows` | `true` | Shows the rows under the main control. |
@@ -139,28 +132,43 @@ power_decimals: auto
 | `tyre_low` |  | The pressure under which a tyre is low, in the tyres’ unit: a number, an entity or a template; a low tyre is marked and said on the line. |
 | `show_quick_states` | `false` | Shows every quick action’s state in its round, unless the action says otherwise. |
 | `quick_state_position` | `under` | Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider. `under` · `beside`. |
-| `low_range` |  | The range below which the car reads low; left out, a charge of 20 % or less does. 0 to 1000. |
 | `stale_after` | `30` | Says when the car last reported, once it has said nothing for this many minutes. 0 to 1440. |
+| **Battery** |  |  |
+| `show_range` | `true` | Shows the range. |
+| `show_limit` | `true` | Marks the charge limit on the battery’s ruler. |
+| `low_range` |  | The range below which the car reads low; left out, a charge of 20 % or less does. 0 to 1000. |
+| `tank_size` |  | The tank’s size, so that a car which says only how much is in it shows its level. 0 to 500. |
 | `range_unit` | `auto` | The unit the range is written in. `auto` · `km` · `mi`. |
 | `range_decimals` | `auto` | How many decimals the range has. `auto` · `0` · `1` · `2`. |
 | `power_unit` | `auto` | The unit the charging power is written in. `auto` · `W` · `kW`. |
 | `power_decimals` | `auto` | How many decimals the charging power has. `auto` · `0` · `1` · `2`. |
+| **Map** |  |  |
+| `map` | none | A mini map of where the car is, Home Assistant’s own: `auto` for the car’s own tracker, a tracker, or a list of them, the car’s first. A list. |
+| `map_size` |  | The map’s size: a share of the card’s width (50%) or a height (120px); left out, 2:1 across the card. |
+| `map_zoom` |  | How close the map is drawn; left out, as Home Assistant fits its trackers. 1 to 20. |
+| `map_theme` | `auto` | The map’s colours: the card’s own mode, or always light or dark. `auto` · `light` · `dark`. |
+| `hours_to_show` | `0` | How many hours of the car’s trail its map draws. 0 to 168. |
+| `show_address` | `true` | Says where the car is in a pill over the map: its address where its integration gives one, else its place’s name. |
+| `map_interactive` | `true` | Lets a finger pan and zoom the map; off, it is a still picture whose tap opens the car’s tracker. |
+| **Appearance** |  |  |
+| `reading_style` | `house` | Draws the battery and the tank as a needle on the ruler, a thin bar, a liquid or a ring, the card as tall in each; left out, as set for every reading. `house` · `needle` · `bar` · `liquid` · `ring`. |
+| `animate` | `true` | Lets the liquid move, its waves and its bubbles while the battery charges; off, it rests on its first frame. |
+| `reading_scale` | `true` | Writes the scale’s figures under the reading; left out, it does. |
+| **Interactions** |  |  |
 | `hero_tap_action` | the card’s own | What a tap on the battery or the tank does. |
 | `hero_hold_action` | the card’s own | What a long press on the battery or the tank does. |
 | `hero_double_tap_action` | `none` | What two taps on the battery or the tank do. |
-| [`controls`](#controls) |  | The car’s controls, each a round that acts on it, and entities of your own among them. A list: [its items](#controls). |
-| [`rows`](#rows) |  | The rows of readings under the battery or the tank, in this order. A list: [its items](#rows). |
-| [`quick_actions`](#quick_actions) |  | Small rounds at the card’s foot, each an entity with its own icon, colour and actions: a sensor, a door, a script. A list: [its items](#quick_actions). |
-| [`roles`](#roles) |  | Entities named by hand for a part the card does not find on the device, or should read otherwise. A list: [its items](#roles). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `show_badge` | `true` | Shows the badge at the end of the head, such as the card’s state or a count. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

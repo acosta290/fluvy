@@ -591,5 +591,18 @@ export const sheet: SheetSpec = {
       title: 'No remote',
       cards: [{ type: REMOTE, entity: 'media_player.rm_roku' }],
     },
+    // the editor (1.27): its identity, then its head, what it shows, its pad, its look and what it answers
+    {
+      title: 'The editor · a television, in its sections',
+      // the "Edit card" dialog's width; Home Assistant's form, not a card of ours to measure
+      width: 560,
+      measure: false,
+      cards: [
+        {
+          type: 'custom:pg-editor-card',
+          card: { type: REMOTE, entity: 'media_player.rm_tv', remote: 'remote.rm_tv' },
+        },
+      ],
+    },
   ],
 };

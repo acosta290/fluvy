@@ -1625,5 +1625,13 @@ export const sheet: SheetSpec = {
         card('d-niro', { energy: 'hybrid', cols: 4 }),
       ],
     },
+    // the editor (1.27): its identity, then its head, what it shows, its battery, its map, its look and what it answers
+    {
+      title: 'The editor · a car, in its sections',
+      // the "Edit card" dialog's width; Home Assistant's form, not a card of ours to measure
+      width: 560,
+      measure: false,
+      cards: [{ type: 'custom:pg-editor-card', card: card('d-model-y', { map: 'auto' }) }],
+    },
   ],
 };
