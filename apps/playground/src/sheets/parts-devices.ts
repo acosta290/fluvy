@@ -11,7 +11,8 @@ import type { FrameSpec, SheetSpec } from '../scenes.js';
  * landing's brightness first, folded while it is off; the lounge's speaker, its sources over its transport, and its
  * hero; the bathroom's humidity, its trend first, and the bedroom's liquid over its reading — each with keys of the
  * house's own and the rounds that go with it; the same cards as they always stood, their keys and rounds added; the
- * compact ones in half a section and in a 211 column, every one out of reach at its size, and a 266 column.
+ * compact ones in half a section and in a 211 column, every one out of reach at its size, and a 266 column; and four of
+ * their editors in the house's sections (1.27).
  */
 
 // their chunks land after the page has drawn: the sheet defines the cards from their modules
@@ -158,6 +159,17 @@ const frame = (title: string, card: Record<string, unknown>, width?: number): Fr
   title,
   ...(width ? { width } : {}),
   cards: [card as FrameSpec['cards'][number]],
+});
+
+/**
+ * A card's editor, as Home Assistant's "Edit card" dialog holds it: its form at the dialog's width, every section open,
+ * not a card to measure.
+ */
+const editor = (title: string, card: Record<string, unknown>): FrameSpec => ({
+  title,
+  width: 560,
+  measure: false,
+  cards: [{ type: 'custom:pg-editor-card', card } as FrameSpec['cards'][number]],
 });
 
 const frames: FrameSpec[] = [
@@ -316,6 +328,11 @@ const frames: FrameSpec[] = [
     { ...BLIND_CARD, sections: ['head', 'position', 'controls', 'buttons', 'quick_actions'] },
     266,
   ),
+  // the editors (1.27): each in the house's sections, as Home Assistant's "Edit card" dialog holds it
+  editor('The editor · the kitchen’s pendant', LIGHT_CARD),
+  editor('The editor · the bedroom’s fan, its presets among its parts', FAN_CARD),
+  editor('The editor · the living room’s thermostat', THERMOSTAT_CARD),
+  editor('The editor · the lounge’s blind', BLIND_CARD),
 ];
 
 /** A colour bulb, on in `rgb` (`hs`, as Home Assistant reports it beside it) at `level` %. */
