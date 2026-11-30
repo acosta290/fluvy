@@ -189,6 +189,8 @@ tiles:
   - number.dishwasher_start_delay
 ```
 
+![Four heating presets a row, each its value between its − and +, in light, and in dark large tiles ending their head with the two keys over their slider](../images/1.27/tile-stepper.webp)
+
 - Each step is the entity's own, shown at once and sent once the taps stop; a half held down repeats, and out of reach
   both are disabled. The tile's own tap, its hold and its height stay as they were.
 - One a row, the value stands between − and +, every tile's pill one width; where the row is too narrow for a long

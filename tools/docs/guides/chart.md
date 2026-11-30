@@ -129,6 +129,8 @@ y_min: 30
 y_max: 100
 ```
 
+![Four bathrooms' humidity, each on a scale of its own where a still room fills its chart as a shower does, then on one scale of 30 to 100 %, in dark](../images/1.27/chart-range.webp)
+
 `thresholds` are written in the first series' unit and colour the series written in it
 ([thresholds](../customising.md#thresholds)); the chart style and its fine keys are the sensor card's
 ([charts](../customising.md#charts)).

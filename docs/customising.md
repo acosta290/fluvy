@@ -314,6 +314,8 @@ tap_action:
         navigation_path: /media-browser/media_player.family_room_speaker
 ```
 
+![A speaker's sheet with Browse media and Browse Spotify under its controls, and in dark a floor lamp's with a Scenes button](images/1.27/sheet-buttons.webp)
+
 The buttons fill the width of the sheet, as many to a row as hold their names whole.
 
 A card of your own opens the same, by the house's choice: Fluvy's sheet where it has one, else Home Assistant's
