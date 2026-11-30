@@ -172,6 +172,8 @@ grid_options:
   rows: 5 # 344 px, level with the clock beside it in five rows too
 ```
 
+![Electricity, a ceiling light and the front door, each set to four rows in a section, their heads level and each composing its room, in light and in dark](images/1.27/height.webp)
+
 ![A row of two voltage gauges beside the house's electricity in a section: ragged as before, then level with stretch, the flow's diagram in the middle of the room under its head, in light and in dark](images/1.27/stretch.webp)
 
 ## Details sheets
