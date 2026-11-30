@@ -20,6 +20,7 @@ import { iconOf } from '../shared/domain.js';
 
 import {
   actionFields,
+  appearanceSection,
   colourFields,
   editorLabels,
   entityField,
@@ -31,6 +32,8 @@ import {
   rowsList,
   selectField,
   headFields,
+  headSection,
+  showsSection,
 } from '../shared/form.js';
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { configKeys, ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
@@ -133,18 +136,20 @@ export class FluvyCameraCard extends RowsCard<CameraCardConfig> {
       schema: [
         entityField(['camera']),
         nameIconFields(),
-        headFields(),
-        ownTextField('subtitle'),
-        fieldRow(
-          selectField('camera_view', ['auto', 'live']),
-          numberField('refresh', 0.5, 300, 0.5),
+        headSection(headFields(), ownTextField('subtitle')),
+        // its picture, still or live, its shape, and the rows under it
+        showsSection(
+          fieldRow(
+            selectField('camera_view', ['auto', 'live']),
+            numberField('refresh', 0.5, 300, 0.5),
+          ),
+          fieldRow(
+            selectField('aspect_ratio', CAMERA_RATIOS, { custom: true }),
+            selectField('fit_mode', ['cover', 'contain']),
+          ),
+          ...rowsFields(),
         ),
-        fieldRow(
-          selectField('aspect_ratio', CAMERA_RATIOS, { custom: true }),
-          selectField('fit_mode', ['cover', 'contain']),
-        ),
-        ...rowsFields(),
-        ...colourFields(),
+        appearanceSection(...colourFields()),
         actionFields({ icon: true }),
       ],
       ...editorLabels(s, { refresh: 'refresh' }, {}),

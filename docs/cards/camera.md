@@ -73,22 +73,26 @@ rows:
 | `entity` | **required** | The entity the card is about: what it shows, and what its controls act on. A `camera`. |
 | `name` |  | The name the card shows, in place of the entity’s own. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
+| [`rows`](#rows) |  | Rows of other entities under the picture, such as what the camera detects. A list: [its items](#rows). |
+| **Head** |  |  |
 | `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| **What it shows** |  |  |
 | `camera_view` | `auto` | Shows still pictures that refresh by themselves, or Home Assistant’s live stream. `auto` · `live`. |
 | `refresh` |  | How often a still picture is taken again, in seconds. 0.5 to 300, in steps of 0.5. |
 | `aspect_ratio` | `16:9` | The picture’s shape, so that the card keeps its height before the picture arrives. `16:9` · `4:3` · `3:2` · `1:1` · `2:1` · `21:9` · `native` (The camera’s own), or your own. |
 | `fit_mode` | `cover` | Fills the shape and crops the picture, or shows the whole picture inside it. `cover` (Fill (crop)) · `contain` (Whole picture). |
 | `show_rows` | `true` | Shows the rows under the main control. |
 | `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
-| [`rows`](#rows) |  | Rows of other entities under the picture, such as what the camera detects. A list: [its items](#rows). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

@@ -6568,16 +6568,22 @@
           "type": "text"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title.",
-          "type": "text"
-        },
-        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
           "type": "icon"
+        },
+        {
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "rows",
+          "values": {
+            "rows": "Rows",
+            "compact": "Compact",
+            "tiles": "Tiles"
+          }
         },
         {
           "key": "show_head",
@@ -6611,6 +6617,65 @@
           }
         },
         {
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title.",
+          "type": "text"
+        },
+        {
+          "key": "show_count",
+          "label": "Show how many are on",
+          "does": "Says on the head’s line how many items there are.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "max_rows",
+          "label": "Rows at most",
+          "does": "How many rows the card has room for.",
+          "type": "number",
+          "default": 5,
+          "range": "1 to 20"
+        },
+        {
+          "key": "show_image",
+          "label": "Show pictures",
+          "does": "Shows each item’s picture in its circle.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "show_columns",
+          "label": "Show the column headings",
+          "does": "Draws the values’ names over their columns, as a table’s headings.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "item_tap",
+          "label": "Tap on an item",
+          "does": "What a tap on an item does: open its sheet, or nothing.",
+          "type": "choice",
+          "default": "sheet",
+          "values": {
+            "sheet": "Opens its details",
+            "none": "None"
+          }
+        },
+        {
+          "key": "empty_text",
+          "label": "Text when empty",
+          "does": "What the card says while it has nothing to show.",
+          "type": "text"
+        },
+        {
+          "key": "hide_empty",
+          "label": "Hide when empty",
+          "does": "Hides the whole card while it has nothing to show.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "attribute",
           "label": "Attribute",
           "does": "The attribute of the sensor that holds the list of items.",
@@ -6633,6 +6698,13 @@
             "none": "None",
             "flights": "Flights"
           }
+        },
+        {
+          "key": "items_template",
+          "label": "Items template",
+          "does": "Makes the list from a template, so that any sensor can be a list of items.",
+          "helper": "A template that gives the list, in place of the attribute",
+          "type": "text"
         },
         {
           "key": "item_name",
@@ -6684,20 +6756,6 @@
           "type": "text"
         },
         {
-          "key": "show_columns",
-          "label": "Show the column headings",
-          "does": "Draws the values’ names over their columns, as a table’s headings.",
-          "type": "boolean",
-          "default": false
-        },
-        {
-          "key": "items_template",
-          "label": "Items template",
-          "does": "Makes the list from a template, so that any sensor can be a list of items.",
-          "helper": "A template that gives the list, in place of the attribute",
-          "type": "text"
-        },
-        {
           "key": "sort",
           "label": "Sort by",
           "does": "Sorts the items by one of their fields.",
@@ -6713,51 +6771,6 @@
           "values": {
             "ascending": "Ascending",
             "descending": "Descending"
-          }
-        },
-        {
-          "key": "variant",
-          "label": "Style",
-          "does": "The card’s layout.",
-          "type": "choice",
-          "default": "rows",
-          "values": {
-            "rows": "Rows",
-            "compact": "Compact",
-            "tiles": "Tiles"
-          }
-        },
-        {
-          "key": "max_rows",
-          "label": "Rows at most",
-          "does": "How many rows the card has room for.",
-          "type": "number",
-          "default": 5,
-          "range": "1 to 20"
-        },
-        {
-          "key": "show_count",
-          "label": "Show how many are on",
-          "does": "Says on the head’s line how many items there are.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "show_image",
-          "label": "Show pictures",
-          "does": "Shows each item’s picture in its circle.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "item_tap",
-          "label": "Tap on an item",
-          "does": "What a tap on an item does: open its sheet, or nothing.",
-          "type": "choice",
-          "default": "sheet",
-          "values": {
-            "sheet": "Opens its details",
-            "none": "None"
           }
         },
         {
@@ -6853,19 +6866,6 @@
             "dashed": "Dashed",
             "quiet": "As when off"
           }
-        },
-        {
-          "key": "empty_text",
-          "label": "Text when empty",
-          "does": "What the card says while it has nothing to show.",
-          "type": "text"
-        },
-        {
-          "key": "hide_empty",
-          "label": "Hide when empty",
-          "does": "Hides the whole card while it has nothing to show.",
-          "type": "boolean",
-          "default": false
         },
         {
           "key": "tap_action",
@@ -13475,15 +13475,15 @@
       },
       "keys": [
         {
+          "key": "area",
+          "label": "Area",
+          "does": "Limits the card to the entities of this area.",
+          "type": "area"
+        },
+        {
           "key": "title",
           "label": "Title",
           "does": "The title at the top of the card.",
-          "type": "text"
-        },
-        {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
           "type": "text"
         },
         {
@@ -13491,49 +13491,6 @@
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
           "type": "icon"
-        },
-        {
-          "key": "show_icon",
-          "label": "Show the icon",
-          "does": "Shows the icon, hides it, or lets the card decide.",
-          "type": "choice",
-          "default": "auto",
-          "values": {
-            "auto": "Automatic",
-            "always": "Always",
-            "never": "Never"
-          }
-        },
-        {
-          "key": "name_lines",
-          "label": "Lines for the name",
-          "does": "Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line.",
-          "type": "choice",
-          "default": "1",
-          "values": {
-            "0": "0",
-            "1": "1",
-            "2": "2"
-          }
-        },
-        {
-          "key": "area",
-          "label": "Area",
-          "does": "Limits the card to the entities of this area.",
-          "type": "area"
-        },
-        {
-          "key": "names",
-          "label": "Names",
-          "does": "How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s.",
-          "helper": "Where no name of its own is set",
-          "type": "choice",
-          "default": "full",
-          "values": {
-            "full": "Full name",
-            "entity": "Entity name",
-            "device": "Device name"
-          }
         },
         {
           "key": "variant",
@@ -13562,6 +13519,49 @@
           }
         },
         {
+          "key": "show_icon",
+          "label": "Show the icon",
+          "does": "Shows the icon, hides it, or lets the card decide.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "always": "Always",
+            "never": "Never"
+          }
+        },
+        {
+          "key": "name_lines",
+          "label": "Lines for the name",
+          "does": "Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line.",
+          "type": "choice",
+          "default": "1",
+          "values": {
+            "0": "0",
+            "1": "1",
+            "2": "2"
+          }
+        },
+        {
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
+        },
+        {
+          "key": "names",
+          "label": "Names",
+          "does": "How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s.",
+          "helper": "Where no name of its own is set",
+          "type": "choice",
+          "default": "full",
+          "values": {
+            "full": "Full name",
+            "entity": "Entity name",
+            "device": "Device name"
+          }
+        },
+        {
           "key": "camera_view",
           "label": "Picture",
           "does": "Shows still pictures that refresh by themselves, or Home Assistant’s live stream.",
@@ -13573,20 +13573,20 @@
           }
         },
         {
-          "key": "max_live",
-          "label": "Live at once",
-          "does": "How many cameras stream at once; the rest show stills.",
-          "type": "number",
-          "default": 4,
-          "range": "0 to 12"
-        },
-        {
           "key": "refresh",
           "label": "Seconds between images",
           "does": "How often a still picture is taken again, in seconds.",
           "type": "number",
           "default": 10,
           "range": "0.5 to 300, in steps of 0.5"
+        },
+        {
+          "key": "max_live",
+          "label": "Live at once",
+          "does": "How many cameras stream at once; the rest show stills.",
+          "type": "number",
+          "default": 4,
+          "range": "0 to 12"
         },
         {
           "key": "aspect_ratio",
@@ -13648,6 +13648,19 @@
           "does": "Shows the button that opens it full screen.",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "empty_text",
+          "label": "Text when empty",
+          "does": "What the card says while it has nothing to show.",
+          "type": "text"
+        },
+        {
+          "key": "hide_empty",
+          "label": "Hide when empty",
+          "does": "Hides the whole card while it has nothing to show.",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "tone",
@@ -13742,19 +13755,6 @@
             "dashed": "Dashed",
             "quiet": "As when off"
           }
-        },
-        {
-          "key": "empty_text",
-          "label": "Text when empty",
-          "does": "What the card says while it has nothing to show.",
-          "type": "text"
-        },
-        {
-          "key": "hide_empty",
-          "label": "Hide when empty",
-          "does": "Hides the whole card while it has nothing to show.",
-          "type": "boolean",
-          "default": false
         },
         {
           "key": "tap_action",
@@ -14050,6 +14050,18 @@
           "type": "icon"
         },
         {
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "full",
+          "values": {
+            "full": "Full",
+            "compact": "Compact",
+            "row": "Row"
+          }
+        },
+        {
           "key": "show_icon",
           "label": "Show the icon",
           "does": "Shows the icon, hides it, or lets the card decide.",
@@ -14081,37 +14093,18 @@
           }
         },
         {
-          "key": "variant",
-          "label": "Style",
-          "does": "The card’s layout.",
-          "type": "choice",
-          "default": "full",
-          "values": {
-            "full": "Full",
-            "compact": "Compact",
-            "row": "Row"
-          }
+          "key": "show_filament",
+          "label": "Show the filament",
+          "does": "Shows the filament unit’s trays, the one in use marked.",
+          "type": "boolean",
+          "default": true
         },
         {
-          "key": "readouts",
-          "label": "Readouts (up to six)",
-          "does": "The readouts the card shows, up to six, in this order.",
-          "type": "choices",
-          "default": [
-            "nozzle",
-            "bed",
-            "chamber",
-            "layer"
-          ],
-          "values": {
-            "nozzle": "Nozzle",
-            "bed": "Bed",
-            "chamber": "Chamber",
-            "layer": "Layer",
-            "speed": "Speed",
-            "filament": "Filament",
-            "elapsed": "Elapsed"
-          }
+          "key": "show_controls",
+          "label": "Show the buttons",
+          "does": "Shows the pause, stop and light buttons.",
+          "type": "boolean",
+          "default": true
         },
         {
           "key": "show_image",
@@ -14134,24 +14127,13 @@
         },
         {
           "key": "camera_view",
-          "label": "Picture",
+          "label": "Camera",
           "does": "Shows still pictures that refresh by themselves, or Home Assistant’s live stream.",
           "type": "choice",
           "default": "auto",
           "values": {
             "auto": "Automatic",
             "live": "Live"
-          }
-        },
-        {
-          "key": "fit_mode",
-          "label": "Fit",
-          "does": "Fills the shape and crops the picture, or shows the whole picture inside it.",
-          "type": "choice",
-          "default": "cover",
-          "values": {
-            "cover": "Fill (crop)",
-            "contain": "Whole picture"
           }
         },
         {
@@ -14171,18 +14153,36 @@
           }
         },
         {
-          "key": "show_filament",
-          "label": "Show the filament",
-          "does": "Shows the filament unit’s trays, the one in use marked.",
-          "type": "boolean",
-          "default": true
+          "key": "fit_mode",
+          "label": "Fit",
+          "does": "Fills the shape and crops the picture, or shows the whole picture inside it.",
+          "type": "choice",
+          "default": "cover",
+          "values": {
+            "cover": "Fill (crop)",
+            "contain": "Whole picture"
+          }
         },
         {
-          "key": "show_controls",
-          "label": "Show the buttons",
-          "does": "Shows the pause, stop and light buttons.",
-          "type": "boolean",
-          "default": true
+          "key": "readouts",
+          "label": "Readouts (up to six)",
+          "does": "The readouts the card shows, up to six, in this order.",
+          "type": "choices",
+          "default": [
+            "nozzle",
+            "bed",
+            "chamber",
+            "layer"
+          ],
+          "values": {
+            "nozzle": "Nozzle",
+            "bed": "Bed",
+            "chamber": "Chamber",
+            "layer": "Layer",
+            "speed": "Speed",
+            "filament": "Filament",
+            "elapsed": "Elapsed"
+          }
         },
         {
           "key": "tone",
@@ -15677,16 +15677,23 @@
           "type": "text"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "type": "text"
-        },
-        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
           "type": "icon"
+        },
+        {
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "rows",
+          "values": {
+            "rows": "Rows",
+            "compact": "Compact",
+            "tiles": "Tiles",
+            "cards": "Whole cards"
+          }
         },
         {
           "key": "show_head",
@@ -15720,16 +15727,39 @@
           }
         },
         {
-          "key": "variant",
-          "label": "Style",
-          "does": "The card’s layout.",
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
+        },
+        {
+          "key": "show_count",
+          "label": "Show how many are on",
+          "does": "Says on the head’s line how many run, are done and rest.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "show",
+          "label": "Show",
+          "does": "Shows every appliance, or only those running, waiting or done.",
           "type": "choice",
-          "default": "rows",
+          "default": "all",
           "values": {
-            "rows": "Rows",
-            "compact": "Compact",
-            "tiles": "Tiles",
-            "cards": "Whole cards"
+            "all": "All",
+            "active": "Only the busy ones"
+          }
+        },
+        {
+          "key": "sort",
+          "label": "Order",
+          "does": "Orders them by what they are doing, by name, or as listed.",
+          "type": "choice",
+          "default": "state",
+          "values": {
+            "state": "By what it does",
+            "name": "Name",
+            "none": "As listed"
           }
         },
         {
@@ -15785,34 +15815,10 @@
           }
         },
         {
-          "key": "show",
-          "label": "Show",
-          "does": "Shows every appliance, or only those running, waiting or done.",
-          "type": "choice",
-          "default": "all",
-          "values": {
-            "all": "All",
-            "active": "Only the busy ones"
-          }
-        },
-        {
-          "key": "sort",
-          "label": "Order",
-          "does": "Orders them by what they are doing, by name, or as listed.",
-          "type": "choice",
-          "default": "state",
-          "values": {
-            "state": "By what it does",
-            "name": "Name",
-            "none": "As listed"
-          }
-        },
-        {
-          "key": "show_count",
-          "label": "Show how many are on",
-          "does": "Says on the head’s line how many run, are done and rest.",
-          "type": "boolean",
-          "default": true
+          "key": "empty_text",
+          "label": "Text when empty",
+          "does": "What the card says while it has nothing to show.",
+          "type": "text"
         },
         {
           "key": "hide_empty",
@@ -15820,12 +15826,6 @@
           "does": "Hides the whole card while it has nothing to show.",
           "type": "boolean",
           "default": false
-        },
-        {
-          "key": "empty_text",
-          "label": "Text when empty",
-          "does": "What the card says while it has nothing to show.",
-          "type": "text"
         },
         {
           "key": "tone",
@@ -20021,10 +20021,10 @@
           "type": "text"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "type": "text"
+          "key": "icon",
+          "label": "Icon",
+          "does": "The card’s icon, in place of the entity’s own.",
+          "type": "icon"
         },
         {
           "key": "variant",
@@ -20053,12 +20053,6 @@
             "4": "4",
             "auto": "Automatic"
           }
-        },
-        {
-          "key": "icon",
-          "label": "Icon",
-          "does": "The card’s icon, in place of the entity’s own.",
-          "type": "icon"
         },
         {
           "key": "show_head",
@@ -20090,6 +20084,12 @@
             "1": "1",
             "2": "2"
           }
+        },
+        {
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
         },
         {
           "key": "show_count",
@@ -20131,6 +20131,13 @@
           }
         },
         {
+          "key": "max_alerts",
+          "label": "At most",
+          "does": "The most alerts shown at once; the rest fold into a \"+N\".",
+          "type": "number",
+          "range": "1 to 30"
+        },
+        {
           "key": "rotate",
           "label": "Seconds per alert",
           "does": "How many seconds the banner shows an alert before it turns to the next.",
@@ -20150,13 +20157,6 @@
             "house": "The whole house",
             "off": "Off"
           }
-        },
-        {
-          "key": "max_alerts",
-          "label": "At most",
-          "does": "The most alerts shown at once; the rest fold into a \"+N\".",
-          "type": "number",
-          "range": "1 to 30"
         },
         {
           "key": "empty_text",
@@ -26707,12 +26707,6 @@
           "type": "text"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "type": "text"
-        },
-        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
@@ -26753,6 +26747,24 @@
             "1": "1",
             "2": "2"
           }
+        },
+        {
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
+        },
+        {
+          "key": "entities",
+          "label": "Entities",
+          "does": "The automations the card lists; left out, every one of the house.",
+          "type": "entities (automation)"
+        },
+        {
+          "key": "area",
+          "label": "Area",
+          "does": "Limits the card to the automations of this area.",
+          "type": "area"
         },
         {
           "key": "show",
@@ -26819,18 +26831,6 @@
           "type": "number",
           "default": 6,
           "range": "1 or more"
-        },
-        {
-          "key": "entities",
-          "label": "Entities",
-          "does": "The automations the card lists; left out, every one of the house.",
-          "type": "entities (automation)"
-        },
-        {
-          "key": "area",
-          "label": "Area",
-          "does": "Limits the card to the automations of this area.",
-          "type": "area"
         },
         {
           "key": "workday",

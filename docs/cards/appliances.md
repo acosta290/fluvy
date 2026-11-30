@@ -45,18 +45,18 @@ The picture above, on the demo house: put your own entities in place of its.
 ```yaml
 type: custom:fluvy-appliances-card
 # title:
-# subtitle:
 # icon:
+variant: rows
 show_head: true
 show_icon: auto
 name_lines: 1
-variant: rows
-max_rows: 6
+# subtitle:
+show_count: true
 show: all
 sort: state
-show_count: true
-hide_empty: false
+max_rows: 6
 # empty_text:
+hide_empty: false
 # tone:
 # color:
 # card_color:
@@ -93,28 +93,32 @@ appliances:
 | Option | Default | What it does |
 | --- | --- | --- |
 | `title` |  | The title at the top of the card. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
-| `show_head` | `true` | Shows the head; off, the card is its list alone, its name still read aloud. |
 | `variant` | `rows` | The card’s layout. `rows` · `compact` · `tiles` · `cards` (Whole cards). |
+| [`appliances`](#appliances) |  | The appliances the card lists; left out, every one of the house. A list: [its items](#appliances). |
+| **Head** |  |  |
+| `show_head` | `true` | Shows the head; off, the card is its list alone, its name still read aloud. |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| `show_count` | `true` | Says on the head’s line how many run, are done and rest. |
+| **What it shows** |  |  |
+| `show` | `all` | Shows every appliance, or only those running, waiting or done. `all` · `active` (Only the busy ones). |
+| `sort` | `state` | Orders them by what they are doing, by name, or as listed. `state` (By what it does) · `name` · `none` (As listed). |
 | `max_rows` | `6` | How many rows the card shows before a "more" row takes the rest. 1 to 30. |
 | `picture` | `art` | The picture each appliance shows: its drawing, its icon, or none. `art` (Picture) · `icon` · `none`. |
 | `picture_min` | `auto` | The smallest the picture becomes before a long name is shortened. `auto` · `32` (Small) · `44` (Medium) · `64` (Large). |
 | `confirm` | each appliance’s own | The actions every appliance asks about before it runs them. Any of `start` · `resume` · `pause` · `stop` · `off` (Switch off) · `feed` · `clean` · `level`. |
-| `show` | `all` | Shows every appliance, or only those running, waiting or done. `all` · `active` (Only the busy ones). |
-| `sort` | `state` | Orders them by what they are doing, by name, or as listed. `state` (By what it does) · `name` · `none` (As listed). |
-| `show_count` | `true` | Says on the head’s line how many run, are done and rest. |
-| `hide_empty` | `false` | Hides the whole card while it has nothing to show. |
 | `empty_text` |  | What the card says while it has nothing to show. |
-| [`appliances`](#appliances) |  | The appliances the card lists; left out, every one of the house. A list: [its items](#appliances). |
+| `hide_empty` | `false` | Hides the whole card while it has nothing to show. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

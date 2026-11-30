@@ -40,19 +40,11 @@ The picture above, on the demo house: put your own entities in place of its.
 ```yaml
 type: custom:fluvy-automations-card
 # title:
-# subtitle:
 # icon:
 variant: rows
 show_icon: auto
 name_lines: 1
-show: all
-sort: name
-show_add: true
-show_switch: true
-show_last: true
-show_next: true
-show_filters: false
-max_rows: 6
+# subtitle:
 entities:
   - automation.blinds
   - automation.good_morning
@@ -62,6 +54,14 @@ entities:
   - automation.vacation_lights
   - automation.weekend_heating
 # area:
+show: all
+sort: name
+show_add: true
+show_switch: true
+show_last: true
+show_next: true
+show_filters: false
+max_rows: 6
 # workday:
 time_step: 5
 domains:
@@ -101,9 +101,14 @@ domains:
 | Option | Default | What it does |
 | --- | --- | --- |
 | `title` |  | The title at the top of the card. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `rows` | The card’s layout. `rows` · `compact` · `tiles`. |
+| [`targets`](#targets) |  | Only these entities may be the target of a new schedule. A list: [its items](#targets). |
+| **Head** |  |  |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| **What it shows** |  |  |
+| `entities` |  | The automations the card lists; left out, every one of the house. A list of `automation` entities. |
+| `area` |  | Limits the card to the automations of this area. |
 | `show` | `all` | Lists every automation, or only Fluvy’s schedules. `all` · `schedules`. |
 | `sort` | `name` | Orders the automations by name, by the next run, or by the last. `name` · `next` (The next event) · `last`. |
 | `show_add` | `true` | Shows the + button that adds one. |
@@ -112,20 +117,20 @@ domains:
 | `show_next` | `true` | Says when each automation next runs. |
 | `show_filters` | `false` | Shows the All · Schedules · On chips under the head. |
 | `max_rows` | `6` | How many rows the card shows before a "more" row takes the rest. 1 or more. |
-| `entities` |  | The automations the card lists; left out, every one of the house. A list of `automation` entities. |
-| `area` |  | Limits the card to the automations of this area. |
+| **Schedules** |  |  |
 | `workday` |  | The house’s workday sensor, for schedules that run on working days. A `binary_sensor`. |
 | `time_step` | `5` | How many minutes the time arrows of a schedule move by. 1 to 60. |
 | `domains` | `light`, `switch`, `input_boolean`, `fan`, `cover`, `climate`, `scene`, `script` | The kinds of entity a new schedule can switch. Any of `light` · `switch` · `input_boolean` (Toggles) · `fan` · `cover` · `climate` · `scene` · `script` · `valve` · `media_player` (Players). |
-| [`targets`](#targets) |  | Only these entities may be the target of a new schedule. A list: [its items](#targets). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

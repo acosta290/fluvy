@@ -44,6 +44,7 @@ import { iconOf } from '../shared/domain.js';
 import {
   accentField,
   actionFields,
+  appearanceSection,
   boolField,
   colourFields,
   editorLabels,
@@ -60,7 +61,9 @@ import {
   onlyWhen,
   selectField,
   headFields,
-  titleFields,
+  headSection,
+  showsSection,
+  textField,
   toneField,
 } from '../shared/form.js';
 import { EMPTY_KEYS, hideEmpty, itemsOf, listOf, type EmptyList } from '../shared/lists.js';
@@ -404,13 +407,9 @@ export class FluvyCamerasCard extends Card<CamerasCardConfig> {
     const variant = (data: Readonly<Record<string, unknown>>): unknown => data['variant'];
     return {
       schema: [
-        titleFields(),
-        iconField(),
-        headFields(),
+        // the cameras it lists, else its area's
         { name: 'area', selector: { area: {} } },
-        entitiesField('entities', ['camera']),
-        // the cameras' names, the list's or the area's
-        onlyWhen(holdsDevice('cameras', 'entities', 'camera'), namesField()),
+        fieldRow(textField('title'), iconField()),
         fieldRow(
           selectField('variant', ['grid', 'list', 'compact']),
           onlyWhen(
@@ -418,8 +417,16 @@ export class FluvyCamerasCard extends Card<CamerasCardConfig> {
             selectField('columns', ['auto', '1', '2', '3', '4']),
           ),
         ),
-        fieldRow(
-          selectField('camera_view', ['auto', 'live']),
+        entitiesField('entities', ['camera']),
+        headSection(headFields(), textField('subtitle')),
+        showsSection(
+          // the cameras' names, the list's or the area's
+          onlyWhen(holdsDevice('cameras', 'entities', 'camera'), namesField()),
+          // their pictures, still or live, and their shape
+          fieldRow(
+            selectField('camera_view', ['auto', 'live']),
+            numberField('refresh', 0.5, 300, 0.5),
+          ),
           // how many stream at once, only where some do: the card's own, or a camera's
           onlyWhen(
             (data) =>
@@ -429,34 +436,34 @@ export class FluvyCamerasCard extends Card<CamerasCardConfig> {
               ),
             numberField('max_live', 0, 12),
           ),
-        ),
-        numberField('refresh', 0.5, 300, 0.5),
-        onlyWhen(
-          (data) => variant(data) !== 'list',
-          fieldRow(
-            selectField('aspect_ratio', CAMERA_RATIOS, { custom: true }),
-            selectField('fit_mode', ['cover', 'contain']),
-          ),
-        ),
-        onlyWhen(
-          (data) => variant(data) !== 'compact',
-          fieldRow(
-            boolField('show_status'),
-            onlyWhen(
-              (data) => data['show_status'] !== false,
-              selectField('status', ['auto', 'motion', 'state', 'none']),
+          onlyWhen(
+            (data) => variant(data) !== 'list',
+            fieldRow(
+              selectField('aspect_ratio', CAMERA_RATIOS, { custom: true }),
+              selectField('fit_mode', ['cover', 'contain']),
             ),
           ),
-        ),
-        fieldRow(
-          boolField('show_live'),
+          // what each picture says over it
           onlyWhen(
-            (data) => variant(data) !== 'list' && variant(data) !== 'compact',
-            boolField('show_fullscreen'),
+            (data) => variant(data) !== 'compact',
+            fieldRow(
+              boolField('show_status'),
+              onlyWhen(
+                (data) => data['show_status'] !== false,
+                selectField('status', ['auto', 'motion', 'state', 'none']),
+              ),
+            ),
           ),
+          fieldRow(
+            boolField('show_live'),
+            onlyWhen(
+              (data) => variant(data) !== 'list' && variant(data) !== 'compact',
+              boolField('show_fullscreen'),
+            ),
+          ),
+          emptyFields(),
         ),
-        ...colourFields(),
-        emptyFields(),
+        appearanceSection(...colourFields()),
         // a card of many: its head goes only where its tap says; its hold is its round's
         actionFields({ icon: true, many: true }),
       ],

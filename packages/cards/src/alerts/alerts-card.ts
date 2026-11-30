@@ -43,6 +43,7 @@ import { ACTIONS_BASE, Card, type BaseKey, type HeadConfig, type Press } from '.
 import { configKeys } from '../shared/config.js';
 import {
   actionFields,
+  appearanceSection,
   boolField,
   choiceField,
   colourFields,
@@ -52,7 +53,9 @@ import {
   numberField,
   selectField,
   headFields,
-  titleFields,
+  headSection,
+  showsSection,
+  textField,
 } from '../shared/form.js';
 import { EMPTY_KEYS, type EmptyList } from '../shared/lists.js';
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
@@ -350,7 +353,7 @@ export class FluvyAlertsCard extends Card<AlertsCardConfig> {
   static override getConfigForm(): LovelaceConfigForm {
     return {
       schema: [
-        titleFields(),
+        fieldRow(textField('title'), iconField()),
         fieldRow(
           choiceField('variant', [
             ['tiles', 'option.tiles'],
@@ -361,28 +364,35 @@ export class FluvyAlertsCard extends Card<AlertsCardConfig> {
           ]),
           selectField('columns', ['1', '2', '3', '4', 'auto']),
         ),
-        iconField(),
-        headFields({ head: ({ variant }) => variant === 'rows' }),
-        fieldRow(boolField('show_count'), boolField('show_culprit')),
-        fieldRow(boolField('show_duration'), boolField('compact')),
-        fieldRow(
-          choiceField('order', [
-            ['severity', 'alerts.o_severity'],
-            ['config', 'alerts.o_config'],
-          ]),
-          numberField('rotate', 0, 60),
+        // the rows' head
+        headSection(
+          headFields({ head: ({ variant }) => variant === 'rows' }),
+          textField('subtitle'),
         ),
-        fieldRow(
-          choiceField('snooze', [
-            ['user', 'alerts.o_person'],
-            ['device', 'alerts.o_this_device'],
-            ['house', 'alerts.o_house'],
-            ['off', 'option.off'],
-          ]),
-          numberField('max_alerts', 1, 30),
+        showsSection(
+          fieldRow(boolField('show_count'), boolField('show_culprit')),
+          fieldRow(boolField('show_duration'), boolField('compact')),
+          // in what order, and how many before the rest folds into the overview
+          fieldRow(
+            choiceField('order', [
+              ['severity', 'alerts.o_severity'],
+              ['config', 'alerts.o_config'],
+            ]),
+            numberField('max_alerts', 1, 30),
+          ),
+          // how often the banner turns, and where a snooze is kept
+          fieldRow(
+            numberField('rotate', 0, 60),
+            choiceField('snooze', [
+              ['user', 'alerts.o_person'],
+              ['device', 'alerts.o_this_device'],
+              ['house', 'alerts.o_house'],
+              ['off', 'option.off'],
+            ]),
+          ),
+          emptyFields(),
         ),
-        emptyFields(),
-        ...colourFields(),
+        appearanceSection(...colourFields()),
         // the overview of every alert where none is chosen
         actionFields({ tap: null, hold: null }),
       ],

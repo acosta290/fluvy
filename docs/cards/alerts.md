@@ -58,19 +58,19 @@ The picture above, on the demo house: put your own entities in place of its.
 ```yaml
 type: custom:fluvy-alerts-card
 # title:
-# subtitle:
+# icon:
 variant: tiles
 columns: 2
-# icon:
 show_icon: auto
+# subtitle:
 show_count: true
 show_culprit: true
 show_duration: true
 compact: false
 order: severity
+# max_alerts:
 rotate: 6
 snooze: user
-# max_alerts:
 # empty_text:
 hide_empty: true
 # tone:
@@ -114,30 +114,34 @@ alerts:
 | Option | Default | What it does |
 | --- | --- | --- |
 | `title` |  | The title at the top of the card. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `tiles` | The card’s layout. `tiles` · `mini` · `chips` · `rows` · `banner`. |
 | `columns` | `2` | How many tiles stand in a row. `1` · `2` · `3` · `4` · `auto`. |
-| `icon` |  | The card’s icon, in place of the entity’s own. |
+| [`alerts`](#alerts) |  | The alerts, each a ready-made one or your own, by what it matches. A list: [its items](#alerts). |
+| **Head** |  |  |
 | `show_head` | `true` | Shows the head; off, the card is its list alone, its name still read aloud. |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| **What it shows** |  |  |
 | `show_count` | `true` | Shows how many each alert matches. |
 | `show_culprit` | `true` | Names what each alert is about ("Hall sensor, Porch +1"). |
 | `show_duration` | `true` | Says how long each alert has held ("Front door · 6 min"). |
 | `compact` | `false` | Draws shorter rows that leave out who is at fault. |
 | `order` | `severity` | Orders the alerts by severity, or as they are listed. `severity` (By severity) · `config` (As listed). |
+| `max_alerts` |  | The most alerts shown at once; the rest fold into a "+N". 1 to 30. |
 | `rotate` | `6` | How many seconds the banner shows an alert before it turns to the next. 0 to 60. |
 | `snooze` | `user` | Where snoozed alerts are remembered: each person’s, this device’s, the house’s, or nowhere. `user` (Each person) · `device` (This device) · `house` (The whole house) · `off`. |
-| `max_alerts` |  | The most alerts shown at once; the rest fold into a "+N". 1 to 30. |
 | `empty_text` |  | What the card says while it has nothing to show. |
 | `hide_empty` | `true` | Hides the whole card while it has nothing to show. |
-| [`alerts`](#alerts) |  | The alerts, each a ready-made one or your own, by what it matches. A list: [its items](#alerts). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

@@ -37,20 +37,20 @@ The picture above, on the demo house: put your own entities in place of its.
 
 ```yaml
 type: custom:fluvy-cameras-card
-title: Outside
-# subtitle:
-# icon:
-show_icon: auto
-name_lines: 1
 # area:
+title: Outside
+# icon:
+variant: grid
+columns: auto
 cameras:
   - camera.cm_driveway
   - camera.cm_garden
   - camera.cm_terrace
   - camera.cm_garage
+show_icon: auto
+name_lines: 1
+# subtitle:
 names: full
-variant: grid
-columns: auto
 camera_view: auto
 refresh: 10
 aspect_ratio: '16:9'
@@ -59,6 +59,8 @@ show_status: true
 status: auto
 show_live: true
 show_fullscreen: true
+# empty_text:
+hide_empty: false
 # tone:
 # color:
 # card_color:
@@ -67,8 +69,6 @@ show_fullscreen: true
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
-# empty_text:
-hide_empty: false
 # tap_action:
 #   action: none
 # hold_action:
@@ -87,16 +87,19 @@ hide_empty: false
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| `title` |  | The title at the top of the card. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
-| `icon` |  | The card’s icon, in place of the entity’s own. |
 | `area` |  | Limits the card to the entities of this area. |
-| `names` | `full` | How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
+| `title` |  | The title at the top of the card. |
+| `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `grid` | The card’s layout. `grid` · `list` · `compact`. |
 | `columns` | `auto` | How many pictures stand in a row. `auto` · `1` · `2` · `3` · `4`. |
+| [`cameras`](#cameras) |  | The cameras, in the order they are drawn. A list: [its items](#cameras). |
+| **Head** |  |  |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| **What it shows** |  |  |
+| `names` | `full` | How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
 | `camera_view` | `auto` | Shows still pictures that refresh by themselves, or Home Assistant’s live stream. `auto` · `live`. |
-| `max_live` | `4` | How many cameras stream at once; the rest show stills. 0 to 12. |
 | `refresh` | `10` | How often a still picture is taken again, in seconds. 0.5 to 300, in steps of 0.5. |
+| `max_live` | `4` | How many cameras stream at once; the rest show stills. 0 to 12. |
 | `aspect_ratio` | `16:9` | Every picture’s shape, so that a row of pictures is level. `16:9` · `4:3` · `3:2` · `1:1` · `2:1` · `21:9` · `native` (The camera’s own), or your own. |
 | `fit_mode` | `cover` | Fills the shape and crops the picture, or shows the whole picture inside it. `cover` (Fill (crop)) · `contain` (Whole picture). |
 | `show_status` | `true` | Shows the line under each camera. |
@@ -105,15 +108,16 @@ hide_empty: false
 | `show_fullscreen` | `true` | Shows the button that opens it full screen. |
 | `empty_text` |  | What the card says while it has nothing to show. |
 | `hide_empty` | `false` | Hides the whole card while it has nothing to show. |
-| [`cameras`](#cameras) |  | The cameras, in the order they are drawn. A list: [its items](#cameras). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

@@ -36,22 +36,22 @@ device: d-p1s
 # entity:
 # name:
 # icon:
+variant: full
 show_icon: auto
 show_badge: true
 name_lines: 1
-variant: full
+show_filament: true
+show_controls: true
+show_image: true
+image: auto
+camera_view: auto
+aspect_ratio: '16:9'
+fit_mode: cover
 readouts:
   - nozzle
   - bed
   - chamber
   - layer
-show_image: true
-image: auto
-camera_view: auto
-fit_mode: cover
-aspect_ratio: '16:9'
-show_filament: true
-show_controls: true
 # tone:
 # color:
 # card_color:
@@ -85,25 +85,28 @@ show_controls: true
 | `name` |  | The name the card shows, in place of the entity’s own. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `full` | The card’s layout. `full` · `compact` · `row`. |
-| `readouts` | `nozzle`, `bed`, `chamber`, `layer` | The readouts the card shows, up to six, in this order. Any of `nozzle` · `bed` · `chamber` · `layer` · `speed` · `filament` · `elapsed`. |
+| [`sensors`](#sensors) |  | More readouts from any of the device’s entities, after the card’s own. A list: [its items](#sensors). |
+| [`roles`](#roles) |  | Entities named by hand for a part the card does not find on the device, or should read otherwise. A list: [its items](#roles). |
+| **What it shows** |  |  |
+| `show_filament` | `true` | Shows the filament unit’s trays, the one in use marked. |
+| `show_controls` | `true` | Shows the pause, stop and light buttons. |
 | `show_image` | `true` | Shows the camera or the print’s preview above the progress. |
 | `image` | `auto` | What the picture shows: the camera, the print’s preview, or the card’s choice. `auto` · `camera` · `preview` (Job preview). |
 | `camera_view` | `auto` | Shows still pictures that refresh by themselves, or Home Assistant’s live stream. `auto` · `live`. |
-| `fit_mode` | `cover` | Fills the shape and crops the picture, or shows the whole picture inside it. `cover` (Fill (crop)) · `contain` (Whole picture). |
 | `aspect_ratio` | `16:9` | The picture’s shape, so that the card keeps its height before the picture arrives. `16:9` · `4:3` · `3:2` · `1:1` · `2:1` · `21:9` · `native` (The camera’s own). |
-| `show_filament` | `true` | Shows the filament unit’s trays, the one in use marked. |
-| `show_controls` | `true` | Shows the pause, stop and light buttons. |
-| [`sensors`](#sensors) |  | More readouts from any of the device’s entities, after the card’s own. A list: [its items](#sensors). |
-| [`roles`](#roles) |  | Entities named by hand for a part the card does not find on the device, or should read otherwise. A list: [its items](#roles). |
+| `fit_mode` | `cover` | Fills the shape and crops the picture, or shows the whole picture inside it. `cover` (Fill (crop)) · `contain` (Whole picture). |
+| `readouts` | `nozzle`, `bed`, `chamber`, `layer` | The readouts the card shows, up to six, in this order. Any of `nozzle` · `bed` · `chamber` · `layer` · `speed` · `filament` · `elapsed`. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `show_badge` | `true` | Shows the badge at the end of the head, such as the card’s state or a count. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

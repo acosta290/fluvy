@@ -36,11 +36,13 @@ import { configKeys, type AliasSpec } from '../shared/config.js';
 import {
   accentField,
   actionFields,
+  appearanceSection,
   boolField,
   cardSurfaceFields,
   unavailableField,
   editorLabels,
   editorWord,
+  emptyFields,
   entityField,
   fieldRow,
   iconField,
@@ -48,9 +50,10 @@ import {
   numberField,
   onlyWhen,
   headFields,
+  headSection,
   headShown,
+  showsSection,
   textField,
-  titleFields,
   toneField,
 } from '../shared/form.js';
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
@@ -485,49 +488,53 @@ export class FluvyAppliancesCard extends Card<AppliancesCardConfig> {
   static override getConfigForm(): LovelaceConfigForm {
     return {
       schema: [
-        onlyWhen(headed, titleFields()),
-        onlyWhen(headed, iconField()),
-        onlyWhen(headed, headFields({ head: true })),
-        fieldRow(
-          choiceField('variant', [
-            option('rows'),
-            option('compact'),
-            option('tiles'),
-            ['cards', 'appliance.o_cards'],
-          ]),
+        onlyWhen(headed, fieldRow(textField('title'), iconField())),
+        choiceField('variant', [
+          option('rows'),
+          option('compact'),
+          option('tiles'),
+          ['cards', 'appliance.o_cards'],
+        ]),
+        // the head's line counts what runs, what is done, what rests
+        headSection(
+          onlyWhen(headed, headFields({ head: true })),
+          onlyWhen(headed, fieldRow(textField('subtitle'), boolField('show_count'))),
+        ),
+        showsSection(
+          fieldRow(
+            choiceField('show', [option('all'), ['active', 'appliance.o_busy']]),
+            choiceField('sort', [
+              ['state', 'appliance.o_status'],
+              option('name'),
+              ['none', 'appliance.o_listed'],
+            ]),
+          ),
           // whole cards are every one there is: no fold
           onlyWhen(({ variant }) => variant !== 'cards', numberField('max_rows', 1, 30)),
+          // a picture is a tile's and a whole card's: a row has its circle
+          onlyWhen(
+            ({ variant }) => variant === 'tiles' || variant === 'cards',
+            choiceField('picture', [
+              ['art', 'appliance.o_picture'],
+              ['icon', 'appliance.o_icon'],
+              option('none'),
+            ]),
+          ),
+          onlyWhen(
+            ({ variant, picture }) =>
+              (variant === 'tiles' || variant === 'cards') && picture !== 'none',
+            pictureMinField(),
+          ),
+          // a whole card's buttons are the list's only commands: what they ask before
+          onlyWhen(({ variant }) => variant === 'cards', confirmField()),
+          emptyFields(),
         ),
-        // a picture is a tile's and a whole card's: a row has its circle
-        onlyWhen(
-          ({ variant }) => variant === 'tiles' || variant === 'cards',
-          choiceField('picture', [
-            ['art', 'appliance.o_picture'],
-            ['icon', 'appliance.o_icon'],
-            option('none'),
-          ]),
+        appearanceSection(
+          onlyWhen(headed, fieldRow(toneField(), accentField())),
+          onlyWhen(headed, accentField('card_color', { none: true })),
+          ...cardSurfaceFields(),
+          unavailableField(),
         ),
-        onlyWhen(
-          ({ variant, picture }) =>
-            (variant === 'tiles' || variant === 'cards') && picture !== 'none',
-          pictureMinField(),
-        ),
-        // a whole card's buttons are the list's only commands: what they ask before
-        onlyWhen(({ variant }) => variant === 'cards', confirmField()),
-        fieldRow(
-          choiceField('show', [option('all'), ['active', 'appliance.o_busy']]),
-          choiceField('sort', [
-            ['state', 'appliance.o_status'],
-            option('name'),
-            ['none', 'appliance.o_listed'],
-          ]),
-        ),
-        fieldRow(onlyWhen(headed, boolField('show_count')), boolField('hide_empty')),
-        textField('empty_text'),
-        onlyWhen(headed, fieldRow(toneField(), accentField())),
-        onlyWhen(headed, accentField('card_color', { none: true })),
-        ...cardSurfaceFields(),
-        unavailableField(),
         // the head's taps, where it shows one: each appliance opens its own
         onlyWhen(
           (form) => headed(form) && headShown(form),

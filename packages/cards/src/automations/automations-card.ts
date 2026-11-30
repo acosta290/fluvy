@@ -37,6 +37,7 @@ import { onOfShort } from '../shared/counted.js';
 import { firstFit } from '../shared/fit.js';
 import {
   actionFields,
+  appearanceSection,
   boolField,
   colourFields,
   editorLabels,
@@ -49,9 +50,12 @@ import {
   nameIconFields,
   numberField,
   orderedField,
+  sectionField,
   selectField,
   headFields,
-  titleFields,
+  headSection,
+  showsSection,
+  textField,
 } from '../shared/form.js';
 import { idsOf } from '../shared/lists.js';
 import { optionCell, valuesHold } from '../shared/options.js';
@@ -407,25 +411,34 @@ export class FluvyAutomationsCard extends Card<AutomationsCardConfig> {
   static override getConfigForm(): LovelaceConfigForm {
     return {
       schema: [
-        titleFields(),
-        fieldRow(iconField(), selectField('variant', AUTOMATIONS_VARIANTS)),
-        headFields(),
-        fieldRow(selectField('show', AUTOMATIONS_SHOW), selectField('sort', AUTOMATIONS_SORT)),
-        fieldRow(boolField('show_add'), boolField('show_switch')),
-        fieldRow(boolField('show_last'), boolField('show_next')),
-        // as many rows as asked for, past thirty too (an automatic dashboard in full asks for every one)
-        fieldRow(boolField('show_filters'), numberField('max_rows', 1)),
-        entitiesField('entities', ['automation']),
-        { name: 'area', selector: { area: {} } },
-        fieldRow(entityField(['binary_sensor'], 'workday', false), numberField('time_step', 1, 60)),
-        orderedField(
-          'domains',
-          DOMAIN_CHOICES.map((domain) => ({
-            value: domain,
-            label: editorWord(`automations.domain_${domain}` as MessageKey),
-          })),
+        fieldRow(textField('title'), iconField()),
+        selectField('variant', AUTOMATIONS_VARIANTS),
+        headSection(headFields(), textField('subtitle')),
+        // the house's automations, or those it lists or its area's
+        showsSection(
+          entitiesField('entities', ['automation']),
+          { name: 'area', selector: { area: {} } },
+          fieldRow(selectField('show', AUTOMATIONS_SHOW), selectField('sort', AUTOMATIONS_SORT)),
+          fieldRow(boolField('show_add'), boolField('show_switch')),
+          fieldRow(boolField('show_last'), boolField('show_next')),
+          // as many rows as asked for, past thirty too (an automatic dashboard in full asks for every one)
+          fieldRow(boolField('show_filters'), numberField('max_rows', 1)),
         ),
-        ...colourFields(),
+        // what a new schedule offers and how it is set
+        sectionField('automations.schedules', [
+          fieldRow(
+            entityField(['binary_sensor'], 'workday', false),
+            numberField('time_step', 1, 60),
+          ),
+          orderedField(
+            'domains',
+            DOMAIN_CHOICES.map((domain) => ({
+              value: domain,
+              label: editorWord(`automations.domain_${domain}` as MessageKey),
+            })),
+          ),
+        ]),
+        appearanceSection(...colourFields()),
         actionFields({ icon: true, many: true }),
       ],
       ...editorLabels(

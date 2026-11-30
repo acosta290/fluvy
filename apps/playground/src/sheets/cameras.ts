@@ -226,5 +226,18 @@ export const sheet: SheetSpec = {
       width: 392,
       cards: [card({ cameras: [...MOCKUP, 'camera.cm_back'], _sheet: true })],
     },
+    // the editor (1.27): its area and its layout over the house's sections
+    {
+      title: 'The editor · the front of the house',
+      // the "Edit card" dialog's width; Home Assistant's form, not a card of ours to measure
+      width: 560,
+      measure: false,
+      cards: [
+        {
+          type: 'custom:pg-editor-card',
+          card: card({ area: 'cm_front', title: 'Front of house', camera_view: 'live' }),
+        },
+      ],
+    },
   ],
 };

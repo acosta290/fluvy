@@ -44,6 +44,7 @@ import { lineCount } from '../shared/fit.js';
 import {
   accentField,
   actionFields,
+  appearanceSection,
   boolField,
   choiceField,
   colourFields,
@@ -57,11 +58,13 @@ import {
   listed,
   numberField,
   onlyWhen,
+  sectionField,
   selectField,
   headFields,
+  headSection,
   headShown,
+  showsSection,
   textField,
-  titleFields,
 } from '../shared/form.js';
 import { EMPTY } from '../shared/heights.js';
 import { EMPTY_KEYS, emptyPanel, type EmptyList } from '../shared/lists.js';
@@ -520,42 +523,47 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
     return {
       schema: [
         entityField(['sensor']),
-        titleFields(),
-        iconField(),
-        headFields({ head: true }),
-        fieldRow(
-          selectField('attribute', ['auto'], { custom: true }),
-          choiceField('preset', [
-            ['auto', 'option.auto'],
+        fieldRow(textField('title'), iconField()),
+        selectField('variant', ['rows', 'compact', 'tiles']),
+        // the head's line counts the items
+        headSection(
+          headFields({ head: true }),
+          fieldRow(textField('subtitle'), boolField('show_count')),
+        ),
+        showsSection(
+          fieldRow(numberField('max_rows', 1, 20), onlyWhen(notCompact, boolField('show_image'))),
+          // drawn over the values' list, at the head of its section
+          onlyWhen(columns, boolField('show_columns')),
+          choiceField('item_tap', [
+            ['sheet', 'items.editor.sheet'],
             ['none', 'option.none'],
-            ['flights', 'items.editor.preset_flights'],
           ]),
+          emptyFields(),
         ),
-        onlyWhen(mapped, fieldRow(textField('item_name'), textField('item_secondary'))),
-        onlyWhen(single, fieldRow(textField('item_value'), textField('item_unit'))),
-        onlyWhen(mapped, fieldRow(textField('item_icon'), textField('item_image'))),
-        onlyWhen(mapped, textField('item_url')),
-        // drawn over the values' list, at the head of its section
-        onlyWhen(columns, boolField('show_columns')),
-        textField('items_template'),
-        fieldRow(
-          textField('sort'),
-          choiceField('sort_order', [
-            ['ascending', 'items.editor.ascending'],
-            ['descending', 'items.editor.descending'],
-          ]),
-        ),
-        fieldRow(
-          selectField('variant', ['rows', 'compact', 'tiles']),
-          numberField('max_rows', 1, 20),
-        ),
-        fieldRow(boolField('show_count'), onlyWhen(notCompact, boolField('show_image'))),
-        choiceField('item_tap', [
-          ['sheet', 'items.editor.sheet'],
-          ['none', 'option.none'],
+        // where the items are read from, what each says and in what order
+        sectionField('items.title', [
+          fieldRow(
+            selectField('attribute', ['auto'], { custom: true }),
+            choiceField('preset', [
+              ['auto', 'option.auto'],
+              ['none', 'option.none'],
+              ['flights', 'items.editor.preset_flights'],
+            ]),
+          ),
+          textField('items_template'),
+          onlyWhen(mapped, fieldRow(textField('item_name'), textField('item_secondary'))),
+          onlyWhen(single, fieldRow(textField('item_value'), textField('item_unit'))),
+          onlyWhen(mapped, fieldRow(textField('item_icon'), textField('item_image'))),
+          onlyWhen(mapped, textField('item_url')),
+          fieldRow(
+            textField('sort'),
+            choiceField('sort_order', [
+              ['ascending', 'items.editor.ascending'],
+              ['descending', 'items.editor.descending'],
+            ]),
+          ),
         ]),
-        ...colourFields(),
-        emptyFields(),
+        appearanceSection(...colourFields()),
         // the head's taps, where it shows one: each item opens its own
         onlyWhen(headShown, actionFields({ icon: true })),
       ],

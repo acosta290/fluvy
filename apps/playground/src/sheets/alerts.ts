@@ -541,6 +541,14 @@ const FRAMES: readonly FrameSpec[] = [
   // one alert of them all: its culprits by their titles; its sheet says each message whole
   { title: 'Plants and fish · one alert', cards: [card({ alerts: [KIOSK_ONE], columns: 1 })] },
   sheetFrame('Sheet · plants and fish', [KIOSK_ONE], 'kiosk-one'),
+  // the editor (1.27): its layout over the house's sections, its alerts under them
+  {
+    title: 'The editor · the house’s alerts',
+    // the "Edit card" dialog's width; Home Assistant's form, not a card of ours to measure
+    width: 560,
+    measure: false,
+    cards: [{ type: 'custom:pg-editor-card', card: card({ alerts: HOUSE, variant: 'rows' }) }],
+  },
 ];
 
 export const sheet: SheetSpec = {

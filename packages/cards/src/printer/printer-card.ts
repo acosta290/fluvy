@@ -39,6 +39,7 @@ import { durationText, spanText, widestDuration, withUnit } from '../shared/dura
 import { fitLine } from '../shared/fit.js';
 import {
   actionFields,
+  appearanceSection,
   boolField,
   colourFields,
   editorLabels,
@@ -50,6 +51,8 @@ import {
   orderedField,
   selectField,
   headFields,
+  headSection,
+  showsSection,
 } from '../shared/form.js';
 import {
   clockSeconds,
@@ -637,20 +640,23 @@ export class FluvyPrinterCard extends Card<PrinterCardConfig> {
         },
         entityField(undefined, 'entity', false),
         nameIconFields(),
-        headFields({ badge: true }),
         selectField('variant', PRINTER_VARIANTS),
-        orderedField(
-          'readouts',
-          PRINTER_READOUTS.map((key) => ({ value: key, label: editorWord(`printer.${key}`) })),
-        ),
-        fieldRow(boolField('show_image'), selectField('image', PRINTER_IMAGES)),
-        fieldRow(
+        headSection(headFields({ badge: true })),
+        // its trays and its buttons, its picture (the camera's, still or live, in its shape), its readouts
+        showsSection(
+          fieldRow(boolField('show_filament'), boolField('show_controls')),
+          fieldRow(boolField('show_image'), selectField('image', PRINTER_IMAGES)),
           selectField('camera_view', ['auto', 'live']),
-          selectField('fit_mode', ['cover', 'contain']),
+          fieldRow(
+            selectField('aspect_ratio', CAMERA_RATIOS),
+            selectField('fit_mode', ['cover', 'contain']),
+          ),
+          orderedField(
+            'readouts',
+            PRINTER_READOUTS.map((key) => ({ value: key, label: editorWord(`printer.${key}`) })),
+          ),
         ),
-        selectField('aspect_ratio', CAMERA_RATIOS),
-        fieldRow(boolField('show_filament'), boolField('show_controls')),
-        ...colourFields(),
+        appearanceSection(...colourFields()),
         actionFields({ icon: true }),
       ],
       ...editorLabels(
@@ -661,6 +667,8 @@ export class FluvyPrinterCard extends Card<PrinterCardConfig> {
           show_image: 'editor_show_image',
           image: 'editor_image',
           show_filament: 'editor_show_filament',
+          // the camera's picture, beside the card's own picture
+          camera_view: 'role_camera',
         },
         { show_controls: 'editor.show_actions' },
       ),

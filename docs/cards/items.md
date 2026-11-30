@@ -34,13 +34,21 @@ The picture above, on the demo house: put your own entities in place of its.
 type: custom:fluvy-items-card
 entity: sensor.it_flights
 # title:
-# subtitle:
 # icon:
+variant: rows
 show_head: true
 show_icon: auto
 name_lines: 1
+# subtitle:
+show_count: true
+max_rows: 5
+show_image: true
+item_tap: sheet
+# empty_text:
+hide_empty: false
 attribute: auto
 preset: auto
+# items_template:
 # item_name:
 # item_secondary:
 # item_value:
@@ -48,14 +56,8 @@ preset: auto
 # item_icon:
 # item_image:
 # item_url:
-# items_template:
 # sort:
 sort_order: ascending
-variant: rows
-max_rows: 5
-show_count: true
-show_image: true
-item_tap: sheet
 # tone:
 # color:
 # card_color:
@@ -64,8 +66,6 @@ item_tap: sheet
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
-# empty_text:
-hide_empty: false
 # tap_action:
 #   action: more-info
 # hold_action:
@@ -87,11 +87,24 @@ hide_empty: false
 | --- | --- | --- |
 | `entity` | **required** | The sensor whose attribute holds the list of items. A `sensor`. |
 | `title` |  | The title at the top of the card. |
-| `subtitle` |  | The line under the title. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
+| `variant` | `rows` | The card’s layout. `rows` · `compact` · `tiles`. |
+| [`item_values`](#item_values) |  | The values that end each row, a column each, in this order; where it lists any, `item_value` and `item_unit` are not read. A list: [its items](#item_values). |
+| **Head** |  |  |
 | `show_head` | `true` | Shows the head; off, the card is its list alone, its name still read aloud. |
+| `subtitle` |  | The line under the title. |
+| `show_count` | `true` | Says on the head’s line how many items there are. |
+| **What it shows** |  |  |
+| `max_rows` | `5` | How many rows the card has room for. 1 to 20. |
+| `show_image` | `true` | Shows each item’s picture in its circle. |
+| `show_columns` | `false` | Draws the values’ names over their columns, as a table’s headings. |
+| `item_tap` | `sheet` | What a tap on an item does: open its sheet, or nothing. `sheet` (Opens its details) · `none`. |
+| `empty_text` |  | What the card says while it has nothing to show. |
+| `hide_empty` | `false` | Hides the whole card while it has nothing to show. |
+| **Items** |  |  |
 | `attribute` | `auto` | The attribute of the sensor that holds the list of items. `auto`, or your own. |
 | `preset` | `auto` | Reads the items as a known kind of list (flights), or by the fields below. `auto` · `none` · `flights`. |
+| `items_template` |  | Makes the list from a template, so that any sensor can be a list of items. |
 | `item_name` |  | Where each item’s name comes from. |
 | `item_secondary` |  | Where the line under each item’s name comes from. |
 | `item_value` |  | Where each item’s value comes from. |
@@ -99,26 +112,18 @@ hide_empty: false
 | `item_icon` |  | Where each item’s icon comes from. |
 | `item_image` |  | Where each item’s picture comes from. |
 | `item_url` |  | Where each item’s link comes from. |
-| `show_columns` | `false` | Draws the values’ names over their columns, as a table’s headings. |
-| `items_template` |  | Makes the list from a template, so that any sensor can be a list of items. |
 | `sort` |  | Sorts the items by one of their fields. |
 | `sort_order` | `ascending` | Sorts the items up or down. `ascending` · `descending`. |
-| `variant` | `rows` | The card’s layout. `rows` · `compact` · `tiles`. |
-| `max_rows` | `5` | How many rows the card has room for. 1 to 20. |
-| `show_count` | `true` | Says on the head’s line how many items there are. |
-| `show_image` | `true` | Shows each item’s picture in its circle. |
-| `item_tap` | `sheet` | What a tap on an item does: open its sheet, or nothing. `sheet` (Opens its details) · `none`. |
-| `empty_text` |  | What the card says while it has nothing to show. |
-| `hide_empty` | `false` | Hides the whole card while it has nothing to show. |
-| [`item_values`](#item_values) |  | The values that end each row, a column each, in this order; where it lists any, `item_value` and `item_unit` are not read. A list: [its items](#item_values). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |
