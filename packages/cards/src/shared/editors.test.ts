@@ -423,8 +423,8 @@ describe('the editors’ contract', () => {
 
 /**
  * The cards whose editors stand in the sections every card's editor shares (1.27, the Appliance's made every card's:
- * `headSection`, `showsSection` and `appearanceSection` in form.ts). A card joins the list, under its kind's line, once
- * its editor is moved onto them; the list grows until it is every card, and the rule then holds without it.
+ * `headSection`, `showsSection` and `appearanceSection` in form.ts). Every card of the catalogue is on it since the
+ * owner's review of 1.27, and a new card joins it under its kind's line: the test below holds that.
  */
 const SECTIONED = new Set([
   'fluvy-appliance-card',
@@ -566,6 +566,10 @@ describe('the editors’ sections (1.27)', () => {
         cards.some((c) => c.tag === tag),
         tag,
       ).toBe(true);
+  });
+
+  it('holds every card of the catalogue: no editor stands as one flat list any more', () => {
+    expect(cards.map(({ tag }) => tag).filter((tag) => !SECTIONED.has(tag))).toEqual([]);
   });
 
   it.each(sectioned)(
