@@ -217,6 +217,10 @@ fix, many of them of the look:
   entity's usual ones, a blind's or a valve's open, stop and close, a player's play or pause and next, a robot's or a
   mower's start or pause and dock, drawn as quiet discs of the tile's own ink; the Tile, Tiles and Template cards take
   them, edited in the visual editor as every card's quick actions are (discussion #262, asked by @frankchief123).
+- The Tile and Tiles cards give a number or a helper its − and + on its tile (`show_stepper: true`), as a row of the
+  Entities card does: its value between them where the tile holds it, each step the entity's own and sent once the taps
+  stop; a large tile keeps its slider, a tile that is its own slider keeps both, and the tile's tap and height stay as
+  they were (#297, requested by @SentinelXS).
 - The Swipe card can show a header over its pages or under them: `header: chips` or `header: rounds` draws a chip or a
   round for each page, the page in view filled or lit, and a tap slides to that page as a swipe does; `header_position:
   bottom` puts it under the pages and `header_names: true` adds each page's name (#291, requested by @SentinelXS).
@@ -335,7 +339,7 @@ fix, many of them of the look:
   appliances' (76 KB), the rounds' (`quick-actions`, 8 KB), the Swipe card's (9 KB), the chunk of the Expander, Swipe
   and Stack cards' editors (`expander-editor`, 5 KB) and a language's (55 KB) each rose, measured and dated in
   `tools/release/check.mjs`;
-  the new chunks `stack`, `waste` (9 KB), `fold`, `tile-line`, `room-strip`, `details-devices` and `glyphs-climate` each have a
+  the new chunks `stack`, `waste` (9 KB), `fold`, `tile-line`, `tile-level`, `room-strip`, `details-devices` and `glyphs-climate` each have a
   budget of their own there and in `docs/development.md`.
 - The settings are version 11: the house's `cards.stretch`, `seeThroughDialogs`, `sliders.reading`, `sheetsDevices` and
   `sheetsMembers`, off, off, its needle, none and off where a 10 stored none; `sheetsHistory` takes the devices' kinds
@@ -376,10 +380,11 @@ fix, many of them of the look:
   `heights.mjs` leaves a card as tall as its row to `interactions-stretch.mjs`, which holds the `stretch` sheet's rows
   level and never ratcheting.
 - New playground sheets `stack`, `waste`, `stretch`, `parts`, `parts-devices`, `folds`, `heads-away`, `tile-line`,
-  `swipe-pages`, `device-sheets`, `see-through`, `reading`, `tinted-controls`, `air-heat` and `room-readouts`, Home
-  Connect Local's appliances among the fixtures, and the suites `interactions-stack.mjs`, `interactions-waste.mjs`,
-  `interactions-tile-line.mjs`, `interactions-device-sheets.mjs` and `interactions-swipe-header.mjs`, the last in
-  Chromium and in WebKit (`ENGINE=webkit`).
+  `swipe-pages`, `device-sheets`, `see-through`, `reading`, `tinted-controls`, `air-heat`, `room-readouts` and
+  `tile-stepper`, Home Connect Local's appliances among the fixtures, and the suites `interactions-stack.mjs`,
+  `interactions-waste.mjs`, `interactions-tile-line.mjs`, `interactions-tile-stepper.mjs`,
+  `interactions-device-sheets.mjs` and `interactions-swipe-header.mjs`, the last in Chromium and in WebKit
+  (`ENGINE=webkit`).
 
 ## [1.26.0] — 2026-11-26
 
