@@ -145,6 +145,8 @@ fix, many of them of the look:
   wash of its colour with its level the whole colour, the level's end round at the tile's corners with a handle there
   only under the finger, the tile's hairline round it, and a level awake but not lit drawn quietly, where it stopped on a
   2 px edge over the card's white and, on a solid palette in dark, its words did not read on the fill.
+- A tile whose own line says nothing and that shows its readings starts its line with the first reading, where it
+  started with a stray " · ".
 - The Gauge card centres a badge that stands alone in its head (no icon, the name hidden, no line) over its dial, so two
   gauges side by side each read as their own.
 - The Gauge card keeps the word over the figure, the figure and its unit a clear distance from the ring's ticks at every
