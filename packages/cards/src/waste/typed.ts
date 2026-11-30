@@ -41,11 +41,14 @@ export const typedWorn = (): boolean => worn !== undefined;
 /** A family's washes, which a see-through card takes at its opacity (`--fv-glass`), as its sheet takes the palette's
  * (`look/glass.ts`). */
 const WASH = /--fluvy-(accent-rest(?:-inner)?):(#[0-9a-f]{6});/g;
+/** A colour as the card resolves a typed one: anything else never reaches a rule's selector. */
+const HEX = /^#[0-9a-f]{6}$/i;
 
 /**
  * The rules of the colours typed for a card's types on a palette × mode: each its family worn exactly, on the
  * `data-accent` of its mark under the host (over the card's own colour, `:host > *`, wherever the sheet stands), its
- * washes at a see-through card's opacity (solid on a solid card); none until what wears them is here.
+ * washes at a see-through card's opacity (solid on a solid card); none until what wears them is here, and none for
+ * what is not a hex.
  */
 export function typedCss(paletteKey: string, mode: PaletteMode, hexes: readonly string[]): string {
   const family = worn?.exactFamily;
@@ -55,6 +58,7 @@ export function typedCss(paletteKey: string, mode: PaletteMode, hexes: readonly 
   const colors = paletteOf(choice, statuses)[mode];
   const seed = seedOf(choice);
   return hexes
+    .filter((hex) => HEX.test(hex))
     .map((hex) => {
       const vars = declarationsCss(accentFamilyVars(family(seed, colors, hex), colors)).replace(
         WASH,
