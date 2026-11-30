@@ -35,10 +35,9 @@ type: custom:fluvy-media-card
 entity: media_player.kitchen
 # name:
 # icon:
+variant: full
 # secondary:
 # image:
-variant: full
-source_style: full
 # sections:
 #   - head
 #   - seek
@@ -46,6 +45,7 @@ source_style: full
 #   - volume
 #   - sources
 show_source: true
+source_style: full
 show_volume: true
 show_power: true
 controls:
@@ -54,7 +54,6 @@ controls:
 show_rows: true
 # max_rows:
 # rows:
-slider_style: house
 # tone:
 # color:
 # card_color:
@@ -63,6 +62,7 @@ slider_style: house
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
+slider_style: house
 # tap_action:
 #   action: more-info
 # hold_action:
@@ -81,13 +81,18 @@ slider_style: house
 | `entity` | **required** | The entity the card is about: what it shows, and what its controls act on. A `media_player`. |
 | `name` |  | The name the card shows, in place of the entity’s own. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
+| `variant` | `full` | The card’s layout. `full` · `mini` · `hero`. |
+| [`rows`](#rows) |  | The rows the card lists, in this order. A list: [its items](#rows). |
+| [`buttons`](#buttons) |  | Keys of your own under the card’s commands, each a round with its name: an entity pressed, switched or run by what it is, or an action. A list: [its items](#buttons). |
+| [`quick_actions`](#quick_actions) |  | Small rounds across the card, each an entity with its own icon, colour and actions, lit while on: a tap switches what is safe to switch, a hold opens its details. A list: [its items](#quick_actions). |
+| **Head** |  |  |
 | `secondary` |  | The line under the title, in place of what is playing: your own words, an entity’s state or a template. |
 | `image` |  | A picture of your own in place of the card’s drawing: an address, or an entity whose picture it is. |
 | `image_mode` | `fallback` | Shows your own picture only while the player has no artwork, or always. `fallback` (Without artwork) · `always`. |
-| `variant` | `full` | The card’s layout. `full` · `mini` · `hero`. |
-| `source_style` | `full` | Draws the sources as chips that fill the row, or as content-sized chips. `full` · `chips`. |
+| **What it shows** |  |  |
 | `sections` | `head`, `seek`, `transport`, `volume`, `sources` | The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand. Any of `head` · `seek` (Position) · `transport` (Controls) · `volume` · `sources` (Source) · `buttons` · `rows` · `quick_actions`. |
 | `show_source` | `true` | Shows the player’s sources to choose from. |
+| `source_style` | `full` | Draws the sources as chips that fill the row, or as content-sized chips. `full` · `chips`. |
 | `show_volume` | `true` | Shows the volume control. |
 | `show_power` | `true` | Shows the power button. |
 | `controls` | `play`, `next` | The rounds of the mini layout’s row, in this order. Any of `power` · `previous` · `play` · `next` · `volume`. |
@@ -95,11 +100,9 @@ slider_style: house
 | `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | `show_quick_states` | `false` | Shows every quick action’s state in its round, unless the action says otherwise. |
 | `quick_state_position` | `under` | Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider. `under` · `beside`. |
+| **Appearance** |  |  |
 | `slider_style` | `house` | The slider’s style; left out, the style set for every slider. `house` · `ruler` · `bar` · `liquid`. |
 | `slider_words` | `ends` | Writes the words at the slider’s ends, or none. `ends` · `none`. |
-| [`rows`](#rows) |  | The rows the card lists, in this order. A list: [its items](#rows). |
-| [`buttons`](#buttons) |  | Keys of your own under the card’s commands, each a round with its name: an entity pressed, switched or run by what it is, or an action. A list: [its items](#buttons). |
-| [`quick_actions`](#quick_actions) |  | Small rounds across the card, each an entity with its own icon, colour and actions, lit while on: a tap switches what is safe to switch, a hold opens its details. A list: [its items](#quick_actions). |
 | **Interactions** |  |  |
 | `sheet_dial` | `true` | Whether the details sheet the card opens keeps its dial; off, its control is a ruler across the sheet. Left out, the house’s. |
 
@@ -108,6 +111,7 @@ slider_style: house
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

@@ -3,12 +3,14 @@ import { ENTITY_BASE, SLIDER_BASE } from '../shared/base.js';
 import { configKeys } from '../shared/config.js';
 import {
   actionFields,
+  appearanceSection,
   boolField,
   choiceField,
   colourFields,
   entityField,
   fieldRow,
   formLabels,
+  headSection,
   nameIconFields,
   onlyWhen,
   ownTextField,
@@ -16,6 +18,7 @@ import {
   rowsList,
   selectField,
   sheetDialDefault,
+  showsSection,
   sliderFields,
   textField,
 } from '../shared/form.js';
@@ -109,32 +112,38 @@ export function getConfigForm(): LovelaceConfigForm {
     schema: [
       entityField(['media_player']),
       nameIconFields(),
-      ownTextField('secondary'),
-      // the person's own picture, and when it shows: where the player has no artwork, or always
-      fieldRow(
-        textField('image'),
-        onlyWhen(
-          (data) => Boolean(data['image']),
-          choiceField('image_mode', [
-            ['fallback', 'media.o_fallback'],
-            ['always', 'option.always'],
-          ]),
+      selectField('variant', VARIANTS),
+      headSection(
+        ownTextField('secondary'),
+        // the person's own picture, and when it shows: where the player has no artwork, or always
+        fieldRow(
+          textField('image'),
+          onlyWhen(
+            (data) => Boolean(data['image']),
+            choiceField('image_mode', [
+              ['fallback', 'media.o_fallback'],
+              ['always', 'option.always'],
+            ]),
+          ),
         ),
       ),
-      fieldRow(selectField('variant', VARIANTS), selectField('source_style', ['full', 'chips'])),
-      // the card's parts in an order of its own (#284): the ones it can draw, dragged into order, the rest left out
-      onlyWhen(notMini, parts.field),
-      fieldRow(parts.partSwitch('show_source'), parts.partSwitch('show_volume')),
-      boolField('show_power'),
-      controlsField(),
-      ...rowsFields(notMini, parts.partSwitch('show_rows')),
-      // what the quick actions say of their state, and where (#284, as a room's)
-      ...quickFields(notMini),
-      // the volume's style, where the row shows (the mini has none)
-      ...sliderFields().map((row) =>
-        onlyWhen(({ show_volume, variant }) => show_volume !== false && variant !== 'mini', row),
+      showsSection(
+        // the card's parts in an order of its own (#284): the ones it can draw, dragged into order, the rest left out
+        onlyWhen(notMini, parts.field),
+        fieldRow(parts.partSwitch('show_source'), selectField('source_style', ['full', 'chips'])),
+        fieldRow(parts.partSwitch('show_volume'), boolField('show_power')),
+        controlsField(),
+        ...rowsFields(notMini, parts.partSwitch('show_rows')),
+        // what the quick actions say of their state, and where (#284, as a room's)
+        ...quickFields(notMini),
       ),
-      ...colourFields(),
+      appearanceSection(
+        ...colourFields(),
+        // the volume's style, where the row shows (the mini has none)
+        ...sliderFields().map((row) =>
+          onlyWhen(({ show_volume, variant }) => show_volume !== false && variant !== 'mini', row),
+        ),
+      ),
       // its sheet's dial is its volume: none to keep for a player whose volume cannot be set
       actionFields({
         dial: (data, hass) => {

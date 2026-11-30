@@ -41,12 +41,14 @@ import { Card } from '../shared/base.js';
 
 import {
   actionFields,
+  appearanceSection,
   boolField,
   colourFields,
   entityField,
   fieldRow,
   formLabels,
   nameIconFields,
+  showsSection,
 } from '../shared/form.js';
 import {
   controlsField,
@@ -270,9 +272,8 @@ export class FluvyNowPlayingCard extends Card<NowPlayingCardConfig> {
       schema: [
         entityField(['media_player']),
         nameIconFields(),
-        fieldRow(boolField('show_volume'), boolField('show_power')),
-        controlsField(),
-        ...colourFields(),
+        showsSection(fieldRow(boolField('show_volume'), boolField('show_power')), controlsField()),
+        appearanceSection(...colourFields()),
         actionFields(),
       ],
       ...formLabels({}),

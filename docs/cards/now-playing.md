@@ -54,6 +54,7 @@ controls:
 | `entity` | **required** | The entity the card is about: what it shows, and what its controls act on. A `media_player`. |
 | `name` |  | The name the card shows, in place of the entity’s own. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
+| **What it shows** |  |  |
 | `show_volume` | `true` | Shows the volume control. |
 | `show_power` | `true` | Shows the power button. |
 | `controls` | `previous`, `play`, `next`, `volume` | The rounds of the strip, in this order. Any of `power` · `previous` · `play` · `next` · `volume`. |
@@ -63,6 +64,7 @@ controls:
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |
