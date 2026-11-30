@@ -5,6 +5,8 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.27.0] — 2026-11-30
+
 ### Visible on upgrade
 
 Two changes are choices: the Appliance card's editor offers its settings by the appliance's kind and layout, and every
