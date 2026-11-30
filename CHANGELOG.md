@@ -22,6 +22,15 @@ and the versions follow [Semantic Versioning](https://semver.org/).
   the line) or Home Assistant's (its own fields, untouched), shown on the page before it is saved and kept by Export and
   Import.
 
+### Development
+
+- interactions-dashboard.mjs spent 22 of its 25 minutes walking every view of the automatic dashboards on one page:
+  those walks are interactions-dashboard-views.mjs, which says `@parts 8`, and visual.mjs runs a suite in parts as that
+  many processes (`FLUVY_SUITE_PART`, `suite.mine()`), at once where it runs suites at once and one after the other in
+  CI. The visual step went from 1,540 s to 914 s at ten suites at once.
+- A suite's page gets a minute to load (CI's runner passed thirty seconds on a cold playground), and the unavailable
+  suite reads its cards with reduced motion from the first frame, so a card is never measured mid-entrance.
+
 ## [1.27.1] — 2026-11-30
 
 ### Visible on upgrade
