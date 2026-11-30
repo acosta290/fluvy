@@ -51,13 +51,21 @@ rows:
     name: Garage
     color: purple
   - binary_sensor.am_hallway_motion
-names: full
 # title:
-# subtitle:
 # icon:
+variant: rows
 show_head: true
 show_icon: auto
 name_lines: 1
+# subtitle:
+show_count: true
+names: full
+show_time: true
+max_rows: 4
+# since_pattern:
+# alert_classes:
+# empty_text:
+hide_empty: false
 # tone:
 # color:
 # card_color:
@@ -66,14 +74,6 @@ name_lines: 1
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
-variant: rows
-max_rows: 4
-show_count: true
-show_time: true
-# alert_classes:
-# since_pattern:
-# empty_text:
-hide_empty: false
 # tap_action:
 #   action: none
 # hold_action:
@@ -92,28 +92,32 @@ hide_empty: false
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| `names` | `full` | How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
 | `title` |  | The title at the top of the card. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
-| `show_head` | `true` | Shows the head; off, the card is its list alone, its name still read aloud. |
 | `variant` | `rows` | The card’s layout. `rows` · `compact` · `tiles`. |
-| `max_rows` | `4` | How many rows the card shows before "All sensors". 1 or more. |
+| [`rows`](#rows) |  | The doors, windows and sensors the card lists, in this order. A list: [its items](#rows). |
+| **Head** |  |  |
+| `show_head` | `true` | Shows the head; off, the card is its list alone, its name still read aloud. |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `show_count` | `true` | Says on the head’s line how many are open. |
+| **What it shows** |  |  |
+| `names` | `full` | How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
 | `show_time` | `true` | Says under each name how long it has been so. |
-| `alert_classes` | none | Binary sensor classes whose on is an alert too, as an open door’s is: motion, occupancy, presence. A list. |
+| `max_rows` | `4` | How many rows the card shows before "All sensors". 1 or more. |
 | `since_pattern` |  | Where every row’s last change is read from, as a pattern of sensor ids. |
+| `alert_classes` | none | Binary sensor classes whose on is an alert too, as an open door’s is: motion, occupancy, presence. A list. |
 | `empty_text` |  | What the card says while it has nothing to show. |
 | `hide_empty` | `false` | Hides the whole card while it has nothing to show. |
-| [`rows`](#rows) |  | The doors, windows and sensors the card lists, in this order. A list: [its items](#rows). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

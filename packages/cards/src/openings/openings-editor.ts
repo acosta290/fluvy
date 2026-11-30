@@ -3,6 +3,7 @@ import { ACTIONS_BASE, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js
 import {
   accentField,
   actionFields,
+  appearanceSection,
   boolField,
   choiceField,
   colourFields,
@@ -19,11 +20,12 @@ import {
   onlyWhen,
   selectField,
   headFields,
+  headSection,
   listed,
+  showsSection,
   sinceChoices,
   sinceField,
   textField,
-  titleFields,
 } from '../shared/form.js';
 import { configKeys } from '../shared/config.js';
 import { EMPTY_KEYS } from '../shared/lists.js';
@@ -205,26 +207,31 @@ export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
       entitiesField('entities', ['binary_sensor', 'cover', 'lock'], true),
-      onlyWhen(holdsDevice('rows', 'entities'), namesField()),
-      titleFields(),
-      iconField(),
-      headFields({ head: true }),
-      ...colourFields(),
-      // as many rows as asked for, past twenty too (an automatic dashboard in full asks for every one)
-      fieldRow(selectField('variant', OPENINGS_VARIANTS), numberField('max_rows', 1)),
-      fieldRow(boolField('show_count'), boolField('show_time')),
-      // the classes whose on is an alert too (#223): while a row is read as one that is none by itself
-      onlyWhen(holdsOther, {
-        name: 'alert_classes',
-        selector: { select: { multiple: true, mode: 'dropdown', options: [] } },
-        helper: 'editor.alert_classes_helper',
-      }),
-      // where the rows read their last change from, for the rows that say nothing: while the times show
-      onlyWhen(({ show_time, variant }) => show_time !== false && variant !== 'compact', {
-        ...textField('since_pattern'),
-        helper: 'editor.since_pattern_help',
-      }),
-      emptyFields(),
+      fieldRow(textField('title'), iconField()),
+      selectField('variant', OPENINGS_VARIANTS),
+      // the head's count of what is open is its badge
+      headSection(
+        headFields({ head: true }),
+        fieldRow(textField('subtitle'), boolField('show_count')),
+      ),
+      showsSection(
+        onlyWhen(holdsDevice('rows', 'entities'), namesField()),
+        // as many rows as asked for, past twenty too (an automatic dashboard in full asks for every one)
+        fieldRow(boolField('show_time'), numberField('max_rows', 1)),
+        // where the rows read their last change from, for the rows that say nothing: while the times show
+        onlyWhen(({ show_time, variant }) => show_time !== false && variant !== 'compact', {
+          ...textField('since_pattern'),
+          helper: 'editor.since_pattern_help',
+        }),
+        // the classes whose on is an alert too (#223): while a row is read as one that is none by itself
+        onlyWhen(holdsOther, {
+          name: 'alert_classes',
+          selector: { select: { multiple: true, mode: 'dropdown', options: [] } },
+          helper: 'editor.alert_classes_helper',
+        }),
+        emptyFields(),
+      ),
+      appearanceSection(...colourFields()),
       actionFields({ icon: true, many: true }),
     ],
     ...editorLabels(s, { max_rows: 'editor.max_rows' }, {}),

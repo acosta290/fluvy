@@ -377,5 +377,35 @@ export const sheet: SheetSpec = {
         },
       ],
     },
+    // the editors (1.27): each in the house's sections, its identity over them and its rows under them
+    {
+      title: 'The editor · the kitchen’s rows',
+      // the "Edit card" dialog's width; Home Assistant's form, not a card of ours to measure
+      width: 560,
+      measure: false,
+      cards: [
+        {
+          type: 'custom:pg-editor-card',
+          card: {
+            type: 'custom:fluvy-entities-card',
+            title: 'Kitchen',
+            icon: 'grid',
+            show_count: true,
+            entities: ['switch.kitchen_light', 'sensor.hall_temperature'],
+          },
+        },
+      ],
+    },
+    {
+      title: 'The editor · who is home',
+      width: 560,
+      measure: false,
+      cards: [
+        {
+          type: 'custom:pg-editor-card',
+          card: { type: 'custom:fluvy-people-card', title: 'Who is home', entities: [] },
+        },
+      ],
+    },
   ],
 };

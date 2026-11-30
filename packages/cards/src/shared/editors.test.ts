@@ -454,6 +454,13 @@ const SECTIONED = new Set([
   'fluvy-remote-card',
   // the energy cards and the charts
   // the cards of lists
+  'fluvy-entities-card',
+  'fluvy-actions-card',
+  'fluvy-helpers-card',
+  'fluvy-updates-card',
+  'fluvy-openings-card',
+  'fluvy-people-card',
+  'fluvy-scenes-card',
   // the time and the structure
   'fluvy-clock-card',
   'fluvy-calendar-card',

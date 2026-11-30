@@ -4986,12 +4986,6 @@
           "type": "text"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "type": "text"
-        },
-        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
@@ -5038,6 +5032,109 @@
             "1": "1",
             "2": "2"
           }
+        },
+        {
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
+        },
+        {
+          "key": "show_count",
+          "label": "Show how many are on",
+          "does": "Says on the head’s line how many are on.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "show_rows_when",
+          "label": "Show every row",
+          "does": "A condition for the rows: while it holds they show, else only the rows that ask to.",
+          "type": "condition"
+        },
+        {
+          "key": "names",
+          "label": "Names",
+          "does": "How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s.",
+          "helper": "Where no name of its own is set",
+          "type": "choice",
+          "default": "full",
+          "values": {
+            "full": "Full name",
+            "entity": "Entity name",
+            "device": "Device name"
+          }
+        },
+        {
+          "key": "number_control",
+          "label": "Numbers",
+          "does": "How a number’s row ends: its value, its value between − and +, or a value you tap to type.",
+          "helper": "Typed: a tap on the value opens the keypad; a counter is stepped",
+          "type": "choice",
+          "default": "value",
+          "values": {
+            "value": "As a value",
+            "stepper": "With − and +",
+            "entry": "Typed"
+          }
+        },
+        {
+          "key": "state_display",
+          "label": "State shown as",
+          "does": "How a row that ends in its state says it: in words, or as the icon its state names in Icons by state.",
+          "type": "choice",
+          "default": "text",
+          "values": {
+            "text": "Words",
+            "icon": "Icon"
+          }
+        },
+        {
+          "key": "state_icons",
+          "label": "Icons by state",
+          "does": "An icon for each state, by the state as Home Assistant writes it (ok: mdi:check-circle-outline); a state left out keeps its words.",
+          "helper": "A state and its icon on each line (ok: mdi:check-circle-outline); a state left out keeps its words",
+          "type": "object"
+        },
+        {
+          "key": "state_colors",
+          "label": "Colours by state",
+          "does": "The colour of each state’s icon: a tone, a colour of your own, or none; ok, warning and critical have theirs.",
+          "helper": "A state and its tone or colour on each line (warning: warning)",
+          "type": "object"
+        },
+        {
+          "key": "max_rows",
+          "label": "Rows at most",
+          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
+          "type": "number",
+          "range": "1 or more"
+        },
+        {
+          "key": "more",
+          "label": "How many more",
+          "does": "How many more entities the \"More\" row says there are.",
+          "type": "number",
+          "range": "1 to 999"
+        },
+        {
+          "key": "more_path",
+          "label": "“More” opens (path)",
+          "does": "Where the \"More\" row goes.",
+          "type": "text"
+        },
+        {
+          "key": "empty_text",
+          "label": "Text when empty",
+          "does": "What the card says while it has nothing to show.",
+          "type": "text"
+        },
+        {
+          "key": "hide_empty",
+          "label": "Hide when empty",
+          "does": "Hides the whole card while it has nothing to show.",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "tone",
@@ -5134,77 +5231,6 @@
           }
         },
         {
-          "key": "show_rows_when",
-          "label": "Show every row",
-          "does": "A condition for the rows: while it holds they show, else only the rows that ask to.",
-          "type": "condition"
-        },
-        {
-          "key": "names",
-          "label": "Names",
-          "does": "How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s.",
-          "helper": "Where no name of its own is set",
-          "type": "choice",
-          "default": "full",
-          "values": {
-            "full": "Full name",
-            "entity": "Entity name",
-            "device": "Device name"
-          }
-        },
-        {
-          "key": "show_count",
-          "label": "Show how many are on",
-          "does": "Says on the head’s line how many are on.",
-          "type": "boolean",
-          "default": false
-        },
-        {
-          "key": "max_rows",
-          "label": "Rows at most",
-          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
-          "type": "number",
-          "range": "1 or more"
-        },
-        {
-          "key": "number_control",
-          "label": "Numbers",
-          "does": "How a number’s row ends: its value, its value between − and +, or a value you tap to type.",
-          "helper": "Typed: a tap on the value opens the keypad; a counter is stepped",
-          "type": "choice",
-          "default": "value",
-          "values": {
-            "value": "As a value",
-            "stepper": "With − and +",
-            "entry": "Typed"
-          }
-        },
-        {
-          "key": "state_display",
-          "label": "State shown as",
-          "does": "How a row that ends in its state says it: in words, or as the icon its state names in Icons by state.",
-          "type": "choice",
-          "default": "text",
-          "values": {
-            "text": "Words",
-            "icon": "Icon"
-          }
-        },
-        {
-          "key": "state_icons",
-          "label": "Icons by state",
-          "does": "An icon for each state, by the state as Home Assistant writes it (ok: mdi:check-circle-outline); a state left out keeps its words.",
-          "helper": "A state and its icon on each line (ok: mdi:check-circle-outline); a state left out keeps its words",
-          "type": "object"
-        },
-        {
-          "key": "state_colors",
-          "label": "Colours by state",
-          "does": "The colour of each state’s icon: a tone, a colour of your own, or none; ok, warning and critical have theirs.",
-          "helper": "A state and its tone or colour on each line (warning: warning)",
-          "type": "object"
-        },
-        {
           "key": "light_colors",
           "label": "Each light on in its bulb’s colour",
           "does": "Shows each light that is on in its bulb’s own colour.",
@@ -5221,32 +5247,6 @@
             "palette": "The theme’s light",
             "temperature": "The bulb’s white"
           }
-        },
-        {
-          "key": "more",
-          "label": "How many more",
-          "does": "How many more entities the \"More\" row says there are.",
-          "type": "number",
-          "range": "1 to 999"
-        },
-        {
-          "key": "more_path",
-          "label": "“More” opens (path)",
-          "does": "Where the \"More\" row goes.",
-          "type": "text"
-        },
-        {
-          "key": "empty_text",
-          "label": "Text when empty",
-          "does": "What the card says while it has nothing to show.",
-          "type": "text"
-        },
-        {
-          "key": "hide_empty",
-          "label": "Hide when empty",
-          "does": "Hides the whole card while it has nothing to show.",
-          "type": "boolean",
-          "default": false
         },
         {
           "key": "tap_action",
@@ -18986,6 +18986,17 @@
           "type": "icon"
         },
         {
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "grid",
+          "values": {
+            "grid": "Grid",
+            "rows": "Rows"
+          }
+        },
+        {
           "key": "show_icon",
           "label": "Show the icon",
           "does": "Shows the icon, hides it, or lets the card decide.",
@@ -19007,17 +19018,6 @@
             "0": "0",
             "1": "1",
             "2": "2"
-          }
-        },
-        {
-          "key": "variant",
-          "label": "Style",
-          "does": "The card’s layout.",
-          "type": "choice",
-          "default": "grid",
-          "values": {
-            "grid": "Grid",
-            "rows": "Rows"
           }
         },
         {
@@ -19044,6 +19044,19 @@
           "key": "show_battery",
           "label": "Show battery",
           "does": "Shows each person’s phone battery.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "empty_text",
+          "label": "Text when empty",
+          "does": "What the card says while it has nothing to show.",
+          "type": "text"
+        },
+        {
+          "key": "hide_empty",
+          "label": "Hide when empty",
+          "does": "Hides the whole card while it has nothing to show.",
           "type": "boolean",
           "default": false
         },
@@ -19111,19 +19124,6 @@
             "dashed": "Dashed",
             "quiet": "As when off"
           }
-        },
-        {
-          "key": "empty_text",
-          "label": "Text when empty",
-          "does": "What the card says while it has nothing to show.",
-          "type": "text"
-        },
-        {
-          "key": "hide_empty",
-          "label": "Hide when empty",
-          "does": "Hides the whole card while it has nothing to show.",
-          "type": "boolean",
-          "default": false
         },
         {
           "key": "tap_action",
@@ -19368,28 +19368,9 @@
       },
       "keys": [
         {
-          "key": "names",
-          "label": "Names",
-          "does": "How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s.",
-          "helper": "Where no name of its own is set",
-          "type": "choice",
-          "default": "full",
-          "values": {
-            "full": "Full name",
-            "entity": "Entity name",
-            "device": "Device name"
-          }
-        },
-        {
           "key": "title",
           "label": "Title",
           "does": "The title at the top of the card.",
-          "type": "text"
-        },
-        {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
           "type": "text"
         },
         {
@@ -19397,6 +19378,18 @@
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
           "type": "icon"
+        },
+        {
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "rows",
+          "values": {
+            "rows": "Rows",
+            "compact": "Compact",
+            "tiles": "Tiles"
+          }
         },
         {
           "key": "show_head",
@@ -19428,6 +19421,75 @@
             "1": "1",
             "2": "2"
           }
+        },
+        {
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
+        },
+        {
+          "key": "show_count",
+          "label": "Show how many are on",
+          "does": "Says on the head’s line how many are open.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "names",
+          "label": "Names",
+          "does": "How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s.",
+          "helper": "Where no name of its own is set",
+          "type": "choice",
+          "default": "full",
+          "values": {
+            "full": "Full name",
+            "entity": "Entity name",
+            "device": "Device name"
+          }
+        },
+        {
+          "key": "show_time",
+          "label": "Show the time",
+          "does": "Says under each name how long it has been so.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "max_rows",
+          "label": "Rows before \"All sensors\"",
+          "does": "How many rows the card shows before \"All sensors\".",
+          "type": "number",
+          "default": 4,
+          "range": "1 or more"
+        },
+        {
+          "key": "since_pattern",
+          "label": "Last change from, for every row",
+          "does": "Where every row’s last change is read from, as a pattern of sensor ids.",
+          "helper": "A sensor id for the rows that name none: {id} is the row’s object id, {entity} its whole id — sensor.{id}_real_last_changed",
+          "type": "text"
+        },
+        {
+          "key": "alert_classes",
+          "label": "Also alerts for",
+          "does": "Binary sensor classes whose on is an alert too, as an open door’s is: motion, occupancy, presence.",
+          "helper": "On, these count as an open door does: in the warning tone and in the badge",
+          "type": "choices",
+          "default_in_words": "none"
+        },
+        {
+          "key": "empty_text",
+          "label": "Text when empty",
+          "does": "What the card says while it has nothing to show.",
+          "type": "text"
+        },
+        {
+          "key": "hide_empty",
+          "label": "Hide when empty",
+          "does": "Hides the whole card while it has nothing to show.",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "tone",
@@ -19522,68 +19584,6 @@
             "dashed": "Dashed",
             "quiet": "As when off"
           }
-        },
-        {
-          "key": "variant",
-          "label": "Style",
-          "does": "The card’s layout.",
-          "type": "choice",
-          "default": "rows",
-          "values": {
-            "rows": "Rows",
-            "compact": "Compact",
-            "tiles": "Tiles"
-          }
-        },
-        {
-          "key": "max_rows",
-          "label": "Rows before \"All sensors\"",
-          "does": "How many rows the card shows before \"All sensors\".",
-          "type": "number",
-          "default": 4,
-          "range": "1 or more"
-        },
-        {
-          "key": "show_count",
-          "label": "Show how many are on",
-          "does": "Says on the head’s line how many are open.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "show_time",
-          "label": "Show the time",
-          "does": "Says under each name how long it has been so.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "alert_classes",
-          "label": "Also alerts for",
-          "does": "Binary sensor classes whose on is an alert too, as an open door’s is: motion, occupancy, presence.",
-          "helper": "On, these count as an open door does: in the warning tone and in the badge",
-          "type": "choices",
-          "default_in_words": "none"
-        },
-        {
-          "key": "since_pattern",
-          "label": "Last change from, for every row",
-          "does": "Where every row’s last change is read from, as a pattern of sensor ids.",
-          "helper": "A sensor id for the rows that name none: {id} is the row’s object id, {entity} its whole id — sensor.{id}_real_last_changed",
-          "type": "text"
-        },
-        {
-          "key": "empty_text",
-          "label": "Text when empty",
-          "does": "What the card says while it has nothing to show.",
-          "type": "text"
-        },
-        {
-          "key": "hide_empty",
-          "label": "Hide when empty",
-          "does": "Hides the whole card while it has nothing to show.",
-          "type": "boolean",
-          "default": false
         },
         {
           "key": "tap_action",
@@ -24893,6 +24893,19 @@
           "default": true
         },
         {
+          "key": "empty_text",
+          "label": "Text when empty",
+          "does": "What the card says while it has nothing to show.",
+          "type": "text"
+        },
+        {
+          "key": "hide_empty",
+          "label": "Hide when empty",
+          "does": "Hides the whole card while it has nothing to show.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "color",
           "label": "Colour",
           "does": "The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows.",
@@ -24967,19 +24980,6 @@
             "on": "When on",
             "always": "Always"
           }
-        },
-        {
-          "key": "empty_text",
-          "label": "Text when empty",
-          "does": "What the card says while it has nothing to show.",
-          "type": "text"
-        },
-        {
-          "key": "hide_empty",
-          "label": "Hide when empty",
-          "does": "Hides the whole card while it has nothing to show.",
-          "type": "boolean",
-          "default": false
         },
         {
           "key": "hold_action",
@@ -25139,12 +25139,6 @@
           "type": "text"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "type": "text"
-        },
-        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
@@ -25194,6 +25188,38 @@
             "1": "1",
             "2": "2"
           }
+        },
+        {
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
+        },
+        {
+          "key": "names",
+          "label": "Names",
+          "does": "How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s.",
+          "helper": "Where no name of its own is set",
+          "type": "choice",
+          "default": "full",
+          "values": {
+            "full": "Full name",
+            "entity": "Entity name",
+            "device": "Device name"
+          }
+        },
+        {
+          "key": "empty_text",
+          "label": "Text when empty",
+          "does": "What the card says while it has nothing to show.",
+          "type": "text"
+        },
+        {
+          "key": "hide_empty",
+          "label": "Hide when empty",
+          "does": "Hides the whole card while it has nothing to show.",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "tone",
@@ -25288,32 +25314,6 @@
             "dashed": "Dashed",
             "quiet": "As when off"
           }
-        },
-        {
-          "key": "names",
-          "label": "Names",
-          "does": "How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s.",
-          "helper": "Where no name of its own is set",
-          "type": "choice",
-          "default": "full",
-          "values": {
-            "full": "Full name",
-            "entity": "Entity name",
-            "device": "Device name"
-          }
-        },
-        {
-          "key": "empty_text",
-          "label": "Text when empty",
-          "does": "What the card says while it has nothing to show.",
-          "type": "text"
-        },
-        {
-          "key": "hide_empty",
-          "label": "Hide when empty",
-          "does": "Hides the whole card while it has nothing to show.",
-          "type": "boolean",
-          "default": false
         },
         {
           "key": "tap_action",
@@ -25476,27 +25476,10 @@
           "type": "text"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "type": "text"
-        },
-        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
           "type": "icon"
-        },
-        {
-          "key": "options_style",
-          "label": "Options as",
-          "does": "Draws a select’s options as chips that fill the row, or as content-sized chips.",
-          "type": "choice",
-          "default": "full",
-          "values": {
-            "full": "Full",
-            "chips": "Chips"
-          }
         },
         {
           "key": "show_head",
@@ -25530,35 +25513,60 @@
           }
         },
         {
-          "key": "slider_style",
-          "label": "Slider style",
-          "does": "The slider’s style; left out, the style set for every slider.",
-          "helper": "Untouched: every slider’s, from Fluvy’s settings",
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
+        },
+        {
+          "key": "names",
+          "label": "Names",
+          "does": "How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s.",
+          "helper": "Where no name of its own is set",
           "type": "choice",
-          "default": "house",
+          "default": "full",
           "values": {
-            "house": "House (Ruler)",
-            "ruler": "Ruler",
-            "bar": "Bar",
-            "liquid": "Liquid"
+            "full": "Full name",
+            "entity": "Entity name",
+            "device": "Device name"
           }
         },
         {
-          "key": "slider_words",
-          "label": "Words under it",
-          "does": "Writes the words at the slider’s ends, or none.",
+          "key": "options_style",
+          "label": "Options as",
+          "does": "Draws a select’s options as chips that fill the row, or as content-sized chips.",
           "type": "choice",
-          "default": "ends",
+          "default": "full",
           "values": {
-            "ends": "Ends and middle",
-            "none": "None"
+            "full": "Full",
+            "chips": "Chips"
           }
+        },
+        {
+          "key": "max_rows",
+          "label": "Rows at most",
+          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
+          "type": "number",
+          "range": "1 or more"
         },
         {
           "key": "number_entry",
           "label": "Type the values",
           "does": "Makes a number’s value a button that opens the keypad to type one.",
           "helper": "A tap on a value opens the keypad; a counter keeps its − and +",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "empty_text",
+          "label": "Text when empty",
+          "does": "What the card says while it has nothing to show.",
+          "type": "text"
+        },
+        {
+          "key": "hide_empty",
+          "label": "Hide when empty",
+          "does": "Hides the whole card while it has nothing to show.",
           "type": "boolean",
           "default": false
         },
@@ -25657,37 +25665,29 @@
           }
         },
         {
-          "key": "max_rows",
-          "label": "Rows at most",
-          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
-          "type": "number",
-          "range": "1 or more"
-        },
-        {
-          "key": "names",
-          "label": "Names",
-          "does": "How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s.",
-          "helper": "Where no name of its own is set",
+          "key": "slider_style",
+          "label": "Slider style",
+          "does": "The slider’s style; left out, the style set for every slider.",
+          "helper": "Untouched: every slider’s, from Fluvy’s settings",
           "type": "choice",
-          "default": "full",
+          "default": "house",
           "values": {
-            "full": "Full name",
-            "entity": "Entity name",
-            "device": "Device name"
+            "house": "House (Ruler)",
+            "ruler": "Ruler",
+            "bar": "Bar",
+            "liquid": "Liquid"
           }
         },
         {
-          "key": "empty_text",
-          "label": "Text when empty",
-          "does": "What the card says while it has nothing to show.",
-          "type": "text"
-        },
-        {
-          "key": "hide_empty",
-          "label": "Hide when empty",
-          "does": "Hides the whole card while it has nothing to show.",
-          "type": "boolean",
-          "default": false
+          "key": "slider_words",
+          "label": "Words under it",
+          "does": "Writes the words at the slider’s ends, or none.",
+          "type": "choice",
+          "default": "ends",
+          "values": {
+            "ends": "Ends and middle",
+            "none": "None"
+          }
         },
         {
           "key": "tap_action",
@@ -26355,15 +26355,16 @@
       },
       "keys": [
         {
+          "key": "entities",
+          "label": "Entities",
+          "does": "The update entities the card lists; left out, every one of the house.",
+          "type": "entities (update)",
+          "required": true
+        },
+        {
           "key": "title",
           "label": "Title",
           "does": "The title at the top of the card.",
-          "type": "text"
-        },
-        {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
           "type": "text"
         },
         {
@@ -26409,6 +26410,64 @@
             "1": "1",
             "2": "2"
           }
+        },
+        {
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
+        },
+        {
+          "key": "names",
+          "label": "Names",
+          "does": "How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s.",
+          "helper": "Where no name of its own is set",
+          "type": "choice",
+          "default": "full",
+          "values": {
+            "full": "Full name",
+            "entity": "Entity name",
+            "device": "Device name"
+          }
+        },
+        {
+          "key": "show_up_to_date",
+          "label": "Show what is up to date",
+          "does": "Keeps the entities that are already up to date in the list.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "max_rows",
+          "label": "Rows at most",
+          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
+          "type": "number",
+          "range": "1 or more"
+        },
+        {
+          "key": "toggle",
+          "label": "Switch under the list",
+          "does": "A switch shown under the list.",
+          "type": "entity (input_boolean, switch, automation)"
+        },
+        {
+          "key": "toggle_secondary",
+          "label": "Switch context",
+          "does": "The line under that switch.",
+          "type": "text"
+        },
+        {
+          "key": "empty_text",
+          "label": "Text when empty",
+          "does": "What the card says while it has nothing to show.",
+          "type": "text"
+        },
+        {
+          "key": "hide_empty",
+          "label": "Hide when empty",
+          "does": "Hides the whole card while it has nothing to show.",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "tone",
@@ -26503,65 +26562,6 @@
             "dashed": "Dashed",
             "quiet": "As when off"
           }
-        },
-        {
-          "key": "show_up_to_date",
-          "label": "Show what is up to date",
-          "does": "Keeps the entities that are already up to date in the list.",
-          "type": "boolean",
-          "default": false
-        },
-        {
-          "key": "max_rows",
-          "label": "Rows at most",
-          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
-          "type": "number",
-          "range": "1 or more"
-        },
-        {
-          "key": "entities",
-          "label": "Entities",
-          "does": "The update entities the card lists; left out, every one of the house.",
-          "type": "entities (update)",
-          "required": true
-        },
-        {
-          "key": "names",
-          "label": "Names",
-          "does": "How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s.",
-          "helper": "Where no name of its own is set",
-          "type": "choice",
-          "default": "full",
-          "values": {
-            "full": "Full name",
-            "entity": "Entity name",
-            "device": "Device name"
-          }
-        },
-        {
-          "key": "toggle",
-          "label": "Switch under the list",
-          "does": "A switch shown under the list.",
-          "type": "entity (input_boolean, switch, automation)"
-        },
-        {
-          "key": "toggle_secondary",
-          "label": "Switch context",
-          "does": "The line under that switch.",
-          "type": "text"
-        },
-        {
-          "key": "empty_text",
-          "label": "Text when empty",
-          "does": "What the card says while it has nothing to show.",
-          "type": "text"
-        },
-        {
-          "key": "hide_empty",
-          "label": "Hide when empty",
-          "does": "Hides the whole card while it has nothing to show.",
-          "type": "boolean",
-          "default": false
         },
         {
           "key": "tap_action",

@@ -2,6 +2,7 @@ import { lightDefaults, type HaFormSchemaItem, type LovelaceConfigForm } from '@
 import { ACTIONS_BASE, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
 import {
   actionFields,
+  appearanceSection,
   boolField,
   choiceField,
   colourFields,
@@ -20,8 +21,9 @@ import {
   rowItems,
   selectField,
   headFields,
+  headSection,
+  showsSection,
   textField,
-  titleFields,
   whenField,
 } from '../shared/form.js';
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
@@ -172,33 +174,40 @@ export const defaults: EditorDefaults = () => ({
 export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
-      titleFields(),
-      fieldRow(iconField(), selectField('variant', ['rows', 'compact'])),
-      headFields({ head: true }),
-      ...colourFields(),
       entitiesField('entities', undefined, true),
-      whenField('show_rows_when'),
-      onlyWhen(holdsDevice('rows', 'entities'), namesField()),
-      // the rows before the rest folds away (#290): never on a list cut already, which ends in the row to the rest
-      fieldRow(
-        boolField('show_count'),
-        onlyWhen((data) => !data['more_path'], numberField('max_rows', 1)),
+      fieldRow(textField('title'), iconField()),
+      selectField('variant', ['rows', 'compact']),
+      // the head's count of what is on is its badge
+      headSection(
+        headFields({ head: true }),
+        fieldRow(textField('subtitle'), boolField('show_count')),
       ),
-      // how the numbers' rows end (#218): while the rows hold a number
-      onlyWhen(holdsDomain(NUMBER_DOMAINS, 'rows', 'entities'), {
-        ...numberControlField(),
-        helper: 'editor.number_control_helper',
-      }),
-      // how the rows say their state (#234): while they hold one that ends in it; its icons once they say it so
-      onlyWhen(holdsState, stateDisplayField()),
-      ...STATE_ICON_FIELDS.map((field) =>
-        onlyWhen((data) => holdsState(data) && iconic(data, undefined), field),
+      showsSection(
+        whenField('show_rows_when'),
+        onlyWhen(holdsDevice('rows', 'entities'), namesField()),
+        // how the numbers' rows end (#218), while the rows hold a number, and how the rows say their state (#234),
+        // while they hold one that ends in it; its icons once they say it so
+        fieldRow(
+          onlyWhen(holdsDomain(NUMBER_DOMAINS, 'rows', 'entities'), {
+            ...numberControlField(),
+            helper: 'editor.number_control_helper',
+          }),
+          onlyWhen(holdsState, stateDisplayField()),
+        ),
+        ...STATE_ICON_FIELDS.map((field) =>
+          onlyWhen((data) => holdsState(data) && iconic(data, undefined), field),
+        ),
+        // the rows before the rest folds away (#290): never on a list cut already, which ends in the row to the rest
+        onlyWhen((data) => !data['more_path'], numberField('max_rows', 1)),
+        // a last row to where the rest of the list is
+        fieldRow(numberField('more', 1, 999), textField('more_path')),
+        emptyFields(),
       ),
       // a light's colours where the rows hold a light
-      onlyWhen(holdsLight('rows', 'entities'), lightColourFields()),
-      // a last row to where the rest of the list is
-      fieldRow(numberField('more', 1, 999), textField('more_path')),
-      emptyFields(),
+      appearanceSection(
+        ...colourFields(),
+        onlyWhen(holdsLight('rows', 'entities'), lightColourFields()),
+      ),
       actionFields({ icon: true, many: true }),
     ],
     ...formLabels({}),

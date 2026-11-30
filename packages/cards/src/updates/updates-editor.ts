@@ -2,6 +2,7 @@ import { strings, type LovelaceConfigForm } from '@fluvy/core';
 import { ACTIONS_BASE, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
 import {
   actionFields,
+  appearanceSection,
   boolField,
   colourFields,
   editorLabels,
@@ -12,12 +13,13 @@ import {
   holdsDevice,
   iconField,
   headFields,
+  headSection,
   headShown,
   namesField,
   numberField,
   onlyWhen,
+  showsSection,
   textField,
-  titleFields,
 } from '../shared/form.js';
 import { configKeys } from '../shared/config.js';
 import { EMPTY_KEYS } from '../shared/lists.js';
@@ -66,20 +68,22 @@ export const defaults: EditorDefaults = () => ({ show_head: true, show_up_to_dat
 export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
-      titleFields(),
-      iconField(),
-      headFields({ badge: true, head: true }),
-      ...colourFields(),
-      // the updates that are current too, and the rows before the rest folds away (#290)
-      fieldRow(boolField('show_up_to_date'), numberField('max_rows', 1)),
       entitiesField('entities', ['update'], true),
-      // how the updates are named: an update's own name says little beside its device's
-      onlyWhen(holdsDevice('entities'), namesField()),
-      fieldRow(
-        entityField(['input_boolean', 'switch', 'automation'], 'toggle', false),
-        textField('toggle_secondary'),
+      fieldRow(textField('title'), iconField()),
+      headSection(headFields({ badge: true, head: true }), textField('subtitle')),
+      showsSection(
+        // how the updates are named: an update's own name says little beside its device's
+        onlyWhen(holdsDevice('entities'), namesField()),
+        // the updates that are current too, and the rows before the rest folds away (#290)
+        fieldRow(boolField('show_up_to_date'), numberField('max_rows', 1)),
+        // a switch under the list, and its words
+        fieldRow(
+          entityField(['input_boolean', 'switch', 'automation'], 'toggle', false),
+          textField('toggle_secondary'),
+        ),
+        emptyFields(),
       ),
-      emptyFields(),
+      appearanceSection(...colourFields()),
       // the head's taps, where it shows one: each update answers its own
       onlyWhen(headShown, actionFields({ icon: true, many: true })),
     ],

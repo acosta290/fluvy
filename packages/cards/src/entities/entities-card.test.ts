@@ -2,7 +2,7 @@
 import type { HassEntity, HomeAssistant } from '@fluvy/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { HeadFit } from '../energy/head.js';
-import { drawEditor, type FormStub } from '../shared/fixtures/editor.js';
+import { drawEditor, shownFields, type FormStub } from '../shared/fixtures/editor.js';
 import { FluvyEntitiesCard, type EntitiesCardConfig } from './entities-card.js';
 
 if (!customElements.get('fluvy-entities-card'))
@@ -841,9 +841,9 @@ describe('a number set in its row (#218)', () => {
 
   it('offers how a number ends in the editor while its rows hold one, and on a number’s row its own say', async () => {
     const { getConfigForm, lists } = await import('./entities-editor.js');
-    const field = getConfigForm()
-      .schema.flatMap((item) => item.schema ?? [item])
-      .find((item) => item.name === 'number_control')!;
+    const field = shownFields(getConfigForm().schema).find(
+      (item) => item.name === 'number_control',
+    )!;
     expect(field.when?.({ rows: ['lock.front_door'] })).toBe(false);
     expect(field.when?.({ rows: ['lock.front_door', 'counter.pods'] })).toBe(true);
     expect(field.when?.({ entities: ['input_number.comfort'] })).toBe(true);
@@ -999,7 +999,7 @@ describe('a row’s state as an icon (#234)', () => {
 
   it('offers how the rows say their state while they hold one that ends in it, and its icons once they say it so', async () => {
     const { getConfigForm, lists } = await import('./entities-editor.js');
-    const fields = getConfigForm().schema.flatMap((item) => item.schema ?? [item]);
+    const fields = shownFields(getConfigForm().schema);
     const field = (name: string) => fields.find((item) => item.name === name)!;
     expect(field('state_display').when?.({ rows: ['switch.fan'] })).toBe(false);
     expect(field('state_display').when?.({ rows: ['sensor.living_status'] })).toBe(true);

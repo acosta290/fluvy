@@ -2,6 +2,7 @@ import type { HaFormSchemaItem, LovelaceConfigForm } from '@fluvy/core';
 import { ACTIONS_BASE, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
 import {
   actionFields,
+  appearanceSection,
   boolField,
   colourFields,
   emptyFields,
@@ -21,12 +22,13 @@ import {
   selectRowChoices,
   selectRowFields,
   headFields,
+  headSection,
   headShown,
+  showsSection,
   sinceChoices,
   sinceField,
   sliderFields,
   textField,
-  titleFields,
 } from '../shared/form.js';
 import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { configKeys } from '../shared/config.js';
@@ -118,22 +120,22 @@ export const defaults: EditorDefaults = () => ({
 export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
-      titleFields(),
-      fieldRow(iconField(), selectField('options_style', ['full', 'chips'])),
-      headFields({ head: true }),
-      // its numbers' rulers in a style
-      ...sliderFields(),
-      // a number's figure typed (#218): while the rows hold one that takes a figure (a counter is stepped)
-      onlyWhen(holdsDomain(['input_number', 'number'], 'rows', 'entities'), {
-        ...boolField('number_entry'),
-        helper: 'editor.number_entry_helper',
-      }),
-      ...colourFields(),
       entitiesField('entities', undefined, true),
-      // the helpers before the rest folds away (#290)
-      numberField('max_rows', 1),
-      onlyWhen(holdsDevice('rows', 'entities'), namesField()),
-      emptyFields(),
+      fieldRow(textField('title'), iconField()),
+      headSection(headFields({ head: true }), textField('subtitle')),
+      showsSection(
+        onlyWhen(holdsDevice('rows', 'entities'), namesField()),
+        // its selects' options, and the helpers before the rest folds away (#290)
+        fieldRow(selectField('options_style', ['full', 'chips']), numberField('max_rows', 1)),
+        // a number's figure typed (#218): while the rows hold one that takes a figure (a counter is stepped)
+        onlyWhen(holdsDomain(['input_number', 'number'], 'rows', 'entities'), {
+          ...boolField('number_entry'),
+          helper: 'editor.number_entry_helper',
+        }),
+        emptyFields(),
+      ),
+      // its numbers' rulers in a style
+      appearanceSection(...colourFields(), ...sliderFields()),
       // the head's taps, where it shows one: each helper answers its own
       onlyWhen(headShown, actionFields({ icon: true, many: true })),
     ],

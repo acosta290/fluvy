@@ -41,13 +41,15 @@ people:
   - person.am_ona
 # title:
 # icon:
+variant: grid
 show_icon: auto
 name_lines: 1
-variant: grid
 # map_path:
 show_zone: true
 show_time: true
 show_battery: false
+# empty_text:
+hide_empty: false
 # color:
 # card_color:
 # card_opacity: 100
@@ -55,8 +57,6 @@ show_battery: false
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
-# empty_text:
-hide_empty: false
 # tap_action:
 #   action: none
 # hold_action:
@@ -78,21 +78,25 @@ hide_empty: false
 | `title` |  | The title at the top of the card. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `grid` | The card’s layout. `grid` · `rows`. |
+| [`people`](#people) |  | The people the card shows, in this order. A list: [its items](#people). |
+| **Head** |  |  |
 | `map_path` |  | Where the map button goes. |
+| **What it shows** |  |  |
 | `show_zone` | `true` | Says under each name the zone they are in. |
 | `show_time` | `true` | Says under each name how long it has been so. |
 | `show_battery` | `false` | Shows each person’s phone battery. |
 | `empty_text` |  | What the card says while it has nothing to show. |
 | `hide_empty` | `false` | Hides the whole card while it has nothing to show. |
-| [`people`](#people) |  | The people the card shows, in this order. A list: [its items](#people). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |
 | `card_opacity` | `100` | How solid the card’s surface is, in percent: under 100 the view’s background shows through. Left out, the house’s. 0 % to 100 %, in steps of 5. |

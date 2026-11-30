@@ -2,7 +2,7 @@
 import type { HassEntity, HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterEach, describe, expect, it } from 'vitest';
 import { familiesDefined } from '../index.js';
-import { cardForm, drawEditor, shownNames } from '../shared/fixtures/editor.js';
+import { cardForm, drawEditor, shownFields, shownNames } from '../shared/fixtures/editor.js';
 import { FluvyOpeningsCard } from './openings-card.js';
 import * as openingsEditor from './openings-editor.js';
 
@@ -235,10 +235,9 @@ describe('the openings card’s fold', () => {
     const folded = await draw({ rows, max_rows: 20 });
     expect(folded.shadowRoot!.querySelectorAll('.am-rows .fv-row')).toHaveLength(21);
     // and its editor takes as many: a box from one, with no top
-    const field = openingsEditor
-      .getConfigForm()
-      .schema.flatMap((item) => item.schema ?? [item])
-      .find((item) => item.name === 'max_rows');
+    const field = shownFields(openingsEditor.getConfigForm().schema).find(
+      (item) => item.name === 'max_rows',
+    );
     expect(field?.selector).toEqual({ number: { min: 1, step: 1, mode: 'box' } });
   });
 });
@@ -456,7 +455,7 @@ describe('the openings card’s alerts for motion and the like (#223)', () => {
   });
 
   describe('its editor', () => {
-    const form = openingsEditor.getConfigForm().schema.flatMap((item) => item.schema ?? [item]);
+    const form = shownFields(openingsEditor.getConfigForm().schema);
     const classes = form.find((item) => item.name === 'alert_classes')!;
 
     it('offers the classes while a row is read as one that is no alert by itself', () => {

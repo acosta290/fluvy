@@ -4,9 +4,11 @@ import {
   accentField,
   actionField,
   actionFields,
+  appearanceSection,
   doubleTapField,
   optionalActions,
   sectionField,
+  showsSection,
   cardSurfaceFields,
   unavailableField,
   emptyFields,
@@ -108,16 +110,23 @@ const tiles = ({ variant }: Readonly<Record<string, unknown>>): boolean => varia
 export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
-      fieldRow(textField('title'), selectField('variant', ['tiles', 'chips'])),
-      onlyWhen(tiles, selectField('columns', ['auto', '1', '2'])),
       entitiesField('entities', DOMAINS, true),
-      onlyWhen(holdsDevice('scenes', 'entities'), namesField()),
-      ...groupFields('scenes', 'entities'),
-      fieldRow(accentField(), accentField('card_color', { none: true })),
-      ...cardSurfaceFields(),
-      unavailableField(),
-      onlyWhen(tiles, tintField()),
-      emptyFields(),
+      textField('title'),
+      fieldRow(
+        selectField('variant', ['tiles', 'chips']),
+        onlyWhen(tiles, selectField('columns', ['auto', '1', '2'])),
+      ),
+      showsSection(
+        onlyWhen(holdsDevice('scenes', 'entities'), namesField()),
+        ...groupFields('scenes', 'entities'),
+        emptyFields(),
+      ),
+      appearanceSection(
+        fieldRow(accentField(), accentField('card_color', { none: true })),
+        ...cardSurfaceFields(),
+        unavailableField(),
+        onlyWhen(tiles, tintField()),
+      ),
       // what a tile answers where it names none: a still press, its details; two taps, nothing until set
       sectionField('editor.interactions', [
         actionField('hold_action', 'more-info'),

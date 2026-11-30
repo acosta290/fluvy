@@ -42,9 +42,6 @@ The picture above, on the demo house: put your own entities in place of its.
 
 ```yaml
 type: custom:fluvy-scenes-card
-# title:
-variant: tiles
-columns: auto
 scenes:
   - entity: scene.am_morning
     icon: sun
@@ -56,8 +53,13 @@ scenes:
   - entity: scene.am_away
     icon: away
     subtitle: Lock & arm
+# title:
+variant: tiles
+columns: auto
 names: full
 group_by: none
+# empty_text:
+hide_empty: false
 # color:
 # card_color:
 # card_opacity: 100
@@ -66,8 +68,6 @@ group_by: none
 # exact_colors: false
 # unavailable: dashed
 # tint: 'on'
-# empty_text:
-hide_empty: false
 # hold_action:
 #   action: more-info
 # double_tap_action:
@@ -81,20 +81,23 @@ hide_empty: false
 | `title` |  | The title at the top of the card. |
 | `variant` | `tiles` | The card’s layout. `tiles` · `chips`. |
 | `columns` | `auto` | How many scenes stand in a row. `auto` · `1` · `2`. |
+| [`scenes`](#scenes) |  | The scenes, in the order they are drawn. A list: [its items](#scenes). |
+| **What it shows** |  |  |
 | `names` | `full` | How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
 | `group_by` | `none` | Groups the items under the name of their room or their floor. `none` · `area` · `floor`. |
 | `group_order` | `auto` | The order of the groups: the house’s order of its rooms, or by name. `auto` · `name`. |
 | `short_names` | `true` | Shortens a name inside a group by the group’s own name. |
-| `tint` | `on` | When each scene’s tile shows its colour. `on` (When on) · `always`. |
 | `empty_text` |  | What the card says while it has nothing to show. |
 | `hide_empty` | `false` | Hides the whole card while it has nothing to show. |
-| [`scenes`](#scenes) |  | The scenes, in the order they are drawn. A list: [its items](#scenes). |
+| **Appearance** |  |  |
+| `tint` | `on` | When each scene’s tile shows its colour. `on` (When on) · `always`. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Appearance** |  |  |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |
 | `card_opacity` | `100` | How solid the card’s surface is, in percent: under 100 the view’s background shows through. Left out, the house’s. 0 % to 100 %, in steps of 5. |

@@ -43,21 +43,6 @@ The picture above, on the demo house: put your own entities in place of its.
 
 ```yaml
 type: custom:fluvy-entities-card
-title: Kitchen
-subtitle: '7 devices'
-icon: grid
-variant: rows
-show_head: true
-show_icon: auto
-name_lines: 1
-# tone:
-# color:
-# card_color:
-# card_opacity: 100
-# card_border: true
-# stretch: false
-# exact_colors: false
-# unavailable: dashed
 rows:
   - switch.kitchen_light
   - switch.washer
@@ -66,15 +51,30 @@ rows:
   - sensor.hall_temperature
   - lock.front_door
   - switch.ghost
+title: Kitchen
+icon: grid
+variant: rows
+show_head: true
+show_icon: auto
+name_lines: 1
+subtitle: '7 devices'
+show_count: true
 # show_rows_when:
 names: full
-show_count: true
-# max_rows:
 state_display: text
+# max_rows:
 # more:
 # more_path:
 # empty_text:
 hide_empty: false
+# tone:
+# color:
+# card_color:
+# card_opacity: 100
+# card_border: true
+# stretch: false
+# exact_colors: false
+# unavailable: dashed
 # tap_action:
 #   action: none
 # hold_action:
@@ -94,33 +94,38 @@ hide_empty: false
 | Option | Default | What it does |
 | --- | --- | --- |
 | `title` |  | The title at the top of the card. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `rows` | The card’s layout. `rows` · `compact`. |
+| [`rows`](#rows) |  | The rows the card lists, in this order. A list: [its items](#rows). |
+| **Head** |  |  |
 | `show_head` | `true` | Shows the head; off, the card is its list alone, its name still read aloud. |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| `show_count` | `false` | Says on the head’s line how many are on. |
+| **What it shows** |  |  |
 | `show_rows_when` |  | A condition for the rows: while it holds they show, else only the rows that ask to. |
 | `names` | `full` | How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
-| `show_count` | `false` | Says on the head’s line how many are on. |
-| `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | `number_control` | `value` | How a number’s row ends: its value, its value between − and +, or a value you tap to type. `value` (As a value) · `stepper` (With − and +) · `entry` (Typed). |
 | `state_display` | `text` | How a row that ends in its state says it: in words, or as the icon its state names in Icons by state. `text` (Words) · `icon`. |
 | `state_icons` |  | An icon for each state, by the state as Home Assistant writes it (ok: mdi:check-circle-outline); a state left out keeps its words. |
 | `state_colors` |  | The colour of each state’s icon: a tone, a colour of your own, or none; ok, warning and critical have theirs. |
-| `light_colors` | `false` | Shows each light that is on in its bulb’s own colour. |
-| `light_whites` | `temperature` | Draws a lit white by its colour temperature, or as the palette’s light. `palette` (The theme’s light) · `temperature` (The bulb’s white). |
+| `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | `more` |  | How many more entities the "More" row says there are. 1 to 999. |
 | `more_path` |  | Where the "More" row goes. |
 | `empty_text` |  | What the card says while it has nothing to show. |
 | `hide_empty` | `false` | Hides the whole card while it has nothing to show. |
-| [`rows`](#rows) |  | The rows the card lists, in this order. A list: [its items](#rows). |
+| **Appearance** |  |  |
+| `light_colors` | `false` | Shows each light that is on in its bulb’s own colour. |
+| `light_whites` | `temperature` | Draws a lit white by its colour temperature, or as the palette’s light. `palette` (The theme’s light) · `temperature` (The bulb’s white). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

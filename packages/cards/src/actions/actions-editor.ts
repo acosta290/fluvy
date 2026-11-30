@@ -2,6 +2,7 @@ import type { LovelaceConfigForm } from '@fluvy/core';
 import { ACTIONS_BASE, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
 import {
   actionFields,
+  appearanceSection,
   colourFields,
   emptyFields,
   entitiesField,
@@ -14,10 +15,11 @@ import {
   namesField,
   numberField,
   headFields,
+  headSection,
   headShown,
   onlyWhen,
+  showsSection,
   textField,
-  titleFields,
 } from '../shared/form.js';
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { configKeys } from '../shared/config.js';
@@ -75,15 +77,13 @@ export const defaults: EditorDefaults = () => ({ show_head: true });
 export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
-      titleFields(),
-      iconField(),
+      entitiesField('entities', ACTION_DOMAINS, true),
+      fieldRow(textField('title'), iconField()),
       // the actions a line, and the actions before the rest folds away (#290)
       fieldRow(numberField('columns', 1, 3), numberField('max_rows', 1)),
-      headFields({ head: true }),
-      ...colourFields(),
-      entitiesField('entities', ACTION_DOMAINS, true),
-      onlyWhen(holdsDevice('rows', 'entities'), namesField()),
-      emptyFields(),
+      headSection(headFields({ head: true }), textField('subtitle')),
+      showsSection(onlyWhen(holdsDevice('rows', 'entities'), namesField()), emptyFields()),
+      appearanceSection(...colourFields()),
       // the head's taps, where it shows one: each action runs itself
       onlyWhen(headShown, actionFields({ icon: true, many: true })),
     ],
