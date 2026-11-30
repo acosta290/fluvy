@@ -44,33 +44,17 @@ The picture above, on the demo house: put your own entities in place of its.
 type: custom:fluvy-compass-card
 entity: sensor.am_wind_speed
 name: Garden station
-# subtitle:
 # icon:
 variant: full
+face: classic
 show_icon: auto
 show_badge: true
 name_lines: 1
-# tone:
-# color:
-# card_color:
-# card_opacity: 100
-# card_border: true
-# stretch: false
-# exact_colors: false
-# unavailable: dashed
-direction_entity: sensor.am_wind_bearing
-# direction_attribute:
-indicator: arrow
-secondary_direction_entity: sensor.am_wind_bearing_avg
-# secondary_direction_attribute:
-secondary_indicator: dot
-arrow_points: outward
-north_offset: 0
-face: classic
+# subtitle:
+# badge:
 show_ticks: true
 show_cardinals: true
 # label:
-# badge:
 stats:
   - entity: sensor.am_wind_gust
     name: Gusts
@@ -79,9 +63,25 @@ stats:
   - entity: sensor.am_wind_bearing_avg
     name: '10-min avg'
 show_stats: true
-# thresholds:
 # unit: auto
 # decimals: auto
+direction_entity: sensor.am_wind_bearing
+# direction_attribute:
+indicator: arrow
+secondary_direction_entity: sensor.am_wind_bearing_avg
+# secondary_direction_attribute:
+secondary_indicator: dot
+arrow_points: outward
+north_offset: 0
+# tone:
+# color:
+# card_color:
+# card_opacity: 100
+# card_border: true
+# stretch: false
+# exact_colors: false
+# unavailable: dashed
+# thresholds:
 # tap_action:
 #   action: more-info
 # hold_action:
@@ -102,9 +102,22 @@ show_stats: true
 | --- | --- | --- |
 | `entity` |  | The figure in the ring beside `direction_entity`, such as the wind’s speed; alone, it is read as the bearing. A `sensor`, `number` or `input_number`. |
 | `name` |  | The name the card shows, in place of the entity’s own. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `full` | The card’s layout. `full` · `compact` · `row`. |
+| `face` | `classic` | The ring’s look: a classic compass’s, a band with the ticks across it and the letters large outside it; or the ring of ticks alone, the letters small in their place. `classic` · `ring`. |
+| [`stats`](#stats) |  | Up to three sensors read out under the compass, in this order. A list: [its items](#stats). |
+| [`thresholds`](#thresholds) |  | Values past which the reading takes a colour, each with its tone, and a label and an icon of its own. A list: [its items](#thresholds). |
+| **Head** |  |  |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| `badge` |  | The words in the head’s badge: your own, an entity’s state or a template; none by default. |
+| **What it shows** |  |  |
+| `show_ticks` | `true` | Draws the ring’s ticks, the cardinal points’ bars with them. |
+| `show_cardinals` | `true` | Writes N, E, S and W in the ring, in the page’s language. |
+| `label` |  | The words inside the ring, over the figure. |
+| `show_stats` | `true` | Shows the row of readouts under the ring. |
+| `unit` | `auto` | The unit the figures are written in; automatic keeps the sensor’s. `auto` · `W` · `kW` · `MW` · `Wh` · `kWh` · `MWh` · `L` · `m³` · `gal` · `ft³`, or your own. |
+| `decimals` | `auto` | How many decimals the figures have; automatic decides by their size. `auto` · `0` · `1` · `2` · `3`. |
+| **Direction** |  |  |
 | `direction_entity` |  | The bearing: a state in degrees or in English letters (N, NNE … NNW), the sun’s azimuth, a weather entity’s wind. |
 | `direction_attribute` |  | The attribute the bearing is read from, on any entity (a car tracker’s `heading`). |
 | `indicator` | `arrow` | How the bearing is marked: an arrow across the ring, a chevron in a ringed circle on it, the knob on the ring, the ticks lit across it, or a dot. `arrow` · `chevron` · `knob` · `ticks` (Lit ticks) · `dot`. |
@@ -113,27 +126,20 @@ show_stats: true
 | `secondary_indicator` | `dot` | How the second bearing is marked. `arrow` · `chevron` · `knob` · `ticks` (Lit ticks) · `dot`. |
 | `arrow_points` | `outward` | Which way an arrow or a chevron points, the bearing’s and the second’s: out from the centre to the bearing, as a compass needle’s head, or in at the figure, as the wind blows from it. `outward` · `inward`. |
 | `north_offset` | `0` | Where north is drawn, in degrees clockwise from the top, for a window that does not face north. -180 ° to 180 °. |
-| `face` | `classic` | The ring’s look: a classic compass’s, a band with the ticks across it and the letters large outside it; or the ring of ticks alone, the letters small in their place. `classic` · `ring`. |
-| `show_ticks` | `true` | Draws the ring’s ticks, the cardinal points’ bars with them. |
-| `show_cardinals` | `true` | Writes N, E, S and W in the ring, in the page’s language. |
-| `label` |  | The words inside the ring, over the figure. |
-| `badge` |  | The words in the head’s badge: your own, an entity’s state or a template; none by default. |
-| `show_stats` | `true` | Shows the row of readouts under the ring. |
+| **Appearance** |  |  |
 | `tint` | `off` | Whether the card itself takes the colour of the threshold its figure is past: never, or while it is past one. `off` (Never) · `on` (Past a threshold). |
 | `tint_style` | `wash` | How that colour is shown: a wash over the card, or the card’s edge. `wash` · `edge`. |
-| `unit` | `auto` | The unit the figures are written in; automatic keeps the sensor’s. `auto` · `W` · `kW` · `MW` · `Wh` · `kWh` · `MWh` · `L` · `m³` · `gal` · `ft³`, or your own. |
-| `decimals` | `auto` | How many decimals the figures have; automatic decides by their size. `auto` · `0` · `1` · `2` · `3`. |
-| [`stats`](#stats) |  | Up to three sensors read out under the compass, in this order. A list: [its items](#stats). |
-| [`thresholds`](#thresholds) |  | Values past which the reading takes a colour, each with its tone, and a label and an icon of its own. A list: [its items](#thresholds). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `show_badge` | `true` | Shows the badge at the end of the head, such as the card’s state or a count. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

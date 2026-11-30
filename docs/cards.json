@@ -17495,13 +17495,6 @@
           "type": "name"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
-          "type": "text"
-        },
-        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
@@ -17517,6 +17510,17 @@
             "full": "Full",
             "compact": "Compact",
             "row": "Row"
+          }
+        },
+        {
+          "key": "face",
+          "label": "Face",
+          "does": "The ring’s look: a classic compass’s, a band with the ticks across it and the letters large outside it; or the ring of ticks alone, the letters small in their place.",
+          "type": "choice",
+          "default": "classic",
+          "values": {
+            "classic": "Classic",
+            "ring": "Ring"
           }
         },
         {
@@ -17549,6 +17553,153 @@
             "1": "1",
             "2": "2"
           }
+        },
+        {
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
+          "type": "text"
+        },
+        {
+          "key": "badge",
+          "label": "Badge text",
+          "does": "The words in the head’s badge: your own, an entity’s state or a template; none by default.",
+          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
+          "type": "text"
+        },
+        {
+          "key": "show_ticks",
+          "label": "Ticks",
+          "does": "Draws the ring’s ticks, the cardinal points’ bars with them.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "show_cardinals",
+          "label": "Cardinal points",
+          "does": "Writes N, E, S and W in the ring, in the page’s language.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "label",
+          "label": "Label inside the ring",
+          "does": "The words inside the ring, over the figure.",
+          "type": "text"
+        },
+        {
+          "key": "show_stats",
+          "label": "Show min / max / average",
+          "does": "Shows the row of readouts under the ring.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "unit",
+          "label": "Unit",
+          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
+          "type": "choice or text",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "W": "W",
+            "kW": "kW",
+            "MW": "MW",
+            "Wh": "Wh",
+            "kWh": "kWh",
+            "MWh": "MWh",
+            "L": "L",
+            "m³": "m³",
+            "gal": "gal",
+            "ft³": "ft³"
+          }
+        },
+        {
+          "key": "decimals",
+          "label": "Decimals",
+          "does": "How many decimals the figures have; automatic decides by their size.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "0": "0",
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "auto": "Automatic"
+          }
+        },
+        {
+          "key": "direction_entity",
+          "label": "Direction",
+          "does": "The bearing: a state in degrees or in English letters (N, NNE … NNW), the sun’s azimuth, a weather entity’s wind.",
+          "helper": "In degrees, or in English letters from N to NNW; the sun’s azimuth and a weather entity’s wind are read on their own",
+          "type": "entity"
+        },
+        {
+          "key": "direction_attribute",
+          "label": "Attribute",
+          "does": "The attribute the bearing is read from, on any entity (a car tracker’s `heading`).",
+          "type": "attribute"
+        },
+        {
+          "key": "indicator",
+          "label": "Pointer",
+          "does": "How the bearing is marked: an arrow across the ring, a chevron in a ringed circle on it, the knob on the ring, the ticks lit across it, or a dot.",
+          "type": "choice",
+          "default": "arrow",
+          "values": {
+            "arrow": "Arrow",
+            "chevron": "Chevron",
+            "knob": "Knob",
+            "ticks": "Lit ticks",
+            "dot": "Dot"
+          }
+        },
+        {
+          "key": "secondary_direction_entity",
+          "label": "Second direction",
+          "does": "A second bearing on the same ring, in the secondary ink: a 10-minute average, the sun.",
+          "type": "entity"
+        },
+        {
+          "key": "secondary_direction_attribute",
+          "label": "Attribute",
+          "does": "The attribute the second bearing is read from.",
+          "type": "attribute"
+        },
+        {
+          "key": "secondary_indicator",
+          "label": "Second pointer",
+          "does": "How the second bearing is marked.",
+          "type": "choice",
+          "default": "dot",
+          "values": {
+            "arrow": "Arrow",
+            "chevron": "Chevron",
+            "knob": "Knob",
+            "ticks": "Lit ticks",
+            "dot": "Dot"
+          }
+        },
+        {
+          "key": "arrow_points",
+          "label": "Arrow points",
+          "does": "Which way an arrow or a chevron points, the bearing’s and the second’s: out from the centre to the bearing, as a compass needle’s head, or in at the figure, as the wind blows from it.",
+          "type": "choice",
+          "default": "outward",
+          "values": {
+            "outward": "Outward",
+            "inward": "Inward"
+          }
+        },
+        {
+          "key": "north_offset",
+          "label": "North offset",
+          "does": "Where north is drawn, in degrees clockwise from the top, for a window that does not face north.",
+          "type": "number",
+          "default": 0,
+          "range": "-180 ° to 180 °"
         },
         {
           "key": "tone",
@@ -17645,123 +17796,6 @@
           }
         },
         {
-          "key": "direction_entity",
-          "label": "Direction",
-          "does": "The bearing: a state in degrees or in English letters (N, NNE … NNW), the sun’s azimuth, a weather entity’s wind.",
-          "helper": "In degrees, or in English letters from N to NNW; the sun’s azimuth and a weather entity’s wind are read on their own",
-          "type": "entity"
-        },
-        {
-          "key": "direction_attribute",
-          "label": "Attribute",
-          "does": "The attribute the bearing is read from, on any entity (a car tracker’s `heading`).",
-          "type": "attribute"
-        },
-        {
-          "key": "indicator",
-          "label": "Pointer",
-          "does": "How the bearing is marked: an arrow across the ring, a chevron in a ringed circle on it, the knob on the ring, the ticks lit across it, or a dot.",
-          "type": "choice",
-          "default": "arrow",
-          "values": {
-            "arrow": "Arrow",
-            "chevron": "Chevron",
-            "knob": "Knob",
-            "ticks": "Lit ticks",
-            "dot": "Dot"
-          }
-        },
-        {
-          "key": "secondary_direction_entity",
-          "label": "Second direction",
-          "does": "A second bearing on the same ring, in the secondary ink: a 10-minute average, the sun.",
-          "type": "entity"
-        },
-        {
-          "key": "secondary_direction_attribute",
-          "label": "Attribute",
-          "does": "The attribute the second bearing is read from.",
-          "type": "attribute"
-        },
-        {
-          "key": "secondary_indicator",
-          "label": "Second pointer",
-          "does": "How the second bearing is marked.",
-          "type": "choice",
-          "default": "dot",
-          "values": {
-            "arrow": "Arrow",
-            "chevron": "Chevron",
-            "knob": "Knob",
-            "ticks": "Lit ticks",
-            "dot": "Dot"
-          }
-        },
-        {
-          "key": "arrow_points",
-          "label": "Arrow points",
-          "does": "Which way an arrow or a chevron points, the bearing’s and the second’s: out from the centre to the bearing, as a compass needle’s head, or in at the figure, as the wind blows from it.",
-          "type": "choice",
-          "default": "outward",
-          "values": {
-            "outward": "Outward",
-            "inward": "Inward"
-          }
-        },
-        {
-          "key": "north_offset",
-          "label": "North offset",
-          "does": "Where north is drawn, in degrees clockwise from the top, for a window that does not face north.",
-          "type": "number",
-          "default": 0,
-          "range": "-180 ° to 180 °"
-        },
-        {
-          "key": "face",
-          "label": "Face",
-          "does": "The ring’s look: a classic compass’s, a band with the ticks across it and the letters large outside it; or the ring of ticks alone, the letters small in their place.",
-          "type": "choice",
-          "default": "classic",
-          "values": {
-            "classic": "Classic",
-            "ring": "Ring"
-          }
-        },
-        {
-          "key": "show_ticks",
-          "label": "Ticks",
-          "does": "Draws the ring’s ticks, the cardinal points’ bars with them.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "show_cardinals",
-          "label": "Cardinal points",
-          "does": "Writes N, E, S and W in the ring, in the page’s language.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "label",
-          "label": "Label inside the ring",
-          "does": "The words inside the ring, over the figure.",
-          "type": "text"
-        },
-        {
-          "key": "badge",
-          "label": "Badge text",
-          "does": "The words in the head’s badge: your own, an entity’s state or a template; none by default.",
-          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
-          "type": "text"
-        },
-        {
-          "key": "show_stats",
-          "label": "Show min / max / average",
-          "does": "Shows the row of readouts under the ring.",
-          "type": "boolean",
-          "default": true
-        },
-        {
           "key": "tint",
           "label": "Show its colour",
           "does": "Whether the card itself takes the colour of the threshold its figure is past: never, or while it is past one.",
@@ -17781,40 +17815,6 @@
           "values": {
             "wash": "Wash",
             "edge": "Edge"
-          }
-        },
-        {
-          "key": "unit",
-          "label": "Unit",
-          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
-          "type": "choice or text",
-          "default": "auto",
-          "values": {
-            "auto": "Automatic",
-            "W": "W",
-            "kW": "kW",
-            "MW": "MW",
-            "Wh": "Wh",
-            "kWh": "kWh",
-            "MWh": "MWh",
-            "L": "L",
-            "m³": "m³",
-            "gal": "gal",
-            "ft³": "ft³"
-          }
-        },
-        {
-          "key": "decimals",
-          "label": "Decimals",
-          "does": "How many decimals the figures have; automatic decides by their size.",
-          "type": "choice",
-          "default": "auto",
-          "values": {
-            "0": "0",
-            "1": "1",
-            "2": "2",
-            "3": "3",
-            "auto": "Automatic"
           }
         },
         {
@@ -18072,17 +18072,21 @@
           "type": "name"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
-          "type": "text"
-        },
-        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
           "type": "icon"
+        },
+        {
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "chart",
+          "values": {
+            "chart": "Chart",
+            "tile": "Tile"
+          }
         },
         {
           "key": "show_icon",
@@ -18109,109 +18113,11 @@
           }
         },
         {
-          "key": "tone",
-          "label": "Tone",
-          "does": "The card’s colour from the palette’s tones; left out, the tone of what it shows.",
-          "type": "choice",
-          "default_in_words": "the card’s own",
-          "values": {
-            "accent": "Accent",
-            "light": "Light",
-            "heat": "Heat",
-            "cool": "Cool",
-            "dry": "Dry",
-            "fan": "Fan",
-            "water": "Water",
-            "solar": "Solar",
-            "grid": "Grid",
-            "media": "Media",
-            "presence": "Presence",
-            "armed": "Armed",
-            "battery": "Battery",
-            "house": "House",
-            "gas": "Gas",
-            "vehicle": "Car",
-            "neutral": "Neutral",
-            "ok": "Good",
-            "warning": "Warning",
-            "danger": "Danger"
-          }
-        },
-        {
-          "key": "color",
-          "label": "Colour",
-          "does": "The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows.",
-          "type": "colour"
-        },
-        {
-          "key": "card_color",
-          "label": "Card colour",
-          "does": "Paints the card’s surface in a colour of your own.",
-          "type": "colour"
-        },
-        {
-          "key": "card_opacity",
-          "label": "Card opacity",
-          "does": "How solid the card’s surface is, in percent: under 100 the view’s background shows through. Left out, the house’s.",
-          "helper": "Untouched: every card’s, from Fluvy’s settings",
-          "type": "number",
-          "default": 100,
-          "range": "0 % to 100 %, in steps of 5"
-        },
-        {
-          "key": "card_border",
-          "label": "Card border",
-          "does": "Whether the card draws its hairline border. Left out, the house’s.",
-          "helper": "Untouched: every card’s, from Fluvy’s settings",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "card_blur",
-          "label": "Blur what shows through",
-          "does": "Whether what shows through a see-through card is blurred. Left out, the house’s, and none at 0 %.",
-          "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "stretch",
-          "label": "As tall as its row",
-          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
-          "helper": "Untouched: every card’s, from Fluvy’s settings",
-          "type": "boolean",
-          "default": false
-        },
-        {
-          "key": "exact_colors",
-          "label": "Exact colours",
-          "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
-          "helper": "Names as Home Assistant draws them, a hex as typed. Untouched: every card’s, from Fluvy’s settings",
-          "type": "boolean",
-          "default": false
-        },
-        {
-          "key": "unavailable",
-          "label": "When unavailable",
-          "does": "How the card looks while its entity is unavailable: dashed, or quiet as when it is off. Left out, the house’s.",
-          "helper": "Untouched: every card’s, from Fluvy’s settings",
-          "type": "choice",
-          "default": "dashed",
-          "values": {
-            "dashed": "Dashed",
-            "quiet": "As when off"
-          }
-        },
-        {
-          "key": "variant",
-          "label": "Style",
-          "does": "The card’s layout.",
-          "type": "choice",
-          "default": "chart",
-          "values": {
-            "chart": "Chart",
-            "tile": "Tile"
-          }
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
+          "type": "text"
         },
         {
           "key": "hours",
@@ -18234,6 +18140,40 @@
           "does": "The sensor’s name on the chart, where other sensors share it.",
           "helper": "Under its readout when other sensors share the chart. Empty: its measure's word, or its name beyond the title.",
           "type": "text"
+        },
+        {
+          "key": "unit",
+          "label": "Unit",
+          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
+          "type": "choice or text",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "W": "W",
+            "kW": "kW",
+            "MW": "MW",
+            "Wh": "Wh",
+            "kWh": "kWh",
+            "MWh": "MWh",
+            "L": "L",
+            "m³": "m³",
+            "gal": "gal",
+            "ft³": "ft³"
+          }
+        },
+        {
+          "key": "decimals",
+          "label": "Decimals",
+          "does": "How many decimals the figures have; automatic decides by their size.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "0": "0",
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "auto": "Automatic"
+          }
         },
         {
           "key": "chart",
@@ -18363,6 +18303,100 @@
           "default": true
         },
         {
+          "key": "tone",
+          "label": "Tone",
+          "does": "The card’s colour from the palette’s tones; left out, the tone of what it shows.",
+          "type": "choice",
+          "default_in_words": "the card’s own",
+          "values": {
+            "accent": "Accent",
+            "light": "Light",
+            "heat": "Heat",
+            "cool": "Cool",
+            "dry": "Dry",
+            "fan": "Fan",
+            "water": "Water",
+            "solar": "Solar",
+            "grid": "Grid",
+            "media": "Media",
+            "presence": "Presence",
+            "armed": "Armed",
+            "battery": "Battery",
+            "house": "House",
+            "gas": "Gas",
+            "vehicle": "Car",
+            "neutral": "Neutral",
+            "ok": "Good",
+            "warning": "Warning",
+            "danger": "Danger"
+          }
+        },
+        {
+          "key": "color",
+          "label": "Colour",
+          "does": "The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows.",
+          "type": "colour"
+        },
+        {
+          "key": "card_color",
+          "label": "Card colour",
+          "does": "Paints the card’s surface in a colour of your own.",
+          "type": "colour"
+        },
+        {
+          "key": "card_opacity",
+          "label": "Card opacity",
+          "does": "How solid the card’s surface is, in percent: under 100 the view’s background shows through. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "number",
+          "default": 100,
+          "range": "0 % to 100 %, in steps of 5"
+        },
+        {
+          "key": "card_border",
+          "label": "Card border",
+          "does": "Whether the card draws its hairline border. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "card_blur",
+          "label": "Blur what shows through",
+          "does": "Whether what shows through a see-through card is blurred. Left out, the house’s, and none at 0 %.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "exact_colors",
+          "label": "Exact colours",
+          "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
+          "helper": "Names as Home Assistant draws them, a hex as typed. Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "unavailable",
+          "label": "When unavailable",
+          "does": "How the card looks while its entity is unavailable: dashed, or quiet as when it is off. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "choice",
+          "default": "dashed",
+          "values": {
+            "dashed": "Dashed",
+            "quiet": "As when off"
+          }
+        },
+        {
           "key": "tint",
           "label": "Show its colour",
           "does": "Whether the card itself takes the colour of the threshold its reading is past: never, or while it is past one.",
@@ -18382,40 +18416,6 @@
           "values": {
             "wash": "Wash",
             "edge": "Edge"
-          }
-        },
-        {
-          "key": "unit",
-          "label": "Unit",
-          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
-          "type": "choice or text",
-          "default": "auto",
-          "values": {
-            "auto": "Automatic",
-            "W": "W",
-            "kW": "kW",
-            "MW": "MW",
-            "Wh": "Wh",
-            "kWh": "kWh",
-            "MWh": "MWh",
-            "L": "L",
-            "m³": "m³",
-            "gal": "gal",
-            "ft³": "ft³"
-          }
-        },
-        {
-          "key": "decimals",
-          "label": "Decimals",
-          "does": "How many decimals the figures have; automatic decides by their size.",
-          "type": "choice",
-          "default": "auto",
-          "values": {
-            "0": "0",
-            "1": "1",
-            "2": "2",
-            "3": "3",
-            "auto": "Automatic"
           }
         },
         {
@@ -32300,13 +32300,6 @@
           "type": "name"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
-          "type": "text"
-        },
-        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
@@ -32344,13 +32337,6 @@
           }
         },
         {
-          "key": "animate",
-          "label": "Animate",
-          "does": "Lets the chart or the gauge move as it draws; off, it shows its resting frame at once.",
-          "type": "boolean",
-          "default": true
-        },
-        {
           "key": "show_icon",
           "label": "Show the icon",
           "does": "Shows the icon, hides it, or lets the card decide.",
@@ -32379,6 +32365,108 @@
             "0": "0",
             "1": "1",
             "2": "2"
+          }
+        },
+        {
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
+          "type": "text"
+        },
+        {
+          "key": "badge",
+          "label": "Badge text",
+          "does": "The words in the head’s badge: your own, an entity’s state or a template.",
+          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
+          "type": "text"
+        },
+        {
+          "key": "min",
+          "label": "Minimum",
+          "does": "The bottom of the ring, in the sensor’s unit.",
+          "type": "number"
+        },
+        {
+          "key": "max",
+          "label": "Maximum",
+          "does": "The top of the ring, in the sensor’s unit.",
+          "type": "number"
+        },
+        {
+          "key": "max_entity",
+          "label": "Maximum from an entity",
+          "does": "An entity that holds the top of the scale, such as an inverter’s rated power.",
+          "type": "entity (sensor, number, input_number)"
+        },
+        {
+          "key": "label",
+          "label": "Label inside the ring",
+          "does": "The words inside the ring, over the figure.",
+          "type": "text"
+        },
+        {
+          "key": "show_stats",
+          "label": "Show min / max / average",
+          "does": "Shows the row of figures under the gauge.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "hours",
+          "label": "Hours of history",
+          "does": "How many hours of history the card draws, up to now.",
+          "type": "number",
+          "range": "1 to 168"
+        },
+        {
+          "key": "stats",
+          "label": "Figures shown",
+          "does": "The figures shown in the row under the gauge, in this order.",
+          "type": "choices",
+          "default": [
+            "min",
+            "max",
+            "average"
+          ],
+          "values": {
+            "min": "Min",
+            "max": "Max",
+            "average": "Average"
+          }
+        },
+        {
+          "key": "unit",
+          "label": "Unit",
+          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
+          "type": "choice or text",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "W": "W",
+            "kW": "kW",
+            "MW": "MW",
+            "Wh": "Wh",
+            "kWh": "kWh",
+            "MWh": "MWh",
+            "L": "L",
+            "m³": "m³",
+            "gal": "gal",
+            "ft³": "ft³"
+          }
+        },
+        {
+          "key": "decimals",
+          "label": "Decimals",
+          "does": "How many decimals the figures have; automatic decides by their size.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "0": "0",
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "auto": "Automatic"
           }
         },
         {
@@ -32476,65 +32564,11 @@
           }
         },
         {
-          "key": "min",
-          "label": "Minimum",
-          "does": "The bottom of the ring, in the sensor’s unit.",
-          "type": "number"
-        },
-        {
-          "key": "max",
-          "label": "Maximum",
-          "does": "The top of the ring, in the sensor’s unit.",
-          "type": "number"
-        },
-        {
-          "key": "max_entity",
-          "label": "Maximum from an entity",
-          "does": "An entity that holds the top of the scale, such as an inverter’s rated power.",
-          "type": "entity (sensor, number, input_number)"
-        },
-        {
-          "key": "label",
-          "label": "Label inside the ring",
-          "does": "The words inside the ring, over the figure.",
-          "type": "text"
-        },
-        {
-          "key": "badge",
-          "label": "Badge text",
-          "does": "The words in the head’s badge: your own, an entity’s state or a template.",
-          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
-          "type": "text"
-        },
-        {
-          "key": "show_stats",
-          "label": "Show min / max / average",
-          "does": "Shows the row of figures under the gauge.",
+          "key": "animate",
+          "label": "Animate",
+          "does": "Lets the chart or the gauge move as it draws; off, it shows its resting frame at once.",
           "type": "boolean",
           "default": true
-        },
-        {
-          "key": "hours",
-          "label": "Hours of history",
-          "does": "How many hours of history the card draws, up to now.",
-          "type": "number",
-          "range": "1 to 168"
-        },
-        {
-          "key": "stats",
-          "label": "Figures shown",
-          "does": "The figures shown in the row under the gauge, in this order.",
-          "type": "choices",
-          "default": [
-            "min",
-            "max",
-            "average"
-          ],
-          "values": {
-            "min": "Min",
-            "max": "Max",
-            "average": "Average"
-          }
         },
         {
           "key": "tint",
@@ -32556,40 +32590,6 @@
           "values": {
             "wash": "Wash",
             "edge": "Edge"
-          }
-        },
-        {
-          "key": "unit",
-          "label": "Unit",
-          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
-          "type": "choice or text",
-          "default": "auto",
-          "values": {
-            "auto": "Automatic",
-            "W": "W",
-            "kW": "kW",
-            "MW": "MW",
-            "Wh": "Wh",
-            "kWh": "kWh",
-            "MWh": "MWh",
-            "L": "L",
-            "m³": "m³",
-            "gal": "gal",
-            "ft³": "ft³"
-          }
-        },
-        {
-          "key": "decimals",
-          "label": "Decimals",
-          "does": "How many decimals the figures have; automatic decides by their size.",
-          "type": "choice",
-          "default": "auto",
-          "values": {
-            "0": "0",
-            "1": "1",
-            "2": "2",
-            "3": "3",
-            "auto": "Automatic"
           }
         },
         {
@@ -33953,12 +33953,6 @@
           "type": "name"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "type": "text"
-        },
-        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
@@ -33975,6 +33969,13 @@
             "compact": "Compact",
             "mini": "Mini"
           }
+        },
+        {
+          "key": "show_head",
+          "label": "Show the head",
+          "does": "Shows the head’s figures over the bars.",
+          "type": "boolean",
+          "default": true
         },
         {
           "key": "show_icon",
@@ -33999,6 +34000,233 @@
             "1": "1",
             "2": "2"
           }
+        },
+        {
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
+        },
+        {
+          "key": "range",
+          "label": "Period",
+          "does": "What the bars span: the last days, weeks or months (`days` and `period`), this month or this year so far (the one in progress among them), last month or last year whole, or a chosen `year`.",
+          "type": "choice",
+          "default": "rolling",
+          "values": {
+            "rolling": "Last days, weeks or months",
+            "this_month": "This month",
+            "this_year": "This year",
+            "last_month": "Last month",
+            "last_year": "Last year",
+            "year": "A chosen year"
+          }
+        },
+        {
+          "key": "year",
+          "label": "Year",
+          "does": "The year `range: year` shows, its twelve months. Left out, last year; this year is the year so far.",
+          "type": "number",
+          "range": "2000 or more"
+        },
+        {
+          "key": "days",
+          "label": "Bars",
+          "does": "How many bars the card draws.",
+          "type": "number",
+          "default": 7,
+          "range": "1 to 92"
+        },
+        {
+          "key": "period",
+          "label": "A bar is a",
+          "does": "What one bar stands for: a day, a week, or a month.",
+          "type": "choice",
+          "default": "day",
+          "values": {
+            "day": "Day",
+            "week": "Week",
+            "month": "Month"
+          }
+        },
+        {
+          "key": "stat",
+          "label": "A bar shows",
+          "does": "What each bar shows: what the meter gained, its reading, the mean, the highest or the lowest.",
+          "type": "choice",
+          "default": "state",
+          "values": {
+            "change": "What it gained",
+            "state": "The reading at the end",
+            "mean": "The mean",
+            "max": "The highest reading",
+            "min": "The lowest reading"
+          }
+        },
+        {
+          "key": "reset",
+          "label": "When it resets",
+          "does": "When the meter starts again from zero, so the bars count each period once.",
+          "helper": "A counter that starts again: its bars come from its readings, so a reset or a restart is never counted twice",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "auto": "As Home Assistant counts it",
+            "never": "Never (a lifetime meter)",
+            "day": "Every day",
+            "week": "Every week",
+            "month": "Every month",
+            "year": "Every year"
+          }
+        },
+        {
+          "key": "source",
+          "label": "Read from",
+          "does": "Reads the bars from Home Assistant’s statistics, or from the sensor’s history.",
+          "helper": "Home Assistant keeps a sensor’s history for its last days (10 by default)",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "auto": "Statistics, else the history",
+            "history": "The history (recent days)"
+          }
+        },
+        {
+          "key": "date_format",
+          "label": "Dates as",
+          "does": "How each bar’s date is written under it.",
+          "type": "choice",
+          "default": "date",
+          "values": {
+            "date": "The date",
+            "weekday": "The weekday",
+            "short": "Short"
+          }
+        },
+        {
+          "key": "include_today",
+          "label": "Include the one in progress",
+          "does": "Adds the period still in progress as the last bar.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "show_facts",
+          "label": "Show the facts strip",
+          "does": "Shows the strip of facts under the bars.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "co2_factor",
+          "label": "CO₂ per kWh (kg)",
+          "does": "Kilograms of CO₂ a kWh of grid power costs, for the CO₂ and the trees.",
+          "type": "number",
+          "default": 0.4,
+          "range": "0 to 2, in steps of 0.01"
+        },
+        {
+          "key": "price",
+          "label": "Price per unit",
+          "does": "The price per unit the money is worked out with.",
+          "type": "number",
+          "range": "0 to 100, in steps of 0.001"
+        },
+        {
+          "key": "unit",
+          "label": "Unit",
+          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
+          "helper": "Energy, power, volume and distance convert; another unit is ignored",
+          "type": "choice or text",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "W": "W",
+            "kW": "kW",
+            "MW": "MW",
+            "Wh": "Wh",
+            "kWh": "kWh",
+            "MWh": "MWh",
+            "L": "L",
+            "m³": "m³",
+            "gal": "gal",
+            "ft³": "ft³"
+          }
+        },
+        {
+          "key": "decimals",
+          "label": "Decimals",
+          "does": "How many decimals the figures have; automatic decides by their size.",
+          "type": "choice",
+          "default": "1",
+          "values": {
+            "0": "0",
+            "1": "1",
+            "2": "2",
+            "3": "3"
+          }
+        },
+        {
+          "key": "chart",
+          "label": "Chart",
+          "does": "The bars’ style.",
+          "type": "choice",
+          "default": "classic",
+          "values": {
+            "classic": "Classic",
+            "bars": "Bars",
+            "columns": "Columns",
+            "minimal": "Minimal"
+          }
+        },
+        {
+          "key": "highlight",
+          "label": "Highlight",
+          "does": "Marks out a bar: the lowest, the highest, both, or the current one.",
+          "type": "choice",
+          "default": "none",
+          "values": {
+            "none": "None",
+            "min": "The lowest reading",
+            "max": "The highest reading",
+            "both": "Lowest and highest",
+            "current": "The current one"
+          }
+        },
+        {
+          "key": "animate",
+          "label": "Animate",
+          "does": "Lets the chart or the gauge move as it draws; off, it shows its resting frame at once.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "show_values",
+          "label": "Show the values above the bars",
+          "does": "Writes each bar’s value over it.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "show_axis",
+          "label": "Show the scale",
+          "does": "Shows the scale’s labels beside the chart.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "show_grid",
+          "label": "Gridlines",
+          "does": "Draws gridlines behind the bars.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "show_dates",
+          "label": "Show the dates",
+          "does": "Writes each bar’s date under it.",
+          "type": "boolean",
+          "default": true
         },
         {
           "key": "tone",
@@ -34095,102 +34323,6 @@
           }
         },
         {
-          "key": "range",
-          "label": "What it shows",
-          "does": "What the bars span: the last days, weeks or months (`days` and `period`), this month or this year so far (the one in progress among them), last month or last year whole, or a chosen `year`.",
-          "type": "choice",
-          "default": "rolling",
-          "values": {
-            "rolling": "Last days, weeks or months",
-            "this_month": "This month",
-            "this_year": "This year",
-            "last_month": "Last month",
-            "last_year": "Last year",
-            "year": "A chosen year"
-          }
-        },
-        {
-          "key": "year",
-          "label": "Year",
-          "does": "The year `range: year` shows, its twelve months. Left out, last year; this year is the year so far.",
-          "type": "number",
-          "range": "2000 or more"
-        },
-        {
-          "key": "days",
-          "label": "Bars",
-          "does": "How many bars the card draws.",
-          "type": "number",
-          "default": 7,
-          "range": "1 to 92"
-        },
-        {
-          "key": "period",
-          "label": "A bar is a",
-          "does": "What one bar stands for: a day, a week, or a month.",
-          "type": "choice",
-          "default": "day",
-          "values": {
-            "day": "Day",
-            "week": "Week",
-            "month": "Month"
-          }
-        },
-        {
-          "key": "stat",
-          "label": "A bar shows",
-          "does": "What each bar shows: what the meter gained, its reading, the mean, the highest or the lowest.",
-          "type": "choice",
-          "default": "state",
-          "values": {
-            "change": "What it gained",
-            "state": "The reading at the end",
-            "mean": "The mean",
-            "max": "The highest reading",
-            "min": "The lowest reading"
-          }
-        },
-        {
-          "key": "reset",
-          "label": "When it resets",
-          "does": "When the meter starts again from zero, so the bars count each period once.",
-          "helper": "A counter that starts again: its bars come from its readings, so a reset or a restart is never counted twice",
-          "type": "choice",
-          "default": "auto",
-          "values": {
-            "auto": "As Home Assistant counts it",
-            "never": "Never (a lifetime meter)",
-            "day": "Every day",
-            "week": "Every week",
-            "month": "Every month",
-            "year": "Every year"
-          }
-        },
-        {
-          "key": "source",
-          "label": "Read from",
-          "does": "Reads the bars from Home Assistant’s statistics, or from the sensor’s history.",
-          "helper": "Home Assistant keeps a sensor’s history for its last days (10 by default)",
-          "type": "choice",
-          "default": "auto",
-          "values": {
-            "auto": "Statistics, else the history",
-            "history": "The history (recent days)"
-          }
-        },
-        {
-          "key": "date_format",
-          "label": "Dates as",
-          "does": "How each bar’s date is written under it.",
-          "type": "choice",
-          "default": "date",
-          "values": {
-            "date": "The date",
-            "weekday": "The weekday",
-            "short": "Short"
-          }
-        },
-        {
           "key": "negative_color",
           "label": "Bars below zero",
           "does": "Paints the bars below zero in a colour of their own.",
@@ -34203,138 +34335,6 @@
           "does": "Paints the bar still in progress in a colour of its own.",
           "helper": "Empty: the card’s colour",
           "type": "colour"
-        },
-        {
-          "key": "include_today",
-          "label": "Include the one in progress",
-          "does": "Adds the period still in progress as the last bar.",
-          "type": "boolean",
-          "default": false
-        },
-        {
-          "key": "show_head",
-          "label": "Show the head",
-          "does": "Shows the head’s figures over the bars.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "show_values",
-          "label": "Show the values above the bars",
-          "does": "Writes each bar’s value over it.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "show_axis",
-          "label": "Show the scale",
-          "does": "Shows the scale’s labels beside the chart.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "show_grid",
-          "label": "Gridlines",
-          "does": "Draws gridlines behind the bars.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "show_dates",
-          "label": "Show the dates",
-          "does": "Writes each bar’s date under it.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "show_facts",
-          "label": "Show the facts strip",
-          "does": "Shows the strip of facts under the bars.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "co2_factor",
-          "label": "CO₂ per kWh (kg)",
-          "does": "Kilograms of CO₂ a kWh of grid power costs, for the CO₂ and the trees.",
-          "type": "number",
-          "default": 0.4,
-          "range": "0 to 2, in steps of 0.01"
-        },
-        {
-          "key": "price",
-          "label": "Price per unit",
-          "does": "The price per unit the money is worked out with.",
-          "type": "number",
-          "range": "0 to 100, in steps of 0.001"
-        },
-        {
-          "key": "chart",
-          "label": "Chart",
-          "does": "The bars’ style.",
-          "type": "choice",
-          "default": "classic",
-          "values": {
-            "classic": "Classic",
-            "bars": "Bars",
-            "columns": "Columns",
-            "minimal": "Minimal"
-          }
-        },
-        {
-          "key": "highlight",
-          "label": "Highlight",
-          "does": "Marks out a bar: the lowest, the highest, both, or the current one.",
-          "type": "choice",
-          "default": "none",
-          "values": {
-            "none": "None",
-            "min": "The lowest reading",
-            "max": "The highest reading",
-            "both": "Lowest and highest",
-            "current": "The current one"
-          }
-        },
-        {
-          "key": "animate",
-          "label": "Animate",
-          "does": "Lets the chart or the gauge move as it draws; off, it shows its resting frame at once.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "unit",
-          "label": "Unit",
-          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
-          "helper": "Energy, power, volume and distance convert; another unit is ignored",
-          "type": "choice or text",
-          "default": "auto",
-          "values": {
-            "auto": "Automatic",
-            "W": "W",
-            "kW": "kW",
-            "MW": "MW",
-            "Wh": "Wh",
-            "kWh": "kWh",
-            "MWh": "MWh",
-            "L": "L",
-            "m³": "m³",
-            "gal": "gal",
-            "ft³": "ft³"
-          }
-        },
-        {
-          "key": "decimals",
-          "label": "Decimals",
-          "does": "How many decimals the figures have; automatic decides by their size.",
-          "type": "choice",
-          "default": "1",
-          "values": {
-            "0": "0",
-            "1": "1",
-            "2": "2",
-            "3": "3"
-          }
         },
         {
           "key": "tap_action",
@@ -34751,16 +34751,30 @@
           "type": "text"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "type": "text"
-        },
-        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
           "type": "icon"
+        },
+        {
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "full",
+          "values": {
+            "full": "Full",
+            "compact": "Compact",
+            "tile": "Tile"
+          }
+        },
+        {
+          "key": "plot_height",
+          "label": "Chart height (px)",
+          "does": "The chart’s height in pixels.",
+          "type": "number",
+          "default": 120,
+          "range": "80 to 480, in steps of 4"
         },
         {
           "key": "show_icon",
@@ -34787,98 +34801,10 @@
           }
         },
         {
-          "key": "tone",
-          "label": "Tone",
-          "does": "The card’s colour from the palette’s tones; left out, the tone of what it shows.",
-          "type": "choice",
-          "default_in_words": "the card’s own",
-          "values": {
-            "accent": "Accent",
-            "light": "Light",
-            "heat": "Heat",
-            "cool": "Cool",
-            "dry": "Dry",
-            "fan": "Fan",
-            "water": "Water",
-            "solar": "Solar",
-            "grid": "Grid",
-            "media": "Media",
-            "presence": "Presence",
-            "armed": "Armed",
-            "battery": "Battery",
-            "house": "House",
-            "gas": "Gas",
-            "vehicle": "Car",
-            "neutral": "Neutral",
-            "ok": "Good",
-            "warning": "Warning",
-            "danger": "Danger"
-          }
-        },
-        {
-          "key": "color",
-          "label": "Colour",
-          "does": "The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows.",
-          "type": "colour"
-        },
-        {
-          "key": "card_color",
-          "label": "Card colour",
-          "does": "Paints the card’s surface in a colour of your own.",
-          "type": "colour"
-        },
-        {
-          "key": "card_opacity",
-          "label": "Card opacity",
-          "does": "How solid the card’s surface is, in percent: under 100 the view’s background shows through. Left out, the house’s.",
-          "helper": "Untouched: every card’s, from Fluvy’s settings",
-          "type": "number",
-          "default": 100,
-          "range": "0 % to 100 %, in steps of 5"
-        },
-        {
-          "key": "card_border",
-          "label": "Card border",
-          "does": "Whether the card draws its hairline border. Left out, the house’s.",
-          "helper": "Untouched: every card’s, from Fluvy’s settings",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "card_blur",
-          "label": "Blur what shows through",
-          "does": "Whether what shows through a see-through card is blurred. Left out, the house’s, and none at 0 %.",
-          "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "stretch",
-          "label": "As tall as its row",
-          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
-          "helper": "Untouched: every card’s, from Fluvy’s settings",
-          "type": "boolean",
-          "default": false
-        },
-        {
-          "key": "exact_colors",
-          "label": "Exact colours",
-          "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
-          "helper": "Names as Home Assistant draws them, a hex as typed. Untouched: every card’s, from Fluvy’s settings",
-          "type": "boolean",
-          "default": false
-        },
-        {
-          "key": "unavailable",
-          "label": "When unavailable",
-          "does": "How the card looks while its entity is unavailable: dashed, or quiet as when it is off. Left out, the house’s.",
-          "helper": "Untouched: every card’s, from Fluvy’s settings",
-          "type": "choice",
-          "default": "dashed",
-          "values": {
-            "dashed": "Dashed",
-            "quiet": "As when off"
-          }
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
         },
         {
           "key": "collection_key",
@@ -34905,26 +34831,6 @@
             "7d": "Last 7 days",
             "30d": "Last 30 days"
           }
-        },
-        {
-          "key": "variant",
-          "label": "Style",
-          "does": "The card’s layout.",
-          "type": "choice",
-          "default": "full",
-          "values": {
-            "full": "Full",
-            "compact": "Compact",
-            "tile": "Tile"
-          }
-        },
-        {
-          "key": "plot_height",
-          "label": "Chart height (px)",
-          "does": "The chart’s height in pixels.",
-          "type": "number",
-          "default": 120,
-          "range": "80 to 480, in steps of 4"
         },
         {
           "key": "show_head",
@@ -35088,6 +34994,100 @@
           "does": "Lets the chart or the gauge move as it draws; off, it shows its resting frame at once.",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "tone",
+          "label": "Tone",
+          "does": "The card’s colour from the palette’s tones; left out, the tone of what it shows.",
+          "type": "choice",
+          "default_in_words": "the card’s own",
+          "values": {
+            "accent": "Accent",
+            "light": "Light",
+            "heat": "Heat",
+            "cool": "Cool",
+            "dry": "Dry",
+            "fan": "Fan",
+            "water": "Water",
+            "solar": "Solar",
+            "grid": "Grid",
+            "media": "Media",
+            "presence": "Presence",
+            "armed": "Armed",
+            "battery": "Battery",
+            "house": "House",
+            "gas": "Gas",
+            "vehicle": "Car",
+            "neutral": "Neutral",
+            "ok": "Good",
+            "warning": "Warning",
+            "danger": "Danger"
+          }
+        },
+        {
+          "key": "color",
+          "label": "Colour",
+          "does": "The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows.",
+          "type": "colour"
+        },
+        {
+          "key": "card_color",
+          "label": "Card colour",
+          "does": "Paints the card’s surface in a colour of your own.",
+          "type": "colour"
+        },
+        {
+          "key": "card_opacity",
+          "label": "Card opacity",
+          "does": "How solid the card’s surface is, in percent: under 100 the view’s background shows through. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "number",
+          "default": 100,
+          "range": "0 % to 100 %, in steps of 5"
+        },
+        {
+          "key": "card_border",
+          "label": "Card border",
+          "does": "Whether the card draws its hairline border. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "card_blur",
+          "label": "Blur what shows through",
+          "does": "Whether what shows through a see-through card is blurred. Left out, the house’s, and none at 0 %.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "exact_colors",
+          "label": "Exact colours",
+          "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
+          "helper": "Names as Home Assistant draws them, a hex as typed. Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "unavailable",
+          "label": "When unavailable",
+          "does": "How the card looks while its entity is unavailable: dashed, or quiet as when it is off. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "choice",
+          "default": "dashed",
+          "values": {
+            "dashed": "Dashed",
+            "quiet": "As when off"
+          }
         },
         {
           "key": "tap_action",

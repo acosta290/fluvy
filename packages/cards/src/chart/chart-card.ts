@@ -63,20 +63,23 @@ import { byState, configKeys } from '../shared/config.js';
 import { iconOf, stateWord } from '../shared/domain.js';
 import {
   actionFields,
+  appearanceSection,
   boolField,
   choiceField,
   colourFields,
   editorLabels,
   editorLanguage,
   fieldRow,
+  headSection,
   iconField,
   numberField,
   onlyWhen,
   pickFields,
   selectField,
   headFields,
+  showsSection,
+  textField,
   thresholdsList,
-  titleFields,
 } from '../shared/form.js';
 import type {
   EditorChoices,
@@ -1053,34 +1056,36 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     };
     return {
       schema: [
-        titleFields(),
-        iconField(),
-        headFields(),
-        ...colourFields(),
-        // the lists are edited item by item (the rows editor takes these fields out of the form)
-        { name: 'series', selector: { object: {} } },
-        // its own window, or a date picker's range: Home Assistant's, or the Energy period card's
-        fieldRow(collectionField(), onlyWhen(own, spanField())),
+        fieldRow(textField('title'), iconField()),
         fieldRow(
           selectField('variant', ['full', 'compact', 'tile']),
           onlyWhen((data) => data['variant'] !== 'tile', numberField('plot_height', 80, 480, 4)),
         ),
-        fieldRow(boolField('show_head'), onlyWhen(legended, boolField('show_legend'))),
-        onlyWhen(reads, boolField('readouts')),
-        fieldRow(
-          onlyWhen(
-            lone,
-            choiceField('highlight', [
-              ['none', 'option.none'],
-              ['min', 'option.min'],
-              ['max', 'option.max'],
-              ['both', 'option.min_max'],
-            ]),
+        headSection(headFields(), textField('subtitle')),
+        showsSection(
+          // the lists are edited item by item (the rows editor takes these fields out of the form)
+          { name: 'series', selector: { object: {} } },
+          { name: 'thresholds', selector: { object: {} } },
+          // its own window, or a date picker's range: Home Assistant's, or the Energy period card's
+          fieldRow(collectionField(), onlyWhen(own, spanField())),
+          // the value now over the chart, and what names its series
+          fieldRow(boolField('show_head'), onlyWhen(legended, boolField('show_legend'))),
+          onlyWhen(reads, boolField('readouts')),
+          fieldRow(
+            onlyWhen(
+              lone,
+              choiceField('highlight', [
+                ['none', 'option.none'],
+                ['min', 'option.min'],
+                ['max', 'option.max'],
+                ['both', 'option.min_max'],
+              ]),
+            ),
+            onlyWhen(marked, numberField('highlight_hours', 1, 12)),
           ),
-          onlyWhen(marked, numberField('highlight_hours', 1, 12)),
         ),
-        { name: 'thresholds', selector: { object: {} } },
         chart,
+        appearanceSection(...colourFields()),
         actionFields({ icon: true }),
       ],
       ...editorLabels(

@@ -5,6 +5,7 @@ import { chartEngine } from '../shared/chart-load.js';
 import {
   accentField,
   actionFields,
+  appearanceSection,
   BAND_TINT,
   bandTintFields,
   boolField,
@@ -14,6 +15,7 @@ import {
   entityField,
   fieldRow,
   hasLadder,
+  headSection,
   iconField,
   nameField,
   nameIconFields,
@@ -23,6 +25,7 @@ import {
   ownTextField,
   selectField,
   headFields,
+  showsSection,
   textField,
   thresholdsList,
   unitChoicesOf,
@@ -140,18 +143,21 @@ export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
       entityField(['sensor', 'number', 'input_number', 'counter']),
-      fieldRow(nameField(), ownTextField('subtitle')),
-      iconField(),
-      headFields(),
-      ...colourFields(),
-      fieldRow(selectField('variant', ['chart', 'tile']), numberField('hours', 1, 168)),
-      boolField('show_stats'),
-      textField('label'),
+      fieldRow(nameField(), iconField()),
+      selectField('variant', ['chart', 'tile']),
+      headSection(headFields(), ownTextField('subtitle')),
+      showsSection(
+        fieldRow(numberField('hours', 1, 168), boolField('show_stats')),
+        textField('label'),
+        numberFields({ when: hasLadder }),
+      ),
       ...(chart ? [chart] : []),
-      // the colours its reading takes past a threshold, and the card's own in them (the rows editor draws the list)
-      { name: 'thresholds', selector: { object: {} } },
-      bandTintFields(),
-      numberFields({ when: hasLadder }),
+      appearanceSection(
+        ...colourFields(),
+        // the colours its reading takes past a threshold, and the card's own in them (the rows editor draws the list)
+        { name: 'thresholds', selector: { object: {} } },
+        bandTintFields(),
+      ),
       actionFields({ icon: true }),
     ],
     ...editorLabels(s, { show_stats: 'editor.show_stats' }, { label: 'editor.chart_label' }),

@@ -3,6 +3,7 @@ import { ensureLanguage, type HaFormSchemaItem, type HomeAssistant } from '@fluv
 import { describe, expect, it, vi } from 'vitest';
 import { familiesDefined } from '../index.js';
 import { TextRuler } from '../shared/fit.js';
+import { shownFields } from '../shared/fixtures/editor.js';
 import { visibleFields } from '../shared/form.js';
 import {
   FluvyGaugeCard,
@@ -134,8 +135,9 @@ describe('the ring’s gauge styles', () => {
   });
 
   it('offers the ring its three styles and the moving ones, and the bar and the signed ring none', () => {
-    const field = gaugeEditor.getConfigForm().schema.find((item) => item.name === 'gauge') as
-      HaFormSchemaItem | undefined;
+    const field = shownFields(gaugeEditor.getConfigForm().schema).find(
+      (item) => item.name === 'gauge',
+    ) as HaFormSchemaItem | undefined;
     const options = (field?.selector as { select: { options: { value: string }[] } }).select
       .options;
     expect(options.map((o) => o.value)).toEqual([
@@ -197,7 +199,9 @@ describe('the ring’s moving gauges', () => {
     const config = { type: 'custom:fluvy-gauge-card', entity: 'sensor.grid' };
     const gauges = gaugeEditor.choices(config, hass)['gauge']?.map((o) => o.value);
     expect(gauges).toEqual(['ticks', 'dial', 'ring', 'pulse', 'sun']);
-    const animate = gaugeEditor.getConfigForm().schema.find((item) => item.name === 'animate');
+    const animate = shownFields(gaugeEditor.getConfigForm().schema).find(
+      (item) => item.name === 'animate',
+    );
     expect(animate?.when?.({ ...config, gauge: 'pulse' }, hass)).toBe(true);
     expect(animate?.when?.({ ...config, gauge: 'thermo' }, hass)).toBe(false);
     expect(animate?.when?.({ ...config, gauge: 'ring' }, hass)).toBe(false);

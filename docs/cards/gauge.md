@@ -37,13 +37,26 @@ The picture above, on the demo house: put your own entities in place of its.
 type: custom:fluvy-gauge-card
 entity: sensor.so_solar_power
 # name:
-subtitle: South roof · 5.4 kWp
 icon: sun
 variant: ring
 # gauge: ticks
 show_icon: auto
 show_badge: true
 name_lines: 1
+subtitle: South roof · 5.4 kWp
+# badge:
+# min:
+# max:
+max_entity: sensor.so_solar_capacity
+# label:
+show_stats: true
+# hours:
+stats:
+  - min
+  - max
+  - average
+# unit: auto
+# decimals: auto
 # tone:
 # color:
 # card_color:
@@ -52,20 +65,7 @@ name_lines: 1
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
-# min:
-# max:
-max_entity: sensor.so_solar_capacity
-# label:
-# badge:
-show_stats: true
-# hours:
-stats:
-  - min
-  - max
-  - average
 # thresholds:
-# unit: auto
-# decimals: auto
 # tap_action:
 #   action: more-info
 # hold_action:
@@ -86,33 +86,38 @@ stats:
 | --- | --- | --- |
 | `entity` | **required** | The entity the card is about: what it shows, and what its controls act on. A `sensor`, `number`, `input_number` or `counter`. |
 | `name` |  | The name the card shows, in place of the entity’s own. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `ring` | The card’s layout. `ring` · `bar` · `signed` (Centred on zero). |
 | `gauge` | `ticks` | The gauge’s style. `ticks` · `dial` · `ring` · `liquid` · `thermo` (Sky) · `tank` · `battery` · `pulse` · `air` · `sun`. |
-| `animate` | `true` | Lets the chart or the gauge move as it draws; off, it shows its resting frame at once. |
+| [`thresholds`](#thresholds) |  | Values past which the reading takes a colour, each with its tone, and a label and an icon of its own. A list: [its items](#thresholds). |
+| **Head** |  |  |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| `badge` |  | The words in the head’s badge: your own, an entity’s state or a template. |
+| **What it shows** |  |  |
 | `min` |  | The bottom of the ring, in the sensor’s unit. |
 | `max` |  | The top of the ring, in the sensor’s unit. |
 | `max_entity` |  | An entity that holds the top of the scale, such as an inverter’s rated power. A `sensor`, `number` or `input_number`. |
 | `label` |  | The words inside the ring, over the figure. |
-| `badge` |  | The words in the head’s badge: your own, an entity’s state or a template. |
 | `show_stats` | `true` | Shows the row of figures under the gauge. |
 | `hours` |  | How many hours of history the card draws, up to now. 1 to 168. |
 | `stats` | `min`, `max`, `average` | The figures shown in the row under the gauge, in this order. Any of `min` · `max` · `average`. |
-| `tint` | `off` | Whether the card itself takes the colour of the threshold its reading is past: never, or while it is past one. `off` (Never) · `on` (Past a threshold). |
-| `tint_style` | `wash` | How that colour is shown: a wash over the card, or the card’s edge. `wash` · `edge`. |
 | `unit` | `auto` | The unit the figures are written in; automatic keeps the sensor’s. `auto` · `W` · `kW` · `MW` · `Wh` · `kWh` · `MWh` · `L` · `m³` · `gal` · `ft³`, or your own. |
 | `decimals` | `auto` | How many decimals the figures have; automatic decides by their size. `auto` · `0` · `1` · `2` · `3`. |
-| [`thresholds`](#thresholds) |  | Values past which the reading takes a colour, each with its tone, and a label and an icon of its own. A list: [its items](#thresholds). |
+| **Appearance** |  |  |
+| `animate` | `true` | Lets the chart or the gauge move as it draws; off, it shows its resting frame at once. |
+| `tint` | `off` | Whether the card itself takes the colour of the threshold its reading is past: never, or while it is past one. `off` (Never) · `on` (Past a threshold). |
+| `tint_style` | `wash` | How that colour is shown: a wash over the card, or the card’s edge. `wash` · `edge`. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `show_badge` | `true` | Shows the badge at the end of the head, such as the card’s state or a count. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

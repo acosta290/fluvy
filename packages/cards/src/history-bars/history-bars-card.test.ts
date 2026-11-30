@@ -2,6 +2,7 @@
 import type { HaFormSchemaItem, HomeAssistant } from '@fluvy/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { familiesDefined } from '../index.js';
+import { shownFields } from '../shared/fixtures/editor.js';
 import type { FluvyRowsEditor } from '../shared/rows-editor.js';
 import { clearBarsCache } from './buckets.js';
 import { FluvyHistoryBarsCard, type HistoryBarsCardConfig } from './history-bars-card.js';
@@ -554,26 +555,29 @@ describe('the history bars tell the truth (#44, #45)', () => {
 describe('the history bars’ editor', () => {
   it('offers the bars classic, bars and columns, the mini row classic and minimal, and a highlight only to bars', () => {
     const section = (form.getConfigForm().schema as HaFormSchemaItem[]).find(
-      (item) => item.type === 'expandable' && item.schema?.some((field) => field.name === 'chart'),
+      (item) =>
+        item.type === 'expandable' &&
+        shownFields(item.schema ?? []).some((field) => field.name === 'chart'),
     ) as HaFormSchemaItem;
-    const fields = (schema: readonly HaFormSchemaItem[]): HaFormSchemaItem[] =>
-      schema.flatMap((item) => (item.schema ? fields(item.schema) : [item]));
     const shown = (data: Record<string, unknown>): string[] =>
       (section.schema ?? [])
         .filter((item) => !item.when || item.when(data))
-        .flatMap((item) => fields([item]).filter((field) => !field.when || field.when(data)))
+        .flatMap((item) => shownFields([item]).filter((field) => !field.when || field.when(data)))
         .map(
           (field) =>
             `${field.name}${field.name === 'chart' ? `:${(field.selector as { select: { options: { value: string }[] } }).select.options.map((o) => o.value).join(',')}` : ''}`,
         );
-    expect(shown({})).toEqual(['chart:classic,bars,columns', 'animate']);
+    // the bars' own parts after the engine's keys, as every chart offers its scale and its gridlines there (1.27)
+    const own = ['show_values', 'show_axis', 'show_grid', 'show_dates'];
+    expect(shown({})).toEqual(['chart:classic,bars,columns', 'animate', ...own]);
     expect(shown({ chart: 'bars' })).toEqual([
       'chart:classic,bars,columns',
       'highlight',
       'animate',
+      ...own,
     ]);
-    expect(shown({ chart: 'columns' })).toEqual(['chart:classic,bars,columns', 'animate']);
-    expect(shown({ variant: 'mini' })).toEqual(['chart:classic,minimal', 'animate']);
+    expect(shown({ chart: 'columns' })).toEqual(['chart:classic,bars,columns', 'animate', ...own]);
+    expect(shown({ variant: 'mini' })).toEqual(['chart:classic,minimal', 'animate', ...own]);
   });
 
   it('shows when it resets, where it is read from and the two colours, with what the card does by default', () => {
@@ -645,17 +649,17 @@ describe('the history bars’ editor', () => {
     expect(editor.spec?.computeHelper).toBe(config.computeHelper);
   });
 
-  /** The fields the card's form shows for `data`, by name and selector. */
-  const shownFields = (data: Record<string, unknown>): string[] =>
+  /** The card's own pickers its form shows for `data`, by name and selector. */
+  const pickers = (data: Record<string, unknown>): string[] =>
     (form.getConfigForm().schema as HaFormSchemaItem[])
       .filter((item) => !item.when || item.when(data))
       .filter((item) => item.name === 'entity')
       .map((item) => `${item.name}:${Object.keys(item.selector ?? {})[0]}`);
 
   it('picks a statistic, an integration’s too, and a sensor read from its history where it may have none (#274)', () => {
-    expect(shownFields({})).toEqual(['entity:statistic']);
-    expect(shownFields({ source: 'auto' })).toEqual(['entity:statistic']);
-    expect(shownFields({ source: 'history' })).toEqual(['entity:entity']);
+    expect(pickers({})).toEqual(['entity:statistic']);
+    expect(pickers({ source: 'auto' })).toEqual(['entity:statistic']);
+    expect(pickers({ source: 'history' })).toEqual(['entity:entity']);
     // the sensors summed bar by bar: each and the one added, as the card's own
     const parts = form.lists.find((list) => list.key === 'entities')!;
     const selector = (items: readonly HaFormSchemaItem[] | undefined): string =>

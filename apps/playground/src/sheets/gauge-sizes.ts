@@ -1,5 +1,6 @@
 import type { LovelaceCardConfig } from '@fluvy/core';
 import { FluvyGaugeCard } from '../../../../packages/cards/src/gauge/gauge-card.js';
+import '../editor-card.js';
 import type { StateSeed } from '../hass.js';
 import type { FrameSpec, SheetSpec } from '../scenes.js';
 
@@ -125,6 +126,14 @@ export const sheet: SheetSpec = {
         voltage('sensor.gs_voltage_garage', 'Garage', 'orange'),
         { ...SUPPLY, entity: 'sensor.gs_voltage_garage' },
       ]),
+    },
+    // the editor (1.27): its sensor and its style, then its head, its scale, its look
+    {
+      title: 'The editor · a gauge, in its sections',
+      // the "Edit card" dialog's width; Home Assistant's form, not a card of ours to measure
+      width: 560,
+      measure: false,
+      cards: [{ type: 'custom:pg-editor-card', card: SUPPLY }],
     },
   ],
 };

@@ -36,22 +36,16 @@ The picture above, on the demo house: put your own entities in place of its.
 type: custom:fluvy-sensor-card
 entity: sensor.am_living_temperature
 name: Living room
-subtitle: Temperature
 # icon:
+variant: chart
 show_icon: auto
 name_lines: 1
-# tone:
-# color:
-# card_color:
-# card_opacity: 100
-# card_border: true
-# stretch: false
-# exact_colors: false
-# unavailable: dashed
-variant: chart
+subtitle: Temperature
 # hours: 12
 show_stats: true
 # label:
+# unit: auto
+# decimals: auto
 # chart: classic
 # points: auto
 # curve: smooth
@@ -61,9 +55,15 @@ show_stats: true
 show_grid: auto
 show_axis: true
 # animate: true
+# tone:
+# color:
+# card_color:
+# card_opacity: 100
+# card_border: true
+# stretch: false
+# exact_colors: false
+# unavailable: dashed
 # thresholds:
-# unit: auto
-# decimals: auto
 # tap_action:
 #   action: more-info
 # hold_action:
@@ -85,18 +85,18 @@ show_axis: true
 | --- | --- | --- |
 | `entity` | **required** | The sensor the card charts and reads out. A `sensor`, `number`, `input_number` or `counter`. |
 | `name` |  | The name the card shows, in place of the entity’s own. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `chart` | The card’s layout. `chart` · `tile`. |
+| [`entities`](#entities) |  | Up to two more sensors drawn on the same chart. A list: [its items](#entities). |
+| [`thresholds`](#thresholds) |  | Values past which the reading takes a colour, each with its tone, and a label and an icon of its own. A list: [its items](#thresholds). |
+| **Head** |  |  |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| **What it shows** |  |  |
 | `hours` | `12` | How many hours of history the card draws, up to now. 1 to 168. |
 | `show_stats` | `true` | Shows the row of figures under the gauge. |
 | `label` |  | The sensor’s name on the chart, where other sensors share it. |
-| `tint` | `off` | Whether the card itself takes the colour of the threshold its reading is past: never, or while it is past one. `off` (Never) · `on` (Past a threshold). |
-| `tint_style` | `wash` | How that colour is shown: a wash over the card, or the card’s edge. `wash` · `edge`. |
 | `unit` | `auto` | The unit the figures are written in; automatic keeps the sensor’s. `auto` · `W` · `kW` · `MW` · `Wh` · `kWh` · `MWh` · `L` · `m³` · `gal` · `ft³`, or your own. |
 | `decimals` | `auto` | How many decimals the figures have; automatic decides by their size. `auto` · `0` · `1` · `2` · `3`. |
-| [`entities`](#entities) |  | Up to two more sensors drawn on the same chart. A list: [its items](#entities). |
-| [`thresholds`](#thresholds) |  | Values past which the reading takes a colour, each with its tone, and a label and an icon of its own. A list: [its items](#thresholds). |
 | **Chart** |  |  |
 | `chart` | `classic` | The chart’s style. `classic` · `soft` · `glow` · `minimal` · `step` · `bars` · `columns`. |
 | `points` | `auto` | How far apart the line’s points are drawn. `auto` · `5m` · `15m` · `30m` · `1h`. |
@@ -109,14 +109,19 @@ show_axis: true
 | `show_axis` | `true` | Shows the scale’s labels beside the chart. |
 | `highlight` | `none` | Marks out readings on the chart: the lowest, the highest, both, or the current one. `none` · `min` (The lowest reading) · `max` (The highest reading) · `both` (Lowest and highest) · `current` (The current one). |
 | `animate` | `true` | Lets the chart or the gauge move as it draws; off, it shows its resting frame at once. |
+| **Appearance** |  |  |
+| `tint` | `off` | Whether the card itself takes the colour of the threshold its reading is past: never, or while it is past one. `off` (Never) · `on` (Past a threshold). |
+| `tint_style` | `wash` | How that colour is shown: a wash over the card, or the card’s edge. `wash` · `edge`. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

@@ -1,4 +1,5 @@
 import { FluvyChartCard } from '../../../../packages/cards/src/chart/chart-card.js';
+import '../editor-card.js';
 import type { StateSeed } from '../hass.js';
 import { NOW } from '../now.js';
 import type { SheetSpec } from '../scenes.js';
@@ -979,5 +980,13 @@ export const sheet: SheetSpec = {
     },
     { title: 'Chart · two kinds of columns', width: 360, cards: [USED_AND_MADE] },
     { title: 'Chart · columns under a band', width: 360, cards: [DAYS_UNDER_BAND] },
+    // the editor (1.27): its layout, then its head, its window and readouts, the chart, its look
+    {
+      title: 'The editor · a chart, in its sections',
+      // the "Edit card" dialog's width; Home Assistant's form, not a card of ours to measure
+      width: 560,
+      measure: false,
+      cards: [{ type: 'custom:pg-editor-card', card: SURGE }],
+    },
   ],
 };

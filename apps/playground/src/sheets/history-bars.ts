@@ -1,5 +1,6 @@
 import { FluvyHistoryBarsCard } from '../../../../packages/cards/src/history-bars/history-bars-card.js';
 import { FluvyProductionCard } from '../../../../packages/cards/src/production/production-card.js';
+import '../editor-card.js';
 import { house as houseOf } from '../houses.js';
 import type { SheetSpec } from '../scenes.js';
 
@@ -755,6 +756,16 @@ export const sheet: SheetSpec = {
       cards: [
         { ...plain, entity: 'sensor.hb_roof', range: 'this_year', variant: 'compact' },
         { ...plain, entity: 'sensor.hb_roof', range: 'this_year', variant: 'mini' },
+      ],
+    },
+    // the editor (1.27): its sensor, then its head, what the bars span, the chart, its colours
+    {
+      title: 'The editor · the history bars, in their sections',
+      // the "Edit card" dialog's width; Home Assistant's form, not a card of ours to measure
+      width: 560,
+      measure: false,
+      cards: [
+        { type: 'custom:pg-editor-card', card: { ...solar, facts: ['highest', 'lowest', 'co2'] } },
       ],
     },
   ],

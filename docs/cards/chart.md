@@ -46,33 +46,25 @@ The picture above, on the demo house: put your own entities in place of its.
 ```yaml
 type: custom:fluvy-chart-card
 title: Electricity price
-# subtitle:
 icon: bolt
+variant: full
+plot_height: 120
 show_icon: auto
 name_lines: 1
-# tone:
-# color:
-# card_color:
-# card_opacity: 100
-# card_border: true
-# stretch: false
-# exact_colors: false
-# unavailable: dashed
+# subtitle:
 series:
   - entity: sensor.ch_nordpool
     tone: ok
-# collection_key:
-span: today+tomorrow
-variant: full
-plot_height: 120
-show_head: true
-highlight: both
-highlight_hours: 2
 thresholds:
   - tone: warning
     value: 0.18
   - tone: danger
     value: 0.26
+# collection_key:
+span: today+tomorrow
+show_head: true
+highlight: both
+highlight_hours: 2
 chart: step
 # points: auto
 # fill: flat
@@ -82,6 +74,14 @@ show_grid: auto
 show_axis: true
 # show_now: true
 # animate: true
+# tone:
+# color:
+# card_color:
+# card_opacity: 100
+# card_border: true
+# stretch: false
+# exact_colors: false
+# unavailable: dashed
 # tap_action:
 #   action: more-info
 # hold_action:
@@ -101,19 +101,21 @@ show_axis: true
 | Option | Default | What it does |
 | --- | --- | --- |
 | `title` |  | The title at the top of the card. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
-| `collection_key` | none | Makes the card follow an Energy date picker on the same dashboard. |
-| `span` | `12h` | The window of time the chart shows. `4h` (Last 4 h) · `12h` (Last 12 h) · `24h` (Last 24 h) · `today` · `today+tomorrow` (Today and tomorrow) · `48h` (Last 48 h) · `7d` (Last 7 days) · `30d` (Last 30 days), or your own. |
 | `variant` | `full` | The card’s layout. `full` · `compact` · `tile`. |
 | `plot_height` | `120` | The chart’s height in pixels. 80 to 480, in steps of 4. |
+| [`series`](#series) |  | The series the chart draws, an entity each. A list: [its items](#series). |
+| [`thresholds`](#thresholds) |  | Values from which the line takes another tone. A list: [its items](#thresholds). |
+| **Head** |  |  |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| **What it shows** |  |  |
+| `collection_key` | none | Makes the card follow an Energy date picker on the same dashboard. |
+| `span` | `12h` | The window of time the chart shows. `4h` (Last 4 h) · `12h` (Last 12 h) · `24h` (Last 24 h) · `today` · `today+tomorrow` (Today and tomorrow) · `48h` (Last 48 h) · `7d` (Last 7 days) · `30d` (Last 30 days), or your own. |
 | `show_head` | `true` | Shows the value now, large, over the chart. |
 | `show_legend` | `true` | Shows the legend under the chart. |
 | `readouts` | `false` | Gives each series a readout over the chart, in place of the legend. |
 | `highlight` | `none` | Marks the windows to come: the cheapest, the dearest, or both. `none` · `min` (The lowest reading) · `max` (The highest reading) · `both` (Lowest and highest). |
 | `highlight_hours` | `1` | How many hours each marked window lasts. 1 to 12. |
-| [`series`](#series) |  | The series the chart draws, an entity each. A list: [its items](#series). |
-| [`thresholds`](#thresholds) |  | Values from which the line takes another tone. A list: [its items](#thresholds). |
 | **Chart** |  |  |
 | `chart` | `classic` | The chart’s style; left out, the style set for the whole house. `classic` · `soft` · `glow` · `minimal` · `step` · `bars` · `columns` · `band`. |
 | `points` | `auto` | How far apart the line’s points are drawn. `auto` · `5m` · `15m` · `30m` · `1h`. |
@@ -132,8 +134,10 @@ show_axis: true
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

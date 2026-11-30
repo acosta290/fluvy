@@ -3,6 +3,7 @@ import { BADGE_BASE } from '../shared/base.js';
 import { configKeys } from '../shared/config.js';
 import {
   actionFields,
+  appearanceSection,
   BAND_TINT,
   bandTintFields,
   boolField,
@@ -14,13 +15,16 @@ import {
   fieldRow,
   hasLadder,
   headFields,
+  headSection,
   iconField,
   nameField,
   NUMBER_DEFAULTS,
   numberFields,
   onlyWhen,
   ownTextField,
+  sectionField,
   selectField,
+  showsSection,
   textField,
   thresholdsList,
   unitChoicesOf,
@@ -147,58 +151,73 @@ export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
       entityField(READINGS, 'entity', false),
-      fieldRow(nameField(), onlyWhen(ringed, ownTextField('subtitle'))),
-      fieldRow(iconField(), selectField('variant', COMPASS_VARIANTS)),
-      // a row has no head: its circle ringed by the bearing, its name over its line
-      onlyWhen(ringed, headFields({ badge: true })),
-      ...colourFields(),
-      // the bearing and how it is marked; a second one to compare against, in the secondary ink
-      { ...entityField(undefined, 'direction_entity', false), helper: 'compass.direction_helper' },
-      attributeField('direction_attribute', 'direction_entity'),
-      pointerField('indicator'),
-      entityField(undefined, 'secondary_direction_entity', false),
-      attributeField('secondary_direction_attribute', 'secondary_direction_entity'),
-      onlyWhen(names('secondary_direction_entity'), pointerField('secondary_indicator')),
-      // which way an arrow or a chevron points, the bearing's and the second's: shown where one is drawn
-      onlyWhen(
-        drawsArrow,
-        choiceField(
-          'arrow_points',
-          COMPASS_ARROW_POINTS.map((way) => [way, `compass.arrow_${way}`] as const),
-        ),
+      fieldRow(nameField(), iconField()),
+      // its layout, and the ring's face: a row draws none
+      fieldRow(
+        selectField('variant', COMPASS_VARIANTS),
+        onlyWhen(ringed, selectField('face', COMPASS_FACES)),
       ),
-      {
-        name: 'north_offset',
-        selector: {
-          number: { min: -180, max: 180, step: 1, mode: 'box', unit_of_measurement: '°' },
-        },
-      },
-      // the ring's face, its ticks and its letters: a row draws none of them
-      onlyWhen(ringed, selectField('face', COMPASS_FACES)),
-      onlyWhen(ringed, fieldRow(boolField('show_ticks'), boolField('show_cardinals'))),
+      // a row has no head: its circle ringed by the bearing, its name over its line
       onlyWhen(
         ringed,
-        fieldRow(
-          textField('label'),
-          onlyWhen((data) => data['show_badge'] !== false, ownTextField('badge')),
+        headSection(
+          headFields({ badge: true }),
+          fieldRow(
+            ownTextField('subtitle'),
+            onlyWhen((data) => data['show_badge'] !== false, ownTextField('badge')),
+          ),
         ),
       ),
-      // the readouts under the ring (the rows editor draws the list), shown while it lists one
-      onlyWhen(ringed, entitiesField('stats', READINGS)),
-      onlyWhen(
-        (data) => ringed(data) && Array.isArray(data['stats']) && data['stats'].length > 0,
-        boolField('show_stats'),
+      showsSection(
+        // the ring's ticks and its letters, and the word over its figure: a row draws none of them
+        onlyWhen(ringed, fieldRow(boolField('show_ticks'), boolField('show_cardinals'))),
+        onlyWhen(ringed, textField('label')),
+        // the readouts under the ring (the rows editor draws the list), shown while it lists one
+        onlyWhen(ringed, entitiesField('stats', READINGS)),
+        onlyWhen(
+          (data) => ringed(data) && Array.isArray(data['stats']) && data['stats'].length > 0,
+          boolField('show_stats'),
+        ),
+        // a weather entity's wind is in its own unit; a sensor's in another of its class, where it has one
+        onlyWhen(
+          reads,
+          numberFields({
+            when: (data, hass) =>
+              Boolean(data['entity'] && data['direction_entity']) && hasLadder(data, hass),
+          }),
+        ),
       ),
-      // the colours its figure takes past a threshold, and the card's own in them (the rows editor draws the list)
-      onlyWhen(reads, { name: 'thresholds', selector: { object: {} } }),
-      bandTintFields(),
-      // a weather entity's wind is in its own unit; a sensor's in another of its class, where it has one
-      onlyWhen(
-        reads,
-        numberFields({
-          when: (data, hass) =>
-            Boolean(data['entity'] && data['direction_entity']) && hasLadder(data, hass),
-        }),
+      // the bearing and how it is marked; a second one to compare against, in the secondary ink
+      sectionField('compass.direction', [
+        {
+          ...entityField(undefined, 'direction_entity', false),
+          helper: 'compass.direction_helper',
+        },
+        attributeField('direction_attribute', 'direction_entity'),
+        pointerField('indicator'),
+        entityField(undefined, 'secondary_direction_entity', false),
+        attributeField('secondary_direction_attribute', 'secondary_direction_entity'),
+        onlyWhen(names('secondary_direction_entity'), pointerField('secondary_indicator')),
+        // which way an arrow or a chevron points, the bearing's and the second's: shown where one is drawn
+        onlyWhen(
+          drawsArrow,
+          choiceField(
+            'arrow_points',
+            COMPASS_ARROW_POINTS.map((way) => [way, `compass.arrow_${way}`] as const),
+          ),
+        ),
+        {
+          name: 'north_offset',
+          selector: {
+            number: { min: -180, max: 180, step: 1, mode: 'box', unit_of_measurement: '°' },
+          },
+        },
+      ]),
+      appearanceSection(
+        ...colourFields(),
+        // the colours its figure takes past a threshold, and the card's own in them (the rows editor draws the list)
+        onlyWhen(reads, { name: 'thresholds', selector: { object: {} } }),
+        bandTintFields(),
       ),
       actionFields({ icon: true }),
     ],

@@ -10,6 +10,7 @@ import { BADGE_BASE } from '../shared/base.js';
 import { chartEngine } from '../shared/chart-load.js';
 import {
   actionFields,
+  appearanceSection,
   BAND_TINT,
   bandTintFields,
   boolField,
@@ -19,6 +20,7 @@ import {
   entityField,
   fieldRow,
   hasLadder,
+  headSection,
   iconField,
   nameField,
   NUMBER_DEFAULTS,
@@ -30,6 +32,7 @@ import {
   ownTextField,
   selectField,
   headFields,
+  showsSection,
   textField,
   thresholdsList,
   unitChoicesOf,
@@ -112,40 +115,49 @@ export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
       entityField(['sensor', 'number', 'input_number', 'counter']),
-      fieldRow(nameField(), ownTextField('subtitle')),
-      fieldRow(iconField(), selectField('variant', GAUGE_VARIANTS)),
-      // the ring's style: a bar and a signed ring have one look each; of the moving ones, those that read the sensor
-      // (`choices`)
-      onlyWhen(
-        (data) => (data['variant'] ?? 'ring') === 'ring',
-        selectField('gauge', [...DIALS, ...(chartEngine()?.MOVING ?? [])]),
-      ),
-      // a moving gauge moves, or rests on its first frame
-      onlyWhen(moving, boolField('animate')),
-      headFields({ badge: true }),
-      ...colourFields(),
+      fieldRow(nameField(), iconField()),
+      // its layout, and the ring's style: a bar and a signed ring have one look each; of the moving ones, those that
+      // read the sensor (`choices`)
       fieldRow(
-        numberField('min', -1_000_000, 1_000_000, 0.1),
-        numberField('max', -1_000_000, 1_000_000, 0.1),
-      ),
-      {
-        name: 'max_entity',
-        selector: { entity: { domain: ['sensor', 'number', 'input_number'] } },
-      },
-      fieldRow(textField('label'), ownTextField('badge')),
-      fieldRow(boolField('show_stats'), numberField('hours', 1, 168)),
-      // the row's figures in their order, while it is shown
-      onlyWhen(
-        (data) => data['show_stats'] !== false,
-        orderedField(
-          'stats',
-          GAUGE_STATS.map((stat) => ({ value: stat, label: editorWord(`common.${stat}`) })),
+        selectField('variant', GAUGE_VARIANTS),
+        onlyWhen(
+          (data) => (data['variant'] ?? 'ring') === 'ring',
+          selectField('gauge', [...DIALS, ...(chartEngine()?.MOVING ?? [])]),
         ),
       ),
-      // the colours its reading takes past a threshold, and the card's own in them (the rows editor draws the list)
-      { name: 'thresholds', selector: { object: {} } },
-      bandTintFields(),
-      numberFields({ when: hasLadder }),
+      headSection(
+        headFields({ badge: true }),
+        fieldRow(ownTextField('subtitle'), ownTextField('badge')),
+      ),
+      showsSection(
+        fieldRow(
+          numberField('min', -1_000_000, 1_000_000, 0.1),
+          numberField('max', -1_000_000, 1_000_000, 0.1),
+        ),
+        {
+          name: 'max_entity',
+          selector: { entity: { domain: ['sensor', 'number', 'input_number'] } },
+        },
+        textField('label'),
+        fieldRow(boolField('show_stats'), numberField('hours', 1, 168)),
+        // the row's figures in their order, while it is shown
+        onlyWhen(
+          (data) => data['show_stats'] !== false,
+          orderedField(
+            'stats',
+            GAUGE_STATS.map((stat) => ({ value: stat, label: editorWord(`common.${stat}`) })),
+          ),
+        ),
+        numberFields({ when: hasLadder }),
+      ),
+      appearanceSection(
+        ...colourFields(),
+        // a moving gauge moves, or rests on its first frame
+        onlyWhen(moving, boolField('animate')),
+        // the colours its reading takes past a threshold, and the card's own in them (the rows editor draws the list)
+        { name: 'thresholds', selector: { object: {} } },
+        bandTintFields(),
+      ),
       actionFields({ icon: true }),
     ],
     ...editorLabels(

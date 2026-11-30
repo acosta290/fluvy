@@ -36,11 +36,38 @@ The picture above, on the demo house: put your own entities in place of its.
 type: custom:fluvy-history-bars-card
 entity: sensor.hb_solar
 # name:
-# subtitle:
 icon: sun
 variant: full
+show_head: true
 show_icon: auto
 name_lines: 1
+# subtitle:
+head:
+  - average
+  - highest
+range: rolling
+days: 7
+period: day
+stat: state
+reset: auto
+source: auto
+date_format: date
+include_today: false
+show_facts: true
+facts:
+  - highest
+  - lowest
+  - average
+co2_factor: 0.4
+# price:
+# unit: auto
+decimals: 1
+# chart: classic
+# animate: true
+show_values: true
+show_axis: true
+show_grid: true
+show_dates: true
 # tone:
 color: '#C9A063'
 # card_color:
@@ -49,35 +76,8 @@ color: '#C9A063'
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
-range: rolling
-days: 7
-period: day
-stat: state
-reset: auto
-source: auto
-date_format: date
 # negative_color:
 # current_color:
-include_today: false
-show_head: true
-show_values: true
-show_axis: true
-show_grid: true
-show_dates: true
-show_facts: true
-head:
-  - average
-  - highest
-facts:
-  - highest
-  - lowest
-  - average
-co2_factor: 0.4
-# price:
-# chart: classic
-# animate: true
-# unit: auto
-decimals: 1
 # tap_action:
 #   action: more-info
 # hold_action:
@@ -99,9 +99,15 @@ decimals: 1
 | --- | --- | --- |
 | `entity` |  | The sensor whose history the bars show, which every card names: a meter, any reading, or a statistic an integration imports with no entity behind it (`linky:consumption`). |
 | `name` |  | The name the card shows, in place of the entity’s own. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `full` | The card’s layout. `full` · `compact` · `mini`. |
+| [`entities`](#entities) |  | Sensors added up bar by bar, such as several arrays, or statistics an integration imports. A list: [its items](#entities). |
+| [`head`](#head) |  | The figures in the head, in this order. A list: [its items](#head). |
+| [`facts`](#facts) |  | The facts under the chart, in this order. A list: [its items](#facts). |
+| **Head** |  |  |
+| `show_head` | `true` | Shows the head’s figures over the bars. |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| **What it shows** |  |  |
 | `range` | `rolling` | What the bars span: the last days, weeks or months (`days` and `period`), this month or this year so far (the one in progress among them), last month or last year whole, or a chosen `year`. `rolling` (Last days, weeks or months) · `this_month` · `this_year` · `last_month` · `last_year` · `year` (A chosen year). |
 | `year` |  | The year `range: year` shows, its twelve months. Left out, last year; this year is the year so far. 2000 or more. |
 | `days` | `7` | How many bars the card draws. 1 to 92. |
@@ -110,34 +116,33 @@ decimals: 1
 | `reset` | `auto` | When the meter starts again from zero, so the bars count each period once. `auto` (As Home Assistant counts it) · `never` · `day` (Every day) · `week` (Every week) · `month` (Every month) · `year` (Every year). |
 | `source` | `auto` | Reads the bars from Home Assistant’s statistics, or from the sensor’s history. `auto` (Statistics, else the history) · `history` (The history (recent days)). |
 | `date_format` | `date` | How each bar’s date is written under it. `date` (The date) · `weekday` (The weekday) · `short`. |
-| `negative_color` |  | Paints the bars below zero in a colour of their own. |
-| `current_color` |  | Paints the bar still in progress in a colour of its own. |
 | `include_today` | `false` | Adds the period still in progress as the last bar. |
-| `show_head` | `true` | Shows the head’s figures over the bars. |
-| `show_values` | `true` | Writes each bar’s value over it. |
-| `show_axis` | `true` | Shows the scale’s labels beside the chart. |
-| `show_grid` | `true` | Draws gridlines behind the bars. |
-| `show_dates` | `true` | Writes each bar’s date under it. |
 | `show_facts` | `true` | Shows the strip of facts under the bars. |
 | `co2_factor` | `0.4` | Kilograms of CO₂ a kWh of grid power costs, for the CO₂ and the trees. 0 to 2, in steps of 0.01. |
 | `price` |  | The price per unit the money is worked out with. 0 to 100, in steps of 0.001. |
 | `unit` | `auto` | The unit the figures are written in; automatic keeps the sensor’s. `auto` · `W` · `kW` · `MW` · `Wh` · `kWh` · `MWh` · `L` · `m³` · `gal` · `ft³`, or your own. |
 | `decimals` | `1` | How many decimals the figures have; automatic decides by their size. `0` · `1` · `2` · `3`. |
-| [`entities`](#entities) |  | Sensors added up bar by bar, such as several arrays, or statistics an integration imports. A list: [its items](#entities). |
-| [`head`](#head) |  | The figures in the head, in this order. A list: [its items](#head). |
-| [`facts`](#facts) |  | The facts under the chart, in this order. A list: [its items](#facts). |
 | **Chart** |  |  |
 | `chart` | `classic` | The bars’ style. `classic` · `bars` · `columns` · `minimal`. |
 | `highlight` | `none` | Marks out a bar: the lowest, the highest, both, or the current one. `none` · `min` (The lowest reading) · `max` (The highest reading) · `both` (Lowest and highest) · `current` (The current one). |
 | `animate` | `true` | Lets the chart or the gauge move as it draws; off, it shows its resting frame at once. |
+| `show_values` | `true` | Writes each bar’s value over it. |
+| `show_axis` | `true` | Shows the scale’s labels beside the chart. |
+| `show_grid` | `true` | Draws gridlines behind the bars. |
+| `show_dates` | `true` | Writes each bar’s date under it. |
+| **Appearance** |  |  |
+| `negative_color` |  | Paints the bars below zero in a colour of their own. |
+| `current_color` |  | Paints the bar still in progress in a colour of its own. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

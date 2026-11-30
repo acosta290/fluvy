@@ -19,6 +19,7 @@ import { configKeys } from '../shared/config.js';
 import {
   accentField,
   actionFields,
+  appearanceSection,
   boolField,
   byName,
   colourFields,
@@ -29,6 +30,7 @@ import {
   fieldRow,
   hasLadder,
   headFields,
+  headSection,
   iconField,
   nameField,
   numberField,
@@ -36,6 +38,7 @@ import {
   onlyWhen,
   pickFields,
   selectField,
+  showsSection,
   textField,
   unitChoicesOf,
   type FormLabeler,
@@ -66,6 +69,22 @@ const strings = words('history-bars');
 
 const capsIn = (data: Readonly<Record<string, unknown>>): ChartCaps =>
   data['variant'] === 'mini' ? MINI_CAPS : BARS_CAPS;
+
+/**
+ * The Chart section: the bars' style, or the mini row's sparkline's (the engine's), then what the bars' chart draws
+ * beside them, as every chart offers its own there: the figures over them, its scale, its gridlines, its dates.
+ */
+const chartFields = (): HaFormSchemaItem => {
+  const section = chartSection([BARS_CAPS, MINI_CAPS], capsIn);
+  return {
+    ...section,
+    schema: [
+      ...(section.schema ?? []),
+      fieldRow(boolField('show_values'), boolField('show_axis')),
+      fieldRow(boolField('show_grid'), boolField('show_dates')),
+    ],
+  };
+};
 
 /* ---------- the sensors ---------- */
 
@@ -445,37 +464,40 @@ export function getConfigForm(): LovelaceConfigForm {
       // a statistic, or the sensor read from its history (#274)
       onlyWhen((data) => !fromHistory(data), STATISTIC),
       onlyWhen(fromHistory, SENSOR),
-      fieldRow(nameField(), textField('subtitle')),
-      fieldRow(iconField(), selectField('variant', ['full', 'compact', 'mini'])),
-      headFields(),
-      ...colourFields(),
-      // what the bars span (#279): the fields that act on it alone
-      fieldRow(
-        wordsField('range', RANGES, RANGE_WORDS),
-        onlyWhen((data) => rangeOf(data) === 'year', numberField('year', 2000)),
+      fieldRow(nameField(), iconField()),
+      selectField('variant', ['full', 'compact', 'mini']),
+      headSection(
+        headFields({ head: true }),
+        textField('subtitle'),
+        // its head's readouts and its facts are edited item by item (the rows editor takes them out of the form)
+        { name: 'head', selector: { object: {} } },
       ),
-      onlyWhen(rolling, fieldRow(numberField('days', 1, 92), selectField('period', PERIODS))),
-      fieldRow(wordsField('stat', STATS, STAT_WORDS), wordsField('reset', RESETS, RESET_WORDS)),
-      fieldRow(
-        wordsField('source', SOURCES, SOURCE_WORDS),
-        selectField('date_format', ['date', 'weekday', 'short']),
+      showsSection(
+        // what the bars span (#279): the fields that act on it alone
+        fieldRow(
+          wordsField('range', RANGES, RANGE_WORDS),
+          onlyWhen((data) => rangeOf(data) === 'year', numberField('year', 2000)),
+        ),
+        onlyWhen(rolling, fieldRow(numberField('days', 1, 92), selectField('period', PERIODS))),
+        fieldRow(wordsField('stat', STATS, STAT_WORDS), wordsField('reset', RESETS, RESET_WORDS)),
+        fieldRow(
+          wordsField('source', SOURCES, SOURCE_WORDS),
+          selectField('date_format', ['date', 'weekday', 'short']),
+        ),
+        fieldRow(onlyWhen(rolling, boolField('include_today')), boolField('show_facts')),
+        { name: 'facts', selector: { object: {} } },
+        fieldRow(numberField('co2_factor', 0, 2, 0.01), numberField('price', 0, 100, 0.001)),
+        // the figures' unit and decimals: one decimal by default, so a column of bars reads evenly
+        numberFields({ when: hasLadder, decimals: ['0', '1', '2', '3'] }),
       ),
-      fieldRow(
-        accentField('negative_color', { item: 'card' }),
-        accentField('current_color', { item: 'card' }),
+      chartFields(),
+      appearanceSection(
+        ...colourFields(),
+        fieldRow(
+          accentField('negative_color', { item: 'card' }),
+          accentField('current_color', { item: 'card' }),
+        ),
       ),
-      fieldRow(onlyWhen(rolling, boolField('include_today')), boolField('show_head')),
-      fieldRow(boolField('show_values'), boolField('show_axis')),
-      fieldRow(boolField('show_grid'), boolField('show_dates')),
-      boolField('show_facts'),
-      // the two lists are edited item by item (the rows editor takes these fields out of the form)
-      { name: 'head', selector: { object: {} } },
-      { name: 'facts', selector: { object: {} } },
-      fieldRow(numberField('co2_factor', 0, 2, 0.01), numberField('price', 0, 100, 0.001)),
-      // the bars' style, or the mini row's sparkline's
-      chartSection([BARS_CAPS, MINI_CAPS], capsIn),
-      // the figures' unit and decimals: one decimal by default, so a column of bars reads evenly
-      numberFields({ when: hasLadder, decimals: ['0', '1', '2', '3'] }),
       actionFields({ icon: true }),
     ],
     ...editorLabels(
@@ -501,7 +523,8 @@ export function getConfigForm(): LovelaceConfigForm {
         price: 'editor_price',
         year: 'editor_year',
       },
-      { range: 'energy-flow.editor_period' },
+      // "Period", where the flow's "What it shows" would repeat the section it stands in
+      { range: 'energy-sankey.editor_period' },
     ),
     computeHelper: formHelpers,
   };
