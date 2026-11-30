@@ -192,5 +192,18 @@ export const sheet: SheetSpec = {
       title: 'Greeting hidden · the cards first',
       cards: VIEW,
     },
+    // the editor (1.27): who it greets, what it shows with its quick actions, its look and what each part answers
+    {
+      title: 'The editor · a greeting with its quick actions',
+      // the "Edit card" dialog's width; Home Assistant's form, not a card of ours to measure
+      width: 560,
+      measure: false,
+      cards: [
+        {
+          type: 'custom:pg-editor-card',
+          card: hello({ name: 'Marta', quick_actions: SAID, show_quick_states: true }),
+        },
+      ],
+    },
   ],
 };

@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import type { HomeAssistant } from '@fluvy/core';
 import { describe, expect, it } from 'vitest';
+import { shownNames } from '../shared/fixtures/editor.js';
+import { visibleFields } from '../shared/form.js';
 import { FluvyHeadingCard, type HeadingCardConfig } from './heading-card.js';
 import * as headingEditor from './heading-editor.js';
 
@@ -81,10 +83,9 @@ describe('the heading card’s styles (#47)', () => {
     const group = await mount({ title: 'Lights' });
     expect((group.host as HTMLElement).hasAttribute('label')).toBe(false);
     // its editor offers a label its words and its style alone
-    const shown = headingEditor
-      .getConfigForm()
-      .schema.filter((field) => field.when?.({ heading_style: 'label' }) !== false)
-      .map((field) => field.name);
+    const shown = shownNames(
+      visibleFields(headingEditor.getConfigForm().schema, { heading_style: 'label' }),
+    );
     expect(shown).toEqual(['title', 'heading_style']);
   });
 });

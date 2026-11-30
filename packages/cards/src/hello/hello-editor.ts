@@ -5,6 +5,7 @@ import {
   accentField,
   actionField,
   actionFields,
+  appearanceSection,
   boolField,
   doubleTapField,
   editorWord,
@@ -13,6 +14,7 @@ import {
   fieldRow,
   formLabels,
   listed,
+  showsSection,
   textField,
 } from '../shared/form.js';
 import { configKeys } from '../shared/config.js';
@@ -74,19 +76,20 @@ const labels = formLabels({
 export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
-      textField('name'),
       fieldRow(
         entityField(['person'], 'person', false),
         entityField(['weather'], 'weather', false),
       ),
-      fieldRow(boolField('show_weather'), boolField('show_date')),
-      fieldRow(boolField('show_avatar'), boolField('show_name')),
-      accentField(),
-      exactField(),
-      // the list is edited row by row (the rows editor takes the field out of the form)
-      { name: 'quick_actions', selector: { object: {} } },
-      // what the quick actions say of their state, and where (as a room's), once the card lists some
-      ...quickStateFields((form) => listed(form, 'quick_actions').length > 0),
+      textField('name'),
+      showsSection(
+        fieldRow(boolField('show_avatar'), boolField('show_name')),
+        fieldRow(boolField('show_weather'), boolField('show_date')),
+        // the list is edited row by row (the rows editor takes the field out of the form)
+        { name: 'quick_actions', selector: { object: {} } },
+        // what the quick actions say of their state, and where (as a room's), once the card lists some
+        ...quickStateFields((form) => listed(form, 'quick_actions').length > 0),
+      ),
+      appearanceSection(accentField(), exactField()),
       // its weather's and its date's own after the card's (#260), added as an interaction is: nothing until set
       actionFields({
         parts: Object.keys(PARTS).flatMap((part) => [

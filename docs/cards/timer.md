@@ -27,6 +27,8 @@ entity: timer.kitchen
 show_icon: auto
 show_badge: true
 name_lines: 1
+show_gauge: true
+show_actions: true
 # tone:
 # color:
 # card_color:
@@ -35,8 +37,6 @@ name_lines: 1
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
-show_gauge: true
-show_actions: true
 reading_style: house
 # tap_action:
 #   action: more-info
@@ -59,8 +59,10 @@ reading_style: house
 | `entity` | **required** | The timer the card shows and controls. A `timer`. |
 | `name` |  | The name the card shows, in place of the entity’s own. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
+| **What it shows** |  |  |
 | `show_gauge` | `true` | Shows the elapsed time’s gauge. |
 | `show_actions` | `true` | Shows the start, pause and cancel buttons. |
+| **Appearance** |  |  |
 | `reading_style` | `house` | Draws the reading as a needle on the ruler or as a thin bar, the card as tall either way; left out, as set for every reading. `house` · `needle` · `bar`. |
 
 <details>
@@ -68,9 +70,11 @@ reading_style: house
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `show_badge` | `true` | Shows the badge at the end of the head, such as the card’s state or a count. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

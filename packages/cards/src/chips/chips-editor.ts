@@ -3,6 +3,7 @@ import type { BaseKey } from '../shared/base.js';
 import {
   accentField,
   actionFields,
+  appearanceSection,
   boolField,
   choiceField,
   emptyFields,
@@ -83,9 +84,8 @@ export function getConfigForm(): LovelaceConfigForm {
       textField('name'),
       { name: 'chips', required: true, selector: { object: {} } },
       fieldRow(styleField(), boolField('show_name')),
-      tintField(),
-      exactField(),
       emptyFields(),
+      appearanceSection(tintField(), exactField()),
     ],
     ...formLabels({ chips: 'editor.tabs', style: 'editor.variant' }),
   };

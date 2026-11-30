@@ -52,10 +52,10 @@ chips:
     path: /fluvy-home/bedroom
 style: pill
 show_name: true
-# tint: 'on'
-# exact_colors: false
 # empty_text:
 hide_empty: false
+# tint: 'on'
+# exact_colors: false
 ```
 
 ## Options
@@ -65,16 +65,18 @@ hide_empty: false
 | `name` |  | The name the card shows, in place of the entity’s own. |
 | `style` | `pill` | Draws each chip as a pill, or plain on the page with no pill at rest, the open view’s chip keeping its own. `pill` (Standard) · `plain`. |
 | `show_name` | `true` | Shows each chip’s name; hidden, a chip with an icon shows it alone, its name read aloud and shown under the pointer. |
-| `tint` | `on` | When each chip shows its colour. `on` (When on) · `always`. |
 | `empty_text` |  | What the card says while it has nothing to show. |
 | `hide_empty` | `false` | Hides the whole card while it has nothing to show. |
 | [`chips`](#chips) |  | The chips, each a tab that opens a path or runs an action. A list: [its items](#chips). |
+| **Appearance** |  |  |
+| `tint` | `on` | When each chip shows its colour. `on` (When on) · `always`. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Appearance** |  |  |
 | `exact_colors` | `false` | Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s. |
 
 More about them in [Options every card takes](../customising.md#options-every-card-takes).

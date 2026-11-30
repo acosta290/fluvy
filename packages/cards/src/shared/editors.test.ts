@@ -438,6 +438,11 @@ const SECTIONED = new Set([
   'fluvy-weather-card',
   'fluvy-schedule-card',
   'fluvy-waste-card',
+  'fluvy-todo-card',
+  'fluvy-timer-card',
+  'fluvy-hello-card',
+  'fluvy-chips-card',
+  'fluvy-heading-card',
 ]);
 
 /** An editor of more fields than this folds all but its identity. */

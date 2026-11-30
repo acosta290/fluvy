@@ -2,6 +2,7 @@ import { strings, type LovelaceConfigForm } from '@fluvy/core';
 import { BADGE_BASE } from '../shared/base.js';
 import {
   actionFields,
+  appearanceSection,
   boolField,
   colourFields,
   editorLabels,
@@ -9,8 +10,10 @@ import {
   fieldRow,
   nameIconFields,
   headFields,
+  headSection,
   onlyWhen,
   readingFields,
+  showsSection,
 } from '../shared/form.js';
 import { configKeys } from '../shared/config.js';
 import type { EditorDefaults } from '../shared/rows-editor.js';
@@ -33,10 +36,13 @@ export function getConfigForm(): LovelaceConfigForm {
     schema: [
       entityField(['timer']),
       nameIconFields(),
-      headFields({ badge: true }),
-      ...colourFields(),
-      fieldRow(boolField('show_gauge'), boolField('show_actions')),
-      onlyWhen(({ show_gauge }) => show_gauge !== false, readingFields({ scale: false })),
+      headSection(headFields({ badge: true })),
+      showsSection(fieldRow(boolField('show_gauge'), boolField('show_actions'))),
+      appearanceSection(
+        ...colourFields(),
+        // the elapsed time's look, while it is drawn
+        onlyWhen(({ show_gauge }) => show_gauge !== false, readingFields({ scale: false })),
+      ),
       actionFields({ icon: true }),
     ],
     ...editorLabels(s, { show_gauge: 'elapsed' }, {}),

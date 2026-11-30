@@ -38,9 +38,11 @@ const headed = ({ heading_style }: Readonly<Record<string, unknown>>): boolean =
 export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
-      textField('title'),
-      selectField('heading_style', ['title', 'subtitle', 'label']),
-      onlyWhen(headed, fieldRow(iconField(), selectField('variant', ['bar', 'plain']))),
+      fieldRow(textField('title'), onlyWhen(headed, iconField())),
+      fieldRow(
+        selectField('heading_style', ['title', 'subtitle', 'label']),
+        onlyWhen(headed, selectField('variant', ['bar', 'plain'])),
+      ),
       onlyWhen(headed, fieldRow(textField('subtitle'), textField('path'))),
       onlyWhen(headed, entitiesField('entities')),
       // a tap alone, as Home Assistant's own heading: its path's where none is chosen

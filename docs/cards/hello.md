@@ -29,15 +29,13 @@ The picture above, on the demo house: put your own entities in place of its.
 
 ```yaml
 type: custom:fluvy-hello-card
-name: Marta
 person: person.marta
 weather: weather.flat
-show_weather: true
-show_date: true
+name: Marta
 show_avatar: true
 show_name: true
-# color:
-# exact_colors: false
+show_weather: true
+show_date: true
 quick_actions:
   - light.gr_hall
   - cover.gr_blinds
@@ -45,6 +43,8 @@ quick_actions:
   - entity: scene.gr_evening
     icon: fluvy:moon
 show_quick_states: false
+# color:
+# exact_colors: false
 # tap_action:
 #   action: more-info
 # hold_action:
@@ -69,16 +69,17 @@ show_quick_states: false
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| `name` |  | The name the card shows, in place of the entity’s own. |
 | `person` |  | The person the card greets; left out, whoever is signed in. A `person`. |
 | `weather` |  | The weather entity whose condition and temperature the card shows. A `weather`. |
-| `show_weather` | `true` | Shows the weather beside the date. |
-| `show_date` | `true` | Shows the date. |
+| `name` |  | The name the card shows, in place of the entity’s own. |
+| [`quick_actions`](#quick_actions) |  | Small rounds under the greeting, across its width, each an entity with its own icon, colour and actions: a lamp, a door, a scene. A list: [its items](#quick_actions). |
+| **What it shows** |  |  |
 | `show_avatar` | `true` | Shows the person’s picture. |
 | `show_name` | `true` | Shows the name after the greeting; hidden, the greeting alone. |
+| `show_weather` | `true` | Shows the weather beside the date. |
+| `show_date` | `true` | Shows the date. |
 | `show_quick_states` | `false` | Shows every quick action’s state in its round, unless the action says otherwise. |
 | `quick_state_position` | `under` | Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider. `under` · `beside`. |
-| [`quick_actions`](#quick_actions) |  | Small rounds under the greeting, across its width, each an entity with its own icon, colour and actions: a lamp, a door, a scene. A list: [its items](#quick_actions). |
 | **Interactions** |  |  |
 | `weather_tap_action` | `none` | What a tap on the weather does, for the weather entity; nothing until one is set. |
 | `weather_hold_action` | `none` | What a long press on the weather does. |
@@ -92,6 +93,7 @@ show_quick_states: false
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Appearance** |  |  |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `exact_colors` | `false` | Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s. |
 | **Interactions** |  |  |

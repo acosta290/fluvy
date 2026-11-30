@@ -36,8 +36,8 @@ The picture above, on the demo house: put your own entities in place of its.
 ```yaml
 type: custom:fluvy-heading-card
 title: Living room
-heading_style: subtitle
 icon: fluvy:home
+heading_style: subtitle
 variant: bar
 subtitle: '4 devices'
 path: /fluvy-home/living
@@ -50,8 +50,8 @@ path: /fluvy-home/living
 | Option | Default | What it does |
 | --- | --- | --- |
 | `title` |  | The heading’s words. |
-| `heading_style` | `subtitle` | The heading’s size: a page’s title, a group’s, or a quiet label. `title` · `subtitle` · `label`. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
+| `heading_style` | `subtitle` | The heading’s size: a page’s title, a group’s, or a quiet label. `title` · `subtitle` · `label`. |
 | `variant` | `bar` | The card’s layout. `bar` · `plain`. |
 | `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `path` |  | Where a tap on the heading goes. |

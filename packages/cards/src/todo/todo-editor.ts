@@ -2,15 +2,17 @@ import type { LovelaceConfigForm } from '@fluvy/core';
 import { HEAD_BASE } from '../shared/base.js';
 import {
   actionFields,
+  appearanceSection,
   boolField,
   colourFields,
   entityField,
   fieldRow,
   formLabels,
-  iconField,
-  nameField,
+  nameIconFields,
   ownTextField,
   headFields,
+  headSection,
+  showsSection,
 } from '../shared/form.js';
 import { configKeys } from '../shared/config.js';
 import type { EditorDefaults } from '../shared/rows-editor.js';
@@ -38,12 +40,11 @@ export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
       entityField(['todo']),
-      fieldRow(nameField(), ownTextField('subtitle')),
-      iconField(),
-      headFields(),
-      ...colourFields(),
-      fieldRow(boolField('show_completed'), boolField('show_add')),
-      boolField('show_due'),
+      nameIconFields(),
+      // the head's line and its "+"
+      headSection(headFields(), fieldRow(ownTextField('subtitle'), boolField('show_add'))),
+      showsSection(fieldRow(boolField('show_completed'), boolField('show_due'))),
+      appearanceSection(...colourFields()),
       actionFields({ icon: true }),
     ],
     ...formLabels({}),

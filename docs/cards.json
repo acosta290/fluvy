@@ -22489,12 +22489,6 @@
       },
       "keys": [
         {
-          "key": "name",
-          "label": "Name",
-          "does": "The name the card shows, in place of the entity’s own.",
-          "type": "text"
-        },
-        {
           "key": "person",
           "label": "Entity",
           "does": "The person the card greets; left out, whoever is signed in.",
@@ -22508,18 +22502,10 @@
           "type": "entity (weather)"
         },
         {
-          "key": "show_weather",
-          "label": "Show the weather",
-          "does": "Shows the weather beside the date.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "show_date",
-          "label": "Show the date",
-          "does": "Shows the date.",
-          "type": "boolean",
-          "default": true
+          "key": "name",
+          "label": "Name",
+          "does": "The name the card shows, in place of the entity’s own.",
+          "type": "text"
         },
         {
           "key": "show_avatar",
@@ -22536,18 +22522,18 @@
           "default": true
         },
         {
-          "key": "color",
-          "label": "Colour",
-          "does": "The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows.",
-          "type": "colour"
+          "key": "show_weather",
+          "label": "Show the weather",
+          "does": "Shows the weather beside the date.",
+          "type": "boolean",
+          "default": true
         },
         {
-          "key": "exact_colors",
-          "label": "Exact colours",
-          "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
-          "helper": "Names as Home Assistant draws them, a hex as typed. Untouched: every card’s, from Fluvy’s settings",
+          "key": "show_date",
+          "label": "Show the date",
+          "does": "Shows the date.",
           "type": "boolean",
-          "default": false
+          "default": true
         },
         {
           "key": "show_quick_states",
@@ -22567,6 +22553,20 @@
             "under": "Under the icon",
             "beside": "Beside the icon"
           }
+        },
+        {
+          "key": "color",
+          "label": "Colour",
+          "does": "The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows.",
+          "type": "colour"
+        },
+        {
+          "key": "exact_colors",
+          "label": "Exact colours",
+          "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
+          "helper": "Names as Home Assistant draws them, a hex as typed. Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "tap_action",
@@ -22884,6 +22884,19 @@
           "default": true
         },
         {
+          "key": "empty_text",
+          "label": "Text when empty",
+          "does": "What the card says while it has nothing to show.",
+          "type": "text"
+        },
+        {
+          "key": "hide_empty",
+          "label": "Hide when empty",
+          "does": "Hides the whole card while it has nothing to show.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "tint",
           "label": "Show its colour",
           "does": "When each chip shows its colour.",
@@ -22899,19 +22912,6 @@
           "label": "Exact colours",
           "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
           "helper": "Names as Home Assistant draws them, a hex as typed. Untouched: every card’s, from Fluvy’s settings",
-          "type": "boolean",
-          "default": false
-        },
-        {
-          "key": "empty_text",
-          "label": "Text when empty",
-          "does": "What the card says while it has nothing to show.",
-          "type": "text"
-        },
-        {
-          "key": "hide_empty",
-          "label": "Hide when empty",
-          "does": "Hides the whole card while it has nothing to show.",
           "type": "boolean",
           "default": false
         }
@@ -23079,6 +23079,12 @@
           "type": "text"
         },
         {
+          "key": "icon",
+          "label": "Icon",
+          "does": "The card’s icon, in place of the entity’s own.",
+          "type": "icon"
+        },
+        {
           "key": "heading_style",
           "label": "Heading style",
           "does": "The heading’s size: a page’s title, a group’s, or a quiet label.",
@@ -23089,12 +23095,6 @@
             "subtitle": "Subtitle",
             "label": "Label"
           }
-        },
-        {
-          "key": "icon",
-          "label": "Icon",
-          "does": "The card’s icon, in place of the entity’s own.",
-          "type": "icon"
         },
         {
           "key": "variant",
@@ -25869,13 +25869,6 @@
           "type": "name"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
-          "type": "text"
-        },
-        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
@@ -25904,6 +25897,34 @@
             "1": "1",
             "2": "2"
           }
+        },
+        {
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
+          "type": "text"
+        },
+        {
+          "key": "show_add",
+          "label": "Show the add button",
+          "does": "Shows the + button that adds one.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "show_completed",
+          "label": "Show completed items",
+          "does": "Keeps the ticked items, quieted at the end of the list.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "show_due",
+          "label": "Show due dates",
+          "does": "Shows each item’s due date.",
+          "type": "boolean",
+          "default": true
         },
         {
           "key": "tone",
@@ -25998,27 +26019,6 @@
             "dashed": "Dashed",
             "quiet": "As when off"
           }
-        },
-        {
-          "key": "show_completed",
-          "label": "Show completed items",
-          "does": "Keeps the ticked items, quieted at the end of the list.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "show_add",
-          "label": "Show the add button",
-          "does": "Shows the + button that adds one.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "show_due",
-          "label": "Show due dates",
-          "does": "Shows each item’s due date.",
-          "type": "boolean",
-          "default": true
         },
         {
           "key": "tap_action",
@@ -26157,6 +26157,20 @@
           }
         },
         {
+          "key": "show_gauge",
+          "label": "Elapsed",
+          "does": "Shows the elapsed time’s gauge.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "show_actions",
+          "label": "Show the buttons",
+          "does": "Shows the start, pause and cancel buttons.",
+          "type": "boolean",
+          "default": true
+        },
+        {
           "key": "tone",
           "label": "Tone",
           "does": "The card’s colour from the palette’s tones; left out, the tone of what it shows.",
@@ -26249,20 +26263,6 @@
             "dashed": "Dashed",
             "quiet": "As when off"
           }
-        },
-        {
-          "key": "show_gauge",
-          "label": "Elapsed",
-          "does": "Shows the elapsed time’s gauge.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "show_actions",
-          "label": "Show the buttons",
-          "does": "Shows the start, pause and cancel buttons.",
-          "type": "boolean",
-          "default": true
         },
         {
           "key": "reading_style",
