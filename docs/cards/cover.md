@@ -44,13 +44,11 @@ type: custom:fluvy-cover-card
 entity: cover.blinds
 # name:
 # icon:
+variant: full
 show_icon: auto
 show_badge: true
 name_lines: 1
 subtitle: Living room · window
-tilt_angle: 90
-variant: full
-favorites_style: full
 # sections:
 #   - head
 #   - position
@@ -59,12 +57,16 @@ favorites_style: full
 #   - favorites
 show_tilt: true
 show_favorites: true
+favorites_style: full
 favorites:
   - name: Morning
     position: 60
   - name: Night
     position: 0
     tilt: 0
+show_rows: true
+# max_rows:
+# rows:
 direction: up
 invert_position: false
 # position_presets:
@@ -72,11 +74,8 @@ invert_position: false
 # closed_label:
 tilt_style: slats
 invert_tilt: false
+tilt_angle: 90
 # tilt_presets:
-show_rows: true
-# max_rows:
-# rows:
-slider_style: house
 # tone:
 # color:
 # card_color:
@@ -87,6 +86,7 @@ slider_style: house
 # unavailable: dashed
 # tint: 'off'
 # state_colors:
+slider_style: house
 # tap_action:
 #   action: more-info
 # hold_action:
@@ -111,26 +111,22 @@ slider_style: house
 | `entity` | **required** | The entity the card is about: what it shows, and what its controls act on. A `cover` or `valve`. |
 | `name` |  | The name the card shows, in place of the entity’s own. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
-| `tilt_angle` |  | The slats’ angle at 100 % tilt: the tilt then reads in degrees. 0 to 360. |
 | `variant` | `full` | The card’s layout. `full` · `compact` · `horizontal`. |
-| `favorites_style` | `full` | Draws the favourites as chips that fill the row, or as content-sized chips. `full` · `chips`. |
-| `sections` | `head`, `position`, `controls`, `tilt`, `favorites` | The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand. Any of `head` · `position` · `controls` · `position_presets` · `tilt` · `tilt_presets` · `favorites` (Favourites) · `buttons` · `rows` · `quick_actions`. |
-| `show_tilt` | `true` | Shows the tilt control. |
-| `show_favorites` | `true` | Shows the favourite positions. |
-| `show_rows` | `true` | Shows the rows under the main control. |
-| `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
-| `show_quick_states` | `false` | Shows every quick action’s state in its round, unless the action says otherwise. |
-| `quick_state_position` | `under` | Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider. `under` · `beside`. |
-| `slider_style` | `house` | The slider’s style; left out, the style set for every slider. `house` · `ruler` · `bar` · `liquid`. |
-| `slider_words` | `ends` | Writes the words at the slider’s ends, or none. `ends` · `none`. |
-| `tint` | `off` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `off` (Never) · `on` (When active) · `always`. |
-| `tint_style` | `wash` | How the colour is shown: a wash over the card, the card’s edge, or the control alone. `wash` · `edge` · `control`. |
-| `state_colors` |  | A colour for each of the device’s states, held under this key: a tone, none, or a colour of your own. Its keys: `open` · `closed` · `opening` · `closing`. |
 | [`favorites`](#favorites) |  | Favourite positions, each a chip that moves the cover there. A list: [its items](#favorites). |
 | [`rows`](#rows) |  | The rows the card lists, in this order. A list: [its items](#rows). |
 | [`buttons`](#buttons) |  | Keys of your own under the card’s commands, each a round with its name: an entity pressed, switched or run by what it is, or an action. A list: [its items](#buttons). |
 | [`quick_actions`](#quick_actions) |  | Small rounds across the card, each an entity with its own icon, colour and actions, lit while on: a tap switches what is safe to switch, a hold opens its details. A list: [its items](#quick_actions). |
+| **Head** |  |  |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| **What it shows** |  |  |
+| `sections` | `head`, `position`, `controls`, `tilt`, `favorites` | The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand. Any of `head` · `position` · `controls` · `position_presets` · `tilt` · `tilt_presets` · `favorites` (Favourites) · `buttons` · `rows` · `quick_actions`. |
+| `show_tilt` | `true` | Shows the tilt control. |
+| `show_favorites` | `true` | Shows the favourite positions. |
+| `favorites_style` | `full` | Draws the favourites as chips that fill the row, or as content-sized chips. `full` · `chips`. |
+| `show_rows` | `true` | Shows the rows under the main control. |
+| `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
+| `show_quick_states` | `false` | Shows every quick action’s state in its round, unless the action says otherwise. |
+| `quick_state_position` | `under` | Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider. `under` · `beside`. |
 | **Position and tilt** |  |  |
 | `direction` | `up` | What the position counts: how far the cover is open, or how far it has come down. `up` (How far it is open) · `down` (How far it is down). |
 | `invert_position` | `false` | Reads the position the other way round, for a cover that reports 100 % when it is closed. |
@@ -139,7 +135,14 @@ slider_style: house
 | `closed_label` |  | The word at the closed end of the position ruler and of its presets; left out, "Closed". |
 | `tilt_style` | `steps` | How the tilt is set: its figure with − and +, or its slats on a ruler. `steps` · `slats`. |
 | `invert_tilt` | `false` | Reads the tilt the other way round: its figure, its slats, its presets and what it sends. |
+| `tilt_angle` |  | The slats’ angle at 100 % tilt: the tilt then reads in degrees. 0 to 360. |
 | `tilt_presets` | none | Tilts offered as chips under the tilt control, each a tap away. Any of `0` · `25` · `50` · `75` · `100`, or your own. |
+| **Appearance** |  |  |
+| `tint` | `off` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `off` (Never) · `on` (When active) · `always`. |
+| `tint_style` | `wash` | How the colour is shown: a wash over the card, the card’s edge, or the control alone. `wash` · `edge` · `control`. |
+| `state_colors` |  | A colour for each of the device’s states, held under this key: a tone, none, or a colour of your own. Its keys: `open` · `closed` · `opening` · `closing`. |
+| `slider_style` | `house` | The slider’s style; left out, the style set for every slider. `house` · `ruler` · `bar` · `liquid`. |
+| `slider_words` | `ends` | Writes the words at the slider’s ends, or none. `ends` · `none`. |
 | **Interactions** |  |  |
 | `sheet_dial` | `true` | Whether the details sheet the card opens keeps its dial; off, its control is a ruler across the sheet. Left out, the house’s. |
 
@@ -148,9 +151,11 @@ slider_style: house
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `show_badge` | `true` | Shows the badge at the end of the head, such as the card’s state or a count. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

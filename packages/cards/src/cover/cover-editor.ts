@@ -2,6 +2,7 @@ import { strings, type HomeAssistant, type LovelaceConfigForm } from '@fluvy/cor
 import { BADGE_BASE, SLIDER_BASE } from '../shared/base.js';
 import {
   actionFields,
+  appearanceSection,
   boolField,
   choiceField,
   colourFields,
@@ -9,6 +10,7 @@ import {
   entityField,
   fieldRow,
   headFields,
+  headSection,
   nameIconFields,
   numberField,
   onlyWhen,
@@ -19,6 +21,7 @@ import {
   sectionField,
   selectField,
   sheetDialDefault,
+  showsSection,
   sliderFields,
   stateLabels,
   stateTintFields,
@@ -169,9 +172,15 @@ const tilted = (data: Data, hass?: HomeAssistant): boolean =>
   data['show_tilt'] !== false &&
   !String(data['entity']).startsWith('valve.') &&
   (features(data, hass) & (SET_TILT_POSITION | OPEN_TILT | CLOSE_TILT)) !== 0;
-/** …to an angle: its slats and its presets need one. */
+/**
+ * A cover that sets its slats to an angle, whatever its card draws (its details sheet's ruler does): what the tilt's
+ * degrees say.
+ */
+const turnsSlats = (data: Data, hass?: HomeAssistant): boolean =>
+  !String(data['entity']).startsWith('valve.') && (features(data, hass) & SET_TILT_POSITION) !== 0;
+/** The full card's tilt, to an angle: its slats and its presets need one. */
 const angled = (data: Data, hass?: HomeAssistant): boolean =>
-  tilted(data, hass) && (features(data, hass) & SET_TILT_POSITION) !== 0;
+  tilted(data, hass) && turnsSlats(data, hass);
 
 /**
  * Whether the cover has something to draw in a part of the card (#284): its position and its presets where it takes
@@ -193,12 +202,12 @@ const PRESETS = [0, 25, 50, 75, 100].map((value) => ({
 
 /**
  * The position and the tilt (#203), folded: what the position counts and whether the cover reports it turned round,
- * the ruler's ends in words of the person's own, its presets; then the tilt as steps or its slats, turned round, its
- * presets. Each only where the cover can act on it.
+ * the ruler's ends in words of the person's own, its presets; then the tilt as steps or its slats, turned round, in
+ * degrees, its presets. Each only where the cover can act on it.
  */
 const positionTiltFields = () =>
   onlyWhen(
-    (data, hass) => positioned(data, hass) || tilted(data, hass),
+    (data, hass) => positioned(data, hass) || tilted(data, hass) || turnsSlats(data, hass),
     sectionField('editor.position_tilt', [
       onlyWhen(
         positioned,
@@ -222,6 +231,7 @@ const positionTiltFields = () =>
           boolField('invert_tilt'),
         ),
       ),
+      onlyWhen(turnsSlats, numberField('tilt_angle', 0, 360)),
       onlyWhen(angled, orderedField('tilt_presets', PRESETS, { custom: true })),
     ]),
   );
@@ -231,28 +241,33 @@ export function getConfigForm(): LovelaceConfigForm {
     schema: [
       entityField(['cover', 'valve']),
       nameIconFields(),
-      headFields({ badge: true }),
-      fieldRow(ownTextField('subtitle'), numberField('tilt_angle', 0, 360)),
-      fieldRow(
-        choiceField('variant', [
-          ['full', 'option.full'],
-          ['compact', 'option.compact'],
-          ['horizontal', 'editor.horizontal'],
-        ]),
-        selectField('favorites_style', ['full', 'chips']),
+      choiceField('variant', [
+        ['full', 'option.full'],
+        ['compact', 'option.compact'],
+        ['horizontal', 'editor.horizontal'],
+      ]),
+      headSection(headFields({ badge: true }), ownTextField('subtitle')),
+      showsSection(
+        // the card's parts in an order of its own (#284): the ones it can draw, dragged into order, the rest left out
+        parts.field,
+        parts.partSwitch('show_tilt'),
+        fieldRow(
+          parts.partSwitch('show_favorites'),
+          selectField('favorites_style', ['full', 'chips']),
+        ),
+        // the list is edited item by item (the rows editor takes the field out of the form)
+        { name: 'favorites', selector: { object: {} } },
+        ...rowsFields(full, parts.partSwitch('show_rows')),
+        // what the quick actions say of their state, and where (#284, as a room's)
+        ...quickFields(),
       ),
-      // the card's parts in an order of its own (#284): the ones it can draw, dragged into order, the rest left out
-      parts.field,
-      fieldRow(parts.partSwitch('show_tilt'), parts.partSwitch('show_favorites')),
-      { name: 'favorites', selector: { object: {} } },
       positionTiltFields(),
-      ...rowsFields(full, parts.partSwitch('show_rows')),
-      // what the quick actions say of their state, and where (#284, as a room's)
-      ...quickFields(),
-      // its position ruler's style, where the full card draws one
-      ...sliderFields().map((row) => onlyWhen(full, row)),
-      ...colourFields(),
-      ...stateTintFields(STATES),
+      appearanceSection(
+        ...colourFields(),
+        ...stateTintFields(STATES),
+        // its position ruler's style, where the full card draws one
+        ...sliderFields().map((row) => onlyWhen(full, row)),
+      ),
       actionFields({ icon: true, dial: sets }),
     ],
     ...stateLabels(

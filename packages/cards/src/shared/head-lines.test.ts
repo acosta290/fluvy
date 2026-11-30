@@ -5,6 +5,7 @@ import { nameWidth, type HeadFit } from '../energy/head.js';
 import { expanderHeight } from '../expander-family.js';
 import { houseHeightOf } from '../house-heights.js';
 import { catalogue } from '../index.js';
+import { shownFields } from './fixtures/editor.js';
 import { visibleFields } from './form.js';
 import { HEAD_LINE, headLines, hidesName } from './head-lines.js';
 
@@ -283,20 +284,13 @@ describe('a head’s name hidden (#237)', () => {
   });
 
   it('is offered on a head’s dropdown, never on a tile’s', () => {
-    type Field = {
-      name?: string;
-      schema?: Field[];
-      selector?: { select?: { options: { value: string }[] } };
-    };
-    // through its rows and its sections, however deep it stands (1.27)
-    const flat = (schema: readonly Field[]): Field[] =>
-      schema.flatMap((item) => (item.schema ? flat(item.schema) : [item]));
-    const field = (schema: readonly Field[]): Field | undefined =>
-      flat(schema).find((item) => item.name === 'name_lines');
+    type Options = { select?: { options: { value: string }[] } };
     const values = (tag: string) =>
-      field(
-        forms.find((f) => f.tag === tag)!.form.schema as Field[],
-      )?.selector?.select?.options.map((option) => option.value);
+      (
+        shownFields(forms.find((f) => f.tag === tag)!.form.schema as never).find(
+          (item) => item.name === 'name_lines',
+        )?.selector as Options | undefined
+      )?.select?.options.map((option) => option.value);
     expect(values('fluvy-lock-card')).toEqual(['0', '1', '2']);
     expect(values('fluvy-entities-card')).toEqual(['0', '1', '2']);
     expect(values('fluvy-tile-card')).toEqual(['1', '2']);

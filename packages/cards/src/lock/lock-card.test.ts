@@ -36,7 +36,9 @@ describe('the lock card’s editor', () => {
   it('offers a colour for each of its states, in Home Assistant’s words, and writes those chosen alone (1.22, #196)', async () => {
     const drawn = await editor({});
     const form = cardForm(drawn);
-    const group = form.schema.find((item) => item.name === 'state_colors')!;
+    // folded under its own title in its Appearance section
+    const look = form.schema.find((item) => item.title === 'Appearance')!;
+    const group = look.schema!.find((item) => item.name === 'state_colors')!;
     expect(group.schema?.map((field) => field.name)).toEqual([
       'locked',
       'unlocked',

@@ -8946,6 +8946,18 @@
           "type": "icon"
         },
         {
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "full",
+          "values": {
+            "full": "Full",
+            "compact": "Compact",
+            "horizontal": "Horizontal"
+          }
+        },
+        {
           "key": "show_icon",
           "label": "Show the icon",
           "does": "Shows the icon, hides it, or lets the card decide.",
@@ -8982,36 +8994,6 @@
           "does": "The line under the title: your own words, an entity’s state or a template.",
           "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
           "type": "text"
-        },
-        {
-          "key": "tilt_angle",
-          "label": "Tilt in degrees: angle at 100 %",
-          "does": "The slats’ angle at 100 % tilt: the tilt then reads in degrees.",
-          "type": "number",
-          "range": "0 to 360"
-        },
-        {
-          "key": "variant",
-          "label": "Style",
-          "does": "The card’s layout.",
-          "type": "choice",
-          "default": "full",
-          "values": {
-            "full": "Full",
-            "compact": "Compact",
-            "horizontal": "Horizontal"
-          }
-        },
-        {
-          "key": "favorites_style",
-          "label": "Favourites as",
-          "does": "Draws the favourites as chips that fill the row, or as content-sized chips.",
-          "type": "choice",
-          "default": "full",
-          "values": {
-            "full": "Full",
-            "chips": "Chips"
-          }
         },
         {
           "key": "sections",
@@ -9051,6 +9033,50 @@
           "does": "Shows the favourite positions.",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "favorites_style",
+          "label": "Favourites as",
+          "does": "Draws the favourites as chips that fill the row, or as content-sized chips.",
+          "type": "choice",
+          "default": "full",
+          "values": {
+            "full": "Full",
+            "chips": "Chips"
+          }
+        },
+        {
+          "key": "show_rows",
+          "label": "Show the rows",
+          "does": "Shows the rows under the main control.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "max_rows",
+          "label": "Rows at most",
+          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
+          "type": "number",
+          "range": "1 or more"
+        },
+        {
+          "key": "show_quick_states",
+          "label": "Show their states",
+          "does": "Shows every quick action’s state in its round, unless the action says otherwise.",
+          "helper": "Under or beside each icon: a reading with its unit, a door open or closed, a light’s brightness.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "quick_state_position",
+          "label": "Their states",
+          "does": "Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider.",
+          "type": "choice",
+          "default": "under",
+          "values": {
+            "under": "Under the icon",
+            "beside": "Beside the icon"
+          }
         },
         {
           "key": "direction",
@@ -9116,6 +9142,13 @@
           "default": false
         },
         {
+          "key": "tilt_angle",
+          "label": "Tilt in degrees: angle at 100 %",
+          "does": "The slats’ angle at 100 % tilt: the tilt then reads in degrees.",
+          "type": "number",
+          "range": "0 to 360"
+        },
+        {
           "key": "tilt_presets",
           "label": "Tilt presets",
           "does": "Tilts offered as chips under the tilt control, each a tap away.",
@@ -9127,64 +9160,6 @@
             "50": "50 %",
             "75": "75 %",
             "100": "100 %"
-          }
-        },
-        {
-          "key": "show_rows",
-          "label": "Show the rows",
-          "does": "Shows the rows under the main control.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "max_rows",
-          "label": "Rows at most",
-          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
-          "type": "number",
-          "range": "1 or more"
-        },
-        {
-          "key": "show_quick_states",
-          "label": "Show their states",
-          "does": "Shows every quick action’s state in its round, unless the action says otherwise.",
-          "helper": "Under or beside each icon: a reading with its unit, a door open or closed, a light’s brightness.",
-          "type": "boolean",
-          "default": false
-        },
-        {
-          "key": "quick_state_position",
-          "label": "Their states",
-          "does": "Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider.",
-          "type": "choice",
-          "default": "under",
-          "values": {
-            "under": "Under the icon",
-            "beside": "Beside the icon"
-          }
-        },
-        {
-          "key": "slider_style",
-          "label": "Slider style",
-          "does": "The slider’s style; left out, the style set for every slider.",
-          "helper": "Untouched: every slider’s, from Fluvy’s settings",
-          "type": "choice",
-          "default": "house",
-          "values": {
-            "house": "House (Ruler)",
-            "ruler": "Ruler",
-            "bar": "Bar",
-            "liquid": "Liquid"
-          }
-        },
-        {
-          "key": "slider_words",
-          "label": "Words under it",
-          "does": "Writes the words at the slider’s ends, or none.",
-          "type": "choice",
-          "default": "ends",
-          "values": {
-            "ends": "Ends and middle",
-            "none": "None"
           }
         },
         {
@@ -9316,6 +9291,31 @@
             "closed": "closed",
             "opening": "opening",
             "closing": "closing"
+          }
+        },
+        {
+          "key": "slider_style",
+          "label": "Slider style",
+          "does": "The slider’s style; left out, the style set for every slider.",
+          "helper": "Untouched: every slider’s, from Fluvy’s settings",
+          "type": "choice",
+          "default": "house",
+          "values": {
+            "house": "House (Ruler)",
+            "ruler": "Ruler",
+            "bar": "Bar",
+            "liquid": "Liquid"
+          }
+        },
+        {
+          "key": "slider_words",
+          "label": "Words under it",
+          "does": "Writes the words at the slider’s ends, or none.",
+          "type": "choice",
+          "default": "ends",
+          "values": {
+            "ends": "Ends and middle",
+            "none": "None"
           }
         },
         {
@@ -11628,6 +11628,17 @@
           "type": "icon"
         },
         {
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "full",
+          "values": {
+            "full": "Full",
+            "compact": "Compact"
+          }
+        },
+        {
           "key": "show_icon",
           "label": "Show the icon",
           "does": "Shows the icon, hides it, or lets the card decide.",
@@ -11664,17 +11675,6 @@
           "does": "The line under the title: your own words, an entity’s state or a template.",
           "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
           "type": "text"
-        },
-        {
-          "key": "variant",
-          "label": "Style",
-          "does": "The card’s layout.",
-          "type": "choice",
-          "default": "full",
-          "values": {
-            "full": "Full",
-            "compact": "Compact"
-          }
         },
         {
           "key": "sections",
@@ -12331,6 +12331,17 @@
           "type": "icon"
         },
         {
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "tiles",
+          "values": {
+            "tiles": "Tiles",
+            "compact": "Compact"
+          }
+        },
+        {
           "key": "show_icon",
           "label": "Show the icon",
           "does": "Shows the icon, hides it, or lets the card decide.",
@@ -12367,17 +12378,6 @@
           "does": "The line under the title: your own words, an entity’s state or a template.",
           "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
           "type": "text"
-        },
-        {
-          "key": "variant",
-          "label": "Style",
-          "does": "The card’s layout.",
-          "type": "choice",
-          "default": "tiles",
-          "values": {
-            "tiles": "Tiles",
-            "compact": "Compact"
-          }
         },
         {
           "key": "sections",

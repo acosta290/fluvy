@@ -3,16 +3,18 @@ import { BADGE_BASE } from '../shared/base.js';
 import { configKeys } from '../shared/config.js';
 import {
   actionFields,
+  appearanceSection,
   colourFields,
   entityField,
-  fieldRow,
   formLabels,
   headFields,
+  headSection,
   nameIconFields,
   ownTextField,
   rowsFields,
   rowsList,
   selectField,
+  showsSection,
   stateLabels,
   stateTintFields,
 } from '../shared/form.js';
@@ -83,14 +85,15 @@ export function getConfigForm(): LovelaceConfigForm {
     schema: [
       entityField(['lock']),
       nameIconFields(),
-      headFields({ badge: true }),
-      fieldRow(ownTextField('subtitle'), selectField('variant', ['full', 'compact'])),
-      // the card's parts in an order of its own (#284): the ones it can draw, dragged into order, the rest left out
-      parts.field,
-      ...rowsFields(drawsRows, parts.partSwitch('show_rows')),
-      ...quickFields(),
-      ...colourFields(),
-      ...stateTintFields(STATES),
+      selectField('variant', ['full', 'compact']),
+      headSection(headFields({ badge: true }), ownTextField('subtitle')),
+      showsSection(
+        // the card's parts in an order of its own (#284): the ones it can draw, dragged into order, the rest left out
+        parts.field,
+        ...rowsFields(drawsRows, parts.partSwitch('show_rows')),
+        ...quickFields(),
+      ),
+      appearanceSection(...colourFields(), ...stateTintFields(STATES)),
       actionFields({ icon: true }),
     ],
     ...stateLabels(formLabels(PARTS_LABELS), STATES, 'lock'),

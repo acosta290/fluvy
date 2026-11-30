@@ -3,18 +3,20 @@ import { BADGE_BASE } from '../shared/base.js';
 import { configKeys } from '../shared/config.js';
 import {
   actionFields,
+  appearanceSection,
   colourFields,
   editorWord,
   entityField,
-  fieldRow,
   formLabels,
   headFields,
+  headSection,
   nameIconFields,
   orderedField,
   ownTextField,
   rowsFields,
   rowsList,
   selectField,
+  showsSection,
   stateLabels,
   stateTintFields,
 } from '../shared/form.js';
@@ -103,22 +105,23 @@ export function getConfigForm(): LovelaceConfigForm {
     schema: [
       entityField(['alarm_control_panel']),
       nameIconFields(),
-      headFields({ badge: true }),
-      fieldRow(ownTextField('subtitle'), selectField('variant', ['tiles', 'compact'])),
-      // the card's parts in an order of its own (#284): the ones it can draw, dragged into order, the rest left out
-      parts.field,
-      // every mode until the panel is known, then its own (`choices`), dragged into the order they show in
-      orderedField(
-        'modes',
-        MODES.map((mode) => ({
-          value: mode.key,
-          label: editorWord(`alarm.${mode.tile}` as MessageKey),
-        })),
+      selectField('variant', ['tiles', 'compact']),
+      headSection(headFields({ badge: true }), ownTextField('subtitle')),
+      showsSection(
+        // the card's parts in an order of its own (#284): the ones it can draw, dragged into order, the rest left out
+        parts.field,
+        // every mode until the panel is known, then its own (`choices`), dragged into the order they show in
+        orderedField(
+          'modes',
+          MODES.map((mode) => ({
+            value: mode.key,
+            label: editorWord(`alarm.${mode.tile}` as MessageKey),
+          })),
+        ),
+        ...rowsFields(undefined, parts.partSwitch('show_rows')),
+        ...quickFields(),
       ),
-      ...rowsFields(undefined, parts.partSwitch('show_rows')),
-      ...quickFields(),
-      ...colourFields(),
-      ...stateTintFields(STATES),
+      appearanceSection(...colourFields(), ...stateTintFields(STATES)),
       actionFields({ icon: true }),
     ],
     ...stateLabels(formLabels(PARTS_LABELS), STATES, 'alarm_control_panel'),
