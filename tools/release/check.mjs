@@ -39,8 +39,11 @@ const BUDGETS = {
   // #283, 0.5 KB; the Room card's readouts alone, #292, a compact tile's slider and rounds, #262, the Waste collection
   // and Stack cards' names and heights, #282 #275, 1.2 KB; a card as tall as its row, #276, see-through dialogs and the
   // devices' sheets, #289 #280, the reading as a bar, #271, the Swipe card's header and marks, #286 #291, a tinted
-  // card's edges, #287, settings 11, 1.3 KB: measured at 244.6 KB)
-  core: 250_880,
+  // card's edges, #287, settings 11, 1.3 KB: measured at 244.6 KB). 247 KB since 2026-11-30 (1.27, the owner's review:
+  // a gauge's lone badge centred and its words kept off the ticks at every size, a small dial in half a section, 0.8 KB;
+  // a stretched card's room composed, a list hung from its head, a reading's bar in the needle's room, a car's reading
+  // style, a one-line tile's slider and keys, a list's rows measured, 0.5 KB: measured at 245.9 KB)
+  core: 252_928,
   // the settings panel and its English. 44 KB since 2026-11-14 (1.21, 3.3 KB: the form Home Assistant's pencil opens on
   // an automatic dashboard, #188, 1.2 KB; the house's order of its rooms and the dashboards' groups by room and chips,
   // #189, 1.0 KB; a dashboard's Sidebar row, its route and its saves beside the strategy, #187, 0.9 KB; what a
@@ -79,8 +82,9 @@ const BUDGETS = {
   // their sheet, the gauges that move (7 KB of it) — what the sensor's chart waits on, so the Chart card keeps a
   // chunk of its own. Planned at 19–20 KB before the moving gauges. 25 KB since 2026-11-19 (1.23: a thing's states laid as
   // stretches, `@fluvy/core/spans`, and the timeline's gaps and its lowest, highest and last readings, #228): measured
-  // at 24.1 KB; 24 before
-  chart: 25_600,
+  // at 24.1 KB; 24 before. 26 KB since 2026-11-30 (1.27, the owner's review: columns under a line drawn as one
+  // composition, their gap, caps and the line's halo, and a finger's scrub held on a phone: measured at 25.5 KB)
+  chart: 26_624,
   // the Chart card (1.11, #68): the card, the readers of its series (history, statistics, a list, a forecast), its
   // editor and its English. 17 KB since 2026-11-13 (1.20: following an Energy date picker, `collection_key`, #181, and
   // the round's double tap on its rows and head, #179): measured at 16.6 KB; 16 before. 20 KB since 2026-11-19 (1.23:
@@ -163,8 +167,9 @@ const BUDGETS = {
   // actions', the rooms' glyphs it draws their set's (`glyphs-rooms`). Measured at 4.4 KB
   rooms: 8192,
   // the Waste collection card (1.27, #282): its card, what it reads of a type's sensor or calendar, the kinds of waste
-  // and their glyphs, and its English; the calendars' events are the calendar card's
-  waste: 8192,
+  // and their glyphs, and its English; the calendars' events are the calendar card's. 9 KB since 2026-11-30 (1.27,
+  // the owner's review: any colour per kind, a hex or an rgb kept exact: measured at 8.4 KB)
+  waste: 9216,
   // what each card is (1.22, #193): the line the card picker's search reads and Customise's list says under each name,
   // in English, which left core; measured at 3.6 KB. 5 KB since 2026-11-20 (1.23: the Compass, Rounds, Heating schedule,
   // Thermostats and Rooms cards' lines): measured at 4.0 KB

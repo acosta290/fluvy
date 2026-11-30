@@ -227,10 +227,11 @@ of their own. Everything else that changes without being asked is a fix:
 
 ### Development
 
-- Every page's budget is 245 KB (measured at 244.6), and the forms' (32 KB), the appliances' (76 KB), the rounds'
-  (`quick-actions`, 8 KB), the Swipe card's (9 KB), the chunk of the Expander, Swipe and Stack cards' editors
-  (`expander-editor`, 5 KB) and a language's (55 KB) each rose once, measured and dated in `tools/release/check.mjs`;
-  the new chunks `stack`, `waste`, `fold`, `tile-line`, `room-strip`, `details-devices` and `glyphs-climate` each have a
+- Every page's budget is 247 KB (measured at 245.9), and the chart engine's (26 KB), the forms' (32 KB), the
+  appliances' (76 KB), the rounds' (`quick-actions`, 8 KB), the Swipe card's (9 KB), the chunk of the Expander, Swipe
+  and Stack cards' editors (`expander-editor`, 5 KB) and a language's (55 KB) each rose, measured and dated in
+  `tools/release/check.mjs`;
+  the new chunks `stack`, `waste` (9 KB), `fold`, `tile-line`, `room-strip`, `details-devices` and `glyphs-climate` each have a
   budget of their own there and in `docs/development.md`.
 - The settings are version 11: the house's `cards.stretch`, `seeThroughDialogs`, `sliders.reading`, `sheetsDevices` and
   `sheetsMembers`, off, off, its needle, none and off where a 10 stored none; `sheetsHistory` takes the devices' kinds

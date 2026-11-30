@@ -79,13 +79,13 @@ names its English part, or core keeps it, and every module no group names lands 
 (`vite.config.ts`) where core holds one that only the chunks fetched later reach. Lit is bundled, pinned to Home
 Assistant's version. `finish.mjs` writes
 `manifest.json` with every file's size and hash and a **build stamp**, and fails the build when the initial set goes
-over **245 KB gzip** or carries a family's English; `tools/release/check.mjs --release` holds every chunk to its own
+over **247 KB gzip** or carries a family's English; `tools/release/check.mjs --release` holds every chunk to its own
 budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 
 | Script | Budget (gzip) | What it is |
 | --- | --- | --- |
 | `fluvy.js` | 2 KB | the entry |
-| `core` | 245 KB | what every page loads |
+| `core` | 247 KB | what every page loads |
 | `panel` | 45 KB | the settings panel and its English |
 | `customise` | 14 KB | Customise, the Dashboards tab's section that edits an automatic dashboard's views and cards, and its English: fetched the first time a dashboard is customised |
 | `sidebar-editor` | 6 KB | a dashboard's sidebar in the panel (1.21, #187), the Dashboards tab's section that writes `fluvy_sidebar:` without YAML, and its English: fetched the first time a dashboard's sidebar is opened |
@@ -93,7 +93,7 @@ budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 | `strategy` | 32 KB | the automatic dashboards: their views and cards, each card in a part with an id of its own, and a person's `edit` laid over them |
 | `house-heights` | 4 KB | the cards' heights counted with the house, for the automatic dashboards |
 | `wall` | 16 KB | wall mode |
-| `chart` | 25 KB | the chart engine: the scales, paths, bars, axes, rings and gauges every chart is drawn with, the gauges that move, the styles, their sheet, a house's series colours fitted to each mode |
+| `chart` | 26 KB | the chart engine: the scales, paths, bars, axes, rings and gauges every chart is drawn with, the gauges that move, the styles, their sheet, a house's series colours fitted to each mode |
 | `chart-card` | 22 KB | the Chart card: the readers of its series (history, statistics, a list, a forecast), its editor, its English |
 | `energy-period` | 17 KB | the Energy period card (the strip, its picker and its sheet) and the Energy usage card, their English |
 | `energy` | 88 KB | the energy family and its sheet, the history bars with it |
@@ -112,7 +112,7 @@ budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 | `rounds` | 4 KB | the Rounds card (1.23, #224) and its English; the rounds it draws are the quick actions' |
 | `thermostats` | 8 KB | the Thermostats card (1.23, #230, #219), what it reads of the house and its English; its model and what a thermostat is doing are the Thermostat card's, its rows the quick actions' |
 | `rooms` | 8 KB | the Rooms card (1.23, #225): its card, what finds the dashboard the house's rooms open on, its English; its rounds are the quick actions', the rooms' glyphs their set's |
-| `waste` | 8 KB | the Waste collection card (1.27, #282): its card, what it reads of a type's sensor or calendar, the kinds of waste and their glyphs, its English; the calendars' events are the calendar card's |
+| `waste` | 9 KB | the Waste collection card (1.27, #282): its card, what it reads of a type's sensor or calendar, the kinds of waste and their glyphs, its English; the calendars' events are the calendar card's |
 | `about` | 5 KB | what each card is (1.22, #193): the line the card picker's search reads and Customise's list says under each name, in English; fetched as the bundle starts, with the families |
 | `expander` | 8 KB | the Expander card, what holds the cards it folds, what remembers how it was left, its English |
 | `expander-editor` | 5 KB | the Expander card's editor: its form, Home Assistant's stack editor under it; the Swipe card's and the Stack card's, built on it |
