@@ -359,7 +359,7 @@ node tools/render/measure.mjs --page "http://127.0.0.1:5183/?sheet=home" --frame
 pnpm measure                                             # the measurer on every sheet and panel tab, at every probe (below)
 pnpm measure:narrow                                      # the card widths in every language (CI runs it in a job of its own)
 node tools/render/measure-fixtures.mjs                   # the measurer's self-test: every rule breaks on its fixture
-node tools/render/heights.mjs                            # every card's declared height is what it draws at 360 (the known drifts below)
+node tools/render/heights.mjs --jobs 8                  # every card's declared height is what it draws at 360 (the known drifts below), 8 pages at a time
 pnpm visual                                              # every interaction suite
 node tools/render/engines.mjs                            # where a label sits in its control, in Chromium and WebKit at 1×, 2× and 3× (below)
 pnpm docs:cards                                          # a page a card in docs/cards/, the index in docs/cards.md, cards.json and llms.txt, from the code and the guides

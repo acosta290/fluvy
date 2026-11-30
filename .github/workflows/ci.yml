@@ -78,7 +78,7 @@ jobs:
       - run: pnpm visual
       # every card's declared height is what it draws at 360 (`layoutHeight`, read with the house as the automatic
       # dashboard reads it): nothing but the known drifts (tools/render/known-heights.json), and every known one still there
-      - run: node tools/render/heights.mjs
+      - run: node tools/render/heights.mjs --jobs 4
       # the measurer's self-test: each rule still breaks on its fixture, and nothing breaks on the clean one
       - run: node tools/render/measure-fixtures.mjs --out out/measure
       # every sheet and panel tab at the page widths 360, 412 and 1400 and the card widths 152, 172, 211 and 266:

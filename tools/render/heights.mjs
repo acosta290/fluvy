@@ -18,7 +18,10 @@
  * A frame that says its heights hold under the full-card floor too (`heights` in its spec: half a section, 152 and
  * 172) is drawn again at those card widths, in every language, and there no drift is known: what it declares is what
  * it draws (a strip that wraps where a word runs long would move every card under it).
- *   PLAYGROUND=http://127.0.0.1:5183/ node tools/render/heights.mjs [--only climate,home] [--json out.json] [--write-known]
+ *
+ * `--jobs N` reads N pages at a time (one browser, a page each; the results in the sheets' order whatever the order
+ * they finish in), as the measurer does.
+ *   PLAYGROUND=http://127.0.0.1:5183/ node tools/render/heights.mjs [--only climate,home] [--jobs 8] [--json out.json] [--write-known]
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -35,6 +38,7 @@ const option = (name) => {
 const only = option('--only')?.split(',');
 const jsonOut = option('--json');
 const writeKnown = process.argv.includes('--write-known');
+const jobs = Math.max(1, Number(option('--jobs') ?? 1) || 1);
 const knownFile = join(here, 'known-heights.json');
 const ABOUT = [
   'Drifts a card draws from live content its config cannot know: heights.mjs passes while what it sees is listed here, and fails when a listed one is no longer seen as listed (remove it: this file only shrinks).',
@@ -109,37 +113,79 @@ const sample = (page, width, narrow = false) =>
     { module: HOUSE_HEIGHTS, width, narrow },
   );
 
+/** `tasks` run `jobs` at a time, their results in the tasks' order. */
+const pooled = async (tasks, run) => {
+  const results = new Array(tasks.length);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(jobs, tasks.length) }, async () => {
+      while (next < tasks.length) {
+        const index = next;
+        next += 1;
+        results[index] = await run(tasks[index]);
+      }
+    }),
+  );
+  return results;
+};
+
 const suite = await startSuite();
+const at = { viewport: { width: 1400, height: 1200 }, reducedMotion: 'reduce' };
 const all = [];
 /** The card widths under the floor each sheet's frames hold their heights at. */
 const narrowWidths = new Map();
-for (const sheet of sheets) {
-  const page = await suite.page(`sheet=${sheet}`, {
-    viewport: { width: 1400, height: 1200 },
-    reducedMotion: 'reduce',
-  });
-  all.push(...(await sample(page, 360)));
+const sheetsRead = await pooled(sheets, async (sheet) => {
+  const page = await suite.page(`sheet=${sheet}`, at);
+  const rows = await sample(page, 360);
   const widths = await page.evaluate(() =>
     [...document.querySelectorAll('[data-frame][data-heights]')].flatMap((frame) =>
       frame.dataset.heights.split(',').map(Number),
     ),
   );
-  if (widths.length) narrowWidths.set(sheet, [...new Set(widths)]);
   await page.close();
+  return { sheet, rows, widths };
+});
+for (const { sheet, rows, widths } of sheetsRead) {
+  all.push(...rows);
+  if (widths.length) narrowWidths.set(sheet, [...new Set(widths)]);
 }
 
 /** Half a section, in every language: the section twice the card and Fluvy's 16 between them. */
-const narrow = [];
-for (const [sheet, widths] of narrowWidths)
-  for (const width of widths)
-    for (const lang of await everyLanguage()) {
-      const page = await suite.page(`sheet=${sheet}&width=${2 * width + 16}&lang=${lang}`, {
-        viewport: { width: 1400, height: 1200 },
-        reducedMotion: 'reduce',
-      });
-      narrow.push(...(await sample(page, width, true)).map((row) => ({ ...row, width, lang })));
-      await page.close();
-    }
+const languages = await everyLanguage();
+const halves = [...narrowWidths].flatMap(([sheet, widths]) =>
+  widths.flatMap((width) => languages.map((lang) => ({ sheet, width, lang }))),
+);
+const half = async ({ sheet, width, lang }) => {
+  const page = await suite.page(`sheet=${sheet}&width=${2 * width + 16}&lang=${lang}`, at);
+  const rows = (await sample(page, width, true)).map((row) => ({ ...row, width, lang }));
+  await page.close();
+  return rows;
+};
+const halvesRead = await pooled(halves, half);
+/*
+ * Every language draws a sheet's frames from the same configs, so each reads as many cards at a width: one that read
+ * fewer was read before a card of it was ready (a chart, on a machine loaded with pages), and is read again on its own,
+ * twice at most. Still short, it fails the run: a card not read is not a card that holds.
+ */
+const most = new Map();
+halves.forEach(({ sheet, width }, at) => {
+  const key = `${sheet}@${width}`;
+  most.set(key, Math.max(most.get(key) ?? 0, halvesRead[at].length));
+});
+const short = [];
+let readAgain = 0;
+for (const [at, task] of halves.entries()) {
+  const want = most.get(`${task.sheet}@${task.width}`);
+  for (let again = 0; again < 2 && halvesRead[at].length < want; again++) {
+    readAgain += 1;
+    halvesRead[at] = await half(task);
+  }
+  if (halvesRead[at].length < want)
+    short.push(
+      `${task.sheet} @ ${task.width} (${task.lang}): ${halvesRead[at].length} of ${want} cards read`,
+    );
+}
+const narrow = halvesRead.flat();
 await suite.browser.close();
 
 if (jsonOut) writeFileSync(jsonOut, JSON.stringify(all, null, 1));
@@ -160,6 +206,7 @@ const gone = known.filter((entry) => {
 });
 
 const narrowDrifts = narrow.filter((row) => Math.abs(row.declared - row.measured) > TOLERANCE);
+for (const line of short) console.log(`  ${line}`);
 for (const { frame, tag, n, declared, measured, width, lang } of narrowDrifts)
   console.log(
     `  ${frame} · ${tag}${n > 1 ? ` #${n}` : ''} @ ${width} (${lang}): declared ${declared}, measured ${measured}`,
@@ -176,7 +223,7 @@ console.log(
   `${all.length} cards measured at 360; ${drifts.length} drift over ${TOLERANCE} px, ${drifts.length - fresh.length} known; ${fresh.length} new, ${gone.length} known no longer seen`,
 );
 console.log(
-  `${narrow.length} cards measured at half a section (${[...new Set([...narrowWidths.values()].flat())].join(', ') || 'none asked'}) in every language; ${narrowDrifts.length} drift`,
+  `${narrow.length} cards measured at half a section (${[...new Set([...narrowWidths.values()].flat())].join(', ') || 'none asked'}) in every language; ${narrowDrifts.length} drift${readAgain ? `, ${readAgain} pages read again` : ''}${short.length ? `, ${short.length} short` : ''}`,
 );
 
 if (writeKnown) {
@@ -197,4 +244,4 @@ if (writeKnown) {
   console.log(`${knownFile}: ${entries.length} entries`);
   process.exit(0);
 }
-process.exit(fresh.length || gone.length || narrowDrifts.length ? 1 : 0);
+process.exit(fresh.length || gone.length || narrowDrifts.length || short.length ? 1 : 0);

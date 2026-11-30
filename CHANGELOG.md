@@ -11,6 +11,14 @@ and the versions follow [Semantic Versioning](https://semver.org/).
   off as not on, where its mode (heat, cool) counted it on while it was not heating or cooling; a thermostat that
   says no action counts by its mode, as before (#300).
 
+### Development
+
+- heights.mjs reads its pages several at a time (`--jobs`, as the measurer; CI with four): the whole check in about a
+  sixth of the time. A language that reads fewer cards at half a section than the others (a chart not yet ready on a
+  loaded machine) is read again on its own, and fails the run if still short, where such a card was skipped unseen.
+- The shell's health report knows Home Assistant 2026.11.3's own Logs toolbar and assistants list, which draw by
+  themselves what Fluvy's sheets for them did (the sheets kept for the releases before).
+
 ## [1.27.0] — 2026-11-30
 
 ### Visible on upgrade
