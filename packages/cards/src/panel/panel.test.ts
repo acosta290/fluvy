@@ -1525,6 +1525,44 @@ describe('the settings panel', () => {
     guest.panel.remove();
   });
 
+  it('lets the house choose how Home Assistant’s fields look, one box with no line until chosen', async () => {
+    const { panel, root, button, handle, previews, settle } = await mount();
+    const card = () =>
+      [...root.querySelectorAll<HTMLElement>('.pn-card')].find(
+        (c) => c.querySelector('.fv-card__title')?.textContent?.trim() === 'Fields',
+      )!;
+    const tile = (value: string) =>
+      [...card().querySelectorAll<HTMLElement>('.fv-option')].find(
+        (t) => t.querySelector('.fv-option__value')?.textContent?.trim() === value,
+      );
+    // a tile each, Home Assistant's own among them; soft from the factory
+    expect(card().textContent).toContain('In Home Assistant’s forms and dialogs');
+    expect(
+      [...card().querySelectorAll('.fv-option__value')].map((v) => v.textContent?.trim()),
+    ).toEqual(['Soft', 'Outline', 'Filled with outline', 'Home Assistant’s']);
+    expect(tile('Soft')?.classList.contains('is-active')).toBe(true);
+    expect(tile('Outline')?.textContent).toContain('Line, no fill');
+    tile('Home Assistant’s')!.click();
+    await settle();
+    expect(tile('Home Assistant’s')?.classList.contains('is-active')).toBe(true);
+    expect(root.querySelector('.pn-bar__text')?.textContent?.trim()).toBe(
+      'Fields · Home Assistant’s',
+    );
+    // shown on the page at once, saved only from the bar
+    expect(previews.at(-1)).toEqual({ fields: 'ha' });
+    button('Save')!.click();
+    await settle();
+    expect(handle.settings().fields).toBe('ha');
+    panel.remove();
+    // someone who is not an administrator reads it, and changes nothing
+    const guest = await mount(false);
+    const theirs = [...guest.root.querySelectorAll<HTMLElement>('.pn-card')].find(
+      (c) => c.querySelector('.fv-card__title')?.textContent?.trim() === 'Fields',
+    )!;
+    expect(theirs.querySelector('button.fv-option')).toBeNull();
+    guest.panel.remove();
+  });
+
   it('lets the house choose the page behind every dashboard’s cards: plain until chosen, the chosen kind’s rows alone (1.19, #155)', async () => {
     const { panel, root, row, button, handle, settle } = await mount();
     (panel as unknown as { content: number }).content = 400;
@@ -3622,6 +3660,8 @@ describe('the settings panel', () => {
       exactColors: true,
       // whether Home Assistant's dialogs and Fluvy's sheets are as see-through as the cards (1.27, #289)
       seeThroughDialogs: true,
+      // the face of Home Assistant's fields
+      fields: 'outline',
       // a wall's subviews with no way back (1.23, #222)
       wall: { ...WALL_DEFAULTS, subview: 'none' },
     });
@@ -3677,6 +3717,7 @@ describe('the settings panel', () => {
       activityWho: true,
       exactColors: true,
       seeThroughDialogs: true,
+      fields: 'outline',
       wall: { subview: 'none' },
     });
     expect(exported['personal']).toMatchObject({
@@ -3718,6 +3759,7 @@ describe('the settings panel', () => {
       levelIcons: false,
       exactColors: false,
       seeThroughDialogs: false,
+      fields: 'soft',
       wall: WALL_DEFAULTS,
     });
     await handle.store.savePersonal({ language: 'auto', haptics: true, holdToSlide: false });
@@ -3765,6 +3807,7 @@ describe('the settings panel', () => {
     expect(handle.settings().levelIcons).toBe(true);
     expect(handle.settings().exactColors).toBe(true);
     expect(handle.settings().seeThroughDialogs).toBe(true);
+    expect(handle.settings().fields).toBe('outline');
     expect(handle.settings().wall.subview).toBe('none');
     expect(saved.at(-1)?.config).toEqual({
       strategy: {

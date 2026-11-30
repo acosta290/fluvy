@@ -5,6 +5,23 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Visible on upgrade
+
+- A field in Home Assistant's forms and dialogs (a card's editor, a helper's form, Settings) is one box with no line
+  under it, soft by default: Home Assistant 2026.11.3 drew a box and a line of its own around the box Fluvy drew, so every
+  picker showed two boxes and a line. Choose "Home Assistant's" under Settings › Appearance › Fields to keep Home
+  Assistant's own. A picker's arrow is Fluvy's chevron where the house keeps our icons in Settings, a form's switch sits
+  in the middle of its row, a hint stands 4 px under its box, every label over a box reads in one size and ink, the
+  rows editor's list titles are in the main ink, and on a phone the card editor's footer puts "Show code editor" on a
+  line of its own with Cancel and Save as two equal halves under it, where the three were cut at the dialog's edge.
+
+### Added
+
+- Fluvy's settings › Appearance › Fields: how Home Assistant's fields look in its forms and dialogs, a tile each. Soft
+  (the default: one box on the page's fill, no line), Outline (a line, no fill), Filled with outline (the fill closed by
+  the line) or Home Assistant's (its own fields, untouched), shown on the page before it is saved and kept by Export and
+  Import.
+
 ## [1.27.1] — 2026-11-30
 
 ### Visible on upgrade

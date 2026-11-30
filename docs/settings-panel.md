@@ -5,7 +5,7 @@ everyone else reads it, and changes their own (a palette of their own, their pre
 
 | Tab | What it holds | Whose |
 | --- | --- | --- |
-| **Appearance** | palette (fifteen presets, the house's saved palettes, the community's, or a custom accent — shared as a file), shape (soft, round, crisp), button style, the dashboards' tabs (Fluvy, pills, original or hidden; names, icons or both; the dashboard's name), the sidebar and header (Home Assistant's logo, dividers, the header on the page), lines in the sidebar after the items chosen; the page behind the cards (plain, the palette's gradient, a colour or two, a picture — see [Background](#background)); the cards (how opaque, and the blur behind a see-through one), the sliders (the style every slider is drawn in), the lights, where a card says nothing, and the status colours (see below); a live preview on real cards (its little house answers a tap itself: nothing at home changes) | the house; a person may keep their own palette and shape |
+| **Appearance** | palette (fifteen presets, the house's saved palettes, the community's, or a custom accent — shared as a file), shape (soft, round, crisp), button style, the dashboards' tabs (Fluvy, pills, original or hidden; names, icons or both; the dashboard's name), the sidebar and header (Home Assistant's logo, dividers, the header on the page), lines in the sidebar after the items chosen; the fields of Home Assistant's forms and dialogs (soft, outline, filled with outline or Home Assistant's own: see [Fields](#fields)); the page behind the cards (plain, the palette's gradient, a colour or two, a picture — see [Background](#background)); the cards (how opaque, and the blur behind a see-through one), the sliders (the style every slider is drawn in), the lights, where a card says nothing, and the status colours (see below); a live preview on real cards (its little house answers a tap itself: nothing at home changes) | the house; a person may keep their own palette and shape |
 | **Charts** | the style every chart is drawn in and the gauge every gauge reads in, each a tile the chart engine draws; what the style lets the house tune; motion; how much of the past every chart shows and how far apart a line's points stand; the series colours (the palette's six, or a set of the house's own, made and checked here); a preview of a chart, its bars and a gauge in both modes side by side — see [Charts](#charts) | the house |
 | **Scope** | dashboards only or everywhere; which dashboards when "only"; the frame, our icons in the sidebar and in Settings (a switch each — see [Our icons](#our-icons)), the Activity page (and who did each entry in it, see [Activity](pages.md#activity)), the History page, our chart in the details dialog (see [the details dialog](pages.md#the-details-dialog)) | the house |
 | **Dashboards** | the automatic dashboards: create any with one tap, open it, **Customise** it (its views and cards hidden, moved and tuned, its lists thinned out and added to, cards of your own: see [Customise](automatic-dashboard.md#customise)), its **Sidebar** (none, *Clock and pages* or your own, beside its views on every one: see [A dashboard's sidebar](sidebar.md#in-the-settings-panel); the dashboards of your own take one too, from *Other dashboards*), its options (its background among them: the house's, or its own), its sidebar entry, recreate it | the house |
@@ -161,6 +161,27 @@ the house at all keeps the ⊘ glyph: it has no kind to borrow one from. A card 
 
 A card on a dashboard that opens in a see-through or an as-when-off house draws its first frame in that look, never
 solid or dashed a moment before.
+
+## Fields
+
+How Home Assistant's fields look in its forms and dialogs (a card's editor, a helper's form, Settings), wherever Fluvy
+draws Home Assistant's own pages (the house's, `fields` in its data). Home Assistant 2026.11.3 draws every picker as a
+filled box with a line under it around the box Fluvy drew, so a form showed two boxes and a line; every face below is
+one box, no line under it, the same height and the same column for its words, and the accent ring inside it while it is
+focused or open. From the factory it is **Soft**.
+
+| Face | What it draws |
+| --- | --- |
+| **Soft** (the default) | one box on the page's fill, with no line: the calmest, like the cards' own buttons and chips; focused, it takes the card's fill and the accent ring |
+| **Outline** | no fill: a fine line closes the box on whatever is under it, darker under the pointer, the accent while focused |
+| **Filled with outline** | the page's fill closed by the line: the most defined of the three |
+| **Home Assistant's** | the fields as Home Assistant draws them: Fluvy's field sheets stay empty |
+
+Whatever the face, a hint stands 4 px under its box on the words' column, every label over a box (Entity, Name, a list
+of chips, a YAML field) reads in one size and the secondary ink, a form's switch sits in the middle of its row, and the
+search boxes of tables and pickers keep their own white box. A picker's arrow is Fluvy's chevron where the house keeps
+our icons in Settings ([Our icons](#our-icons)). On a phone, the card editor's footer puts *Show code editor* on a line
+of its own and *Cancel* and *Save* in two equal halves under it, where the three were cut at the dialog's edge.
 
 ## Lite
 
@@ -351,7 +372,7 @@ the browser (`localStorage`, `fluvy:look`) only so that the page paints in the r
 answers.
 
 **Backups.** Because both live in Home Assistant's frontend data, a Home Assistant backup keeps every setting of
-Fluvy's and a restore brings them back: the look and the saved palettes, the cards' opacity and blur, whether they wear their colours exactly, the sliders' style, the statuses' colours, the lights' defaults, the order of the rooms,
+Fluvy's and a restore brings them back: the look and the saved palettes, the cards' opacity and blur, whether they wear their colours exactly, the sliders' style, the fields' face, the statuses' colours, the lights' defaults, the order of the rooms,
 the wall, the Charts tab (the style, the gauge, every detail, motion, the time shown and the points), the house's
 own series colours, and which of Home Assistant's pages and its details dialog's history are Fluvy's. The panel's
 *Preferences › Fluvy › Export* writes the same to a file — the house, the person and the options of every automatic

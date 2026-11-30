@@ -73,15 +73,20 @@ import {
   waDialogCss,
 } from './css/dialogs.js';
 import {
-  boxedField,
   codeEditorCss,
+  drawnFace,
+  entityNameCss,
+  FACE_SHEETS,
   formStack,
+  helperCss,
   inputCss,
   outlinedFieldCss,
-  pickerFieldCss,
+  selectorSelectCss,
   textareaCss,
   timeInputCss,
+  yamlEditorCss,
 } from './css/fields.js';
+import { FIELD_FACES } from './css/shared.js';
 import { comboItemCss, rowSupportingCss, sectionTitleCss } from './css/lists.js';
 import { dropdownCss, dropdownItemCss, pickerListCss, quickBarCss } from './css/menus.js';
 import {
@@ -106,6 +111,7 @@ import {
 } from './css/wall.js';
 import {
   DIALOG_BASE_ATTRIBUTE,
+  FIELDS_ATTRIBUTE,
   WALL_BACK_ATTRIBUTE,
   WALL_HEADER_ATTRIBUTE,
 } from '../look/attributes.js';
@@ -225,9 +231,27 @@ export interface ShellSheet {
   readonly choice?: IconPlace | 'wall' | 'always' | 'in-use';
   /** An attribute of `<html>`: the sheet fills only while it is there (and the sheet's own rule holds), a house's choice. */
   readonly when?: string;
-  /** The sheet drawn from the value of its `when` attribute (a house's list), in place of `css`. */
+  /** The sheet drawn from the value of its `when` attribute (a house's list, the fields' face), in place of `css`. */
   readonly drawn?: (value: string) => string;
 }
+
+/**
+ * A field's face (`css/fields.ts`), the house's choice of how Home Assistant's fields look: drawn from the face
+ * `<html>` says (`css` is the factory's, soft), empty where the house keeps Home Assistant's own.
+ */
+const field = (
+  id: string,
+  target: string,
+  face: keyof typeof FACE_SHEETS,
+  probe?: string,
+): ShellSheet => ({
+  id,
+  target,
+  css: FACE_SHEETS[face](FIELD_FACES.soft),
+  when: FIELDS_ATTRIBUTE,
+  drawn: drawnFace(FACE_SHEETS[face]),
+  ...(probe ? { probe } : {}),
+});
 
 /** Every touch of the shell. Adding a Home Assistant component is one line here plus its CSS in `css/`. */
 export const SHEETS: readonly ShellSheet[] = [
@@ -399,7 +423,7 @@ export const SHEETS: readonly ShellSheet[] = [
     css: tablePageCss,
     probe: 'ha-data-table',
   },
-  // fields
+  // fields: their hints, labels and search boxes whatever the face, then the face the house chose
   { id: 'input', target: 'ha-input', css: `${inputCss}\n${outlinedFieldCss}`, probe: 'wa-input' },
   {
     id: 'input-search',
@@ -408,38 +432,27 @@ export const SHEETS: readonly ShellSheet[] = [
     probe: 'wa-input',
   },
   { id: 'textarea', target: 'ha-textarea', css: textareaCss },
-  {
-    id: 'picker-field',
-    target: 'ha-picker-field',
-    css: pickerFieldCss,
-    probe: 'ha-combo-box-item',
-  },
-  {
-    id: 'labels',
-    target: 'ha-labels-picker',
-    css: boxedField('ha-chip-set'),
-    probe: 'ha-chip-set',
-  },
-  {
-    id: 'entity-name',
-    target: 'ha-entity-name-picker',
-    css: boxedField('.field'),
-    probe: '.field',
-  },
-  {
-    id: 'state-content',
-    target: 'ha-entity-state-content-picker',
-    css: boxedField('.container'),
-    probe: '.container',
-  },
-  {
-    id: 'clock-format',
-    target: 'ha-clock-date-format-picker',
-    css: boxedField('.container'),
-    probe: '.container',
-  },
+  { id: 'select', target: 'ha-select', css: helperCss },
+  { id: 'entity-name-label', target: 'ha-entity-name-picker', css: entityNameCss },
+  { id: 'selector-select-label', target: 'ha-selector-select', css: selectorSelectCss },
+  { id: 'yaml-editor', target: 'ha-yaml-editor', css: yamlEditorCss },
   { id: 'time', target: 'ha-base-time-input', css: timeInputCss },
   { id: 'code-editor', target: 'ha-code-editor', css: codeEditorCss },
+  field('field:input', 'ha-input', 'ha-input'),
+  field('field:input-search', 'ha-input-search', 'ha-input'),
+  field('field:textarea', 'ha-textarea', 'ha-textarea'),
+  field('picker-field', 'ha-picker-field', 'ha-picker-field', '.field'),
+  field('labels', 'ha-labels-picker', 'ha-labels-picker', 'ha-chip-set'),
+  field('entity-name', 'ha-entity-name-picker', 'ha-entity-name-picker', '.field'),
+  field('selector-select', 'ha-selector-select', 'ha-selector-select', 'ha-sortable'),
+  field(
+    'state-content',
+    'ha-entity-state-content-picker',
+    'ha-entity-state-content-picker',
+    '.container',
+  ),
+  field('clock-format', 'ha-clock-date-format-picker', 'ha-clock-date-format-picker', '.container'),
+  field('field:code-editor', 'ha-code-editor', 'ha-code-editor'),
   // menus and lists
   { id: 'menu', target: 'ha-dropdown', css: dropdownCss, probe: '#menu' },
   { id: 'menu-item', target: 'ha-dropdown-item', css: dropdownItemCss, probe: '#label' },

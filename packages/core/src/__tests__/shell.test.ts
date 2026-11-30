@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { startShell, type ShellEnv, type ShellHandle } from '../shell/index.js';
 import { SHEETS } from '../shell/registry.js';
+import { FACE_SHEETS } from '../shell/css/fields.js';
+import { FIELD_FACES } from '../shell/css/shared.js';
 import { setSeeThrough } from '../shell/css/dialogs.js';
 import { seeThroughSurface } from '../look/glass.js';
 import { WALL_BACK_ATTRIBUTE, WALL_HEADER_ATTRIBUTE } from '../look/attributes.js';
@@ -183,7 +185,8 @@ describe('shell lifecycle', () => {
     expect(document.adoptedStyleSheets).toHaveLength(3);
     for (const sheet of document.adoptedStyleSheets) expect((sheet as FakeSheet).css).toBe('');
     const inputClass = classes.get('ha-input')!.elementStyles;
-    expect(inputClass).toHaveLength(2);
+    // its hint and search box, then its face
+    expect(inputClass).toHaveLength(3);
     expect(inputClass[0]).toBe('theirs'); // ours goes last: it wins at equal specificity
     expect(input.shadowRoot!.adoptedStyleSheets).toContain(inputClass[1]); // the live instance got it too
     expect(running.report().active).toBe(false);
@@ -438,6 +441,32 @@ describe('shell lifecycle', () => {
     mark('fluvy-sidebar-separators', true, 'history a,b:not(*)');
     expect(lines()).toContain(':is(#sidebar-panel-history)::after');
     expect(lines()).not.toContain('not(');
+  });
+
+  it('draws Home Assistant’s fields in the face the house chose, and leaves them to Home Assistant for its own', async () => {
+    const { env, classes, theme, mark } = page();
+    running = startShell(env)!;
+    await settle();
+    const sheets = (): string[] =>
+      classes
+        .get('ha-input')!
+        .elementStyles.slice(1)
+        .map((sheet) => (sheet as FakeSheet).css);
+    theme(true);
+    // its hint and search box, and no face before the look says one (it does before the shell starts)
+    expect(sheets()).toEqual([SHEETS.find((s) => s.id === 'input')!.css, '']);
+    mark('fluvy-fields', true, 'soft');
+    expect(sheets()[1]).toBe(FACE_SHEETS['ha-input'](FIELD_FACES.soft));
+    mark('fluvy-fields', true, 'outline');
+    expect(sheets()[1]).toBe(FACE_SHEETS['ha-input'](FIELD_FACES.outline));
+    // Home Assistant's own: the face sheet empty, the hint and the search box as they were
+    mark('fluvy-fields', true, 'ha');
+    expect(sheets()).toEqual([SHEETS.find((s) => s.id === 'input')!.css, '']);
+    // another theme takes them all back, whatever the face
+    mark('fluvy-fields', true, 'filled');
+    expect(sheets()[1]).toBe(FACE_SHEETS['ha-input'](FIELD_FACES.filled));
+    theme(false);
+    expect(sheets()).toEqual(['', '']);
   });
 
   it('fills the sheets when the theme arrives and empties them when it leaves', async () => {

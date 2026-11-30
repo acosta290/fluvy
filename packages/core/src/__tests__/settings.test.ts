@@ -3,6 +3,7 @@ import {
   BACKGROUND_DEFAULTS,
   CHART_DEFAULTS,
   DEVICE_SHEET_KINDS,
+  FIELD_STYLES,
   HOUSE_DEFAULTS,
   isPaletteRef,
   MAX_SAVED_SERIES,
@@ -104,6 +105,7 @@ describe('parsing stored settings', () => {
         levelIcons: true,
         exactColors: true,
         seeThroughDialogs: true,
+        fields: 'outline',
         extra: true,
         // a list of days as an 11 stores it: what it names, the devices' among them
         version: 11,
@@ -150,7 +152,26 @@ describe('parsing stored settings', () => {
       levelIcons: true,
       exactColors: true,
       seeThroughDialogs: true,
+      fields: 'outline',
     });
+  });
+
+  it('draws Home Assistant’s fields soft until the house chooses another face, which reaches everyone', () => {
+    // a 1.27 house stored none: its fields are one box with no line, where Home Assistant 2026.11.3 drew two and a line
+    expect(HOUSE_DEFAULTS.fields).toBe('soft');
+    expect(parseHouse({ version: 11, palette: 'volt' }).fields).toBe('soft');
+    // each face the panel offers is kept as stored, Home Assistant's own among them
+    expect(FIELD_STYLES).toEqual(['soft', 'outline', 'filled', 'ha']);
+    for (const face of FIELD_STYLES) expect(parseHouse({ fields: face }).fields).toBe(face);
+    // anything else is the default, never a face no sheet draws
+    for (const value of ['Outline', 'material', '', 3, null, { face: 'ha' }, 'toString'])
+      expect(parseHouse({ fields: value }).fields).toBe('soft');
+    // the house's choice, whoever looks: a person has no face of their own
+    const house = parseHouse({ fields: 'ha' });
+    expect(resolveSettings(house, PERSONAL_DEFAULTS).fields).toBe('ha');
+    expect(
+      resolveSettings(house, parsePersonal({ palette: 'volt', fields: 'outline' })).fields,
+    ).toBe('ha');
   });
 
   it('reads the house’s order of its rooms: each list’s own until the house chooses one (1.21, #189: nothing changes on upgrade)', () => {

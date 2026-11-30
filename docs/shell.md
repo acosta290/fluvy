@@ -41,6 +41,17 @@ the sidebar's head). A dashboard's header takes the same choices as marks on its
 `fluvy-header-page`, and `fluvy-actions-menu`: the root's own actions render is asked for its phone's one menu), in the
 view tabs' sheet.
 
+## The fields' sheets
+
+Home Assistant's fields (a picker's `ha-picker-field`, `ha-input`, `ha-textarea`, the code editor, the chip lists of a
+select, the name's and the labels' pickers) wear the face the house chose in *Appearance › Fields* (see
+[the settings panel](settings-panel.md#fields)), which the look writes on `<html>` and on every panel frame's:
+`fluvy-fields` is `soft`, `outline`, `filled` or `ha`. A face is five values, a fill and an edge at rest and under the
+pointer and a fill while focused (`FIELD_FACES` in `shell/css/shared.ts`), and the field sheets are written once over it
+(`FACE_SHEETS` in `shell/css/fields.ts`): each is drawn again from the face the attribute says, and `ha` leaves them
+empty, so Home Assistant draws its own. What is not the face (where a hint sits, the label over a box, the search
+boxes, the code editor's gutter and type) is filled whatever the face.
+
 ## The wall's sheets
 
 A device that is a wall panel ([wall mode](wall.md)) carries `fluvy-wall` on `<html>`, and three more sheets fill

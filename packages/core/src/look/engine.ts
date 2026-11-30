@@ -12,7 +12,12 @@ import { ORIGINAL_ICONS } from '../shell/css/chrome.js';
 import { setSeeThrough } from '../shell/css/dialogs.js';
 import { inUse } from '../shell/patches.js';
 import { declarationsOf, lookKey, type Look } from './css.js';
-import { DIALOG_BASE_ATTRIBUTE, PAGE_ATTRIBUTE, PANEL_ATTRIBUTE } from './attributes.js';
+import {
+  DIALOG_BASE_ATTRIBUTE,
+  FIELDS_ATTRIBUTE,
+  PAGE_ATTRIBUTE,
+  PANEL_ATTRIBUTE,
+} from './attributes.js';
 import { themedRule } from './themed.js';
 
 /** The last page rule, for the loader to apply before the app renders (the websocket answers later). */
@@ -107,6 +112,8 @@ export class LookEngine {
   private chromed = false;
   /** The places where the house keeps Home Assistant's own icons, as every document is told them ('' none). */
   private kept = '';
+  /** The face Home Assistant's fields wear, as every document is told it ('' before the settings say one). */
+  private fields = '';
   /** The dialogs' plain colour in the look and mode applied last, as every document is told it ('' none yet). */
   private base = '';
   /**
@@ -146,11 +153,21 @@ export class LookEngine {
     for (const { document } of this.targets) this.say(document);
   }
 
-  /** What every document the look reaches is told on its `<html>`: the icons the house keeps, the dialogs' colour. */
+  /** The face of Home Assistant's fields the house chose, told every document the look reaches (its shell draws it). */
+  wearFields(face: string): void {
+    this.fields = face;
+    for (const { document } of this.targets) this.say(document);
+  }
+
+  /**
+   * What every document the look reaches is told on its `<html>`: the icons the house keeps, the fields' face, the
+   * dialogs' colour.
+   */
   private say(document: Document): void {
     const root = document.documentElement;
     if (this.kept) root.setAttribute(ORIGINAL_ICONS, this.kept);
     else root.removeAttribute(ORIGINAL_ICONS);
+    if (this.fields) root.setAttribute(FIELDS_ATTRIBUTE, this.fields);
     if (this.base)
       root.setAttribute(
         DIALOG_BASE_ATTRIBUTE,

@@ -62,7 +62,8 @@ import { safeStorage } from '../storage.js';
 /**
  * What the panel can show on its page before it is saved: the look and the house's status colours, where it applies
  * (scope, dashboards, the frame, the menus' icons, our Activity page), the lights', the devices', the charts' and the
- * cards' defaults, the order of its rooms, and a person's preferences (language, motion, haptics, hold to slide).
+ * cards' defaults, the order of its rooms, the face of Home Assistant's fields, and a person's preferences (language,
+ * motion, haptics, hold to slide).
  */
 export type LookPreview = Partial<
   Pick<
@@ -90,6 +91,7 @@ export type LookPreview = Partial<
     | 'levelIcons'
     | 'exactColors'
     | 'seeThroughDialogs'
+    | 'fields'
   >
 >;
 
@@ -252,6 +254,8 @@ export function startLook(): LookHandle | undefined {
     // Home Assistant's own icons in its menus where the house keeps them, place by place, said on the page and its
     // panel frames (each one's shell empties those sheets)
     engine.keepIcons(ICON_PLACES.filter((place) => !now.icons[place]).join(' '));
+    // the face Home Assistant's fields wear, said on the page and its panel frames (each one's shell draws it)
+    engine.wearFields(now.fields);
     // Home Assistant's own Activity and History pages and its details dialog's history, where the house keeps them
     // (each takeover gives its page or its block back)
     env.document.documentElement.toggleAttribute(ORIGINAL_ACTIVITY, !now.activity);

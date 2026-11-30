@@ -856,11 +856,12 @@ export class FluvyRowsEditor extends LitElement {
     .list {
       margin-top: 24px;
     }
+    /* a list's name in the primary ink, as the panels' headers are: the Add under it is the secondary caption */
     .list__title {
       margin: 0 0 8px;
       font-size: 14px;
       font-weight: 500;
-      color: var(--secondary-text-color);
+      color: var(--primary-text-color);
     }
     /* what a list is for, under its title: Home Assistant's helper text */
     .list__helper {

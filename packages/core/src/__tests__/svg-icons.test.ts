@@ -24,6 +24,11 @@ describe("Home Assistant's Material icons drawn as ours", () => {
     }
   });
 
+  it('draws a picker’s arrow as our chevron, where Material drew a filled triangle', () => {
+    expect(mdi.mdiMenuDown).toBe('M7,10L12,15L17,10H7Z');
+    expect(MDI_GLYPHS[pathKey(mdi.mdiMenuDown)]).toBe('down');
+  });
+
   it('keys no two listed paths alike, and no other Material icon as one of them', () => {
     const listed = new Set(Object.keys(map).map((name) => (mdi as Record<string, string>)[name]));
     const keys = new Set(Object.keys(MDI_GLYPHS));

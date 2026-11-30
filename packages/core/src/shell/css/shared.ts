@@ -9,11 +9,67 @@ import { ICON_PATHS, type IconName } from '../../icons/generated.js';
 export const mask = (glyph: IconName): string =>
   `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='${ICON_PATHS[glyph]}'/></svg>")`;
 
-/** The cards' field: a 12-radius box on the page fill, closed by a hairline. */
-export const FIELD =
-  'border-radius: var(--fluvy-radius-control); background-color: var(--fluvy-inset, var(--fluvy-page)); box-shadow: inset 0 0 0 1px var(--fluvy-border); transition: box-shadow 180ms ease-in-out;';
-export const FIELD_HOVER = 'box-shadow: inset 0 0 0 1px var(--fluvy-border-strong);';
-export const FIELD_FOCUS = 'box-shadow: inset 0 0 0 2px var(--fluvy-accent);';
+/**
+ * The page's fill under a field. Written into the sheets as it is, never as a property on the root: there it would
+ * resolve once and stop following a washed surface.
+ */
+const PAGE = 'var(--fluvy-inset, var(--fluvy-page))';
+
+/**
+ * A face of Home Assistant's fields, the house's choice (`fields`): its fill and its edge at rest and under the pointer,
+ * and its fill while focused. Everything else is the same in every face: one box, no underline, the 2 px accent ring
+ * on focus. The edge is always drawn, transparent where a face has none, so no state moves a pixel.
+ */
+export interface FieldFace {
+  readonly fill: string;
+  readonly edge: string;
+  readonly fillHover: string;
+  readonly edgeHover: string;
+  readonly fillFocus: string;
+}
+
+/**
+ * `soft`, one box on the page's fill with no line, the card's fill and the ring on focus; `outline`, no fill, the
+ * strong hairline round it; `filled`, the page's fill closed by the strong hairline. The edge is the strong hairline
+ * because the hairline reads 1.15:1 on the page's fill: a fill with no edge.
+ */
+export const FIELD_FACES = {
+  soft: {
+    fill: PAGE,
+    edge: 'transparent',
+    fillHover: `color-mix(in srgb, ${PAGE} 94%, var(--primary-text-color))`,
+    edgeHover: 'transparent',
+    fillFocus: 'var(--fluvy-card)',
+  },
+  outline: {
+    fill: 'transparent',
+    edge: 'var(--fluvy-border-strong)',
+    fillHover: 'transparent',
+    edgeHover: 'var(--secondary-text-color)',
+    fillFocus: 'transparent',
+  },
+  filled: {
+    fill: PAGE,
+    edge: 'var(--fluvy-border-strong)',
+    fillHover: PAGE,
+    edgeHover: 'var(--secondary-text-color)',
+    fillFocus: PAGE,
+  },
+} as const satisfies Readonly<Record<string, FieldFace>>;
+
+export const RADIUS = 'var(--fluvy-radius-control)';
+/** The focus ring, inside the box. */
+export const RING = 'box-shadow: inset 0 0 0 2px var(--fluvy-accent);';
+export const fieldRest = (f: FieldFace): string =>
+  `border-radius: ${RADIUS}; background-color: ${f.fill}; box-shadow: inset 0 0 0 1px ${f.edge}; transition: background-color 180ms ease-in-out, box-shadow 180ms ease-in-out;`;
+export const fieldHover = (f: FieldFace): string =>
+  `background-color: ${f.fillHover}; box-shadow: inset 0 0 0 1px ${f.edgeHover};`;
+export const fieldFocus = (f: FieldFace): string => `background-color: ${f.fillFocus}; ${RING}`;
+export const FIELD_INVALID = 'box-shadow: inset 0 0 0 2px var(--error-color);';
+
+/** The label over a box (a picker's, the name's, a chip list's, a YAML field's): 13/500 on 16, the secondary ink. */
+export const TOP_LABEL =
+  'font: 500 13px/16px var(--ha-font-family-body); letter-spacing: 0; color: var(--secondary-text-color);';
 
 /** What lifts off the page: menus and popovers (the dial disc's shadow), per mode from the theme. */
 export const LIFT = 'var(--fluvy-shadow-lift)';

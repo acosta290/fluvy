@@ -13,6 +13,8 @@ import {
   DEVICE_PERFORMANCES,
   DEVICE_ZOOMS,
   DIALOG_FLOOR,
+  FIELD_STYLES,
+  type FieldStyle,
   type HomeAssistant,
   HOUSE_DEFAULTS,
   ICON_PLACES,
@@ -58,6 +60,7 @@ import {
   withTextName,
 } from '@fluvy/core';
 import {
+  addGlyphs,
   chipColumns,
   chips,
   head,
@@ -1266,6 +1269,48 @@ function cardsCard(ctx: PanelContext): TemplateResult {
   </section>`;
 }
 
+/**
+ * A field's face on its tile: a box with a line of words in it, a fill with no edge, an edge with no fill, or both; Home
+ * Assistant's own fields its house. The panel alone draws the three boxes, so they travel with it.
+ */
+const FIELD_BOX = 'x="2.125" y="5.625" width="19.75" height="12.75" rx="3.875"';
+const FIELD_EDGED = 'x="3" y="6.5" width="18" height="11" rx="3"';
+const FIELD_WORDS = '<path d="M7 12h6"/>';
+addGlyphs({
+  fieldSoft: `<rect ${FIELD_BOX} fill="currentColor" fill-opacity=".25" stroke="none"/>${FIELD_WORDS}`,
+  fieldOutline: `<rect ${FIELD_EDGED}/>${FIELD_WORDS}`,
+  fieldFilled: `<rect ${FIELD_EDGED} fill="currentColor" fill-opacity=".25"/>${FIELD_WORDS}`,
+});
+const FIELD_GLYPH: Readonly<Record<FieldStyle, string>> = {
+  soft: 'fieldSoft',
+  outline: 'fieldOutline',
+  filled: 'fieldFilled',
+  ha: 'ha',
+};
+
+/**
+ * How Home Assistant's fields look in its forms and dialogs, where Fluvy is in use: a tile each, soft from the factory
+ * (one box, no line), an outline, the fill with its outline, or Home Assistant's own. The house's, an administrator's
+ * to set; shown on the page while it is chosen.
+ */
+function fieldsCard(ctx: PanelContext): TemplateResult {
+  const { shown, admin } = ctx;
+  return html`<section class="fv-card pn-card">
+    ${head({ icon: FIELD_GLYPH[shown.fields], title: ctx.t('fields.title'), sub: ctx.t(admin ? 'fields.sub' : 'scope.admin_only') })}
+    ${optionTiles(
+      ctx,
+      FIELD_STYLES.map((face) => ({
+        key: face,
+        glyph: FIELD_GLYPH[face],
+        label: ctx.t(`fields.${face}_sub`),
+        value: ctx.t(`fields.${face}`),
+        active: shown.fields === face,
+      })),
+      admin ? (key) => ctx.editHouse({ fields: key as FieldStyle }) : null,
+    )}
+  </section>`;
+}
+
 /** A slider style's glyph on its tile: the ruler's ticks, the bar's pill, the liquid's drop, the fill's square. */
 const SLIDER_GLYPH: Readonly<Record<SliderStyle, string>> = {
   ruler: 'sliders',
@@ -1574,8 +1619,9 @@ export function appearance(ctx: PanelContext, share: ShareActions): TemplateResu
         (key) => ctx.setDraft({ pills: key as PillName }),
       )}
     </section>
-    ${tabsCard(ctx)} ${cornerCard(ctx)} ${separatorsCard(ctx)} ${backgroundCard(ctx)}
-    ${cardsCard(ctx)} ${slidersCard(ctx)} ${lightsCard(ctx)} ${statusesCard(ctx)}
+    ${tabsCard(ctx)} ${cornerCard(ctx)} ${separatorsCard(ctx)} ${fieldsCard(ctx)}
+    ${backgroundCard(ctx)} ${cardsCard(ctx)} ${slidersCard(ctx)} ${lightsCard(ctx)}
+    ${statusesCard(ctx)}
     ${
       settings.personalLook
         ? html`<section class="fv-card pn-card pn-rows">

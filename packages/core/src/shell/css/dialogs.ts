@@ -29,17 +29,29 @@ export const newAutomationDialogCss = 'ha-adaptive-dialog { --ha-dialog-min-heig
 
 /**
  * Every dialog's footer on the body's 24 column (HA pads the footer 16 against a 24 body: buttons stuck out 8 px
- * past the fields), its buttons 8 apart and one width (112) when two sit side by side.
+ * past the fields), its buttons 8 apart and one width (112) when two sit side by side. A footer whose buttons do not
+ * fit wraps, where they left the dialog by its start edge.
  */
 export const dialogCss = '::slotted([slot="footer"]) { padding: 0 24px 24px; }';
 export const bottomSheetCss = '::slotted([slot="footer"]) { padding-inline: 24px; }';
 export const dialogFooterCss =
-  ':host { --ha-button-height: 48px; } footer { gap: 8px; } ::slotted(ha-button), ::slotted(ha-progress-button) { min-width: 112px; }';
+  ':host { --ha-button-height: 48px; } footer { gap: 8px; flex-wrap: wrap; } ::slotted(ha-button), ::slotted(ha-progress-button) { min-width: 112px; }';
 
-/** The card editor: fields, preview and footer on one 24 column (HA put them at 12, 8 and 16). */
+/**
+ * The card editor: fields, preview and footer on one 24 column (HA put them at 12, 8 and 16). On a phone its three
+ * buttons need more than the column (412 in a 364, more in Spanish or German) and "Show code editor" was cut at the
+ * dialog's edge: under 450 the code editor's button takes a line of its own, 36 tall, and Cancel and Save share the
+ * line under it in two equal halves. Home Assistant keeps a hidden icon in that button, 27 px of nothing, taken out so
+ * its words stand in its middle. The desktop's footer does not change.
+ */
 export const editCardDialogCss = `ha-dialog { --dialog-content-padding: 0 24px 8px; }
 .content .element-editor { margin-inline-start: 0; padding-inline-end: 0; }
-@media (min-width: 1000px) { .content > .element-editor { padding-inline-end: 16px; } }`;
+@media (min-width: 1000px) { .content > .element-editor { padding-inline-end: 16px; } }
+@media (max-width: 450px) {
+  ha-dialog-footer .gui-mode-button { flex: 1 0 100%; margin: 0; --ha-button-height: 36px; }
+  ha-dialog-footer .gui-mode-button ha-icon { display: none; }
+  ha-dialog-footer ha-button:not(.gui-mode-button) { flex: 1 1 0; }
+}`;
 
 /** The card picker: its search, section titles and card tiles on one column (HA put them at 220, 224 and 228). */
 export const cardPickerCss =

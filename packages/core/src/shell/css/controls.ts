@@ -13,13 +13,20 @@ export const radioCss = `:host([aria-checked="true"]) .control { background-colo
 export const radioGroupCss =
   ':host([orientation="horizontal"]) [part~="form-control-input"] { column-gap: 16px; }';
 
-/** A form's switch rows (the boolean selector: Add dashboard, card editors) on the fields' 16 column, their label on a 20 line. */
+/**
+ * A form's switch rows (the boolean selector: Add dashboard, card editors) on the fields' 16 column, their label on a
+ * 20 line, the switch in the middle of its row: `ha-switch`'s host is a column in 2026.11, so Home Assistant's own
+ * centring put it in the middle sideways alone and it hung at the top of its row.
+ */
 export const booleanSelectorCss =
-  'ha-formfield { padding-inline: 16px; } .primary { line-height: 20px; }';
+  'ha-formfield { padding-inline: 16px; } .primary { line-height: 20px; } ha-switch { justify-content: center; }';
 
-/** A picker's label above its box (entity pickers in card editors): the fields' label face, 13/500 secondary, 8 over the box. */
+/**
+ * A picker's label above its box (entity pickers in card editors): the fields' label face, 13/500 secondary, 8 over the
+ * box; its hint 4 under the box (Home Assistant's 8).
+ */
 export const genericPickerCss =
-  'label { font: 500 13px/16px var(--ha-font-family-body); color: var(--secondary-text-color); margin: 0 0 8px; }';
+  'label { font: 500 13px/16px var(--ha-font-family-body); color: var(--secondary-text-color); margin: 0 0 8px; } ha-input-helper-text { margin: 4px 0 0; }';
 
 /** The slider of a number selector: the cards' knob (a card-white 20 thumb in a 2 px accent ring, lifted); the 6 px track comes from the theme. */
 export const sliderCss = `:host { --thumb-width: 20px; --thumb-height: 20px; }

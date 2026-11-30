@@ -93,7 +93,9 @@ export const SETTINGS_KEY = 'fluvy';
  * it does not know (`SettingsStore.saveHouse`). A field added since with a default that draws as before (1.15's
  * `cards`, 1.18's `sliders`) moves no version: a bundle without it draws its default and keeps it on save. Nor does
  * one added inside such a field (1.16's `cards.unavailable`): a 1.15 bundle draws it as its default, and a save of
- * the cards from it writes the default back.
+ * the cards from it writes the default back. Nor does the face of Home Assistant's fields (`fields`), whose default
+ * draws them anew: Home Assistant 2026.11.3 drew them as two boxes and a line, a bundle without the field draws them as
+ * it did, and a save from it keeps the field.
  */
 export const SETTINGS_VERSION = 11;
 
@@ -159,6 +161,14 @@ export const DEVICE_SHEET_KINDS = [
 export type DeviceSheetKind = (typeof DEVICE_SHEET_KINDS)[number];
 /** Every kind of sheet: what the kinds that show their last 24 hours are chosen among. */
 export type AnySheetKind = SheetKind | DeviceSheetKind;
+
+/**
+ * How Home Assistant's fields look in its forms and dialogs, where Fluvy is in use: `soft`, one box on the page's fill
+ * with no line; `outline`, a line round it and no fill; `filled`, the fill closed by a line; `ha`, as Home Assistant
+ * draws them, Fluvy's field sheets empty.
+ */
+export const FIELD_STYLES = ['soft', 'outline', 'filled', 'ha'] as const;
+export type FieldStyle = (typeof FIELD_STYLES)[number];
 
 /** When a light card shows its light's colour on its surface: never, while the light is on, or at rest too. */
 export const LIGHT_TINTS = ['off', 'on', 'always'] as const;
@@ -293,6 +303,8 @@ export interface HouseSettings {
    * look covers the app and the cards are see-through, at their opacity (never under a floor), blurred, with a hairline.
    */
   readonly seeThroughDialogs: boolean;
+  /** How Home Assistant's fields look in its forms and dialogs. */
+  readonly fields: FieldStyle;
 }
 
 /** What each person may choose for themselves. */
@@ -353,6 +365,7 @@ export interface EffectiveSettings {
   readonly levelIcons: boolean;
   readonly exactColors: boolean;
   readonly seeThroughDialogs: boolean;
+  readonly fields: FieldStyle;
 }
 
 export const HOUSE_DEFAULTS: HouseSettings = {
@@ -421,6 +434,8 @@ export const HOUSE_DEFAULTS: HouseSettings = {
   exactColors: false,
   // every dialog and sheet solid, as before 1.27
   seeThroughDialogs: false,
+  // one box with no line: Home Assistant 2026.11.3 drew two boxes and a line where Fluvy drew one
+  fields: 'soft',
 };
 export const WALL_DEFAULTS: WallSettings = HOUSE_DEFAULTS.wall;
 
@@ -589,6 +604,7 @@ export function parseHouse(raw: unknown): HouseSettings {
     levelIcons: value['levelIcons'] === true,
     exactColors: value['exactColors'] === true,
     seeThroughDialogs: value['seeThroughDialogs'] === true,
+    fields: oneOf(value['fields'], FIELD_STYLES) ? value['fields'] : d.fields,
   };
 }
 
@@ -662,6 +678,7 @@ export function resolveSettings(
     levelIcons: house.levelIcons,
     exactColors: house.exactColors,
     seeThroughDialogs: house.seeThroughDialogs,
+    fields: house.fields,
   };
 }
 

@@ -42,4 +42,5 @@ export const MDI_GLYPHS: Readonly<Record<string, IconName>> = {
   '5e7j0g': 'chevron', // mdiArrowRight
   '5k0pfo': 'chevron-left', // mdiChevronLeft
   '1mz7ff4': 'chevron', // mdiChevronRight
+  '3dl541': 'down', // mdiMenuDown
 };

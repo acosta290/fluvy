@@ -4,6 +4,7 @@ import { css, html, LitElement } from 'lit';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { THEME_SENTINEL } from '@fluvy/tokens/config';
 import { ICON_PATHS } from '../icons/generated.js';
+import { FIELDS_ATTRIBUTE } from '../look/attributes.js';
 import { connected, startLook } from '../look/start.js';
 import { ORIGINAL_ICONS, sidebarIconsCss } from '../shell/css/chrome.js';
 import { startShell } from '../shell/index.js';
@@ -161,6 +162,20 @@ describe('shell on real Lit classes', () => {
     look?.stop();
   });
 
+  it('says the face of Home Assistant’s fields on the page: soft until the house chooses another', async () => {
+    const look = startLook();
+    const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+    const face = (): string | null => document.documentElement.getAttribute(FIELDS_ATTRIBUTE);
+    expect(face()).toBe('soft');
+    look?.preview({ fields: 'ha' });
+    await settle();
+    expect(face()).toBe('ha');
+    look?.preview(null);
+    await settle();
+    expect(face()).toBe('soft');
+    look?.stop();
+  });
+
   it('reports the class as attached, the instances it styles and its probe found', () => {
     const report = shell?.report();
     const header = report?.sheets.find((entry) => entry.id === 'dialog-header');
@@ -197,6 +212,11 @@ describe('shell on real Lit classes', () => {
     expect(shell?.report().frames).toHaveLength(1);
     expect(frame.documentElement.getAttribute(ORIGINAL_ICONS)).toBe('settings');
     expect(icon.path).toBe(mdiCog);
+    // and the fields' face, which its shell draws as the page's does
+    expect(frame.documentElement.getAttribute(FIELDS_ATTRIBUTE)).toBe('soft');
+    look?.preview({ icons: { sidebar: true, settings: false }, fields: 'outline' });
+    await settle();
+    expect(frame.documentElement.getAttribute(FIELDS_ATTRIBUTE)).toBe('outline');
     // on again: the frame follows
     look?.preview({ icons: { sidebar: true, settings: true } });
     await settle();

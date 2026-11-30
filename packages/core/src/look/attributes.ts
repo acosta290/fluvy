@@ -37,3 +37,9 @@ export const WALL_TOP_VAR = '--fluvy-wall-top';
  * see-through, followed by their opacity and their blur (#289: `#28241d 75 16`).
  */
 export const DIALOG_BASE_ATTRIBUTE = 'fluvy-dialog-base';
+
+/**
+ * On `<html>` (and a panel frame's): the face Home Assistant's fields wear, as the house chose it (`soft`, `outline`,
+ * `filled`), which the shell's field sheets are drawn from; `ha` leaves them to Home Assistant.
+ */
+export const FIELDS_ATTRIBUTE = 'fluvy-fields';

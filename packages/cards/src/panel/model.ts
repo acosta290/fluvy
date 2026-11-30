@@ -161,6 +161,7 @@ export type HouseEdit = Partial<
     | 'levelIcons'
     | 'exactColors'
     | 'seeThroughDialogs'
+    | 'fields'
   >
 >;
 /** A person's preferences, their own to save. */
@@ -651,6 +652,7 @@ export function changeLines(ctx: PanelContext): string[] {
         `${t('sliders.title')} · ${t('sliders.reading')} · ${localize(ctx.hass, `option.${reading}`)}`,
       );
   }
+  if (house.fields) lines.push(`${t('fields.title')} · ${t(`fields.${house.fields}`)}`);
   if (house.background) {
     const before = ctx.settings.background;
     const { type, colors, image, dim, blur } = house.background;

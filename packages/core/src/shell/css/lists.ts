@@ -11,8 +11,8 @@ export const rowSupportingCss =
   '.supporting { white-space: normal; font-size: 13px; line-height: 16px; } .headline { line-height: 20px; }';
 
 /** Picker and quick-bar rows: the domain label sits on the row's centre when there is no second line. */
-export const comboItemCss = `:host(:not(:has([slot="supporting-text"]))) ::slotted(.domain) { align-self: center; }
-[slot="overline"] { font-size: 11px; line-height: 16px; font-weight: 500; }`;
+export const comboItemCss =
+  ':host(:not(:has([slot="supporting-text"]))) ::slotted(.domain) { align-self: center; }';
 
 /** Section bands in the picker dialogs: 32 tall, 13/600, one line. */
 export const sectionTitleCss =
