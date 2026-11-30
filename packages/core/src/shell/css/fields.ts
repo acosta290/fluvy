@@ -7,6 +7,7 @@ import {
   fieldFocus,
   fieldHover,
   fieldRest,
+  mask,
   type FieldFace,
 } from './shared.js';
 
@@ -42,11 +43,16 @@ ${selector}::after { display: none; }
 @media (hover: hover) { ${selector}:hover { ${fieldHover(f)} } }
 ${selector}:focus-within { ${fieldFocus(f)} }`;
 
+/** Our `down` glyph, 20 px in the middle of the arrow's box. */
+const CHEVRON = `${mask('down')} center / 20px 20px no-repeat`;
+
 /**
  * `ha-picker-field`, the face of every picker and of `ha-select`: the box is `.field`, which holds the item, the clear
  * button and the arrow; the item inside is bare. Its label is 11/500 on 16 from 10 down and the value on 20 under it,
  * the inputs' two lines, the label in the accent while the field is focused or open. The pointer's state only where
- * there is a pointer: a finger never leaves a field hovered.
+ * there is a pointer: a finger never leaves a field hovered. The arrow is our chevron, 20 px in the arrow's own ink and
+ * place, whatever icons the house keeps: `ha-svg-icon` fills its path with `--icon-primary-color`, made clear, and the
+ * chevron is the arrow's own fill seen through the glyph.
  */
 const pickerField = (
   f: FieldFace,
@@ -60,7 +66,8 @@ ha-ripple { display: none; }
 .field:focus-within [slot="overline"], :host(.opened) [slot="overline"] { color: var(--fluvy-accent); }
 [slot="headline"] { line-height: 20px; }
 [slot="supporting-text"] { line-height: 16px; }
-.clear { --mdc-icon-size: 20px; }`;
+.clear { --mdc-icon-size: 20px; }
+.arrow { --icon-primary-color: transparent; background-color: currentColor; -webkit-mask: ${CHEVRON}; mask: ${CHEVRON}; }`;
 
 /**
  * `ha-input` (Web Awesome's input in Home Assistant's "material" appearance): the box, and a raised label 11/500 on 16

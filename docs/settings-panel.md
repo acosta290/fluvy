@@ -168,7 +168,8 @@ How Home Assistant's fields look in its forms and dialogs (a card's editor, a he
 draws Home Assistant's own pages (the house's, `fields` in its data). Home Assistant 2026.11.3 draws every picker as a
 filled box with a line under it around the box Fluvy drew, so a form showed two boxes and a line; every face below is
 one box, no line under it, the same height and the same column for its words, and the accent ring inside it while it is
-focused or open. From the factory it is **Soft**.
+focused or open; a picker's arrow is Fluvy's chevron where Home Assistant draws a triangle, whatever icons the house
+keeps. From the factory it is **Soft**.
 
 | Face | What it draws |
 | --- | --- |
@@ -179,9 +180,9 @@ focused or open. From the factory it is **Soft**.
 
 Whatever the face, a hint stands 4 px under its box on the words' column, every label over a box (Entity, Name, a list
 of chips, a YAML field) reads in one size and the secondary ink, a form's switch sits in the middle of its row, and the
-search boxes of tables and pickers keep their own white box. A picker's arrow is Fluvy's chevron where the house keeps
-our icons in Settings ([Our icons](#our-icons)). On a phone, the card editor's footer puts *Show code editor* on a line
-of its own and *Cancel* and *Save* in two equal halves under it, where the three were cut at the dialog's edge.
+search boxes of tables and pickers keep their own white box. On a phone, the card editor's footer puts *Show code
+editor* on a line of its own and *Cancel* and *Save* in two equal halves under it, where the three were cut at the
+dialog's edge.
 
 ## Lite
 

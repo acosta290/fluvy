@@ -10,8 +10,8 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 - A field in Home Assistant's forms and dialogs (a card's editor, a helper's form, Settings) is one box with no line
   under it, soft by default: Home Assistant 2026.11.3 drew a box and a line of its own around the box Fluvy drew, so every
   picker showed two boxes and a line. Choose "Home Assistant's" under Settings › Appearance › Fields to keep Home
-  Assistant's own. A picker's arrow is Fluvy's chevron where the house keeps our icons in Settings, a form's switch sits
-  in the middle of its row, a hint stands 4 px under its box, every label over a box reads in one size and ink, the
+  Assistant's own. A picker's arrow is Fluvy's chevron in every face but Home Assistant's, whatever icons the house
+  keeps, a form's switch sits in the middle of its row, a hint stands 4 px under its box, every label over a box reads in one size and ink, the
   rows editor's list titles are in the main ink, and on a phone the card editor's footer puts "Show code editor" on a
   line of its own with Cancel and Save as two equal halves under it, where the three were cut at the dialog's edge.
 

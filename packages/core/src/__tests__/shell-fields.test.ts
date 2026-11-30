@@ -3,7 +3,7 @@ import { FIELDS_ATTRIBUTE } from '../look/attributes.js';
 import { FIELD_STYLES } from '../settings/schema.js';
 import { FACE_SHEETS, drawnFace, faceOf, outlinedFieldCss } from '../shell/css/fields.js';
 import { comboItemCss } from '../shell/css/lists.js';
-import { FIELD_FACES, type FieldFace } from '../shell/css/shared.js';
+import { FIELD_FACES, mask, type FieldFace } from '../shell/css/shared.js';
 import { SHEETS } from '../shell/registry.js';
 
 const FACES = Object.entries(FIELD_FACES) as [keyof typeof FIELD_FACES, FieldFace][];
@@ -43,6 +43,20 @@ describe('the fields’ faces', () => {
       expect(css, name).not.toContain('ha-combo-box-item');
       expect(rule(css, 'ha-ripple'), name).toBe('display: none;');
     }
+  });
+
+  it('draws a picker’s arrow as our chevron in every face, whatever icons the house keeps', () => {
+    for (const [name, face] of FACES) {
+      const arrow = rule(FACE_SHEETS['ha-picker-field'](face), '.arrow');
+      // Home Assistant's triangle is filled with nothing, and the arrow's own ink shows through our glyph
+      expect(arrow, name).toContain('--icon-primary-color: transparent;');
+      expect(arrow, name).toContain('background-color: currentColor;');
+      expect(arrow, name).toContain(`mask: ${mask('down')} center / 20px 20px no-repeat;`);
+      expect(arrow, name).toContain(`-webkit-mask: ${mask('down')} center / 20px 20px no-repeat;`);
+    }
+    // Home Assistant's own fields keep their own arrow
+    const picker = faced.find((sheet) => sheet.target === 'ha-picker-field')!;
+    expect(picker.drawn?.('ha')).toBe('');
   });
 
   it('rings a focused or open field in the accent, 2 px inside its box, and an invalid one in the error colour', () => {
