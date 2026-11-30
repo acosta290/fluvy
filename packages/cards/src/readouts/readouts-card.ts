@@ -190,9 +190,12 @@ export class FluvyReadoutsCard extends Card<ReadoutsCardConfig> {
         width: 16px;
         height: 16px;
       }
-      /* a readout is a button: at xs (16 + 4 + 20) it would be 40 tall, so the value sits 8 under its label → 44 */
-      .hm-stat.fv-readout--xs .fv-readout__value {
-        margin-top: 8px;
+      /* every size a figure gives way to keeps the m size's 28 line, its figure in the middle of it (16 + 4 + 28 = 48,
+         a button's 44 and more): what the sensors read this minute, a dash or a long figure, never moves the card off
+         the height it declares */
+      .hm-stat.fv-readout .fv-readout__value {
+        height: 28px;
+        line-height: 28px;
       }
       .fv-readout--xs .fv-trend {
         margin-left: 4px;

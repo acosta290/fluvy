@@ -133,7 +133,8 @@ fix, many of them of the look:
   figures' size, their arrows and then their unit giving way before a column goes: a room's target, temperature and
   humidity on the automatic dashboards stand side by side on a phone, where 88 a column, fixed, laid them two and one in
   Fluvy's phone column; a name that would be cut drops its letter spacing first, and a longer one still ends in its
-  ellipsis (#294, requested by @Gnomi2).
+  ellipsis; each readout keeps its height whatever size its figure takes, so a dash, a long figure or a sensor gone
+  never moves the card (#294, requested by @Gnomi2).
 - The Light card's compact layout, asked for or taken in a narrow column, and the Slider card's compact layout stand
   their slider 16 under the head, as every part of a card stands under the one before, where they kept 40 empty there
   for the bubble a drag raises: each is 24 shorter (164 where it was 188) in every slider style, a Stack or Swipe card
