@@ -10,9 +10,8 @@
  * does not wear the look keep Home Assistant's header; a subview's tab stays hidden; on a phone there is no name,
  * the row scrolls under the finger, fades where it goes on, and its last tab clears the fade; a mouse in a window as
  * narrow keeps Home Assistant's chevrons, whole, and pages the row with them (#170). The sidebar's counts (Settings,
- * the notifications) keep their figures under Fluvy's glyphs (#86); no view of the automatic dashboard reaches past a
- * phone's edge, from its first frame on (#104); the dashboards of a tab a room (the Rooms dashboard's rooms as tabs,
- * Lights, Climate) hold a dozen rooms in one row that scrolls, and none of their views reaches past the edge (#202).
+ * the notifications) keep their figures under Fluvy's glyphs (#86). The automatic dashboard's views on a phone, none
+ * past the screen's edge (#104, #202), are interactions-dashboard-views.mjs, in parts.
  */
 import { startSuite } from './lib/suite.mjs';
 
@@ -692,89 +691,6 @@ for (const [query, why, title] of [
     paged.scrolled > 0 && paged.chevrons.includes('start'),
     JSON.stringify(paged),
   );
-}
-
-/* ---------- the automatic dashboard on a phone: nothing past the screen's edge (#104) ---------- */
-{
-  /**
-   * Each view (`tabs`: the tabs' alone) drawn afresh, as a tab opens it, and how far the page reached past the screen's
-   * edge: right after its cards first drew, in every frame while they settle, and at rest. The views that did, each with
-   * how far.
-   */
-  const sweep = (page, tabs) =>
-    page.evaluate(async (tabs) => {
-      const se = document.scrollingElement;
-      const past = [];
-      for (const { path, tab } of await window.fluvyAutomaticViews()) {
-        if (tabs && !tab) continue;
-        let widest = 0;
-        let watching = true;
-        const watch = () => {
-          widest = Math.max(widest, se.scrollWidth - se.clientWidth);
-          if (watching) requestAnimationFrame(watch);
-        };
-        requestAnimationFrame(watch);
-        await window.fluvyAutomaticView(path);
-        widest = Math.max(widest, se.scrollWidth - se.clientWidth);
-        await new Promise((resolve) => setTimeout(resolve, 500));
-        watching = false;
-        widest = Math.max(widest, se.scrollWidth - se.clientWidth);
-        if (widest > 0) past.push(`${path} +${widest}`);
-      }
-      return past;
-    }, tabs);
-  const phone = (width, query) =>
-    suite.page(`dashboard=auto&width=${width}&${query}`, {
-      viewport: { width, height: 780 },
-      wait: 300,
-    });
-  for (const width of [360, 390, 412])
-    await Promise.all(
-      ['light', 'dark'].flatMap((mode) =>
-        [false, true].map(async (frame) => {
-          const page = await phone(width, `mode=${mode}${frame ? '&frame=1&floating=1' : ''}`);
-          const past = await sweep(page, true);
-          check(
-            `a phone ${width} wide, ${mode}, ${frame ? 'the house’s frame on' : 'no frame'}: no tab of the automatic dashboard reaches past the screen, from its first frame (#104)`,
-            past.length === 0,
-            past.join(', '),
-          );
-          await page.close();
-        }),
-      ),
-    );
-  // every view, its rooms, its appliances and its lists too, at the narrowest
-  const page = await phone(360, 'mode=light');
-  const past = await sweep(page, false);
-  check(
-    'a phone 360 wide: no view of the automatic dashboard (its rooms, its appliances, its lists) reaches past the screen',
-    past.length === 0,
-    past.join(', '),
-  );
-  await page.close();
-  // the dashboards of a tab a room (1.22, #202), on a house of twelve rooms: the header's row holds every tab and
-  // scrolls, and no view (a room's tab, a page behind it) reaches past the screen
-  for (const [query, first, tabs] of [
-    [`template=rooms&options=${encodeURIComponent('{"rooms_as":"tabs"}')}`, 'All rooms', 13],
-    ['template=lights', 'All lights', 13],
-    ['template=climate', 'Whole home', 10],
-  ]) {
-    const page = await phone(360, `mode=light&house=room-tabs&${query}`);
-    const h = await header(page);
-    const names = shown(h).map((tab) => tab.name);
-    check(
-      `a phone 360 wide, ${query}: "${first}" and a tab a room, one row that scrolls (#202)`,
-      names[0] === first && names.length === tabs && h.nav.scroll > h.nav.client,
-      JSON.stringify({ names, nav: h.nav }),
-    );
-    const past = await sweep(page, false);
-    check(
-      `a phone 360 wide, ${query}: no view reaches past the screen`,
-      past.length === 0,
-      past.join(', '),
-    );
-    await page.close();
-  }
 }
 
 await suite.finish();

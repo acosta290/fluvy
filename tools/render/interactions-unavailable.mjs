@@ -196,11 +196,13 @@ const { check } = suite;
 const pages = new Map();
 async function house(sheet = '') {
   if (!pages.has(sheet)) {
+    // no entrance: a card mid-way through its rise (a scale of 0.985, a fade) is not its height. Reduced from the
+    // page's first frame, as heights.mjs reads its pages: set after the load, a module that read the preference as
+    // it started kept the entrance, and a slow runner (CI) read a twin at 0.985 of its height, faded to 0
     const page = await suite.page(sheet ? `sheet=${sheet}&frames=none` : 'frames=none', {
       wait: 300,
+      reducedMotion: 'reduce',
     });
-    // no entrance: a card mid-way through its rise (a scale) is not its height
-    await page.emulateMedia({ reducedMotion: 'reduce' });
     pages.set(sheet, page);
   }
   return pages.get(sheet);

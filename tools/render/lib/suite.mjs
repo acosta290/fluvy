@@ -10,6 +10,13 @@
  *
  * Chromium by default; `ENGINE=webkit` (or `firefox`) runs a suite in another engine Playwright ships, for what
  * the engines do differently (a zoomed view's geometry).
+ *
+ * A long suite comes in parts (`@parts N` in its head, which visual.mjs reads): visual.mjs runs it N times with
+ * `FLUVY_SUITE_PART=k/N`, and the suite runs only its share, the units `suite.mine(i)` says are its own (the i-th of
+ * every N, from the k-th). Without the variable a suite is one part and every unit is its own.
+ *
+ * A page waits up to a minute to load, for a cold playground on a slow runner (CI's four cores, a playground serving
+ * every module on first request).
  */
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,6 +25,13 @@ import { launchOptions, PLAYGROUND } from '../lib.mjs';
 
 export const BASE = PLAYGROUND;
 export const ENGINE = process.env.ENGINE ?? 'chromium';
+
+/** This process's share of a suite in parts: [k, n], the k-th of n (1-based), or the whole suite. */
+const PART = (() => {
+  const [k, n] = (process.env.FLUVY_SUITE_PART ?? '1/1').split('/').map(Number);
+  return n >= 1 && k >= 1 && k <= n ? [k, n] : [1, 1];
+})();
+const LOAD = 60_000;
 
 /**
  * The cards' heights as the automatic dashboard plans them (`houseHeightOf`: declared from the config, counted with
@@ -86,8 +100,8 @@ export async function startSuite() {
     });
     await p.addInitScript(INIT);
     if (clock) await p.clock.install(clock === true ? undefined : clock);
-    await p.goto(`${BASE}?${query}`);
-    await p.waitForSelector('html[data-ready="1"]');
+    await p.goto(`${BASE}?${query}`, { timeout: LOAD });
+    await p.waitForSelector('html[data-ready="1"]', { timeout: LOAD });
     await p.waitForTimeout(wait);
     return p;
   };
@@ -100,7 +114,9 @@ export async function startSuite() {
     console.log(`\n${results.length - failed.length}/${results.length} passed`);
     process.exitCode = failed.length ? 1 : 0;
   };
-  return { browser, check, page, sheet, finish, results };
+  /** Whether the i-th unit of a suite in parts is this process's to run. */
+  const mine = (i) => i % PART[1] === PART[0] - 1;
+  return { browser, check, page, sheet, finish, results, mine };
 }
 
 /** The services the cards called on the mock, since the last reset. */
