@@ -1,16 +1,36 @@
-import { formatNumber, isUsable, localize, type EntityView, type HomeAssistant } from '@fluvy/core';
+import {
+  formatNumber,
+  isUsable,
+  itemsOf,
+  localize,
+  resolveEntity,
+  type EntityView,
+  type HomeAssistant,
+} from '@fluvy/core';
 import { stepper } from '@fluvy/ui';
-import { css, html, nothing, type TemplateResult } from 'lit';
-import type { ControlHost } from './base.js';
+import { css, html, nothing, type ReactiveControllerHost, type TemplateResult } from 'lit';
+import type { TileCardConfig, TileItem, TileLevel, TileSize } from '../tile/tile-card.js';
+import type { ControlHost, RowsHost } from './base.js';
 import type { TextRuler } from './fit.js';
-import { numberModel, numberText, nudge, NUMBERS, send, type NumberModel } from './number.js';
+import {
+  numberModel,
+  numberText,
+  nudge,
+  NUMBERS,
+  send,
+  stepFrom,
+  type NumberModel,
+} from './number.js';
 import { BUTTON_SIDES, rowStacks } from './row-end.js';
+import { numberScale, scaleText, type Scale } from './scale.js';
+import { settingOf } from './tile-level.js';
 import { STEPPER, STEPPER_HALVES } from './value-row.js';
 
 /*
  * The controls that set a number in place (#218), a chunk of its own fetched by the first card that asks for one: a
  * row's value between − and + on the Entities card, its value as a button that opens a field on the decimal keypad,
- * the Helpers card's figure typed the same way, and their sheet, worn on the card that draws them.
+ * the Helpers card's figure typed the same way, a number's − and + on its tile (#297), and their sheet, worn on the
+ * card that draws them.
  */
 
 /** How a number's row ends where it is set in place. */
@@ -100,9 +120,14 @@ interface Figure {
   readonly onClose: () => void;
 }
 
-/** A figure in its words: its value, and its unit while it has one. */
-const words = (hass: HomeAssistant | undefined, view: EntityView, m: NumberModel): TemplateResult =>
-  html`<span>${numberText(hass, m)}</span
+/** A figure in its words: its value (`figure`: as a tile writes it), and its unit while it has one. */
+const words = (
+  hass: HomeAssistant | undefined,
+  view: EntityView,
+  m: NumberModel,
+  figure = numberText(hass, m),
+): TemplateResult =>
+  html`<span>${figure}</span
     >${view.unit && m.value !== null ? html`<span class="fv-unit">${view.unit}</span>` : nothing}`;
 
 /** What a reader hears for a number's control: its name and its figure. */
@@ -285,6 +310,212 @@ export function typedFigure(o: TypedFigure): TemplateResult | null {
   return figure({ ...o, width, cls: 'nm-figure--big' });
 }
 
+/* ---------- a number's − and + on its tile (#297) ---------- */
+
+/** The card a tile's − and + are drawn on: its house, its config and its root, and what holds its tiles' levels. */
+type TileCard = ReactiveControllerHost & {
+  readonly renderRoot: Node;
+  hass?: HomeAssistant | undefined;
+  config?: (TileCardConfig & { readonly tiles?: readonly unknown[] }) | undefined;
+};
+
+/** What the − and + reach of the card: its calls, and the name it draws an entity by. */
+type TileHost = Pick<RowsHost, 'call' | 'name'>;
+
+/** What a tile says of itself to its − and +: its size and its width, and a compact one's words. */
+export interface TileRoom {
+  readonly size: TileSize;
+  readonly width: number;
+  /** A compact tile's words' room, beside its circle where it draws one. */
+  readonly words: number;
+  /** What a compact tile's name keeps beside what ends its row: all of a short one, 96 of a long one. */
+  readonly keeps: (name: string) => number;
+}
+
+/** A tile's − and + as its tile draws them (`tileStepper`). */
+export interface TileStepper {
+  /** What stands in its circle's place: the pill on a mini tile, nothing where the circle gives way; none, the circle. */
+  readonly lead: TemplateResult | typeof nothing | undefined;
+  /** What ends it: the pill at a large tile's head's end and at a compact one's row's. */
+  readonly end: TemplateResult | typeof nothing;
+  /** Its figure stands between its halves: the tile's line says it no more. */
+  readonly full: boolean;
+  /** The room it takes of a compact tile's words: its own and its gap, less the circle's where that gives way. */
+  readonly taken: number;
+  /** The tile's level as stepped: what its line says, and where its ruler stands, until its entity reports it. */
+  readonly level: TileLevel | null;
+}
+
+/** A large tile's circle and the 8 before what ends its head; a compact tile's 12 between its parts (tiles.css). */
+const HEAD_LEAD = 44 + 8;
+const ROW_GAP = 12;
+/** A mini tile holds the halves from this width: their 88 inside the 8 its sides give way to. */
+const MINI_ROOM = STEPPER_HALVES + 16;
+/** A compact tile's line, in the class the tile measures it in. */
+const LINE = 'fv-tile fv-tile--compact > fv-tile__state';
+
+/**
+ * A number's figure as its tile writes it: its ruler's where it has a range (`scale`: "−1.0" with a minus, a plus on
+ * a signed range), the control's own without one.
+ */
+const tileFigure = (
+  hass: HomeAssistant | undefined,
+  m: NumberModel,
+  scale: Scale | null,
+  value: number | null,
+): string => (scale && value !== null ? scaleText(hass, scale, value) : numberText(hass, m, value));
+
+/** …and with its unit, as the tile's line says it ("−1.0 °C"). */
+const onLine = (figure: string, unit: string): string => `${figure} ${unit}`.trim();
+
+/**
+ * A number's figures at their widest, whatever it shows now: the room one takes between a stepper's halves (`room`),
+ * and one with its unit on a compact tile's line (`line`).
+ */
+const widestOn = (
+  hass: HomeAssistant | undefined,
+  ruler: TextRuler,
+  view: EntityView,
+): { readonly room: number; readonly line: number } => {
+  const m = numberModel(view, view.state, !isUsable(view));
+  const scale = numberScale(view);
+  const figures = [m.min, m.max].map((end) => tileFigure(hass, m, scale, end));
+  return {
+    room: steppedRoom(widestFigure(ruler, STEPPED, figures, view.unit)),
+    line: Math.max(...figures.map((figure) => ruler.width(LINE, onLine(figure, view.unit)))),
+  };
+};
+
+/**
+ * The stepped tiles of a card (their own say, else the card's; a number's or a helper's, never a counter's), each
+ * its number and the name it is drawn by: the card's own entity, a group's tiles.
+ */
+const steppedOn = (
+  { hass, config }: TileCard,
+  host: TileHost,
+): { readonly view: EntityView; readonly name: string }[] =>
+  [
+    ...(config?.entity ? [config as TileItem] : []),
+    ...itemsOf<TileItem>(config?.tiles ?? config?.entities),
+  ]
+    .filter((tile) => tile.show_stepper ?? config?.show_stepper)
+    .map((tile) => ({ tile, view: resolveEntity(hass, tile.entity) }))
+    .filter(({ view }) => view.domain !== 'counter' && NUMBERS.has(view.domain))
+    .map(({ tile, view }) => ({ view, name: host.name(view, tile.name) }));
+
+/** The form a tile holds its − and + in: its figure between its halves, its circle gone, the room it takes. */
+type Form = Pick<TileStepper, 'full' | 'taken'> & { readonly bare: boolean };
+
+/**
+ * A number's − and + on its tile (`show_stepper`, #297): the house's stepper in the form the tile holds, decided by
+ * the tile's width and by the names and every figure of the card's stepped tiles — never by the figure one shows now,
+ * so a step moves nothing, and the same for every one of them, so a group's pills stand in one column, one width.
+ * - A large tile's ends its head, where a light's switch stands: its figure between its halves where the head holds
+ *   them beside the circle, else the halves alone, and under 172 the halves across the head, the circle giving way.
+ * - A compact tile's ends its row, as a row's control does: its figure between its halves where the row holds them
+ *   beside its name (96 of a long one), the circle giving way to the name before the figure leaves them; else the
+ *   halves alone where the name and the line's figure hold beside them.
+ * - A mini tile's stands in its circle's place, the halves across it, from 104 wide.
+ * None where the tile holds no form: the tile as it was. Where the figure is not between the halves the tile's line
+ * says it, as before. A step is shown at once and sent once the taps stop (`Level.step`), by the entity's own step, on
+ * the level the tile's slider sets too (`settingOf`: a drag and a step say one figure); out of reach its halves are
+ * disabled and its figure a dash.
+ */
+export function tileStepper(
+  card: TileCard,
+  host: TileHost,
+  ruler: TextRuler,
+  view: EntityView,
+  name: string,
+  level: TileLevel | null,
+  tile: TileRoom,
+): TileStepper | null {
+  const { hass } = card;
+  const stepped = [{ view, name }, ...steppedOn(card, host)];
+  const widest = stepped.map((one) => widestOn(hass, ruler, one.view));
+  const room = Math.max(...widest.map((one) => one.room));
+  const whole = STEPPER_HALVES + room;
+  const inner = tile.width - 32;
+  const form = (): Form | null => {
+    if (tile.size === 'mini')
+      return tile.width >= MINI_ROOM ? { full: false, bare: true, taken: 0 } : null;
+    if (tile.size === 'large')
+      return inner < STEPPER_HALVES
+        ? null
+        : {
+            full: inner >= HEAD_LEAD + whole,
+            bare: inner < HEAD_LEAD + STEPPER_HALVES,
+            taken: 0,
+          };
+    // a row holds a pill beside what its words keep, its circle giving them its room where they need it
+    const names = Math.max(...stepped.map((one) => tile.keeps(one.name)));
+    const row = (pill: number, keeps: number, full: boolean): Form | null => {
+      const needs = keeps + ROW_GAP + pill;
+      const bare = tile.words < needs;
+      return inner < needs
+        ? null
+        : { full, bare, taken: ROW_GAP + pill - (bare ? inner - tile.words : 0) };
+    };
+    return (
+      row(whole, names, true) ??
+      // the halves alone leave the figure on the line: the words keep it at its widest too
+      row(STEPPER_HALVES, Math.max(names, ...widest.map((one) => one.line)), false)
+    );
+  };
+  const held = form();
+  if (!held) return null;
+  wear(card.renderRoot);
+  const reported = numberModel(view, view.state, !isUsable(view));
+  const scale = level?.scale ?? null;
+
+  // its level as its tile's slider holds it too: under the finger, then as chosen until the number reports it
+  const setting = settingOf(card, view.id);
+  setting.commit =
+    level?.commit ?? ((value) => host.call(view.domain, 'set_value', { value }, view.id));
+  const at = reported.value;
+  const m: NumberModel = {
+    ...reported,
+    value: reported.unusable
+      ? null
+      : (setting.level.preview ?? (at === null ? setting.level.chosen : setting.level.read(at))),
+  };
+  const label = said({ hass, view, m, name });
+  const pill = stepper(
+    (direction) => {
+      const next = stepFrom(m, direction);
+      if (next !== null) setting.level.step(next);
+    },
+    {
+      disabled: m.unusable,
+      // alone in a large tile's head or in a mini's circle's place, its halves share the width
+      className: held.bare && tile.size !== 'compact' ? 'nm-across' : '',
+      ...(held.full
+        ? { value: words(hass, view, m, tileFigure(hass, m, scale, m.value)), width: room }
+        : {}),
+      decrease: `${label} · ${localize(hass, 'common.decrease')}`,
+      increase: `${label} · ${localize(hass, 'common.increase')}`,
+    },
+  );
+  const first = tile.size === 'mini';
+  return {
+    lead: held.bare ? (first ? pill : nothing) : undefined,
+    end: first ? nothing : pill,
+    full: held.full,
+    taken: held.taken,
+    level:
+      level && m.value !== null
+        ? {
+            ...level,
+            value: m.value,
+            text: onLine(tileFigure(hass, m, scale, m.value), view.unit),
+            commit: (value) => setting.level.set(value),
+            input: (value) => setting.level.input(value, false),
+            cancel: () => setting.level.cancel(),
+          }
+        : level,
+  };
+}
+
 /** A figure's field just opened: the keypad comes up on the figure, chosen whole, to be typed over. */
 export function focusEntry(root: ParentNode): void {
   const input = root.querySelector<HTMLInputElement>('.nm-entry > input');
@@ -327,6 +558,55 @@ const SHEET = css`
 
   .nm-entry > .fv-unit {
     margin-left: 0;
+  }
+
+  /* a number's − and + on its tile (#297): the pill is its own over the tile's button — a press on a half, or on the
+     figure between them, is never the tile's tap, and the tile does not give under it — its halves at 44, its figure
+     in the room laid out for it */
+  .fv-tile .fv-stepper {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: auto;
+  }
+
+  .fv-tile .fv-stepper__half {
+    width: 44px;
+  }
+
+  .fv-tile--tap:has(.fv-stepper:active) {
+    scale: none;
+  }
+
+  /* alone in a large tile's head (under 172, its circle gone) the halves share the head; in a mini tile's circle's
+     place they share its width, the tile's sides giving way from their 12 down to 8 so the halves keep 44 from 104.
+     On whole pixels, each half too, whatever a grid's share of a row comes to */
+  .fv-tile .nm-across {
+    width: round(down, 100%, 2px);
+  }
+
+  .fv-tile--mini:has(> .nm-across) {
+    padding-inline: clamp(8px, round(down, calc((100% - 88px) / 2), 1px), 12px);
+  }
+
+  .nm-across > .fv-stepper__half {
+    flex: 1 1 0;
+  }
+
+  /* on a tile that is its own slider the pill is a step of the tile's ink on whatever passes under it — the level,
+     the wash, the ground — as the rounds at its end are, its figure in the words' ink; its press stays its own */
+  .fv-tile--fill .fv-stepper {
+    background: color-mix(in srgb, var(--fluvy-text) 10%, transparent);
+    box-shadow: none;
+    pointer-events: auto;
+  }
+
+  .fv-tile--fill.is-on .fv-stepper {
+    background: color-mix(in srgb, var(--tone-fill-ink) 10%, transparent);
+  }
+
+  .fv-tile--fill .fv-stepper:not(:has(> [disabled])) > * {
+    color: inherit;
   }
 `;
 

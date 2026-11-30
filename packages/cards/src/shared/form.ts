@@ -589,6 +589,10 @@ export const holdsActing =
   (data: Readonly<Record<string, unknown>>): boolean =>
     idsOf(listed(data, key, alias)).some(acts);
 
+/** Whether an entity is one a tile steps with − and + (`show_stepper`, #297): a number or a helper. */
+export const steps = (entity: unknown): boolean =>
+  typeof entity === 'string' && /^(input_)?number\./.test(entity);
+
 /**
  * A field (or a row) shown only while `when` says it can act, and its own `when` with it where it has one: one that
  * acts only in a style is shown in that style.

@@ -90,20 +90,29 @@ export function send(host: ControlHost, view: EntityView, value: number): void {
   host.call(view.domain, 'set_value', { value }, view.id);
 }
 
-/** One step from the value on screen, on the number's own grid and inside its range. */
-export function nudge(
-  host: ControlHost,
-  view: EntityView,
-  m: NumberModel,
-  direction: 1 | -1,
-): void {
+/**
+ * The value one step from the one on screen, on the number's own grid and inside its range; null at the end of the
+ * range, where there is no step to take.
+ */
+export function stepFrom(m: NumberModel, direction: 1 | -1): number | null {
   const from = m.value ?? m.min ?? 0;
   const origin = m.min ?? 0;
   const stepped = Math.round((from + direction * m.step - origin) / m.step) * m.step + origin;
   const next = Number(
     Math.min(m.max ?? Infinity, Math.max(m.min ?? -Infinity, stepped)).toFixed(m.digits),
   );
-  if (next === m.value) return; // already at the end of the range
+  return next === m.value ? null : next;
+}
+
+/** One step from the value on screen (`stepFrom`), sent at once. */
+export function nudge(
+  host: ControlHost,
+  view: EntityView,
+  m: NumberModel,
+  direction: 1 | -1,
+): void {
+  const next = stepFrom(m, direction);
+  if (next === null) return;
   if (!m.counter) send(host, view, next);
   else {
     host.expect(view.id, String(next));

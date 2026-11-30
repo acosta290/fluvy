@@ -525,11 +525,15 @@ export const roundsField = (name = 'rounds'): HaFormSchemaItem => {
 
 /**
  * A room's tiles are a group's but for their look out of reach, which is the room's (they sit inside it), a large
- * tile's switch, and rounds at their ends, which a tile two a row inside a card never holds beside its name: they are
- * compact, the tile itself the button — or, asked for a wall rocker, its switch at its end — and may be its slider.
+ * tile's switch, and rounds or a number's − and + at their ends, which a tile two a row inside a card never holds
+ * beside its name: they are compact, the tile itself the button — or, asked for a wall rocker, its switch at its end —
+ * and may be its slider.
  */
 const ownField = (key: string): boolean =>
-  key !== 'unavailable' && key !== 'show_switch' && key !== 'quick_actions';
+  key !== 'unavailable' &&
+  key !== 'show_switch' &&
+  key !== 'quick_actions' &&
+  key !== 'show_stepper';
 const TILE_FIELDS = (tilesLists[0]?.schema ?? []).filter((field) => ownField(field.name));
 /**
  * A tile's fields by what its entity is: one that switches has its switch's style, a thermostat what it is doing, one

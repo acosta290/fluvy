@@ -4239,6 +4239,41 @@ the Template card's card look), and nothing of it changes without the keys.
 - **Its chunk is its own** (`tile-line`: the band, the controls, the sheet), fetched by the first tile asked for
   either; the tile card, which every page carries, only asks it what to draw.
 
+## A number's − and + on its tile (1.27, #297)
+
+A tile of a number or a helper may take the Entities row's stepper (`show_stepper`, asked by @SentinelXS): the
+house's pill, "− 21.5 °C +", its halves at 44 and its figure between them in the room laid out for it. Off until
+asked; the tile keeps its height (168, 76, 108), its own tap and its hold.
+
+- **A large tile** ends its head with the pill, where a light's switch stands, and keeps its ruler at its foot: the
+  figure between the halves where the head holds them beside the circle, its line then the room, the figure said
+  once; else the halves alone (a tile of 172), the figure on its line as before; under 172 the halves across the
+  head, the circle giving way. From 172 a large tile keeps its circle: a grid of large tiles reads by them.
+- **A compact tile** ends its row with it, as a row ends in its control: the figure between the halves where the row
+  holds them beside the name (all of a short one, 96 of a long one), the circle giving its room to the name before
+  the figure leaves the halves (the rows' rule: what ends a row is never cut, the circles give way first); else the
+  halves alone and the figure on the line, where the name and the line's figure at its widest hold beside them; else
+  none, the tile as it was: two a row on a phone hold no control beside a name.
+- **A mini tile** draws the halves in its circle's place, across its width, its sides giving way from 12 to 8, from
+  104 wide; three a row on a phone of 360 are 98 each and stay as they were. Its figure stays on its line.
+- **One layout a group:** the form is decided by the tile's width and by the names and every figure (their ranges'
+  ends) of the card's stepped tiles together, never by the figure one shows now: a step moves nothing, a group's
+  pills are one width in one column, and its names keep one column too.
+- **A step** is the entity's own, shown at once and sent once the taps stop (650 ms: one call for a burst, one for a
+  half held down). The figure is written as the tile writes it ("−3 dB", a plus on a signed range). A press on the
+  pill is its own, on a half or on the figure between them: never the tile's tap, and the tile does not give under
+  it.
+- **With its slider:** the ruler at a large tile's foot and a compact tile's own band (`slider`) set the same level
+  as the pill (`settingOf`): the knob travels to a step, the figure follows a drag under the finger, and each counts
+  on from the other's choice. On a tile that is its own slider the pill is the rounds' quiet disc, an ink at 10 % on
+  whatever passes under it, its figure in the words' ink; rounds at its end stand before it where the row holds both.
+- **Lit** (past a threshold) the pill is the card's plain disc on the fill, as a lit card's stepper is. **Out of
+  reach** it keeps its place, its halves disabled and its figure a dash, and the tile's tap opens its details.
+- **The editors** offer the switch for a number or a helper alone: the tile's, the group's where it holds one, and
+  each tile's own say (empty: the group's); never a room's tiles, two a row inside a card.
+- **Paid for where asked:** the numbers' chunk draws it (`number-controls`), the tile's first frame waiting for it;
+  the tile card, which every page carries, only asks it what to draw.
+
 ## Vehicle (1.13)
 
 The Vehicle card (#84) is an electric car on the charge cards' anatomy: the head, the battery on the car charger's ruler,

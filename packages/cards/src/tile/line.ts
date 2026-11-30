@@ -15,7 +15,6 @@ import { HeadFit } from '../energy/head.js';
 import '../media/english.js';
 import type { RowsHost } from '../shared/base.js';
 import { NAME_LINE, twoLines } from '../shared/heights.js';
-import { Level } from '../shared/level.js';
 import {
   answered,
   flipOf,
@@ -30,6 +29,7 @@ import {
   type RoundSpec,
 } from '../shared/rounds.js';
 import { scaleText } from '../shared/scale.js';
+import { settingOf } from '../shared/tile-level.js';
 import { MOWER_BITS, VACUUM_BITS } from '../vacuum-family.js';
 import type { TileCardConfig, TileItem, TileLevel } from './tile-card.js';
 
@@ -163,16 +163,9 @@ export interface Line {
   readonly rounds: RoundsBlock['template'];
 }
 
-/** One tile's slider as its card holds it: its level (`Level`), and what a choice sends, as the last draw had it. */
-interface Setting {
-  readonly level: Level;
-  commit: (value: number) => void;
-}
-
-/** What a card's line keeps from one draw to the next: its ruler (measured again when a font lands), its tiles' sliders. */
+/** What a card's line keeps from one draw to the next: its ruler (measured again when a font lands). */
 interface Kept {
   readonly ruler: HeadFit['ruler'];
-  readonly settings: Map<string, Setting>;
 }
 const kept = new WeakMap<LitElement, Kept>();
 
@@ -180,25 +173,11 @@ const kept = new WeakMap<LitElement, Kept>();
 function keptOf(card: LitElement): Kept {
   let own = kept.get(card);
   if (!own) {
-    own = { ruler: new HeadFit(card).ruler, settings: new Map() };
+    own = { ruler: new HeadFit(card).ruler };
     kept.set(card, own);
     card.addEventListener('ll-custom', answered);
   }
   return own;
-}
-
-/** A tile's slider on its card, by its entity: made the first time it is drawn. */
-function settingOf(card: LitElement, id: string): Setting {
-  const { settings } = keptOf(card);
-  let setting = settings.get(id);
-  if (!setting) {
-    const made: Setting = {
-      level: new Level(card, (value) => made.commit(value)),
-      commit: () => undefined,
-    };
-    settings.set(id, (setting = made));
-  }
-  return setting;
 }
 
 /* the `supported_features` of a blind or a valve, and of a player, that say which control each takes */
@@ -406,7 +385,9 @@ export function lineOf(
       level.commit(value);
     };
     const { preview } = setting.level;
-    const value = preview ?? setting.level.read(level.value);
+    // its level as chosen until its entity reports it: where the band stands too, so a step of its − and + moves it
+    const held = setting.level.read(level.value);
+    const value = preview ?? held;
     const written = (at: number): string =>
       [scaleText(hass, scale, at), scale.unit].filter(Boolean).join(' ');
     says = awake || preview !== null;
@@ -419,7 +400,7 @@ export function lineOf(
       class=${awake ? '' : 'fv-ruler--off'}
       look="fill"
       ?on-fill=${look.on}
-      .value=${awake ? level.value : scale.min}
+      .value=${awake ? held : scale.min}
       .min=${scale.min}
       .max=${scale.max}
       .step=${scale.step}

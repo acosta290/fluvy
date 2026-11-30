@@ -28,3 +28,26 @@ tiles:
   next, a robot's start and dock. An entity runs what it stands for: a scene, a script, a select's next option; each
   takes its own name, icon, colour and actions, as a room's quick actions do.
 - The Tile card (`size: compact`) and the Template card take the same keys; a Room card's tiles take `slider`.
+
+### Numbers you can step
+
+A number or a helper takes its − and + on its tile, as a row of the Entities card does:
+
+```yaml
+type: custom:fluvy-tiles-card
+columns: 1
+show_stepper: true # every number of the group; a tile may say show_stepper: false
+tiles:
+  - input_number.heating_comfort
+  - input_number.heating_eco
+  - number.dishwasher_start_delay
+```
+
+- Each step is the entity's own, shown at once and sent once the taps stop; a half held down repeats, and out of reach
+  both are disabled. The tile's own tap, its hold and its height stay as they were.
+- One a row, the value stands between − and +, every tile's pill one width; where the row is too narrow for a long
+  name beside it, the circle gives its room to the name. Narrower still, the halves stand alone and the value stays on
+  the tile's line; two compact tiles a row on a phone hold no control beside a name, and stay as they were.
+- A large tile ends its head with them, where a light's switch stands, and keeps its slider; a mini tile draws them in
+  its circle's place. The Tile card takes the same key, and a tile that is its own slider (`slider: true`) keeps both:
+  a drag for the long way, the keys for the last step.

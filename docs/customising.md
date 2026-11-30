@@ -77,6 +77,9 @@ tiles:
 - `reading_style`: the vacuum, batteries, car charger, vehicle, timer and humidity cards ([below](#readings-as-a-bar)).
 - `slider` and `quick_actions` (1.27): a compact tile, the Tiles card's and the Template card's, its own slider and
   small rounds at its end; a Room card's tiles their `slider` ([Tiles](cards/tiles.md#a-row-of-one-line)).
+- `show_stepper` on a tile (1.27): a number's or a helper's − and + on the Tile card and on a tile of the Tiles card,
+  as a row's on the Entities card (`number_control: stepper`), off until asked
+  ([Tiles](cards/tiles.md#numbers-you-can-step)).
 - `hide_empty` helps a list filled by [auto-entities](troubleshooting.md#a-list-filled-by-auto-entities).
 - To fold a card away under a head (a [Room](cards/room.md), [Rooms](cards/rooms.md) or any other), put it in an
   [Expander](cards/expander.md): a tap opens it, and it remembers whether it was open.

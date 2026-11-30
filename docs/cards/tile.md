@@ -80,6 +80,7 @@ switch_style: toggle
 | **What it shows** |  |  |
 | `show_action` | `false` | Says on its line what a climate is doing and what it is set to. |
 | `slider` | `false` | Makes the compact tile its own slider: a drag along it sets its brightness, position, speed, volume or value, and a tap still switches it. |
+| `show_stepper` | `false` | Gives a number its − and + on the tile, its value between them where the tile holds it: each step is the entity’s own, sent once the taps stop. |
 | `since` | none | Where the time of the last change is read from, in place of Home Assistant’s own. |
 | `readouts_layout` | `line` | Where a compact tile’s readouts stand: on its line, or as columns at its end. `line` (On the line) · `end` (Columns at the end). |
 | `line_readouts` | `first` | How many readouts the tile’s line says: the first, or every one that can be read. `first` (The first) · `all`. |

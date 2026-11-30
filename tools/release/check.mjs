@@ -324,8 +324,8 @@ const BUDGETS = {
   // what draws a round's gauge (1.26, #257): the four styles' sheet, what a gauge reads and its range; fetched by the
   // first card whose rounds name one
   'round-gauge': 2048,
-  // the controls that set a number in place (1.23, #218): a row's value between − and +, a figure typed, their sheet;
-  // fetched by the first card that asks for one
+  // the controls that set a number in place (1.23, #218): a row's value between − and +, a figure typed, their sheet,
+  // and a number's − and + on its tile (1.27, #297); fetched by the first card that asks for one. Measured at 3.2 KB
   'number-controls': 4096,
   // Home Assistant's own map on a plate of ours (1.26, #266): what makes it through its card helpers once the plate
   // has a box, fits it again as the plate's size settles and tells it the house and the page's mode; fetched by the
@@ -339,6 +339,9 @@ const BUDGETS = {
   // a compact tile's line of its own (1.27, Discussion #262): the tile as its own slider, the rounds at its end (its
   // entity's own controls among them) and its sheet; fetched by the first tile asked for either. Measured at 2.6 KB
   'tile-line': 4096,
+  // a tile's level as its card holds it (1.27, #297): the one `Level` an entity that a compact tile's own slider and a
+  // number's − and + on its tile both set; fetched with the first of the two
+  'tile-level': 1024,
   // the page's background: the layer under a dashboard's view, its marks and its sheet. 4 KB since 2026-11-11 (1.19,
   // #155)
   background: 4096,

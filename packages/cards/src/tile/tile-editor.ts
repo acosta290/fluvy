@@ -34,6 +34,7 @@ import {
   sinceChoices,
   sinceField,
   sliderFields,
+  steps,
   switches,
   thresholdsList,
   tintField,
@@ -62,6 +63,7 @@ export const keys = configKeys<TileCardConfig>()([
   'switch_style',
   'show_action',
   'slider',
+  'show_stepper',
   'quick_actions',
   'readouts',
   'line_readouts',
@@ -80,6 +82,7 @@ export const defaults: EditorDefaults = () => ({
   switch_style: 'toggle',
   show_action: false,
   slider: false,
+  show_stepper: false,
   line_readouts: 'first',
   readouts_layout: 'line',
   since: '',
@@ -185,10 +188,11 @@ export function getConfigForm(): LovelaceConfigForm {
       showsSection(
         // a climate or a humidifier says what it is doing and what it is set to, where it said its mode; a compact
         // tile is its own slider, with rounds at its end (1.27, Discussion #262; the rows editor takes the list out
-        // of the form)
+        // of the form); a number has its − and + (#297)
         fieldRow(
           onlyWhen(({ entity }) => acts(entity), showActionField()),
           onlyWhen(compactRuled, boolField('slider')),
+          onlyWhen(({ entity }) => steps(entity), boolField('show_stepper')),
         ),
         sinceField(),
         { name: 'quick_actions', selector: { object: {} } },

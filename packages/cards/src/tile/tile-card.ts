@@ -54,6 +54,7 @@ import { FontsSettled } from '../shared/fonts.js';
 import { statusToneOf, washesAtRest, type LightColours, type Tint } from '../shared/colour.js';
 import { NAME_LINE, twoLines, type NameLines } from '../shared/heights.js';
 import { NAME_MIN } from '../shared/row-end.js';
+import { numberControls, numbersLanding } from '../shared/number.js';
 import { readoutName } from '../shared/readouts.js';
 import type { RoundSpec } from '../shared/rounds.js';
 import { shorterForms } from '../shared/secondary.js';
@@ -150,6 +151,12 @@ export interface TileItem extends ThresholdsConfig {
    * without its list.
    */
   quick_actions?: string | RoundSpec | ReadonlyArray<string | RoundSpec>;
+  /**
+   * A number's or a helper's − and + on its tile (1.27, #297), as a row's on the Entities card: its figure between
+   * them where the tile holds it, each step the entity's own, sent once the taps stop — a large tile's at its head's
+   * end, a compact one's at its row's, a mini one's in its circle's place. Its own, else the group's, else not.
+   */
+  show_stepper?: boolean;
   tap_action?: ActionConfig;
   hold_action?: ActionConfig;
   double_tap_action?: ActionConfig;
@@ -522,6 +529,16 @@ export class FluvyTileCard extends Card<TileCardConfig> {
       ],
       this.hass,
     );
+  }
+
+  /** Whether a tile of the card is asked for its number's − and + (`show_stepper`, #297). */
+  protected asksStepper(): boolean {
+    return !this.headControl && this.config?.show_stepper === true;
+  }
+
+  /** A card asked for them draws its first frame once the numbers' controls are here, never without them first. */
+  protected override wearing(): Promise<void> | undefined {
+    return super.wearing() ?? (this.asksStepper() ? numbersLanding() : undefined);
   }
 
   /**
@@ -954,7 +971,30 @@ export class FluvyTileCard extends Card<TileCardConfig> {
       !this.headControl &&
       plates !== null &&
       (item.switch_style ?? this.config?.switch_style) === 'rocker';
-    const level = rocker ? null : this.level(view, lit);
+    const reported = rocker ? null : this.level(view, lit);
+    // a number asked for its − and + (`show_stepper`, #297: its own say, else its card's) draws them from the numbers'
+    // chunk in the form the tile holds (`tileStepper`); its level is then the one they stepped to, on its line and its
+    // ruler, until the number reports it
+    const steps =
+      !this.headControl &&
+      NUMBERS.has(view.domain) &&
+      (item.show_stepper ?? this.config?.show_stepper)
+        ? numberControls(this)?.tileStepper(
+            this,
+            this.controlHost,
+            this.ruler,
+            view,
+            label,
+            reported,
+            {
+              size,
+              width: Math.floor(this.tileWidth()),
+              words: this.wordsRoom(size, { inside }),
+              keeps: (text) => this.nameKeeps(text),
+            },
+          )
+        : null;
+    const level = steps?.level ?? reported;
     // a number's line (the Slider's tile's) gives way from its words, never its figure: where it does not hold whole,
     // the figure alone
     const figure = level && !words && this.keepsFigure(view) ? level.text : undefined;
@@ -1021,15 +1061,17 @@ export class FluvyTileCard extends Card<TileCardConfig> {
       // asked to be its own slider where its entity is set to a level, or for rounds at its end (`slider`,
       // `quick_actions`, Discussion #262), a compact tile draws them from their chunk (`line.ts`): the first tile that
       // asks fetches it, and draws again as it lands
-      const slides = (item.slider ?? this.config?.slider) && level;
+      const slides = (item.slider ?? this.config?.slider) && reported;
       const asks = size === 'compact' && Boolean(slides || item.quick_actions);
       if (asks && !lineChunk.settled) void lineChunk.fetch().then(() => this.requestUpdate());
+      // what its − and + take of its row, its rounds after them
+      const stepped = steps?.taken ?? 0;
       // its rounds stand in what its words leave beside its name, never by what its line says (a blind's stop never
       // comes and goes as it travels)
       const more = asks
         ? lineModule?.lineOf(this, this.controlHost, item, view, slides || null, {
             width: Math.floor(this.tileWidth()),
-            words: this.wordsRoom(size, { inside, plated }),
+            words: this.wordsRoom(size, { inside, plated }) - stepped,
             name: this.nameKeeps(name),
             inside,
             on,
@@ -1040,13 +1082,22 @@ export class FluvyTileCard extends Card<TileCardConfig> {
             hold: holdNow,
           })
         : undefined;
-      // its line says its level as the finger has it, and while it is awake (a paused player's volume)
+      // its line says its level as the finger has it, and while it is awake (a paused player's volume); a number's
+      // whose figure stands between its − and + says its room, as a large tile's does with its reading in its head
       const said =
         told?.line ??
-        this.tileLine(item, view, lit || more?.says === true, more?.level ?? level, false, true);
+        this.tileLine(
+          item,
+          view,
+          lit || more?.says === true,
+          more?.level ?? level,
+          steps?.full === true,
+          true,
+        );
       const own = banded(said);
-      // a slider's line keeps its figure where the whole does not hold, its state giving way; its rounds take their room
-      const taken = more?.taken ?? 0;
+      // a slider's line keeps its figure where the whole does not hold, its state giving way; its rounds and its −
+      // and + take their room
+      const taken = (more?.taken ?? 0) + stepped;
       const fit: LineFit = {
         dash: !usable,
         inside,
@@ -1070,7 +1121,9 @@ export class FluvyTileCard extends Card<TileCardConfig> {
           ? readings
           : readings.slice(0, 1);
       const line = this.fitState(
-        [own, ...(usable ? joined.filter(({ ok }) => ok).map(onLine) : [])].join(' · '),
+        [own, ...(usable ? joined.filter(({ ok }) => ok).map(onLine) : [])]
+          .filter(Boolean)
+          .join(' · '),
         size,
         view,
         { ...fit, ends: taken + (ends?.width ?? 0) },
@@ -1082,14 +1135,14 @@ export class FluvyTileCard extends Card<TileCardConfig> {
         data-surface=${surface}
         data-unavailable=${quiet ? 'quiet' : nothing}
       >
-        ${more?.band ?? nothing}${circle(false)}
+        ${more?.band ?? nothing}${steps?.lead ?? circle(false)}
         <div class="fv-tile__text">
           <h3 class="fv-tile__name">${name}</h3>
           <p class="fv-tile__state" data-name=${words ? '' : nothing}>${line}</p>
         </div>
         ${ends?.count ? html`<div class="fv-tile__end">${readings.slice(0, ends.count).map((reading) => cell(reading))}</div>` : nothing}
         ${more?.rounds ?? nothing} ${plated ? this.plate(view, lit, tone, label, usable) : nothing}
-        ${tapNow || holdNow ? pressCover(label, tapNow, holdNow) : nothing}
+        ${steps?.end ?? nothing} ${tapNow || holdNow ? pressCover(label, tapNow, holdNow) : nothing}
       </article>`;
     }
 
@@ -1111,7 +1164,10 @@ export class FluvyTileCard extends Card<TileCardConfig> {
         : sensorLike && item.entity && !level
           ? valueParts(this.hass, view)
           : null;
-    const valueInHead = parts !== null && holds(`${parts.value} ${parts.unit}`.trim());
+    // a number's figure between its − and + is its reading in its head; its halves alone leave it to its line
+    const valueInHead = steps
+      ? steps.full
+      : parts !== null && holds(`${parts.value} ${parts.unit}`.trim());
     // a card built on the tile may end its head otherwise (the Slider card's control); else the tile's switch, apart
     // where the tile is asked to show it (`show_switch`) and holds it beside its circle (a rocker's plate down to 84)
     // — else its circle is the switch
@@ -1119,7 +1175,7 @@ export class FluvyTileCard extends Card<TileCardConfig> {
     const switches = control === undefined && canToggle;
     const switchApart =
       switches && shows === true && inner >= (rocker ? HEAD_LEAD + PLATE : HEAD_ROOM);
-    const lead = circle(usable && switches && !switchApart);
+    const lead = steps?.lead ?? circle(usable && switches && !switchApart);
     const line = banded(told?.line ?? this.tileLine(item, view, lit, level, valueInHead));
     // its level's figure in the switch's place (`show_switch: value`): the one its line ends in ("On · 70 %") goes up
     // to the head's end, as a sensor's reading stands there, and the line keeps the state alone — where the scale's
@@ -1132,8 +1188,9 @@ export class FluvyTileCard extends Card<TileCardConfig> {
       holds(`${scaleText(this.hass, level.scale, level.scale.max)} ${level.scale.unit}`.trim())
         ? level
         : null;
-    const trailing =
-      control !== undefined
+    const trailing = steps
+      ? steps.end
+      : control !== undefined
         ? control
         : switchApart
           ? rocker

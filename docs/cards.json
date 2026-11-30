@@ -136,6 +136,13 @@
           "default": false
         },
         {
+          "key": "show_stepper",
+          "label": "Show the − and + buttons",
+          "does": "Gives a number its − and + on the tile, its value between them where the tile holds it: each step is the entity’s own, sent once the taps stop.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "since",
           "label": "Last change from",
           "does": "Where the time of the last change is read from, in place of Home Assistant’s own.",
@@ -853,6 +860,13 @@
           "default": false
         },
         {
+          "key": "show_stepper",
+          "label": "Show the − and + buttons",
+          "does": "Gives each number its − and + on its tile, its value between them where the tile holds it; a tile may say otherwise.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "readouts_layout",
           "label": "Readouts layout",
           "does": "Where a compact tile’s readouts stand: on its line, or as columns at its end.",
@@ -1173,6 +1187,17 @@
               "key": "slider",
               "label": "Slider",
               "does": "Makes the compact tile its own slider, or not, whatever the card says.",
+              "helper": "Empty: the card’s",
+              "type": "choice",
+              "values": {
+                "true": "On",
+                "false": "Off"
+              }
+            },
+            {
+              "key": "show_stepper",
+              "label": "Show the − and + buttons",
+              "does": "Gives the number its − and + on its tile, or not, whatever the card says.",
               "helper": "Empty: the card’s",
               "type": "choice",
               "values": {

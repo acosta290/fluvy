@@ -49,6 +49,7 @@ import {
   sinceChoices,
   sinceField,
   sliderFields,
+  steps,
   switches,
   switchStyleField,
   textField,
@@ -101,6 +102,7 @@ export const keys = configKeys<TilesCardConfig>()([
   'switch_style',
   'show_action',
   'slider',
+  'show_stepper',
   'line_readouts',
   'readouts_layout',
   'tiles',
@@ -195,6 +197,8 @@ const TILE_FIELDS = [
   showActionField({ item: true }),
   // a compact tile its own slider, and rounds at its end (1.27, Discussion #262)
   itemToggleField('slider'),
+  // a number's − and + (#297)
+  itemToggleField('show_stepper'),
   roundsField(),
   // a small tile's tap toggles what toggles, a large one's opens; its circle may be its switch
   actionFields({ icon: true, tap: null, iconTap: null }),
@@ -231,6 +235,7 @@ const TILES: RowsListSpec = {
     'switch_style',
     'show_action',
     'slider',
+    'show_stepper',
     'quick_actions',
     'tap_action',
     'hold_action',
@@ -241,8 +246,9 @@ const TILES: RowsListSpec = {
   ],
   schema: TILE_FIELDS,
   // a tile's own switch where it has one, of an entity that switches: a large tile's, with its style while it
-  // shows; a compact tile's style, its rocker at its row's end; what it is doing, a climate's or a humidifier's; and
-  // a compact tile's rounds, and its slider where its entity is set to a level and it has no rocker
+  // shows; a compact tile's style, its rocker at its row's end; what it is doing, a climate's or a humidifier's; a
+  // compact tile's rounds, and its slider where its entity is set to a level and it has no rocker; and its − and +, a
+  // number's
   schemaOf: (item, card, hass) => {
     const size = card?.['size'];
     const entity = item['entity'];
@@ -259,6 +265,7 @@ const TILES: RowsListSpec = {
             : ['switch_style']),
       ...(acts(entity) ? [] : ['show_action']),
       ...(compact && !rocker && slides(entity, hass) ? [] : ['slider']),
+      ...(steps(entity) ? [] : ['show_stepper']),
       ...(compact ? [] : ['quick_actions']),
     ]);
   },
@@ -307,6 +314,10 @@ export const lists: readonly RowsListSpec[] = [
 const holdsLevel = (data: Readonly<Record<string, unknown>>, hass?: HomeAssistant): boolean =>
   idsOf(listed(data, 'tiles', 'entities')).some((id) => slides(id, hass));
 
+/** Whether a group's tiles name a number: what its `show_stepper` acts on. */
+const holdsNumber = (data: Readonly<Record<string, unknown>>): boolean =>
+  idsOf(listed(data, 'tiles', 'entities')).some(steps);
+
 /** A tile's `since` offers the house's timestamp sensors. */
 export const choices: EditorChoices = sinceChoices;
 
@@ -319,6 +330,7 @@ export const defaults: EditorDefaults = (config) => ({
   switch_style: 'toggle',
   show_action: false,
   slider: false,
+  show_stepper: false,
   line_readouts: 'first',
   readouts_layout: 'line',
   tint: 'on',
@@ -346,13 +358,15 @@ export function getConfigForm(): LovelaceConfigForm {
             holdsSwitch('tiles', 'entities')(data),
         ),
         // its thermostats say what they are doing and what they are set to, where they said their mode; its compact
-        // tiles are their own sliders, where one is set to a level (1.27, Discussion #262)
+        // tiles are their own sliders, where one is set to a level (1.27, Discussion #262); its numbers have their −
+        // and + (#297)
         fieldRow(
           onlyWhen(holdsActing('tiles', 'entities'), showActionField()),
           onlyWhen(
             (data, hass) => data['size'] === 'compact' && holdsLevel(data, hass),
             boolField('slider'),
           ),
+          onlyWhen(holdsNumber, boolField('show_stepper')),
         ),
         // its tiles' readouts: at a compact tile's end, and on a small one's line the first, or every one, where a
         // tile has two or more

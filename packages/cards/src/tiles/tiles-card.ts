@@ -36,9 +36,10 @@ import { withMembers } from '../shared/light.js';
 
 /**
  * The group's options are a tile's (its size, its tint, its lights' colours, how its tiles' readouts stand, whether
- * they are their own sliders), but where a tile's last change is read from (`since`), its readouts, its thresholds
- * and the rounds at its end (`quick_actions`) are each tile's own: the group has none. Its tiles may stand in groups,
- * each under a quiet label (`Grouped`, #189): its own sections, or the house's rooms or floors.
+ * they are their own sliders, whether its numbers have their − and +), but where a tile's last change is read from
+ * (`since`), its readouts, its thresholds and the rounds at its end (`quick_actions`) are each tile's own: the group
+ * has none. Its tiles may stand in groups, each under a quiet label (`Grouped`, #189): its own sections, or the
+ * house's rooms or floors.
  */
 export interface TilesCardConfig
   extends
@@ -197,6 +198,11 @@ export class FluvyTilesCard extends FluvyTileCard {
   /** A tile that says it is quiet out of reach is drawn so from the group's first frame. */
   protected override asksQuiet(): boolean {
     return super.asksQuiet() || this.items().some((item) => item.unavailable === 'quiet');
+  }
+
+  /** A tile that asks for its number's − and + has them from the group's first frame. */
+  protected override asksStepper(): boolean {
+    return super.asksStepper() || this.items().some((item) => item.show_stepper === true);
   }
 
   /** The tiles' entities (a light group's members too), their readouts, and what their last change is read from. */

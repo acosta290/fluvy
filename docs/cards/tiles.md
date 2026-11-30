@@ -77,6 +77,7 @@ hide_empty: false
 | `switch_style` | `toggle` | Draws the switch as a toggle, or as a wall rocker that only switches. `toggle` · `rocker` (Wall rocker). |
 | `show_action` | `false` | Says on its line what a climate is doing and what it is set to. |
 | `slider` | `false` | Makes the compact tiles their own sliders, a drag along each setting its level; a tile may say otherwise. |
+| `show_stepper` | `false` | Gives each number its − and + on its tile, its value between them where the tile holds it; a tile may say otherwise. |
 | `readouts_layout` | `line` | Where a compact tile’s readouts stand: on its line, or as columns at its end. `line` (On the line) · `end` (Columns at the end). |
 | `line_readouts` | `first` | How many readouts the tile’s line says: the first, or every one that can be read. `first` (The first) · `all`. |
 | `empty_text` |  | What the card says while it has nothing to show. |
@@ -131,6 +132,7 @@ An item is an entity id, or a map with `entity` and any of these fields. Between
 | `switch_style` | Draws the tile’s switch as a toggle, or as a wall rocker. `toggle` · `rocker` (Wall rocker). |
 | `show_action` | Says what a climate is doing on the tile’s line. `true` (On) · `false` (Off). |
 | `slider` | Makes the compact tile its own slider, or not, whatever the card says. `true` (On) · `false` (Off). |
+| `show_stepper` | Gives the number its − and + on its tile, or not, whatever the card says. `true` (On) · `false` (Off). |
 | `quick_actions` | Small rounds at the compact tile’s end, as many as its width holds: `controls`, its entity’s own, or entities with their own icon, colour and actions, as the Tile card’s. |
 | **Interactions** |  |
 | `tap_action` | What a tap on the item does. |
@@ -172,6 +174,29 @@ tiles:
   next, a robot's start and dock. An entity runs what it stands for: a scene, a script, a select's next option; each
   takes its own name, icon, colour and actions, as a room's quick actions do.
 - The Tile card (`size: compact`) and the Template card take the same keys; a Room card's tiles take `slider`.
+
+### Numbers you can step
+
+A number or a helper takes its − and + on its tile, as a row of the Entities card does:
+
+```yaml
+type: custom:fluvy-tiles-card
+columns: 1
+show_stepper: true # every number of the group; a tile may say show_stepper: false
+tiles:
+  - input_number.heating_comfort
+  - input_number.heating_eco
+  - number.dishwasher_start_delay
+```
+
+- Each step is the entity's own, shown at once and sent once the taps stop; a half held down repeats, and out of reach
+  both are disabled. The tile's own tap, its hold and its height stay as they were.
+- One a row, the value stands between − and +, every tile's pill one width; where the row is too narrow for a long
+  name beside it, the circle gives its room to the name. Narrower still, the halves stand alone and the value stays on
+  the tile's line; two compact tiles a row on a phone hold no control beside a name, and stay as they were.
+- A large tile ends its head with them, where a light's switch stands, and keeps its slider; a mini tile draws them in
+  its circle's place. The Tile card takes the same key, and a tile that is its own slider (`slider: true`) keeps both:
+  a drag for the long way, the keys for the last step.
 
 <details>
 <summary>Older names the card still reads</summary>

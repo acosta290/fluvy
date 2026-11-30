@@ -701,11 +701,15 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'Ends each row in a round that opens its details, before the row’s own rounds.',
   'tiles.name_lines':
     'Lets each tile’s name take two lines where one would cut it, every tile a line taller.',
+  'tiles.show_stepper':
+    'Gives each number its − and + on its tile, its value between them where the tile holds it; a tile may say otherwise.',
   'tiles.size': 'The tiles’ size.',
   'tiles.slider':
     'Makes the compact tiles their own sliders, a drag along each setting its level; a tile may say otherwise.',
   'tile.name_lines':
     'Lets the tile’s name take two lines where one would cut it, the tile a line taller.',
+  'tile.show_stepper':
+    'Gives a number its − and + on the tile, its value between them where the tile holds it: each step is the entity’s own, sent once the taps stop.',
   'todo.entity': 'The to-do list the card shows.',
   'timer.entity': 'The timer the card shows and controls.',
   'updates.entities': 'The update entities the card lists; left out, every one of the house.',
@@ -1020,6 +1024,7 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   '[].severity': 'How grave the alert is: critical, a warning, or information.',
   '[].show': 'When the item is drawn.',
   '[].show_action': 'Says what a climate is doing on the tile’s line.',
+  '[].show_stepper': 'Gives the number its − and + on its tile, or not, whatever the card says.',
   '[].show_switch': 'Shows the tile’s switch, hides it, or shows its level in its place.',
   '[].show_when': 'A condition under which the row shows.',
   '[].since': 'Where the time of the last change is read from.',
