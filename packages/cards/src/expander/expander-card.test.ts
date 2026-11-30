@@ -3,7 +3,13 @@ import type { HassEntity, HomeAssistant, LovelaceCardConfig } from '@fluvy/core'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expanderHeight } from '../expander-family.js';
 import { familiesDefined } from '../index.js';
-import { cardForm, drawEditor, nextConfig, shownNames } from '../shared/fixtures/editor.js';
+import {
+  cardForm,
+  drawEditor,
+  nextConfig,
+  shownFields,
+  shownNames,
+} from '../shared/fixtures/editor.js';
 import { stylesOf } from '../shared/fixtures/styles.js';
 import type { FormHelper } from '../shared/rows-editor.js';
 import type { FluvyExpanderCard } from './expander-card.js';
@@ -1424,9 +1430,7 @@ describe('the editor without Home Assistant’s stack editor', () => {
   it('says Never where its condition asks nothing, and asks for the entity it reads', async () => {
     const never = await drawEditor(await element.getConfigElement(), { type: TYPE });
     const field = (editor: typeof never, name: string) =>
-      cardForm(editor)
-        .schema.flatMap((item) => item.schema ?? [item])
-        .find((item) => item.name === name);
+      shownFields(cardForm(editor).schema).find((item) => item.name === name);
     const choices = (
       field(never, 'open_when')?.selector as {
         select: { options: readonly { value: string; label: string }[] };

@@ -134,22 +134,26 @@ cards:
 | --- | --- | --- |
 | `title` |  | A head over its cards with this title; without one, the cards stand alone. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `direction` | `column` | Stands its cards one under another, or side by side while the width holds them. `column` (One under another) · `row` (Side by side). |
 | `keep_cards` | `false` | Leaves each card its own surface, joined to the next with no gap; off, they stand on the stack’s one surface. |
+| `cards` |  | The cards it joins into one block, in their order: any card, Fluvy’s or not. |
+| **Head** |  |  |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| **What it shows** |  |  |
 | `weights` |  | Each card’s share of a row’s width, in their order ("2 1" makes the first twice as wide); equal where left out. |
 | `wrap` | `148` | The least width a card keeps in a row, in pixels; narrower, the cards stand one under another. 0 to 1000. |
 | `divider` | `false` | Draws a hairline between its cards: across a column, down a row. |
 | `gap` | `16` | The room between its cards, in pixels; the hairline stands in its middle. 0 to 64, in steps of 4. |
-| `cards` |  | The cards it joins into one block, in their order: any card, Fluvy’s or not. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

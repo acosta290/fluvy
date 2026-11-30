@@ -12,6 +12,7 @@ import { configKeys } from '../shared/config.js';
 import {
   accentField,
   actionFields,
+  appearanceSection,
   boolField,
   byName,
   cardWhenField,
@@ -30,6 +31,8 @@ import {
   pickFields,
   selectField,
   headFields,
+  headSection,
+  showsSection,
   textField,
 } from '../shared/form.js';
 import {
@@ -185,40 +188,47 @@ export function getConfigForm(): LovelaceConfigForm {
     schema: [
       // cards for a head take the place of its circle, its line and its button: what is theirs leaves the form
       fieldRow(textField('title'), onlyWhen(worded, iconField())),
-      onlyWhen(worded, ownTextField('subtitle')),
-      onlyWhen(worded, entitiesField('entities')),
-      // the count needs something to count
-      onlyWhen(
-        (data) => worded(data) && listed(data, 'entities').length > 0,
-        boolField('show_summary'),
-      ),
       fieldRow(choices('style', STYLES, STYLE_WORDS), selectField('columns', ['1', '2', '3', '4'])),
-      numberField('gap', 0, 64, 4),
-      onlyWhen(worded, headFields()),
-      fieldRow(
-        boolField('show_chevron'),
-        onlyWhen(chevroned, choices('chevron_position', POSITIONS, POSITION_WORDS)),
+      headSection(
+        onlyWhen(worded, headFields()),
+        onlyWhen(worded, ownTextField('subtitle')),
+        onlyWhen(worded, entitiesField('entities')),
+        // the count needs something to count
+        onlyWhen(
+          (data) => worded(data) && listed(data, 'entities').length > 0,
+          boolField('show_summary'),
+        ),
+        fieldRow(
+          boolField('show_chevron'),
+          onlyWhen(chevroned, choices('chevron_position', POSITIONS, POSITION_WORDS)),
+        ),
+        onlyWhen(chevroned, choices('chevron_size', SIZES, SIZE_WORDS)),
       ),
-      onlyWhen(chevroned, choices('chevron_size', SIZES, SIZE_WORDS)),
-      fieldRow(boolField('expanded'), choices('remember', REMEMBER, REMEMBER_WORDS)),
-      cardWhenField('open_when'),
-      numberField('close_after', 0, 1440),
-      textField('id'),
+      // its cards: the room between them, whether they show at first and what opens and folds them
+      showsSection(
+        numberField('gap', 0, 64, 4),
+        fieldRow(boolField('expanded'), choices('remember', REMEMBER, REMEMBER_WORDS)),
+        cardWhenField('open_when'),
+        numberField('close_after', 0, 1440),
+        textField('id'),
+      ),
       // the card's colour is its circle's and, inside it, that of Fluvy's cards that name none; a tone and the
       // circle's own colour are the circle's alone
-      ...(colours
-        ? [
-            {
-              ...colours,
-              schema: (colours.schema ?? []).map((field) =>
-                field.name === 'tone' ? onlyWhen(worded, field) : field,
-              ),
-            },
-          ]
-        : []),
-      onlyWhen(worded, accentField('icon_color', { item: 'card' })),
-      // a wash, an opacity and a border are a surface's: without one there is nothing to wear them
-      ...surface.map((field) => onlyWhen(onSurface, field)),
+      appearanceSection(
+        ...(colours
+          ? [
+              {
+                ...colours,
+                schema: (colours.schema ?? []).map((field) =>
+                  field.name === 'tone' ? onlyWhen(worded, field) : field,
+                ),
+              },
+            ]
+          : []),
+        onlyWhen(worded, accentField('icon_color', { item: 'card' })),
+        // a wash, an opacity and a border are a surface's: without one there is nothing to wear them
+        ...surface.map((field) => onlyWhen(onSurface, field)),
+      ),
       onlyWhen(worded, actionFields()),
       // the code view of its cards: what edits them where Home Assistant's stack editor is not to be had
       ...LISTS.map((name) => ({ name, selector: { object: {} } })),

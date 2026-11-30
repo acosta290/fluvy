@@ -45,13 +45,13 @@ aspect_ratio: '16:9'
 # height:
 scale: 1
 refresh: 0
-look: page
-sandbox: standard
-allow_open_top_navigation: false
-allow: fullscreen
 show_open: true
 show_fullscreen: true
 show_reload: false
+sandbox: standard
+allow_open_top_navigation: false
+allow: fullscreen
+look: page
 # tone:
 # color:
 # card_color:
@@ -81,26 +81,32 @@ show_reload: false
 | `variant` | `plate` | The card’s layout. `plate` (Head and page) · `frame` (Page in a frame) · `bare` (Page alone). |
 | `title` |  | The title over the page. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
+| **Head** |  |  |
 | `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| **What it shows** |  |  |
 | `aspect_ratio` | `16:9` | The page’s shape inside the card. `16:9` · `4:3` · `3:2` · `1:1` · `2:1` · `21:9` · `fill`, or your own. |
 | `height` |  | The page’s height in pixels: it wins over the shape. 68 to 2000, in steps of 4. |
 | `scale` | `1` | How large the page is drawn inside the card, as a factor. 0.5 to 1, in steps of 0.05. |
 | `refresh` | `0` | Loads the page again every this many minutes; 0 never does. 0 to 1440. |
-| `look` | `page` | Shows the page as it is, inverted to dark, or following the card’s mode. `page` (The page’s own) · `dark` · `auto`. |
-| `sandbox` | `standard` | How much the embedded page is allowed to do. `standard` · `strict` · `off`. |
-| `allow_open_top_navigation` | `false` | Lets a link in the page send the whole browser tab elsewhere. |
-| `allow` | `fullscreen` | What the embedded page is allowed, as an iframe’s permissions policy (fullscreen by default). |
 | `show_open` | `true` | Shows the button that opens the page in a new tab. |
 | `show_fullscreen` | `true` | Shows the button that opens it full screen. |
 | `show_reload` | `false` | Shows the button that loads the page again. |
+| **Sandbox** |  |  |
+| `sandbox` | `standard` | How much the embedded page is allowed to do. `standard` · `strict` · `off`. |
+| `allow_open_top_navigation` | `false` | Lets a link in the page send the whole browser tab elsewhere. |
+| `allow` | `fullscreen` | What the embedded page is allowed, as an iframe’s permissions policy (fullscreen by default). |
+| **Appearance** |  |  |
+| `look` | `page` | Shows the page as it is, inverted to dark, or following the card’s mode. `page` (The page’s own) · `dark` · `auto`. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

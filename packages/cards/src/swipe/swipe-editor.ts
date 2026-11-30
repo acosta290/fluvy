@@ -17,6 +17,7 @@ import type { BaseKey } from '../shared/base.js';
 import { configKeys } from '../shared/config.js';
 import {
   accentField,
+  appearanceSection,
   boolField,
   cardSurfaceFields,
   choiceField,
@@ -28,7 +29,9 @@ import {
   listed,
   numberField,
   onlyWhen,
+  sectionField,
   selectField,
+  showsSection,
   textField,
 } from '../shared/form.js';
 import type { EditorDefaults } from '../shared/rows-editor.js';
@@ -164,36 +167,44 @@ export function getConfigForm(): LovelaceConfigForm {
         choices('style', STYLES, STYLE_WORDS),
         onlyWhen(pages, selectField('columns', ['1', '2', '3', '4'])),
       ),
-      onlyWhen(pages, fieldRow(numberField('gap', 0, 40, 4), numberField('start', 1))),
-      onlyWhen(pages, fieldRow(boolField('show_indicators'), boolField('loop'))),
-      onlyWhen(
-        pages,
-        fieldRow(
-          onlyWhen(marked, choices('indicators', INDICATORS, INDICATOR_WORDS)),
-          boolField('auto_height'),
+      // its marks, and its header: its pages' words drawn over them or under them, or a card of the person's in its
+      // code field
+      showsSection(
+        onlyWhen(
+          pages,
+          fieldRow(
+            boolField('show_indicators'),
+            onlyWhen(marked, choices('indicators', INDICATORS, INDICATOR_WORDS)),
+          ),
         ),
+        fieldRow(
+          onlyWhen((data) => pages(data) && !carded(data), choices('header', HEADS, HEADER_WORDS)),
+          onlyWhen(headed, choices('header_position', POSITIONS, POSITION_WORDS)),
+        ),
+        onlyWhen(carded, { name: 'header', selector: { object: {} } }),
+        onlyWhen(drawn, boolField('header_names')),
       ),
-      // its header: its pages' words drawn over them or under them, or a card of the person's in its code field
-      fieldRow(
-        onlyWhen((data) => pages(data) && !carded(data), choices('header', HEADS, HEADER_WORDS)),
-        onlyWhen(headed, choices('header_position', POSITIONS, POSITION_WORDS)),
-      ),
-      onlyWhen(carded, { name: 'header', selector: { object: {} } }),
-      onlyWhen(drawn, boolField('header_names')),
+      // how its pages turn
       onlyWhen(
         pages,
-        fieldRow(choices('remember', REMEMBER, REMEMBER_WORDS), {
-          ...numberField('autoplay', 0, 3600),
-          helper: 'swipe.editor.autoplay_helper',
-        }),
+        sectionField('swipe.pages', [
+          fieldRow(numberField('start', 1), boolField('loop')),
+          fieldRow(numberField('gap', 0, 40, 4), boolField('auto_height')),
+          fieldRow(choices('remember', REMEMBER, REMEMBER_WORDS), {
+            ...numberField('autoplay', 0, 3600),
+            helper: 'swipe.editor.autoplay_helper',
+          }),
+        ]),
       ),
-      // its colour is the lit mark's and that of Fluvy's cards it holds that name none
-      fieldRow(
-        accentField('color'),
-        onlyWhen(onSurface, accentField('card_color', { none: true })),
+      // its colour is the lit mark's and that of Fluvy's cards it holds that name none; an opacity, a border and a
+      // blur are a surface's: without one there is nothing to wear them
+      appearanceSection(
+        fieldRow(
+          accentField('color'),
+          onlyWhen(onSurface, accentField('card_color', { none: true })),
+        ),
+        ...cardSurfaceFields().map((field) => onlyWhen(onSurface, field)),
       ),
-      // an opacity, a border and a blur are a surface's: without one there is nothing to wear them
-      ...cardSurfaceFields().map((field) => onlyWhen(onSurface, field)),
       // the code view of its cards: what edits them where Home Assistant's stack editor is not to be had
       { name: 'cards', selector: { object: {} } },
     ],

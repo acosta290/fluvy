@@ -23296,27 +23296,6 @@
           "type": "icon"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
-          "type": "text"
-        },
-        {
-          "key": "entities",
-          "label": "Entities",
-          "does": "The entities the head’s line counts (\"2 of 5 on\").",
-          "helper": "Counted on the line under the title: 2 of 5 on",
-          "type": "entities"
-        },
-        {
-          "key": "show_summary",
-          "label": "Count the entities on its line",
-          "does": "Counts the entities on the line under the title (\"2 of 5 on\").",
-          "type": "boolean",
-          "default": true
-        },
-        {
           "key": "style",
           "label": "Style",
           "does": "Draws the card on its own surface, or plain on the page.",
@@ -23341,14 +23320,6 @@
           }
         },
         {
-          "key": "gap",
-          "label": "Room between cards (px)",
-          "does": "The room between the cards it holds, in pixels.",
-          "type": "number",
-          "default": 40,
-          "range": "0 to 64, in steps of 4"
-        },
-        {
           "key": "show_icon",
           "label": "Show the icon",
           "does": "Shows the icon, hides it, or lets the card decide.",
@@ -23371,6 +23342,27 @@
             "1": "1",
             "2": "2"
           }
+        },
+        {
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
+          "type": "text"
+        },
+        {
+          "key": "entities",
+          "label": "Entities",
+          "does": "The entities the head’s line counts (\"2 of 5 on\").",
+          "helper": "Counted on the line under the title: 2 of 5 on",
+          "type": "entities"
+        },
+        {
+          "key": "show_summary",
+          "label": "Count the entities on its line",
+          "does": "Counts the entities on the line under the title (\"2 of 5 on\").",
+          "type": "boolean",
+          "default": true
         },
         {
           "key": "show_chevron",
@@ -23401,6 +23393,14 @@
             "regular": "Regular",
             "large": "Large"
           }
+        },
+        {
+          "key": "gap",
+          "label": "Room between cards (px)",
+          "does": "The room between the cards it holds, in pixels.",
+          "type": "number",
+          "default": 40,
+          "range": "0 to 64, in steps of 4"
         },
         {
           "key": "expanded",
@@ -23676,34 +23676,11 @@
           }
         },
         {
-          "key": "gap",
-          "label": "Room between cards (px)",
-          "does": "The room between the cards it holds, in pixels.",
-          "type": "number",
-          "default": 40,
-          "range": "0 to 40, in steps of 4"
-        },
-        {
-          "key": "start",
-          "label": "Page shown first",
-          "does": "The page the card opens on, counted from 1.",
-          "type": "number",
-          "default": 1,
-          "range": "1 or more"
-        },
-        {
           "key": "show_indicators",
           "label": "Show the page marks",
           "does": "Shows the page marks under the cards, each a button to its page.",
           "type": "boolean",
           "default": true
-        },
-        {
-          "key": "loop",
-          "label": "Go round from the last page",
-          "does": "Goes round from the last page to the first, and back.",
-          "type": "boolean",
-          "default": false
         },
         {
           "key": "indicators",
@@ -23716,13 +23693,6 @@
             "icons": "Icons",
             "labels": "Names"
           }
-        },
-        {
-          "key": "auto_height",
-          "label": "As tall as the page in view",
-          "does": "Makes the card as tall as the page in view, following it as it turns and as it grows; off, as tall as its tallest page.",
-          "type": "boolean",
-          "default": false
         },
         {
           "key": "header",
@@ -23751,6 +23721,36 @@
           "key": "header_names",
           "label": "Show the name",
           "does": "Shows each page’s name beside its chip’s icon, or under its round.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "start",
+          "label": "Page shown first",
+          "does": "The page the card opens on, counted from 1.",
+          "type": "number",
+          "default": 1,
+          "range": "1 or more"
+        },
+        {
+          "key": "loop",
+          "label": "Go round from the last page",
+          "does": "Goes round from the last page to the first, and back.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "gap",
+          "label": "Room between cards (px)",
+          "does": "The room between the cards it holds, in pixels.",
+          "type": "number",
+          "default": 40,
+          "range": "0 to 40, in steps of 4"
+        },
+        {
+          "key": "auto_height",
+          "label": "As tall as the page in view",
+          "does": "Makes the card as tall as the page in view, following it as it turns and as it grows; off, as tall as its tallest page.",
           "type": "boolean",
           "default": false
         },
@@ -23950,11 +23950,22 @@
           "type": "icon"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
-          "type": "text"
+          "key": "direction",
+          "label": "Direction",
+          "does": "Stands its cards one under another, or side by side while the width holds them.",
+          "type": "choice",
+          "default": "column",
+          "values": {
+            "column": "One under another",
+            "row": "Side by side"
+          }
+        },
+        {
+          "key": "keep_cards",
+          "label": "Each card keeps its own surface",
+          "does": "Leaves each card its own surface, joined to the next with no gap; off, they stand on the stack’s one surface.",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "show_icon",
@@ -23981,22 +23992,11 @@
           }
         },
         {
-          "key": "direction",
-          "label": "Direction",
-          "does": "Stands its cards one under another, or side by side while the width holds them.",
-          "type": "choice",
-          "default": "column",
-          "values": {
-            "column": "One under another",
-            "row": "Side by side"
-          }
-        },
-        {
-          "key": "keep_cards",
-          "label": "Each card keeps its own surface",
-          "does": "Leaves each card its own surface, joined to the next with no gap; off, they stand on the stack’s one surface.",
-          "type": "boolean",
-          "default": false
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
+          "type": "text"
         },
         {
           "key": "weights",
@@ -24337,17 +24337,25 @@
           "range": "0 to 1440"
         },
         {
-          "key": "look",
-          "label": "Look",
-          "does": "Shows the page as it is, inverted to dark, or following the card’s mode.",
-          "helper": "Dark inverts the page, pictures too. Automatic follows the card",
-          "type": "choice",
-          "default": "page",
-          "values": {
-            "page": "The page’s own",
-            "dark": "Dark",
-            "auto": "Automatic"
-          }
+          "key": "show_open",
+          "label": "Show the open button",
+          "does": "Shows the button that opens the page in a new tab.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "show_fullscreen",
+          "label": "Show the full-screen button",
+          "does": "Shows the button that opens it full screen.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "show_reload",
+          "label": "Show the reload button",
+          "does": "Shows the button that loads the page again.",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "sandbox",
@@ -24377,25 +24385,17 @@
           "default": "fullscreen"
         },
         {
-          "key": "show_open",
-          "label": "Show the open button",
-          "does": "Shows the button that opens the page in a new tab.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "show_fullscreen",
-          "label": "Show the full-screen button",
-          "does": "Shows the button that opens it full screen.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "show_reload",
-          "label": "Show the reload button",
-          "does": "Shows the button that loads the page again.",
-          "type": "boolean",
-          "default": false
+          "key": "look",
+          "label": "Look",
+          "does": "Shows the page as it is, inverted to dark, or following the card’s mode.",
+          "helper": "Dark inverts the page, pictures too. Automatic follows the card",
+          "type": "choice",
+          "default": "page",
+          "values": {
+            "page": "The page’s own",
+            "dark": "Dark",
+            "auto": "Automatic"
+          }
         },
         {
           "key": "tone",

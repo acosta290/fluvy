@@ -61,6 +61,10 @@ The picture above, on the demo house: put your own entities in place of its.
 type: custom:fluvy-expander-card
 title: Garden
 icon: leaf
+style: card
+columns: 1
+show_icon: auto
+name_lines: 1
 # subtitle:
 entities:
   - light.ex_terrace
@@ -69,14 +73,10 @@ entities:
   - switch.ex_lawn
   - switch.ex_beds
 show_summary: true
-style: card
-columns: 1
-gap: 40
-show_icon: auto
-name_lines: 1
 show_chevron: true
 chevron_position: end
 chevron_size: regular
+gap: 40
 expanded: true
 remember: 'off'
 # open_when:
@@ -123,31 +123,36 @@ cards:
 | --- | --- | --- |
 | `title` |  | The title in the head. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
+| `style` | `card` | Draws the card on its own surface, or plain on the page. `card` (One card) · `plain`. |
+| `columns` | `1` | How many of its cards stand side by side. `1` · `2` · `3` · `4`. |
+| `head_cards` |  | Cards that stand in the head in place of its icon and title, and stay while it is folded. |
+| `cards` |  | The cards the Expander holds and shows while it is open: any card, Fluvy’s or not. |
+| **Head** |  |  |
 | `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `entities` |  | The entities the head’s line counts ("2 of 5 on"). A list of entities. |
 | `show_summary` | `true` | Counts the entities on the line under the title ("2 of 5 on"). |
-| `style` | `card` | Draws the card on its own surface, or plain on the page. `card` (One card) · `plain`. |
-| `columns` | `1` | How many of its cards stand side by side. `1` · `2` · `3` · `4`. |
-| `gap` | `40` | The room between the cards it holds, in pixels. 0 to 64, in steps of 4. |
 | `show_chevron` | `true` | Shows the chevron that opens and folds the card. |
 | `chevron_position` | `end` | Where the chevron that opens and folds it stands. `end` (At the end) · `start` (At the start) · `bottom` (At the foot). |
 | `chevron_size` | `regular` | How large the chevron is. `regular` · `large`. |
+| **What it shows** |  |  |
+| `gap` | `40` | The room between the cards it holds, in pixels. 0 to 64, in steps of 4. |
 | `expanded` | `false` | Opens the card as the page loads; off, it starts folded. |
 | `remember` | `device` | Where the way it was left open or folded is kept: this device, the person, or nowhere. `device` (On this device) · `user` (For each person) · `off`. |
 | `open_when` |  | A condition that opens the card by itself while it holds. |
 | `close_after` | `0` | Folds the card again by itself this many minutes after it was opened; 0 never does. 0 to 1440. |
 | `id` |  | A name other cards use to open, fold or toggle this one. |
+| **Appearance** |  |  |
 | `icon_color` |  | Paints the icon’s circle in a colour of its own. |
-| `head_cards` |  | Cards that stand in the head in place of its icon and title, and stay while it is folded. |
-| `cards` |  | The cards the Expander holds and shows while it is open: any card, Fluvy’s or not. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

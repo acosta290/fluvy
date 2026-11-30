@@ -5,17 +5,20 @@ import { ACTIONS_BASE, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js
 import { configKeys } from '../shared/config.js';
 import {
   actionFields,
+  appearanceSection,
   boolField,
   choiceField,
   colourFields,
   editorLabels,
   fieldRow,
   headFields,
+  headSection,
   iconField,
   listed,
   numberField,
   onlyWhen,
   ownTextField,
+  showsSection,
   textField,
 } from '../shared/form.js';
 import type { EditorDefaults } from '../shared/rows-editor.js';
@@ -90,8 +93,6 @@ export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
       fieldRow(textField('title'), onlyWhen(titled, iconField())),
-      onlyWhen(titled, ownTextField('subtitle')),
-      onlyWhen(titled, headFields()),
       fieldRow(
         choiceField(
           'direction',
@@ -99,28 +100,34 @@ export function getConfigForm(): LovelaceConfigForm {
         ),
         boolField('keep_cards'),
       ),
-      onlyWhen(
-        inRow,
-        fieldRow(
-          { ...textField('weights'), helper: 'stack.editor.weights_helper' },
-          { ...numberField('wrap', 0, 1000), helper: 'stack.editor.wrap_helper' },
+      onlyWhen(titled, headSection(headFields(), ownTextField('subtitle'))),
+      // how its cards stand
+      showsSection(
+        onlyWhen(
+          inRow,
+          fieldRow(
+            { ...textField('weights'), helper: 'stack.editor.weights_helper' },
+            { ...numberField('wrap', 0, 1000), helper: 'stack.editor.wrap_helper' },
+          ),
         ),
+        // a hairline and more room are between cards on one surface: joined, their own edges meet
+        onlyWhen(onSurface, fieldRow(boolField('divider'), numberField('gap', 0, 64, 4))),
       ),
-      // a hairline and more room are between cards on one surface: joined, their own edges meet
-      onlyWhen(onSurface, fieldRow(boolField('divider'), numberField('gap', 0, 64, 4))),
       // its colour is its circle's and that of Fluvy's cards it holds that name none; a tone is the circle's alone
-      ...(colours
-        ? [
-            {
-              ...colours,
-              schema: (colours.schema ?? []).map((field) =>
-                field.name === 'tone' ? onlyWhen(titled, field) : field,
-              ),
-            },
-          ]
-        : []),
-      // a wash, an opacity and a blur are a surface's: joined, the hairline is all the stack draws of its own
-      ...surface.map(ofSurface),
+      appearanceSection(
+        ...(colours
+          ? [
+              {
+                ...colours,
+                schema: (colours.schema ?? []).map((field) =>
+                  field.name === 'tone' ? onlyWhen(titled, field) : field,
+                ),
+              },
+            ]
+          : []),
+        // a wash, an opacity and a blur are a surface's: joined, the hairline is all the stack draws of its own
+        ...surface.map(ofSurface),
+      ),
       onlyWhen(titled, actionFields({ icon: true, many: true })),
       // the code view of its cards: what edits them where Home Assistant's stack editor is not to be had
       { name: 'cards', selector: { object: {} } },

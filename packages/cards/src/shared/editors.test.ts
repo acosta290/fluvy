@@ -443,6 +443,10 @@ const SECTIONED = new Set([
   'fluvy-hello-card',
   'fluvy-chips-card',
   'fluvy-heading-card',
+  'fluvy-expander-card',
+  'fluvy-swipe-card',
+  'fluvy-stack-card',
+  'fluvy-web-card',
 ]);
 
 /** An editor of more fields than this folds all but its identity. */

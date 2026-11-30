@@ -7,6 +7,7 @@ import {
   drawEditor,
   listTitles,
   nextConfig,
+  shownFields,
   shownNames,
 } from '../shared/fixtures/editor.js';
 import { visibleFields } from '../shared/form.js';
@@ -254,9 +255,9 @@ describe('its header in the editor (#291)', () => {
     const own = { cards: CARDS, header: { type: 'custom:fluvy-chips-card' } };
     expect(shown(own)).toEqual(expect.arrayContaining(['header', 'header_position']));
     expect(shown(own)).not.toContain('header_names');
-    const field = visibleFields(getConfigForm().schema as HaFormSchemaItem[], own)
-      .flatMap((one) => one.schema ?? [one])
-      .find((one) => one.name === 'header');
+    const field = shownFields(
+      visibleFields(getConfigForm().schema as HaFormSchemaItem[], own),
+    ).find((one) => one.name === 'header');
     expect(field?.selector).toEqual({ object: {} });
   });
 

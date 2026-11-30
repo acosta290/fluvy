@@ -737,5 +737,13 @@ export const sheet: SheetSpec = {
         },
       ],
     },
+    // the editor (1.27): its head, what it shows and how it folds, its look, its taps, then its cards
+    {
+      title: 'The editor · the garden',
+      // the "Edit card" dialog's width; Home Assistant's form, not a card of ours to measure
+      width: 560,
+      measure: false,
+      cards: [{ type: 'custom:pg-editor-card', card: garden({ close_after: 30 }) }],
+    },
   ],
 };

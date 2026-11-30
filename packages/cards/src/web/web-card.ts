@@ -24,6 +24,7 @@ import { toneOf } from '../shared/colour.js';
 import { configKeys, type AliasSpec } from '../shared/config.js';
 import {
   actionFields,
+  appearanceSection,
   boolField,
   colourFields,
   editorLabels,
@@ -33,8 +34,11 @@ import {
   numberField,
   onlyWhen,
   type OptionWord,
+  sectionField,
   selectField,
   headFields,
+  headSection,
+  showsSection,
   textField,
 } from '../shared/form.js';
 import { noLine } from '../shared/head-lines.js';
@@ -381,21 +385,30 @@ export class FluvyWebCard extends Card<WebCardConfig> {
         selectField('variant', VARIANTS),
         // the head is the plate variant's alone
         onlyWhen(isPlate, fieldRow(textField('title'), iconField())),
-        onlyWhen(isPlate, headFields()),
-        onlyWhen(isPlate, textField('subtitle')),
-        // a height written decides the plate: the shape has no say then
-        fieldRow(
-          onlyWhen(byShape, selectField('aspect_ratio', RATIOS, { custom: true })),
-          numberField('height', PLATE_FLOOR, 2000, 4),
+        onlyWhen(isPlate, headSection(headFields(), textField('subtitle'))),
+        showsSection(
+          // a height written decides the plate: the shape has no say then
+          fieldRow(
+            onlyWhen(byShape, selectField('aspect_ratio', RATIOS, { custom: true })),
+            numberField('height', PLATE_FLOOR, 2000, 4),
+          ),
+          fieldRow(numberField('scale', 0.5, 1, 0.05), numberField('refresh', 0, 1440)),
+          // the rounds at the plate's foot
+          fieldRow(boolField('show_open'), boolField('show_fullscreen')),
+          boolField('show_reload'),
         ),
-        fieldRow(numberField('scale', 0.5, 1, 0.05), numberField('refresh', 0, 1440)),
-        fieldRow(selectField('look', LOOKS), selectField('sandbox', LEVELS)),
-        onlyWhen(sandboxed, boolField('allow_open_top_navigation')),
-        textField('allow'),
-        fieldRow(boolField('show_open'), boolField('show_fullscreen')),
-        boolField('show_reload'),
-        // no card, no colours to wear; no head, no button for the actions
-        ...colourFields({ unavailable: false }).map((field) => onlyWhen(notBare, field)),
+        // what the page may do
+        sectionField('web.editor.sandbox', [
+          selectField('sandbox', LEVELS),
+          onlyWhen(sandboxed, boolField('allow_open_top_navigation')),
+          textField('allow'),
+        ]),
+        // the page's look, then the card's: no card, no colours to wear
+        appearanceSection(
+          selectField('look', LOOKS),
+          ...colourFields({ unavailable: false }).map((field) => onlyWhen(notBare, field)),
+        ),
+        // no head, no button for the actions
         onlyWhen(isPlate, actionFields({ icon: true, many: true })),
       ],
       ...editorLabels(

@@ -41,13 +41,13 @@ The picture above, on the demo house: put your own entities in place of its.
 type: custom:fluvy-swipe-card
 style: card
 columns: 1
-gap: 40
-start: 1
 show_indicators: true
-loop: false
 indicators: dots
-auto_height: false
 header: none
+start: 1
+loop: false
+gap: 40
+auto_height: false
 remember: session
 autoplay: 0
 # color:
@@ -72,24 +72,27 @@ cards:
 | --- | --- | --- |
 | `style` | `card` | Draws the card on its own surface, or plain on the page. `card` (One card) · `plain`. |
 | `columns` | `1` | How many of its cards stand side by side, as many as the width holds. `1` · `2` · `3` · `4`. |
-| `gap` | `40` | The room between the cards it holds, in pixels. 0 to 40, in steps of 4. |
-| `start` | `1` | The page the card opens on, counted from 1. 1 or more. |
+| `cards` |  | The cards it holds, one a page: any card, Fluvy’s or not. |
+| **What it shows** |  |  |
 | `show_indicators` | `true` | Shows the page marks under the cards, each a button to its page. |
-| `loop` | `false` | Goes round from the last page to the first, and back. |
 | `indicators` | `dots` | What each page mark is: a bar, the page’s icon, or its icon with its name under it. `dots` (Bar) · `icons` · `labels` (Names). |
-| `auto_height` | `false` | Makes the card as tall as the page in view, following it as it turns and as it grows; off, as tall as its tallest page. |
 | `header` | `none` | A row over the pages that turns them: a chip or a round a page, the one in view marked; or a card of your own, written as YAML. `none` · `chips` · `rounds`. |
 | `header_position` | `top` | Where the header stands: over the pages, or under them. `top` (Over the pages) · `bottom` (Under the pages). |
 | `header_names` | `false` | Shows each page’s name beside its chip’s icon, or under its round. |
+| **Pages** |  |  |
+| `start` | `1` | The page the card opens on, counted from 1. 1 or more. |
+| `loop` | `false` | Goes round from the last page to the first, and back. |
+| `gap` | `40` | The room between the cards it holds, in pixels. 0 to 40, in steps of 4. |
+| `auto_height` | `false` | Makes the card as tall as the page in view, following it as it turns and as it grows; off, as tall as its tallest page. |
 | `remember` | `session` | Where the page it was left on is kept: this tab while it is open, or nowhere. `session` (While the tab is open) · `off`. |
 | `autoplay` | `0` | Turns to the next page by itself every this many seconds; 0, only a person turns it. 0 to 3600. |
-| `cards` |  | The cards it holds, one a page: any card, Fluvy’s or not. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Appearance** |  |  |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |
 | `card_opacity` | `100` | How solid the card’s surface is, in percent: under 100 the view’s background shows through. Left out, the house’s. 0 % to 100 %, in steps of 5. |
