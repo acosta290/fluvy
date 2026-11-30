@@ -285,6 +285,9 @@ export class FluvyDial extends LitElement {
     if (this.hasUpdated) {
       this.bind();
       this.sync();
+      // a gauge taken out mid-fill (a Swipe card's far page, built to be measured and then set aside) goes on to its
+      // fill from where it stood, where it stopped at a few ticks until its sensor next changed
+      this.fillTo();
     }
   }
 
@@ -305,20 +308,7 @@ export class FluvyDial extends LitElement {
   }
 
   protected override willUpdate(changed: PropertyValues): void {
-    if (changed.has('fill') && this.fill !== undefined) {
-      if (!this.gaugeSpring) {
-        this.gaugeShown = 0;
-        this.gaugeSpring = spring(
-          0,
-          (v) => {
-            this.gaugeShown = v;
-            this.requestUpdate();
-          },
-          { stiffness: 120, damping: 1 },
-        );
-      }
-      this.gaugeSpring.set(Number.isFinite(this.fill) ? clamp(this.fill, 0, 1) : 0);
-    }
+    if (changed.has('fill')) this.fillTo();
     if (
       changed.has('value') ||
       changed.has('low') ||
@@ -327,6 +317,20 @@ export class FluvyDial extends LitElement {
       changed.has('max')
     )
       this.sync();
+  }
+
+  /** A gauge's fill springs to `fill`: from empty the first time, from where it stands after that. */
+  private fillTo(): void {
+    if (this.fill === undefined) return;
+    this.gaugeSpring ??= spring(
+      this.gaugeShown,
+      (v) => {
+        this.gaugeShown = v;
+        this.requestUpdate();
+      },
+      { stiffness: 120, damping: 1 },
+    );
+    this.gaugeSpring.set(Number.isFinite(this.fill) ? clamp(this.fill, 0, 1) : 0);
   }
 
   /**

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { dialLabelRoom, FluvyDial, NAME_ROOM } from '../controls/dial.js';
 
 if (!customElements.get('fluvy-dial')) customElements.define('fluvy-dial', FluvyDial);
@@ -61,5 +61,44 @@ describe('a gauge’s opening (1.27: the word and the figure clear of the ticks)
     expect(word.hasAttribute('data-name')).toBe(true);
     expect(parseFloat(word.style.maxWidth)).toBeGreaterThanOrEqual(NAME_ROOM);
     expect(parseFloat(word.style.maxWidth)).toBeLessThan(28 * 8);
+  });
+});
+
+describe('a gauge taken out mid-fill', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('goes on to its fill when it is put back, from where it stood (a Swipe card’s far page, set aside)', async () => {
+    // the frames run by hand: a few, then the dial is set aside, then put back
+    const frames = new Map<number, FrameRequestCallback>();
+    let id = 0;
+    let now = performance.now();
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      frames.set(++id, callback);
+      return id;
+    });
+    vi.stubGlobal('cancelAnimationFrame', (handle: number) => frames.delete(handle));
+    const run = (count: number): void => {
+      for (let i = 0; i < count; i += 1) {
+        const due = [...frames.values()];
+        frames.clear();
+        now += 16;
+        due.forEach((callback) => callback(now));
+      }
+    };
+    const dial = document.createElement('fluvy-dial') as FluvyDial;
+    Object.assign(dial, { gauge: true, min: 0, max: 100, value: 80, fill: 0.8, stepper: false });
+    document.body.append(dial);
+    await dial.updateComplete;
+    const shown = (): number => (dial as unknown as { gaugeShown: number }).gaugeShown;
+    run(4);
+    const stood = shown();
+    expect(stood).toBeGreaterThan(0);
+    expect(stood).toBeLessThan(0.8);
+    dial.remove();
+    run(60);
+    expect(shown()).toBe(stood);
+    document.body.append(dial);
+    run(120);
+    expect(shown()).toBeCloseTo(0.8, 3);
   });
 });
