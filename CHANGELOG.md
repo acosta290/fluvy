@@ -7,8 +7,9 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ### Visible on upgrade
 
-One change is a choice: the Appliance card's editor offers its settings by the appliance's kind and layout, in sections
-of their own. Everything else that changes without being asked is a fix:
+Two changes are choices: the Appliance card's editor offers its settings by the appliance's kind and layout, and every
+card's editor now stands in the same sections as the Appliance's. Everything else that changes without being asked is a
+fix, many of them of the look:
 
 - The Appliance card's editor folds its settings into Head, What it shows, Buttons, Reminders, On a smart plug,
   Appearance and Interactions under the appliance, its kind, its layout and its name, and offers each only where it acts
@@ -21,6 +22,25 @@ of their own. Everything else that changes without being asked is a fix:
   and Reminders, the Chart section of the Sensor, Energy, Energy usage, Production, Chart and History bars cards, the
   Interactions of the Light, Fan, Cover, Media and Thermostat cards, the Cover card's Position and tilt, the Thermostat
   card's What it is doing and the Vacuum card's Drive pad (#269, with @sebfrie's work).
+- Every card's editor stands in the Appliance's sections, where most were one long list: what the card is on top (its
+  entity or its list, its name and icon, its layout), then Head, What it shows, the card's own sections (a cover's
+  Position and tilt, a thermostat's What it is doing, a robot's Drive pad, the car's Battery and Map, the remote's
+  Direction pad, the Room card's Entities, the Items card's Items, the Automations card's Schedules, the Map card's Map,
+  the Compass card's Direction, the Swipe card's Pages, the Web page card's Sandbox, a chart's Chart, the Energy flow
+  card's House), Appearance and Interactions, each folded under its title and its switches in pairs; nothing in any
+  config changes.
+- One idea has one label in every editor: Show the power button on the Media and Now playing cards, Show the presets on
+  the Fan and Thermostat cards and Presets among their parts as on the Vacuum card, Gridlines on the History bars card,
+  Switch on the Automations card, Week starts on on the Heating schedule card, and Period for the History bars card's
+  span, where it said What it shows inside the section of that name.
+- An editor offers a field only where it acts: the Cover card's tilt in degrees for a cover that sets its slats to an
+  angle, the Map card's shape, zoom, trail and fit while it draws the map, a Rounds card's count while its head shows,
+  the Vehicle card's badge text while its badge shows; the Vehicle card's battery taps are added under Interactions as a
+  double tap is, the Waste collection card's taps stand in one Interactions section (the head's or the tile's), the
+  History bars card's scale, gridlines, values and dates stand in its Chart section, and Find its entities stands over
+  the entities named by hand.
+- Every card's editor that offers the card's surface pairs its switches: Card border beside Blur what shows through
+  (alone while the card is opaque), As tall as its row beside Exact colours.
 - The Thermostat card (and the water heaters and humidifiers it draws), the Fan, Cover, Vacuum, Alarm, Lock and Light
   cards tinted by their state as a wash, and a Sensor, Gauge or Compass card washed by its thresholds, keep their
   resting controls clear of the wash: the modes, presets, commands, favourites, latch and the − and + stand a clear step
@@ -37,9 +57,15 @@ of their own. Everything else that changes without being asked is a fix:
 - The Chart card's line of statistics by the day, the week or the month stands each period's own figure in the middle of
   its period, over its column, where it stood on the period's start at the mean of two periods; a weekly or monthly line
   draws one point a period, and a month is as long as it is (#273, reported by @alcohol).
-- The Chart card reads a line drawn over columns by the column under the pointer: the hairline stands in its middle, the
-  line says that period's figure, today's what it has so far where it showed none, and a day or longer is said by its
-  date where it was said by its midnight (#273, reported by @alcohol).
+- The Chart card reads a line drawn over columns by the column under the pointer: that column lights up, the line says
+  that period's figure, today's what it has so far where it showed none, and a day or longer is said by its date where
+  it was said by its midnight (#273, reported by @alcohol).
+- The Chart card draws columns with a line over them as its ground in every style, wider and in a softer tone of their
+  colour, the period under the pointer lit in place of a cursor line and no figure over every column; the line over
+  them has no fill or soft copy of its own, never curves past its points, and its band stands behind the columns (#273).
+- The Chart card stands two series of columns side by side in each slot, where one hid the other, and in the `columns`
+  style each unit's stack in its own lane; its readouts key a series drawn as columns by a small column and a line by
+  its line.
 - Where the Chart or Sensor card draws a scale beside its plot, the hairline lands under the pointer, where it landed to
   its right, most of all near the scale (#273, reported by @alcohol).
 - The Energy card and the details sheets stand a statistics line drawn a point a bucket on each bucket's own value in
@@ -98,6 +124,38 @@ of their own. Everything else that changes without being asked is a fix:
 - On an iPhone, the Camera and Cameras cards' full-screen round puts the picture over the whole window, with the same
   round and Esc to leave it, and the stream or the stills play on, where it opened Home Assistant's camera dialog,
   an iPhone having no full screen for a picture; a browser with neither keeps the dialog (#296, by @gdarko).
+- On a phone a finger slid along the Energy card's whole house and its sources and along the Chart card's plot and its
+  strips keeps reading them from one end of the chart to the other, as the Sensor card's chart does, where the phone
+  took the slide for a sideways scroll and the chart went back to now as soon as the finger moved; a swipe up or down
+  still scrolls the page, and in a Swipe card a sideways slide that starts on one of these charts reads it, as on the
+  other charts, while one across the rest of the card turns its page.
+- The Readouts card lays its readouts on one row wherever each holds its column, its names' letter spacing, its
+  figures' size, their arrows and then their unit giving way before a column goes: a room's target, temperature and
+  humidity on the automatic dashboards stand side by side on a phone, where 88 a column, fixed, laid them two and one in
+  Fluvy's phone column; a name that would be cut drops its letter spacing first, and a longer one still ends in its
+  ellipsis (#294, requested by @Gnomi2).
+- The Light card's compact layout, asked for or taken in a narrow column, and the Slider card's compact layout stand
+  their slider 16 under the head, as every part of a card stands under the one before, where they kept 40 empty there
+  for the bubble a drag raises: each is 24 shorter (164 where it was 188) in every slider style, a Stack or Swipe card
+  holding one shrinks with it, and the bubble rises over the head's foot as the compact Fan card's does, whole on a
+  light that shows its brightness while it is on (#295, reported by @ChiefBacon).
+- A tile drawn in the Fill slider style (`slider_style: fill`, or Fill in Fluvy's settings › Sliders) is lit as a pale
+  wash of its colour with its level the whole colour, the level's end round at the tile's corners with a handle there
+  only under the finger, the tile's hairline round it, and a level awake but not lit drawn quietly, where it stopped on a
+  2 px edge over the card's white and, on a solid palette in dark, its words did not read on the fill.
+- The Gauge card centres a badge that stands alone in its head (no icon, the name hidden, no line) over its dial, so two
+  gauges side by side each read as their own.
+- The Gauge card keeps the word over the figure, the figure and its unit a clear distance from the ring's ticks at every
+  size: the figure and its unit step down where they must, a person's long label stays on one line with an ellipsis,
+  and Home Assistant's word leaves where it cannot stand clear; in the dial and ring styles the word keeps inside the
+  disc or the ring, and the Appliance and Vehicle cards' dials follow the same rule.
+- The Gauge card in half a section draws a smaller dial that stays inside the card, and its range's two ends no longer
+  run into each other.
+- The Vehicle card's ring (`hero: ring`) stands in the room of its needle, the card as tall whichever look it has, where
+  it stood 68 taller at a phone's column with a ring of radius 88; in a column too narrow for its words in the disc,
+  they stand over and under the ring (#271).
+- A reading's needle glows in dark mode as the lit ticks beside it do, on the Vacuum, Batteries, Car charger, Vehicle,
+  Timer and Humidity cards and the gauges in the ruler style, where it alone stood flat among them (#271).
 
 ### Added
 
@@ -111,7 +169,9 @@ of their own. Everything else that changes without being asked is a fix:
   "Tomorrow" or "Today"; it reads Afvalwijzer, Waste Collection Schedule, Garbage Collection, a date sensor or helper,
   or a calendar's events, counts days on the calendar (at 22:43 a collection at midnight four days on is "In 4 days"),
   gives each type an icon and a colour from its name, can remind you the evening before (`reminder`), and has a compact
-  layout and a tile (#282, requested by @Gnomi2).
+  layout and a tile; each type takes any colour, a hex or an rgb worn exactly as typed and a colour's name or a tone of
+  your palette following your palette, its icon and its marker staying readable however light or dark the colour
+  (#282, requested by @Gnomi2).
 - `stretch: true` makes any Fluvy card as tall as its row in a sections view, so the cards side by side end level: its
   surface reaches the row's foot and what it holds stays where it stands, while the Chart card's plot, the Map card's
   map, the Camera and Cameras cards' pictures and the Web card's page take the room; off by default, offered with the
@@ -134,15 +194,16 @@ of their own. Everything else that changes without being asked is a fix:
   colour's ruler, and a Cover card's tilt presets away from the tilt say what they set under their label (#284,
   requested by @SentinelXS).
 - A compact tile can be its own slider (`slider: true`): a drag along it sets a light's brightness, a blind's position,
-  a fan's speed, a player's volume or a number, the lit wash reaching the level and the line saying the figure under the
-  finger, while a tap still switches it and a hold opens its details (Hold to slide holds here too); the Tile card
+  a fan's speed, a player's volume or a number, the line saying the figure under the finger; lit, the tile is a pale
+  wash of its colour and its level the whole colour, its end round at the tile's corners and a handle there only under
+  the finger, while a tap still switches it and a hold opens its details (Hold to slide holds here too); the Tile card
   (`size: compact`), the Tiles card (for all its tiles, or one tile's own), the Template card and a Room card's tiles
   take it, and the editor offers it where the entity can be set (discussion #262, asked by @frankchief123).
 - A compact tile can end in small rounds (`quick_actions`), as many as fit beside its name: any entity with its own
   name, icon, colour and actions (a scene, a script, a select that steps to its next option), or `controls` for its own
   entity's usual ones, a blind's or a valve's open, stop and close, a player's play or pause and next, a robot's or a
-  mower's start or pause and dock; the Tile, Tiles and Template cards take them, edited in the visual editor as every
-  card's quick actions are (discussion #262, asked by @frankchief123).
+  mower's start or pause and dock, drawn as quiet discs of the tile's own ink; the Tile, Tiles and Template cards take
+  them, edited in the visual editor as every card's quick actions are (discussion #262, asked by @frankchief123).
 - The Swipe card can show a header over its pages or under them: `header: chips` or `header: rounds` draws a chip or a
   round for each page, the page in view filled or lit, and a tap slides to that page as a swipe does; `header_position:
   bottom` puts it under the pages and `header_names: true` adds each page's name (#291, requested by @SentinelXS).
@@ -172,10 +233,14 @@ of their own. Everything else that changes without being asked is a fix:
   blurred as behind a card (nothing blurred on a device in Lite), with the hairline of what opens from a card and their
   quieter words nearer their main ink; a browser that cannot blur keeps them solid (#289, requested by @SentinelXS).
 - The Vacuum, Batteries, Car charger, Vehicle, Timer and Humidity cards can draw their reading as a thin rounded bar
-  (`reading_style: bar`): a limit, a target or a reserve stays a line across it, the comfort band a pill round it, the
-  scale's figures stand under it with `reading_scale: true`, and the card is shorter (#271, requested by @sebfrie).
+  (`reading_style: bar`) with its scale's figures under it: a limit, a target or a reserve stays a line across it, the
+  comfort band a pill round it, `reading_scale: false` takes the figures away, and the card stays as tall as with its
+  needle, so cards side by side keep their rows level (#271, requested by @sebfrie).
 - Fluvy's settings › Appearance › Sliders choose how every reading is drawn where a card says nothing, its needle or a
-  bar, and the house's bar keeps every card's height (#271, requested by @sebfrie).
+  bar, and no card changes height with it (#271, requested by @sebfrie).
+- The Vehicle card takes its battery's and its tank's look in one choice, `reading_style` (Battery as, in its editor):
+  the needle, a thin bar, the liquid or a ring, a plug-in hybrid's two alike, the card as tall in each; 1.26's
+  `hero: liquid` and `hero: ring` still read as these looks (#271).
 - `max_rows` on the Entities, Bars, Updates, Actions, Helpers and Thermostats cards, the Room lights card's rows and the
   rows under a Light, Fan, Cover, Thermostat, Media, Humidity, Vacuum, Lock, Alarm or Camera card shows that many rows
   and folds the rest behind a "3 more" row that opens them in place and then reads "Show less"; one row over is drawn as
@@ -218,6 +283,9 @@ of their own. Everything else that changes without being asked is a fix:
   pump, a garage), a long name ending in an ellipsis and the diagram keeping its place, and `ways` says which way a
   figure flows in words ("in", "charging"), by its lane's head, or not at all, a source's own `way` overriding it for
   that source alone (#277, requested by @Hoffmann77).
+- The Printer card's editor offers its tone beside its colour, as every card's editor does, and the Room card's editor
+  offers over its readouts how a sensor of a device they list is named where it has no name of its own (`names`);
+  before, both could only be set in YAML.
 - The Vehicle card reads a tyre's warnings from sensors, a pressure's and a temperature's, named as `tyre_fl_warning` …
   `tyre_rr_warning` (one entity or several each) or found by their ids: on, the tyre is drawn as a low one, and a
   temperature's warning says "Check the tyres" (#288, requested by @SentinelXS).
@@ -227,6 +295,18 @@ of their own. Everything else that changes without being asked is a fix:
 
 ### Development
 
+- The editors share Head, What it shows and Appearance sections (`headSection`, `showsSection`, `appearanceSection`),
+  and a contract test holds every card of the catalogue to their order; the units-and-decimals test reads them in What
+  it shows.
+- Every surface that reads a chart (`scrub()`) is marked `data-scrub` and keeps a finger's slide through the chart
+  engine's sheet (`touch-action: pan-y`), in the place of a rule of each card's own; `tools/render/interactions-scrub.mjs`
+  slides a finger along every chart in Chromium and checks each chart's `touch-action` and a tap in WebKit.
+- A reading's look never enters a card's height: every look stands in the ruler's room (`fv-reading`) and
+  `readingSaves` is gone; an alias's `when` reads the rest of the config.
+- The playground's room-tabs sheet lends its strategy frames to other sheets (`viewCards`, with a house of their own)
+  and draws a room's own page, and the readouts-row sheet shows a room's readouts on the Rooms and Climate dashboards at
+  a 360 and a 412 phone (#294).
+- The measurer no longer counts a passive badge in a card's head as a control in the way of the head's tap.
 - Every page's budget is 247 KB (measured at 245.9), and the chart engine's (26 KB), the forms' (32 KB), the
   appliances' (76 KB), the rounds' (`quick-actions`, 8 KB), the Swipe card's (9 KB), the chunk of the Expander, Swipe
   and Stack cards' editors (`expander-editor`, 5 KB) and a language's (55 KB) each rose, measured and dated in
