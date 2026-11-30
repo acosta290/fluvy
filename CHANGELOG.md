@@ -39,8 +39,8 @@ fix, many of them of the look:
   double tap is, the Waste collection card's taps stand in one Interactions section (the head's or the tile's), the
   History bars card's scale, gridlines, values and dates stand in its Chart section, and Find its entities stands over
   the entities named by hand.
-- Every card's editor that offers the card's surface pairs its switches: Card border beside Blur what shows through
-  (alone while the card is opaque), As tall as its row beside Exact colours.
+- Every card's editor that offers the card's surface pairs its fields: Card border beside Blur what shows through
+  (alone while the card is opaque), its Height beside Exact colours.
 - The Thermostat card (and the water heaters and humidifiers it draws), the Fan, Cover, Vacuum, Alarm, Lock and Light
   cards tinted by their state as a wash, and a Sensor, Gauge or Compass card washed by its thresholds, keep their
   resting controls clear of the wash: the modes, presets, commands, favourites, latch and the − and + stand a clear step
@@ -172,11 +172,18 @@ fix, many of them of the look:
   layout and a tile; each type takes any colour, a hex or an rgb worn exactly as typed and a colour's name or a tone of
   your palette following your palette, its icon and its marker staying readable however light or dark the colour
   (#282, requested by @Gnomi2).
-- `stretch: true` makes any Fluvy card as tall as its row in a sections view, so the cards side by side end level: its
-  surface reaches the row's foot and what it holds stays where it stands, while the Chart card's plot, the Map card's
-  map, the Camera and Cameras cards' pictures and the Web card's page take the room; off by default, offered with the
-  card's look in every editor, and Fluvy's settings › Appearance › Cards › As tall as their row turns it on for every
-  card, a card's own `stretch: false` winning (#276, requested by @SentinelXS).
+- `stretch: true` makes any Fluvy card as tall as its row in a sections view, so the cards side by side end level, and
+  the card composes the room it is given rather than leaving it empty at its foot: its head stays at the top, level with
+  the heads beside it, and what it holds stands in the middle of the room under it (a card with no head, such as a
+  clock, in the middle of the card; a list of rows right under its head, the room at its foot; a tile keeps its icon
+  and its name at the top and its slider at its foot), while the Chart card's plot, the Map card's map, the Camera and
+  Cameras cards' pictures, the Web card's page, the Room card's photo and the Swipe card's pages take the room; off by
+  default, and Fluvy's settings › Appearance › Cards › As tall as their row turns it on for every card, a card's own
+  `stretch: false` winning (#276, requested by @SentinelXS).
+- Every card's editor offers the card's Height with its look: its own (as until now), as tall as its row, or a number
+  of the grid's rows, 3, 4, 5 and so on with their height beside each and only the rows that hold the card whole; a
+  number writes Home Assistant's own `grid_options.rows` with `stretch: true`, so the card is exactly that tall and
+  composes it, and Home Assistant's Layout tab and the editor say the same (#276).
 - `plot_height` sets the Chart card's chart height (80 to 480 px, 120 by default) in the full and compact layouts, as
   the Energy usage card's does, and its editor offers it; with `stretch: true` a Chart card beside a taller card, or
   given a number of rows in Home Assistant's Layout tab, fills them, its chart taking the room and never shorter than
@@ -307,6 +314,11 @@ fix, many of them of the look:
   and draws a room's own page, and the readouts-row sheet shows a room's readouts on the Rooms and Climate dashboards at
   a 360 and a 412 phone (#294).
 - The measurer no longer counts a passive badge in a card's head as a control in the way of the head's tap.
+- The `stretch` sheet shows cards of every kind composing a tall row, rows of cards in three, four, five and six of the
+  grid's rows, in a phone's column too, and the Height in a card's editor; `interactions-stretch.mjs` holds heads level,
+  what a card holds in the middle of the room under its head, each card to its rows exactly, nothing moved where the
+  cell fits the card, and never a number of rows offered that cuts it. The playground's form stand-in keeps a field and
+  the words under it in one cell of its row.
 - Every page's budget is 247 KB (measured at 245.9), and the chart engine's (26 KB), the forms' (32 KB), the
   appliances' (76 KB), the rounds' (`quick-actions`, 8 KB), the Swipe card's (9 KB), the chunk of the Expander, Swipe
   and Stack cards' editors (`expander-editor`, 5 KB) and a language's (55 KB) each rose, measured and dated in
