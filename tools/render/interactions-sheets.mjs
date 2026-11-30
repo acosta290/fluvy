@@ -346,13 +346,15 @@ for (const [size, wide] of [
   await page.waitForSelector('fluvy-panel dialog.cz-dialog fluvy-rows-editor ha-form');
   await settle(page, 600);
   const m = await measure(page);
+  // the sheet is as tall as the part's form, its sections folded (1.27): the status bar's 44 above it at the least,
+  // exactly where the form is taller than the screen, as every sheet
   check(
     'Customise: its options sheet stands at the foot, the status bar’s 44 of scrim above it',
     m !== null &&
       near(m.sheet.bottom, PHONE.height) &&
       near(m.sheet.left, 0) &&
       near(m.sheet.right, PHONE.width) &&
-      near(m.sheet.top, TOP),
+      (m.overflow > 0 ? near(m.sheet.top, TOP) : m.sheet.top >= TOP - 0.5),
     JSON.stringify(m),
   );
   check(

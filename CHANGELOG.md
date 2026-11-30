@@ -38,7 +38,8 @@ fix, many of them of the look:
   the Vehicle card's badge text while its badge shows; the Vehicle card's battery taps are added under Interactions as a
   double tap is, the Waste collection card's taps stand in one Interactions section (the head's or the tile's), the
   History bars card's scale, gridlines, values and dates stand in its Chart section, and Find its entities stands over
-  the entities named by hand.
+  the entities named by hand; a value a config already writes for a field its editor hides where it cannot act stays
+  in the config as it was.
 - Every card's editor that offers the card's surface pairs its fields: Card border beside Blur what shows through
   (alone while the card is opaque), its Height beside Exact colours.
 - The Thermostat card (and the water heaters and humidifiers it draws), the Fan, Cover, Vacuum, Alarm, Lock and Light
