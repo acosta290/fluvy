@@ -211,7 +211,8 @@ export interface ShellSheet {
   readonly probe?: string;
   /**
    * A selector whose presence means the probe is not expected: one of our pages stands in the panel's place, so
-   * Home Assistant draws nothing of its own to style. Without it a taken-over panel would read as a regression.
+   * Home Assistant draws nothing of its own to style, or a newer Home Assistant draws by itself what the sheet did,
+   * the sheet kept for the releases before it. Without it either would read as a regression.
    */
   readonly instead?: string;
   /**
@@ -657,7 +658,14 @@ export const SHEETS: readonly ShellSheet[] = [
   { id: 'map', target: 'ha-map', css: mapCss },
   { id: 'cloud-discover', target: 'cloud-discover', css: cloudDiscoverCss },
   { id: 'voice-brand', target: 'voice-assistant-brand-icon', css: voiceBrandCss, probe: 'img' },
-  { id: 'assist-pref', target: 'assist-pref', css: assistPrefCss, probe: 'ha-list-item' },
+  // 2026.11.3 lists the assistants in ha-list-item-button, 16 in like the card's other rows: nothing to set there
+  {
+    id: 'assist-pref',
+    target: 'assist-pref',
+    css: assistPrefCss,
+    probe: 'ha-list-item',
+    instead: 'ha-list-item-button',
+  },
   { id: 'network', target: 'supervisor-network', css: networkCss, probe: 'ha-expansion-panel' },
   { id: 'network-adapter', target: 'ha-network', css: networkAdapterCss },
   {
@@ -672,7 +680,14 @@ export const SHEETS: readonly ShellSheet[] = [
   { id: 'input-copy', target: 'ha-input-copy', css: inputCopyCss, probe: '.textfield-container' },
   { id: 'theme-settings', target: 'ha-theme-settings', css: themeSettingsCss },
   { id: 'energy-config', target: 'ha-config-energy', css: energyConfigCss, probe: '.content' },
-  { id: 'logs', target: 'ha-config-logs', css: pageSearchCss, probe: '.search' },
+  // 2026.11.3 gives Logs the tables' own toolbar (the page fill, the hairline, the filters beside the search)
+  {
+    id: 'logs',
+    target: 'ha-config-logs',
+    css: pageSearchCss,
+    probe: '.search',
+    instead: '.toolbar',
+  },
   { id: 'apps-store', target: 'ha-config-apps-available', css: pageSearchCss, probe: '.search' },
   { id: 'repairs', target: 'ha-config-repairs', css: brandImageCss },
   ...['ha-backup-config-agents', 'ha-backup-agents-picker'].map((tag): ShellSheet => ({
