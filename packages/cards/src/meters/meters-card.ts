@@ -48,10 +48,12 @@ import { iconOf, stateWord } from '../shared/domain.js';
 import { fitLine, type Segment } from '../shared/fit.js';
 import {
   actionFields,
+  appearanceSection,
   colourFields,
   editorLabels,
   entityField,
   fieldRow,
+  headSection,
   iconField,
   nameIconFields,
   NUMBER_DEFAULTS,
@@ -59,7 +61,8 @@ import {
   numberFields,
   selectField,
   headFields,
-  titleFields,
+  showsSection,
+  textField,
 } from '../shared/form.js';
 import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { convert, convertible } from '../history-bars/units.js';
@@ -278,12 +281,12 @@ export class FluvyMetersCard extends Card<MetersCardConfig> {
   static override getConfigForm(): LovelaceConfigForm {
     return {
       schema: [
-        titleFields(),
-        fieldRow(iconField(), selectField('variant', METERS_VARIANTS)),
-        headFields(),
-        collectionField(),
-        ...colourFields(),
-        numberFields({ units: LADDERS.volume }),
+        fieldRow(textField('title'), iconField()),
+        // its layout, and a date picker to follow
+        fieldRow(selectField('variant', METERS_VARIANTS), collectionField()),
+        headSection(headFields(), textField('subtitle')),
+        showsSection(numberFields({ units: LADDERS.volume })),
+        appearanceSection(...colourFields()),
         actionFields({ icon: true }),
       ],
       ...editorLabels(s, {}, COLLECTION_LABEL),

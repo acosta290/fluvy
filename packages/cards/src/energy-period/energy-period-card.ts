@@ -43,6 +43,7 @@ import type { DatesDetail, PickerString } from '../shared/date-picker.js';
 import { TextRuler } from '../shared/fit.js';
 import { FontsSettled } from '../shared/fonts.js';
 import {
+  appearanceSection,
   boolField,
   colourFields,
   editorLabels,
@@ -51,6 +52,7 @@ import {
   fieldRow,
   onlyWhen,
   orderedField,
+  showsSection,
 } from '../shared/form.js';
 import { LaidWidth } from '../shared/laid.js';
 import type { EditorChoices, EditorDefaults } from '../shared/rows-editor.js';
@@ -435,15 +437,17 @@ export class FluvyEnergyPeriodCard extends Card<EnergyPeriodCardConfig> {
     return {
       schema: [
         fieldRow(variant, collectionField()),
-        orderedField(
-          'periods',
-          PERIOD_KEYS.map((value) => ({ value, label: periodWord(language, value) })),
+        showsSection(
+          orderedField(
+            'periods',
+            PERIOD_KEYS.map((value) => ({ value, label: periodWord(language, value) })),
+          ),
+          fieldRow(
+            onlyWhen(notCompact, boolField('show_today')),
+            onlyWhen(notCompact, boolField('show_compare')),
+          ),
         ),
-        fieldRow(
-          onlyWhen(notCompact, boolField('show_today')),
-          onlyWhen(notCompact, boolField('show_compare')),
-        ),
-        ...colourFields(),
+        appearanceSection(...colourFields()),
       ],
       ...editorLabels(
         p,

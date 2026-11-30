@@ -708,7 +708,7 @@ describe('the sources editor', () => {
 
   it('gathers the house’s meter, name and icon under the house, and offers the ways’ words, icon or none (#277)', () => {
     const form = getConfigForm();
-    const house = form.schema.find((item) => item.type === 'expandable');
+    const house = form.schema.find((item) => item.title === 'House');
     expect(house?.title).toBe('House');
     expect(names(house?.schema ?? [])).toEqual(['home', 'home_name', 'home_icon']);
     const ways = names(form.schema).includes('ways');

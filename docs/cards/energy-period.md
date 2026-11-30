@@ -63,6 +63,7 @@ show_compare: true
 | --- | --- | --- |
 | `variant` | `row` | The card’s layout. `row` · `compact` · `stacked` (With the periods) · `bar` (Across the section). |
 | `collection_key` | none | Makes the card follow an Energy date picker on the same dashboard. |
+| **What it shows** |  |  |
 | `periods` | `day`, `week`, `month`, `year`, `custom` | The periods the card offers to choose from, in this order. Any of `day` · `week` · `month` · `year` · `custom`. |
 | `show_today` | `true` | Shows the Today button, which comes back to the present period. |
 | `show_compare` | `false` | Shows the Compare button, which adds the period before. |
@@ -72,6 +73,7 @@ show_compare: true
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

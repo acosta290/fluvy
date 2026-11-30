@@ -1,6 +1,7 @@
 import { FluvyDistributionCard } from '../../../../packages/cards/src/distribution/distribution-card.js';
 import { FluvyEnergyCard } from '../../../../packages/cards/src/energy/energy-card.js';
 import { FluvyEnergyFlowCard } from '../../../../packages/cards/src/energy-flow/energy-flow-card.js';
+import '../editor-card.js';
 import {
   HYBRID_LEVELS,
   HYBRID_STATES,
@@ -1145,6 +1146,19 @@ export const sheet: SheetSpec = {
             { entity: 'sensor.fl_hp_compressor', name: 'Compressor' },
             { entity: 'sensor.fl_hp_rod', name: 'Heating rod' },
           ],
+        },
+      ],
+    },
+    // the editor (1.27): what it shows at the top, then its head, the flows, the house, its look
+    {
+      title: 'The editor · the energy flow, in its sections',
+      // the "Edit card" dialog's width; Home Assistant's form, not a card of ours to measure
+      width: 560,
+      measure: false,
+      cards: [
+        {
+          type: 'custom:pg-editor-card',
+          card: { type: 'custom:fluvy-energy-flow-card', ...heatPump },
         },
       ],
     },

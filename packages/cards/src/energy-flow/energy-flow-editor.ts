@@ -27,6 +27,7 @@ import { configKeys } from '../shared/config.js';
 import {
   accentField,
   actionFields,
+  appearanceSection,
   boolField,
   byName,
   choiceField,
@@ -36,6 +37,7 @@ import {
   entitiesField,
   entityField,
   fieldRow,
+  headSection,
   iconField,
   nameField,
   nameIconFields,
@@ -47,8 +49,8 @@ import {
   sectionField,
   selectField,
   headFields,
+  showsSection,
   textField,
-  titleFields,
 } from '../shared/form.js';
 import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import {
@@ -244,40 +246,46 @@ export const choices: EditorChoices = (_config, hass) => ({
 export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
-      titleFields(),
-      fieldRow(iconField(), selectField('variant', FLOW_VARIANTS)),
-      headFields(),
-      // how the lanes are drawn, and how a figure says which way it flows (#277)
-      fieldRow(selectField('flow_style', FLOW_STYLES), wayField('ways')),
-      fieldRow(selectField('motion', MOTION_MODES), numberField('max_power', 100, 100000, 100)),
-      fieldRow(
-        {
-          name: 'badge',
-          selector: {
-            select: {
-              mode: 'dropdown',
-              options: FLOW_BADGES.map((value) => ({
-                value,
-                label: editorWord(value === 'none' ? 'option.none' : `energy-flow.badge_${value}`),
-              })),
+      fieldRow(textField('title'), iconField()),
+      // its layout and how its lanes are drawn (#277)
+      fieldRow(selectField('variant', FLOW_VARIANTS), selectField('flow_style', FLOW_STYLES)),
+      // what it shows, now or over a period; over a period, a date picker to follow
+      fieldRow(selectField('period', FLOW_PERIODS), onlyWhen(periodic, collectionField())),
+      headSection(
+        headFields(),
+        textField('subtitle'),
+        // its badge, and the chips under it while no date picker is followed
+        fieldRow(
+          {
+            name: 'badge',
+            selector: {
+              select: {
+                mode: 'dropdown',
+                options: FLOW_BADGES.map((value) => ({
+                  value,
+                  label: editorWord(
+                    value === 'none' ? 'option.none' : `energy-flow.badge_${value}`,
+                  ),
+                })),
+              },
             },
           },
-        },
-        selectField('period', FLOW_PERIODS),
+          onlyWhen((data) => !following(data), boolField('show_period')),
+        ),
       ),
-      // over a period, a date picker to follow; the chips while none is followed
-      fieldRow(
-        onlyWhen(periodic, collectionField()),
-        onlyWhen((data) => !following(data), boolField('show_period')),
+      // how a figure says which way it flows (#277), the lanes' motion and its pace, the totals under it
+      showsSection(
+        wayField('ways'),
+        fieldRow(selectField('motion', MOTION_MODES), numberField('max_power', 100, 100000, 100)),
+        entitiesField('readouts', ['sensor']),
+        numberFields({ units: WATT_LADDERS }),
       ),
       // the node the flows end in: its own meter, and a name and an icon of its own (a heat pump, a garage: #277)
       sectionField('energy-flow.house', [
         entityField(['sensor'], 'home', false),
         fieldRow(textField('home_name'), iconField('home_icon')),
       ]),
-      entitiesField('readouts', ['sensor']),
-      ...colourFields(),
-      numberFields({ units: WATT_LADDERS }),
+      appearanceSection(...colourFields()),
       actionFields({ icon: true, many: true }),
     ],
     ...editorLabels(

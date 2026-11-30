@@ -27396,12 +27396,6 @@
           "type": "text"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "type": "text"
-        },
-        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
@@ -27418,6 +27412,35 @@
             "compact": "Compact",
             "mini": "Mini"
           }
+        },
+        {
+          "key": "plot_height",
+          "label": "Chart height (px)",
+          "does": "The chart’s height in pixels.",
+          "type": "number",
+          "default": 160,
+          "range": "48 to 480, in steps of 4"
+        },
+        {
+          "key": "period",
+          "label": "Period",
+          "does": "The span the columns show.",
+          "type": "choice",
+          "default": "day",
+          "values": {
+            "day": "Day",
+            "week": "Week",
+            "month": "Month",
+            "year": "Year"
+          }
+        },
+        {
+          "key": "collection_key",
+          "label": "Follow a date picker",
+          "does": "Makes the card follow an Energy date picker on the same dashboard.",
+          "helper": "The key of an Energy date picker on this dashboard (Fluvy’s Energy period card or Home Assistant’s)",
+          "type": "choice or text",
+          "default": ""
         },
         {
           "key": "show_icon",
@@ -27451,6 +27474,19 @@
           }
         },
         {
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
+        },
+        {
+          "key": "show_period",
+          "label": "Day · Week · Month · Year chips",
+          "does": "Shows the chips that choose the period.",
+          "type": "boolean",
+          "default": true
+        },
+        {
           "key": "mode",
           "label": "What the columns show",
           "does": "Shows what the house used from each source, or every flow between them.",
@@ -27461,42 +27497,6 @@
             "usage": "Used by the house",
             "flows": "Metered flows"
           }
-        },
-        {
-          "key": "plot_height",
-          "label": "Chart height (px)",
-          "does": "The chart’s height in pixels.",
-          "type": "number",
-          "default": 160,
-          "range": "48 to 480, in steps of 4"
-        },
-        {
-          "key": "period",
-          "label": "Period",
-          "does": "The span the columns show.",
-          "type": "choice",
-          "default": "day",
-          "values": {
-            "day": "Day",
-            "week": "Week",
-            "month": "Month",
-            "year": "Year"
-          }
-        },
-        {
-          "key": "collection_key",
-          "label": "Follow a date picker",
-          "does": "Makes the card follow an Energy date picker on the same dashboard.",
-          "helper": "The key of an Energy date picker on this dashboard (Fluvy’s Energy period card or Home Assistant’s)",
-          "type": "choice or text",
-          "default": ""
-        },
-        {
-          "key": "show_period",
-          "label": "Day · Week · Month · Year chips",
-          "does": "Shows the chips that choose the period.",
-          "type": "boolean",
-          "default": true
         },
         {
           "key": "show_returns",
@@ -27526,6 +27526,33 @@
           "type": "number",
           "default": 6,
           "range": "2 to 6"
+        },
+        {
+          "key": "unit",
+          "label": "Unit",
+          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
+          "type": "choice or text",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "Wh": "Wh",
+            "kWh": "kWh",
+            "MWh": "MWh"
+          }
+        },
+        {
+          "key": "decimals",
+          "label": "Decimals",
+          "does": "How many decimals the figures have; automatic decides by their size.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "0": "0",
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "auto": "Automatic"
+          }
         },
         {
           "key": "chart",
@@ -27658,33 +27685,6 @@
           "values": {
             "dashed": "Dashed",
             "quiet": "As when off"
-          }
-        },
-        {
-          "key": "unit",
-          "label": "Unit",
-          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
-          "type": "choice or text",
-          "default": "auto",
-          "values": {
-            "auto": "Automatic",
-            "Wh": "Wh",
-            "kWh": "kWh",
-            "MWh": "MWh"
-          }
-        },
-        {
-          "key": "decimals",
-          "label": "Decimals",
-          "does": "How many decimals the figures have; automatic decides by their size.",
-          "type": "choice",
-          "default": "auto",
-          "values": {
-            "0": "0",
-            "1": "1",
-            "2": "2",
-            "3": "3",
-            "auto": "Automatic"
           }
         },
         {
@@ -28673,12 +28673,6 @@
           "type": "text"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "type": "text"
-        },
-        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
@@ -28695,6 +28689,39 @@
             "cross": "Cross",
             "list": "List"
           }
+        },
+        {
+          "key": "flow_style",
+          "label": "Flow drawing",
+          "does": "How the lanes between the sources and the house are drawn.",
+          "type": "choice",
+          "default": "stream",
+          "values": {
+            "stream": "Stream",
+            "legs": "Lines",
+            "rail": "Rail"
+          }
+        },
+        {
+          "key": "period",
+          "label": "What it shows",
+          "does": "Shows the power now, or a period’s totals.",
+          "type": "choice",
+          "default": "live",
+          "values": {
+            "live": "Live",
+            "day": "Day",
+            "week": "Week",
+            "month": "Month"
+          }
+        },
+        {
+          "key": "collection_key",
+          "label": "Follow a date picker",
+          "does": "Makes the card follow an Energy date picker on the same dashboard.",
+          "helper": "The key of an Energy date picker on this dashboard (Fluvy’s Energy period card or Home Assistant’s)",
+          "type": "choice or text",
+          "default": ""
         },
         {
           "key": "show_icon",
@@ -28721,16 +28748,30 @@
           }
         },
         {
-          "key": "flow_style",
-          "label": "Flow drawing",
-          "does": "How the lanes between the sources and the house are drawn.",
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
+        },
+        {
+          "key": "badge",
+          "label": "Badge",
+          "does": "What the head’s badge says: the solar share, how self-powered the house is, the grid, or nothing.",
           "type": "choice",
-          "default": "stream",
+          "default": "solar",
           "values": {
-            "stream": "Stream",
-            "legs": "Lines",
-            "rail": "Rail"
+            "solar": "Share of solar",
+            "self_powered": "Self-powered",
+            "grid": "The grid’s direction",
+            "none": "None"
           }
+        },
+        {
+          "key": "show_period",
+          "label": "Day · Week · Month chips",
+          "does": "Shows the chips that choose the period.",
+          "type": "boolean",
+          "default": true
         },
         {
           "key": "ways",
@@ -28764,45 +28805,34 @@
           "range": "100 or more, in steps of 100"
         },
         {
-          "key": "badge",
-          "label": "Badge",
-          "does": "What the head’s badge says: the solar share, how self-powered the house is, the grid, or nothing.",
-          "type": "choice",
-          "default": "solar",
-          "values": {
-            "solar": "Share of solar",
-            "self_powered": "Self-powered",
-            "grid": "The grid’s direction",
-            "none": "None"
-          }
-        },
-        {
-          "key": "period",
-          "label": "What it shows",
-          "does": "Shows the power now, or a period’s totals.",
-          "type": "choice",
-          "default": "live",
-          "values": {
-            "live": "Live",
-            "day": "Day",
-            "week": "Week",
-            "month": "Month"
-          }
-        },
-        {
-          "key": "collection_key",
-          "label": "Follow a date picker",
-          "does": "Makes the card follow an Energy date picker on the same dashboard.",
-          "helper": "The key of an Energy date picker on this dashboard (Fluvy’s Energy period card or Home Assistant’s)",
+          "key": "unit",
+          "label": "Unit",
+          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
           "type": "choice or text",
-          "default": ""
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "W": "W",
+            "kW": "kW",
+            "MW": "MW",
+            "Wh": "Wh",
+            "kWh": "kWh",
+            "MWh": "MWh"
+          }
         },
         {
-          "key": "show_period",
-          "label": "Day · Week · Month chips",
-          "does": "Shows the chips that choose the period.",
-          "type": "boolean",
-          "default": true
+          "key": "decimals",
+          "label": "Decimals",
+          "does": "How many decimals the figures have; automatic decides by their size.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "0": "0",
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "auto": "Automatic"
+          }
         },
         {
           "key": "home",
@@ -28914,36 +28944,6 @@
           "values": {
             "dashed": "Dashed",
             "quiet": "As when off"
-          }
-        },
-        {
-          "key": "unit",
-          "label": "Unit",
-          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
-          "type": "choice or text",
-          "default": "auto",
-          "values": {
-            "auto": "Automatic",
-            "W": "W",
-            "kW": "kW",
-            "MW": "MW",
-            "Wh": "Wh",
-            "kWh": "kWh",
-            "MWh": "MWh"
-          }
-        },
-        {
-          "key": "decimals",
-          "label": "Decimals",
-          "does": "How many decimals the figures have; automatic decides by their size.",
-          "type": "choice",
-          "default": "auto",
-          "values": {
-            "0": "0",
-            "1": "1",
-            "2": "2",
-            "3": "3",
-            "auto": "Automatic"
           }
         },
         {
@@ -29314,12 +29314,6 @@
           "type": "text"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "type": "text"
-        },
-        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
@@ -29337,6 +29331,14 @@
             "week": "Week",
             "month": "Month"
           }
+        },
+        {
+          "key": "collection_key",
+          "label": "Follow a date picker",
+          "does": "Makes the card follow an Energy date picker on the same dashboard.",
+          "helper": "The key of an Energy date picker on this dashboard (Fluvy’s Energy period card or Home Assistant’s)",
+          "type": "choice or text",
+          "default": ""
         },
         {
           "key": "show_icon",
@@ -29370,12 +29372,10 @@
           }
         },
         {
-          "key": "collection_key",
-          "label": "Follow a date picker",
-          "does": "Makes the card follow an Energy date picker on the same dashboard.",
-          "helper": "The key of an Energy date picker on this dashboard (Fluvy’s Energy period card or Home Assistant’s)",
-          "type": "choice or text",
-          "default": ""
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
         },
         {
           "key": "show_period",
@@ -29397,6 +29397,36 @@
           "does": "Shows what the grid cost and what feeding it paid, over a period.",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "unit",
+          "label": "Unit",
+          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
+          "type": "choice or text",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "W": "W",
+            "kW": "kW",
+            "MW": "MW",
+            "Wh": "Wh",
+            "kWh": "kWh",
+            "MWh": "MWh"
+          }
+        },
+        {
+          "key": "decimals",
+          "label": "Decimals",
+          "does": "How many decimals the figures have; automatic decides by their size.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "0": "0",
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "auto": "Automatic"
+          }
         },
         {
           "key": "tone",
@@ -29490,36 +29520,6 @@
           "values": {
             "dashed": "Dashed",
             "quiet": "As when off"
-          }
-        },
-        {
-          "key": "unit",
-          "label": "Unit",
-          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
-          "type": "choice or text",
-          "default": "auto",
-          "values": {
-            "auto": "Automatic",
-            "W": "W",
-            "kW": "kW",
-            "MW": "MW",
-            "Wh": "Wh",
-            "kWh": "kWh",
-            "MWh": "MWh"
-          }
-        },
-        {
-          "key": "decimals",
-          "label": "Decimals",
-          "does": "How many decimals the figures have; automatic decides by their size.",
-          "type": "choice",
-          "default": "auto",
-          "values": {
-            "0": "0",
-            "1": "1",
-            "2": "2",
-            "3": "3",
-            "auto": "Automatic"
           }
         },
         {
@@ -29695,6 +29695,43 @@
           "type": "text"
         },
         {
+          "key": "icon",
+          "label": "Icon",
+          "does": "The card’s icon, in place of the entity’s own.",
+          "type": "icon"
+        },
+        {
+          "key": "show_icon",
+          "label": "Show the icon",
+          "does": "Shows the icon, hides it, or lets the card decide.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "always": "Always",
+            "never": "Never"
+          }
+        },
+        {
+          "key": "show_badge",
+          "label": "Show the badge",
+          "does": "Shows the badge at the end of the head, such as the card’s state or a count.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "name_lines",
+          "label": "Lines for the name",
+          "does": "Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line.",
+          "type": "choice",
+          "default": "1",
+          "values": {
+            "0": "0",
+            "1": "1",
+            "2": "2"
+          }
+        },
+        {
           "key": "subtitle",
           "label": "Subtitle",
           "does": "The line under the title: your own words, an entity’s state or a template.",
@@ -29744,49 +29781,42 @@
           "type": "entity (sensor)"
         },
         {
-          "key": "icon",
-          "label": "Icon",
-          "does": "The card’s icon, in place of the entity’s own.",
-          "type": "icon"
-        },
-        {
-          "key": "show_icon",
-          "label": "Show the icon",
-          "does": "Shows the icon, hides it, or lets the card decide.",
-          "type": "choice",
-          "default": "auto",
-          "values": {
-            "auto": "Automatic",
-            "always": "Always",
-            "never": "Never"
-          }
-        },
-        {
-          "key": "show_badge",
-          "label": "Show the badge",
-          "does": "Shows the badge at the end of the head, such as the card’s state or a count.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "name_lines",
-          "label": "Lines for the name",
-          "does": "Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line.",
-          "type": "choice",
-          "default": "1",
-          "values": {
-            "0": "0",
-            "1": "1",
-            "2": "2"
-          }
-        },
-        {
           "key": "collection_key",
           "label": "Follow a date picker",
           "does": "Makes the card follow an Energy date picker on the same dashboard.",
           "helper": "The key of an Energy date picker on this dashboard (Fluvy’s Energy period card or Home Assistant’s)",
           "type": "choice or text",
           "default": ""
+        },
+        {
+          "key": "unit",
+          "label": "Unit",
+          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
+          "type": "choice or text",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "W": "W",
+            "kW": "kW",
+            "MW": "MW",
+            "Wh": "Wh",
+            "kWh": "kWh",
+            "MWh": "MWh"
+          }
+        },
+        {
+          "key": "decimals",
+          "label": "Decimals",
+          "does": "How many decimals the figures have; automatic decides by their size.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "0": "0",
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "auto": "Automatic"
+          }
         },
         {
           "key": "tone",
@@ -29880,36 +29910,6 @@
           "values": {
             "dashed": "Dashed",
             "quiet": "As when off"
-          }
-        },
-        {
-          "key": "unit",
-          "label": "Unit",
-          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
-          "type": "choice or text",
-          "default": "auto",
-          "values": {
-            "auto": "Automatic",
-            "W": "W",
-            "kW": "kW",
-            "MW": "MW",
-            "Wh": "Wh",
-            "kWh": "kWh",
-            "MWh": "MWh"
-          }
-        },
-        {
-          "key": "decimals",
-          "label": "Decimals",
-          "does": "How many decimals the figures have; automatic decides by their size.",
-          "type": "choice",
-          "default": "auto",
-          "values": {
-            "0": "0",
-            "1": "1",
-            "2": "2",
-            "3": "3",
-            "auto": "Automatic"
           }
         },
         {
@@ -30776,12 +30776,6 @@
           "type": "text"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "type": "text"
-        },
-        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
@@ -30798,6 +30792,14 @@
             "week": "Week",
             "month": "Month"
           }
+        },
+        {
+          "key": "collection_key",
+          "label": "Follow a date picker",
+          "does": "Makes the card follow an Energy date picker on the same dashboard.",
+          "helper": "The key of an Energy date picker on this dashboard (Fluvy’s Energy period card or Home Assistant’s)",
+          "type": "choice or text",
+          "default": ""
         },
         {
           "key": "show_icon",
@@ -30824,12 +30826,10 @@
           }
         },
         {
-          "key": "collection_key",
-          "label": "Follow a date picker",
-          "does": "Makes the card follow an Energy date picker on the same dashboard.",
-          "helper": "The key of an Energy date picker on this dashboard (Fluvy’s Energy period card or Home Assistant’s)",
-          "type": "choice or text",
-          "default": ""
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
         },
         {
           "key": "show_period",
@@ -30845,6 +30845,33 @@
           "type": "number",
           "default": 4,
           "range": "1 to 20"
+        },
+        {
+          "key": "unit",
+          "label": "Unit",
+          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
+          "type": "choice or text",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "Wh": "Wh",
+            "kWh": "kWh",
+            "MWh": "MWh"
+          }
+        },
+        {
+          "key": "decimals",
+          "label": "Decimals",
+          "does": "How many decimals the figures have; automatic decides by their size.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "0": "0",
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "auto": "Automatic"
+          }
         },
         {
           "key": "tone",
@@ -30938,33 +30965,6 @@
           "values": {
             "dashed": "Dashed",
             "quiet": "As when off"
-          }
-        },
-        {
-          "key": "unit",
-          "label": "Unit",
-          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
-          "type": "choice or text",
-          "default": "auto",
-          "values": {
-            "auto": "Automatic",
-            "Wh": "Wh",
-            "kWh": "kWh",
-            "MWh": "MWh"
-          }
-        },
-        {
-          "key": "decimals",
-          "label": "Decimals",
-          "does": "How many decimals the figures have; automatic decides by their size.",
-          "type": "choice",
-          "default": "auto",
-          "values": {
-            "0": "0",
-            "1": "1",
-            "2": "2",
-            "3": "3",
-            "auto": "Automatic"
           }
         },
         {
@@ -31080,12 +31080,6 @@
           "type": "text"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "type": "text"
-        },
-        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
@@ -31102,6 +31096,14 @@
             "week": "Week",
             "month": "Month"
           }
+        },
+        {
+          "key": "collection_key",
+          "label": "Follow a date picker",
+          "does": "Makes the card follow an Energy date picker on the same dashboard.",
+          "helper": "The key of an Energy date picker on this dashboard (Fluvy’s Energy period card or Home Assistant’s)",
+          "type": "choice or text",
+          "default": ""
         },
         {
           "key": "show_icon",
@@ -31128,12 +31130,10 @@
           }
         },
         {
-          "key": "collection_key",
-          "label": "Follow a date picker",
-          "does": "Makes the card follow an Energy date picker on the same dashboard.",
-          "helper": "The key of an Energy date picker on this dashboard (Fluvy’s Energy period card or Home Assistant’s)",
-          "type": "choice or text",
-          "default": ""
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
         },
         {
           "key": "show_period",
@@ -31147,6 +31147,32 @@
           "label": "The grid’s fossil share, % (empty: the house’s CO₂ signal)",
           "does": "A sensor of the grid’s fossil share, in percent, for the low-carbon ring.",
           "type": "entity (sensor)"
+        },
+        {
+          "key": "unit",
+          "label": "Unit",
+          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
+          "type": "choice or text",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "kWh": "kWh",
+            "MWh": "MWh"
+          }
+        },
+        {
+          "key": "decimals",
+          "label": "Decimals",
+          "does": "How many decimals the figures have; automatic decides by their size.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "0": "0",
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "auto": "Automatic"
+          }
         },
         {
           "key": "tone",
@@ -31240,32 +31266,6 @@
           "values": {
             "dashed": "Dashed",
             "quiet": "As when off"
-          }
-        },
-        {
-          "key": "unit",
-          "label": "Unit",
-          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
-          "type": "choice or text",
-          "default": "auto",
-          "values": {
-            "auto": "Automatic",
-            "kWh": "kWh",
-            "MWh": "MWh"
-          }
-        },
-        {
-          "key": "decimals",
-          "label": "Decimals",
-          "does": "How many decimals the figures have; automatic decides by their size.",
-          "type": "choice",
-          "default": "auto",
-          "values": {
-            "0": "0",
-            "1": "1",
-            "2": "2",
-            "3": "3",
-            "auto": "Automatic"
           }
         },
         {
@@ -31372,12 +31372,6 @@
           "type": "text"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "type": "text"
-        },
-        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
@@ -31412,6 +31406,70 @@
             "0": "0",
             "1": "1",
             "2": "2"
+          }
+        },
+        {
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
+        },
+        {
+          "key": "total",
+          "label": "The house’s own meter (optional: shows what is not measured)",
+          "does": "The house’s own meter: the card then shows what the rows do not measure.",
+          "type": "entity (sensor)"
+        },
+        {
+          "key": "collection_key",
+          "label": "Follow a date picker",
+          "does": "Makes the card follow an Energy date picker on the same dashboard.",
+          "helper": "The key of an Energy date picker on this dashboard (Fluvy’s Energy period card or Home Assistant’s)",
+          "type": "choice or text",
+          "default": ""
+        },
+        {
+          "key": "sort",
+          "label": "Biggest consumer first",
+          "does": "Orders the devices by what they use, the biggest first.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "max_rows",
+          "label": "Rows at most",
+          "does": "How many devices are drawn before the rest become \"Other devices\".",
+          "type": "number",
+          "range": "1 to 20"
+        },
+        {
+          "key": "unit",
+          "label": "Unit",
+          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
+          "type": "choice or text",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "W": "W",
+            "kW": "kW",
+            "MW": "MW",
+            "Wh": "Wh",
+            "kWh": "kWh",
+            "MWh": "MWh"
+          }
+        },
+        {
+          "key": "decimals",
+          "label": "Decimals",
+          "does": "How many decimals the figures have; automatic decides by their size.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "0": "0",
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "auto": "Automatic"
           }
         },
         {
@@ -31506,64 +31564,6 @@
           "values": {
             "dashed": "Dashed",
             "quiet": "As when off"
-          }
-        },
-        {
-          "key": "total",
-          "label": "The house’s own meter (optional: shows what is not measured)",
-          "does": "The house’s own meter: the card then shows what the rows do not measure.",
-          "type": "entity (sensor)"
-        },
-        {
-          "key": "collection_key",
-          "label": "Follow a date picker",
-          "does": "Makes the card follow an Energy date picker on the same dashboard.",
-          "helper": "The key of an Energy date picker on this dashboard (Fluvy’s Energy period card or Home Assistant’s)",
-          "type": "choice or text",
-          "default": ""
-        },
-        {
-          "key": "sort",
-          "label": "Biggest consumer first",
-          "does": "Orders the devices by what they use, the biggest first.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "max_rows",
-          "label": "Rows at most",
-          "does": "How many devices are drawn before the rest become \"Other devices\".",
-          "type": "number",
-          "range": "1 to 20"
-        },
-        {
-          "key": "unit",
-          "label": "Unit",
-          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
-          "type": "choice or text",
-          "default": "auto",
-          "values": {
-            "auto": "Automatic",
-            "W": "W",
-            "kW": "kW",
-            "MW": "MW",
-            "Wh": "Wh",
-            "kWh": "kWh",
-            "MWh": "MWh"
-          }
-        },
-        {
-          "key": "decimals",
-          "label": "Decimals",
-          "does": "How many decimals the figures have; automatic decides by their size.",
-          "type": "choice",
-          "default": "auto",
-          "values": {
-            "0": "0",
-            "1": "1",
-            "2": "2",
-            "3": "3",
-            "auto": "Automatic"
           }
         },
         {
@@ -31851,12 +31851,6 @@
           "type": "text"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "type": "text"
-        },
-        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
@@ -31872,6 +31866,14 @@
             "full": "Full",
             "rows": "Rows"
           }
+        },
+        {
+          "key": "collection_key",
+          "label": "Follow a date picker",
+          "does": "Makes the card follow an Energy date picker on the same dashboard.",
+          "helper": "The key of an Energy date picker on this dashboard (Fluvy’s Energy period card or Home Assistant’s)",
+          "type": "choice or text",
+          "default": ""
         },
         {
           "key": "show_icon",
@@ -31898,12 +31900,38 @@
           }
         },
         {
-          "key": "collection_key",
-          "label": "Follow a date picker",
-          "does": "Makes the card follow an Energy date picker on the same dashboard.",
-          "helper": "The key of an Energy date picker on this dashboard (Fluvy’s Energy period card or Home Assistant’s)",
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
+        },
+        {
+          "key": "unit",
+          "label": "Unit",
+          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
           "type": "choice or text",
-          "default": ""
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "L": "L",
+            "m³": "m³",
+            "gal": "gal",
+            "ft³": "ft³"
+          }
+        },
+        {
+          "key": "decimals",
+          "label": "Decimals",
+          "does": "How many decimals the figures have; automatic decides by their size.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "0": "0",
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "auto": "Automatic"
+          }
         },
         {
           "key": "tone",
@@ -31997,34 +32025,6 @@
           "values": {
             "dashed": "Dashed",
             "quiet": "As when off"
-          }
-        },
-        {
-          "key": "unit",
-          "label": "Unit",
-          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
-          "type": "choice or text",
-          "default": "auto",
-          "values": {
-            "auto": "Automatic",
-            "L": "L",
-            "m³": "m³",
-            "gal": "gal",
-            "ft³": "ft³"
-          }
-        },
-        {
-          "key": "decimals",
-          "label": "Decimals",
-          "does": "How many decimals the figures have; automatic decides by their size.",
-          "type": "choice",
-          "default": "auto",
-          "values": {
-            "0": "0",
-            "1": "1",
-            "2": "2",
-            "3": "3",
-            "auto": "Automatic"
           }
         },
         {

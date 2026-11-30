@@ -32,6 +32,7 @@ import { iconOf } from '../shared/domain.js';
 import {
   accentField,
   actionFields,
+  appearanceSection,
   boolField,
   colourFields,
   editorLabels,
@@ -39,6 +40,7 @@ import {
   entityField,
   fieldRow,
   formLabels,
+  headSection,
   iconField,
   listed,
   nameIconFields,
@@ -47,7 +49,8 @@ import {
   numberFields,
   onlyWhen,
   headFields,
-  titleFields,
+  showsSection,
+  textField,
   toneField,
 } from '../shared/form.js';
 
@@ -272,18 +275,19 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
   static override getConfigForm(): LovelaceConfigForm {
     return {
       schema: [
-        titleFields(),
-        iconField(),
-        headFields({ badge: true }),
-        ...colourFields(),
-        entitiesField('entities', ['sensor']),
-        // the Energy dashboard's devices (no rows of its own) can follow a date picker
-        fieldRow(
-          entityField(['sensor'], 'total', false),
-          onlyWhen((data) => !listed(data, 'rows', 'entities').length, collectionField()),
+        fieldRow(textField('title'), iconField()),
+        headSection(headFields({ badge: true }), textField('subtitle')),
+        showsSection(
+          entitiesField('entities', ['sensor']),
+          // the Energy dashboard's devices (no rows of its own) can follow a date picker
+          fieldRow(
+            entityField(['sensor'], 'total', false),
+            onlyWhen((data) => !listed(data, 'rows', 'entities').length, collectionField()),
+          ),
+          fieldRow(boolField('sort'), numberField('max_rows', 1, 20)),
+          numberFields({ units: WATT_LADDERS }),
         ),
-        fieldRow(boolField('sort'), numberField('max_rows', 1, 20)),
-        numberFields({ units: WATT_LADDERS }),
+        appearanceSection(...colourFields()),
         actionFields({ icon: true, many: true }),
       ],
       ...editorLabels(

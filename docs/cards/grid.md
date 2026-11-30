@@ -30,6 +30,10 @@ The picture above, on the demo house: put your own entities in place of its.
 ```yaml
 type: custom:fluvy-grid-card
 # title:
+# icon:
+show_icon: auto
+show_badge: true
+name_lines: 1
 # subtitle:
 # power:
 phases:
@@ -44,12 +48,10 @@ voltages:
   - sensor.bl_v2
   - sensor.bl_v3
 price: sensor.bl_price
-# icon:
-show_icon: auto
-show_badge: true
-name_lines: 1
 # readouts:
 # collection_key:
+# unit: auto
+# decimals: auto
 # tone:
 # color:
 # card_color:
@@ -58,8 +60,6 @@ name_lines: 1
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
-# unit: auto
-# decimals: auto
 # tap_action:
 #   action: more-info
 # hold_action:
@@ -79,7 +79,11 @@ name_lines: 1
 | Option | Default | What it does |
 | --- | --- | --- |
 | `title` |  | The title at the top of the card. |
+| `icon` |  | The card’s icon, in place of the entity’s own. |
+| [`readouts`](#readouts) |  | The readouts under the card, in this order. A list: [its items](#readouts). |
+| **Head** |  |  |
 | `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| **What it shows** |  |  |
 | `power` |  | One signed sensor of the grid’s power: positive while it comes in. A `sensor`. |
 | `phases` |  | One sensor per phase, each signed and summed, in place of a single grid sensor. A list of `sensor` entities. |
 | `import` |  | A sensor of the power coming in from the grid, positive. A `sensor`. |
@@ -87,20 +91,20 @@ name_lines: 1
 | `invert` | `false` | Reads the grid’s sensors the other way round, for a meter that counts export as positive. |
 | `voltages` |  | A voltage sensor per phase, in the phases’ order. A list of `sensor` entities. |
 | `price` |  | A sensor of the price of power right now. A `sensor`. |
-| `icon` |  | The card’s icon, in place of the entity’s own. |
 | `collection_key` | none | Makes the card follow an Energy date picker on the same dashboard. |
 | `unit` | `auto` | The unit the figures are written in; automatic keeps the sensor’s. `auto` · `W` · `kW` · `MW` · `Wh` · `kWh` · `MWh`, or your own. |
 | `decimals` | `auto` | How many decimals the figures have; automatic decides by their size. `auto` · `0` · `1` · `2` · `3`. |
-| [`readouts`](#readouts) |  | The readouts under the card, in this order. A list: [its items](#readouts). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `show_badge` | `true` | Shows the badge at the end of the head, such as the card’s state or a count. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

@@ -32,19 +32,11 @@ The picture above, on the demo house: put your own entities in place of its.
 ```yaml
 type: custom:fluvy-energy-devices-card
 # title:
-# subtitle:
 # icon:
 show_icon: auto
 show_badge: true
 name_lines: 1
-# tone:
-# color:
-# card_color:
-# card_opacity: 100
-# card_border: true
-# stretch: false
-# exact_colors: false
-# unavailable: dashed
+# subtitle:
 rows:
   - entity: sensor.ef_fridge_power
     icon: plug
@@ -61,6 +53,14 @@ sort: true
 # max_rows:
 # unit: auto
 # decimals: auto
+# tone:
+# color:
+# card_color:
+# card_opacity: 100
+# card_border: true
+# stretch: false
+# exact_colors: false
+# unavailable: dashed
 # tap_action:
 #   action: none
 # hold_action:
@@ -80,24 +80,28 @@ sort: true
 | Option | Default | What it does |
 | --- | --- | --- |
 | `title` |  | The title at the top of the card. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
+| [`rows`](#rows) |  | The devices whose power the card shows, a row each. A list: [its items](#rows). |
+| **Head** |  |  |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| **What it shows** |  |  |
 | `total` |  | The house’s own meter: the card then shows what the rows do not measure. A `sensor`. |
 | `collection_key` | none | Makes the card follow an Energy date picker on the same dashboard. |
 | `sort` | `true` | Orders the devices by what they use, the biggest first. |
 | `max_rows` |  | How many devices are drawn before the rest become "Other devices". 1 to 20. |
 | `unit` | `auto` | The unit the figures are written in; automatic keeps the sensor’s. `auto` · `W` · `kW` · `MW` · `Wh` · `kWh` · `MWh`, or your own. |
 | `decimals` | `auto` | How many decimals the figures have; automatic decides by their size. `auto` · `0` · `1` · `2` · `3`. |
-| [`rows`](#rows) |  | The devices whose power the card shows, a row each. A list: [its items](#rows). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `show_badge` | `true` | Shows the badge at the end of the head, such as the card’s state or a count. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

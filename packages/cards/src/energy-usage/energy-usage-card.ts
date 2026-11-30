@@ -97,12 +97,14 @@ import { toneOf } from '../shared/colour.js';
 import { configKeys } from '../shared/config.js';
 import {
   actionFields,
+  appearanceSection,
   boolField,
   colourFields,
   editorLabels,
   editorLanguage,
   editorWord,
   fieldRow,
+  headSection,
   iconField,
   nameField,
   NUMBER_DEFAULTS,
@@ -111,8 +113,8 @@ import {
   onlyWhen,
   selectField,
   headFields,
+  showsSection,
   textField,
-  titleFields,
   unitChoices,
 } from '../shared/form.js';
 import { muted } from '../shared/head-lines.js';
@@ -658,28 +660,33 @@ export class FluvyEnergyUsageCard extends Card<EnergyUsageCardConfig> {
     return {
       schema: [
         kind,
-        titleFields(),
-        fieldRow(iconField(), selectField('variant', VARIANTS)),
-        headFields({ badge: true }),
-        // what the columns stand for (the electricity's), and the plot's height where the layout has a scale
+        fieldRow(textField('title'), iconField()),
+        // its layout, and the plot's height where the layout has a scale
         fieldRow(
-          onlyWhen(electric, selectField('mode', MODES)),
+          selectField('variant', VARIANTS),
           onlyWhen((data) => data['variant'] !== 'mini', numberField('plot_height', 48, 480, 4)),
         ),
-        period,
-        // a date picker to follow; the chips and the period before while none is followed
-        fieldRow(
-          collectionField(),
+        // its period, or a date picker to follow
+        fieldRow(period, collectionField()),
+        headSection(
+          headFields({ badge: true }),
+          textField('subtitle'),
+          // the chips under it while no date picker is followed
           onlyWhen((data) => own(data) && full(data), boolField('show_period')),
         ),
-        fieldRow(
-          onlyWhen(electric, boolField('show_returns')),
-          onlyWhen(full, boolField('show_legend')),
+        showsSection(
+          // what the columns stand for (the electricity's)
+          onlyWhen(electric, selectField('mode', MODES)),
+          fieldRow(
+            onlyWhen(electric, boolField('show_returns')),
+            onlyWhen(full, boolField('show_legend')),
+          ),
+          // the period before, while none is followed
+          fieldRow(onlyWhen(own, boolField('compare')), numberField('max_sources', 2, 6)),
+          numberFields({ units: ['Wh', 'kWh', 'MWh'] }),
         ),
-        fieldRow(onlyWhen(own, boolField('compare')), numberField('max_sources', 2, 6)),
         chartSection([CAPS, STRIP_CAPS], capsIn),
-        ...colourFields(),
-        numberFields({ units: ['Wh', 'kWh', 'MWh'] }),
+        appearanceSection(...colourFields()),
         actionFields({ icon: true, many: true }),
       ],
       ...editorLabels(

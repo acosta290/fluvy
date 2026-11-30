@@ -72,11 +72,13 @@ import { toneOf } from '../shared/colour.js';
 import { configKeys, ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
 import {
   actionFields,
+  appearanceSection,
   colourFields,
   editorLabels,
   entitiesField,
   entityField,
   fieldRow,
+  headSection,
   iconField,
   listed,
   nameField,
@@ -84,7 +86,8 @@ import {
   numberFields,
   onlyWhen,
   headFields,
-  titleFields,
+  showsSection,
+  textField,
 } from '../shared/form.js';
 import { muted } from '../shared/head-lines.js';
 import { statsSize } from '../shared/readouts.js';
@@ -243,16 +246,19 @@ export class FluvyGridCard extends Card<GridCardConfig> {
   static override getConfigForm(): LovelaceConfigForm {
     return {
       schema: [
-        titleFields(),
-        ...measureFields(),
-        entitiesField('voltages', ['sensor']),
-        fieldRow(entityField(['sensor'], 'price', false), iconField()),
-        headFields({ badge: true }),
-        entitiesField('readouts', ['sensor']),
-        // the Energy dashboard's totals (no readouts of its own) can follow a date picker
-        onlyWhen((data) => !listed(data, 'readouts').length, collectionField()),
-        ...colourFields(),
-        numberFields({ units: WATT_LADDERS }),
+        fieldRow(textField('title'), iconField()),
+        headSection(headFields({ badge: true }), textField('subtitle')),
+        // its power (the Energy dashboard's grid where none is named), its voltages, its price, its totals
+        showsSection(
+          ...measureFields(),
+          entitiesField('voltages', ['sensor']),
+          entityField(['sensor'], 'price', false),
+          entitiesField('readouts', ['sensor']),
+          // the Energy dashboard's totals (no readouts of its own) can follow a date picker
+          onlyWhen((data) => !listed(data, 'readouts').length, collectionField()),
+          numberFields({ units: WATT_LADDERS }),
+        ),
+        appearanceSection(...colourFields()),
         actionFields({ icon: true }),
       ],
       ...editorLabels(

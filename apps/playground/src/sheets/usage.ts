@@ -8,6 +8,7 @@ import {
   type MockCollection,
   type MockPeriod,
 } from '../collection.js';
+import '../editor-card.js';
 import { house, type Handler } from '../houses.js';
 import { NOW } from '../now.js';
 import type { SheetSpec } from '../scenes.js';
@@ -503,6 +504,15 @@ export const sheet: SheetSpec = {
         ofMonth({ kind: 'water' }),
         ofMonth({ kind: 'gas', variant: 'compact' }),
       ],
+    },
+    // the editor (1.27): what it charts and over what period, then its head, its columns, the chart
+    {
+      title: 'The editor · the energy usage, in its sections',
+      // the "Edit card" dialog's width; Home Assistant's form, not a card of ours to measure
+      width: 560,
+      measure: false,
+      hass: usageHome,
+      cards: [{ type: 'custom:pg-editor-card', card: usage() }],
     },
   ],
 };

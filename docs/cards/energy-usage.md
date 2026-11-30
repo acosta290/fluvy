@@ -33,21 +33,23 @@ The picture above, on the demo house: put your own entities in place of its.
 type: custom:fluvy-energy-usage-card
 kind: energy
 # title:
-# subtitle:
 # icon:
 variant: full
-show_icon: auto
-show_badge: true
-name_lines: 1
-mode: usage
 plot_height: 160
 period: day
 # collection_key:
+show_icon: auto
+show_badge: true
+name_lines: 1
+# subtitle:
 show_period: true
+mode: usage
 show_returns: true
 show_legend: true
 compare: false
 max_sources: 6
+# unit: auto
+# decimals: auto
 # chart: classic
 show_grid: auto
 show_axis: true
@@ -60,8 +62,6 @@ show_axis: true
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
-# unit: auto
-# decimals: auto
 # tap_action:
 #   action: none
 # hold_action:
@@ -83,22 +83,24 @@ show_axis: true
 | --- | --- | --- |
 | `kind` | `energy` | What the card charts: energy, water, or gas. `energy` (Electricity) · `water` · `gas`. |
 | `title` |  | The title at the top of the card. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `full` | The card’s layout. `full` · `compact` · `mini`. |
-| `mode` | `usage` | Shows what the house used from each source, or every flow between them. `usage` (Used by the house) · `flows` (Metered flows). |
 | `plot_height` | `160` | The chart’s height in pixels. 48 to 480, in steps of 4. |
 | `period` | `day` | The span the columns show. `day` · `week` · `month` · `year`. |
 | `collection_key` | none | Makes the card follow an Energy date picker on the same dashboard. |
+| [`sources`](#sources) |  | The sources of energy, each with its sensors; left out, the Energy dashboard’s. A list: [its items](#sources). |
+| [`meters`](#meters) |  | The water or gas meters charted; left out, the Energy dashboard’s. A list: [its items](#meters). |
+| **Head** |  |  |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `show_period` | `true` | Shows the chips that choose the period. |
+| **What it shows** |  |  |
+| `mode` | `usage` | Shows what the house used from each source, or every flow between them. `usage` (Used by the house) · `flows` (Metered flows). |
 | `show_returns` | `true` | Shows what went into the battery and out to the grid, under the line. |
 | `show_legend` | `true` | Shows the legend under the chart. |
 | `compare` | `false` | Draws the period before as faint columns behind the bars. |
 | `max_sources` | `6` | How many sources keep their own name before the rest fold into "Other". 2 to 6. |
 | `unit` | `auto` | The unit the figures are written in; automatic keeps the sensor’s. `auto` · `Wh` · `kWh` · `MWh`, or your own. |
 | `decimals` | `auto` | How many decimals the figures have; automatic decides by their size. `auto` · `0` · `1` · `2` · `3`. |
-| [`sources`](#sources) |  | The sources of energy, each with its sensors; left out, the Energy dashboard’s. A list: [its items](#sources). |
-| [`meters`](#meters) |  | The water or gas meters charted; left out, the Energy dashboard’s. A list: [its items](#meters). |
 | **Chart** |  |  |
 | `chart` | `classic` | The chart’s style; left out, the style set for the whole house. `classic` · `soft`. |
 | `show_grid` | `auto` | Draws gridlines across the chart. `auto` · `none` · `x` (Vertical lines) · `y` (Horizontal lines) · `both`. |
@@ -110,9 +112,11 @@ show_axis: true
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `show_badge` | `true` | Shows the badge at the end of the head, such as the card’s state or a count. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

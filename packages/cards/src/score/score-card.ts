@@ -53,18 +53,21 @@ import { toneOf } from '../shared/colour.js';
 import { configKeys } from '../shared/config.js';
 import {
   actionFields,
+  appearanceSection,
   boolField,
   colourFields,
   editorLabels,
   entityField,
   fieldRow,
+  headSection,
   iconField,
   NUMBER_DEFAULTS,
   numberFields,
   onlyWhen,
   selectField,
   headFields,
-  titleFields,
+  showsSection,
+  textField,
 } from '../shared/form.js';
 import { noLine } from '../shared/head-lines.js';
 import type { EditorChoices, EditorDefaults } from '../shared/rows-editor.js';
@@ -211,17 +214,20 @@ export class FluvyEnergyScoreCard extends Card<EnergyScoreCardConfig> {
   static override getConfigForm(): LovelaceConfigForm {
     return {
       schema: [
-        titleFields(),
-        fieldRow(iconField(), selectField('period', PERIODS)),
-        headFields(),
-        // a date picker to follow; the chips while none is followed
-        fieldRow(
-          collectionField(),
+        fieldRow(textField('title'), iconField()),
+        // its period, or a date picker to follow
+        fieldRow(selectField('period', PERIODS), collectionField()),
+        headSection(
+          headFields(),
+          textField('subtitle'),
+          // the chips under it while no date picker is followed
           onlyWhen((data) => !following(data), boolField('show_period')),
         ),
-        entityField(['sensor'], 'co2', false),
-        ...colourFields(),
-        numberFields({ units: ['kWh', 'MWh'] }),
+        showsSection(
+          entityField(['sensor'], 'co2', false),
+          numberFields({ units: ['kWh', 'MWh'] }),
+        ),
+        appearanceSection(...colourFields()),
         actionFields({ icon: true, many: true }),
       ],
       ...editorLabels(

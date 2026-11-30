@@ -49,21 +49,18 @@ The picture above, on the demo house: put your own entities in place of its.
 ```yaml
 type: custom:fluvy-energy-flow-card
 # title:
-subtitle: Live · 5 s ago
 # icon:
 variant: rows
+flow_style: stream
+period: live
 show_icon: auto
 name_lines: 1
-flow_style: stream
+subtitle: Live · 5 s ago
+badge: solar
+show_period: true
 ways: words
 motion: full
 # max_power:
-badge: solar
-period: live
-show_period: true
-home: sensor.ef_house_power
-# home_name:
-# home_icon:
 readouts:
   - entity: sensor.ef_self_use
     name: Self-use
@@ -71,6 +68,11 @@ readouts:
     name: Exported
   - entity: sensor.ef_imported_today
     name: Imported
+# unit: auto
+# decimals: auto
+home: sensor.ef_house_power
+# home_name:
+# home_icon:
 # tone:
 # color:
 # card_color:
@@ -79,8 +81,6 @@ readouts:
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
-# unit: auto
-# decimals: auto
 # tap_action:
 #   action: none
 # hold_action:
@@ -109,22 +109,24 @@ sources:
 | Option | Default | What it does |
 | --- | --- | --- |
 | `title` |  | The title at the top of the card. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `rows` | The card’s layout. `rows` · `cross` · `list`. |
 | `flow_style` | `stream` | How the lanes between the sources and the house are drawn. `stream` · `legs` (Lines) · `rail`. |
-| `ways` | `words` | How a figure says which way it flows: in words after it ("in", "charging"), by its lane’s head, or not at all. `words` · `icon` · `none`. |
-| `motion` | `full` | How the flows move: fully, calmly, or not at all. `full` · `calm` · `off`. |
-| `max_power` |  | The house’s peak power in watts: each flow moves at its share of it. 100 or more, in steps of 100. |
-| `badge` | `solar` | What the head’s badge says: the solar share, how self-powered the house is, the grid, or nothing. `solar` (Share of solar) · `self_powered` · `grid` (The grid’s direction) · `none`. |
 | `period` | `live` | Shows the power now, or a period’s totals. `live` · `day` · `week` · `month`. |
 | `collection_key` | none | Makes the card follow an Energy date picker on the same dashboard. |
-| `show_period` | `true` | Shows the chips that choose the period. |
-| `unit` | `auto` | The unit the figures are written in; automatic keeps the sensor’s. `auto` · `W` · `kW` · `MW` · `Wh` · `kWh` · `MWh`, or your own. |
-| `decimals` | `auto` | How many decimals the figures have; automatic decides by their size. `auto` · `0` · `1` · `2` · `3`. |
 | [`sources`](#sources) |  | The sources of energy, each with its sensors; left out, the Energy dashboard’s. A list: [its items](#sources). |
 | [`consumers`](#consumers) |  | Where the house’s power goes: devices drawn under the house. A list: [its items](#consumers). |
 | [`readouts`](#readouts) |  | The readouts under the card, in this order. A list: [its items](#readouts). |
+| **Head** |  |  |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| `badge` | `solar` | What the head’s badge says: the solar share, how self-powered the house is, the grid, or nothing. `solar` (Share of solar) · `self_powered` · `grid` (The grid’s direction) · `none`. |
+| `show_period` | `true` | Shows the chips that choose the period. |
+| **What it shows** |  |  |
+| `ways` | `words` | How a figure says which way it flows: in words after it ("in", "charging"), by its lane’s head, or not at all. `words` · `icon` · `none`. |
+| `motion` | `full` | How the flows move: fully, calmly, or not at all. `full` · `calm` · `off`. |
+| `max_power` |  | The house’s peak power in watts: each flow moves at its share of it. 100 or more, in steps of 100. |
+| `unit` | `auto` | The unit the figures are written in; automatic keeps the sensor’s. `auto` · `W` · `kW` · `MW` · `Wh` · `kWh` · `MWh`, or your own. |
+| `decimals` | `auto` | How many decimals the figures have; automatic decides by their size. `auto` · `0` · `1` · `2` · `3`. |
 | **House** |  |  |
 | `home` |  | The house’s own power meter; left out, the card adds up the sources. A `sensor`. |
 | `home_name` |  | The name of the node the flows end in (a heat pump, a garage), in place of "House"; a long one ends in an ellipsis. |
@@ -135,8 +137,10 @@ sources:
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

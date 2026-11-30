@@ -84,10 +84,12 @@ import { configKeys, type AliasSpec } from '../shared/config.js';
 import {
   accentField,
   actionFields,
+  appearanceSection,
   boolField,
   colourFields,
   editorLabels,
   fieldRow,
+  headSection,
   iconField,
   NUMBER_DEFAULTS,
   numberField,
@@ -95,8 +97,8 @@ import {
   onlyWhen,
   selectField,
   headFields,
+  showsSection,
   textField,
-  titleFields,
 } from '../shared/form.js';
 import { muted } from '../shared/head-lines.js';
 import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
@@ -274,17 +276,20 @@ export class FluvyEnergyBalanceCard extends Card<EnergyBalanceCardConfig> {
   static override getConfigForm(): LovelaceConfigForm {
     return {
       schema: [
-        titleFields(),
-        fieldRow(iconField(), selectField('period', BALANCE_PERIODS)),
-        headFields({ badge: true }),
-        // over a period, a date picker to follow; the chips while none is followed
-        fieldRow(
-          onlyWhen(periodic, collectionField()),
+        fieldRow(textField('title'), iconField()),
+        // what it shows, now or over a period; over a period, a date picker to follow
+        fieldRow(selectField('period', BALANCE_PERIODS), onlyWhen(periodic, collectionField())),
+        headSection(
+          headFields({ badge: true }),
+          textField('subtitle'),
+          // the chips under it while no date picker is followed
           onlyWhen((data) => !following(data), boolField('show_period')),
         ),
-        fieldRow(boolField('show_phases'), boolField('show_cost')),
-        ...colourFields(),
-        numberFields({ units: WATT_LADDERS }),
+        showsSection(
+          fieldRow(boolField('show_phases'), boolField('show_cost')),
+          numberFields({ units: WATT_LADDERS }),
+        ),
+        appearanceSection(...colourFields()),
         actionFields({ icon: true, many: true }),
       ],
       ...editorLabels(
