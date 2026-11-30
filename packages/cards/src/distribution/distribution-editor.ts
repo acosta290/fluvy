@@ -3,6 +3,7 @@ import { ACTIONS_BASE, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js
 import {
   accentField,
   actionFields,
+  appearanceSection,
   colourFields,
   editorLabels,
   emptyFields,
@@ -18,7 +19,9 @@ import {
   onlyWhen,
   selectField,
   headFields,
-  titleFields,
+  headSection,
+  showsSection,
+  textField,
   toneField,
 } from '../shared/form.js';
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
@@ -87,17 +90,21 @@ export const defaults: EditorDefaults = (config) => ({
 export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
-      titleFields(),
-      iconField(),
-      headFields({ badge: true }),
-      ...colourFields(),
       entitiesField('entities', ['sensor'], true),
-      onlyWhen(holdsDevice('entities'), namesField()),
-      fieldRow(numberField('max_rows', 2, 10), selectField('variant', ['stack', 'rows'])),
-      // the stack's style: the rows draw no bar
-      onlyWhen((data) => data['variant'] !== 'rows', selectField('chart', ['classic', 'soft'])),
-      entityField(['sensor'], 'total', false),
-      emptyFields(),
+      fieldRow(textField('title'), iconField()),
+      selectField('variant', ['stack', 'rows']),
+      headSection(headFields({ badge: true }), textField('subtitle')),
+      showsSection(
+        onlyWhen(holdsDevice('entities'), namesField()),
+        numberField('max_rows', 2, 10),
+        entityField(['sensor'], 'total', false),
+        emptyFields(),
+      ),
+      appearanceSection(
+        ...colourFields(),
+        // the stack's style: the rows draw no bar
+        onlyWhen((data) => data['variant'] !== 'rows', selectField('chart', ['classic', 'soft'])),
+      ),
       actionFields({ icon: true, many: true }),
     ],
     ...idsOnly('entities'),

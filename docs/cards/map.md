@@ -43,19 +43,17 @@ entities:
   - person.am_ona
   - person.am_jan
   - person.am_noa
-# zones:
 # title:
 # icon:
+variant: zones
 show_icon: auto
 name_lines: 1
-variant: zones
-map_shape: wide
-# hours_to_show:
-# default_zoom:
-fit_zones: false
+# map_path:
+# zones:
 show_empty: false
 show_distance: false
-# map_path:
+# empty_text:
+hide_empty: false
 # tone:
 # color:
 # card_color:
@@ -64,8 +62,6 @@ show_distance: false
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
-# empty_text:
-hide_empty: false
 # tap_action:
 #   action: none
 # hold_action:
@@ -88,24 +84,29 @@ hide_empty: false
 | `title` |  | The title at the top of the card. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `zones` | The card’s layout. `zones` · `map` · `rows`. |
-| `map_shape` | `wide` | The map’s shape: wide, or square. `wide` · `square`. |
-| `hours_to_show` |  | How many hours of each person’s path the map draws. 0 to 168. |
-| `default_zoom` |  | How close the map is drawn while it fits nobody in particular. 1 to 20. |
-| `fit_zones` | `false` | Fits the map round the zones as well as the people. |
+| [`zones`](#zones) |  | The zones the card shows people in, in this order. A list: [its items](#zones). |
+| **Head** |  |  |
+| `map_path` |  | Where the map button goes. |
+| **What it shows** |  |  |
 | `show_empty` | `false` | Keeps a zone with nobody in it. |
 | `show_distance` | `false` | Says how far from home each person who is away is. |
-| `map_path` |  | Where the map button goes. |
 | `empty_text` |  | What the card says while it has nothing to show. |
 | `hide_empty` | `false` | Hides the whole card while it has nothing to show. |
-| [`zones`](#zones) |  | The zones the card shows people in, in this order. A list: [its items](#zones). |
+| **Map** |  |  |
+| `map_shape` | `wide` | The map’s shape: wide, or square. `wide` · `square`. |
+| `default_zoom` |  | How close the map is drawn while it fits nobody in particular. 1 to 20. |
+| `hours_to_show` |  | How many hours of each person’s path the map draws. 0 to 168. |
+| `fit_zones` | `false` | Fits the map round the zones as well as the people. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

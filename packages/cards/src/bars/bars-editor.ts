@@ -3,6 +3,7 @@ import { ACTIONS_BASE, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js
 import {
   accentField,
   actionFields,
+  appearanceSection,
   boolField,
   colourFields,
   editorLabels,
@@ -23,8 +24,9 @@ import {
   rowWhenField,
   selectField,
   headFields,
+  headSection,
+  showsSection,
   textField,
-  titleFields,
   toneField,
   whenField,
 } from '../shared/form.js';
@@ -130,19 +132,25 @@ export const defaults: EditorDefaults = (config) => ({
 export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
-      titleFields(),
-      fieldRow(iconField(), selectField('variant', VARIANTS)),
-      headFields({ badge: true, head: true }),
-      // the bars' style, and the rows before the rest folds away (#290)
-      fieldRow(selectField('chart', ['classic', 'soft']), numberField('max_rows', 1)),
-      ...colourFields(),
       entitiesField('rows', undefined, true),
-      whenField('show_rows_when'),
-      onlyWhen(holdsDevice('rows'), namesField()),
-      // the head's badge in the person's own words while it shows: one whatever the rows say, else one for each case
-      onlyWhen(badgeShown, ownTextField('badge')),
-      onlyWhen(badgeShown, fieldRow(ownTextField('badge_ok'), ownTextField('badge_warn'))),
-      emptyFields(),
+      fieldRow(textField('title'), iconField()),
+      selectField('variant', VARIANTS),
+      headSection(
+        headFields({ badge: true, head: true }),
+        textField('subtitle'),
+        // the head's badge in the person's own words while it shows: one whatever the rows say, else one for each case
+        onlyWhen(badgeShown, ownTextField('badge')),
+        onlyWhen(badgeShown, fieldRow(ownTextField('badge_ok'), ownTextField('badge_warn'))),
+      ),
+      showsSection(
+        whenField('show_rows_when'),
+        onlyWhen(holdsDevice('rows'), namesField()),
+        // the rows before the rest folds away (#290)
+        numberField('max_rows', 1),
+        emptyFields(),
+      ),
+      // the bars' style
+      appearanceSection(...colourFields(), selectField('chart', ['classic', 'soft'])),
       actionFields({ icon: true, many: true }),
     ],
     ...idsOnly('rows'),

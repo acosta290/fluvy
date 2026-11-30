@@ -3,6 +3,7 @@ import { ACTIONS_BASE, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js
 import { configKeys } from '../shared/config.js';
 import {
   actionFields,
+  appearanceSection,
   boolField,
   colourFields,
   emptyFields,
@@ -13,8 +14,12 @@ import {
   iconField,
   nameIconFields,
   numberField,
+  onlyWhen,
+  sectionField,
   selectField,
   headFields,
+  headSection,
+  showsSection,
   textField,
 } from '../shared/form.js';
 import { EMPTY_KEYS } from '../shared/lists.js';
@@ -74,22 +79,34 @@ export const defaults: EditorDefaults = () => ({
   show_distance: false,
 });
 
+/** Whether the card draws Home Assistant's map (`map`): what its shape, zoom, trail and fit act on. */
+const drawsMap = ({ variant }: Readonly<Record<string, unknown>>): boolean => variant === 'map';
+
 export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
       entitiesField('entities', ['person', 'device_tracker'], true),
-      entitiesField('zones', ['zone']),
       fieldRow(textField('title'), iconField()),
-      headFields(),
-      fieldRow(
-        selectField('variant', ['zones', 'map', 'rows']),
-        selectField('map_shape', ['wide', 'square']),
+      selectField('variant', ['zones', 'map', 'rows']),
+      // where the head's map round goes
+      headSection(headFields(), textField('map_path')),
+      showsSection(
+        entitiesField('zones', ['zone']),
+        fieldRow(boolField('show_empty'), boolField('show_distance')),
+        emptyFields(),
       ),
-      fieldRow(numberField('hours_to_show', 0, 168), numberField('default_zoom', 1, 20)),
-      fieldRow(boolField('fit_zones'), boolField('show_empty')),
-      fieldRow(boolField('show_distance'), textField('map_path')),
-      ...colourFields(),
-      emptyFields(),
+      // Home Assistant's map, in the layout that draws it
+      sectionField('option.map', [
+        onlyWhen(
+          drawsMap,
+          fieldRow(
+            selectField('map_shape', ['wide', 'square']),
+            numberField('default_zoom', 1, 20),
+          ),
+        ),
+        onlyWhen(drawsMap, fieldRow(numberField('hours_to_show', 0, 168), boolField('fit_zones'))),
+      ]),
+      appearanceSection(...colourFields()),
       actionFields({ icon: true, many: true }),
     ],
     ...formLabels({ hours_to_show: 'editor.hours', map_path: 'editor.map_path' }),

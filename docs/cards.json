@@ -18662,6 +18662,17 @@
       },
       "keys": [
         {
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "grid",
+          "values": {
+            "grid": "Grid",
+            "row": "Row"
+          }
+        },
+        {
           "key": "names",
           "label": "Names",
           "does": "How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s.",
@@ -18683,15 +18694,51 @@
           "range": "1 to 48"
         },
         {
-          "key": "variant",
-          "label": "Style",
-          "does": "The card’s layout.",
-          "type": "choice",
-          "default": "grid",
+          "key": "unit",
+          "label": "Unit",
+          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
+          "type": "choice or text",
+          "default": "auto",
           "values": {
-            "grid": "Grid",
-            "row": "Row"
+            "auto": "Automatic",
+            "W": "W",
+            "kW": "kW",
+            "MW": "MW",
+            "Wh": "Wh",
+            "kWh": "kWh",
+            "MWh": "MWh",
+            "L": "L",
+            "m³": "m³",
+            "gal": "gal",
+            "ft³": "ft³"
           }
+        },
+        {
+          "key": "decimals",
+          "label": "Decimals",
+          "does": "How many decimals the figures have; automatic decides by their size.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "0": "0",
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "auto": "Automatic"
+          }
+        },
+        {
+          "key": "empty_text",
+          "label": "Text when empty",
+          "does": "What the card says while it has nothing to show.",
+          "type": "text"
+        },
+        {
+          "key": "hide_empty",
+          "label": "Hide when empty",
+          "does": "Hides the whole card while it has nothing to show.",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "color",
@@ -18756,53 +18803,6 @@
           "values": {
             "dashed": "Dashed",
             "quiet": "As when off"
-          }
-        },
-        {
-          "key": "empty_text",
-          "label": "Text when empty",
-          "does": "What the card says while it has nothing to show.",
-          "type": "text"
-        },
-        {
-          "key": "hide_empty",
-          "label": "Hide when empty",
-          "does": "Hides the whole card while it has nothing to show.",
-          "type": "boolean",
-          "default": false
-        },
-        {
-          "key": "unit",
-          "label": "Unit",
-          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
-          "type": "choice or text",
-          "default": "auto",
-          "values": {
-            "auto": "Automatic",
-            "W": "W",
-            "kW": "kW",
-            "MW": "MW",
-            "Wh": "Wh",
-            "kWh": "kWh",
-            "MWh": "MWh",
-            "L": "L",
-            "m³": "m³",
-            "gal": "gal",
-            "ft³": "ft³"
-          }
-        },
-        {
-          "key": "decimals",
-          "label": "Decimals",
-          "does": "How many decimals the figures have; automatic decides by their size.",
-          "type": "choice",
-          "default": "auto",
-          "values": {
-            "0": "0",
-            "1": "1",
-            "2": "2",
-            "3": "3",
-            "auto": "Automatic"
           }
         }
       ],
@@ -22176,6 +22176,18 @@
           "type": "icon"
         },
         {
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "zones",
+          "values": {
+            "zones": "Zones",
+            "map": "Map",
+            "rows": "Rows"
+          }
+        },
+        {
           "key": "show_icon",
           "label": "Show the icon",
           "does": "Shows the icon, hides it, or lets the card decide.",
@@ -22200,48 +22212,10 @@
           }
         },
         {
-          "key": "variant",
-          "label": "Style",
-          "does": "The card’s layout.",
-          "type": "choice",
-          "default": "zones",
-          "values": {
-            "zones": "Zones",
-            "map": "Map",
-            "rows": "Rows"
-          }
-        },
-        {
-          "key": "map_shape",
-          "label": "Map shape",
-          "does": "The map’s shape: wide, or square.",
-          "type": "choice",
-          "default": "wide",
-          "values": {
-            "wide": "Wide",
-            "square": "Square"
-          }
-        },
-        {
-          "key": "hours_to_show",
-          "label": "Hours of history",
-          "does": "How many hours of each person’s path the map draws.",
-          "type": "number",
-          "range": "0 to 168"
-        },
-        {
-          "key": "default_zoom",
-          "label": "Zoom",
-          "does": "How close the map is drawn while it fits nobody in particular.",
-          "type": "number",
-          "range": "1 to 20"
-        },
-        {
-          "key": "fit_zones",
-          "label": "Fit the zones",
-          "does": "Fits the map round the zones as well as the people.",
-          "type": "boolean",
-          "default": false
+          "key": "map_path",
+          "label": "Map path",
+          "does": "Where the map button goes.",
+          "type": "text"
         },
         {
           "key": "show_empty",
@@ -22258,10 +22232,49 @@
           "default": false
         },
         {
-          "key": "map_path",
-          "label": "Map path",
-          "does": "Where the map button goes.",
+          "key": "empty_text",
+          "label": "Text when empty",
+          "does": "What the card says while it has nothing to show.",
           "type": "text"
+        },
+        {
+          "key": "hide_empty",
+          "label": "Hide when empty",
+          "does": "Hides the whole card while it has nothing to show.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "map_shape",
+          "label": "Map shape",
+          "does": "The map’s shape: wide, or square.",
+          "type": "choice",
+          "default": "wide",
+          "values": {
+            "wide": "Wide",
+            "square": "Square"
+          }
+        },
+        {
+          "key": "default_zoom",
+          "label": "Zoom",
+          "does": "How close the map is drawn while it fits nobody in particular.",
+          "type": "number",
+          "range": "1 to 20"
+        },
+        {
+          "key": "hours_to_show",
+          "label": "Hours of history",
+          "does": "How many hours of each person’s path the map draws.",
+          "type": "number",
+          "range": "0 to 168"
+        },
+        {
+          "key": "fit_zones",
+          "label": "Fit the zones",
+          "does": "Fits the map round the zones as well as the people.",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "tone",
@@ -22356,19 +22369,6 @@
             "dashed": "Dashed",
             "quiet": "As when off"
           }
-        },
-        {
-          "key": "empty_text",
-          "label": "Text when empty",
-          "does": "What the card says while it has nothing to show.",
-          "type": "text"
-        },
-        {
-          "key": "hide_empty",
-          "label": "Hide when empty",
-          "does": "Hides the whole card while it has nothing to show.",
-          "type": "boolean",
-          "default": false
         },
         {
           "key": "tap_action",
@@ -32865,16 +32865,33 @@
           "type": "text"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "type": "text"
-        },
-        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
           "type": "icon"
+        },
+        {
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "full",
+          "values": {
+            "full": "Full",
+            "compact": "Compact"
+          }
+        },
+        {
+          "key": "columns",
+          "label": "Columns",
+          "does": "How many tiles stand in a row.",
+          "type": "choice",
+          "default": "2",
+          "values": {
+            "2": "2",
+            "3": "3",
+            "auto": "Automatic"
+          }
         },
         {
           "key": "show_icon",
@@ -32899,6 +32916,96 @@
             "1": "1",
             "2": "2"
           }
+        },
+        {
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
+        },
+        {
+          "key": "badge_entity",
+          "label": "Badge entity",
+          "does": "An entity whose value the head’s badge shows.",
+          "type": "entity"
+        },
+        {
+          "key": "badge_label",
+          "label": "Badge label",
+          "does": "The words before the badge entity’s value (\"Health 92 %\").",
+          "type": "text"
+        },
+        {
+          "key": "entity",
+          "label": "Entity",
+          "does": "An entity whose value stands large over the tiles.",
+          "type": "entity"
+        },
+        {
+          "key": "name",
+          "label": "Name",
+          "does": "The name the card shows, in place of the entity’s own.",
+          "type": "name"
+        },
+        {
+          "key": "names",
+          "label": "Names",
+          "does": "How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s.",
+          "helper": "Where no name of its own is set",
+          "type": "choice",
+          "default": "full",
+          "values": {
+            "full": "Full name",
+            "entity": "Entity name",
+            "device": "Device name"
+          }
+        },
+        {
+          "key": "unit",
+          "label": "Unit",
+          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
+          "type": "choice or text",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "W": "W",
+            "kW": "kW",
+            "MW": "MW",
+            "Wh": "Wh",
+            "kWh": "kWh",
+            "MWh": "MWh",
+            "L": "L",
+            "m³": "m³",
+            "gal": "gal",
+            "ft³": "ft³"
+          }
+        },
+        {
+          "key": "decimals",
+          "label": "Decimals",
+          "does": "How many decimals the figures have; automatic decides by their size.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "0": "0",
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "auto": "Automatic"
+          }
+        },
+        {
+          "key": "empty_text",
+          "label": "Text when empty",
+          "does": "What the card says while it has nothing to show.",
+          "type": "text"
+        },
+        {
+          "key": "hide_empty",
+          "label": "Hide when empty",
+          "does": "Hides the whole card while it has nothing to show.",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "tone",
@@ -32995,79 +33102,6 @@
           }
         },
         {
-          "key": "variant",
-          "label": "Style",
-          "does": "The card’s layout.",
-          "type": "choice",
-          "default": "full",
-          "values": {
-            "full": "Full",
-            "compact": "Compact"
-          }
-        },
-        {
-          "key": "columns",
-          "label": "Columns",
-          "does": "How many tiles stand in a row.",
-          "type": "choice",
-          "default": "2",
-          "values": {
-            "2": "2",
-            "3": "3",
-            "auto": "Automatic"
-          }
-        },
-        {
-          "key": "entity",
-          "label": "Entity",
-          "does": "An entity whose value stands large over the tiles.",
-          "type": "entity"
-        },
-        {
-          "key": "name",
-          "label": "Name",
-          "does": "The name the card shows, in place of the entity’s own.",
-          "type": "name"
-        },
-        {
-          "key": "badge_entity",
-          "label": "Badge entity",
-          "does": "An entity whose value the head’s badge shows.",
-          "type": "entity"
-        },
-        {
-          "key": "badge_label",
-          "label": "Badge label",
-          "does": "The words before the badge entity’s value (\"Health 92 %\").",
-          "type": "text"
-        },
-        {
-          "key": "names",
-          "label": "Names",
-          "does": "How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s.",
-          "helper": "Where no name of its own is set",
-          "type": "choice",
-          "default": "full",
-          "values": {
-            "full": "Full name",
-            "entity": "Entity name",
-            "device": "Device name"
-          }
-        },
-        {
-          "key": "empty_text",
-          "label": "Text when empty",
-          "does": "What the card says while it has nothing to show.",
-          "type": "text"
-        },
-        {
-          "key": "hide_empty",
-          "label": "Hide when empty",
-          "does": "Hides the whole card while it has nothing to show.",
-          "type": "boolean",
-          "default": false
-        },
-        {
           "key": "tint",
           "label": "Show its colour",
           "does": "When the card shows its colour beyond its circle: never, while it is on or active, or at rest too.",
@@ -33076,40 +33110,6 @@
           "values": {
             "off": "Never",
             "on": "Past a threshold"
-          }
-        },
-        {
-          "key": "unit",
-          "label": "Unit",
-          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
-          "type": "choice or text",
-          "default": "auto",
-          "values": {
-            "auto": "Automatic",
-            "W": "W",
-            "kW": "kW",
-            "MW": "MW",
-            "Wh": "Wh",
-            "kWh": "kWh",
-            "MWh": "MWh",
-            "L": "L",
-            "m³": "m³",
-            "gal": "gal",
-            "ft³": "ft³"
-          }
-        },
-        {
-          "key": "decimals",
-          "label": "Decimals",
-          "does": "How many decimals the figures have; automatic decides by their size.",
-          "type": "choice",
-          "default": "auto",
-          "values": {
-            "0": "0",
-            "1": "1",
-            "2": "2",
-            "3": "3",
-            "auto": "Automatic"
           }
         },
         {
@@ -35604,12 +35604,6 @@
           "type": "text"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "type": "text"
-        },
-        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
@@ -35665,14 +35659,49 @@
           }
         },
         {
-          "key": "chart",
-          "label": "Chart",
-          "does": "The bars’ style.",
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
+        },
+        {
+          "key": "badge",
+          "label": "Badge text",
+          "does": "The head’s badge whatever the rows say: your own words, an entity’s state or a template; {count} is how many rows are outside their range. Where it says nothing, `badge_ok` or `badge_warn` does.",
+          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
+          "type": "text"
+        },
+        {
+          "key": "badge_ok",
+          "label": "Badge when all is well",
+          "does": "The head’s badge while no row is outside its range: your own words, an entity’s state or a template.",
+          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
+          "type": "text"
+        },
+        {
+          "key": "badge_warn",
+          "label": "Badge with warnings, e.g. \"{count} low\"",
+          "does": "The head’s badge while rows are outside their range, as `badge_ok`; {count} is how many.",
+          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
+          "type": "text"
+        },
+        {
+          "key": "show_rows_when",
+          "label": "Show every row",
+          "does": "A condition for the rows: while it holds they show, else only the rows that ask to.",
+          "type": "condition"
+        },
+        {
+          "key": "names",
+          "label": "Names",
+          "does": "How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s.",
+          "helper": "Where no name of its own is set",
           "type": "choice",
-          "default": "classic",
+          "default": "full",
           "values": {
-            "classic": "Classic",
-            "soft": "Soft"
+            "full": "Full name",
+            "entity": "Entity name",
+            "device": "Device name"
           }
         },
         {
@@ -35681,6 +35710,19 @@
           "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
           "type": "number",
           "range": "1 or more"
+        },
+        {
+          "key": "empty_text",
+          "label": "Text when empty",
+          "does": "What the card says while it has nothing to show.",
+          "type": "text"
+        },
+        {
+          "key": "hide_empty",
+          "label": "Hide when empty",
+          "does": "Hides the whole card while it has nothing to show.",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "tone",
@@ -35777,57 +35819,15 @@
           }
         },
         {
-          "key": "show_rows_when",
-          "label": "Show every row",
-          "does": "A condition for the rows: while it holds they show, else only the rows that ask to.",
-          "type": "condition"
-        },
-        {
-          "key": "names",
-          "label": "Names",
-          "does": "How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s.",
-          "helper": "Where no name of its own is set",
+          "key": "chart",
+          "label": "Chart",
+          "does": "The bars’ style.",
           "type": "choice",
-          "default": "full",
+          "default": "classic",
           "values": {
-            "full": "Full name",
-            "entity": "Entity name",
-            "device": "Device name"
+            "classic": "Classic",
+            "soft": "Soft"
           }
-        },
-        {
-          "key": "badge",
-          "label": "Badge text",
-          "does": "The head’s badge whatever the rows say: your own words, an entity’s state or a template; {count} is how many rows are outside their range. Where it says nothing, `badge_ok` or `badge_warn` does.",
-          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
-          "type": "text"
-        },
-        {
-          "key": "badge_ok",
-          "label": "Badge when all is well",
-          "does": "The head’s badge while no row is outside its range: your own words, an entity’s state or a template.",
-          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
-          "type": "text"
-        },
-        {
-          "key": "badge_warn",
-          "label": "Badge with warnings, e.g. \"{count} low\"",
-          "does": "The head’s badge while rows are outside their range, as `badge_ok`; {count} is how many.",
-          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
-          "type": "text"
-        },
-        {
-          "key": "empty_text",
-          "label": "Text when empty",
-          "does": "What the card says while it has nothing to show.",
-          "type": "text"
-        },
-        {
-          "key": "hide_empty",
-          "label": "Hide when empty",
-          "does": "Hides the whole card while it has nothing to show.",
-          "type": "boolean",
-          "default": false
         },
         {
           "key": "tap_action",
@@ -36112,16 +36112,21 @@
           "type": "text"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "type": "text"
-        },
-        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
           "type": "icon"
+        },
+        {
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "stack",
+          "values": {
+            "stack": "Stacked bar",
+            "rows": "Rows"
+          }
         },
         {
           "key": "show_icon",
@@ -36153,6 +36158,51 @@
             "1": "1",
             "2": "2"
           }
+        },
+        {
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
+        },
+        {
+          "key": "names",
+          "label": "Names",
+          "does": "How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s.",
+          "helper": "Where no name of its own is set",
+          "type": "choice",
+          "default": "full",
+          "values": {
+            "full": "Full name",
+            "entity": "Entity name",
+            "device": "Device name"
+          }
+        },
+        {
+          "key": "max_rows",
+          "label": "Rows before the rest becomes \"Other\"",
+          "does": "How many rows are drawn before the rest become \"Other\".",
+          "type": "number",
+          "range": "2 to 10"
+        },
+        {
+          "key": "total",
+          "label": "The whole’s own meter (shows what is not measured)",
+          "does": "The whole’s own meter: the card shows what the rows do not measure.",
+          "type": "entity (sensor)"
+        },
+        {
+          "key": "empty_text",
+          "label": "Text when empty",
+          "does": "What the card says while it has nothing to show.",
+          "type": "text"
+        },
+        {
+          "key": "hide_empty",
+          "label": "Hide when empty",
+          "does": "Hides the whole card while it has nothing to show.",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "tone",
@@ -36249,37 +36299,6 @@
           }
         },
         {
-          "key": "names",
-          "label": "Names",
-          "does": "How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s.",
-          "helper": "Where no name of its own is set",
-          "type": "choice",
-          "default": "full",
-          "values": {
-            "full": "Full name",
-            "entity": "Entity name",
-            "device": "Device name"
-          }
-        },
-        {
-          "key": "max_rows",
-          "label": "Rows before the rest becomes \"Other\"",
-          "does": "How many rows are drawn before the rest become \"Other\".",
-          "type": "number",
-          "range": "2 to 10"
-        },
-        {
-          "key": "variant",
-          "label": "Style",
-          "does": "The card’s layout.",
-          "type": "choice",
-          "default": "stack",
-          "values": {
-            "stack": "Stacked bar",
-            "rows": "Rows"
-          }
-        },
-        {
           "key": "chart",
           "label": "Chart",
           "does": "The bar’s style.",
@@ -36289,25 +36308,6 @@
             "classic": "Classic",
             "soft": "Soft"
           }
-        },
-        {
-          "key": "total",
-          "label": "The whole’s own meter (shows what is not measured)",
-          "does": "The whole’s own meter: the card shows what the rows do not measure.",
-          "type": "entity (sensor)"
-        },
-        {
-          "key": "empty_text",
-          "label": "Text when empty",
-          "does": "What the card says while it has nothing to show.",
-          "type": "text"
-        },
-        {
-          "key": "hide_empty",
-          "label": "Hide when empty",
-          "does": "Hides the whole card while it has nothing to show.",
-          "type": "boolean",
-          "default": false
         },
         {
           "key": "tap_action",

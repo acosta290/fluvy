@@ -59,21 +59,6 @@ The picture above, on the demo house: put your own entities in place of its.
 
 ```yaml
 type: custom:fluvy-stat-tiles-card
-title: Total capacity
-subtitle: '18 panels · 5.4 kWp'
-icon: bolt
-show_icon: auto
-name_lines: 1
-tone: solar
-# color:
-# card_color:
-# card_opacity: 100
-# card_border: true
-# stretch: false
-# exact_colors: false
-# unavailable: dashed
-variant: full
-columns: 2
 tiles:
   - entity: sensor.so_solar_power
     name: Solar output
@@ -92,19 +77,34 @@ tiles:
     name: To battery
     icon: battery
     tone: water
-# entity:
-# name:
+title: Total capacity
+icon: bolt
+variant: full
+columns: 2
+show_icon: auto
+name_lines: 1
+subtitle: '18 panels · 5.4 kWp'
 badge_entity: sensor.so_health
 badge_label: Health
+# entity:
+# name:
 rows:
   - entity: sensor.so_co2
     icon: leaf
     secondary: This month
 names: full
-# empty_text:
-hide_empty: false
 # unit: auto
 # decimals: auto
+# empty_text:
+hide_empty: false
+tone: solar
+# color:
+# card_color:
+# card_opacity: 100
+# card_border: true
+# stretch: false
+# exact_colors: false
+# unavailable: dashed
 # tap_action:
 #   action: more-info
 # hold_action:
@@ -124,30 +124,35 @@ hide_empty: false
 | Option | Default | What it does |
 | --- | --- | --- |
 | `title` |  | The title at the top of the card. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `full` | The card’s layout. `full` · `compact`. |
 | `columns` | `2` | How many tiles stand in a row. `auto` · `2` · `3`. |
-| `entity` |  | An entity whose value stands large over the tiles. |
-| `name` |  | The name the card shows, in place of the entity’s own. |
-| `badge_entity` |  | An entity whose value the head’s badge shows. |
-| `badge_label` |  | The words before the badge entity’s value ("Health 92 %"). |
-| `names` | `full` | How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
-| `empty_text` |  | What the card says while it has nothing to show. |
-| `hide_empty` | `false` | Hides the whole card while it has nothing to show. |
-| `tint` | `off` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `off` (Never) · `on` (Past a threshold). |
-| `unit` | `auto` | The unit the figures are written in; automatic keeps the sensor’s. `auto` · `W` · `kW` · `MW` · `Wh` · `kWh` · `MWh` · `L` · `m³` · `gal` · `ft³`, or your own. |
-| `decimals` | `auto` | How many decimals the figures have; automatic decides by their size. `auto` · `0` · `1` · `2` · `3`. |
 | [`tiles`](#tiles) |  | The figures as tiles, in this order. A list: [its items](#tiles). |
 | [`rows`](#rows) |  | Rows under the tiles. A list: [its items](#rows). |
+| **Head** |  |  |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| `badge_entity` |  | An entity whose value the head’s badge shows. |
+| `badge_label` |  | The words before the badge entity’s value ("Health 92 %"). |
+| **What it shows** |  |  |
+| `entity` |  | An entity whose value stands large over the tiles. |
+| `name` |  | The name the card shows, in place of the entity’s own. |
+| `names` | `full` | How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
+| `unit` | `auto` | The unit the figures are written in; automatic keeps the sensor’s. `auto` · `W` · `kW` · `MW` · `Wh` · `kWh` · `MWh` · `L` · `m³` · `gal` · `ft³`, or your own. |
+| `decimals` | `auto` | How many decimals the figures have; automatic decides by their size. `auto` · `0` · `1` · `2` · `3`. |
+| `empty_text` |  | What the card says while it has nothing to show. |
+| `hide_empty` | `false` | Hides the whole card while it has nothing to show. |
+| **Appearance** |  |  |
+| `tint` | `off` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `off` (Never) · `on` (Past a threshold). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

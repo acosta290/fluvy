@@ -1506,7 +1506,7 @@ const EVERY_LADDER: readonly string[] = Object.values(LADDERS).flat();
 const DECIMALS: readonly OptionWord[] = ['auto', '0', '1', '2', '3'];
 
 /**
- * The unit a card's figures read in and their decimals, on one row — the last before the actions. `unit` offers the
+ * The unit a card's figures read in and their decimals, on one row, in what the card shows. `unit` offers the
  * ladders given (every one by default, narrowed to the entity's class at render where the card says so, through
  * `unitChoicesOf`), or a unit typed; `decimals` is fixed, or automatic (the sensor's own precision, else the figure's
  * size). Neither default is written (`NUMBER_DEFAULTS`). `when` says while the unit can act: an entity whose unit

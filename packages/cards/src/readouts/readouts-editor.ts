@@ -3,6 +3,7 @@ import type { BaseKey } from '../shared/base.js';
 import {
   accentField,
   actionFields,
+  appearanceSection,
   cardSurfaceFields,
   unavailableField,
   emptyFields,
@@ -18,6 +19,7 @@ import {
   numberFields,
   onlyWhen,
   selectField,
+  showsSection,
   thresholdsField,
 } from '../shared/form.js';
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
@@ -85,14 +87,18 @@ export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
       entitiesField('entities', DOMAINS, true),
-      onlyWhen(holdsDevice('rows', 'entities'), namesField()),
-      fieldRow(numberField('hours', 1, 48), selectField('variant', ['grid', 'row'])),
-      accentField(),
-      accentField('card_color', { none: true }),
-      ...cardSurfaceFields(),
-      unavailableField(),
-      emptyFields(),
-      numberFields(),
+      selectField('variant', ['grid', 'row']),
+      showsSection(
+        onlyWhen(holdsDevice('rows', 'entities'), namesField()),
+        numberField('hours', 1, 48),
+        numberFields(),
+        emptyFields(),
+      ),
+      appearanceSection(
+        fieldRow(accentField(), accentField('card_color', { none: true })),
+        ...cardSurfaceFields(),
+        unavailableField(),
+      ),
     ],
     ...formLabels({}),
   };

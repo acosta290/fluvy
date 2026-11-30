@@ -459,8 +459,13 @@ const SECTIONED = new Set([
   'fluvy-helpers-card',
   'fluvy-updates-card',
   'fluvy-openings-card',
+  'fluvy-bars-card',
+  'fluvy-distribution-card',
+  'fluvy-readouts-card',
   'fluvy-people-card',
   'fluvy-scenes-card',
+  'fluvy-stat-tiles-card',
+  'fluvy-map-card',
   // the time and the structure
   'fluvy-clock-card',
   'fluvy-calendar-card',

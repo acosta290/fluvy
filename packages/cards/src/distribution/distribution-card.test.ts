@@ -6,6 +6,7 @@ import {
   type HomeAssistant,
 } from '@fluvy/core';
 import { afterEach, describe, expect, it } from 'vitest';
+import { shownFields } from '../shared/fixtures/editor.js';
 import { FluvyDistributionCard, type DistributionCardConfig } from './distribution-card.js';
 import * as distributionEditor from './distribution-editor.js';
 
@@ -69,9 +70,9 @@ describe('the distribution’s stack, in its chart styles', () => {
   });
 
   it('offers classic and soft to the stack, and nothing to the rows, which draw no bar', () => {
-    const field = distributionEditor
-      .getConfigForm()
-      .schema.find((item) => item.name === 'chart') as HaFormSchemaItem;
+    const field = shownFields(distributionEditor.getConfigForm().schema).find(
+      (item) => item.name === 'chart',
+    ) as HaFormSchemaItem;
     expect(
       (field.selector as { select: { options: { value: string }[] } }).select.options.map(
         (o) => o.value,

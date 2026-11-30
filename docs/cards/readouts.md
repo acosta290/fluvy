@@ -39,9 +39,13 @@ rows:
   - sensor.living_temperature
   - sensor.living_humidity
   - sensor.home_power
+variant: grid
 names: full
 # hours: 6
-variant: grid
+# unit: auto
+# decimals: auto
+# empty_text:
+hide_empty: false
 # color:
 # card_color:
 # card_opacity: 100
@@ -49,30 +53,28 @@ variant: grid
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
-# empty_text:
-hide_empty: false
-# unit: auto
-# decimals: auto
 ```
 
 ## Options
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| `variant` | `grid` | The card’s layout. `grid` · `row`. |
+| [`rows`](#rows) |  | The sensors the card reads out, in this order. A list: [its items](#rows). |
+| **What it shows** |  |  |
 | `names` | `full` | How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
 | `hours` | `6` | How many hours of history the card draws, up to now. 1 to 48. |
-| `variant` | `grid` | The card’s layout. `grid` · `row`. |
-| `empty_text` |  | What the card says while it has nothing to show. |
-| `hide_empty` | `false` | Hides the whole card while it has nothing to show. |
 | `unit` | `auto` | The unit the figures are written in; automatic keeps the sensor’s. `auto` · `W` · `kW` · `MW` · `Wh` · `kWh` · `MWh` · `L` · `m³` · `gal` · `ft³`, or your own. |
 | `decimals` | `auto` | How many decimals the figures have; automatic decides by their size. `auto` · `0` · `1` · `2` · `3`. |
-| [`rows`](#rows) |  | The sensors the card reads out, in this order. A list: [its items](#rows). |
+| `empty_text` |  | What the card says while it has nothing to show. |
+| `hide_empty` | `false` | Hides the whole card while it has nothing to show. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Appearance** |  |  |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |
 | `card_opacity` | `100` | How solid the card’s surface is, in percent: under 100 the view’s background shows through. Left out, the house’s. 0 % to 100 %, in steps of 5. |

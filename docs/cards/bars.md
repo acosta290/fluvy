@@ -63,24 +63,6 @@ The picture above, on the demo house: put your own entities in place of its.
 
 ```yaml
 type: custom:fluvy-bars-card
-title: Strings & inverter
-subtitle: SolarEdge · 3 strings
-icon: sliders
-variant: full
-show_head: true
-show_icon: auto
-show_badge: true
-name_lines: 1
-# chart: classic
-# max_rows:
-tone: solar
-# color:
-# card_color:
-# card_opacity: 100
-# card_border: true
-# stretch: false
-# exact_colors: false
-# unavailable: dashed
 rows:
   - entity: sensor.so_string_east
     icon: sun
@@ -108,13 +90,31 @@ rows:
     tone: solar
     plain: true
     sub_entity: sensor.so_inverter_note
-# show_rows_when:
-names: full
+title: Strings & inverter
+icon: sliders
+variant: full
+show_head: true
+show_icon: auto
+show_badge: true
+name_lines: 1
+subtitle: SolarEdge · 3 strings
 # badge:
 # badge_ok:
 badge_warn: '{count} shaded'
+# show_rows_when:
+names: full
+# max_rows:
 # empty_text:
 hide_empty: false
+tone: solar
+# color:
+# card_color:
+# card_opacity: 100
+# card_border: true
+# stretch: false
+# exact_colors: false
+# unavailable: dashed
+# chart: classic
 # tap_action:
 #   action: none
 # hold_action:
@@ -134,29 +134,34 @@ hide_empty: false
 | Option | Default | What it does |
 | --- | --- | --- |
 | `title` |  | The title at the top of the card. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `full` | The card’s layout. `full` · `compact`. |
+| [`rows`](#rows) |  | The rows, each a reading on its bar. A list: [its items](#rows). |
+| **Head** |  |  |
 | `show_head` | `true` | Shows the head; off, the card is its list alone, its name still read aloud. |
-| `chart` | `classic` | The bars’ style. `classic` · `soft`. |
-| `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
-| `show_rows_when` |  | A condition for the rows: while it holds they show, else only the rows that ask to. |
-| `names` | `full` | How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `badge` |  | The head’s badge whatever the rows say: your own words, an entity’s state or a template; {count} is how many rows are outside their range. Where it says nothing, `badge_ok` or `badge_warn` does. |
 | `badge_ok` |  | The head’s badge while no row is outside its range: your own words, an entity’s state or a template. |
 | `badge_warn` |  | The head’s badge while rows are outside their range, as `badge_ok`; {count} is how many. |
+| **What it shows** |  |  |
+| `show_rows_when` |  | A condition for the rows: while it holds they show, else only the rows that ask to. |
+| `names` | `full` | How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
+| `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | `empty_text` |  | What the card says while it has nothing to show. |
 | `hide_empty` | `false` | Hides the whole card while it has nothing to show. |
-| [`rows`](#rows) |  | The rows, each a reading on its bar. A list: [its items](#rows). |
+| **Appearance** |  |  |
+| `chart` | `classic` | The bars’ style. `classic` · `soft`. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `show_badge` | `true` | Shows the badge at the end of the head, such as the card’s state or a count. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

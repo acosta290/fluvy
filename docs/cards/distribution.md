@@ -36,12 +36,23 @@ The picture above, on the demo house: put your own entities in place of its.
 
 ```yaml
 type: custom:fluvy-distribution-card
+entities:
+  - sensor.so_heat_pump_power
+  - sensor.so_dishwasher_power
+  - sensor.so_media_power
+  - sensor.so_fridge_power
 # title:
-# subtitle:
 # icon:
+variant: stack
 show_icon: auto
 show_badge: true
 name_lines: 1
+# subtitle:
+names: full
+# max_rows:
+# total:
+# empty_text:
+hide_empty: false
 # tone:
 # color:
 # card_color:
@@ -50,18 +61,7 @@ name_lines: 1
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
-entities:
-  - sensor.so_heat_pump_power
-  - sensor.so_dishwasher_power
-  - sensor.so_media_power
-  - sensor.so_fridge_power
-names: full
-# max_rows:
-variant: stack
 # chart: classic
-# total:
-# empty_text:
-hide_empty: false
 # tap_action:
 #   action: none
 # hold_action:
@@ -81,25 +81,30 @@ hide_empty: false
 | Option | Default | What it does |
 | --- | --- | --- |
 | `title` |  | The title at the top of the card. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
+| `variant` | `stack` | The card’s layout. `stack` · `rows`. |
+| [`entities`](#entities) |  | The parts of the whole, a row and a share of the bar each. A list: [its items](#entities). |
+| **Head** |  |  |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| **What it shows** |  |  |
 | `names` | `full` | How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
 | `max_rows` |  | How many rows are drawn before the rest become "Other". 2 to 10. |
-| `variant` | `stack` | The card’s layout. `stack` · `rows`. |
-| `chart` | `classic` | The bar’s style. `classic` · `soft`. |
 | `total` |  | The whole’s own meter: the card shows what the rows do not measure. A `sensor`. |
 | `empty_text` |  | What the card says while it has nothing to show. |
 | `hide_empty` | `false` | Hides the whole card while it has nothing to show. |
-| [`entities`](#entities) |  | The parts of the whole, a row and a share of the bar each. A list: [its items](#entities). |
+| **Appearance** |  |  |
+| `chart` | `classic` | The bar’s style. `classic` · `soft`. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `show_badge` | `true` | Shows the badge at the end of the head, such as the card’s state or a count. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

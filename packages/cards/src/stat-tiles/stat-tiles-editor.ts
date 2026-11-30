@@ -3,6 +3,7 @@ import { HEAD_BASE, type BaseKey } from '../shared/base.js';
 import {
   accentField,
   actionFields,
+  appearanceSection,
   bandTintField,
   boolField,
   colourFields,
@@ -23,9 +24,10 @@ import {
   onlyWhen,
   selectField,
   headFields,
+  headSection,
+  showsSection,
   textField,
   thresholdsField,
-  titleFields,
   toneField,
 } from '../shared/form.js';
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
@@ -123,25 +125,32 @@ export const defaults: EditorDefaults = (config) => ({
 export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
-      titleFields(),
-      iconField(),
-      headFields(),
-      ...colourFields(),
-      fieldRow(selectField('variant', VARIANTS), selectField('columns', COLUMNS)),
       entitiesField('tiles', undefined, true),
-      fieldRow(entityField(undefined, 'entity', false), nameField()),
-      fieldRow({ name: 'badge_entity', selector: { entity: {} } }, textField('badge_label')),
-      entitiesField('rows'),
-      // how the tiles and the rows that say no name are named
-      onlyWhen(
-        (data, hass) =>
-          holdsDevice('tiles', 'entities')(data, hass) || holdsDevice('rows')(data, hass),
-        namesField(),
+      fieldRow(textField('title'), iconField()),
+      fieldRow(selectField('variant', VARIANTS), selectField('columns', COLUMNS)),
+      headSection(
+        headFields(),
+        textField('subtitle'),
+        fieldRow({ name: 'badge_entity', selector: { entity: {} } }, textField('badge_label')),
       ),
-      emptyFields(),
-      // a tile past a threshold fills in its colour, where a tile names one
-      bandTintField(listsHoldThresholds('tiles')),
-      numberFields(),
+      showsSection(
+        // the large figure over the tiles, and the rows under them
+        fieldRow(entityField(undefined, 'entity', false), nameField()),
+        entitiesField('rows'),
+        // how the tiles and the rows that say no name are named
+        onlyWhen(
+          (data, hass) =>
+            holdsDevice('tiles', 'entities')(data, hass) || holdsDevice('rows')(data, hass),
+          namesField(),
+        ),
+        numberFields(),
+        emptyFields(),
+      ),
+      appearanceSection(
+        ...colourFields(),
+        // a tile past a threshold fills in its colour, where a tile names one
+        bandTintField(listsHoldThresholds('tiles')),
+      ),
       actionFields({ icon: true }),
     ],
     ...idsOnly('tiles', 'rows'),

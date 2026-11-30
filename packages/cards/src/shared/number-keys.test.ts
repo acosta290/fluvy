@@ -3,6 +3,7 @@ import type { HaFormSchemaItem, LovelaceCardConfig } from '@fluvy/core';
 import { describe, expect, it } from 'vitest';
 import { catalogue } from '../index.js';
 import type { Card } from './base.js';
+import { editorWord } from './form.js';
 
 type CardClass = typeof Card & {
   getStubConfig?(hass: unknown, entities: readonly string[]): LovelaceCardConfig;
@@ -47,15 +48,20 @@ describe('the cards whose figures take a unit and decimals', () => {
   });
 
   it.each(cards)(
-    '$tag: shows them on one row, the last before the actions, and never writes auto',
+    '$tag: shows them on one row, in what it shows (else the last before the actions), and never writes auto',
     ({ editor }) => {
       const form = editor.getConfigForm();
+      // an editor in the sections every card's shares (1.27) shows them in What it shows
+      const shows = form.schema.find(
+        (item) => item.type === 'expandable' && item.title === editorWord('editor.section_show'),
+      );
       const shown = names(form.schema);
       const unit = shown.indexOf('unit');
       expect(unit).toBeGreaterThan(-1);
       expect(shown[unit + 1]).toBe('decimals');
-      // what follows the row is the card's actions (its Interactions, #179), or nothing
-      const after = shown.slice(unit + 2);
+      if (shows) expect(names(shows.schema ?? [])).toContain('unit');
+      // else what follows the row is the card's actions (its Interactions, #179), or nothing
+      const after = shows ? [] : shown.slice(unit + 2);
       expect(
         after.every((name) => /^(icon_)?(tap|hold|double_tap)_action$/.test(name)),
         after.join(),
