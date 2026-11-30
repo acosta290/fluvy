@@ -849,7 +849,7 @@
     {
       "frame": "stack/A card that hides",
       "tag": "fluvy-stack-card",
-      "declared": 564,
+      "declared": 540,
       "drawn": 376,
       "reason": "the guest room’s lamp is counted while its conditions hide it (live): the config cannot say when it shows"
     },
