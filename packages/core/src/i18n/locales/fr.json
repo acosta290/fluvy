@@ -708,6 +708,11 @@
     "section_look": "Apparence",
     "show_presets": "Afficher les préréglages",
     "first_weekday": "La semaine commence le",
+    "height": "Hauteur",
+    "height_own": "La sienne",
+    "height_rows_one": "{n} rangée · {px} px",
+    "height_rows": "{n} rangées · {px} px",
+    "height_helper": "Dans une vue en sections. Inchangée, celle de toutes les cartes dans les réglages de Fluvy",
     "device_presets": "Préréglages"
   },
   "strategy": {

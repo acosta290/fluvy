@@ -1473,6 +1473,13 @@
     "section_look": "Vzhled",
     "show_presets": "Zobrazit předvolby",
     "first_weekday": "Týden začíná",
+    "height": "Výška",
+    "height_own": "Vlastní",
+    "height_rows_one": "{n} řádek · {px} px",
+    "height_rows_few": "{n} řádky · {px} px",
+    "height_rows_many": "{n} řádku · {px} px",
+    "height_rows": "{n} řádků · {px} px",
+    "height_helper": "V zobrazení sekcí. Beze změny: podle nastavení Fluvy pro všechny karty",
     "device_presets": "Předvolby"
   },
   "page": {

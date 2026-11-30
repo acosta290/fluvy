@@ -708,6 +708,11 @@
     "section_look": "Apariencia",
     "show_presets": "Mostrar los preajustes",
     "first_weekday": "La semana empieza el",
+    "height": "Altura",
+    "height_own": "La suya",
+    "height_rows_one": "{n} fila · {px} px",
+    "height_rows": "{n} filas · {px} px",
+    "height_helper": "En una vista de secciones. Sin tocar, la de todas las tarjetas en los ajustes de Fluvy",
     "device_presets": "Preajustes"
   },
   "strategy": {

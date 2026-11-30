@@ -298,6 +298,11 @@
     "section_look": "Appearance",
     "show_presets": "Show the presets",
     "first_weekday": "Week starts on",
+    "height": "Height",
+    "height_own": "Its own",
+    "height_rows_one": "{n} row · {px} px",
+    "height_rows": "{n} rows · {px} px",
+    "height_helper": "In a sections view. Untouched: every card’s, from Fluvy’s settings",
     "device_presets": "Presets"
   }
 }

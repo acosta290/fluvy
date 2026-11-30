@@ -658,6 +658,11 @@
     "section_look": "Megjelenés",
     "show_presets": "Az előbeállítások megjelenítése",
     "first_weekday": "A hét kezdőnapja",
+    "height": "Magasság",
+    "height_own": "Saját",
+    "height_rows_one": "{n} sor · {px} px",
+    "height_rows": "{n} sor · {px} px",
+    "height_helper": "Szakaszos nézetben. Érintetlenül: az összes kártyáé, a Fluvy beállításaiból",
     "device_presets": "Előbeállítások"
   },
   "strategy": {

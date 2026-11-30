@@ -19,6 +19,7 @@ import {
   headSection,
   holdsDevice,
   namesField,
+  offersHeight,
   onlyWhen,
   pickFields,
   sectionField,
@@ -137,14 +138,25 @@ describe('a colour field', () => {
     ]);
   });
 
-  it('offers to be as tall as its row under the blur, a switch, the house’s until chosen (#276)', () => {
+  it('offers its height under the blur, its own or as tall as its row, the house’s until chosen (#276)', () => {
+    document.documentElement.lang = 'en';
     expect(colour('stretch')).toEqual({
       name: 'stretch',
-      selector: { boolean: {} },
-      helper: 'editor.card_border_helper',
+      selector: {
+        select: {
+          mode: 'dropdown',
+          options: [
+            { value: 'false', label: 'Its own' },
+            { value: 'true', label: 'As tall as its row' },
+          ],
+        },
+      },
+      helper: 'editor.height_helper',
     });
-    document.documentElement.lang = 'en';
-    expect(label(formLabels(), 'stretch')).toBe('As tall as its row');
+    expect(label(formLabels(), 'stretch')).toBe('Height');
+    expect(offersHeight(colourFields())).toBe(true);
+    expect(offersHeight([appearanceSection(...cardSurfaceFields())])).toBe(true);
+    expect(offersHeight([boolField('stretch')])).toBe(false);
   });
 
   it('offers the colours as named under the blur, a switch, the house’s until chosen (#250)', () => {

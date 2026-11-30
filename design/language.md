@@ -213,6 +213,18 @@ off, so a dashboard looks as it did) is as tall as its row:
   row taller, so a row that shrinks takes its cards down with it.
 - **Only in a section**: a masonry or panel view, a stack, an Expander's or a Swipe's card and the columns of a view
   are left as they are, and a card with no surface of its own (a heading, the greeting) has nothing to stretch.
+- **A height chosen in the editor** (the owner's, 1.27): one choice, *Height*, with the card's look in every editor
+  (beside *Exact colours*), its words under it saying it acts in a sections view: *Its own* (the default, nothing
+  written), *As tall as its row* (`stretch: true`) or a number of the grid's rows. A number is Home Assistant's own
+  `grid_options.rows` (what its Layout tab writes, its columns kept, its older `layout_options` moved into it as that tab
+  moves them) with `stretch: true`, so the card is exactly that many rows and composes them as a stretched card composes
+  its row; one mechanism, nothing new for a card to read. The choice offers only the rows that hold the card whole, read
+  from its height as the automatic dashboard counts it (its config, and what the house adds to it: a thermostat's
+  presets and fan speeds), from the least up to 12 (the least and three more for a card taller than that), each with
+  its height in the theme's grid beside it ("4 rows · 272 px": 56 a row and Fluvy's 16 between two, Home Assistant's 8
+  without the theme); rows a config already gives the card are offered whatever they are. Written by hand without
+  `stretch`, rows read as *Its own* and draw the card as tall as it is in them, as before; where the house stretches
+  every card, *Its own* is said `stretch: false`.
 
 ## See-through dialogs (1.27, #289)
 

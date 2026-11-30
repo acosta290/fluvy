@@ -2176,6 +2176,11 @@
     "section_look": "Udseende",
     "show_presets": "Vis forudindstillingerne",
     "first_weekday": "Første ugedag",
+    "height": "Højde",
+    "height_own": "Sin egen",
+    "height_rows_one": "{n} række · {px} px",
+    "height_rows": "{n} rækker · {px} px",
+    "height_helper": "I en visning med afsnit. Uberørt: alle korts, fra Fluvys indstillinger",
     "device_presets": "Forudindstillinger"
   },
   "energy-period-card": {

@@ -708,6 +708,11 @@
     "section_look": "Görünüm",
     "show_presets": "Ön ayarları göster",
     "first_weekday": "Hafta başlangıcı",
+    "height": "Yükseklik",
+    "height_own": "Kendi yüksekliği",
+    "height_rows_one": "{n} satır · {px} px",
+    "height_rows": "{n} satır · {px} px",
+    "height_helper": "Bölümler görünümünde. Dokunulmazsa, Fluvy ayarlarındaki tüm kartlarınki",
     "device_presets": "Ön ayarlar"
   },
   "strategy": {

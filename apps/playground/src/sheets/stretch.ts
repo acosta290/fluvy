@@ -1,4 +1,5 @@
 import type { LovelaceCardConfig } from '@fluvy/core';
+import '../editor-card.js';
 import type { StateSeed } from '../hass.js';
 import { drawMaps } from '../hui-card.js';
 import type { FrameSpec, SheetSpec } from '../scenes.js';
@@ -22,9 +23,10 @@ import { sheet as web } from './web.js';
  * taller cards, each taking the room in its part (the plot, the picture, the map) — those four a picture at their own
  * width (Home Assistant folds a section two columns wide to one on a phone: no probe squeezes them); half a section, a
  * tile beside a chart and the flow beside a gauge, level; and cells of fixed rows (#285), which a chart, the map, the
- * cameras and a web page fill with `stretch` alone (the second chart is as tall as it declares, as in 1.26). The
- * house's setting for every card is `&stretch=1` (main.ts). Its own entities (`sr_`: the supply, two of the household
- * on Home Assistant's map), the rest from their sheets.
+ * cameras and a web page fill with `stretch` alone (the second chart is as tall as it declares, as in 1.26); and rows of
+ * cards each in three, four, five or six of the grid's rows, as the editor's Height writes them, in a phone's column too,
+ * and that editor. The house's setting for every card is `&stretch=1` (main.ts). Its own entities (`sr_`: the supply,
+ * two of the household on Home Assistant's map), the rest from their sheets.
  */
 
 /** The supply's bands: normal from 207 V, low under it, high from 253 V. */
@@ -60,6 +62,24 @@ const REPORTER: FrameSpec['cards'] = [
   { ...FLOW, cols: 12 },
 ];
 
+/** The living room's air on the Humidity card. */
+const AIR: LovelaceCardConfig = {
+  type: 'custom:fluvy-humidity-card',
+  entity: 'sensor.am_living_humidity',
+};
+/** The wind at the pier on the Compass card: its speed in the ring, the way it blows. */
+const WIND: LovelaceCardConfig = {
+  type: 'custom:fluvy-compass-card',
+  name: 'Wind',
+  entity: 'sensor.am_wind_speed',
+  direction_entity: 'sensor.am_wind_bearing',
+};
+const CEILING: LovelaceCardConfig = { type: 'custom:fluvy-tile-card', entity: 'light.ceiling' };
+const FRONT_DOOR: LovelaceCardConfig = {
+  type: 'custom:fluvy-lock-card',
+  entity: 'lock.front_door',
+};
+
 /** The house's electricity with today's figures under it: what came from the grid, and what the house used. */
 const FIGURED: LovelaceCardConfig = {
   ...FLOW,
@@ -69,6 +89,13 @@ const FIGURED: LovelaceCardConfig = {
 /** Every card of a row as tall as the row. */
 const stretched = (cards: FrameSpec['cards']): FrameSpec['cards'] =>
   cards.map((card) => ({ ...card, stretch: true }));
+
+/**
+ * Every card of a row in a number of the grid's rows, as its editor's Height writes it (the owner's 1.27): Home
+ * Assistant's rows with `stretch`, so each fills them.
+ */
+const inRows = (rows: number, cards: FrameSpec['cards']): FrameSpec['cards'] =>
+  cards.map((card) => ({ ...card, stretch: true, grid_options: { rows } }));
 
 const NORDPOOL = cardsOf(chart, 'Chart · Nordpool')[0]!;
 const THERMOSTAT: LovelaceCardConfig = {
@@ -272,6 +299,92 @@ export const sheet: SheetSpec = {
       title: 'Stretch · a web page in seven rows',
       section: true,
       cards: [{ ...PAGE, stretch: true, grid_options: { rows: 7 } }],
+    },
+    // the height chosen in the editor (the owner's 1.27): a row of cards each in as many of the grid's rows
+    {
+      title: 'Height · three rows',
+      section: true,
+      columns: 24,
+      width: 960,
+      dashboard: false,
+      measure: false,
+      cards: inRows(3, [
+        { ...CEILING, cols: 6 },
+        { type: 'custom:fluvy-tile-card', entity: 'cover.blinds', cols: 6 },
+        { type: 'custom:fluvy-tile-card', entity: 'switch.desk_plug', cols: 6 },
+        { ...FRONT_DOOR, cols: 6 },
+      ]),
+    },
+    {
+      title: 'Height · four rows',
+      section: true,
+      columns: 24,
+      width: 960,
+      dashboard: false,
+      measure: false,
+      cards: inRows(4, [
+        { ...FLOW, cols: 12 },
+        { ...CEILING, cols: 6 },
+        { ...FRONT_DOOR, cols: 6 },
+      ]),
+    },
+    {
+      title: 'Height · five rows',
+      section: true,
+      columns: 24,
+      width: 960,
+      dashboard: false,
+      measure: false,
+      cards: inRows(5, [
+        { ...voltage('sensor.sr_voltage_in', 'Incoming'), cols: 6 },
+        { type: 'custom:fluvy-clock-card', cols: 6 },
+        { ...WIND, cols: 6 },
+        { ...AIR, cols: 6 },
+      ]),
+    },
+    {
+      title: 'Height · six rows',
+      section: true,
+      columns: 24,
+      width: 960,
+      dashboard: false,
+      measure: false,
+      cards: inRows(6, [
+        { type: 'custom:fluvy-light-card', entity: 'light.ceiling', cols: 8 },
+        { ...voltage('sensor.sr_voltage_house', 'In the house'), cols: 8 },
+        { type: 'custom:fluvy-clock-card', cols: 8 },
+      ]),
+    },
+    {
+      title: 'Height · three and five rows in a phone’s column',
+      section: true,
+      cards: [
+        ...inRows(3, [
+          { ...CEILING, cols: 6 },
+          { ...FRONT_DOOR, cols: 6 },
+        ]),
+        ...inRows(5, [
+          { ...voltage('sensor.sr_voltage_in', 'Incoming'), cols: 6 },
+          { ...voltage('sensor.sr_voltage_house', 'In the house'), cols: 6 },
+        ]),
+      ],
+    },
+    {
+      title: 'Height · the editor, five rows',
+      // the "Edit card" dialog's width; Home Assistant's form, not a card of ours to measure
+      width: 560,
+      measure: false,
+      dashboard: false,
+      cards: [
+        {
+          type: 'custom:pg-editor-card',
+          card: {
+            ...voltage('sensor.sr_voltage_in', 'Incoming'),
+            stretch: true,
+            grid_options: { rows: 5 },
+          },
+        },
+      ],
     },
   ],
 };

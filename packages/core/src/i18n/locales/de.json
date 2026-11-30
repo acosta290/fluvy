@@ -708,6 +708,11 @@
     "section_look": "Erscheinungsbild",
     "show_presets": "Voreinstellungen anzeigen",
     "first_weekday": "Woche beginnt am",
+    "height": "Höhe",
+    "height_own": "Eigene",
+    "height_rows_one": "{n} Reihe · {px} px",
+    "height_rows": "{n} Reihen · {px} px",
+    "height_helper": "In einer Abschnittsansicht. Unverändert: wie in den Fluvy-Einstellungen für alle Karten",
     "device_presets": "Voreinstellungen"
   },
   "strategy": {

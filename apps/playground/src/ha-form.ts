@@ -54,8 +54,10 @@ class MockForm extends LitElement {
       grid-template-columns: minmax(0, 1fr);
       gap: 12px;
     }
+    /* a row's fields stand on their boxes' tops, whatever words are under one of them */
     .grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
     }
     .field,
     .group {
@@ -145,6 +147,11 @@ class MockForm extends LitElement {
     .group.is-open::after {
       transform: rotate(-135deg);
     }
+    .cell {
+      display: grid;
+      gap: 12px;
+      min-width: 0;
+    }
     .helper {
       margin: -8px 4px 0;
       font-size: 12px;
@@ -225,7 +232,8 @@ class MockForm extends LitElement {
       const options = select.options;
       const at = options.findIndex((option) => valueOf(option) === String(value));
       const chosen = options[at];
-      return html`<button
+      return this.helped(
+        html`<button
           class="field"
           data-field=${item.name}
           @click=${() =>
@@ -233,8 +241,9 @@ class MockForm extends LitElement {
         >
           <span class="label">${label}</span
           ><span class="value">${chosen ? labelOf(chosen) : ''}</span>
-        </button>
-        ${helper ? html`<p class="helper">${helper}</p>` : nothing}`;
+        </button>`,
+        helper,
+      );
     }
     const name =
       typeof value === 'string'
@@ -242,10 +251,22 @@ class MockForm extends LitElement {
         : value === undefined || value === null || typeof value === 'object'
           ? ''
           : String(value);
-    return html`<div class="field" data-field=${item.name}>
+    return this.helped(
+      html`<div class="field" data-field=${item.name}>
         <span class="label">${label}</span><span class="value">${name}</span>
-      </div>
-      ${helper ? html`<p class="helper">${helper}</p>` : nothing}`;
+      </div>`,
+      helper,
+    );
+  }
+
+  /** A field with the words under it, one cell of its row as Home Assistant's form holds them. */
+  private helped(field: TemplateResult, helper: string | undefined): TemplateResult {
+    return helper
+      ? html`<div class="cell">
+          ${field}
+          <p class="helper">${helper}</p>
+        </div>`
+      : field;
   }
 
   override render(): TemplateResult {

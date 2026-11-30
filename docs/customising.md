@@ -26,7 +26,7 @@ entity: light.living_room_lamp
 | `card_opacity` | 0 to 100; under 100 the view's background shows through. | `card_opacity: 80` |
 | `card_border` | `false` leaves out the hairline. | `card_border: false` |
 | `card_blur` | Under 100, whether what shows through is blurred. | `card_blur: false` |
-| `stretch` | In a sections view, as tall as its row, so the cards side by side end level ([below](#as-tall-as-its-row)). | `stretch: true` |
+| `stretch` | In a sections view, as tall as its row, so the cards side by side end level; with `grid_options.rows`, as tall as that many rows ([below](#as-tall-as-its-row)). | `stretch: true` |
 | `exact_colors` | `true`: the colours the card names as Home Assistant draws them and a hex as typed, not the palette's tones ([theme](theme.md#exact-colours)). | `exact_colors: true` |
 | `unavailable` | Out of reach: `dashed` (the default) or `quiet` (as when off). The card keeps its size either way. | `unavailable: quiet` |
 | `show_icon` | The head's circle: `auto`, `always` or `never`. | `show_icon: never` |
@@ -155,6 +155,21 @@ row* in [*Appearance › Cards*](settings-panel.md#cards); a card's own `stretch
 type: custom:fluvy-chart-card
 series: [sensor.electricity_price]
 stretch: true # level with the thermostat beside it, the chart taking the room
+```
+
+Every card's editor offers it under *Appearance › Height*: *Its own* (as before, nothing written), *As tall as its
+row* (`stretch: true`), or a number of rows, 3, 4, 5 and so on, each with its height beside it (in Fluvy's theme a row
+is 56 px and 16 lie between two, so 4 rows are 272 px). A number of rows writes Home Assistant's own `grid_options.rows`
+with `stretch: true`, so the card is exactly that tall and fills it; its columns stay as the *Layout* tab set them. The
+editor offers only the rows that hold the card whole, up to 12, and *Its own* takes the rows out again. Rows set by hand
+without `stretch` keep the card as tall as it is in them, as before.
+
+```yaml
+type: custom:fluvy-gauge-card
+entity: sensor.incoming_voltage
+stretch: true
+grid_options:
+  rows: 5 # 344 px, level with the clock beside it in five rows too
 ```
 
 ![A row of two voltage gauges beside the house's electricity in a section: ragged as before, then level with stretch, the flow's diagram in the middle of the room under its head, in light and in dark](images/1.27/stretch.webp)

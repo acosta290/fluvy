@@ -658,6 +658,11 @@
     "section_look": "外観",
     "show_presets": "プリセットを表示",
     "first_weekday": "週の始まり",
+    "height": "高さ",
+    "height_own": "本来の高さ",
+    "height_rows_one": "{n}行 · {px}px",
+    "height_rows": "{n}行 · {px}px",
+    "height_helper": "セクション表示で有効。変更しないときは Fluvy の設定のすべてのカードの値",
     "device_presets": "プリセット"
   },
   "strategy": {

@@ -2176,6 +2176,11 @@
     "section_look": "Външен вид",
     "show_presets": "Показване на готовите режими",
     "first_weekday": "Първи ден от седмицата",
+    "height": "Височина",
+    "height_own": "Собствена",
+    "height_rows_one": "{n} ред · {px} px",
+    "height_rows": "{n} реда · {px} px",
+    "height_helper": "В изглед с раздели. Непроменено: като на всички карти, от настройките на Fluvy",
     "device_presets": "Готови режими"
   },
   "energy-period-card": {

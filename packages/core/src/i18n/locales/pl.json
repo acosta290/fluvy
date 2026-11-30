@@ -1409,6 +1409,13 @@
     "section_look": "Wygląd",
     "show_presets": "Pokaż gotowe ustawienia",
     "first_weekday": "Pierwszy dzień tygodnia",
+    "height": "Wysokość",
+    "height_own": "Własna",
+    "height_rows_one": "{n} rząd · {px} px",
+    "height_rows_few": "{n} rzędy · {px} px",
+    "height_rows_many": "{n} rzędów · {px} px",
+    "height_rows": "{n} rzędu · {px} px",
+    "height_helper": "W widoku sekcji. Nieustawione: wspólne dla wszystkich kart, z ustawień Fluvy",
     "device_presets": "Gotowe ustawienia"
   },
   "energy": {

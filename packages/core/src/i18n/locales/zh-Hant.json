@@ -2196,6 +2196,11 @@
     "section_look": "外觀",
     "show_presets": "顯示預置",
     "first_weekday": "每週起始日",
+    "height": "高度",
+    "height_own": "自身高度",
+    "height_rows_one": "{n} 列 · {px} px",
+    "height_rows": "{n} 列 · {px} px",
+    "height_helper": "僅在區段檢視中生效。未設定：沿用 Fluvy 設定中所有卡片的值",
     "device_presets": "預置"
   },
   "energy-period-card": {

@@ -1473,6 +1473,13 @@
     "section_look": "Vzhľad",
     "show_presets": "Zobraziť predvoľby",
     "first_weekday": "Prvý deň týždňa",
+    "height": "Výška",
+    "height_own": "Vlastná",
+    "height_rows_one": "{n} rad · {px} px",
+    "height_rows_few": "{n} rady · {px} px",
+    "height_rows_many": "{n} radu · {px} px",
+    "height_rows": "{n} radov · {px} px",
+    "height_helper": "V zobrazení sekcií. Bez zmeny: ako pri všetkých kartách v nastaveniach Fluvy",
     "device_presets": "Predvoľby"
   },
   "page": {

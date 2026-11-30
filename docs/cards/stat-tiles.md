@@ -159,7 +159,7 @@ tone: solar
 | `card_opacity` | `100` | How solid the card’s surface is, in percent: under 100 the view’s background shows through. Left out, the house’s. 0 % to 100 %, in steps of 5. |
 | `card_border` | `true` | Whether the card draws its hairline border. Left out, the house’s. |
 | `card_blur` | `true` | Whether what shows through a see-through card is blurred. Left out, the house’s, and none at 0 %. |
-| `stretch` | `false` | Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s. |
+| `stretch` | `false` | Makes the card as tall as its row in a section, so the cards beside each other end level; with Home Assistant’s `grid_options.rows`, as tall as that many rows (the editor’s Height). Left out, the house’s. `false` (Its own) · `true` (As tall as its row). |
 | `exact_colors` | `false` | Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s. |
 | `unavailable` | `dashed` | How the card looks while its entity is unavailable: dashed, or quiet as when it is off. Left out, the house’s. `dashed` · `quiet` (As when off). |
 | **Interactions** |  |  |

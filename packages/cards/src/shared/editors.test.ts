@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { CATALOGUE, catalogue } from '../index.js';
 import type { Card, CardEditor } from './base.js';
 import { COMMON_ALIASES } from './config.js';
-import { editorWord, holdsOwn, visibleFields } from './form.js';
+import { editorWord, holdsOwn, offersHeight, visibleFields } from './form.js';
 import { editorDefaults, FluvyRowsEditor, itemHelpers, itemLabels } from './rows-editor.js';
 
 /**
@@ -275,10 +275,12 @@ describe('the editors’ contract', () => {
   );
 
   it.each(cards)(
-    '$tag: offers to be as tall as its row wherever it offers its opacity, and honours both (#276)',
+    '$tag: offers its height (its own, its row, a number of rows) wherever it offers its opacity, and honours both (#276)',
     ({ editor }) => {
-      const shown = names(editor.getConfigForm().schema);
+      const form = editor.getConfigForm().schema;
+      const shown = names(form);
       expect(shown.includes('stretch')).toBe(shown.includes('card_opacity'));
+      expect(offersHeight(form)).toBe(shown.includes('card_opacity'));
       expect(editor.base.includes('stretch')).toBe(editor.base.includes('card_opacity'));
     },
   );

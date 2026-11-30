@@ -9,11 +9,13 @@
  * every card of a row as tall as it, a card's own `stretch: false` winning, and draws nothing else anew. A card whose
  * parts cannot take the room composes it (1.27 review): its head at the top, level with the row's, what it holds in the
  * middle of the room under it, nothing moved where the cell fits it, a list right under it; a card with no head centred
- * whole; a tile's icon and words at its top and its slider at its foot; a room's photo takes the room.
+ * whole; a tile's icon and words at its top and its slider at its foot; a room's photo takes the room. A height of a
+ * number of rows chosen in the editor (the owner's 1.27): each card exactly its rows of the theme's grid, never rows
+ * that cut it, and the editor's Height offering them with their height, reading them back and writing them.
  * Real cards on the playground's simulated hass. Exit code 1 on any failure.
  *   PLAYGROUND=http://127.0.0.1:5502/ node interactions-stretch.mjs
  */
-import { frame, settle, startSuite } from './lib/suite.mjs';
+import { frame, HOUSE_HEIGHTS, settle, startSuite } from './lib/suite.mjs';
 
 const suite = await startSuite();
 const { check } = suite;
@@ -327,6 +329,85 @@ const page = await suite.sheet('stretch', { extra: '&at=2026-09-17T19:50:00Z' })
       JSON.stringify({ card, room }),
     );
   }
+}
+
+/* ---------- a height of a number of rows, chosen in the editor (the owner's 1.27) ---------- */
+{
+  // Home Assistant's grid as the theme lays it out: 56 a row and Fluvy's 16 between two
+  const [row, gap] = await frame(page, 'Height · three rows').evaluate((el) => {
+    const style = getComputedStyle(el);
+    return ['--pg-row', '--pg-gap'].map((name) => parseFloat(style.getPropertyValue(name)));
+  });
+  check('the section’s grid is the theme’s: rows of 56, 16 between two', row === 56 && gap === 16);
+  for (const [title, rows] of [
+    ['Height · three rows', 3],
+    ['Height · four rows', 4],
+    ['Height · five rows', 5],
+    ['Height · six rows', 6],
+    ['Height · three and five rows in a phone’s column', [3, 3, 5, 5]],
+  ]) {
+    const cards = await cardsOf(page, title);
+    const asked = [rows].flat();
+    const tall = cards.map((_, i) => {
+      const n = asked[i] ?? asked[0];
+      return n * row + (n - 1) * gap;
+    });
+    check(
+      `${title}: each card exactly its rows (${[...new Set(asked)].join(' and ')}), its surface at its cell’s foot`,
+      cards.every(
+        (card, i) =>
+          card.stretch &&
+          card.surface.height === tall[i] &&
+          card.cell.height === tall[i] &&
+          card.surface.bottom === card.cell.bottom,
+      ),
+      JSON.stringify(cards.map((card, i) => ({ ...card.surface, asked: tall[i] }))),
+    );
+    // what the editor offers rows by: each card's height counted with the house, as the automatic dashboard counts it
+    const counted = await frame(page, title).evaluate(async (el, module) => {
+      const { houseHeightOf } = await import(module);
+      return [...el.querySelectorAll('hui-card > *')].map((card) =>
+        houseHeightOf(card.config, 0, card.hass),
+      );
+    }, HOUSE_HEIGHTS);
+    check(
+      `${title}: rows the editor offers each card, never one that cuts it`,
+      counted.every((height, i) => height <= tall[i]),
+      JSON.stringify(counted),
+    );
+  }
+
+  // the editor: its Height says the rows and their height, offers those that hold the gauge whole, and writes them
+  const editor = frame(page, 'Height · the editor, five rows').locator('fluvy-rows-editor');
+  const field = editor.locator('ha-form [data-field="stretch"]').first();
+  const offered = await editor.evaluate((el) => {
+    const find = (schema) => schema.flatMap((item) => (item.schema ? find(item.schema) : [item]));
+    const form = el.shadowRoot.querySelector('ha-form');
+    const height = find(form.schema).find((item) => item.name === 'stretch');
+    return height.selector.select.options.map((option) => option.label);
+  });
+  check(
+    'the editor’s Height offers its own, its row, then the rows that hold the gauge whole, each with its height',
+    JSON.stringify(offered.slice(0, 4)) ===
+      JSON.stringify(['Its own', 'As tall as its row', '5 rows · 344 px', '6 rows · 416 px']) &&
+      offered.at(-1) === '12 rows · 848 px',
+    JSON.stringify(offered),
+  );
+  check(
+    'it reads the config’s rows back as its choice',
+    (await field.locator('.value').textContent()) === '5 rows · 344 px',
+  );
+  await field.click();
+  await settle(page, 300);
+  const written = await editor.evaluate((el) => {
+    const { stretch, grid_options } = el.config;
+    return { stretch, grid_options };
+  });
+  check(
+    'a choice of more rows writes them with stretch, as Home Assistant’s Layout tab writes rows',
+    JSON.stringify(written) === JSON.stringify({ stretch: true, grid_options: { rows: 6 } }),
+    JSON.stringify(written),
+  );
 }
 
 /* ---------- the house's setting ---------- */

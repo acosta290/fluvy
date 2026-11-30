@@ -708,6 +708,11 @@
     "section_look": "Uiterlijk",
     "show_presets": "Presets tonen",
     "first_weekday": "Week begint op",
+    "height": "Hoogte",
+    "height_own": "Eigen",
+    "height_rows_one": "{n} rij · {px} px",
+    "height_rows": "{n} rijen · {px} px",
+    "height_helper": "In een sectieweergave. Onaangeroerd: die van alle kaarten, uit de instellingen van Fluvy",
     "device_presets": "Presets"
   },
   "strategy": {

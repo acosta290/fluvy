@@ -60,6 +60,7 @@ export const SHARED_LABELS: Readonly<Record<string, MessageKey>> = {
   max: 'editor.max',
   show_action: 'editor.show_state',
   reading_scale: 'editor.show_axis',
+  stretch: 'editor.height',
 };
 
 /** The language an editor speaks: `getConfigForm()` is static, so it comes from the document. */
@@ -661,14 +662,42 @@ export const exactField = (): HaFormSchemaItem => ({
   helper: 'editor.exact_colors_helper',
 });
 
+/*
+ * A card's height in a section of Home Assistant's grid (1.27, #276, the owner's): one choice under `stretch`, worded
+ * `false` (its own), `true` (as tall as its row) or a number of the grid's rows ("4"), which is Home Assistant's own
+ * `grid_options.rows` (what its Layout tab writes) with `stretch: true`, so the card fills them as it fills a row. The
+ * editor reads and writes it (`heightOf`, `foldHeight` and the rows it offers, `heightChoices`, in rows-editor.ts).
+ */
+
+/**
+ * The card's height (`stretch`, with Home Assistant's `grid_options.rows`): its own, as tall as its row, or a number of
+ * rows, offered by the editor for the card it edits (`heightChoices`) — the house's, shown and never written, until one
+ * is chosen (`editorDefaults`), the word under it saying where it acts.
+ */
+export const heightField = (): HaFormSchemaItem => ({
+  ...choiceField('stretch', [
+    ['false', 'editor.height_own'],
+    ['true', 'editor.stretch'],
+  ]),
+  helper: 'editor.height_helper',
+});
+
+/** Whether a form offers a card's height (`heightField`): its `stretch` a choice, through its rows and sections. */
+export const offersHeight = (schema: readonly HaFormSchemaItem[]): boolean =>
+  schema.some((item) =>
+    item.schema
+      ? offersHeight(item.schema)
+      : item.name === 'stretch' && 'select' in (item.selector ?? {}),
+  );
+
 /**
  * The card's surface beside its colour: how opaque it is (`card_opacity`, 1.15), a percentage on Home Assistant's
  * slider in 5 % steps, its figure in the box beside it, and under it whether it draws its border (`card_border`, 1.19,
- * #171), while it is see-through whether what shows through is blurred (`card_blur`, 1.23, #213), whether it is as
- * tall as its row in a section of Home Assistant's grid (`stretch`, 1.27, #276: the border's words under it, as the
- * house's is said the same) and whether the colours it names are worn as named (`exactField`) — each the house's,
- * shown and never written, until one is chosen (`editorDefaults`), the word under it saying so. The switches stand in
- * pairs: the border beside the blur (alone while the card is opaque), the height beside the colours as named.
+ * #171), while it is see-through whether what shows through is blurred (`card_blur`, 1.23, #213), its height in a
+ * section of Home Assistant's grid (`heightField`: its own, as tall as its row, or a number of rows) and whether the
+ * colours it names are worn as named (`exactField`) — each the house's, shown and never written, until one is chosen
+ * (`editorDefaults`), the word under it saying so. They stand in pairs: the border beside the blur (alone while the
+ * card is opaque), the height beside the colours as named.
  */
 export const cardSurfaceFields = (): HaFormSchemaItem[] => [
   {
@@ -680,7 +709,7 @@ export const cardSurfaceFields = (): HaFormSchemaItem[] => [
     { ...boolField('card_border'), helper: 'editor.card_border_helper' },
     onlyWhen(seeThrough, { ...boolField('card_blur'), helper: 'editor.card_blur_helper' }),
   ),
-  fieldRow({ ...boolField('stretch'), helper: 'editor.card_border_helper' }, exactField()),
+  fieldRow(heightField(), exactField()),
 ];
 
 /**

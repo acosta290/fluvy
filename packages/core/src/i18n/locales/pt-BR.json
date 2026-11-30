@@ -708,6 +708,11 @@
     "section_look": "Aparência",
     "show_presets": "Mostrar as predefinições",
     "first_weekday": "A semana começa em",
+    "height": "Altura",
+    "height_own": "A própria",
+    "height_rows_one": "{n} linha · {px} px",
+    "height_rows": "{n} linhas · {px} px",
+    "height_helper": "Em uma visualização de seções. Sem mexer, a de todos os cartões nas configurações do Fluvy",
     "device_presets": "Predefinições"
   },
   "strategy": {

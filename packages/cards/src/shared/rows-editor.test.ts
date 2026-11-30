@@ -35,6 +35,10 @@ import {
   compact,
   editorDefaults,
   entryOf,
+  foldHeight,
+  gridRowsOf,
+  heightChoices,
+  heightOf,
   itemOf,
   itemsOf,
   moved,
@@ -381,6 +385,44 @@ describe('editor defaults', () => {
     expect(withoutUntouchedDefaults({ stretch: true }, { type: 't' }, { stretch: false })).toEqual({
       stretch: true,
     });
+  });
+
+  it('shows a card’s height as one choice, offers it the rows that hold it, and writes them as Home Assistant does (#276)', async () => {
+    document.documentElement.lang = 'en';
+    const editor = await drawEditor(listsEditor({ schema: colourFields() }, []), {
+      type: 'custom:t',
+      stretch: true,
+      grid_options: { columns: 6, rows: 4 },
+    });
+    const form = cardForm(editor);
+    expect(form.data['stretch']).toBe('4');
+    const height = (function find(schema: readonly HaFormSchemaItem[]): HaFormSchemaItem {
+      return schema
+        .flatMap((item) => (item.schema ? [find(item.schema)] : [item]))
+        .find((field) => field?.name === 'stretch')!;
+    })(form.schema);
+    const offered = (height.selector?.['select'] as { options: { value: string }[] }).options;
+    // its own, its row, then rows: a card that declares no height is held whole by one
+    expect(offered.map((option) => option.value).slice(0, 3)).toEqual(['false', 'true', '1']);
+    // another field changed: the height stands as the config wrote it
+    let next = nextConfig(editor);
+    form.change('card_border', false);
+    expect(await next).toEqual({
+      type: 'custom:t',
+      stretch: true,
+      grid_options: { columns: 6, rows: 4 },
+      card_border: false,
+    });
+    await editor.updateComplete;
+    next = nextConfig(editor);
+    cardForm(editor).change('stretch', '6');
+    expect(await next).toMatchObject({ stretch: true, grid_options: { columns: 6, rows: 6 } });
+    await editor.updateComplete;
+    next = nextConfig(editor);
+    cardForm(editor).change('stretch', 'false');
+    const own = await next;
+    expect(own).toMatchObject({ grid_options: { columns: 6 } });
+    expect(own).not.toHaveProperty('stretch');
   });
 
   it('shows the house’s look out of reach on a card that offers it, as the house says it when asked, and never writes it (#126)', () => {
@@ -1108,5 +1150,151 @@ describe('an item’s and a list head’s labels, as Home Assistant’s form ask
     expect(item.computeHelper?.({ name: 'on' })).toBe('HA helper.on');
     const head = editor.shadowRoot!.querySelector<Helped>('.list__fields')!;
     expect(head.computeHelper?.({ name: 'scan' })).toBe('HA helper.scan');
+  });
+});
+
+describe('a card’s height (#276, the owner’s 1.27)', () => {
+  const house = (stretch: boolean): void => setCardDefaults({ ...HOUSE_DEFAULTS.cards, stretch });
+  /** Home Assistant's section grid as the theme says it: Fluvy's 16 between two rows, or Home Assistant's own 8. */
+  const grid = (gap?: number): void => {
+    if (gap === undefined)
+      document.documentElement.style.removeProperty('--ha-section-grid-row-gap');
+    else document.documentElement.style.setProperty('--ha-section-grid-row-gap', `${gap}px`);
+  };
+
+  it('reads its own, its row, or the rows its cell is given while it fills them, the house’s where it says none', () => {
+    house(false);
+    expect(heightOf({})).toBe('false');
+    expect(heightOf({ stretch: true })).toBe('true');
+    expect(heightOf({ stretch: true, grid_options: { columns: 6, rows: 4 } })).toBe('4');
+    // Home Assistant's automatic height is no number of rows; its older layout options are read as it reads them
+    expect(heightOf({ stretch: true, grid_options: { rows: 'auto' } })).toBe('true');
+    expect(heightOf({ stretch: true, layout_options: { grid_rows: 3 } })).toBe('3');
+    // rows written by hand without stretch draw the card as tall as it is in them: its own, as before
+    expect(heightOf({ grid_options: { rows: 4 } })).toBe('false');
+    house(true);
+    expect(heightOf({})).toBe('true');
+    expect(heightOf({ grid_options: { rows: 5 } })).toBe('5');
+    expect(heightOf({ stretch: false, grid_options: { rows: 5 } })).toBe('false');
+    house(false);
+  });
+
+  it('reads Home Assistant’s rows as a whole number, from its grid options or its older layout options', () => {
+    expect(gridRowsOf({ grid_options: { rows: 6 } })).toBe(6);
+    expect(gridRowsOf({ grid_options: { rows: 'auto' } })).toBeUndefined();
+    expect(gridRowsOf({ grid_options: { rows: 0 } })).toBeUndefined();
+    expect(gridRowsOf({ layout_options: { grid_rows: 2, grid_columns: 2 } })).toBe(2);
+    // the grid options win over the older ones, as Home Assistant reads them
+    expect(
+      gridRowsOf({ grid_options: { columns: 6 }, layout_options: { grid_rows: 2 } }),
+    ).toBeUndefined();
+  });
+
+  it('writes nothing while it is untouched, whatever the config wrote', () => {
+    const held = { stretch: true, grid_options: { columns: 6, rows: 4 } };
+    expect(foldHeight({ ...held, stretch: '4', title: 'x' }, '4', held)).toEqual({
+      ...held,
+      title: 'x',
+    });
+    expect(foldHeight({ stretch: 'false' }, 'false', {})).toEqual({});
+    const rows = { grid_options: { rows: 4 } };
+    expect(foldHeight({ ...rows, stretch: 'false' }, 'false', rows)).toEqual(rows);
+  });
+
+  it('writes its own as nothing, its row as stretch, a number of rows as both, Home Assistant’s columns kept', () => {
+    house(false);
+    const rows = { stretch: true, grid_options: { columns: 6, rows: 4 } };
+    expect(foldHeight({ ...rows, stretch: 'false' }, 'false', rows)).toEqual({
+      grid_options: { columns: 6 },
+    });
+    expect(foldHeight({ ...rows, stretch: 'true' }, 'true', rows)).toEqual({
+      stretch: true,
+      grid_options: { columns: 6 },
+    });
+    expect(foldHeight({ ...rows, stretch: '6' }, '6', rows)).toEqual({
+      stretch: true,
+      grid_options: { columns: 6, rows: 6 },
+    });
+    // nothing left in Home Assistant's options, none
+    const alone = { stretch: true, grid_options: { rows: 4 } };
+    expect(foldHeight({ ...alone, stretch: 'false' }, 'false', alone)).toEqual({});
+    expect(foldHeight({ stretch: 'true' }, 'true', {})).toEqual({ stretch: true });
+    expect(foldHeight({ stretch: '5' }, '5', {})).toEqual({
+      stretch: true,
+      grid_options: { rows: 5 },
+    });
+  });
+
+  it('moves Home Assistant’s older layout options into its grid options as its Layout tab does', () => {
+    const old = { layout_options: { grid_columns: 2, grid_rows: 2 } };
+    expect(foldHeight({ ...old, stretch: '6' }, '6', old)).toEqual({
+      stretch: true,
+      grid_options: { columns: 6, rows: 6 },
+    });
+    // a height that leaves the rows alone leaves the older options where they stand
+    const wide = { layout_options: { grid_columns: 4 } };
+    expect(foldHeight({ ...wide, stretch: 'true' }, 'true', wide)).toEqual({
+      ...wide,
+      stretch: true,
+    });
+  });
+
+  it('says its own where the house stretches every card, and pins a number of rows whatever the house says', () => {
+    house(true);
+    expect(foldHeight({ stretch: 'false' }, 'false', {})).toEqual({ stretch: false });
+    expect(foldHeight({ stretch: '4' }, '4', {})).toEqual({
+      stretch: true,
+      grid_options: { rows: 4 },
+    });
+    house(false);
+  });
+
+  it('leaves a stretch it does not offer as the form holds it', () => {
+    expect(foldHeight({ stretch: true }, true, {})).toEqual({ stretch: true });
+    expect(foldHeight({ title: 'x' }, undefined, {})).toEqual({ title: 'x' });
+  });
+
+  it('offers the rows that hold the card whole, up to twelve, each with its height in the theme’s grid', () => {
+    document.documentElement.lang = 'en';
+    grid(16);
+    // 200 tall: three of Fluvy's rows (3 × 56 and 2 × 16) hold it exactly
+    const fluvy = heightChoices({}, 200);
+    expect(fluvy.slice(0, 3)).toEqual([
+      { value: 'false', label: 'Its own' },
+      { value: 'true', label: 'As tall as its row' },
+      { value: '3', label: '3 rows · 200 px' },
+    ]);
+    expect(fluvy.slice(2).map((choice) => choice.value)).toEqual([
+      '3',
+      '4',
+      '5',
+      '6',
+      '7',
+      '8',
+      '9',
+      '10',
+      '11',
+      '12',
+    ]);
+    // a pixel more, and three would cut it
+    expect(heightChoices({}, 201)[2]).toEqual({ value: '4', label: '4 rows · 272 px' });
+    // Home Assistant's own 8 between two where the theme says none: shorter rows, more of them
+    grid();
+    expect(heightChoices({}, 200)[2]).toEqual({ value: '4', label: '4 rows · 248 px' });
+    expect(heightChoices({}, 40)[2]).toEqual({ value: '1', label: '1 row · 56 px' });
+  });
+
+  it('offers a card taller than twelve rows its least and three more, and the rows its config gives it whatever they are', () => {
+    grid(16);
+    expect(
+      heightChoices({}, 900)
+        .slice(2)
+        .map((choice) => choice.value),
+    ).toEqual(['13', '14', '15', '16']);
+    const cut = heightChoices({ stretch: true, grid_options: { rows: 2 } }, 200);
+    expect(cut.slice(2, 4).map((choice) => choice.value)).toEqual(['2', '3']);
+    // rows without stretch are its own: nothing more offered
+    expect(heightChoices({ grid_options: { rows: 2 } }, 200)[2]!.value).toBe('3');
+    grid();
   });
 });

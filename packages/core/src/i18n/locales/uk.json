@@ -2169,6 +2169,13 @@
     "section_look": "Вигляд",
     "show_presets": "Показувати пресети",
     "first_weekday": "Перший день тижня",
+    "height": "Висота",
+    "height_own": "Власна",
+    "height_rows_one": "{n} ряд · {px} px",
+    "height_rows_few": "{n} ряди · {px} px",
+    "height_rows_many": "{n} рядів · {px} px",
+    "height_rows": "{n} ряду · {px} px",
+    "height_helper": "У поданні з розділами. Не задано: як у всіх карток у налаштуваннях Fluvy",
     "device_presets": "Пресети"
   },
   "energy-period-card": {

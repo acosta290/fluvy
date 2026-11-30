@@ -4,7 +4,9 @@ import {
   exactDefault,
   fireEvent,
   guard,
+  layoutHeightOf,
   localize,
+  plural,
   sliderDefaults,
   stepAside,
   tintDefaults,
@@ -19,6 +21,7 @@ import { LitElement, css, html, nothing, type TemplateResult } from 'lit';
 import { normaliseConfig, type AliasSpec } from './config.js';
 import {
   conditionsOf,
+  editorLanguage,
   editorWord,
   foldConditions,
   type FormLabeler,
@@ -26,6 +29,7 @@ import {
   holdsOwn,
   LABEL_FORM,
   NUMBER_DEFAULTS,
+  offersHeight,
   SECTION_FORM,
   sectionLabels,
   standsOf,
@@ -355,6 +359,160 @@ export async function ensureEditorElements(): Promise<void> {
   }
   await customElements.whenDefined('ha-form');
 }
+
+/* ---------- a card's height (1.27, #276, the owner's: `heightField` in form.ts) ---------- */
+
+type GridOptions = Record<string, unknown>;
+
+/** Home Assistant's `layout_options` (before 2024.11) in its `grid_options`' terms, as it reads them: columns of 12. */
+const LAYOUT_TO_GRID: Readonly<Record<string, readonly [key: string, times: number]>> = {
+  grid_columns: ['columns', 3],
+  grid_max_columns: ['max_columns', 3],
+  grid_min_columns: ['min_columns', 3],
+  grid_rows: ['rows', 1],
+  grid_max_rows: ['max_rows', 1],
+  grid_min_rows: ['min_rows', 1],
+};
+
+/** A card's own grid options as a section reads them: its `grid_options`, else its older `layout_options` moved into them. */
+function gridOptionsOf(config: Readonly<Record<string, unknown>>): GridOptions {
+  const grid = config['grid_options'];
+  if (grid && typeof grid === 'object') return { ...(grid as GridOptions) };
+  const layout = config['layout_options'];
+  const older = layout && typeof layout === 'object' ? (layout as GridOptions) : {};
+  return Object.fromEntries(
+    Object.entries(LAYOUT_TO_GRID).flatMap(([from, [to, times]]) => {
+      const value = older[from];
+      return value === undefined ? [] : [[to, typeof value === 'number' ? value * times : value]];
+    }),
+  );
+}
+
+/** The rows a card is given in a section's grid (`grid_options.rows`): a whole number of them, else none (`auto`). */
+export const gridRowsOf = (config: Readonly<Record<string, unknown>>): number | undefined => {
+  const rows = gridOptionsOf(config)['rows'];
+  return typeof rows === 'number' && Number.isInteger(rows) && rows > 0 ? rows : undefined;
+};
+
+/**
+ * A card's height as its choice words it: while it is as tall as its row (its `stretch`, else the house's), the rows
+ * its cell is given, else its row (`true`); its own (`false`) otherwise — rows written by hand without `stretch` draw it
+ * as tall as it is in them, as before.
+ */
+export function heightOf(config: Readonly<Record<string, unknown>>): string {
+  const own = config['stretch'];
+  if (!(typeof own === 'boolean' ? own : cardDefaults().stretch)) return 'false';
+  const rows = gridRowsOf(config);
+  return rows ? String(rows) : 'true';
+}
+
+/**
+ * A config with the rows of its cell set (`rows`) or taken out (none), its other grid options kept: its older
+ * `layout_options` move into its `grid_options` as Home Assistant's Layout tab moves them, and with nothing left in
+ * them it has none. A config whose rows are already those is as it was.
+ */
+function withGridRows(
+  config: Readonly<Record<string, unknown>>,
+  rows: number | undefined,
+): Record<string, unknown> {
+  const next: Record<string, unknown> = { ...config };
+  const grid = gridOptionsOf(config);
+  if (grid['rows'] === rows) return next;
+  if (rows === undefined) delete grid['rows'];
+  else grid['rows'] = rows;
+  delete next['layout_options'];
+  if (Object.keys(grid).length) next['grid_options'] = grid;
+  else delete next['grid_options'];
+  return next;
+}
+
+/**
+ * The config a card's form says, with the height chosen (`word`, its `stretch` as the form holds it) written: untouched,
+ * as `held` wrote it; its own takes the cell's rows out and `stretch` with them (`false` where the house's is on, which
+ * would stretch it); as tall as its row writes `stretch: true` without rows; a number of rows writes them with
+ * `stretch: true`, whatever the house says, so the card fills them where the house's is turned off later. A form that
+ * offers no height (`word` not a choice) leaves `value` as it is.
+ */
+export function foldHeight(
+  value: Readonly<Record<string, unknown>>,
+  word: unknown,
+  held: Readonly<Record<string, unknown>>,
+): Record<string, unknown> {
+  const next: Record<string, unknown> = { ...value };
+  if (typeof word !== 'string') return next;
+  if (word === heightOf(held)) {
+    if ('stretch' in held) next['stretch'] = held['stretch'];
+    else delete next['stretch'];
+    return next;
+  }
+  const rows = /^\d+$/.test(word) ? Number(word) : undefined;
+  if (word === 'false' && !cardDefaults().stretch) delete next['stretch'];
+  else next['stretch'] = word !== 'false';
+  return withGridRows(next, rows);
+}
+
+/** Home Assistant's grid in a section: a row's height and the gap between two, as the page's theme says them. */
+function sectionGrid(): { readonly row: number; readonly gap: number } {
+  const style = getComputedStyle(document.documentElement);
+  // Home Assistant's own where the theme says none (`hui-grid-section`): 56 a row, 8 between two (Fluvy's says 16)
+  const read = (name: string, fallback: number): number => {
+    const value = parseFloat(style.getPropertyValue(name));
+    return Number.isFinite(value) ? value : fallback;
+  };
+  return {
+    row: read('--ha-section-grid-row-height', 56),
+    gap: read('--ha-section-grid-row-gap', 8),
+  };
+}
+
+/** The most rows a card's height offers, past the least that holds it whole where it needs more (never fewer than four). */
+const ROWS_MOST = 12;
+
+/**
+ * The choices of a card's height for its config (`heightField`): its own, as tall as its row, then the rows of a
+ * section that hold the card whole (`tall`: its height, from its config and what the house adds to it, never one its
+ * cell would cut) up to twelve, or the least and three more for a card taller than that, each with their height in
+ * pixels; the rows its config gives it are offered whatever they are.
+ */
+export function heightChoices(
+  config: Readonly<Record<string, unknown>>,
+  tall: number,
+): SelectOption[] {
+  const { row, gap } = sectionGrid();
+  const least = Math.max(1, Math.ceil((tall + gap) / (row + gap)));
+  const given = heightOf(config);
+  const counts = new Set(
+    Array.from({ length: Math.max(ROWS_MOST, least + 3) - least + 1 }, (_, at) => least + at),
+  );
+  if (/^\d+$/.test(given)) counts.add(Number(given));
+  return [
+    { value: 'false', label: editorWord('editor.height_own') },
+    { value: 'true', label: editorWord('editor.stretch') },
+    ...[...counts]
+      .sort((a, b) => a - b)
+      .map((n) => ({
+        value: String(n),
+        label: plural(editorLanguage(), 'editor.height_rows', n, { px: n * row + (n - 1) * gap }),
+      })),
+  ];
+}
+
+/**
+ * A card's height, which the rows its height offers are read by (`heightChoices`): as the automatic dashboard counts
+ * it, with what the house adds to its config (a thermostat's presets and fan speeds: `house-heights.ts`, fetched by the
+ * first editor drawn, never by a module that only reads a form), its config's alone until that lands, or where it
+ * cannot.
+ */
+let tallOf: (config: LovelaceCardConfig, hass: HomeAssistant | undefined) => number = (config) =>
+  layoutHeightOf(config, 0);
+let houseHeights: Promise<unknown> | undefined;
+const countedHeights = (): Promise<unknown> =>
+  (houseHeights ??= import('../house-heights.js').then(
+    ({ houseHeightOf }) => {
+      tallOf = (config, hass) => houseHeightOf(config, 0, hass);
+    },
+    () => undefined,
+  ));
 
 /* ---------- pure list operations (tested) ---------- */
 
@@ -872,6 +1030,8 @@ export class FluvyRowsEditor extends LitElement {
     void ensureEditorElements().then(() => {
       this.ready = true;
     });
+    // the rows a card's height offers, counted with the house once its heights land
+    void countedHeights().then(() => this.requestUpdate());
   }
 
   private t(key: MessageKey): string {
@@ -1009,7 +1169,9 @@ export class FluvyRowsEditor extends LitElement {
       config,
       this.defaults(),
     );
-    this.commit({ ...own, ...lists, type: config.type } as LovelaceCardConfig);
+    // the height chosen, as its keys hold it (`stretch` and Home Assistant's rows)
+    const sized = foldHeight(own, event.detail.value['stretch'], config);
+    this.commit({ ...sized, ...lists, type: config.type } as LovelaceCardConfig);
   }
 
   private onItem(list: RowsListSpec, index: number, event: CustomEvent<{ value: Item }>): void {
@@ -1299,14 +1461,23 @@ export class FluvyRowsEditor extends LitElement {
       );
     const defaults = this.defaults();
     const fields = cardFields(spec);
-    const data = unfoldConditions(
-      worded({ ...withoutLists(defaults), ...withoutLists(this.config) }, selectsOf(fields)),
-      conditionsOf(fields),
-    );
+    // a card's height is one choice of its `stretch` and Home Assistant's rows (`heightOf`)
+    const height = offersHeight(fields);
+    const data = {
+      ...unfoldConditions(
+        worded({ ...withoutLists(defaults), ...withoutLists(this.config) }, selectsOf(fields)),
+        conditionsOf(fields),
+      ),
+      ...(height ? { stretch: heightOf(this.config) } : {}),
+    };
     // what can act is asked of the whole card, its lists too (a camera of the list asked live)
     const asked = { ...defaults, ...this.config };
-    // the house's options for the selects, asked once for the card's form and for its lists' items
-    const choices = spec.choices?.(this.config, this.hass) ?? {};
+    // the house's options for the selects, asked once for the card's form and for its lists' items; the rows a card's
+    // height offers, by what it holds
+    const choices = {
+      ...(height ? { stretch: heightChoices(this.config, tallOf(this.config, this.hass)) } : {}),
+      ...spec.choices?.(this.config, this.hass),
+    };
     const key = JSON.stringify(choices);
     // the card's helpers are told Home Assistant's words, what the form shows and the house (one that reads the sensor
     // picked); a field with a word of its own says it where the card says nothing
