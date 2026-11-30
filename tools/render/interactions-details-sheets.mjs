@@ -16,6 +16,10 @@
  * across the sheet, a phone's cover sheet a third shorter: dragged, its figure follows the finger and its release
  * sends once, an arrow key steps it, its figure reads on the knob's centre line and its keys are pills. And a cover's
  * sheet reads its cover as the Cover card that opened it does: a position turned round, one counted as it comes down.
+ * And the buttons of one's own under a sheet's controls (#299): a speaker's Browse and its own, in rows that fill the
+ * column, every word whole; a tap on one runs its action once, a call with the sheet staying, a page to go to with the
+ * sheet closed first (Home Assistant's media browser for the player); a lamp's opens another lamp's sheet in its place,
+ * its circle the way back.
  * Real cards on the playground's simulated hass.
  * Exit code 1 on any failure.
  *   PLAYGROUND=http://127.0.0.1:5183/ node interactions-details-sheets.mjs
@@ -691,6 +695,148 @@ const knobOf = (page) => page.locator('body > fluvy-details-light fluvy-dial [da
     JSON.stringify({ wide, control }),
   );
   await desk.close();
+}
+
+/* ---------- buttons of one's own under a sheet's controls (#299) ---------- */
+{
+  const BUTTONED = 'Tiles · sheets with buttons of their own (#299)';
+  /** A finger on a tile of the frame of buttoned sheets, by its whole name. */
+  const tapTile = async (page, name) => {
+    const tile = frame(page, BUTTONED)
+      .locator('fluvy-tiles-card .fv-tile')
+      .filter({
+        has: page.locator('.fv-tile__name', { hasText: new RegExp(`^\\s*${name}\\s*$`) }),
+      });
+    await tile.scrollIntoViewIfNeeded();
+    const box = await tile.boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await settle(page, 350);
+  };
+  /** The open sheet's buttons: each one's words, its box, and whether its words stand whole. */
+  const buttonsOf = (page) =>
+    page.evaluate(() => {
+      const sheet = [...document.body.children].find((el) =>
+        el.localName.startsWith('fluvy-details-'),
+      );
+      if (!sheet) return null;
+      const column = sheet.shadowRoot
+        .querySelector('.dt-day, .fv-sheet__head')
+        .getBoundingClientRect();
+      return {
+        title: sheet.shadowRoot.querySelector('#dt-title')?.textContent.trim(),
+        column: { left: column.left, right: column.right },
+        keys: [...sheet.shadowRoot.querySelectorAll('.dt-buttons .dt-button')].map((key) => {
+          const box = key.getBoundingClientRect();
+          const word = key.querySelector('.dt-button__word');
+          return {
+            words: key.textContent.trim(),
+            box: { left: box.left, right: box.right, top: box.top, height: box.height },
+            whole: word.scrollWidth <= word.clientWidth && word.scrollHeight <= word.clientHeight,
+          };
+        }),
+      };
+    });
+  /** A real click on the button with these words of the sheet open on the page's body (`tag`). */
+  const press = async (page, tag, words) => {
+    const key = page
+      .locator(`body > ${tag} .dt-buttons .dt-button`)
+      .filter({ hasText: new RegExp(`^\\s*${words}\\s*$`) })
+      .first();
+    const box = await key.boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await settle(page, 350);
+  };
+  const address = (page) => page.evaluate(() => window.location.pathname);
+
+  // the speaker: Browse first, then its own two, laid two and one across the column, every word whole
+  let page = await open(PHONE);
+  await tapTile(page, 'Kitchen speaker');
+  let sheet = await buttonsOf(page);
+  const [browse, spotify, radio] = sheet?.keys ?? [];
+  check(
+    'the speaker’s sheet draws Browse, then its own two: Browse media and Browse Spotify side by side, Radio across the column under them, each 44 tall, every word whole',
+    sheet?.keys.map((key) => key.words).join() === 'Browse media,Browse Spotify,Radio' &&
+      sheet.keys.every((key) => key.box.height === 44 && key.whole) &&
+      Math.abs(browse.box.top - spotify.box.top) < 0.5 &&
+      radio.box.top > browse.box.top &&
+      Math.abs(browse.box.left - sheet.column.left) < 0.5 &&
+      Math.abs(spotify.box.right - sheet.column.right) < 0.5 &&
+      Math.abs(radio.box.left - sheet.column.left) < 0.5 &&
+      Math.abs(radio.box.right - sheet.column.right) < 0.5,
+    JSON.stringify(sheet),
+  );
+  await reset(page);
+  await press(page, 'fluvy-details-media', 'Radio');
+  const c = await calls(page);
+  check(
+    'a tap on Radio runs its action once, and the sheet stays',
+    c.length === 1 &&
+      c[0].s === 'media_player.select_source' &&
+      c[0].d.source === 'Radio' &&
+      c[0].t.entity_id === 'media_player.dt_kitchen' &&
+      (await buttonsOf(page)) !== null,
+    JSON.stringify(c),
+  );
+  await press(page, 'fluvy-details-media', 'Browse Spotify');
+  check(
+    'a tap on Browse Spotify closes the sheet and goes to its page',
+    (await buttonsOf(page)) === null &&
+      (await address(page)) ===
+        '/media-browser/media_player.dt_kitchen/app%2Cmedia-source%3A%2F%2Fspotify',
+    await address(page),
+  );
+  await page.close();
+  page = await open(PHONE);
+  await tapTile(page, 'Kitchen speaker');
+  await press(page, 'fluvy-details-media', 'Browse media');
+  check(
+    'a tap on Browse media closes the sheet and opens Home Assistant’s media browser for the player',
+    (await buttonsOf(page)) === null &&
+      (await address(page)) === '/media-browser/media_player.dt_kitchen',
+    await address(page),
+  );
+  await page.close();
+
+  // the lamp: another lamp's sheet in its place, the way back, and its scenes
+  page = await open(PHONE);
+  await tapTile(page, 'Floor lamp');
+  sheet = await buttonsOf(page);
+  check(
+    'the lamp’s sheet draws its own two, Scenes and Ceiling, side by side',
+    sheet?.keys.map((key) => key.words).join() === 'Scenes,Ceiling' &&
+      Math.abs(sheet.keys[0].box.top - sheet.keys[1].box.top) < 0.5,
+    JSON.stringify(sheet),
+  );
+  await reset(page);
+  await press(page, 'fluvy-details-light', 'Ceiling');
+  const ceiling = await buttonsOf(page);
+  const back = await page
+    .locator('body > fluvy-details-light .dt-back')
+    .getAttribute('aria-label')
+    .catch(() => null);
+  check(
+    'a tap on Ceiling opens the ceiling light’s sheet in the lamp’s place, its circle the way back, and asks Home Assistant nothing',
+    ceiling?.title === 'Ceiling' &&
+      ceiling.keys.length === 0 &&
+      back === 'Back · Floor lamp' &&
+      (await moreInfo(page)).length === 0,
+    JSON.stringify([ceiling, back, await moreInfo(page)]),
+  );
+  await page.locator('body > fluvy-details-light .dt-back').click();
+  await settle(page, 350);
+  const again = await buttonsOf(page);
+  check(
+    'the way back opens the lamp’s sheet again, with its buttons',
+    again?.title === 'Floor lamp' && again.keys.map((key) => key.words).join() === 'Scenes,Ceiling',
+    JSON.stringify(again),
+  );
+  await press(page, 'fluvy-details-light', 'Scenes');
+  check(
+    'a tap on Scenes closes the sheet and goes to the scenes’ view',
+    (await buttonsOf(page)) === null && (await address(page)) === '/lovelace/scenes',
+    await address(page),
+  );
+  await page.close();
 }
 
 await suite.finish();

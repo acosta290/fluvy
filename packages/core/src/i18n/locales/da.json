@@ -3406,7 +3406,8 @@
     "valve": "Ventil",
     "window": "Vindue",
     "door": "Dør",
-    "battery": "Batteri"
+    "battery": "Batteri",
+    "browse": "Gennemse medier"
   },
   "sidebar-editor": {
     "intro": "En kolonne ved siden af dette betjeningspanels visninger, den samme i alle visninger.",

@@ -3769,7 +3769,8 @@
     "valve": "Ventil",
     "window": "Okno",
     "door": "Dvere",
-    "battery": "Batéria"
+    "battery": "Batéria",
+    "browse": "Prehliadať médiá"
   },
   "sidebar": {
     "label": "Bočný panel",

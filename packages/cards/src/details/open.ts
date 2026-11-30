@@ -3,6 +3,7 @@ import {
   domainOf,
   moreInfo,
   SHEET_KINDS,
+  type ActionConfig,
   type AnySheetKind,
   type DeviceSheetKind,
   type HomeAssistant,
@@ -119,10 +120,13 @@ function show(
     },
     { once: true },
   );
-  // a lamp of the group it shows (#280): that lamp's own sheet, as this one is drawn, with the way back here
+  // a lamp of the group it shows (#280): that lamp's own sheet, as this one is drawn, with the way back here; the
+  // group's own buttons (#299) stay the group's
   sheet.addEventListener('fluvy-member', (event) => {
     const { entity } = (event as CustomEvent<{ entity: string }>).detail;
-    show(sheet, sheet.rawHass ?? hass, tag, { ...config, entity });
+    const { buttons: _group, ...drawn } = config;
+    void _group;
+    show(sheet, sheet.rawHass ?? hass, tag, { ...drawn, entity });
   });
   document.body.append(sheet);
   current = sheet;
@@ -134,7 +138,9 @@ function show(
  * stand at its foot as `history` says (#243): an action's yes or no, else the kinds the house shows them for. It is
  * built round its dial as `dial` says (#258): an action's yes or no; else as the card that asked says of its own
  * entity's sheet; else for the kinds the house keeps the dial for; a ruler across the sheet where it is not. A light
- * group's lists its lights where `members` says so (#280: an action's, else the house's).
+ * group's lists its lights where `members` says so (#280: an action's, else the house's). The action's own buttons
+ * stand under its controls, and a player's offers its media browser, as the action asks (`asked`: its `buttons` and
+ * `browse`, #299), on a sheet of every kind.
  *
  * Any other entity is a device's (#289), its sheet that device's own card, read by a chunk of its own: of the kinds
  * `devices` names (every kind where an action asks for Fluvy's; the house's otherwise). Home Assistant's dialog opens
@@ -148,8 +154,13 @@ export function openDetails(
   dial: boolean | readonly SheetKind[] = SHEET_KINDS,
   members = false,
   devices: true | readonly DeviceSheetKind[] = [],
+  asked: Pick<ActionConfig, 'buttons' | 'browse'> = {},
 ): void {
   const [tag, kind, own] = SHEETS[domainOf(entityId)] ?? [];
+  const extra = {
+    ...(Array.isArray(asked.buttons) && asked.buttons.length ? { buttons: asked.buttons } : {}),
+    ...(asked.browse === true ? { browse: true } : {}),
+  };
   if (tag && kind && own) {
     const day = typeof history === 'boolean' ? history : history.includes(kind);
     const dialled =
@@ -160,6 +171,7 @@ export function openDetails(
       ...(day ? {} : { show_history: false }),
       ...(dialled ? {} : { show_dial: false }),
       ...(members ? { show_members: true } : {}),
+      ...extra,
     });
     return;
   }
@@ -167,7 +179,7 @@ export function openDetails(
   import('../details-devices/sheet.js')
     .then(({ deviceSheet }) => deviceSheet(node, hass, entityId, devices, history))
     .then((config) => {
-      if (config) show(node, hass, 'fluvy-details-device', config);
+      if (config) show(node, hass, 'fluvy-details-device', { ...config, ...extra });
       else dialog();
     }, dialog);
 }

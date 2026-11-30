@@ -3835,7 +3835,8 @@
     "valve": "Zawór",
     "window": "Okno",
     "door": "Drzwi",
-    "battery": "Bateria"
+    "battery": "Bateria",
+    "browse": "Przeglądaj media"
   },
   "sidebar": {
     "label": "Pasek boczny",

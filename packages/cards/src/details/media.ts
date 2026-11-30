@@ -16,12 +16,14 @@ import {
   type MediaControl,
 } from '../shared/media.js';
 import { modeWord } from '../shared/mode-words.js';
+import type { SheetKey } from './buttons.js';
 import type { DaySpec } from './history.js';
 import { keys, listAttr, sheetRows, type Key, type SheetRow } from './parts.js';
 import { DetailsSheet, type Status } from './sheet.js';
 
-/** A player's `supported_features` bit for its sound modes. */
+/** A player's `supported_features` bits for its sound modes, and for browsing what it plays. */
 const SELECT_SOUND_MODE = 65536;
+const BROWSE_MEDIA = 131072;
 
 /** In use: on and doing something, or ready to (a television on its input) — not off, idle or out of reach. */
 const inUse = (state: string): boolean =>
@@ -32,7 +34,8 @@ const inUse = (state: string): boolean =>
  * and mute, each one it takes; then its source and its sound mode, each a row that opens its options. Its artwork is
  * the head's picture, what plays the head's line. A player with no volume to set is its ring, lit while it plays, and
  * its keys. Without its dial (`show_dial: false`, #258) the volume is a ruler across the sheet, "Muted" after its
- * figure while it is; a player with no volume to set is its keys.
+ * figure while it is; a player with no volume to set is its keys. Asked (`browse`, #299), a player that browses offers
+ * Home Assistant's media browser for it, first among the buttons under its rows.
  */
 export class FluvyDetailsMedia extends DetailsSheet {
   /** The volume the finger set, shown until the player reports it. */
@@ -147,6 +150,20 @@ export class FluvyDetailsMedia extends DetailsSheet {
         is_volume_muted: view.attr<boolean>('is_volume_muted') !== true,
       });
     else this.call('media_player', key === 'next' ? 'media_next_track' : 'media_previous_track');
+  }
+
+  /** Home Assistant's media browser for the player, where the action asks for it and the player browses (#299). */
+  protected override ownButtons(view: EntityView, unusable: boolean): SheetKey[] {
+    if (this.config?.browse !== true || !view.supports(BROWSE_MEDIA)) return [];
+    return [
+      {
+        glyph: 'grid',
+        word: this.t('sheets.browse'),
+        disabled: unusable,
+        press: () =>
+          this.runButton({ action: 'navigate', navigation_path: `/media-browser/${view.id}` }),
+      },
+    ];
   }
 
   /** Its source and its sound mode, each where the player lists some. */

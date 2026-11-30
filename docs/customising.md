@@ -283,15 +283,50 @@ hold_action:
 
 ![A light group's sheet in light and dark: its dial and colours, then its five lamps, each with its state, its level and its switch in its own colour, one out of reach](images/1.27/group-sheet.webp)
 
+### Buttons of your own
+
+The action that opens a sheet can add a row of buttons under the sheet's controls, on a sheet of every kind (a
+speaker's "Browse Spotify", a light's "Scenes", a thermostat's "Schedule"): each with a `name`, an `icon` and its own
+`tap_action`, the actions Fluvy's cards take. A button that goes to a page (`navigate`) closes the sheet first, and
+the page is one of Home Assistant's own (a path such as `/lovelace/scenes`); one that opens an entity's details
+(`more-info`) opens that entity's sheet in this one's place, its circle the way back; one that asks first
+(`confirmation`) asks as a card's tap does. On a media player's sheet, `browse: true` adds **Browse media** first,
+which opens Home Assistant's media browser for that player, where the player can browse. Both are written in YAML,
+as `details` and `history` are, and a sheet without them is as it was.
+
+```yaml
+type: custom:fluvy-media-card
+variant: mini
+entity: media_player.family_room_speaker
+tap_action:
+  action: more-info
+  details: fluvy
+  history: false
+  browse: true # Browse media: Home Assistant's media browser for this player
+  buttons:
+    - name: Browse Spotify
+      icon: mdi:spotify
+      tap_action:
+        action: navigate
+        navigation_path: /media-browser/media_player.family_room_speaker
+```
+
+The buttons fill the width of the sheet, as many to a row as hold their names whole.
+
 A card of your own opens the same, by the house's choice: Fluvy's sheet where it has one, else Home Assistant's
 dialog. Pass your card's element as `from`, so the focus comes back to it, `history` to say whether its last 24
-hours show, `dial` whether it keeps its dial and `members` whether a group lists its lights:
+hours show, `dial` whether it keeps its dial, `members` whether a group lists its lights, and `buttons` and `browse`
+as an action writes them:
 
 ```js
 window.__fluvy?.openDetails('climate.living_room', { from: this });
 window.__fluvy?.openDetails('media_player.kitchen_speaker', { from: this, history: false });
 window.__fluvy?.openDetails('cover.living_room_blind', { from: this, dial: false });
 window.__fluvy?.openDetails('light.downstairs', { from: this, members: true });
+window.__fluvy?.openDetails('light.floor_lamp', {
+  from: this,
+  buttons: [{ name: 'Scenes', icon: 'mdi:palette', tap_action: { action: 'navigate', navigation_path: '/lovelace/scenes' } }],
+});
 ```
 
 ## Customisation

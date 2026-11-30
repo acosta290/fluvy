@@ -415,30 +415,14 @@ export class FluvyDetailsDevice extends DetailsSheet {
     return view.state.trim() && Number.isFinite(value) ? value : null;
   }
 
-  /** An entity's details asked from the card: Home Assistant's dialog, as the sheet's own round opens it. */
-  private readonly onMore = (event: Event): void => {
-    event.stopPropagation();
-    this.more((event as CustomEvent<{ entityId?: string }>).detail?.entityId);
-  };
-
-  /** An action the card hands to Home Assistant (a question before it runs): handed on to its root, the sheet staying. */
-  private readonly onAction = (event: Event): void => {
-    event.stopPropagation();
-    this.root.dispatchEvent(
-      new CustomEvent('hass-action', {
-        detail: (event as CustomEvent).detail,
-        bubbles: true,
-        composed: true,
-      }),
-    );
-  };
-
+  /**
+   * The card in the slot of the sheet's body: what it asks of Home Assistant's root (an entity's details, a question
+   * before an action runs) reaches the sheet, which hands it on as it does its buttons' (`DetailsSheet`).
+   */
   protected renderBody(): TemplateResult {
     const found = this.found();
     if (found) this.card(found.card);
-    return html`<div class="dt-held" @hass-more-info=${this.onMore} @hass-action=${this.onAction}>
-      <slot></slot>
-    </div>`;
+    return html`<div class="dt-held"><slot></slot></div>`;
   }
 }
 

@@ -3517,7 +3517,8 @@
     "valve": "閥門",
     "window": "窗戶",
     "door": "門",
-    "battery": "電量"
+    "battery": "電量",
+    "browse": "瀏覽媒體"
   },
   "sidebar-editor": {
     "intro": "此儀表板畫布旁的一欄，每個畫布都相同。",

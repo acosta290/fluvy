@@ -148,6 +148,35 @@ export const detailsStyles = css`
     color: var(--tone-on);
   }
 
+  /* the buttons under the controls (#299): keys of the action row, each its glyph and its words beside it, centred in
+     its cell, 8 at its sides at the least; words its cell cannot hold on one line go onto a second, balanced, inside
+     its 44 (a button its row sizes), and a name of the person's own that two cannot hold ends in its ellipsis. 16
+     under what stands over them, as the keys are: 8 under rows, whose 60 hold their 44 8 in */
+  .dt-button {
+    gap: 8px;
+    min-width: 0;
+    padding-inline: 8px;
+  }
+  .dt-body:has(> .dt-rows:last-child) + .dt-buttons {
+    margin-top: 8px;
+  }
+  .dt-button > :is(svg, .fv-haicon) {
+    flex: none;
+  }
+  .dt-button__word {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: center;
+    text-wrap: balance;
+    color: var(--fluvy-text);
+  }
+
   /* rows 8 under what stands over them: a row's 60 holds its 44 circle 8 in */
   .dt-rows {
     margin-top: 8px;

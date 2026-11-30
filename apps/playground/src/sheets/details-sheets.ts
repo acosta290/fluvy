@@ -27,6 +27,10 @@ for (const [tag, card] of [
  * measures over its ruler, and a range on two; a television muted, a fan in its own speeds; out of reach, and as a
  * wide screen's dialog. And the covers whose card turns their position round or counts as the blind comes down, each
  * beside the sheet it opens, which reads as the card does; with the cards and the tiles that ask for no dial.
+ *
+ * Then the buttons of one's own under a sheet's controls (1.27, #299): a speaker's with Home Assistant's media browser
+ * and Spotify's, round its dial and on a ruler, out of reach and as a wide screen's dialog with a third; a lamp's with
+ * its scenes; and the tiles whose actions ask for them.
  */
 
 type Attributes = Record<string, unknown>;
@@ -36,7 +40,7 @@ const LIGHT_EFFECT = 4;
 const CLIMATE = { TARGET: 1, RANGE: 2, FAN: 8, PRESET: 16, SWING: 32, OFF: 128, ON: 256 };
 const COVER_ALL = 1 | 2 | 4 | 8;
 const COVER_TILT = 16 | 32 | 128;
-const SPEAKER = 1 | 4 | 8 | 16 | 32 | 128 | 256 | 2048 | 16384 | 65536;
+const SPEAKER = 1 | 4 | 8 | 16 | 32 | 128 | 256 | 2048 | 16384 | 65536 | 131072;
 const TELEVISION = 4 | 8 | 128 | 256 | 2048;
 const FAN_ALL = 1 | 2 | 4 | 8;
 
@@ -160,6 +164,45 @@ const agreed = (
       ...(more['sheet_dial'] === false ? { show_dial: false } : {}),
     },
   ],
+});
+
+/** The speaker's buttons of its own (#299): Spotify's page in Home Assistant's media browser, and its radio. */
+const SPOTIFY = {
+  name: 'Browse Spotify',
+  icon: 'mdi:spotify',
+  tap_action: {
+    action: 'navigate',
+    navigation_path: '/media-browser/media_player.dt_kitchen/app%2Cmedia-source%3A%2F%2Fspotify',
+  },
+};
+const RADIO = {
+  name: 'Radio',
+  icon: 'mdi:radio',
+  tap_action: {
+    action: 'perform-action',
+    perform_action: 'media_player.select_source',
+    target: { entity_id: 'media_player.dt_kitchen' },
+    data: { source: 'Radio' },
+  },
+};
+/** A lamp's: the house's scenes, a view of the dashboard's. */
+const SCENES = {
+  name: 'Scenes',
+  icon: 'mdi:palette',
+  tap_action: { action: 'navigate', navigation_path: '/lovelace/scenes' },
+};
+
+/** A frame of one sheet with buttons of its own (#299), and Home Assistant's media browser where `browse` asks. */
+const buttoned = (
+  title: string,
+  tag: string,
+  entity: string,
+  more: Readonly<Record<string, unknown>>,
+  wide = false,
+): FrameSpec => ({
+  title: `${title} (#299)`,
+  ...(wide ? { width: 392 } : {}),
+  cards: [{ ...sheetOf(tag, entity, wide ? 'wide' : true), ...more }],
 });
 
 /** A frame of one sheet: a phone's, or a wide screen's dialog (always 392: the dialog's own width). */
@@ -645,6 +688,72 @@ export const sheet: SheetSpec = {
             { entity: 'fan.dt_ceiling', tap_action: { action: 'more-info', dial: false } },
             { entity: 'media_player.dt_kitchen', tap_action: { action: 'more-info', dial: true } },
             { entity: 'cover.dt_shutter' },
+          ],
+        },
+      ],
+    },
+    // #299: buttons of one's own under the controls, and a player's media browser
+    buttoned('Media · Browse, and a button of its own', 'media', 'media_player.dt_kitchen', {
+      browse: true,
+      buttons: [SPOTIFY],
+    }),
+    buttoned('Light · a button of its own', 'light', 'light.dt_floor', { buttons: [SCENES] }),
+    buttoned(
+      'Media · on a ruler, Browse and a button of its own',
+      'media',
+      'media_player.dt_kitchen',
+      {
+        show_dial: false,
+        browse: true,
+        buttons: [SPOTIFY],
+      },
+    ),
+    buttoned(
+      'Media · out of reach, Browse still and its own alive',
+      'media',
+      'media_player.dt_gone',
+      {
+        browse: true,
+        buttons: [SPOTIFY],
+      },
+    ),
+    buttoned(
+      'Media · a wide screen, Browse and two of its own',
+      'media',
+      'media_player.dt_kitchen',
+      { browse: true, buttons: [SPOTIFY, RADIO] },
+      true,
+    ),
+    {
+      title: 'Tiles · sheets with buttons of their own (#299)',
+      cards: [
+        {
+          type: 'custom:fluvy-tiles-card',
+          columns: 2,
+          tiles: [
+            {
+              entity: 'media_player.dt_kitchen',
+              tap_action: {
+                action: 'more-info',
+                history: false,
+                browse: true,
+                buttons: [SPOTIFY, RADIO],
+              },
+            },
+            {
+              entity: 'light.dt_floor',
+              tap_action: {
+                action: 'more-info',
+                buttons: [
+                  SCENES,
+                  {
+                    name: 'Ceiling',
+                    icon: 'mdi:lamp',
+                    tap_action: { action: 'more-info', entity: 'light.dt_ceiling' },
+                  },
+                ],
+              },
+            },
           ],
         },
       ],

@@ -1,16 +1,21 @@
 // the sheets' words first: they are here before anything in their chunk says them
 import './english.js';
 import {
+  actionRuns,
   appHass,
+  confirmationOf,
   isUsable,
   moreInfo,
   navigate,
+  runAction,
   sliderStill,
   sliderStyleOf,
   stateText,
+  type ActionConfig,
   type EntityView,
   type FluvyCardConfig,
   type HomeAssistant,
+  type SheetButtonConfig,
 } from '@fluvy/core';
 import {
   ico,
@@ -34,6 +39,7 @@ import { rowEndStyles } from '../shared/row-end.js';
 import type { Ticks } from '../shared/scale.js';
 import { sheetDialog, sheetInsets } from '../shared/sheet-insets.js';
 import type { Reading } from '../shared/value-row.js';
+import { buttonsRow, sheetButtons, type SheetKey } from './buttons.js';
 import { DayStrip, type DaySpec } from './history.js';
 import { detailsStyles } from './styles.js';
 
@@ -44,6 +50,10 @@ export interface DetailsConfig extends FluvyCardConfig {
   show_dial?: boolean;
   /** true: a light group lists its lights under its own controls (#280: an action's, or the house's). */
   show_members?: boolean;
+  /** Buttons of the person's own under its controls (#299: the action's that opened it). */
+  buttons?: readonly SheetButtonConfig[];
+  /** true: a player's sheet offers Home Assistant's media browser for it (#299: the action's). */
+  browse?: boolean;
   /**
    * Test hook: the sheet drawn in the flow instead of in a modal dialog (the playground), as a phone's sheet or, `wide`,
    * as a wide screen's dialog. Undocumented.
@@ -233,6 +243,8 @@ export abstract class DetailsSheet extends Card<DetailsConfig> {
       () => this.renderRoot.querySelector('.fv-sheet'),
       () => this.room,
     );
+    this.addEventListener('hass-more-info', this.onMore);
+    this.addEventListener('hass-action', this.onAction);
   }
 
   /* ---------- what a kind says of itself ---------- */
@@ -281,6 +293,9 @@ export abstract class DetailsSheet extends Card<DetailsConfig> {
   protected ownRound(): TemplateResult | undefined {
     return undefined;
   }
+
+  /** Keys of the kind's own before the person's buttons (a player's Browse, #299), where a kind has some. */
+  protected ownButtons?(view: EntityView, unusable: boolean): SheetKey[];
 
   /** The name its head says now: what a sheet opened from it names as the way back (#280). */
   get heading(): string {
@@ -566,6 +581,44 @@ export abstract class DetailsSheet extends Card<DetailsConfig> {
     if (entity) moreInfo(from, entity);
   }
 
+  /**
+   * A button's action (#299), run as a card's tap runs it, for the sheet's entity where it names none: a page to go to
+   * closes the sheet first (where it asks first, as the page changes); an entity's details open its own sheet in this
+   * one's place, its circle the way back, else Home Assistant's dialog as the sheet steps aside (`onMore`); what asks
+   * first asks through the card that opened the sheet, the sheet staying (`onAction`).
+   */
+  protected runButton(action: ActionConfig): void {
+    const hass = this.rawHass;
+    const entity = this.config?.entity;
+    if (!hass) return;
+    if (action.action === 'navigate' && !confirmationOf(hass, action, entity)) this.finishClose();
+    void runAction(this, hass, action, entity);
+  }
+
+  /**
+   * What a button's action (#299) or a card the sheet holds (a device's, #289) asks of Home Assistant's root, which
+   * does not hear the sheet on the page's body: an entity's details as the sheet steps aside, as its own round opens
+   * them, and an action handed to it (a question before it runs) through the card that opened the sheet, the sheet
+   * staying. Where nobody but the sheet is there to hear it (the playground), it goes on its way.
+   */
+  private readonly onMore = (event: Event): void => {
+    if (this.root === this) return;
+    event.stopPropagation();
+    this.more((event as CustomEvent<{ entityId?: string }>).detail?.entityId);
+  };
+
+  private readonly onAction = (event: Event): void => {
+    if (this.root === this) return;
+    event.stopPropagation();
+    this.root.dispatchEvent(
+      new CustomEvent('hass-action', {
+        detail: (event as CustomEvent).detail,
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  };
+
   /** Fluvy's History page on the entity's last day, with the way back (Home Assistant's "Show more" goes there too). */
   private history(): void {
     const entity = this.subject();
@@ -649,6 +702,26 @@ export abstract class DetailsSheet extends Card<DetailsConfig> {
     </div>`;
   }
 
+  /**
+   * The buttons under the sheet's controls (#299): the kind's own (a player's Browse), then the person's, each where its
+   * action can run; the person's alive while the entity is out of reach, as the head's rounds are.
+   */
+  private renderButtons(view: EntityView, unusable: boolean): TemplateResult | typeof nothing {
+    const entity = this.config?.entity;
+    const own = sheetButtons(this.config?.buttons).filter(({ action }) =>
+      actionRuns(action, entity, this.rawHass),
+    );
+    return buttonsRow(this.ruler, this.room, [
+      ...(this.ownButtons?.(view, unusable) ?? []),
+      ...own.map(({ name, icon, action }): SheetKey => ({
+        glyph: icon ?? (name ? undefined : 'dots'),
+        word: name,
+        named: true,
+        press: () => this.runButton(action),
+      })),
+    ]);
+  }
+
   /** The entity's last 24 hours, where its kind has a day to show. */
   private renderDay(
     view: EntityView,
@@ -686,6 +759,7 @@ export abstract class DetailsSheet extends Card<DetailsConfig> {
       <div class="dt-body ${unusable ? 'is-unavailable' : ''}">
         ${this.renderBody(view, unusable)}
       </div>
+      ${this.renderButtons(view, unusable)}
       ${this.config?.show_history === false ? nothing : this.renderDay(view, name, unusable)}
     </div>`;
   }

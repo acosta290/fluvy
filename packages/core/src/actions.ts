@@ -1,6 +1,7 @@
 import { haptic, setHaptics, type HapticKind } from '@fluvy/ui';
 import { playerOff, resolveEntity, type EntityView } from './entity.js';
 import type { HomeAssistant, ServiceTarget } from './ha/types.js';
+import type { EntityName } from './names.js';
 import type { Sheets } from './settings/schema.js';
 
 export function fireEvent<T>(node: EventTarget, type: string, detail?: T): void {
@@ -20,14 +21,15 @@ export const moreInfo = (node: EventTarget, entityId: string): void =>
  * it took the entity — one it has a sheet for, where the action (`own`: its `details`) or else the house asks for
  * Fluvy's, its last 24 hours where the action (its `history`, #243) or else the house shows them, round its dial or
  * on a ruler as the action (its `dial`, #258), else its card, else the house says, a group's lights under its own
- * controls where the action (its `members`, #280) or else the house lists them. Home Assistant's dialog opens
- * wherever it did not, and where nobody says (a page without the cards).
+ * controls where the action (its `members`, #280) or else the house lists them, and the action's own buttons under
+ * its controls and a player's Browse (its `buttons`, `browse`, #299). Home Assistant's dialog opens wherever it did
+ * not, and where nobody says (a page without the cards).
  */
 export type DetailsSheetsOpener = (
   node: HTMLElement,
   hass: HomeAssistant,
   entityId: string,
-  own: Pick<ActionConfig, 'details' | 'history' | 'dial' | 'members'>,
+  own: Pick<ActionConfig, 'details' | 'history' | 'dial' | 'members' | 'buttons' | 'browse'>,
 ) => boolean;
 let detailsSheets: DetailsSheetsOpener | undefined;
 export const setDetailsSheets = (opener: DetailsSheetsOpener | undefined): void => {
@@ -104,8 +106,19 @@ export interface ActionConfig {
   dial?: boolean;
   /** Whether Fluvy's sheet of a light group lists the group's lights (1.27, #280); unset, the house's. */
   members?: boolean;
+  /** Buttons of the person's own under the controls of Fluvy's sheet (1.27, #299); none unset. */
+  buttons?: readonly SheetButtonConfig[];
+  /** Whether a player's sheet offers Home Assistant's media browser for it (1.27, #299); unset, not. */
+  browse?: boolean;
   /** `fire-dom-event` hands the whole action on, so it carries whatever its listener reads (`browser_mod: {…}`). */
   [key: string]: unknown;
+}
+
+/** A button of the person's own on Fluvy's sheet (1.27, #299): its name, its icon and what a tap on it runs. */
+export interface SheetButtonConfig {
+  name?: EntityName;
+  icon?: string;
+  tap_action?: ActionConfig;
 }
 
 /** A call to Home Assistant: a service of a domain, and its data where it takes any. */

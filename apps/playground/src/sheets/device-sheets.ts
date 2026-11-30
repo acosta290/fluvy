@@ -17,7 +17,8 @@ import { MAP, PRESETS, sheet as maps, withServices } from './vacuum-map.js';
  * a 3D printer printing, a washing machine rinsing and a car charging at home — each the device's own card on the
  * sheet's surface under the sheet's head, its last 24 hours at the foot; a lock and a robot out of reach. Then a light
  * group's sheet listing its five lamps (#280), and a lamp's own sheet opened from it, its circle the way back; and
- * the tiles that open them (`?sheets=fluvy`), every kind of device asked for by its action.
+ * the tiles that open them (`?sheets=fluvy`), every kind of device asked for by its action. And the front door's sheet
+ * with a button of its own under its card (1.27, #299), as an action that opens it may ask.
  */
 
 /** The printer's, the car's and the appliances' clocks, as their own sheets pin them. */
@@ -335,6 +336,23 @@ export const sheet: SheetSpec = {
             {
               entity: 'light.dv_downstairs',
               tap_action: { action: 'more-info', members: true },
+            },
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Lock · a button of its own under its card (#299)',
+      cards: [
+        {
+          type: 'custom:fluvy-details-device',
+          ...KINDS.lock,
+          _docked: true,
+          buttons: [
+            {
+              name: 'Door camera',
+              icon: 'fluvy:cctv',
+              tap_action: { action: 'navigate', navigation_path: '/lovelace/security' },
             },
           ],
         },

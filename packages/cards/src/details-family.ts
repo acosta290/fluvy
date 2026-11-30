@@ -34,7 +34,8 @@ const DEVICES = /^(vacuum|lawn_mower|lock|alarm_control_panel|camera)\./;
  * A device's sheet (#289) opens for the kinds the house turned on (`devices`: its `sheetsDevices`; none said, none),
  * for every kind where the action asks for Fluvy's: an entity of such a kind, or one with a device, which the sheets
  * read — Home Assistant's dialog where it is no such device's. A light group's sheet lists its lights as the action
- * says (`members`, #280), else as the house does (`groups`: its `sheetsMembers`; none said, not).
+ * says (`members`, #280), else as the house does (`groups`: its `sheetsMembers`; none said, not). The action's own
+ * buttons and a player's Browse (`buttons`, `browse`, #299) go to the sheet as they are: it reads them itself.
  */
 export const detailsSheets =
   (
@@ -63,6 +64,7 @@ export const detailsSheets =
           own.dial ?? dials(),
           own.members ?? groups(),
           kinds,
+          own,
         ),
       () => moreInfo(node, entityId),
     );
@@ -71,11 +73,13 @@ export const detailsSheets =
 
 /**
  * Opens an entity's details as a Fluvy card's tap does (1.23, #219), for a card of one's own: public as
- * `window.__fluvy.openDetails(entityId, { from, history, dial, members })`. Fluvy's sheet where the house asks for them
- * and the entity has one, else Home Assistant's dialog — asked of `from`, the element of the card that asks (the focus
- * goes back to it, and the sheet reads at its size), else of Home Assistant's own root; the house Home Assistant's app
- * holds, else the one `from` was handed; its last 24 hours as `history` says (#243), its dial as `dial` does (#258)
- * and a group's lights as `members` does (#280), else as the house has them. An id that is no entity's opens nothing.
+ * `window.__fluvy.openDetails(entityId, { from, history, dial, members, buttons, browse })`. Fluvy's sheet where the
+ * house asks for them and the entity has one, else Home Assistant's dialog — asked of `from`, the element of the card
+ * that asks (the focus goes back to it, and the sheet reads at its size), else of Home Assistant's own root; the house
+ * Home Assistant's app holds, else the one `from` was handed; its last 24 hours as `history` says (#243), its dial as
+ * `dial` does (#258) and a group's lights as `members` does (#280), else as the house has them; the buttons of one's
+ * own under its controls and a player's Browse as `buttons` and `browse` say (#299), which the sheet reads as an
+ * action's. An id that is no entity's opens nothing.
  */
 export function openEntityDetails(
   entityId: unknown,
@@ -84,6 +88,8 @@ export function openEntityDetails(
     readonly history?: unknown;
     readonly dial?: unknown;
     readonly members?: unknown;
+    readonly buttons?: unknown;
+    readonly browse?: unknown;
   } | null,
 ): void {
   const from = options?.from;
@@ -91,7 +97,7 @@ export function openEntityDetails(
   const node = own ?? document.querySelector('home-assistant');
   const hass = appHass() ?? (own as (HTMLElement & { hass?: HomeAssistant }) | undefined)?.hass;
   if (!hass || !isEntityId(entityId) || !(node instanceof HTMLElement)) return;
-  const { history, dial, members } = options ?? {};
+  const { history, dial, members, buttons, browse } = options ?? {};
   void runAction(
     node,
     hass,
@@ -100,6 +106,8 @@ export function openEntityDetails(
       ...(typeof history === 'boolean' ? { history } : {}),
       ...(typeof dial === 'boolean' ? { dial } : {}),
       ...(typeof members === 'boolean' ? { members } : {}),
+      ...(Array.isArray(buttons) ? { buttons } : {}),
+      ...(typeof browse === 'boolean' ? { browse } : {}),
     },
     entityId,
   );

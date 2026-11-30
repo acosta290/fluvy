@@ -4820,6 +4820,20 @@ house may keep it for all (`sheets`), an action may say its own (`details`).
   light's tone otherwise. A switch moves its lamp alone; a tap on the row opens **that lamp's own sheet in the group's
   place, its circle the way back** (a chevron, read as "Back · Downstairs"), which opens the group's again. A lamp out
   of reach keeps its row, dashed, its switch still.
+- **Buttons of one's own (1.27, #299).** Where the action that opens a sheet lists them (`buttons`: a name, an icon,
+  a tap), on a sheet of every kind, a row under its controls and over its day: **the keys' own cells**, never chips
+  (chips choose; these run), 44 tall, radius 12 (outlined pills on a sheet across, as its keys are), each its glyph
+  20 and its name 14/600 in the text's ink beside it, 8 between, centred in the cell, 8 at its sides at the least.
+  Equal cells fill the column with the gap that lands them on the grid, as many a row as hold every name whole on one
+  line, the rows as even as they come and a shorter last row split among its own (two side by side at a phone's
+  column, a third across under them). Where one a row cannot hold a name beside its glyph, the glyphs give way
+  together; words one line still cannot hold go onto a second, balanced, inside the 44, and a name two lines cannot
+  hold ends in its ellipsis. 16 under what stands over the row, 8 under rows (whose 60 hold their 44 8 in). A
+  player's **Browse media** (`browse`, where it browses: Home Assistant's media browser for it, the grid glyph) comes
+  first; it fades with the player's controls out of reach, the person's own stay alive, as the head's rounds do. A
+  tap runs as a card's: a page to go to closes the sheet first, an entity's details open its sheet in this one's
+  place with the way back (Home Assistant's dialog, the sheet stepping aside, where it has none), what asks first
+  asks over the sheet.
 
 ## Expander (1.20, 1.21)
 

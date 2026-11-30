@@ -3706,7 +3706,8 @@
     "valve": "阀门",
     "window": "窗户",
     "door": "门",
-    "battery": "电池"
+    "battery": "电池",
+    "browse": "浏览媒体"
   },
   "sidebar": {
     "label": "侧边栏",

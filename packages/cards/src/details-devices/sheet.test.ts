@@ -17,7 +17,7 @@ import { cardFor, deviceSheet, type FluvyDetailsDevice } from './sheet.js';
  * A device's details sheet (1.27, #289): which card it holds for an entity (a robot's, a lock's, an alarm's and a
  * camera's by their entity, a printer's, a car's and an appliance's by its device), what it keeps of the card that
  * asked, who opens it (the house's kinds, an action's own say), the card drawn under the sheet's head with its day, and
- * what the card asks of Home Assistant handed on through the sheet.
+ * what the card asks of Home Assistant handed on through the sheet; and the buttons of one's own under its card (#299).
  */
 
 // the index fetches the lazy families: they land before this file's page goes
@@ -256,6 +256,42 @@ describe('a device’s details sheet (#289)', () => {
     const camera = await docked('camera.driveway');
     expect(text(camera, '.fv-sheet__title')).toBe('Driveway');
     expect(camera.shadowRoot?.querySelector('.dt-day')).toBeNull();
+  });
+
+  it('stands the buttons of one’s own under its card, over its day, each running its action (#299)', async () => {
+    await familiesDefined;
+    const hass = house();
+    const sheet = document.createElement('fluvy-details-device') as Sheet;
+    sheet.setConfig({
+      type: 'custom:fluvy-details-device',
+      entity: 'lock.front',
+      card: cardFor(hass, 'lock.front', true)?.card,
+      _docked: true,
+      buttons: [
+        {
+          name: 'Porch light',
+          icon: 'mdi:outdoor-lamp',
+          tap_action: {
+            action: 'perform-action',
+            perform_action: 'light.toggle',
+            target: { entity_id: 'light.porch' },
+          },
+        },
+      ],
+    });
+    sheet.hass = hass;
+    document.body.append(sheet);
+    await sheet.updateComplete;
+    const row = sheet.shadowRoot!.querySelector('.dt-buttons')!;
+    expect([
+      row.previousElementSibling?.classList.contains('dt-body'),
+      text(sheet, '.dt-buttons'),
+    ]).toEqual([true, 'Porch light']);
+    expect(row.nextElementSibling?.classList.contains('dt-day')).toBe(true);
+    row.querySelector<HTMLButtonElement>('.dt-button')!.click();
+    expect((hass.callService as ReturnType<typeof vi.fn>).mock.calls).toEqual([
+      ['light', 'toggle', {}, { entity_id: 'light.porch' }],
+    ]);
   });
 
   it('hands what its card asks of Home Assistant on: an entity’s details as the sheet steps aside, a question before an action to its root', async () => {

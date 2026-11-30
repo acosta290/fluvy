@@ -3706,7 +3706,8 @@
     "valve": "Klep",
     "window": "Raam",
     "door": "Deur",
-    "battery": "Batterij"
+    "battery": "Batterij",
+    "browse": "Media bladeren"
   },
   "sidebar": {
     "label": "Zijbalk",

@@ -12,6 +12,7 @@
     "valve": "Valve",
     "window": "Window",
     "door": "Door",
-    "battery": "Battery"
+    "battery": "Battery",
+    "browse": "Browse media"
   }
 }

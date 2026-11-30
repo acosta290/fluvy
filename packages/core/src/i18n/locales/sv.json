@@ -3406,7 +3406,8 @@
     "valve": "Ventil",
     "window": "Fönster",
     "door": "Dörr",
-    "battery": "Batteri"
+    "battery": "Batteri",
+    "browse": "Bläddra bland media"
   },
   "sidebar-editor": {
     "intro": "En kolumn bredvid den här kontrollpanelens vyer, densamma på varje vy.",

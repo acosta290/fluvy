@@ -3706,7 +3706,8 @@
     "valve": "Valvola",
     "window": "Finestra",
     "door": "Porta",
-    "battery": "Batteria"
+    "battery": "Batteria",
+    "browse": "Sfoglia i media"
   },
   "sidebar": {
     "label": "Barra laterale",

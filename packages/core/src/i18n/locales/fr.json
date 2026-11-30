@@ -3706,7 +3706,8 @@
     "valve": "Vanne",
     "window": "Fenêtre",
     "door": "Porte",
-    "battery": "Batterie"
+    "battery": "Batterie",
+    "browse": "Parcourir les médias"
   },
   "sidebar": {
     "label": "Barre latérale",

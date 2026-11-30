@@ -5,10 +5,14 @@ import {
   setLightDefaults,
   type HassEntity,
   type HomeAssistant,
+  type SheetButtonConfig,
   type Sheets,
 } from '@fluvy/core';
+import { render } from 'lit';
 import { afterEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { detailsSheets, openEntityDetails } from '../details-family.js';
+import type { TextRuler } from '../shared/fit.js';
+import { buttonsRow, sheetButtons } from './buttons.js';
 import { openDetails } from './open.js';
 import type { DetailsSheet } from './sheet.js';
 
@@ -18,7 +22,9 @@ import type { DetailsSheet } from './sheet.js';
  * of reach, and the dialog itself: its focus, its ways out, the round to Home Assistant's own details and the day's
  * way to History. And the sheets without their dial (#258): who says so (an action, the card, the house), what each
  * kind's ruler calls, and a cover's sheet reading its cover as the Cover card that opened it does. And a light group's
- * sheet listing its lamps (#280): each one's row, its switch, its colour, and its own sheet with the way back.
+ * sheet listing its lamps (#280): each one's row, its switch, its colour, and its own sheet with the way back. And the
+ * buttons of one's own under a sheet's controls and a player's Browse (#299): what a config writes of them, their row,
+ * and what a tap on each runs.
  */
 
 const STAMP = '2026-11-13T19:00:00+00:00';
@@ -1703,7 +1709,11 @@ describe('a light group’s sheet lists its lights (#280)', () => {
     const hass = HOME();
     const from = Object.assign(document.createElement('div'), { rawHass: hass });
     document.body.append(from);
-    openDetails(from, hass, 'light.downstairs', true, true, true);
+    const scenes: SheetButtonConfig = {
+      name: 'Scenes',
+      tap_action: { action: 'navigate', navigation_path: '/scenes' },
+    };
+    openDetails(from, hass, 'light.downstairs', true, true, true, [], { buttons: [scenes] });
     const shown = () =>
       [...document.body.children].filter((child) =>
         child.localName.startsWith('fluvy-details-'),
@@ -1713,9 +1723,10 @@ describe('a light group’s sheet lists its lights (#280)', () => {
     root(sheet!).querySelector<HTMLElement>('.dt-rows .fv-row')!.click();
     [sheet] = shown();
     await sheet!.updateComplete;
-    // one sheet at a time: the lamp's, its circle the way back
+    // one sheet at a time: the lamp's, its circle the way back; the group's buttons stay the group's (#299)
     expect(shown()).toHaveLength(1);
     expect(text(sheet!, '#dt-title')).toBe('Sofa lamp');
+    expect(root(sheet!).querySelector('.dt-buttons')).toBeNull();
     const back = one<HTMLButtonElement>(sheet!, '.dt-back');
     expect(back.getAttribute('aria-label')).toBe('Back · Downstairs');
     back.click();
@@ -1724,5 +1735,361 @@ describe('a light group’s sheet lists its lights (#280)', () => {
     expect(text(sheet!, '#dt-title')).toBe('Downstairs');
     expect(lamps(sheet!)).toHaveLength(3);
     expect(root(sheet!).querySelector('.dt-back')).toBeNull();
+    expect(text(sheet!, '.dt-buttons')).toBe('Scenes');
+  });
+});
+
+describe('buttons of one’s own under a sheet’s controls (#299)', () => {
+  const SPOTIFY: SheetButtonConfig = {
+    name: 'Browse Spotify',
+    icon: 'mdi:spotify',
+    tap_action: {
+      action: 'navigate',
+      navigation_path: '/media-browser/media_player.kitchen/spotify',
+    },
+  };
+  const RADIO: SheetButtonConfig = {
+    name: 'Radio',
+    icon: 'mdi:radio',
+    tap_action: {
+      action: 'perform-action',
+      perform_action: 'media_player.select_source',
+      data: { source: 'Radio' },
+      target: { entity_id: 'media_player.kitchen' },
+    },
+  };
+  const CEILING = entity('light.ceiling', 'on', {
+    friendly_name: 'Ceiling',
+    supported_color_modes: ['onoff'],
+  });
+  /** The speaker, and one that browses what it plays (`supported_features` BROWSE_MEDIA). */
+  const BROWSING = entity('media_player.kitchen', 'playing', {
+    ...SPEAKER.attributes,
+    supported_features: (SPEAKER.attributes['supported_features'] as number) | 131072,
+  });
+
+  /** A kind's sheet docked, with what its config says besides. */
+  async function sheetWith(
+    tag: string,
+    state: HassEntity,
+    more: Record<string, unknown>,
+    hass: House = house(state),
+  ): Promise<Sheet> {
+    const sheet = document.createElement(tag) as Sheet;
+    sheet.setConfig({ type: `custom:${tag}`, entity: state.entity_id, _docked: true, ...more });
+    sheet.hass = hass;
+    document.body.append(sheet);
+    await sheet.updateComplete;
+    return sheet;
+  }
+  /** The row's keys: each one's words, whether it draws its glyph, whether it is still. */
+  const keysOf = (sheet: Sheet) =>
+    [...root(sheet).querySelectorAll<HTMLButtonElement>('.dt-buttons .dt-button')].map((key) => [
+      key.textContent?.trim(),
+      Boolean(key.querySelector('svg, .fv-haicon')),
+      key.disabled,
+    ]);
+  const button = (sheet: Sheet, words: string): HTMLButtonElement =>
+    [...root(sheet).querySelectorAll<HTMLButtonElement>('.dt-buttons .dt-button')].find(
+      (key) => key.textContent?.trim() === words,
+    )!;
+  /** The sheets on the page's body. */
+  const shown = (): Sheet[] =>
+    [...document.body.children].filter((child) =>
+      child.localName.startsWith('fluvy-details-'),
+    ) as Sheet[];
+  /** A sheet opened for a card on the page, as a tap opens it, with what the action asks besides. */
+  async function opened(
+    state: HassEntity,
+    asked: Record<string, unknown>,
+    hass: House = house(state),
+  ): Promise<{ from: HTMLElement; sheet: Sheet; hass: House }> {
+    const from = Object.assign(document.createElement('div'), { rawHass: hass });
+    document.body.append(from);
+    openDetails(from, hass, state.entity_id, true, true, false, [], asked);
+    const sheet = shown()[0]!;
+    await sheet.updateComplete;
+    return { from, sheet, hass };
+  }
+
+  it('reads each button a config lists that says an action: its name, else what its action names, its icon, and a tap that opens no sheet with buttons of its own', () => {
+    for (const raw of [undefined, null, 'Spotify', { name: 'Spotify' }, 42])
+      expect(sheetButtons(raw)).toEqual([]);
+    expect(
+      sheetButtons([
+        null,
+        'scene.evening',
+        7,
+        {},
+        { name: 'No action' },
+        { name: 'No kind', tap_action: { navigation_path: '/lovelace' } },
+        SPOTIFY,
+      ]),
+    ).toEqual([{ name: 'Browse Spotify', icon: 'mdi:spotify', action: SPOTIFY.tap_action }]);
+    expect(
+      sheetButtons([
+        { icon: 7, tap_action: { action: 'perform-action', perform_action: 'scene.turn_on' } },
+        { name: [{ type: 'text', text: 'Evening' }], tap_action: { action: 'toggle' } },
+        {
+          name: 'Office',
+          tap_action: { action: 'more-info', entity: 'light.office', buttons: [SPOTIFY] },
+        },
+      ]),
+    ).toEqual([
+      {
+        name: 'scene.turn_on',
+        icon: undefined,
+        action: { action: 'perform-action', perform_action: 'scene.turn_on' },
+      },
+      { name: 'Evening', icon: undefined, action: { action: 'toggle' } },
+      { name: 'Office', icon: undefined, action: { action: 'more-info', entity: 'light.office' } },
+    ]);
+  });
+
+  it('goes to the app’s own pages and opens web pages alone: never a script, nor another site in the app’s place', () => {
+    const go = (navigation_path: unknown): number =>
+      sheetButtons([{ name: 'Go', tap_action: { action: 'navigate', navigation_path } }]).length;
+    const visit = (url_path: unknown): number =>
+      sheetButtons([{ name: 'Open', tap_action: { action: 'url', url_path } }]).length;
+    expect(
+      [
+        '/lovelace/scenes',
+        '/media-browser/media_player.kitchen',
+        '#kitchen',
+        'javascript:alert(1)',
+        '//elsewhere.example/page',
+        'https://elsewhere.example/',
+        '/\\elsewhere.example',
+        7,
+      ].map(go),
+    ).toEqual([1, 1, 1, 0, 0, 0, 0, 0]);
+    expect(
+      [
+        'https://example.com/',
+        'http://example.com/radio',
+        '/local/page.html',
+        'javascript:alert(1)',
+        'data:text/html,hello',
+        undefined,
+      ].map(visit),
+    ).toEqual([1, 1, 1, 0, 0, 0]);
+  });
+
+  it('lays the row out across the column: every key whole on one line, the rows as even as they come and filled, the glyphs given to the words together', () => {
+    /** Words 7 a letter: "Browse Spotify" 99, "Radio" 36. */
+    const ruler = { width: (_cls: string, text: string) => text.length * 7 + 1 } as TextRuler;
+    const key = (word: string) => ({ glyph: 'grid', word, press: () => undefined });
+    const laid = (width: number, ...words: string[]) => {
+      const box = document.createElement('div');
+      render(buttonsRow(ruler, width, words.map(key)), box);
+      const row = box.querySelector<HTMLElement>('.dt-buttons')!;
+      return {
+        tracks: row.style.gridTemplateColumns,
+        gap: row.style.gap,
+        spans: [...row.querySelectorAll<HTMLElement>('.dt-button')].map(
+          (cell) => cell.style.gridColumn || '1',
+        ),
+        glyphs: row.querySelectorAll('svg').length,
+      };
+    };
+    // two side by side at a phone's 328: 156 each, 16 between
+    expect(laid(328, 'Browse media', 'Browse Spotify')).toEqual({
+      tracks: 'repeat(2, minmax(0, 1fr))',
+      gap: '16px',
+      spans: ['1', '1'],
+      glyphs: 2,
+    });
+    // three that one row does not hold: two, and the third across the whole column
+    expect(laid(328, 'Browse media', 'Browse Spotify', 'Radio')).toEqual({
+      tracks: 'repeat(2, minmax(0, 1fr))',
+      gap: '16px',
+      spans: ['1', '1', 'span 2'],
+      glyphs: 3,
+    });
+    // five short ones: three and two, every row full
+    expect(laid(328, 'Radio', 'Music', 'News', 'Jazz', 'Talk').spans).toEqual(
+      ['2', '2', '2', '3', '3'].map((span) => `span ${span}`),
+    );
+    // a column too narrow for a word beside its glyph: one a row, the words alone
+    expect(laid(120, 'Browse media', 'Radio')).toMatchObject({ spans: ['1', '1'], glyphs: 0 });
+    expect(laid(120, 'Radio', 'Jazz')).toMatchObject({
+      tracks: 'repeat(1, minmax(0, 1fr))',
+      glyphs: 2,
+    });
+    // none, no row
+    const box = document.createElement('div');
+    render(buttonsRow(ruler, 328, []), box);
+    expect(box.querySelector('.dt-buttons')).toBeNull();
+  });
+
+  it('stands under the controls of a sheet of every kind, over its day, each button where its action can run; none where none is listed', async () => {
+    const scenes = {
+      name: 'Scenes',
+      icon: 'mdi:palette',
+      tap_action: { action: 'navigate', navigation_path: '/scenes' },
+    };
+    const lamp = await sheetWith('fluvy-details-light', FLOOR, {
+      buttons: [
+        scenes,
+        // nothing to run: a service it does not name, a page it does not name
+        { name: 'Nothing', tap_action: { action: 'perform-action' } },
+        { name: 'Nowhere', tap_action: { action: 'navigate' } },
+      ],
+    });
+    expect(keysOf(lamp)).toEqual([['Scenes', true, false]]);
+    const row = one(lamp, '.dt-buttons');
+    expect([
+      row.previousElementSibling?.classList.contains('dt-body'),
+      row.nextElementSibling?.classList.contains('dt-day'),
+    ]).toEqual([true, true]);
+    for (const [tag, state] of [
+      ['fluvy-details-climate', THERMOSTAT],
+      ['fluvy-details-cover', BLIND],
+      ['fluvy-details-fan', CEILING_FAN],
+    ] as const)
+      expect(keysOf(await sheetWith(tag, state, { buttons: [scenes] }))).toEqual([
+        ['Scenes', true, false],
+      ]);
+    // on a ruler, the same row
+    expect(
+      keysOf(
+        await sheetWith('fluvy-details-light', FLOOR, { show_dial: false, buttons: [scenes] }),
+      ),
+    ).toEqual([['Scenes', true, false]]);
+    expect(
+      root(await docked('fluvy-details-light', FLOOR)).querySelector('.dt-buttons'),
+    ).toBeNull();
+  });
+
+  it('offers a player’s media browser first where the action asks and the player browses; still while it is out of reach, the person’s alive', async () => {
+    expect(
+      keysOf(
+        await sheetWith('fluvy-details-media', BROWSING, { browse: true, buttons: [SPOTIFY] }),
+      ),
+    ).toEqual([
+      ['Browse media', true, false],
+      ['Browse Spotify', true, false],
+    ]);
+    // a player that cannot browse, and one whose action does not ask: none
+    expect(keysOf(await sheetWith('fluvy-details-media', SPEAKER, { browse: true }))).toEqual([]);
+    expect(
+      keysOf(await sheetWith('fluvy-details-media', BROWSING, { buttons: [SPOTIFY] })),
+    ).toEqual([['Browse Spotify', true, false]]);
+    const gone = entity('media_player.kitchen', 'unavailable', {
+      friendly_name: 'Kitchen speaker',
+      supported_features: 131072,
+    });
+    expect(
+      keysOf(await sheetWith('fluvy-details-media', gone, { browse: true, buttons: [SPOTIFY] })),
+    ).toEqual([
+      ['Browse media', true, true],
+      ['Browse Spotify', true, false],
+    ]);
+  });
+
+  it('runs a button’s action once as a card’s tap does: a call, the sheet staying; a page to go to, the sheet closed first', async () => {
+    const { sheet, hass } = await opened(BROWSING, { browse: true, buttons: [SPOTIFY, RADIO] });
+    button(sheet, 'Radio').click();
+    expect(calls(hass)).toEqual([
+      ['media_player.select_source', { source: 'Radio' }, 'media_player.kitchen'],
+    ]);
+    expect(shown()).toEqual([sheet]);
+    const went: Array<[string, boolean]> = [];
+    const pushed = vi
+      .spyOn(history, 'pushState')
+      .mockImplementation(
+        (_state, _unused, path) => void went.push([String(path), shown().length === 0]),
+      );
+    button(sheet, 'Browse Spotify').click();
+    pushed.mockRestore();
+    expect(went).toEqual([['/media-browser/media_player.kitchen/spotify', true]]);
+    // Browse: Home Assistant's media browser for the player
+    const again = await opened(BROWSING, { browse: true });
+    const pushedAgain = vi.spyOn(history, 'pushState').mockImplementation(() => undefined);
+    button(again.sheet, 'Browse media').click();
+    const path = pushedAgain.mock.calls[0]?.[2];
+    pushedAgain.mockRestore();
+    expect([path, shown().length]).toEqual(['/media-browser/media_player.kitchen', 0]);
+  });
+
+  it('asks first through the card that opened it where the action asks, the sheet staying, and calls nothing itself', async () => {
+    const { from, sheet, hass } = await opened(BROWSING, {
+      buttons: [{ ...RADIO, tap_action: { ...RADIO.tap_action, confirmation: true } }],
+    });
+    const heard: unknown[] = [];
+    from.addEventListener('hass-action', (event) => heard.push((event as CustomEvent).detail));
+    button(sheet, 'Radio').click();
+    expect(heard).toEqual([
+      {
+        config: {
+          entity: 'media_player.kitchen',
+          tap_action: { ...RADIO.tap_action, confirmation: true },
+        },
+        action: 'tap',
+      },
+    ]);
+    expect(calls(hass)).toEqual([]);
+    expect(shown()).toEqual([sheet]);
+  });
+
+  it('opens an entity’s own sheet in this one’s place, its circle the way back to this one with its buttons; Home Assistant’s dialog for one with none, the sheet stepping aside', async () => {
+    setDetailsSheets(detailsSheets(() => 'fluvy'));
+    const hass = house(FLOOR, CEILING);
+    const { from, sheet } = await opened(
+      FLOOR,
+      {
+        buttons: [
+          { name: 'Ceiling', tap_action: { action: 'more-info', entity: 'light.ceiling' } },
+          { name: 'Outside', tap_action: { action: 'more-info', entity: 'sensor.outside' } },
+        ],
+      },
+      hass,
+    );
+    button(sheet, 'Ceiling').click();
+    const ceiling = await vi.waitFor(() => {
+      const [now] = shown();
+      expect(now?.config?.entity).toBe('light.ceiling');
+      return now!;
+    });
+    await ceiling.updateComplete;
+    expect(shown()).toHaveLength(1);
+    expect(root(ceiling).querySelector('.dt-buttons')).toBeNull();
+    one<HTMLButtonElement>(ceiling, '.dt-back').click();
+    const [floor] = shown();
+    await floor!.updateComplete;
+    expect(text(floor!, '#dt-title')).toBe('Floor lamp');
+    const asked: string[] = [];
+    from.addEventListener('hass-more-info', (event) =>
+      asked.push((event as CustomEvent<{ entityId: string }>).detail.entityId),
+    );
+    button(floor!, 'Outside').click();
+    expect(asked).toEqual(['sensor.outside']);
+    expect(shown()).toEqual([]);
+  });
+
+  it('comes with the action that opens the sheet, and with a card of one’s own’s `openDetails`', async () => {
+    setDetailsSheets(detailsSheets(() => 'fluvy'));
+    const card = document.createElement('div');
+    document.body.append(card);
+    await runAction(
+      card,
+      house(BROWSING),
+      { action: 'more-info', browse: true, buttons: [SPOTIFY] },
+      'media_player.kitchen',
+    );
+    const sheet = await vi.waitFor(() => {
+      expect(shown()).toHaveLength(1);
+      return shown()[0]!;
+    });
+    expect([sheet.config?.browse, sheet.config?.buttons]).toEqual([true, [SPOTIFY]]);
+    // asked for nothing, the sheet's config is what it was
+    await runAction(card, house(BROWSING), { action: 'more-info' }, 'media_player.kitchen');
+    await vi.waitFor(() => expect(shown()[0]).not.toBe(sheet));
+    expect(Object.keys(shown()[0]!.config ?? {})).toEqual(['type', 'entity']);
+    const app = Object.assign(document.createElement('home-assistant'), { hass: house(FLOOR) });
+    document.body.append(app);
+    openEntityDetails('light.floor', { buttons: [RADIO], browse: 'yes' });
+    await vi.waitFor(() => expect(shown()[0]?.config?.entity).toBe('light.floor'));
+    expect([shown()[0]!.config?.buttons, shown()[0]!.config?.browse]).toEqual([[RADIO], undefined]);
   });
 });

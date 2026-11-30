@@ -3706,7 +3706,8 @@
     "valve": "Szelep",
     "window": "Ablak",
     "door": "Ajtó",
-    "battery": "Elem"
+    "battery": "Elem",
+    "browse": "Média böngészése"
   },
   "sidebar": {
     "label": "Oldalsáv",

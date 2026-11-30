@@ -3706,7 +3706,8 @@
     "valve": "Ventil",
     "window": "Fenster",
     "door": "Tür",
-    "battery": "Batterie"
+    "battery": "Batterie",
+    "browse": "Medien durchsuchen"
   },
   "sidebar": {
     "label": "Seitenleiste",

@@ -3706,7 +3706,8 @@
     "valve": "Vana",
     "window": "Pencere",
     "door": "Kapı",
-    "battery": "Pil"
+    "battery": "Pil",
+    "browse": "Medyaya göz at"
   },
   "sidebar": {
     "label": "Kenar çubuğu",
