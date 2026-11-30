@@ -190,6 +190,10 @@ fix, many of them of the look:
   the Energy usage card's does, and its editor offers it; with `stretch: true` a Chart card beside a taller card, or
   given a number of rows in Home Assistant's Layout tab, fills them, its chart taking the room and never shorter than
   its `plot_height` (#285, by @mdkv4).
+- `y_min` and `y_max` set the Chart card's scale ends, either alone, so cards given the same stand on one scale and can
+  be compared at a glance; a reading outside them still stretches the scale, so nothing is cut, under gridlines the
+  ends are its ticks where a round step lands on them, and the editor's Chart section offers them side by side (#298,
+  requested by @Carl-Primitive).
 - The Vacuum, Lock, Alarm, Thermostat, Cover, Fan, Light, Media and Humidity cards take their parts in an order of your
   own (`sections`, a part left out not drawn), keys of your own under their controls (`buttons`: an entity pressed,
   switched or run by what it is, or an action, each with its name, icon, colour, actions and `confirm`) and small rounds
@@ -236,6 +240,12 @@ fix, many of them of the look:
   its switch, in its own colour where the house shows lights' colours, a tap opening that light's own sheet with the way
   back: Fluvy's settings › Appearance › Cards › A group's sheet lists its lights (off until chosen), or `members: true`
   on an action and on `__fluvy.openDetails` (#280, requested by @m3enzo).
+- A details sheet can carry buttons of your own under its controls: `buttons` on the action that opens it, each with a
+  name, an icon and a tap, on a sheet of every kind; a button that goes to a page closes the sheet first, one that
+  opens an entity's details opens its sheet in place with the way back, and `__fluvy.openDetails` takes them too
+  (#299, requested by @Carl-Primitive).
+- `browse: true` on that action puts Browse media on a media player's sheet, opening Home Assistant's media browser for
+  that player where it can browse (#299, requested by @Carl-Primitive).
 - Home Assistant's dialogs and bottom sheets and Fluvy's own sheets can be as see-through as the cards: Fluvy's settings
   › Appearance › Cards › See-through dialogs, off until chosen and offered where the look covers all of Home Assistant
   and the cards are under 100 %, gives them the cards' opacity, never under 75 % so their words read over any picture,
