@@ -63,11 +63,11 @@ type: custom:fluvy-vacuum-card
 entity: vacuum.robot
 # name:
 # icon:
+variant: full
 show_icon: auto
 show_badge: true
 name_lines: 1
 subtitle: Kitchen · started 21:29
-variant: full
 # sections:
 #   - head
 #   - map
@@ -76,17 +76,15 @@ variant: full
 #   - battery
 #   - controls
 show_battery: true
+show_suction: false
+suction_style: full
 battery_entity: sensor.robot_battery
-reading_style: house
-reading_scale: true
 area_entity: sensor.robot_area
 duration_entity: sensor.robot_elapsed
 remaining_entity: sensor.robot_remaining
-suction_style: full
-show_suction: false
+show_map: true
 map:
   image: camera.robot_map
-show_map: true
 show_presets: true
 presets_style: full
 show_rows: true
@@ -102,6 +100,8 @@ show_rows: true
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
+reading_style: house
+reading_scale: true
 # tint: 'off'
 # state_colors:
 # tap_action:
@@ -147,48 +147,53 @@ presets:
 | `entity` | **required** | The entity the card is about: what it shows, and what its controls act on. A `vacuum` or `lawn_mower`. |
 | `name` |  | The name the card shows, in place of the entity’s own. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `variant` | `full` | The card’s layout. `full` · `compact`. |
+| [`presets`](#presets) |  | Cleaning presets as chips, under the map where there is one: each cleans what it names, and one that names nothing is a full clean. `presets: areas` is one for each area the robot has mapped in Home Assistant. A list: [its items](#presets). |
+| [`rows`](#rows) |  | Rows of other entities, such as the select that picks a floor’s map: under the map, or at the card’s foot where it has none. A list: [its items](#rows). |
+| [`buttons`](#buttons) |  | Keys of your own under the card’s commands, each a round with its name: an entity pressed, switched or run by what it is, or an action. A list: [its items](#buttons). |
+| [`quick_actions`](#quick_actions) |  | Small rounds across the card, each an entity with its own icon, colour and actions, lit while on: a tap switches what is safe to switch, a hold opens its details. A list: [its items](#quick_actions). |
+| **Head** |  |  |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| **What it shows** |  |  |
 | `sections` | `head`, `battery`, `controls`, `suction` | The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand. Any of `head` · `map` · `presets` · `readouts` · `battery` · `controls` · `buttons` · `suction` · `rows` · `quick_actions` · `drive`. |
 | `show_battery` | `true` | Shows the robot’s battery. |
+| `show_suction` | `true` | Shows the suction’s chips. |
+| `suction_style` | `full` | Draws the suction speeds as chips that fill the row, or as content-sized chips. `full` · `chips`. |
 | `battery_entity` |  | The battery sensor the card reads its charge from. A `sensor`. |
-| `reading_style` | `house` | Draws the reading as a needle on the ruler or as a thin bar, the card as tall either way; left out, as set for every reading. `house` · `needle` · `bar`. |
-| `reading_scale` | `true` | Writes the scale’s figures under the reading; left out, it does. |
 | `area_entity` |  | The robot’s sensor of the area it has cleaned, shown as a readout. A `sensor`. |
 | `duration_entity` |  | The robot’s sensor of how long it has been cleaning, shown as a readout. A `sensor`. |
 | `remaining_entity` |  | The robot’s sensor of the time left, shown as a readout. A `sensor`. |
-| `suction_style` | `full` | Draws the suction speeds as chips that fill the row, or as content-sized chips. `full` · `chips`. |
-| `show_suction` | `true` | Shows the suction’s chips. |
-| `map` |  | The robot’s map under the head, as a block: its picture (`image`: a camera, an image entity or an address), its `calibration`, its shape (`aspect_ratio`), its `rooms`, what stands on it (`controls`) and how many times a pick is cleaned (`repeats`). Its keys: `image` · `calibration` · `aspect_ratio` · `controls` · `repeats` · `topic` · `rooms` · `room_action` · `zone_action` · `point_action`. |
 | `show_map` | `true` | Shows the map; off, it is hidden and stays written. |
+| `map` |  | The robot’s map under the head, as a block: its picture (`image`: a camera, an image entity or an address), its `calibration`, its shape (`aspect_ratio`), its `rooms`, what stands on it (`controls`) and how many times a pick is cleaned (`repeats`). Its keys: `image` · `calibration` · `aspect_ratio` · `controls` · `repeats` · `topic` · `rooms` · `room_action` · `zone_action` · `point_action`. |
 | `show_presets` | `true` | Shows the presets. |
 | `presets_style` | `full` | Draws the presets as chips that fill their row, or as content-sized ones. `full` · `chips`. |
 | `show_rows` | `true` | Shows the rows under the main control. |
 | `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | `show_quick_states` | `false` | Shows every quick action’s state in its round, unless the action says otherwise. |
 | `quick_state_position` | `under` | Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider. `under` · `beside`. |
-| `tint` | `off` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `off` (Never) · `on` (When active) · `always`. |
-| `tint_style` | `wash` | How the colour is shown: a wash over the card, the card’s edge, or the control alone. `wash` · `edge` · `control`. |
-| `state_colors` |  | A colour for each of the device’s states, held under this key: a tone, none, or a colour of your own. Its keys: `cleaning` · `mowing` · `returning` · `paused` · `idle` · `docked` · `error`. |
-| [`presets`](#presets) |  | Cleaning presets as chips, under the map where there is one: each cleans what it names, and one that names nothing is a full clean. `presets: areas` is one for each area the robot has mapped in Home Assistant. A list: [its items](#presets). |
-| [`rows`](#rows) |  | Rows of other entities, such as the select that picks a floor’s map: under the map, or at the card’s foot where it has none. A list: [its items](#rows). |
-| [`buttons`](#buttons) |  | Keys of your own under the card’s commands, each a round with its name: an entity pressed, switched or run by what it is, or an action. A list: [its items](#buttons). |
-| [`quick_actions`](#quick_actions) |  | Small rounds across the card, each an entity with its own icon, colour and actions, lit while on: a tap switches what is safe to switch, a hold opens its details. A list: [its items](#quick_actions). |
 | **Drive pad** |  |  |
 | `show_drive` | `false` | Shows the drive pad that moves the robot by hand. |
 | `drive_speed` | `normal` | How far a press on the drive pad moves the robot. `slow` · `normal` · `fast`. |
 | `drive_style` | `card` | Opens the drive pad on the card, or in a sheet. `card` (In the card) · `sheet` (In a sheet). |
 | `drive_entity` |  | The robot the drive pad moves, where it is not the card’s own entity. A `vacuum` or `lawn_mower`. |
 | `drive` |  | The actions that start, move and stop a robot whose integration Fluvy does not know. |
+| **Appearance** |  |  |
+| `reading_style` | `house` | Draws the reading as a needle on the ruler or as a thin bar, the card as tall either way; left out, as set for every reading. `house` · `needle` · `bar`. |
+| `reading_scale` | `true` | Writes the scale’s figures under the reading; left out, it does. |
+| `tint` | `off` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `off` (Never) · `on` (When active) · `always`. |
+| `tint_style` | `wash` | How the colour is shown: a wash over the card, the card’s edge, or the control alone. `wash` · `edge` · `control`. |
+| `state_colors` |  | A colour for each of the device’s states, held under this key: a tone, none, or a colour of your own. Its keys: `cleaning` · `mowing` · `returning` · `paused` · `idle` · `docked` · `error`. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `show_badge` | `true` | Shows the badge at the end of the head, such as the card’s state or a count. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

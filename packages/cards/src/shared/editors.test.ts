@@ -432,6 +432,10 @@ const SECTIONED = new Set([
   'fluvy-light-card',
   'fluvy-slider-card',
   'fluvy-scene-card',
+  'fluvy-fan-card',
+  'fluvy-thermostat-card',
+  'fluvy-humidity-card',
+  'fluvy-vacuum-card',
   // the tiles and the rooms
   'fluvy-tile-card',
   'fluvy-tiles-card',

@@ -513,10 +513,13 @@ describe('the editor', () => {
   });
 
   it('holds the map’s own fields under its key, its calibration typed, or as YAML where it is points', () => {
+    // in its What it shows section
     const block = (data: Record<string, unknown>) =>
-      (visibleFields(form.schema, data).find((item) => item.name === 'map')?.schema ?? []).flatMap(
-        (item) => (item.schema ? item.schema : [item]),
-      );
+      (
+        visibleFields(form.schema, data)
+          .find((item) => item.title === 'What it shows')
+          ?.schema?.find((item) => item.name === 'map')?.schema ?? []
+      ).flatMap((item) => (item.schema ? item.schema : [item]));
     const names = (data: Record<string, unknown>): string[] => block(data).map((item) => item.name);
     expect(names({ map: MAP })).toEqual([
       'image',

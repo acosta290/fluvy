@@ -657,7 +657,8 @@
     "section_show": "表示内容",
     "section_look": "外観",
     "show_presets": "プリセットを表示",
-    "first_weekday": "週の始まり"
+    "first_weekday": "週の始まり",
+    "device_presets": "プリセット"
   },
   "strategy": {
     "home": "ホーム",
@@ -3920,8 +3921,6 @@
     "zone_action": "ゾーンのアクション",
     "point_action": "地点のアクション",
     "action_helper": "独自のアクションを YAML で指定。[[selection]]、[[point_x]]、[[point_y]]、[[repeats]] はマップで選んだ数値に置き換わります",
-    "presets": "プリセット",
-    "presets_style": "プリセットの形式",
     "show_suction": "吸引力を表示",
     "zone": "ゾーン",
     "zone_helper": "ロボットの座標で4つの数値：[x1, y1, x2, y2]",

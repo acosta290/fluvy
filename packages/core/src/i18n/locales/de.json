@@ -707,7 +707,8 @@
     "section_show": "Anzeige",
     "section_look": "Erscheinungsbild",
     "show_presets": "Voreinstellungen anzeigen",
-    "first_weekday": "Woche beginnt am"
+    "first_weekday": "Woche beginnt am",
+    "device_presets": "Voreinstellungen"
   },
   "strategy": {
     "home": "Zuhause",
@@ -3920,8 +3921,6 @@
     "zone_action": "Aktion für eine Zone",
     "point_action": "Aktion für einen Punkt",
     "action_helper": "Eine eigene Aktion, in YAML. [[selection]], [[point_x]], [[point_y]] und [[repeats]] werden zu den auf der Karte gewählten Zahlen",
-    "presets": "Voreinstellungen",
-    "presets_style": "Voreinstellungen als",
     "show_suction": "Saugkraft anzeigen",
     "zone": "Zone",
     "zone_helper": "Vier Zahlen, wie der Roboter zählt: [x1, y1, x2, y2]",

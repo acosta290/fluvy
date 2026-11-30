@@ -2168,7 +2168,8 @@
     "section_show": "Що показувати",
     "section_look": "Вигляд",
     "show_presets": "Показувати пресети",
-    "first_weekday": "Перший день тижня"
+    "first_weekday": "Перший день тижня",
+    "device_presets": "Пресети"
   },
   "energy-period-card": {
     "name": "Період енергії",
@@ -4054,8 +4055,6 @@
     "zone_action": "Дія для зони",
     "point_action": "Дія для точки",
     "action_helper": "Власна дія, у YAML. [[selection]], [[point_x]], [[point_y]] і [[repeats]] замінюються числами, вибраними на карті",
-    "presets": "Пресети",
-    "presets_style": "Показ пресетів",
     "show_suction": "Показувати всмоктування",
     "zone": "Зона",
     "zone_helper": "Чотири числа, як рахує робот: [x1, y1, x2, y2]",

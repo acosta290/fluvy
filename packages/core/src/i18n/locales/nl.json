@@ -707,7 +707,8 @@
     "section_show": "Wat ze toont",
     "section_look": "Uiterlijk",
     "show_presets": "Presets tonen",
-    "first_weekday": "Week begint op"
+    "first_weekday": "Week begint op",
+    "device_presets": "Presets"
   },
   "strategy": {
     "home": "Thuis",
@@ -3920,8 +3921,6 @@
     "zone_action": "Actie voor een zone",
     "point_action": "Actie voor een punt",
     "action_helper": "Een eigen actie, in YAML. [[selection]], [[point_x]], [[point_y]] en [[repeats]] worden de getallen die op de kaart zijn gekozen",
-    "presets": "Presets",
-    "presets_style": "Presets als",
     "show_suction": "Zuigkracht tonen",
     "zone": "Zone",
     "zone_helper": "Vier getallen, zoals de robot telt: [x1, y1, x2, y2]",

@@ -10,7 +10,7 @@ import {
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { thermostatHeight } from '../climate-family.js';
 import { familiesDefined } from '../index.js';
-import { shownNames } from '../shared/fixtures/editor.js';
+import { shownFields, shownNames } from '../shared/fixtures/editor.js';
 import { visibleFields } from '../shared/form.js';
 import { iconColumns } from '../shared/heights.js';
 import {
@@ -138,7 +138,9 @@ describe('the modes, in one order for the card and its editor (#46)', () => {
     expect(thermostatEditor.choices(config({ entity: 'climate.none' }), hass)).not.toHaveProperty(
       'modes',
     );
-    const field = thermostatEditor.getConfigForm().schema.find((item) => item.name === 'modes');
+    const field = shownFields(thermostatEditor.getConfigForm().schema).find(
+      (item) => item.name === 'modes',
+    );
     expect(field?.selector?.['select']).toMatchObject({ multiple: true, reorder: true });
   });
 

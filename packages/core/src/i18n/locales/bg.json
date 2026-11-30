@@ -2175,7 +2175,8 @@
     "section_show": "Какво показва",
     "section_look": "Външен вид",
     "show_presets": "Показване на готовите режими",
-    "first_weekday": "Първи ден от седмицата"
+    "first_weekday": "Първи ден от седмицата",
+    "device_presets": "Готови режими"
   },
   "energy-period-card": {
     "name": "Енергиен период",
@@ -3920,8 +3921,6 @@
     "zone_action": "Действие за зона",
     "point_action": "Действие за точка",
     "action_helper": "Собствено действие, в YAML. [[selection]], [[point_x]], [[point_y]] и [[repeats]] стават числата, избрани на картата",
-    "presets": "Готови режими",
-    "presets_style": "Готови режими като",
     "show_suction": "Показване на засмукването",
     "zone": "Зона",
     "zone_helper": "Четири числа, както брои роботът: [x1, y1, x2, y2]",

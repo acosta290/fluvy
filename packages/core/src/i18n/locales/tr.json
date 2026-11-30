@@ -707,7 +707,8 @@
     "section_show": "Gösterdikleri",
     "section_look": "Görünüm",
     "show_presets": "Ön ayarları göster",
-    "first_weekday": "Hafta başlangıcı"
+    "first_weekday": "Hafta başlangıcı",
+    "device_presets": "Ön ayarlar"
   },
   "strategy": {
     "home": "Ana sayfa",
@@ -3920,8 +3921,6 @@
     "zone_action": "Bölge için eylem",
     "point_action": "Nokta için eylem",
     "action_helper": "Kendi eyleminiz, YAML olarak. [[selection]], [[point_x]], [[point_y]] ve [[repeats]] haritada seçilen sayılara dönüşür",
-    "presets": "Ön ayarlar",
-    "presets_style": "Ön ayarlar şöyle",
     "show_suction": "Emişi göster",
     "zone": "Bölge",
     "zone_helper": "Robotun saydığı gibi dört sayı: [x1, y1, x2, y2]",

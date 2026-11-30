@@ -22,8 +22,6 @@
     "zone_action": "Action for a zone",
     "point_action": "Action for a point",
     "action_helper": "Your own action, in YAML. [[selection]], [[point_x]], [[point_y]] and [[repeats]] become the numbers picked on the map",
-    "presets": "Presets",
-    "presets_style": "Presets as",
     "show_suction": "Show the suction",
     "zone": "Zone",
     "zone_helper": "Four numbers, as the robot counts: [x1, y1, x2, y2]",

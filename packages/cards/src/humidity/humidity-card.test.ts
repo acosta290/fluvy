@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { FluvyHumidityCard, type HumidityCardConfig } from './humidity-card.js';
 import * as humidityEditor from './humidity-editor.js';
 import { loadChartEngine } from '../shared/chart-load.js';
+import { shownFields } from '../shared/fixtures/editor.js';
 
 if (!customElements.get('fluvy-humidity-card'))
   customElements.define('fluvy-humidity-card', FluvyHumidityCard);
@@ -70,9 +71,9 @@ describe('the humidity’s ruler, in its gauge styles', () => {
   });
 
   it('offers its two looks, the ruler and the liquid, and motion beside the liquid', () => {
-    const row = humidityEditor
-      .getConfigForm()
-      .schema.find((item) => item.schema?.some((field) => field.name === 'gauge'));
+    // in its Appearance section
+    const look = humidityEditor.getConfigForm().schema.find((item) => item.title === 'Appearance');
+    const row = look?.schema?.find((item) => item.schema?.some((field) => field.name === 'gauge'));
     const [gauge, animate] = row?.schema as HaFormSchemaItem[];
     expect(
       (gauge?.selector as { select: { options: { value: string }[] } }).select.options.map(
@@ -126,10 +127,9 @@ describe('the humidity’s reading as a bar (#271)', () => {
     expect(ruler(await mount({ reading_scale: false }))).not.toBeNull();
     // the editor shows the scale said and the house's style: the liquid still, and its motion offered
     expect(ruler(await mount({ reading_style: 'house', reading_scale: true }))).toBeNull();
-    const animate = humidityEditor
-      .getConfigForm()
-      .schema.flatMap((item) => item.schema ?? [item])
-      .find((field) => field.name === 'animate');
+    const animate = shownFields(humidityEditor.getConfigForm().schema).find(
+      (field) => field.name === 'animate',
+    );
     expect(animate?.when?.({ reading_style: 'house', reading_scale: true })).toBe(true);
   });
 });

@@ -297,6 +297,7 @@
     "section_show": "What it shows",
     "section_look": "Appearance",
     "show_presets": "Show the presets",
-    "first_weekday": "Week starts on"
+    "first_weekday": "Week starts on",
+    "device_presets": "Presets"
   }
 }

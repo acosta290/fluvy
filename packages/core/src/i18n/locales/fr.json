@@ -707,7 +707,8 @@
     "section_show": "Ce qu’elle montre",
     "section_look": "Apparence",
     "show_presets": "Afficher les préréglages",
-    "first_weekday": "La semaine commence le"
+    "first_weekday": "La semaine commence le",
+    "device_presets": "Préréglages"
   },
   "strategy": {
     "home": "Accueil",
@@ -3920,8 +3921,6 @@
     "zone_action": "Action pour une zone",
     "point_action": "Action pour un point",
     "action_helper": "Votre propre action, en YAML. [[selection]], [[point_x]], [[point_y]] et [[repeats]] deviennent les nombres choisis sur la carte",
-    "presets": "Préréglages",
-    "presets_style": "Préréglages en",
     "show_suction": "Afficher l’aspiration",
     "zone": "Zone",
     "zone_helper": "Quatre nombres, comme le robot les compte : [x1, y1, x2, y2]",

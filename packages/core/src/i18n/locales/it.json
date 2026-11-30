@@ -707,7 +707,8 @@
     "section_show": "Cosa mostra",
     "section_look": "Aspetto",
     "show_presets": "Mostra le preimpostazioni",
-    "first_weekday": "La settimana inizia di"
+    "first_weekday": "La settimana inizia di",
+    "device_presets": "Preimpostazioni"
   },
   "strategy": {
     "home": "Casa",
@@ -3920,8 +3921,6 @@
     "zone_action": "Azione per una zona",
     "point_action": "Azione per un punto",
     "action_helper": "Una tua azione, in YAML. [[selection]], [[point_x]], [[point_y]] e [[repeats]] diventano i numeri scelti sulla mappa",
-    "presets": "Preimpostazioni",
-    "presets_style": "Preimpostazioni come",
     "show_suction": "Mostra l’aspirazione",
     "zone": "Zona",
     "zone_helper": "Quattro numeri, come li conta il robot: [x1, y1, x2, y2]",

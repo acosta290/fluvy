@@ -35,19 +35,19 @@ type: custom:fluvy-thermostat-card
 entity: climate.living
 # name:
 # icon:
-# image:
-# subtitle:
+variant: dial
 show_icon: auto
 show_badge: true
 name_lines: 1
-variant: dial
-show_stepper: true
+# subtitle:
+# image:
 # sections:
 #   - head
 #   - target
 #   - modes
 #   - presets
 #   - fan
+show_stepper: true
 show_current: true
 # readouts:
 show_modes: true
@@ -58,6 +58,9 @@ preset_style: full
 show_fan: true
 fan_style: full
 when_off: all
+show_rows: true
+# max_rows:
+# rows:
 # state_entity:
 show_valve: false
 # valve_entity:
@@ -67,9 +70,6 @@ show_window: false
 show_battery: false
 # battery_entity:
 # humidity_entity:
-show_rows: true
-# max_rows:
-# rows:
 # tone:
 # color:
 # card_color:
@@ -104,12 +104,18 @@ show_rows: true
 | `entity` | **required** | The entity the card is about: what it shows, and what its controls act on. A `climate`, `water_heater` or `humidifier`. |
 | `name` |  | The name the card shows, in place of the entity’s own. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
-| `image` |  | A picture of your own in the dial’s circle: an address, or an entity whose picture it is. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `variant` | `dial` | The card’s layout. `dial` · `compact` · `ruler`. |
-| `show_stepper` | `true` | Shows the − and + buttons. |
-| `sections` | `head`, `target`, `modes`, `presets`, `fan` | The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand. Any of `head` · `target` · `readouts` · `modes` (Mode) · `presets` (Preset) · `fan` · `buttons` · `rows` · `quick_actions`. |
 | `focus` | `target` | The large figure of the compact and ruler layouts: the target, or the room’s temperature with the target as − and + beside it. `target` (The target) · `current` (The room). |
+| [`readouts`](#readouts) |  | Sensors read under the value, up to four on one row, in this order: the room’s humidity, the power, how long it ran. A list: [its items](#readouts). |
+| [`rows`](#rows) |  | The rows the card lists, in this order. A list: [its items](#rows). |
+| [`buttons`](#buttons) |  | Keys of your own under the card’s commands, each a round with its name: an entity pressed, switched or run by what it is, or an action. A list: [its items](#buttons). |
+| [`quick_actions`](#quick_actions) |  | Small rounds across the card, each an entity with its own icon, colour and actions, lit while on: a tap switches what is safe to switch, a hold opens its details. A list: [its items](#quick_actions). |
+| **Head** |  |  |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| `image` |  | A picture of your own in the dial’s circle: an address, or an entity whose picture it is. |
+| **What it shows** |  |  |
+| `sections` | `head`, `target`, `modes`, `presets`, `fan` | The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand. Any of `head` · `target` · `readouts` · `modes` (Mode) · `presets` · `fan` · `buttons` · `rows` · `quick_actions`. |
+| `show_stepper` | `true` | Shows the − and + buttons. |
 | `show_current` | `true` | Shows the room’s temperature beside the target. |
 | `show_modes` | `true` | Shows the modes to choose from. |
 | `modes_style` | `tiles` | How the modes are drawn. `tiles` · `chips` · `full` · `icons`. |
@@ -123,13 +129,6 @@ show_rows: true
 | `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | `show_quick_states` | `false` | Shows every quick action’s state in its round, unless the action says otherwise. |
 | `quick_state_position` | `under` | Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider. `under` · `beside`. |
-| `tint` | `off` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `off` (Never) · `on` (When active) · `always`. |
-| `tint_style` | `wash` | How the colour is shown: a wash over the card, the card’s edge, or the control alone. `wash` · `edge` · `control`. |
-| `state_colors` |  | A colour for each of the device’s states, held under this key: a tone, none, or a colour of your own. Its keys: `heating` · `cooling` · `drying` · `fan` · `humidifying` · `idle` · `off`. |
-| [`readouts`](#readouts) |  | Sensors read under the value, up to four on one row, in this order: the room’s humidity, the power, how long it ran. A list: [its items](#readouts). |
-| [`rows`](#rows) |  | The rows the card lists, in this order. A list: [its items](#rows). |
-| [`buttons`](#buttons) |  | Keys of your own under the card’s commands, each a round with its name: an entity pressed, switched or run by what it is, or an action. A list: [its items](#buttons). |
-| [`quick_actions`](#quick_actions) |  | Small rounds across the card, each an entity with its own icon, colour and actions, lit while on: a tap switches what is safe to switch, a hold opens its details. A list: [its items](#quick_actions). |
 | **What it is doing** |  |  |
 | `state_entity` |  | Another entity whose state says what the thermostat is doing. A `sensor`, `binary_sensor`, `switch` or `input_boolean`. |
 | `show_valve` | `false` | Shows how far the valve is open beside what it is doing. |
@@ -140,6 +139,10 @@ show_rows: true
 | `show_battery` | `false` | Warns of a low battery on the head’s line. |
 | `battery_entity` |  | The battery sensor the card reads its charge from. A `sensor`. |
 | `humidity_entity` |  | The humidity sensor the card reads, where it is not the one found by itself. |
+| **Appearance** |  |  |
+| `tint` | `off` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `off` (Never) · `on` (When active) · `always`. |
+| `tint_style` | `wash` | How the colour is shown: a wash over the card, the card’s edge, or the control alone. `wash` · `edge` · `control`. |
+| `state_colors` |  | A colour for each of the device’s states, held under this key: a tone, none, or a colour of your own. Its keys: `heating` · `cooling` · `drying` · `fan` · `humidifying` · `idle` · `off`. |
 | **Interactions** |  |  |
 | `sheet_dial` | `true` | Whether the details sheet the card opens keeps its dial; off, its control is a ruler across the sheet. Left out, the house’s. |
 
@@ -148,9 +151,11 @@ show_rows: true
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `show_badge` | `true` | Shows the badge at the end of the head, such as the card’s state or a count. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

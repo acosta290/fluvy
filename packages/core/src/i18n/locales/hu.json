@@ -657,7 +657,8 @@
     "section_show": "Amit megjelenít",
     "section_look": "Megjelenés",
     "show_presets": "Az előbeállítások megjelenítése",
-    "first_weekday": "A hét kezdőnapja"
+    "first_weekday": "A hét kezdőnapja",
+    "device_presets": "Előbeállítások"
   },
   "strategy": {
     "home": "Otthon",
@@ -3920,8 +3921,6 @@
     "zone_action": "Művelet zónához",
     "point_action": "Művelet ponthoz",
     "action_helper": "Saját művelet, YAML-ben. A [[selection]], [[point_x]], [[point_y]] és [[repeats]] helyére a térképen kiválasztott számok kerülnek",
-    "presets": "Előbeállítások",
-    "presets_style": "Előbeállítások megjelenése",
     "show_suction": "A szívóerő megjelenítése",
     "zone": "Zóna",
     "zone_helper": "Négy szám, ahogy a robot számol: [x1, y1, x2, y2]",

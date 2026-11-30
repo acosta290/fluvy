@@ -3616,17 +3616,27 @@
           "type": "icon"
         },
         {
-          "key": "image",
-          "label": "Own picture (address or entity)",
-          "does": "A picture of your own in the dial’s circle: an address, or an entity whose picture it is.",
-          "type": "text"
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "dial",
+          "values": {
+            "dial": "Dial",
+            "compact": "Compact",
+            "ruler": "Ruler"
+          }
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
-          "type": "text"
+          "key": "focus",
+          "label": "Large figure",
+          "does": "The large figure of the compact and ruler layouts: the target, or the room’s temperature with the target as − and + beside it.",
+          "type": "choice",
+          "default": "target",
+          "values": {
+            "target": "The target",
+            "current": "The room"
+          }
         },
         {
           "key": "show_icon",
@@ -3660,23 +3670,17 @@
           }
         },
         {
-          "key": "variant",
-          "label": "Style",
-          "does": "The card’s layout.",
-          "type": "choice",
-          "default": "dial",
-          "values": {
-            "dial": "Dial",
-            "compact": "Compact",
-            "ruler": "Ruler"
-          }
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
+          "type": "text"
         },
         {
-          "key": "show_stepper",
-          "label": "Show the − and + buttons",
-          "does": "Shows the − and + buttons.",
-          "type": "boolean",
-          "default": true
+          "key": "image",
+          "label": "Own picture (address or entity)",
+          "does": "A picture of your own in the dial’s circle: an address, or an entity whose picture it is.",
+          "type": "text"
         },
         {
           "key": "sections",
@@ -3695,7 +3699,7 @@
             "target": "Target",
             "readouts": "Readouts",
             "modes": "Mode",
-            "presets": "Preset",
+            "presets": "Presets",
             "fan": "Fan",
             "buttons": "Buttons",
             "rows": "Rows",
@@ -3703,15 +3707,11 @@
           }
         },
         {
-          "key": "focus",
-          "label": "Large figure",
-          "does": "The large figure of the compact and ruler layouts: the target, or the room’s temperature with the target as − and + beside it.",
-          "type": "choice",
-          "default": "target",
-          "values": {
-            "target": "The target",
-            "current": "The room"
-          }
+          "key": "show_stepper",
+          "label": "Show the − and + buttons",
+          "does": "Shows the − and + buttons.",
+          "type": "boolean",
+          "default": true
         },
         {
           "key": "show_current",
@@ -3804,6 +3804,39 @@
           }
         },
         {
+          "key": "show_rows",
+          "label": "Show the rows",
+          "does": "Shows the rows under the main control.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "max_rows",
+          "label": "Rows at most",
+          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
+          "type": "number",
+          "range": "1 or more"
+        },
+        {
+          "key": "show_quick_states",
+          "label": "Show their states",
+          "does": "Shows every quick action’s state in its round, unless the action says otherwise.",
+          "helper": "Under or beside each icon: a reading with its unit, a door open or closed, a light’s brightness.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "quick_state_position",
+          "label": "Their states",
+          "does": "Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider.",
+          "type": "choice",
+          "default": "under",
+          "values": {
+            "under": "Under the icon",
+            "beside": "Beside the icon"
+          }
+        },
+        {
           "key": "state_entity",
           "label": "Action read from",
           "does": "Another entity whose state says what the thermostat is doing.",
@@ -3863,39 +3896,6 @@
           "label": "Humidity",
           "does": "The humidity sensor the card reads, where it is not the one found by itself.",
           "type": "entity"
-        },
-        {
-          "key": "show_rows",
-          "label": "Show the rows",
-          "does": "Shows the rows under the main control.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "max_rows",
-          "label": "Rows at most",
-          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
-          "type": "number",
-          "range": "1 or more"
-        },
-        {
-          "key": "show_quick_states",
-          "label": "Show their states",
-          "does": "Shows every quick action’s state in its round, unless the action says otherwise.",
-          "helper": "Under or beside each icon: a reading with its unit, a door open or closed, a light’s brightness.",
-          "type": "boolean",
-          "default": false
-        },
-        {
-          "key": "quick_state_position",
-          "label": "Their states",
-          "does": "Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider.",
-          "type": "choice",
-          "default": "under",
-          "values": {
-            "under": "Under the icon",
-            "beside": "Beside the icon"
-          }
         },
         {
           "key": "tone",
@@ -9817,6 +9817,17 @@
           "type": "icon"
         },
         {
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "full",
+          "values": {
+            "full": "Full",
+            "compact": "Compact"
+          }
+        },
+        {
           "key": "show_icon",
           "label": "Show the icon",
           "does": "Shows the icon, hides it, or lets the card decide.",
@@ -9848,17 +9859,6 @@
           "type": "text"
         },
         {
-          "key": "variant",
-          "label": "Style",
-          "does": "The card’s layout.",
-          "type": "choice",
-          "default": "full",
-          "values": {
-            "full": "Full",
-            "compact": "Compact"
-          }
-        },
-        {
           "key": "sections",
           "label": "Parts, in order",
           "does": "The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand.",
@@ -9875,7 +9875,7 @@
             "speed": "Speed",
             "oscillation": "Oscillate",
             "direction": "Direction",
-            "presets": "Preset",
+            "presets": "Presets",
             "buttons": "Buttons",
             "rows": "Rows",
             "quick_actions": "Quick actions"
@@ -9885,6 +9885,31 @@
           "key": "show_stepper",
           "label": "Show the − and + buttons",
           "does": "Shows the − and + buttons.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "when_off",
+          "label": "When off",
+          "does": "What the card shows while the device is off: everything, or only what turns it on.",
+          "type": "choice",
+          "default": "all",
+          "values": {
+            "all": "All",
+            "essentials": "The essentials"
+          }
+        },
+        {
+          "key": "show_oscillation",
+          "label": "Show oscillation",
+          "does": "Shows the oscillation switch.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "show_direction",
+          "label": "Show direction",
+          "does": "Shows the fan’s direction.",
           "type": "boolean",
           "default": true
         },
@@ -9904,31 +9929,6 @@
           "values": {
             "full": "Full",
             "chips": "Chips"
-          }
-        },
-        {
-          "key": "show_oscillation",
-          "label": "Show oscillation",
-          "does": "Shows the oscillation switch.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "show_direction",
-          "label": "Show direction",
-          "does": "Shows the fan’s direction.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "when_off",
-          "label": "When off",
-          "does": "What the card shows while the device is off: everything, or only what turns it on.",
-          "type": "choice",
-          "default": "all",
-          "values": {
-            "all": "All",
-            "essentials": "The essentials"
           }
         },
         {
@@ -9962,31 +9962,6 @@
           "values": {
             "under": "Under the icon",
             "beside": "Beside the icon"
-          }
-        },
-        {
-          "key": "slider_style",
-          "label": "Slider style",
-          "does": "The slider’s style; left out, the style set for every slider.",
-          "helper": "Untouched: every slider’s, from Fluvy’s settings",
-          "type": "choice",
-          "default": "house",
-          "values": {
-            "house": "House (Ruler)",
-            "ruler": "Ruler",
-            "bar": "Bar",
-            "liquid": "Liquid"
-          }
-        },
-        {
-          "key": "slider_words",
-          "label": "Words under it",
-          "does": "Writes the words at the slider’s ends, or none.",
-          "type": "choice",
-          "default": "ends",
-          "values": {
-            "ends": "Ends and middle",
-            "none": "None"
           }
         },
         {
@@ -10116,6 +10091,31 @@
           "values": {
             "on": "on",
             "off": "off"
+          }
+        },
+        {
+          "key": "slider_style",
+          "label": "Slider style",
+          "does": "The slider’s style; left out, the style set for every slider.",
+          "helper": "Untouched: every slider’s, from Fluvy’s settings",
+          "type": "choice",
+          "default": "house",
+          "values": {
+            "house": "House (Ruler)",
+            "ruler": "Ruler",
+            "bar": "Bar",
+            "liquid": "Liquid"
+          }
+        },
+        {
+          "key": "slider_words",
+          "label": "Words under it",
+          "does": "Writes the words at the slider’s ends, or none.",
+          "type": "choice",
+          "default": "ends",
+          "values": {
+            "ends": "Ends and middle",
+            "none": "None"
           }
         },
         {
@@ -10651,6 +10651,17 @@
           "type": "icon"
         },
         {
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "full",
+          "values": {
+            "full": "Full",
+            "compact": "Compact"
+          }
+        },
+        {
           "key": "show_icon",
           "label": "Show the icon",
           "does": "Shows the icon, hides it, or lets the card decide.",
@@ -10689,17 +10700,6 @@
           "type": "text"
         },
         {
-          "key": "variant",
-          "label": "Style",
-          "does": "The card’s layout.",
-          "type": "choice",
-          "default": "full",
-          "values": {
-            "full": "Full",
-            "compact": "Compact"
-          }
-        },
-        {
           "key": "sections",
           "label": "Parts, in order",
           "does": "The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand.",
@@ -10732,30 +10732,28 @@
           "default": true
         },
         {
+          "key": "show_suction",
+          "label": "Show the suction",
+          "does": "Shows the suction’s chips.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "suction_style",
+          "label": "Suction speeds as",
+          "does": "Draws the suction speeds as chips that fill the row, or as content-sized chips.",
+          "type": "choice",
+          "default": "full",
+          "values": {
+            "full": "Full",
+            "chips": "Chips"
+          }
+        },
+        {
           "key": "battery_entity",
           "label": "Battery",
           "does": "The battery sensor the card reads its charge from.",
           "type": "entity (sensor)"
-        },
-        {
-          "key": "reading_style",
-          "label": "Reading style",
-          "does": "Draws the reading as a needle on the ruler or as a thin bar, the card as tall either way; left out, as set for every reading.",
-          "helper": "Untouched: every reading’s, from Fluvy’s settings",
-          "type": "choice",
-          "default": "house",
-          "values": {
-            "house": "House (Needle)",
-            "needle": "Needle",
-            "bar": "Bar"
-          }
-        },
-        {
-          "key": "reading_scale",
-          "label": "Show the scale",
-          "does": "Writes the scale’s figures under the reading; left out, it does.",
-          "type": "boolean",
-          "default": true
         },
         {
           "key": "area_entity",
@@ -10776,20 +10774,9 @@
           "type": "entity (sensor)"
         },
         {
-          "key": "suction_style",
-          "label": "Suction speeds as",
-          "does": "Draws the suction speeds as chips that fill the row, or as content-sized chips.",
-          "type": "choice",
-          "default": "full",
-          "values": {
-            "full": "Full",
-            "chips": "Chips"
-          }
-        },
-        {
-          "key": "show_suction",
-          "label": "Show the suction",
-          "does": "Shows the suction’s chips.",
+          "key": "show_map",
+          "label": "Show the map",
+          "does": "Shows the map; off, it is hidden and stays written.",
           "type": "boolean",
           "default": true
         },
@@ -10810,13 +10797,6 @@
             "zone_action": "zone_action",
             "point_action": "point_action"
           }
-        },
-        {
-          "key": "show_map",
-          "label": "Show the map",
-          "does": "Shows the map; off, it is hidden and stays written.",
-          "type": "boolean",
-          "default": true
         },
         {
           "key": "show_presets",
@@ -10849,6 +10829,25 @@
           "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
           "type": "number",
           "range": "1 or more"
+        },
+        {
+          "key": "show_quick_states",
+          "label": "Show their states",
+          "does": "Shows every quick action’s state in its round, unless the action says otherwise.",
+          "helper": "Under or beside each icon: a reading with its unit, a door open or closed, a light’s brightness.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "quick_state_position",
+          "label": "Their states",
+          "does": "Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider.",
+          "type": "choice",
+          "default": "under",
+          "values": {
+            "under": "Under the icon",
+            "beside": "Beside the icon"
+          }
         },
         {
           "key": "show_drive",
@@ -10893,25 +10892,6 @@
           "does": "The actions that start, move and stop a robot whose integration Fluvy does not know.",
           "helper": "For a robot whose integration is not known: start, move and stop, each an action, in YAML",
           "type": "object"
-        },
-        {
-          "key": "show_quick_states",
-          "label": "Show their states",
-          "does": "Shows every quick action’s state in its round, unless the action says otherwise.",
-          "helper": "Under or beside each icon: a reading with its unit, a door open or closed, a light’s brightness.",
-          "type": "boolean",
-          "default": false
-        },
-        {
-          "key": "quick_state_position",
-          "label": "Their states",
-          "does": "Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider.",
-          "type": "choice",
-          "default": "under",
-          "values": {
-            "under": "Under the icon",
-            "beside": "Beside the icon"
-          }
         },
         {
           "key": "tone",
@@ -11006,6 +10986,26 @@
             "dashed": "Dashed",
             "quiet": "As when off"
           }
+        },
+        {
+          "key": "reading_style",
+          "label": "Reading style",
+          "does": "Draws the reading as a needle on the ruler or as a thin bar, the card as tall either way; left out, as set for every reading.",
+          "helper": "Untouched: every reading’s, from Fluvy’s settings",
+          "type": "choice",
+          "default": "house",
+          "values": {
+            "house": "House (Needle)",
+            "needle": "Needle",
+            "bar": "Bar"
+          }
+        },
+        {
+          "key": "reading_scale",
+          "label": "Show the scale",
+          "does": "Writes the scale’s figures under the reading; left out, it does.",
+          "type": "boolean",
+          "default": true
         },
         {
           "key": "tint",
@@ -36509,13 +36509,6 @@
           "type": "name"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
-          "type": "text"
-        },
-        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
@@ -36553,6 +36546,13 @@
           }
         },
         {
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "helper": "Your own words, an entity (its state), or a template such as {{ states('sensor.x') }}",
+          "type": "text"
+        },
+        {
           "key": "sections",
           "label": "Parts, in order",
           "does": "The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand.",
@@ -36572,6 +36572,79 @@
             "buttons": "Buttons",
             "rows": "Rows",
             "quick_actions": "Quick actions"
+          }
+        },
+        {
+          "key": "low",
+          "label": "Comfort from (%)",
+          "does": "The bottom of the comfortable band, in percent.",
+          "type": "number",
+          "range": "0 to 100"
+        },
+        {
+          "key": "high",
+          "label": "Comfort up to (%)",
+          "does": "The top of the comfortable band, in percent.",
+          "type": "number",
+          "range": "0 to 100"
+        },
+        {
+          "key": "temperature_entity",
+          "label": "Temperature entity (dew point)",
+          "does": "The room’s temperature: with it the card can say the dew point.",
+          "type": "entity (sensor)"
+        },
+        {
+          "key": "humidifier_entity",
+          "label": "Humidifier",
+          "does": "A humidifier, a dehumidifier or a switch shown as a row with its switch.",
+          "type": "entity (humidifier, switch, fan, input_boolean)"
+        },
+        {
+          "key": "hours",
+          "label": "Hours of history",
+          "does": "How many hours of history the card draws, up to now.",
+          "type": "number",
+          "range": "1 to 48"
+        },
+        {
+          "key": "show_trend",
+          "label": "Show the trend",
+          "does": "Shows the trend row.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "show_rows",
+          "label": "Show the rows",
+          "does": "Shows the rows under the main control.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "max_rows",
+          "label": "Rows at most",
+          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
+          "type": "number",
+          "range": "1 or more"
+        },
+        {
+          "key": "show_quick_states",
+          "label": "Show their states",
+          "does": "Shows every quick action’s state in its round, unless the action says otherwise.",
+          "helper": "Under or beside each icon: a reading with its unit, a door open or closed, a light’s brightness.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "quick_state_position",
+          "label": "Their states",
+          "does": "Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider.",
+          "type": "choice",
+          "default": "under",
+          "values": {
+            "under": "Under the icon",
+            "beside": "Beside the icon"
           }
         },
         {
@@ -36669,20 +36742,6 @@
           }
         },
         {
-          "key": "low",
-          "label": "Comfort from (%)",
-          "does": "The bottom of the comfortable band, in percent.",
-          "type": "number",
-          "range": "0 to 100"
-        },
-        {
-          "key": "high",
-          "label": "Comfort up to (%)",
-          "does": "The top of the comfortable band, in percent.",
-          "type": "number",
-          "range": "0 to 100"
-        },
-        {
           "key": "gauge",
           "label": "Gauge",
           "does": "The gauge’s style.",
@@ -36719,65 +36778,6 @@
           "does": "Writes the scale’s figures under the reading; left out, it does.",
           "type": "boolean",
           "default": true
-        },
-        {
-          "key": "temperature_entity",
-          "label": "Temperature entity (dew point)",
-          "does": "The room’s temperature: with it the card can say the dew point.",
-          "type": "entity (sensor)"
-        },
-        {
-          "key": "humidifier_entity",
-          "label": "Humidifier",
-          "does": "A humidifier, a dehumidifier or a switch shown as a row with its switch.",
-          "type": "entity (humidifier, switch, fan, input_boolean)"
-        },
-        {
-          "key": "hours",
-          "label": "Hours of history",
-          "does": "How many hours of history the card draws, up to now.",
-          "type": "number",
-          "range": "1 to 48"
-        },
-        {
-          "key": "show_trend",
-          "label": "Show the trend",
-          "does": "Shows the trend row.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "show_rows",
-          "label": "Show the rows",
-          "does": "Shows the rows under the main control.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "max_rows",
-          "label": "Rows at most",
-          "does": "How many rows show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Left out, every row.",
-          "type": "number",
-          "range": "1 or more"
-        },
-        {
-          "key": "show_quick_states",
-          "label": "Show their states",
-          "does": "Shows every quick action’s state in its round, unless the action says otherwise.",
-          "helper": "Under or beside each icon: a reading with its unit, a door open or closed, a light’s brightness.",
-          "type": "boolean",
-          "default": false
-        },
-        {
-          "key": "quick_state_position",
-          "label": "Their states",
-          "does": "Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider.",
-          "type": "choice",
-          "default": "under",
-          "values": {
-            "under": "Under the icon",
-            "beside": "Beside the icon"
-          }
         },
         {
           "key": "tap_action",

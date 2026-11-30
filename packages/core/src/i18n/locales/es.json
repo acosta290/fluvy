@@ -707,7 +707,8 @@
     "section_show": "Qué muestra",
     "section_look": "Apariencia",
     "show_presets": "Mostrar los preajustes",
-    "first_weekday": "La semana empieza el"
+    "first_weekday": "La semana empieza el",
+    "device_presets": "Preajustes"
   },
   "strategy": {
     "home": "Inicio",
@@ -3920,8 +3921,6 @@
     "zone_action": "Acción para una zona",
     "point_action": "Acción para un punto",
     "action_helper": "Tu propia acción, en YAML. [[selection]], [[point_x]], [[point_y]] y [[repeats]] pasan a ser los números elegidos en el mapa",
-    "presets": "Preajustes",
-    "presets_style": "Preajustes como",
     "show_suction": "Mostrar la succión",
     "zone": "Zona",
     "zone_helper": "Cuatro números, como cuenta el robot: [x1, y1, x2, y2]",

@@ -2168,7 +2168,8 @@
     "section_show": "Что показывать",
     "section_look": "Оформление",
     "show_presets": "Показывать предустановки",
-    "first_weekday": "Первый день недели"
+    "first_weekday": "Первый день недели",
+    "device_presets": "Предустановки"
   },
   "energy-period-card": {
     "name": "Период энергии",
@@ -4054,8 +4055,6 @@
     "zone_action": "Действие для зоны",
     "point_action": "Действие для точки",
     "action_helper": "Своё действие, в YAML. [[selection]], [[point_x]], [[point_y]] и [[repeats]] заменяются числами, выбранными на карте",
-    "presets": "Предустановки",
-    "presets_style": "Вид предустановок",
     "show_suction": "Показывать всасывание",
     "zone": "Зона",
     "zone_helper": "Четыре числа, как считает робот: [x1, y1, x2, y2]",

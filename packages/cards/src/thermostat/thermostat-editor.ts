@@ -7,6 +7,7 @@ import {
 import { BADGE_BASE } from '../shared/base.js';
 import {
   actionFields,
+  appearanceSection,
   boolField,
   colourFields,
   editorWord,
@@ -15,6 +16,7 @@ import {
   fieldRow,
   formLabels,
   headFields,
+  headSection,
   nameIconFields,
   numberFields,
   onlyWhen,
@@ -25,6 +27,7 @@ import {
   sectionField,
   selectField,
   sheetDialDefault,
+  showsSection,
   stateLabels,
   stateTintFields,
   textField,
@@ -73,7 +76,7 @@ const parts = partsEditor(THERMOSTAT_SECTIONS, thermostatSections, {
   target: 'climate.target',
   readouts: 'editor.readouts',
   modes: 'climate.mode',
-  presets: 'climate.preset',
+  presets: 'editor.device_presets',
   fan: 'climate.fan',
   rows: PART_WORDS.rows,
   buttons: PART_WORDS.buttons,
@@ -266,44 +269,48 @@ export function getConfigForm(): LovelaceConfigForm {
     schema: [
       entityField(['climate', 'water_heater', 'humidifier']),
       nameIconFields(),
-      // the person's own picture in the circle's place: an address, or an entity whose picture it is
-      textField('image'),
-      ownTextField('subtitle'),
-      headFields({ badge: true }),
-      fieldRow(selectField('variant', ['dial', 'compact', 'ruler']), boolField('show_stepper')),
-      // the card's parts in an order of its own (#284): the ones it can draw, dragged into order, the rest left out
-      parts.field,
-      // the figure the value row makes large (the dial draws both), and the room's reading beside the target
+      // its layout, and the figure its value row makes large (the dial draws both)
       fieldRow(
+        selectField('variant', ['dial', 'compact', 'ruler']),
         onlyWhen(
           valueRow,
           selectField('focus', ['target', 'current'], { words: { current: 'room' } }),
         ),
-        onlyWhen(saysNow, boolField('show_current')),
       ),
-      // the readings under the value, edited item by item (the rows editor takes the list out of the form)
-      entitiesField('readouts', READING_DOMAINS),
-      fieldRow(
-        parts.partSwitch('show_modes'),
-        selectField('modes_style', ['tiles', 'chips', 'full', 'icons']),
+      headSection(
+        headFields({ badge: true }),
+        ownTextField('subtitle'),
+        // the person's own picture in the circle's place: an address, or an entity whose picture it is
+        textField('image'),
       ),
-      // a climate's seven until the entity is known: then its own (`choices`), dragged into the order they show in
-      orderedField(
-        'modes',
-        MODE_ORDER.map((value) => ({
-          value,
-          label: editorWord(`climate.mode.${value}` as MessageKey),
-        })),
+      showsSection(
+        // the card's parts in an order of its own (#284): the ones it can draw, dragged into order, the rest left out
+        parts.field,
+        // the room's reading beside the target
+        fieldRow(boolField('show_stepper'), onlyWhen(saysNow, boolField('show_current'))),
+        // the readings under the value, edited item by item (the rows editor takes the list out of the form)
+        entitiesField('readouts', READING_DOMAINS),
+        fieldRow(
+          parts.partSwitch('show_modes'),
+          selectField('modes_style', ['tiles', 'chips', 'full', 'icons']),
+        ),
+        // a climate's seven until the entity is known: then its own (`choices`), dragged into the order they show in
+        orderedField(
+          'modes',
+          MODE_ORDER.map((value) => ({
+            value,
+            label: editorWord(`climate.mode.${value}` as MessageKey),
+          })),
+        ),
+        fieldRow(parts.partSwitch('show_presets'), selectField('preset_style', ['full', 'chips'])),
+        fieldRow(parts.partSwitch('show_fan'), selectField('fan_style', ['full', 'chips'])),
+        whenOffField(),
+        ...rowsFields(undefined, parts.partSwitch('show_rows')),
+        // what the quick actions say of their state, and where (#284, as a room's)
+        ...quickFields(),
       ),
-      fieldRow(parts.partSwitch('show_presets'), selectField('preset_style', ['full', 'chips'])),
-      fieldRow(parts.partSwitch('show_fan'), selectField('fan_style', ['full', 'chips'])),
-      whenOffField(),
       doingFields(),
-      ...rowsFields(undefined, parts.partSwitch('show_rows')),
-      // what the quick actions say of their state, and where (#284, as a room's)
-      ...quickFields(),
-      ...colourFields(),
-      ...stateTintFields(STATES),
+      appearanceSection(...colourFields(), ...stateTintFields(STATES)),
       actionFields({ icon: true, dial: () => true }),
     ],
     ...stateLabels(

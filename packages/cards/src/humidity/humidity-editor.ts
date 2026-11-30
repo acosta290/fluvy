@@ -2,14 +2,15 @@ import { chartDefaults, strings as words, type LovelaceConfigForm } from '@fluvy
 import { BADGE_BASE } from '../shared/base.js';
 import {
   actionFields,
+  appearanceSection,
   boolField,
   colourFields,
   editorLabels,
   entityField,
   fieldRow,
   headFields,
-  iconField,
-  nameField,
+  headSection,
+  nameIconFields,
   numberField,
   onlyWhen,
   ownTextField,
@@ -18,6 +19,7 @@ import {
   rowsFields,
   rowsList,
   selectField,
+  showsSection,
 } from '../shared/form.js';
 import { configKeys } from '../shared/config.js';
 import {
@@ -95,32 +97,36 @@ export function getConfigForm(): LovelaceConfigForm {
   return {
     schema: [
       entityField(['sensor', 'number', 'input_number']),
-      fieldRow(nameField(), ownTextField('subtitle')),
-      iconField(),
-      headFields({ badge: true }),
-      // the card's parts in an order of its own (#284): the ones it can draw, dragged into order, the rest left out
-      parts.field,
-      ...colourFields(),
-      fieldRow(numberField('low', 0, 100), numberField('high', 0, 100)),
-      // the band's two looks: the ruler with the reading's marker, or the liquid; the liquid moves, or rests on its
-      // first frame; on the ruler the reading is its needle or a thin bar, its scale under it (#271)
-      fieldRow(
-        selectField('gauge', ['ticks', 'liquid'], { words: { ticks: 'ruler' } }),
-        onlyWhen((data) => bandOf(data) === 'liquid', boolField('animate')),
+      nameIconFields(),
+      headSection(headFields({ badge: true }), ownTextField('subtitle')),
+      showsSection(
+        // the card's parts in an order of its own (#284): the ones it can draw, dragged into order, the rest left out
+        parts.field,
+        // the comfort band, the room's temperature (the dew point is read with it), the humidifier, the trend
+        fieldRow(numberField('low', 0, 100), numberField('high', 0, 100)),
+        {
+          name: 'temperature_entity',
+          selector: { entity: { domain: ['sensor'], device_class: 'temperature' } },
+        },
+        {
+          name: 'humidifier_entity',
+          selector: { entity: { domain: ['humidifier', 'switch', 'fan', 'input_boolean'] } },
+        },
+        fieldRow(numberField('hours', 1, 48), parts.partSwitch('show_trend')),
+        ...rowsFields(undefined, parts.partSwitch('show_rows')),
+        // what the quick actions say of their state, and where (#284, as a room's)
+        ...quickFields(),
       ),
-      onlyWhen((data) => bandOf(data) !== 'liquid', readingFields()),
-      {
-        name: 'temperature_entity',
-        selector: { entity: { domain: ['sensor'], device_class: 'temperature' } },
-      },
-      {
-        name: 'humidifier_entity',
-        selector: { entity: { domain: ['humidifier', 'switch', 'fan', 'input_boolean'] } },
-      },
-      fieldRow(numberField('hours', 1, 48), parts.partSwitch('show_trend')),
-      ...rowsFields(undefined, parts.partSwitch('show_rows')),
-      // what the quick actions say of their state, and where (#284, as a room's)
-      ...quickFields(),
+      appearanceSection(
+        ...colourFields(),
+        // the band's two looks: the ruler with the reading's marker, or the liquid; the liquid moves, or rests on its
+        // first frame; on the ruler the reading is its needle or a thin bar, its scale under it (#271)
+        fieldRow(
+          selectField('gauge', ['ticks', 'liquid'], { words: { ticks: 'ruler' } }),
+          onlyWhen((data) => bandOf(data) === 'liquid', boolField('animate')),
+        ),
+        onlyWhen((data) => bandOf(data) !== 'liquid', readingFields()),
+      ),
       actionFields({ icon: true }),
     ],
     ...editorLabels(

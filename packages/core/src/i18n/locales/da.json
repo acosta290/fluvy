@@ -2175,7 +2175,8 @@
     "section_show": "Det, kortet viser",
     "section_look": "Udseende",
     "show_presets": "Vis forudindstillingerne",
-    "first_weekday": "Første ugedag"
+    "first_weekday": "Første ugedag",
+    "device_presets": "Forudindstillinger"
   },
   "energy-period-card": {
     "name": "Energiperiode",
@@ -3920,8 +3921,6 @@
     "zone_action": "Handling for en zone",
     "point_action": "Handling for et punkt",
     "action_helper": "Din egen handling, i YAML. [[selection]], [[point_x]], [[point_y]] og [[repeats]] bliver til de tal, der er valgt på kortet",
-    "presets": "Forudindstillinger",
-    "presets_style": "Forudindstillinger som",
     "show_suction": "Vis sugeevnen",
     "zone": "Zone",
     "zone_helper": "Fire tal, som robotten tæller: [x1, y1, x2, y2]",

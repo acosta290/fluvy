@@ -1472,7 +1472,8 @@
     "section_show": "Co se zobrazuje",
     "section_look": "Vzhled",
     "show_presets": "Zobrazit předvolby",
-    "first_weekday": "Týden začíná"
+    "first_weekday": "Týden začíná",
+    "device_presets": "Předvolby"
   },
   "page": {
     "menu": "Otevřít nabídku",
@@ -3984,8 +3985,6 @@
     "zone_action": "Akce pro zónu",
     "point_action": "Akce pro bod",
     "action_helper": "Vlastní akce, v YAML. [[selection]], [[point_x]], [[point_y]] a [[repeats]] se nahradí čísly vybranými na mapě",
-    "presets": "Předvolby",
-    "presets_style": "Předvolby jako",
     "show_suction": "Zobrazit sací výkon",
     "zone": "Zóna",
     "zone_helper": "Čtyři čísla, jak počítá robot: [x1, y1, x2, y2]",

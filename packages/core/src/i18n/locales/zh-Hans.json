@@ -2071,7 +2071,8 @@
     "section_show": "显示内容",
     "section_look": "外观",
     "show_presets": "显示预设",
-    "first_weekday": "每周起始日"
+    "first_weekday": "每周起始日",
+    "device_presets": "预设"
   },
   "energy-period-card": {
     "name": "能源周期",
@@ -3920,8 +3921,6 @@
     "zone_action": "划区的动作",
     "point_action": "定点的动作",
     "action_helper": "自定义动作，以 YAML 填写。[[selection]]、[[point_x]]、[[point_y]] 和 [[repeats]] 会替换为在地图上选定的数值",
-    "presets": "预设",
-    "presets_style": "预设显示为",
     "show_suction": "显示吸力",
     "zone": "划区",
     "zone_helper": "四个数值，按机器人的坐标：[x1, y1, x2, y2]",

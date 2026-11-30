@@ -2195,7 +2195,8 @@
     "section_show": "顯示內容",
     "section_look": "外觀",
     "show_presets": "顯示預置",
-    "first_weekday": "每週起始日"
+    "first_weekday": "每週起始日",
+    "device_presets": "預置"
   },
   "energy-period-card": {
     "name": "能源期間",
@@ -3920,8 +3921,6 @@
     "zone_action": "區域的操作",
     "point_action": "定點的操作",
     "action_helper": "自訂操作，以 YAML 撰寫。[[selection]]、[[point_x]]、[[point_y]] 與 [[repeats]] 會替換為在地圖上選取的數值",
-    "presets": "預置",
-    "presets_style": "預置顯示為",
     "show_suction": "顯示吸力",
     "zone": "區域",
     "zone_helper": "四個數值，依機器人的座標：[x1, y1, x2, y2]",

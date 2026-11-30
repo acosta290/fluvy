@@ -14,6 +14,7 @@ import { BADGE_BASE } from '../shared/base.js';
 import {
   accentField,
   actionFields,
+  appearanceSection,
   boolField,
   choiceField,
   colourFields,
@@ -35,6 +36,8 @@ import {
   sectionField,
   selectField,
   headFields,
+  headSection,
+  showsSection,
   stateLabels,
   stateTintFields,
   textField,
@@ -79,7 +82,7 @@ const full = (data: Data): boolean => data['variant'] !== 'compact';
 const parts = partsEditor(VACUUM_SECTIONS, vacuumSections, {
   head: PART_WORDS.head,
   map: word('map'),
-  presets: word('presets'),
+  presets: 'editor.device_presets',
   readouts: 'editor.readouts',
   battery: 'vacuum.battery',
   controls: 'editor.controls',
@@ -311,7 +314,7 @@ const PRESET_HELPERS: Readonly<Partial<Record<string, Word>>> = {
 export const lists: readonly RowsListSpec[] = [
   {
     key: 'presets',
-    title: word('presets'),
+    title: 'editor.device_presets',
     idKey: 'name',
     schema: PRESET,
     schemaOf: (item) => (Array.isArray(item['zones']) ? PRESET_ZONES : PRESET_ZONE),
@@ -351,34 +354,45 @@ export function getConfigForm(): LovelaceConfigForm {
     schema: [
       entityField(['vacuum', 'lawn_mower']),
       nameIconFields(),
-      headFields({ badge: true }),
-      fieldRow(ownTextField('subtitle'), selectField('variant', ['full', 'compact'])),
-      // the card's parts in an order of its own (#284): the ones it can draw, dragged into order, the rest left out
-      parts.field,
-      fieldRow(parts.partSwitch('show_battery'), entityField(['sensor'], 'battery_entity', false)),
-      // the battery on its ruler: its needle or a thin bar, its scale under it (#271)
-      onlyWhen((data) => full(data) && data['show_battery'] !== false, readingFields()),
-      fieldRow(
-        entityField(['sensor'], 'area_entity', false),
-        entityField(['sensor'], 'duration_entity', false),
-      ),
-      fieldRow(
-        entityField(['sensor'], 'remaining_entity', false),
+      selectField('variant', ['full', 'compact']),
+      headSection(headFields({ badge: true }), ownTextField('subtitle')),
+      showsSection(
+        // the card's parts in an order of its own (#284): the ones it can draw, dragged into order, the rest left out
+        parts.field,
+        fieldRow(
+          parts.partSwitch('show_battery'),
+          onlyWhen(full, parts.partSwitch('show_suction')),
+        ),
         selectField('suction_style', ['full', 'chips']),
+        // the sensors it reads where the robot's own are not found
+        fieldRow(
+          entityField(['sensor'], 'battery_entity', false),
+          entityField(['sensor'], 'area_entity', false),
+        ),
+        fieldRow(
+          entityField(['sensor'], 'duration_entity', false),
+          entityField(['sensor'], 'remaining_entity', false),
+        ),
+        onlyWhen(mapped, parts.partSwitch('show_map')),
+        onlyWhen(full, mapFields()),
+        onlyWhen(
+          preset,
+          fieldRow(
+            parts.partSwitch('show_presets'),
+            selectField('presets_style', ['full', 'chips']),
+          ),
+        ),
+        ...rowsFields(full, parts.partSwitch('show_rows')),
+        // what the quick actions say of their state, and where (#284, as a room's)
+        ...quickFields(),
       ),
-      onlyWhen(full, parts.partSwitch('show_suction')),
-      onlyWhen(full, mapFields()),
-      onlyWhen(mapped, parts.partSwitch('show_map')),
-      onlyWhen(
-        preset,
-        fieldRow(parts.partSwitch('show_presets'), selectField('presets_style', ['full', 'chips'])),
-      ),
-      ...rowsFields(full, parts.partSwitch('show_rows')),
       driveFields(),
-      // what the quick actions say of their state, and where (#284, as a room's)
-      ...quickFields(),
-      ...colourFields(),
-      ...stateTintFields(STATES),
+      appearanceSection(
+        ...colourFields(),
+        // the battery on its ruler: its needle or a thin bar, its scale under it (#271)
+        onlyWhen((data) => full(data) && data['show_battery'] !== false, readingFields()),
+        ...stateTintFields(STATES),
+      ),
       actionFields({ icon: true }),
     ],
     ...stateLabels(
@@ -398,7 +412,7 @@ export function getConfigForm(): LovelaceConfigForm {
           show_suction: word('show_suction'),
           map: word('map'),
           show_map: word('show_map'),
-          presets_style: word('presets_style'),
+          presets_style: 'editor.preset_style',
           image: word('image'),
           calibration: word('calibration'),
           controls: word('controls'),

@@ -37,17 +37,26 @@ The picture above, on the demo house: put your own entities in place of its.
 type: custom:fluvy-humidity-card
 entity: sensor.so_living_humidity
 # name:
-subtitle: Living room
 # icon:
 show_icon: auto
 show_badge: true
 name_lines: 1
+subtitle: Living room
 # sections:
 #   - head
 #   - value
 #   - band
 #   - trend
 #   - humidifier
+# low:
+# high:
+temperature_entity: sensor.so_living_temperature
+humidifier_entity: humidifier.so_living
+# hours:
+show_trend: true
+show_rows: true
+# max_rows:
+# rows:
 # tone:
 # color:
 # card_color:
@@ -56,18 +65,9 @@ name_lines: 1
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
-# low:
-# high:
 # gauge: ticks
 reading_style: house
 reading_scale: true
-temperature_entity: sensor.so_living_temperature
-humidifier_entity: humidifier.so_living
-# hours:
-show_trend: true
-show_rows: true
-# max_rows:
-# rows:
 # tap_action:
 #   action: more-info
 # hold_action:
@@ -90,15 +90,16 @@ show_rows: true
 | --- | --- | --- |
 | `entity` | **required** | The humidity sensor the card reads. A `sensor`, `number` or `input_number`. |
 | `name` |  | The name the card shows, in place of the entity’s own. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
+| [`rows`](#rows) |  | The rows the card lists, in this order. A list: [its items](#rows). |
+| [`buttons`](#buttons) |  | Keys of your own under the card’s commands, each a round with its name: an entity pressed, switched or run by what it is, or an action. A list: [its items](#buttons). |
+| [`quick_actions`](#quick_actions) |  | Small rounds across the card, each an entity with its own icon, colour and actions, lit while on: a tap switches what is safe to switch, a hold opens its details. A list: [its items](#quick_actions). |
+| **Head** |  |  |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| **What it shows** |  |  |
 | `sections` | `head`, `value`, `band`, `trend` | The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand. Any of `head` · `value` (Humidity) · `band` · `trend` · `humidifier` · `buttons` · `rows` · `quick_actions`. |
 | `low` |  | The bottom of the comfortable band, in percent. 0 to 100. |
 | `high` |  | The top of the comfortable band, in percent. 0 to 100. |
-| `gauge` | `ticks` | The gauge’s style. `ticks` (Ruler) · `liquid`. |
-| `animate` | `true` | Lets the chart or the gauge move as it draws; off, it shows its resting frame at once. |
-| `reading_style` | `house` | Draws the reading as a needle on the ruler or as a thin bar, the card as tall either way; left out, as set for every reading. `house` · `needle` · `bar`. |
-| `reading_scale` | `true` | Writes the scale’s figures under the reading; left out, it does. |
 | `temperature_entity` |  | The room’s temperature: with it the card can say the dew point. A `sensor`. |
 | `humidifier_entity` |  | A humidifier, a dehumidifier or a switch shown as a row with its switch. A `humidifier`, `switch`, `fan` or `input_boolean`. |
 | `hours` |  | How many hours of history the card draws, up to now. 1 to 48. |
@@ -107,18 +108,22 @@ show_rows: true
 | `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | `show_quick_states` | `false` | Shows every quick action’s state in its round, unless the action says otherwise. |
 | `quick_state_position` | `under` | Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider. `under` · `beside`. |
-| [`rows`](#rows) |  | The rows the card lists, in this order. A list: [its items](#rows). |
-| [`buttons`](#buttons) |  | Keys of your own under the card’s commands, each a round with its name: an entity pressed, switched or run by what it is, or an action. A list: [its items](#buttons). |
-| [`quick_actions`](#quick_actions) |  | Small rounds across the card, each an entity with its own icon, colour and actions, lit while on: a tap switches what is safe to switch, a hold opens its details. A list: [its items](#quick_actions). |
+| **Appearance** |  |  |
+| `gauge` | `ticks` | The gauge’s style. `ticks` (Ruler) · `liquid`. |
+| `animate` | `true` | Lets the chart or the gauge move as it draws; off, it shows its resting frame at once. |
+| `reading_style` | `house` | Draws the reading as a needle on the ruler or as a thin bar, the card as tall either way; left out, as set for every reading. `house` · `needle` · `bar`. |
+| `reading_scale` | `true` | Writes the scale’s figures under the reading; left out, it does. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `show_badge` | `true` | Shows the badge at the end of the head, such as the card’s state or a count. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

@@ -36,10 +36,10 @@ type: custom:fluvy-fan-card
 entity: fan.ceiling
 # name:
 # icon:
+variant: full
 show_icon: auto
 name_lines: 1
 subtitle: Bedroom
-variant: full
 # sections:
 #   - head
 #   - speed
@@ -47,15 +47,14 @@ variant: full
 #   - direction
 #   - presets
 show_stepper: true
-show_presets: true
-preset_style: full
+when_off: all
 show_oscillation: true
 show_direction: true
-when_off: all
+show_presets: true
+preset_style: full
 show_rows: true
 # max_rows:
 # rows:
-slider_style: house
 # tone:
 # color:
 # card_color:
@@ -66,6 +65,7 @@ slider_style: house
 # unavailable: dashed
 # tint: 'off'
 # state_colors:
+slider_style: house
 # tap_action:
 #   action: more-info
 # hold_action:
@@ -90,27 +90,30 @@ slider_style: house
 | `entity` | **required** | The entity the card is about: what it shows, and what its controls act on. A `fan`. |
 | `name` |  | The name the card shows, in place of the entity’s own. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `variant` | `full` | The card’s layout. `full` · `compact`. |
-| `sections` | `head`, `speed`, `oscillation`, `direction`, `presets` | The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand. Any of `head` · `speed` · `oscillation` (Oscillate) · `direction` · `presets` (Preset) · `buttons` · `rows` · `quick_actions`. |
+| [`rows`](#rows) |  | The rows the card lists, in this order. A list: [its items](#rows). |
+| [`buttons`](#buttons) |  | Keys of your own under the card’s commands, each a round with its name: an entity pressed, switched or run by what it is, or an action. A list: [its items](#buttons). |
+| [`quick_actions`](#quick_actions) |  | Small rounds across the card, each an entity with its own icon, colour and actions, lit while on: a tap switches what is safe to switch, a hold opens its details. A list: [its items](#quick_actions). |
+| **Head** |  |  |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| **What it shows** |  |  |
+| `sections` | `head`, `speed`, `oscillation`, `direction`, `presets` | The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand. Any of `head` · `speed` · `oscillation` (Oscillate) · `direction` · `presets` · `buttons` · `rows` · `quick_actions`. |
 | `show_stepper` | `true` | Shows the − and + buttons. |
-| `show_presets` | `true` | Shows the presets. |
-| `preset_style` | `full` | Draws the presets as chips that fill the row, or as content-sized chips. `full` · `chips`. |
+| `when_off` | `all` | What the card shows while the device is off: everything, or only what turns it on. `all` · `essentials` (The essentials). |
 | `show_oscillation` | `true` | Shows the oscillation switch. |
 | `show_direction` | `true` | Shows the fan’s direction. |
-| `when_off` | `all` | What the card shows while the device is off: everything, or only what turns it on. `all` · `essentials` (The essentials). |
+| `show_presets` | `true` | Shows the presets. |
+| `preset_style` | `full` | Draws the presets as chips that fill the row, or as content-sized chips. `full` · `chips`. |
 | `show_rows` | `true` | Shows the rows under the main control. |
 | `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | `show_quick_states` | `false` | Shows every quick action’s state in its round, unless the action says otherwise. |
 | `quick_state_position` | `under` | Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider. `under` · `beside`. |
-| `slider_style` | `house` | The slider’s style; left out, the style set for every slider. `house` · `ruler` · `bar` · `liquid`. |
-| `slider_words` | `ends` | Writes the words at the slider’s ends, or none. `ends` · `none`. |
+| **Appearance** |  |  |
 | `tint` | `off` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `off` (Never) · `on` (When active) · `always`. |
 | `tint_style` | `wash` | How the colour is shown: a wash over the card, the card’s edge, or the control alone. `wash` · `edge` · `control`. |
 | `state_colors` |  | A colour for each of the device’s states, held under this key: a tone, none, or a colour of your own. Its keys: `on` · `off`. |
-| [`rows`](#rows) |  | The rows the card lists, in this order. A list: [its items](#rows). |
-| [`buttons`](#buttons) |  | Keys of your own under the card’s commands, each a round with its name: an entity pressed, switched or run by what it is, or an action. A list: [its items](#buttons). |
-| [`quick_actions`](#quick_actions) |  | Small rounds across the card, each an entity with its own icon, colour and actions, lit while on: a tap switches what is safe to switch, a hold opens its details. A list: [its items](#quick_actions). |
+| `slider_style` | `house` | The slider’s style; left out, the style set for every slider. `house` · `ruler` · `bar` · `liquid`. |
+| `slider_words` | `ends` | Writes the words at the slider’s ends, or none. `ends` · `none`. |
 | **Interactions** |  |  |
 | `sheet_dial` | `true` | Whether the details sheet the card opens keeps its dial; off, its control is a ruler across the sheet. Left out, the house’s. |
 
@@ -119,8 +122,10 @@ slider_style: house
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |
