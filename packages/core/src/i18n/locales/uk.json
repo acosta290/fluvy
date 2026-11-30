@@ -1727,7 +1727,8 @@
     "low": "Мінімум {value}",
     "editor.extremes": "Найнижча і найвища точка",
     "editor.readouts": "Показання для кожного ряду",
-    "editor.series_thresholds_helper": "В одиницях цього ряду, замість порогів картки"
+    "editor.series_thresholds_helper": "В одиницях цього ряду, замість порогів картки",
+    "editor.ends_helper": "Порожньо: автоматично. Показ поза їхніми межами все одно розширить шкалу"
   },
   "chart": {
     "gauge.cold": "Холодно",

@@ -3376,7 +3376,8 @@
     "low": "En düşük {value}",
     "editor.extremes": "En düşük ve en yüksek nokta",
     "editor.readouts": "Her seri için bir okuma",
-    "editor.series_thresholds_helper": "Bu serinin biriminde, kartın eşikleri yerine"
+    "editor.series_thresholds_helper": "Bu serinin biriminde, kartın eşikleri yerine",
+    "editor.ends_helper": "Boşsa, otomatik. Bu ikisinin dışındaki bir değer yine de ölçeği genişletir"
   },
   "slider": {
     "mute": "Sessize al",

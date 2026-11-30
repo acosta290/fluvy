@@ -14,7 +14,9 @@
  * - a state's own colour: the heat pump's heating in the heat tone, its swatch in the legend the same;
  * - strips alone read in the value row: the washer's phase and the porch light, the front door "Open" at its opening;
  * - a sensor that went away: its line breaks over the four hours, the value row reads "—" there, its columns stand
- *   empty where none of their slot was known.
+ *   empty where none of their slot was known;
+ * - four bathrooms on one scale (#298): `y_min` and `y_max` give every card the same ticks and the same plot, and a
+ *   reading past the top stretches one card's scale while its floor stays.
  */
 import { frame, settle, startSuite } from './lib/suite.mjs';
 
@@ -274,6 +276,44 @@ const middleOf = (card, selector) =>
     columns > 0 && columns < 24,
     String(columns),
   );
+}
+
+/* ---------- four bathrooms on one scale (#298), half a desktop's section each: room for the scale ---------- */
+{
+  const wide = await suite.sheet('chart-states', { width: 1080 });
+  /** Each card of a frame, once in view: its ticks, and how far apart on the page its lowest and highest stand. */
+  const scales = async (title) => {
+    await frame(wide, title).scrollIntoViewIfNeeded();
+    await settle(wide, 600);
+    return frame(wide, title)
+      .locator('fluvy-chart-card')
+      .evaluateAll((cards) =>
+        cards.map((card) => {
+          const svg = card.shadowRoot.querySelector('.ch-chart > svg.fc-chart');
+          const ticks = [...svg.querySelectorAll('.fc-tick')];
+          const top = svg.getBoundingClientRect().top;
+          const ys = ticks.map((t) => top + Number(t.getAttribute('y')) - 4);
+          return {
+            ticks: ticks.map((t) => Number(t.textContent)),
+            span: Math.round(Math.max(...ys) - Math.min(...ys)),
+          };
+        }),
+      );
+  };
+  const shared = await scales('Chart range · on one scale, with its ticks');
+  check(
+    'y_min 40 and y_max 100: every bathroom on one scale, its ticks 40 · 60 · 80 · 100',
+    shared.length === 4 &&
+      shared.every((s) => s.ticks.join() === '40,60,80,100' && s.span === shared[0].span),
+    JSON.stringify(shared),
+  );
+  const past = await scales('Chart range · a reading past the top');
+  check(
+    'a reading past the top stretches the scale, the floor kept: the en suite to 100, the family bathroom at 80',
+    past[0]?.ticks.join() === '40,60,80,100' && past[1]?.ticks.join() === '40,50,60,70,80',
+    JSON.stringify(past),
+  );
+  await wide.close();
 }
 
 await suite.finish();

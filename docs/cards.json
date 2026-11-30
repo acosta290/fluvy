@@ -35252,6 +35252,19 @@
           "default": true
         },
         {
+          "key": "y_min",
+          "label": "Minimum",
+          "does": "The bottom of the scale, in the first series’ unit; a reading under it still stretches the scale, so nothing is cut.",
+          "helper": "Empty: automatic. A reading outside the two still stretches the scale",
+          "type": "number"
+        },
+        {
+          "key": "y_max",
+          "label": "Maximum",
+          "does": "The top of the scale, in the first series’ unit; a reading over it still stretches the scale, so nothing is cut.",
+          "type": "number"
+        },
+        {
           "key": "tone",
           "label": "Tone",
           "does": "The card’s colour from the palette’s tones; left out, the tone of what it shows.",

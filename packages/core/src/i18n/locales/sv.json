@@ -1626,7 +1626,8 @@
     "low": "Lägsta {value}",
     "editor.extremes": "Lägsta och högsta punkt",
     "editor.readouts": "Ett mätvärde per serie",
-    "editor.series_thresholds_helper": "I seriens enhet, i stället för kortets"
+    "editor.series_thresholds_helper": "I seriens enhet, i stället för kortets",
+    "editor.ends_helper": "Tomt: automatiskt. Ett värde utanför de två vidgar ändå skalan"
   },
   "chart": {
     "gauge.cold": "Kallt",

@@ -11,15 +11,24 @@ export interface Scale {
   readonly max: number;
 }
 
+/**
+ * The ends a card gives its scale (#298), either alone; an end left out is the readings'. A given end is reached, and
+ * stands where the readings stay within it: a reading past it stretches the scale, so nothing is cut.
+ */
+export interface Bounds {
+  readonly min?: number;
+  readonly max?: number;
+}
+
 /** A lone series' own ends. A flat series has none to speak of: it is drawn through the middle (`flat`). */
 export interface TightScale extends Scale {
   readonly flat: boolean;
 }
 
-/** The series' own min and max, as a lone curve is drawn: the curve fills its plot top to bottom. */
-export function tightScale(values: readonly number[]): TightScale {
-  let min = Infinity;
-  let max = -Infinity;
+/** The series' own min and max, as a lone curve is drawn: the curve fills its plot top to bottom, the ends given too. */
+export function tightScale(values: readonly number[], bounds: Bounds = {}): TightScale {
+  let min = bounds.min ?? Infinity;
+  let max = bounds.max ?? -Infinity;
   for (const v of values) {
     if (v < min) min = v;
     if (v > max) max = v;
@@ -30,9 +39,15 @@ export function tightScale(values: readonly number[]): TightScale {
 
 /**
  * The scale a chart's series share: their ends with a tenth of the range as air, and a flat series centred instead
- * of drawn on the floor. `zero` keeps the floor at zero for what only grows from it (power, rain).
+ * of drawn on the floor. `zero` keeps the floor at zero for what only grows from it (power, rain). An end given that
+ * the readings stay within is the scale's, without air (and in zero's place); the air of the other is a tenth of the
+ * range it makes.
  */
-export function airScale(series: ReadonlyArray<ReadonlyArray<number | null>>, zero = false): Scale {
+export function airScale(
+  series: ReadonlyArray<ReadonlyArray<number | null>>,
+  zero = false,
+  bounds: Bounds = {},
+): Scale {
   let min = Infinity;
   let max = -Infinity;
   for (const values of series)
@@ -42,9 +57,15 @@ export function airScale(series: ReadonlyArray<ReadonlyArray<number | null>>, ze
       if (v > max) max = v;
     }
   if (!Number.isFinite(min) || !Number.isFinite(max)) return { min: 0, max: 1 };
-  if (min === max) return { min: min - 1, max: max + 1 };
-  const air = (max - min) / 10;
-  return { min: zero && min >= 0 ? 0 : min - air, max: max + air };
+  const low = Math.min(min, bounds.min ?? min);
+  const high = Math.max(max, bounds.max ?? max);
+  if (low === high) return { min: low - 1, max: high + 1 };
+  const air = (high - low) / 10;
+  return {
+    min:
+      bounds.min !== undefined && min >= bounds.min ? bounds.min : zero && low >= 0 ? 0 : low - air,
+    max: bounds.max !== undefined && max <= bounds.max ? bounds.max : high + air,
+  };
 }
 
 /** Heckbert's nice fractions, in the order they are tried within a decade. */
@@ -64,7 +85,8 @@ export interface NiceStep {
 /**
  * The smallest of Heckbert's steps from `least` up that `fits`: 1, 2, 2.5 or 5 times a power of ten, with the decimals
  * it is written with. `plain` passes over a 2.5 that writes a decimal the 5 after it does not, where that 5 fits too
- * (15 · 20 · 25, never 15.0 · 17.5 · 20.0).
+ * (15 · 20 · 25, never 15.0 · 17.5 · 20.0). Past four decades it answers the power of ten there: a step as wide as
+ * the range fits long before, a step asked to land on given ends may never.
  */
 function firstNice(least: number, fits: (step: number) => boolean, plain = false): NiceStep {
   let exponent = Math.floor(Math.log10(least));
@@ -104,10 +126,19 @@ export interface Ticks extends Scale {
  * ticks on both sides of it, so it can need a larger step than its span asks (−5.05 … 2.55 by 2.5 is −7.5 … 5, five
  * intervals; by 5, −10 … 5). A set with nothing in it (both ends zero) is the one tick, zero: the chart then draws its
  * stubs and no scale; a flat measurement is given one either side.
+ * The ends a card gives (`bounds`, #298) are reached; those that stay the scale's ends are ticks where a step that
+ * fits lands on them (25 · 50 · 75 for 25 … 75, never 20 … 80), else the scale rounds out to its step's ticks past them
+ * (30 … 100 reads 20 … 100 by 20: by 10 it would take seven intervals).
  */
-export function niceTicks(lo: number, hi: number, intervals = 4, zero = true): Ticks {
-  const from = Number.isFinite(lo) ? lo : 0;
-  const to = Number.isFinite(hi) ? hi : 0;
+export function niceTicks(
+  lo: number,
+  hi: number,
+  intervals = 4,
+  zero = true,
+  bounds: Bounds = {},
+): Ticks {
+  const from = Math.min(Number.isFinite(lo) ? lo : 0, bounds.min ?? Infinity);
+  const to = Math.max(Number.isFinite(hi) ? hi : 0, bounds.max ?? -Infinity);
   let low = zero ? Math.min(0, from) : from;
   let high = zero ? Math.max(0, to) : to;
   if (high - low <= 0) {
@@ -117,11 +148,14 @@ export function niceTicks(lo: number, hi: number, intervals = 4, zero = true): T
   }
   const lowest = (step: number): number => Math.floor(low / step + 1e-9);
   const highest = (step: number): number => Math.ceil(high / step - 1e-9);
-  const { step, decimals } = firstNice(
-    (high - low) / intervals,
-    (s) => highest(s) - lowest(s) <= intervals,
-    !zero,
-  );
+  const fits = (s: number): boolean => highest(s) - lowest(s) <= intervals;
+  const ends = [bounds.min, bounds.max].filter((v): v is number => v === low || v === high);
+  const lands = (s: number): boolean =>
+    ends.every((v) => Number.isInteger(Number((v / s).toFixed(6))));
+  const least = (high - low) / intervals;
+  // the smallest step that lands on the ends, where one does (past four decades the last resort may not)
+  const landed = ends.length ? firstNice(least, (s) => fits(s) && lands(s), !zero) : null;
+  const { step, decimals } = landed && lands(landed.step) ? landed : firstNice(least, fits, !zero);
   const first = lowest(step);
   const count = highest(step) - first;
   const ticks = Array.from({ length: count + 1 }, (_unused, i) =>

@@ -617,6 +617,89 @@ describe('series in several units', () => {
   });
 });
 
+describe('the ends a card gives its scale (#298)', () => {
+  /** A bathroom's humidity through the day: about 56 %, a shower's 86. */
+  const BATH = [56, 57, 58, 86, 74, 61, 57, 56];
+  /** Another's: flat at 54 %. */
+  const GUEST = [54, 54.5, 54, 55, 54.5, 54, 54, 54];
+  const words = { tick: String, measure: (t: string) => t.length * 7 };
+  /** The ys of a drawing's first line, from its path's points (the plot runs from 44 down to 112). */
+  const ys = (more: Partial<ChartSpec>): number[] => {
+    // straight: a path of the readings' own points, no curve's handles past them
+    const series = (more.series ?? []).map((one) => ({ ...one, curve: 'straight' as const }));
+    const d = host(drawChart(spec('soft', { ...more, series })))
+      .querySelector('.fc-line')
+      ?.getAttribute('d');
+    return [...(d ?? '').matchAll(/-?[\d.]+,(-?[\d.]+)/g)].map((m) => Number(m[1]));
+  };
+  const ticks = (preset: 'step' | 'columns', more: Partial<ChartSpec>): number[] =>
+    plotOf(spec(preset, { ...words, ...more })).ticks?.ticks.slice() ?? [];
+
+  it('stand a reading at the same height on every chart that names them, whatever else each reads', () => {
+    const bounds = { min: 30, max: 100 };
+    const bath = ys({ series: [{ values: BATH }], bounds });
+    const guest = ys({ series: [{ values: GUEST }], bounds });
+    // 56 % on 30 … 100 is 26/70 up the plot: the same y on both
+    const at56 = 44 + (1 - 26 / 70) * 68;
+    expect(bath[0]).toBeCloseTo(at56, 1);
+    expect(guest.at(-1)).toBeCloseTo(44 + (1 - 24 / 70) * 68, 1);
+    // without them, each fills its plot: the guest bath's flat 54 % reaches the top
+    expect(Math.min(...ys({ series: [{ values: GUEST }] }))).toBeCloseTo(44, 1);
+    expect(Math.min(...guest)).toBeGreaterThan(80);
+  });
+
+  it('give way to a reading past one: the shower’s 86 over a top of 80 is the plot’s top, nothing cut', () => {
+    const held = ys({ series: [{ values: BATH }], bounds: { min: 30, max: 80 } });
+    expect(Math.min(...held)).toBeCloseTo(44, 1);
+    // its floor stands: 56 % is 26/56 up
+    expect(held[0]).toBeCloseTo(44 + (1 - 26 / 56) * 68, 1);
+  });
+
+  it('hold several series of the card’s unit, and the ticks on them under a grid', () => {
+    const bounds = { min: 40, max: 100 };
+    const two = [{ values: BATH }, { values: GUEST }];
+    expect(ticks('step', { series: two, bounds })).toEqual([40, 60, 80, 100]);
+    expect(ticks('step', { series: two, bounds: { min: 30, max: 100 } })).toEqual([
+      20, 40, 60, 80, 100,
+    ]);
+    expect(ticks('step', { series: two })).toEqual([50, 60, 70, 80, 90]);
+    // one alone: the other end the readings'
+    expect(ticks('step', { series: two, bounds: { max: 100 } })).toEqual([40, 60, 80, 100]);
+  });
+
+  it('lift a quantity that starts at zero off it where a floor is given; bars stand on zero whatever it is', () => {
+    const power = [{ values: [520, 480, 910, 640], zero: true }];
+    expect(ticks('step', { series: power, bounds: { min: 400 } })).toEqual([400, 600, 800, 1000]);
+    expect(ticks('step', { series: power, bounds: { max: 1000 } })).toEqual([
+      0, 250, 500, 750, 1000,
+    ]);
+    expect(ticks('columns', { series: power, bounds: { min: 300, max: 1000 } })).toEqual([
+      0, 250, 500, 750, 1000,
+    ]);
+  });
+
+  it('hold the unit the ticks are written in alone: another unit keeps its own scale', () => {
+    const series = [
+      { values: BATH, unit: '%' },
+      { values: [19.2, 19.8, 21.4, 22.6, 21.9, 20.4, 19.9, 19.5], unit: '°C' },
+    ];
+    const drawing = host(
+      drawChart(spec('soft', { ...words, series, bounds: { min: 0, max: 100 } })),
+    );
+    const [humidity, temperature] = [...drawing.querySelectorAll('.fc-line:not(.fc-run)')].map(
+      (line) =>
+        [...(line.getAttribute('d') ?? '').matchAll(/-?[\d.]+,(-?[\d.]+)/g)].map((m) =>
+          Number(m[1]),
+        ),
+    );
+    // 56 … 86 % of 0 … 100: under half the plot; the temperature on its own takes its height
+    const share = (points: number[] = []): number =>
+      (Math.max(...points) - Math.min(...points)) / (112 - 44);
+    expect(share(humidity)).toBeLessThan(0.5);
+    expect(share(temperature)).toBeGreaterThan(0.7);
+  });
+});
+
 describe('a series’ own thresholds and points (#264)', () => {
   const VOLTS_IN = [244, 246, 251, 255, 249, 243];
   const VOLTS_HOUSE = [220, 219, 214, 218, 221, 220];

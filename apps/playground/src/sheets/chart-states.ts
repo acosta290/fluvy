@@ -14,8 +14,9 @@ if (!customElements.get('fluvy-chart-card'))
  * back door under it; the washer and the porch light as strips alone, and the front door alone, a tile too; a boiler's
  * call for heat as a template sensor's 0 and 100, read as their mean and as their highest (`stat: max`); and a sensor
  * that went unavailable for four hours, drawn as a gap in a line and in columns; and #268, the living room's
- * temperature with its lowest and highest in figures, its radiators' heating as a strip under it. The recorder answers
- * from the sheets' moment alone, so a frame is the same at every width and in either theme.
+ * temperature with its lowest and highest in figures, its radiators' heating as a strip under it; and #298, four
+ * bathrooms' humidity with their fans, each on a scale of its own and then on one (`y_min`, `y_max`). The recorder
+ * answers from the sheets' moment alone, so a frame is the same at every width and in either theme.
  */
 
 const MINUTE = 60_000;
@@ -40,6 +41,12 @@ const DEHUMIDIFIER = 'sensor.chs_dehumidifier_power';
 const GARAGE_PLUG = 'switch.chs_garage_plug';
 const LIVING = 'sensor.chs_living_temperature';
 const LIVING_HEATING = 'binary_sensor.chs_living_heating';
+const BATHS = [
+  ['sensor.chs_main_bath_humidity', 'switch.chs_main_bath_fan', 'Main bathroom'],
+  ['sensor.chs_en_suite_humidity', 'switch.chs_en_suite_fan', 'En suite'],
+  ['sensor.chs_family_bath_humidity', 'switch.chs_family_bath_fan', 'Family bathroom'],
+  ['sensor.chs_cloakroom_humidity', 'switch.chs_cloakroom_fan', 'Cloakroom'],
+] as const;
 
 /** A pseudo-random fraction of an index, the same on every page. */
 const noise = (i: number): number => (((Math.sin(i * 12.9898) * 43758.5453) % 1) + 1) % 1;
@@ -258,6 +265,65 @@ const livingRoom = (() => {
   return (t: number): number => readings.get(t) ?? level;
 })();
 
+/* ---------- four bathrooms and their fans (#298, @Carl-Primitive) ---------- */
+
+/** A fan's run: when it starts, how many minutes it runs. */
+type Run = readonly [start: number, minutes: number];
+/** A shower or a bath: when it starts, how many minutes it runs, the humidity its steam drives the room towards. */
+type Shower = readonly [start: number, minutes: number, peak: number];
+
+/**
+ * A bathroom's humidity every five minutes and its extractor fan: the room's own level through the day, the steam of
+ * each shower driving it up, the fan (on with the shower, on for half an hour after it) clearing it three times as fast
+ * as the room would alone. The cloakroom has no shower: its fan runs with its light, and its air barely moves.
+ */
+const bathroom = (rest: number, showers: readonly Shower[], lit: readonly Run[] = []) => {
+  const fan: Array<readonly [number, string]> = [[at(-25), 'off']];
+  for (const [start, minutes] of [
+    ...showers.map(([from, length]): Run => [from, length + 30]),
+    ...lit,
+  ])
+    fan.push([start, 'on'], [start + minutes * MINUTE, 'off']);
+  fan.sort((a, b) => a[0] - b[0]);
+  const readings = new Map<number, number>();
+  let level = rest;
+  for (let t = at(-25); t <= NOW.getTime(); t += 5 * MINUTE) {
+    const hour = (t - TODAY) / HOUR;
+    const resting = rest + 1.4 * Math.sin(((hour - 15) / 24) * 2 * Math.PI) + 0.8 * noise(t / HOUR);
+    const steam = showers.find(([start, minutes]) => t >= start && t < start + minutes * MINUTE);
+    level += steam
+      ? (steam[2] - level) * 0.6
+      : (resting - level) * (stateAt(fan, t) === 'on' ? 0.12 : 0.04);
+    readings.set(t, Math.round(level * 10) / 10);
+  }
+  return { humidity: (t: number): number => readings.get(t) ?? level, fan };
+};
+
+const ROOMS = [
+  bathroom(61, [
+    [at(-2, 10), 30, 82],
+    [at(7, 5), 15, 90],
+    [at(19, 40), 20, 80],
+  ]),
+  bathroom(57, [
+    [at(-1, 15), 12, 86],
+    [at(6, 30), 18, 93],
+  ]),
+  bathroom(59, [
+    [at(7, 40), 12, 85],
+    [at(18, 30), 35, 77],
+  ]),
+  bathroom(
+    54,
+    [],
+    [
+      [at(8, 2), 6],
+      [at(12, 10), 8],
+      [at(19, 5), 5],
+    ],
+  ),
+];
+
 /* ---------- the recorder ---------- */
 
 /** A thing's changes as `history/history_during_period` sends them: its state at the window's start, each change in it. */
@@ -299,6 +365,15 @@ const RECORDED: Readonly<Record<string, Changes>> = {
   [GARAGE_PLUG]: GARAGE,
   [LIVING]: readOf(livingRoom, 5 * MINUTE),
   [LIVING_HEATING]: HEATING,
+  ...Object.fromEntries(
+    BATHS.flatMap(([humidity, fan], i) => {
+      const room = ROOMS[i] as (typeof ROOMS)[number];
+      return [
+        [humidity, readOf(room.humidity, 5 * MINUTE)],
+        [fan, room.fan],
+      ];
+    }),
+  ),
 };
 
 /** The state now: the last change. */
@@ -311,6 +386,7 @@ const seed = (id: string, name: string, attributes: Record<string, unknown> = {}
 ];
 
 const POWER = { unit_of_measurement: 'W', device_class: 'power', state_class: 'measurement' };
+const HUMIDITY = { unit_of_measurement: '%', device_class: 'humidity', state_class: 'measurement' };
 const TEMPERATURE = {
   unit_of_measurement: '°C',
   device_class: 'temperature',
@@ -412,6 +488,26 @@ const LIVING_POINTS = card({
   chart: 'soft',
 });
 
+/**
+ * #298's cards: a bathroom's humidity with its fan as a strip under it, as the reporter has them, one a room; with
+ * `y_min` and `y_max` they share a scale, the cloakroom's still air low on it and a shower's steam high.
+ */
+const bath = (index: number, extra: Record<string, unknown> = {}) => {
+  const [humidity, fan, title] = BATHS[index] as (typeof BATHS)[number];
+  return card({
+    title,
+    icon: 'bathroom',
+    series: [
+      { entity: humidity, name: 'Humidity' },
+      { entity: fan, kind: 'states', name: 'Fan' },
+    ],
+    span: '24h',
+    cols: 6,
+    ...extra,
+  });
+};
+const SHARED = { y_min: 30, y_max: 100 };
+
 export const sheet: SheetSpec = {
   states: [
     seed(BATTERY, 'Hall tablet battery', {
@@ -439,6 +535,10 @@ export const sheet: SheetSpec = {
     seed(GARAGE_PLUG, 'Garage plug'),
     seed(LIVING, 'Living room temperature', TEMPERATURE),
     seed(LIVING_HEATING, 'Living room heating'),
+    ...BATHS.flatMap(([humidity, fan, name]) => [
+      seed(humidity, `${name} humidity`, HUMIDITY),
+      seed(fan, `${name} fan`),
+    ]),
   ],
   ws: {
     'history/history_during_period': (message) => {
@@ -568,6 +668,36 @@ export const sheet: SheetSpec = {
           span: '24h',
         }),
       ],
+    },
+    // #298: four bathrooms each on a scale of its own (the cloakroom's still 54 % fills its chart as a shower's steam
+    // does), then on one, 30 to 100 %, compared at a glance
+    {
+      title: 'Chart range · four bathrooms, each on its own scale',
+      cards: [0, 1, 2, 3].map((i) => bath(i)),
+    },
+    {
+      title: 'Chart range · four bathrooms on one scale',
+      cards: [0, 1, 2, 3].map((i) => bath(i, SHARED)),
+    },
+    // under a grid the ends are its ticks where a nice step lands on them: 40 · 60 · 80 · 100
+    {
+      title: 'Chart range · on one scale, with its ticks',
+      cards: [0, 1, 2, 3].map((i) => bath(i, { y_min: 40, y_max: 100, show_grid: 'y' })),
+    },
+    // a reading past an end stretches the scale: the en suite's 91 % over a top of 80, the family bathroom within it
+    {
+      title: 'Chart range · a reading past the top',
+      cards: [1, 2].map((i) => bath(i, { y_min: 40, y_max: 80, show_grid: 'y' })),
+    },
+    {
+      title: 'Chart range · on one scale, a phone',
+      width: 360,
+      cards: [0, 3].map((i) => bath(i, { ...SHARED, cols: 12 })),
+    },
+    {
+      title: 'Chart range · at half a section',
+      heights: [152, 172, 211, 266],
+      cards: [0, 3].map((i) => bath(i, SHARED)),
     },
   ],
 };

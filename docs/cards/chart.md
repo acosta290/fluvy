@@ -74,6 +74,8 @@ show_grid: auto
 show_axis: true
 # show_now: true
 # animate: true
+# y_min:
+# y_max:
 # tone:
 # color:
 # card_color:
@@ -128,6 +130,8 @@ show_axis: true
 | `show_axis` | `true` | Shows the scale’s labels beside the chart. |
 | `show_now` | `false` | Marks the present moment on the chart. |
 | `animate` | `true` | Lets the chart or the gauge move as it draws; off, it shows its resting frame at once. |
+| `y_min` |  | The bottom of the scale, in the first series’ unit; a reading under it still stretches the scale, so nothing is cut. |
+| `y_max` |  | The top of the scale, in the first series’ unit; a reading over it still stretches the scale, so nothing is cut. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
@@ -314,6 +318,23 @@ does for several sensors; where a column would cut a name, the legend's lines co
 shrinks with it. With [`stretch: true`](../customising.md#as-tall-as-its-row), in a sections view, the card is as tall
 as its row, or as the rows Home Assistant's Layout tab gives it, and its chart takes the room, never shorter than its
 `plot_height`.
+
+`y_min` and `y_max` set the scale's ends, either alone, in the first series' unit: the same on several cards puts them
+on one scale, to be compared at a glance. A reading outside them still stretches the scale, so nothing is cut. Under
+gridlines the ends are ticks where a round step lands on them (40 to 100 by 20), else the scale rounds out to its next
+tick (30 to 100 reads from 20); columns always stand on zero.
+
+```yaml
+# one of four bathrooms, each card on the same scale
+type: custom:fluvy-chart-card
+title: Main bathroom
+series:
+  - entity: sensor.main_bathroom_humidity
+  - entity: switch.main_bathroom_fan
+    kind: states
+y_min: 30
+y_max: 100
+```
 
 `thresholds` are written in the first series' unit and colour the series written in it
 ([thresholds](../customising.md#thresholds)); the chart style and its fine keys are the sensor card's

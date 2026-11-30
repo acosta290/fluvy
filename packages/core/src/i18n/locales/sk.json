@@ -783,7 +783,8 @@
     "low": "Minimum {value}",
     "editor.extremes": "Najnižší a najvyšší bod",
     "editor.readouts": "Hodnota pre každý rad",
-    "editor.series_thresholds_helper": "V jednotke tohto radu, namiesto prahových hodnôt karty"
+    "editor.series_thresholds_helper": "V jednotke tohto radu, namiesto prahových hodnôt karty",
+    "editor.ends_helper": "Prázdne: automaticky. Hodnota mimo nich stupnicu aj tak roztiahne"
   },
   "chart": {
     "gauge.cold": "Zima",

@@ -72,6 +72,7 @@ export {
   niceTicks,
   tightScale,
   yOf,
+  type Bounds,
   type NiceStep,
   type PlotBox,
   type Scale,

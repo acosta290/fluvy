@@ -970,7 +970,8 @@
     "low": "Minimum {value}",
     "editor.extremes": "Najniższy i najwyższy punkt",
     "editor.readouts": "Odczyt dla każdej serii",
-    "editor.series_thresholds_helper": "W jednostce tej serii, zamiast progów karty"
+    "editor.series_thresholds_helper": "W jednostce tej serii, zamiast progów karty",
+    "editor.ends_helper": "Puste: automatycznie. Odczyt poza nimi i tak poszerza skalę"
   },
   "chips": {
     "rooms": "Pomieszczenia",

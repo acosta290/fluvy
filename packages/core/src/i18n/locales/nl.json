@@ -3376,7 +3376,8 @@
     "low": "Laagst {value}",
     "editor.extremes": "Laagste en hoogste punt",
     "editor.readouts": "Een meetwaarde per reeks",
-    "editor.series_thresholds_helper": "In de eenheid van deze reeks, in plaats van die van de kaart"
+    "editor.series_thresholds_helper": "In de eenheid van deze reeks, in plaats van die van de kaart",
+    "editor.ends_helper": "Leeg: automatisch. Een meting buiten de twee rekt de schaal toch op"
   },
   "slider": {
     "mute": "Dempen",

@@ -1626,7 +1626,8 @@
     "low": "最低 {value}",
     "editor.extremes": "最低點與最高點",
     "editor.readouts": "每個數列一個讀數",
-    "editor.series_thresholds_helper": "使用此數列的單位，取代卡片的臨界值"
+    "editor.series_thresholds_helper": "使用此數列的單位，取代卡片的臨界值",
+    "editor.ends_helper": "留空：自動。超出此範圍的讀數仍會擴展刻度"
   },
   "chart": {
     "gauge.cold": "寒冷",

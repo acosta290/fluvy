@@ -948,6 +948,78 @@ describe('a calendar day of history (#158)', () => {
   });
 });
 
+describe('the scale’s ends (#298)', () => {
+  const ticksOf = (card: Inner): number[] =>
+    texts(card, 'svg.fc-chart .fc-tick').map((t) => Number(t.replace(/[^\d.-]/g, '')));
+  /** A room's temperature (20 °C, then 21) on a style that writes its scale. */
+  const room = (more: Record<string, unknown>) =>
+    draw({ series: ['sensor.temperature'], chart: 'soft', show_grid: 'y', ...more });
+
+  it('runs the scale from y_min to y_max, its ticks on them, either alone', async () => {
+    expect(ticksOf(await room({ y_min: 15, y_max: 30 }))).toEqual([15, 20, 25, 30]);
+    // one alone: the other end the readings'
+    expect(ticksOf(await room({ y_max: 30 }))).toEqual([20, 25, 30]);
+    expect(ticksOf(await room({ y_min: 10 }))).toEqual([10, 15, 20, 25]);
+    // none: the readings' own, as before
+    expect(Math.min(...ticksOf(await room({})))).toBeGreaterThanOrEqual(19);
+  });
+
+  it('stretches past an end a reading passes: the 21 °C over a top of 20.5 is on the scale', async () => {
+    const ticks = ticksOf(await room({ y_min: 15, y_max: 20.5 }));
+    expect(ticks[0]).toBe(15);
+    expect(Math.max(...ticks)).toBeGreaterThanOrEqual(21);
+  });
+
+  it('stands columns on zero whatever the floor', async () => {
+    const card = await draw({
+      series: [{ entity: 'sensor.nordpool', kind: 'columns' }],
+      span: 'today',
+      y_min: 0.1,
+      y_max: 0.4,
+    });
+    expect(ticksOf(card)).toEqual([0, 0.1, 0.2, 0.3, 0.4]);
+  });
+
+  it('says so where the ends cross', () => {
+    const card = document.createElement('fluvy-chart-card') as Inner;
+    expect(() =>
+      card.setConfig({
+        type: 'custom:fluvy-chart-card',
+        series: ['sensor.temperature'],
+        y_min: 40,
+        y_max: 40,
+      }),
+    ).toThrow(/"y_max" must be greater than "y_min"/);
+    expect(() =>
+      card.setConfig({
+        type: 'custom:fluvy-chart-card',
+        series: ['sensor.temperature'],
+        y_min: 40,
+      }),
+    ).not.toThrow();
+  });
+
+  it('offers the two ends side by side in the Chart section where a series of numbers draws a scale', () => {
+    const form = FluvyChartCard.getConfigForm();
+    const row = (config: Record<string, unknown>): string[] | undefined => {
+      const find = (items: readonly HaFormSchemaItem[]): HaFormSchemaItem | undefined =>
+        items
+          .flatMap((item) => (item.type === 'grid' ? [item] : (item.schema ?? [])))
+          .find((item) => item.schema?.some((field) => field.name === 'y_min'));
+      return find(visibleFields(form.schema, config))?.schema?.map((field) => field.name);
+    };
+    expect(row({ series: ['sensor.temperature'] })).toEqual(['y_min', 'y_max']);
+    expect(row({ series: [{ entity: 'switch.charger', kind: 'states' }] })).toBeUndefined();
+    const label = (name: string) => form.computeLabel?.({ name } as HaFormSchemaItem, (k) => k);
+    expect([label('y_min'), label('y_max')]).toEqual(['Minimum', 'Maximum']);
+    expect(form.computeHelper?.({ name: 'y_min' } as HaFormSchemaItem, (k) => k)).toMatch(
+      /still stretches the scale/,
+    );
+    // nothing written where the config says nothing
+    expect(FluvyChartCard.defaults?.({ type: 'x' }, undefined)).not.toHaveProperty('y_min');
+  });
+});
+
 describe('bars, a band and a step on the house’s round times (1.18)', () => {
   /** The sheets' clock: its hour's statistic is not compiled yet, its moment not on a round time. */
   const AT = '2026-09-17T14:37:00Z';

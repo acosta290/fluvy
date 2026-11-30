@@ -126,6 +126,114 @@ describe('a shared scale with air', () => {
   });
 });
 
+describe('a scale held to the ends a card gives it (#298)', () => {
+  it('runs a lone curve from one end to the other, either alone, a reading past one stretching it', () => {
+    expect(tightScale([54, 61, 58], { min: 30, max: 100 })).toEqual({
+      min: 30,
+      max: 100,
+      flat: false,
+    });
+    expect(tightScale([54, 61, 58], { min: 30 })).toEqual({ min: 30, max: 61, flat: false });
+    expect(tightScale([54, 61, 58], { max: 100 })).toEqual({ min: 54, max: 100, flat: false });
+    // a shower's 87 past a top of 80: the scale reaches it, nothing is cut
+    expect(tightScale([54, 87], { min: 30, max: 80 })).toEqual({ min: 30, max: 87, flat: false });
+    // a flat reading between them stands at its height, no longer through the middle
+    expect(tightScale([56, 56], { min: 30, max: 100 }).flat).toBe(false);
+  });
+
+  it('stands a shared scale on its ends without air, the other end’s air a tenth of the range they make', () => {
+    expect(
+      airScale(
+        [
+          [54, 61],
+          [56, 58],
+        ],
+        false,
+        { min: 30, max: 100 },
+      ),
+    ).toEqual({ min: 30, max: 100 });
+    expect(airScale([[54, 60]], false, { min: 30 })).toEqual({ min: 30, max: 63 });
+    expect(airScale([[54, 60]], false, { max: 100 })).toEqual({ min: 49.4, max: 100 });
+    // a reading under the floor takes its place, with the air of the range it makes
+    expect(airScale([[20, 60]], false, { min: 30, max: 100 })).toEqual({ min: 12, max: 100 });
+  });
+
+  it('lifts a quantity that starts at zero off it where a floor is given, and keeps it there where none is', () => {
+    expect(airScale([[200, 900]], true, { min: 100 })).toEqual({ min: 100, max: 980 });
+    expect(airScale([[200, 900]], true, { max: 2000 })).toEqual({ min: 0, max: 2000 });
+  });
+
+  it('lands nice ticks on the ends where a step that fits lands on both', () => {
+    // 25 … 75 by 25, never 20 … 80 by 20 (the smallest step that fits)
+    expect(niceTicks(52, 61, 4, false, { min: 25, max: 75 }).ticks).toEqual([25, 50, 75]);
+    expect(niceTicks(52, 61, 4, false, { min: 0, max: 100 }).ticks).toEqual([0, 25, 50, 75, 100]);
+    expect(niceTicks(52, 61, 4, false, { min: 40, max: 100 }).ticks).toEqual([40, 60, 80, 100]);
+    expect(niceTicks(52, 61, 4, false, { min: 50, max: 100 }).ticks).toEqual([50, 75, 100]);
+    // a whole 5 where a 2.5 would land too
+    expect(niceTicks(19, 23, 4, false, { min: 15, max: 30 })).toMatchObject({
+      ticks: [15, 20, 25, 30],
+      decimals: 0,
+    });
+    expect(niceTicks(0.4, 0.6, 4, false, { min: 0.2, max: 1 }).ticks).toEqual([
+      0.2, 0.4, 0.6, 0.8, 1,
+    ]);
+  });
+
+  it('rounds out past ends no step that fits lands on: 30 … 100 reads 20 … 100, never by 10 in seven', () => {
+    expect(niceTicks(54, 87, 4, false, { min: 30, max: 100 }).ticks).toEqual([20, 40, 60, 80, 100]);
+  });
+
+  it('keeps one end alone, the other the readings’', () => {
+    expect(niceTicks(54, 87, 4, false, { min: 40 }).ticks).toEqual([40, 60, 80, 100]);
+    expect(niceTicks(54, 87, 4, false, { max: 100 }).ticks).toEqual([40, 60, 80, 100]);
+    expect(niceTicks(17, 23, 4, false, { max: 30 }).ticks).toEqual([15, 20, 25, 30]);
+  });
+
+  it('stretches past an end a reading passes, on its own step: nothing is cut', () => {
+    // a top of 80 and a shower's 91: the scale reaches it, its floor still the one given
+    expect(niceTicks(54, 91, 4, false, { min: 40, max: 80 }).ticks).toEqual([40, 60, 80, 100]);
+    // a floor of 40 and a reading of 12
+    expect(niceTicks(12, 70, 4, false, { min: 40, max: 80 }).ticks).toEqual([0, 20, 40, 60, 80]);
+  });
+
+  it('holds zero where the scale must (bars stand on it) whatever the floor', () => {
+    expect(niceTicks(54, 87, 4, true, { min: 30, max: 100 }).ticks).toEqual([0, 25, 50, 75, 100]);
+  });
+
+  it('reaches the ends and the readings on a nice step in four intervals or fewer, over any of them', () => {
+    const wrong: string[] = [];
+    const nice = (step: number): boolean => {
+      const fraction = step / 10 ** Math.floor(Math.log10(step) + 1e-9);
+      return [1, 2, 2.5, 5].some((f) => Math.abs(fraction - f) < 1e-9);
+    };
+    for (let lo = -20; lo <= 90; lo += 7.3)
+      for (const span of [0.4, 3, 11, 37])
+        for (const [min, max] of [
+          [0, 100],
+          [30, 100],
+          [15, 30],
+          [-10, 40],
+          [undefined, 50],
+          [20, undefined],
+        ] as const) {
+          const bounds = {
+            ...(min === undefined ? {} : { min }),
+            ...(max === undefined ? {} : { max }),
+          };
+          const hi = lo + span;
+          const t = niceTicks(lo, hi, 4, false, bounds);
+          if (
+            t.ticks.length - 1 > 4 ||
+            !nice(t.step) ||
+            t.min > Math.min(lo, min ?? lo) + 1e-9 ||
+            t.max < Math.max(hi, max ?? hi) - 1e-9
+          )
+            wrong.push(`${lo} … ${hi} held to ${min} … ${max}: ${t.ticks.join(' ')}`);
+        }
+    expect(wrong).toEqual([]);
+  });
+});
+
 describe('where a value sits', () => {
   const box = { top: 0, bottom: 50 };
   it('puts the scale’s top on the plot’s top and its floor on the plot’s floor', () => {

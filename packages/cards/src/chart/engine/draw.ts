@@ -11,6 +11,7 @@ import {
   niceTicks,
   tightScale,
   yOf,
+  type Bounds,
   type PlotBox,
   type Scale,
   type Ticks,
@@ -64,6 +65,13 @@ export interface ChartSpec {
    * always stand on it. A series may say it of its own unit (`ChartSeries.zero`).
    */
   readonly zero?: boolean;
+  /**
+   * The ends the card gives its scale (#298), either alone, in the unit its ticks are written in (the other units keep
+   * theirs): each is reached, and stands where the readings stay within it, a reading past it stretching the scale; a
+   * nice scale lands its ticks on them where its step allows (`niceTicks`). A floor given lifts a line off the zero its
+   * quantity starts at; bars stand on zero whatever it is.
+   */
+  readonly bounds?: Bounds;
   /**
    * What else a nice scale must reach: what the card draws on the same scale beside the series (the readings of lines
    * drawn over these bars, the period before as ghost columns under them).
@@ -199,7 +207,7 @@ function reach(
 /**
  * The scale some of a chart's series stand on (all of them, or one unit's): nice ticks (for the axis's unit the card's
  * own, reaching what it draws beside them), the series' own ends, a tenth of air, one each, or the ends given; zero
- * held where the chart or one of them starts there.
+ * held where the chart or one of them starts there; the axis's unit held to the card's bounds.
  */
 function scaleOf(
   spec: ChartSpec,
@@ -212,24 +220,31 @@ function scaleOf(
   const zeroOf = (index: number): boolean =>
     spec.zero === true || spec.series[index]?.zero === true;
   const zero = spec.zero === true || members.some(zeroOf);
+  const bounds = (axis && spec.bounds) || {};
   if (wanted === 'nice') {
     const stacked = bars && spec.style.preset === 'columns' && members.length > 1;
     const ends = [...reach(spec, members, bars, stacked), ...(axis ? (spec.reach ?? []) : [])];
     const ticks =
       (axis ? spec.ticks : undefined) ??
-      niceTicks(Math.min(...ends), Math.max(...ends), 4, bars || zero);
+      niceTicks(
+        Math.min(...ends),
+        Math.max(...ends),
+        4,
+        bars || (zero && bounds.min === undefined),
+        bounds,
+      );
     return { ticks, scales: members.map(() => ticks) };
   }
   if (typeof wanted === 'object') return { ticks: null, scales: members.map(() => wanted) };
   if (wanted === 'own')
     return {
       ticks: null,
-      scales: members.map((index, k) => airScale([values[k] ?? []], zeroOf(index))),
+      scales: members.map((index, k) => airScale([values[k] ?? []], zeroOf(index), bounds)),
     };
   const shared =
     wanted === 'air'
-      ? airScale([...values, ...bandsOf(spec, members, bars)], zero)
-      : tightScale(finite(values.flat()));
+      ? airScale([...values, ...bandsOf(spec, members, bars)], zero, bounds)
+      : tightScale(finite(values.flat()), bounds);
   return { ticks: null, scales: members.map(() => shared) };
 }
 

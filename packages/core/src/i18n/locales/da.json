@@ -1626,7 +1626,8 @@
     "low": "Laveste {value}",
     "editor.extremes": "Laveste og højeste punkt",
     "editor.readouts": "En aflæsning for hver serie",
-    "editor.series_thresholds_helper": "I seriens enhed, i stedet for kortets"
+    "editor.series_thresholds_helper": "I seriens enhed, i stedet for kortets",
+    "editor.ends_helper": "Tom: automatisk. En måling uden for de to udvider stadig skalaen"
   },
   "chart": {
     "gauge.cold": "Koldt",

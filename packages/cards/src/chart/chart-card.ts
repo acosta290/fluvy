@@ -63,6 +63,7 @@ import { byState, configKeys } from '../shared/config.js';
 import { iconOf, stateWord } from '../shared/domain.js';
 import {
   actionFields,
+  anyNumberField,
   appearanceSection,
   boolField,
   choiceField,
@@ -130,6 +131,7 @@ import {
   type Span,
 } from './data/span.js';
 import {
+  boundsOf,
   capsFor,
   capsIn,
   CHART_CAPS,
@@ -236,6 +238,12 @@ export interface ChartCardConfig
   variant?: ChartVariant;
   /** The chart's room in px, 120 by default (80 to 480, on the 4 grid): the full and compact cards'. */
   plot_height?: number;
+  /**
+   * The scale's ends (#298), either alone, in the first series' unit: the same on several cards puts them on one
+   * scale. A reading past one stretches the scale, so nothing is cut; an end left out follows the readings.
+   */
+  y_min?: number;
+  y_max?: number;
   /**
    * A readout a series in the value row (#264), the several sensors' card's, in place of the legend's lines: the full
    * card with its head over two series of numbers or more (`readsEach`).
@@ -989,6 +997,8 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     'collection_key',
     'variant',
     'plot_height',
+    'y_min',
+    'y_max',
     'show_head',
     'show_legend',
     'readouts',
@@ -1044,15 +1054,24 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     const legended = (data: Readonly<Record<string, unknown>>): boolean =>
       !lone(data) && full(data) && !(reads(data) && data['readouts'] === true);
     const own = (data: Readonly<Record<string, unknown>>): boolean => !following(data);
+    // a scale is drawn where a series of numbers is
+    const numbers = (data: Readonly<Record<string, unknown>>): boolean =>
+      seriesOf(data).some((item) => !isStates(item));
     const helper: FormHelper = (schema, localize, data) =>
       schema.name === 'span'
         ? s(editorLanguage(), 'editor.span_helper')
-        : collectionHelper(schema, localize, data);
-    // the Chart section is the engine's, but for the highlight: this card marks its windows with it, in every style
+        : schema.name === 'y_min'
+          ? s(editorLanguage(), 'editor.ends_helper')
+          : collectionHelper(schema, localize, data);
+    // the Chart section is the engine's, but for the highlight: this card marks its windows with it, in every style;
+    // and the scale's ends after it (#298), side by side
     const section = chartSection(CHART_CAPS, capsIn);
     const chart = {
       ...section,
-      schema: pickFields(section.schema ?? [], (item) => item.name !== 'highlight'),
+      schema: [
+        ...pickFields(section.schema ?? [], (item) => item.name !== 'highlight'),
+        onlyWhen(numbers, fieldRow(anyNumberField('y_min'), anyNumberField('y_max'))),
+      ],
     };
     return {
       schema: [
@@ -1099,7 +1118,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
           show_head: 'editor.show_head',
           readouts: 'editor.readouts',
         },
-        COLLECTION_LABEL,
+        { ...COLLECTION_LABEL, y_min: 'editor.min', y_max: 'editor.max' },
       ),
       computeHelper: helper,
     };
@@ -1113,6 +1132,12 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
 
   protected override prepare(config: ChartCardConfig): ChartCardConfig {
     collectionKeyOf(config, 'fluvy-chart-card');
+    if (
+      typeof config.y_min === 'number' &&
+      typeof config.y_max === 'number' &&
+      config.y_max <= config.y_min
+    )
+      throw new Error('fluvy-chart-card: "y_max" must be greater than "y_min"');
     return config;
   }
 
@@ -2680,6 +2705,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
       frame,
       now: nowFraction(window),
       thresholds: bands,
+      bounds: boundsOf(this.config),
       stretches,
       tick: (value: number, decimals: number) => tickText(this.hass, value, decimals),
       measure: (text: string) => this.headFit.ruler.width('fc-tick', text),
@@ -2698,7 +2724,14 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
         ghost && !plotOf(main).ticks && drawn.every((d) => d.scale.unit === lead.scale.unit);
       return {
         main: shared
-          ? { ...main, scale: airScale([...main.series.map((one) => one.values), ghost]) }
+          ? {
+              ...main,
+              scale: airScale(
+                [...main.series.map((one) => one.values), ghost],
+                false,
+                common.bounds,
+              ),
+            }
           : main,
         over: null,
         of: [lined, []],
@@ -3311,6 +3344,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
                   style: resolveStyle(minimal ? 'minimal' : 'classic', fine, {}),
                   now: nowFraction(window),
                   ...(series.length > 1 ? { scale: 'air' as const } : {}),
+                  bounds: boundsOf(this.config),
                   thresholds: this.thresholds(this.config, lead.scale.unit)?.bands() ?? [],
                   id: 'ch-spark',
                 })

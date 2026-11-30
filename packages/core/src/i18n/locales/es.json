@@ -3376,7 +3376,8 @@
     "low": "Mínimo {value}",
     "editor.extremes": "Punto más bajo y más alto",
     "editor.readouts": "Una lectura por serie",
-    "editor.series_thresholds_helper": "En la unidad de esta serie, en lugar de los de la tarjeta"
+    "editor.series_thresholds_helper": "En la unidad de esta serie, en lugar de los de la tarjeta",
+    "editor.ends_helper": "Vacío, automático. Una lectura fuera de ambos amplía igualmente la escala"
   },
   "slider": {
     "mute": "Silenciar",

@@ -455,6 +455,10 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'chart.readouts': 'Gives each series a readout over the chart, in place of the legend.',
   'chart.show_head': 'Shows the value now, large, over the chart.',
   'chart.show_legend': 'Shows the legend under the chart.',
+  'chart.y_max':
+    'The top of the scale, in the first series’ unit; a reading over it still stretches the scale, so nothing is cut.',
+  'chart.y_min':
+    'The bottom of the scale, in the first series’ unit; a reading under it still stretches the scale, so nothing is cut.',
   'chips.tint': 'When each chip shows its colour.',
   'chips.style':
     'Draws each chip as a pill, or plain on the page with no pill at rest, the open view’s chip keeping its own.',

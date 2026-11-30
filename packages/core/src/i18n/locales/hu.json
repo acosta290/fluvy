@@ -2019,7 +2019,8 @@
     "low": "Legalacsonyabb {value}",
     "editor.extremes": "Legalacsonyabb és legmagasabb pont",
     "editor.readouts": "Kijelző minden adatsorhoz",
-    "editor.series_thresholds_helper": "Az adatsor mértékegységében, a kártya küszöbértékei helyett"
+    "editor.series_thresholds_helper": "Az adatsor mértékegységében, a kártya küszöbértékei helyett",
+    "editor.ends_helper": "Üresen: automatikus. A kettőn kívüli érték így is kitágítja a skálát"
   },
   "chart": {
     "gauge.cold": "Hideg",

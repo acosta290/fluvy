@@ -43,7 +43,7 @@ import {
   type Stat,
 } from './data/sources.js';
 import { dayStart, DAY, spanOf } from './data/span.js';
-import { CHART_PRESETS, resolveStyle, seriesColourField } from './engine/index.js';
+import { CHART_PRESETS, resolveStyle, seriesColourField, type Bounds } from './engine/index.js';
 
 /*
  * What a Chart card's config says, read without the card: its series as items, what it can draw, the windows it marks,
@@ -129,6 +129,20 @@ export function seriesOf(
         : [];
     })
     .slice(0, MOST_SERIES);
+}
+
+/**
+ * The ends a card gives its scale (#298): `y_min` and `y_max`, either alone, in its first series' unit; what is not a
+ * number is left to the readings.
+ */
+export function boundsOf(config: Readonly<Record<string, unknown>> | undefined): Bounds {
+  const end = (key: string): number | undefined => {
+    const value = config?.[key];
+    return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+  };
+  const min = end('y_min');
+  const max = end('y_max');
+  return { ...(min === undefined ? {} : { min }), ...(max === undefined ? {} : { max }) };
 }
 
 /** A unit a price is written in: money — a currency or its sign — or anything per watt hour. */
