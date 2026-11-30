@@ -5,7 +5,6 @@ import {
   formatNumber,
   holdsSomething,
   idsOf,
-  isActive,
   isUsable,
   listOf,
   navigate,
@@ -29,7 +28,7 @@ import { roomReading } from '../room/room-card.js';
 import { houseRooms, roomCount, roomEntries, roomsHeight } from '../rooms-family.js';
 import { Card, type CardEditor } from '../shared/base.js';
 import { toneOf, type LightColours } from '../shared/colour.js';
-import { counted } from '../shared/counted.js';
+import { counted, isWorking } from '../shared/counted.js';
 import { fitLine } from '../shared/fit.js';
 import { withMembers } from '../shared/light.js';
 import { roundsRows, type RoundsRowSpec } from '../shared/rounds-row.js';
@@ -420,7 +419,7 @@ export class FluvyRoomsCard extends Card<RoomsCardConfig> {
 
   /** Whether anything of a room's is on: its circle is lit. */
   private lit(room: Room): boolean {
-    return (room.contents?.devices ?? []).some((id) => isActive(this.entity(id)));
+    return (room.contents?.devices ?? []).some((id) => isWorking(this.entity(id)));
   }
 
   /**

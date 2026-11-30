@@ -5,6 +5,12 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Visible on upgrade
+
+- A room's "N of M on", the Rooms card's lit circle and a room's tint count a thermostat whose own action is idle or
+  off as not on, where its mode (heat, cool) counted it on while it was not heating or cooling; a thermostat that
+  says no action counts by its mode, as before (#300).
+
 ## [1.27.0] — 2026-11-30
 
 ### Visible on upgrade

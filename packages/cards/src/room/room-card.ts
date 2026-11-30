@@ -45,7 +45,7 @@ import {
 import { css, html, nothing, type CSSResultGroup, type TemplateResult } from 'lit';
 import { HeadFit, ROW_NAME_MIN } from '../energy/head.js';
 import { Crossfade } from '../shared/crossfade.js';
-import { counted } from '../shared/counted.js';
+import { counted, isWorking } from '../shared/counted.js';
 import { doingReading } from '../climate-family.js';
 import { ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
 import {
@@ -553,7 +553,7 @@ export class FluvyRoomCard extends FluvyTileCard {
     const found = areaContents(hass, room.area, room);
     const contents: RoomContents = {
       ...found,
-      on: found.devices.filter((id) => isActive(this.entity(id))).length,
+      on: found.devices.filter((id) => isWorking(this.entity(id))).length,
       climate: {
         temperature: room.temperature_entity ?? found.climate.temperature,
         humidity: room.humidity_entity ?? found.climate.humidity,

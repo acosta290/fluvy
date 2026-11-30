@@ -1,6 +1,18 @@
 import { isActive, localize, plural, type EntityView, type HomeAssistant } from '@fluvy/core';
 import type { Tone } from '@fluvy/ui';
 
+/** What a thermostat that says it does nothing is doing: waiting in its mode, or switched off. */
+const RESTING = new Set(['idle', 'off']);
+
+/**
+ * Whether an entity counts as on in a set's count and lights a room: as it reads on (`isActive`), but a thermostat
+ * whose own action says it is idle or off counts as not, its mode heat or cool notwithstanding (#300); one that sends
+ * no action counts by its mode, as before.
+ */
+export const isWorking = (view: EntityView): boolean =>
+  isActive(view) &&
+  !(view.domain === 'climate' && RESTING.has(String(view.stateObj?.attributes['hvac_action'])));
+
 /** What a set of entities says of itself: "2 of 4 on" while something is on, "4 devices" ("1 device") when nothing is. */
 export function counted(
   hass: HomeAssistant | undefined,
@@ -8,7 +20,7 @@ export function counted(
   entity: (id: string) => EntityView,
 ): string {
   if (ids.length === 0) return '';
-  const on = ids.filter((id) => isActive(entity(id))).length;
+  const on = ids.filter((id) => isWorking(entity(id))).length;
   if (on > 0) return localize(hass, 'common.on_of', { on, count: ids.length });
   return plural(hass, 'common.devices', ids.length, { count: ids.length });
 }
