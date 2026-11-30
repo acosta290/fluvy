@@ -37,11 +37,13 @@ import { configKeys } from '../shared/config.js';
 import {
   accentField,
   actionFields,
+  appearanceSection,
   boolField,
   colourFields,
   editorLabels,
   entityField,
   fieldRow,
+  headSection,
   iconField,
   NUMBER_DEFAULTS,
   numberField,
@@ -49,8 +51,8 @@ import {
   headFields,
   READING_BASE,
   readingFields,
+  showsSection,
   textField,
-  titleFields,
 } from '../shared/form.js';
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { LADDERS, type NumberKeys } from '../shared/units.js';
@@ -187,13 +189,14 @@ export class FluvyBatteriesCard extends Card<BatteriesCardConfig> {
   static override getConfigForm(): LovelaceConfigForm {
     return {
       schema: [
-        titleFields(),
-        fieldRow(iconField(), numberField('reserve', 0, 100, 1)),
-        headFields({ badge: true }),
-        entityField(['select', 'input_select'], 'mode', false),
-        readingFields(),
-        ...colourFields(),
-        numberFields({ units: LADDERS.power }),
+        fieldRow(textField('title'), iconField()),
+        headSection(headFields({ badge: true }), textField('subtitle')),
+        showsSection(
+          numberField('reserve', 0, 100, 1),
+          entityField(['select', 'input_select'], 'mode', false),
+          numberFields({ units: LADDERS.power }),
+        ),
+        appearanceSection(...colourFields(), readingFields()),
         actionFields({ icon: true }),
       ],
       ...editorLabels(s, { reserve: 'editor_reserve', mode: 'editor_mode' }),

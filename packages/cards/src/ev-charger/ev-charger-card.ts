@@ -31,12 +31,14 @@ import { configKeys } from '../shared/config.js';
 import { muted } from '../shared/head-lines.js';
 import {
   actionFields,
+  appearanceSection,
   boolField,
   colourFields,
   editorLabels,
   entityField,
   fieldRow,
   hasLadder,
+  headSection,
   iconField,
   nameField,
   NUMBER_DEFAULTS,
@@ -45,6 +47,7 @@ import {
   onlyWhen,
   READING_BASE,
   readingFields,
+  showsSection,
   textField,
   unitChoicesOf,
 } from '../shared/form.js';
@@ -138,21 +141,31 @@ export class FluvyEvChargerCard extends Card<EvChargerCardConfig> {
     return {
       schema: [
         entityField(['sensor']),
-        fieldRow(nameField(), textField('subtitle')),
-        iconField(),
-        headFields({ badge: true }),
         boolField('invert'),
-        fieldRow(entityField(['sensor'], 'level', false), textField('target')),
-        // the car's charge is the card's one reading on a ruler: how it is drawn is a choice only where it is read
-        onlyWhen(({ level }) => Boolean(level), readingFields()),
-        fieldRow(textField('ready_by'), entityField(['sensor', 'binary_sensor'], 'status', false)),
-        fieldRow(
-          entityField(['sensor'], 'session_energy', false),
-          entityField(['sensor'], 'solar_share', false),
+        fieldRow(nameField(), iconField()),
+        // the line under its name: its own words, or the car's name after its status
+        headSection(
+          headFields({ badge: true }),
+          fieldRow(textField('subtitle'), textField('vehicle')),
         ),
-        fieldRow(textField('vehicle'), entityField(['select', 'input_select'], 'mode', false)),
-        ...colourFields(),
-        numberFields({ when: hasLadder }),
+        showsSection(
+          fieldRow(
+            entityField(['sensor'], 'level', false),
+            entityField(['sensor', 'binary_sensor'], 'status', false),
+          ),
+          fieldRow(textField('target'), textField('ready_by')),
+          fieldRow(
+            entityField(['sensor'], 'session_energy', false),
+            entityField(['sensor'], 'solar_share', false),
+          ),
+          entityField(['select', 'input_select'], 'mode', false),
+          numberFields({ when: hasLadder }),
+        ),
+        appearanceSection(
+          ...colourFields(),
+          // the car's charge is the card's one reading on a ruler: how it is drawn is a choice only where it is read
+          onlyWhen(({ level }) => Boolean(level), readingFields()),
+        ),
         actionFields({ icon: true }),
       ],
       ...editorLabels(s, {

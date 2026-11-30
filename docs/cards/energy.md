@@ -48,26 +48,18 @@ type: custom:fluvy-energy-card
 entity: sensor.ef_house_power
 invert: false
 name: Energy
-# subtitle:
 # icon:
+variant: full
 show_icon: auto
 name_lines: 1
-# tone:
-# color:
-# card_color:
-# card_opacity: 100
-# card_border: true
-# stretch: false
-# exact_colors: false
-# unavailable: dashed
-variant: full
-# hours: 12
+# subtitle:
 # collection_key:
+# hours: 12
 show_soc: true
 show_house: true
 stack: true
-cost_entity: sensor.ef_cost_now
 show_cost: true
+cost_entity: sensor.ef_cost_now
 legend:
   - entity: sensor.ef_grid_today
     name: Grid
@@ -75,6 +67,8 @@ legend:
     name: Solar
   - entity: sensor.ef_peak_today
     name: Peak
+# unit: auto
+# decimals: auto
 # chart: classic
 # points: auto
 # curve: smooth
@@ -84,8 +78,14 @@ legend:
 show_grid: auto
 show_axis: true
 # animate: true
-# unit: auto
-# decimals: auto
+# tone:
+# color:
+# card_color:
+# card_opacity: 100
+# card_border: true
+# stretch: false
+# exact_colors: false
+# unavailable: dashed
 # tap_action:
 #   action: more-info
 # hold_action:
@@ -107,19 +107,21 @@ show_axis: true
 | `entity` | **required** | The power sensor the card shows and charts. A `sensor`. |
 | `invert` | `false` | Reads the sensor the other way round, for a meter that counts going out as positive. |
 | `name` |  | The name the card shows, in place of the entity’s own. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `full` | The card’s layout. `full` · `compact` · `sources` (By source) · `overview` (Whole house). |
-| `hours` | `12` | How many hours of history the card draws, up to now. 1 to 168. |
+| [`legend`](#legend) |  | The rows of figures under the chart. A list: [its items](#legend). |
+| **Head** |  |  |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| **What it shows** |  |  |
 | `collection_key` | none | Makes the card follow an Energy date picker on the same dashboard. |
+| `hours` | `12` | How many hours of history the card draws, up to now. 1 to 168. |
 | `show_soc` | `true` | Draws the batteries’ state of charge as a dashed line. |
 | `show_house` | `true` | Draws the house’s use as a line over the sources. |
 | `stack` | `true` | Stacks the sources on top of each other. |
-| `cost_entity` |  | A price or cost sensor shown beside the main figure. A `sensor`. |
 | `show_cost` | `true` | Shows the cost sensor beside the main figure. |
+| `cost_entity` |  | A price or cost sensor shown beside the main figure. A `sensor`. |
 | `unit` | `auto` | The unit the figures are written in; automatic keeps the sensor’s. `auto` · `W` · `kW` · `MW` · `Wh` · `kWh` · `MWh` · `L` · `m³` · `gal` · `ft³`, or your own. |
 | `decimals` | `auto` | How many decimals the figures have; automatic decides by their size. `auto` · `0` · `1` · `2` · `3`. |
-| [`legend`](#legend) |  | The rows of figures under the chart. A list: [its items](#legend). |
 | **Chart** |  |  |
 | `chart` | `classic` | The chart’s style. `classic` · `soft` · `glow` · `minimal` · `step`. |
 | `points` | `auto` | How far apart the line’s points are drawn. `auto` · `5m` · `15m` · `30m` · `1h`. |
@@ -138,8 +140,10 @@ show_axis: true
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

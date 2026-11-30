@@ -31,15 +31,15 @@ The picture above, on the demo house: put your own entities in place of its.
 ```yaml
 type: custom:fluvy-batteries-card
 # title:
-# subtitle:
 # icon:
-reserve: 20
 show_icon: auto
 show_badge: true
 name_lines: 1
+# subtitle:
+reserve: 20
 # mode:
-reading_style: house
-reading_scale: true
+# unit: auto
+# decimals: auto
 # tone:
 # color:
 # card_color:
@@ -48,8 +48,8 @@ reading_scale: true
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
-# unit: auto
-# decimals: auto
+reading_style: house
+reading_scale: true
 # tap_action:
 #   action: more-info
 # hold_action:
@@ -78,24 +78,29 @@ batteries:
 | Option | Default | What it does |
 | --- | --- | --- |
 | `title` |  | The title at the top of the card. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
+| [`batteries`](#batteries) |  | The batteries, each with its sensors; left out, the Energy dashboard’s. A list: [its items](#batteries). |
+| **Head** |  |  |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| **What it shows** |  |  |
 | `reserve` |  | The charge kept back, in percent: where "empty in" counts down to. 0 to 100. |
 | `mode` |  | A select entity of the batteries’ mode, shown as tiles to choose from. A `select` or `input_select`. |
-| `reading_style` | `house` | Draws the reading as a needle on the ruler or as a thin bar, the card as tall either way; left out, as set for every reading. `house` · `needle` · `bar`. |
-| `reading_scale` | `true` | Writes the scale’s figures under the reading; left out, it does. |
 | `unit` | `auto` | The unit the figures are written in; automatic keeps the sensor’s. `auto` · `W` · `kW` · `MW`, or your own. |
 | `decimals` | `auto` | How many decimals the figures have; automatic decides by their size. `auto` · `0` · `1` · `2` · `3`. |
-| [`batteries`](#batteries) |  | The batteries, each with its sensors; left out, the Energy dashboard’s. A list: [its items](#batteries). |
+| **Appearance** |  |  |
+| `reading_style` | `house` | Draws the reading as a needle on the ruler or as a thin bar, the card as tall either way; left out, as set for every reading. `house` · `needle` · `bar`. |
+| `reading_scale` | `true` | Writes the scale’s figures under the reading; left out, it does. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `show_badge` | `true` | Shows the badge at the end of the head, such as the card’s state or a count. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

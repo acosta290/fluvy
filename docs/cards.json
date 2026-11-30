@@ -28024,16 +28024,23 @@
           "type": "name"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "type": "text"
-        },
-        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
           "type": "icon"
+        },
+        {
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "full",
+          "values": {
+            "full": "Full",
+            "compact": "Compact",
+            "sources": "By source",
+            "overview": "Whole house"
+          }
         },
         {
           "key": "show_icon",
@@ -28060,119 +28067,10 @@
           }
         },
         {
-          "key": "tone",
-          "label": "Tone",
-          "does": "The card’s colour from the palette’s tones; left out, the tone of what it shows.",
-          "type": "choice",
-          "default_in_words": "the card’s own",
-          "values": {
-            "accent": "Accent",
-            "light": "Light",
-            "heat": "Heat",
-            "cool": "Cool",
-            "dry": "Dry",
-            "fan": "Fan",
-            "water": "Water",
-            "solar": "Solar",
-            "grid": "Grid",
-            "media": "Media",
-            "presence": "Presence",
-            "armed": "Armed",
-            "battery": "Battery",
-            "house": "House",
-            "gas": "Gas",
-            "vehicle": "Car",
-            "neutral": "Neutral",
-            "ok": "Good",
-            "warning": "Warning",
-            "danger": "Danger"
-          }
-        },
-        {
-          "key": "color",
-          "label": "Colour",
-          "does": "The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows.",
-          "type": "colour"
-        },
-        {
-          "key": "card_color",
-          "label": "Card colour",
-          "does": "Paints the card’s surface in a colour of your own.",
-          "type": "colour"
-        },
-        {
-          "key": "card_opacity",
-          "label": "Card opacity",
-          "does": "How solid the card’s surface is, in percent: under 100 the view’s background shows through. Left out, the house’s.",
-          "helper": "Untouched: every card’s, from Fluvy’s settings",
-          "type": "number",
-          "default": 100,
-          "range": "0 % to 100 %, in steps of 5"
-        },
-        {
-          "key": "card_border",
-          "label": "Card border",
-          "does": "Whether the card draws its hairline border. Left out, the house’s.",
-          "helper": "Untouched: every card’s, from Fluvy’s settings",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "card_blur",
-          "label": "Blur what shows through",
-          "does": "Whether what shows through a see-through card is blurred. Left out, the house’s, and none at 0 %.",
-          "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "stretch",
-          "label": "As tall as its row",
-          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
-          "helper": "Untouched: every card’s, from Fluvy’s settings",
-          "type": "boolean",
-          "default": false
-        },
-        {
-          "key": "exact_colors",
-          "label": "Exact colours",
-          "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
-          "helper": "Names as Home Assistant draws them, a hex as typed. Untouched: every card’s, from Fluvy’s settings",
-          "type": "boolean",
-          "default": false
-        },
-        {
-          "key": "unavailable",
-          "label": "When unavailable",
-          "does": "How the card looks while its entity is unavailable: dashed, or quiet as when it is off. Left out, the house’s.",
-          "helper": "Untouched: every card’s, from Fluvy’s settings",
-          "type": "choice",
-          "default": "dashed",
-          "values": {
-            "dashed": "Dashed",
-            "quiet": "As when off"
-          }
-        },
-        {
-          "key": "variant",
-          "label": "Style",
-          "does": "The card’s layout.",
-          "type": "choice",
-          "default": "full",
-          "values": {
-            "full": "Full",
-            "compact": "Compact",
-            "sources": "By source",
-            "overview": "Whole house"
-          }
-        },
-        {
-          "key": "hours",
-          "label": "Hours of history",
-          "does": "How many hours of history the card draws, up to now.",
-          "type": "number",
-          "default": 12,
-          "range": "1 to 168"
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
         },
         {
           "key": "collection_key",
@@ -28181,6 +28079,14 @@
           "helper": "The key of an Energy date picker on this dashboard (Fluvy’s Energy period card or Home Assistant’s)",
           "type": "choice or text",
           "default": ""
+        },
+        {
+          "key": "hours",
+          "label": "Hours of history",
+          "does": "How many hours of history the card draws, up to now.",
+          "type": "number",
+          "default": 12,
+          "range": "1 to 168"
         },
         {
           "key": "show_soc",
@@ -28204,17 +28110,51 @@
           "default": true
         },
         {
+          "key": "show_cost",
+          "label": "Show the cost",
+          "does": "Shows the cost sensor beside the main figure.",
+          "type": "boolean",
+          "default": true
+        },
+        {
           "key": "cost_entity",
           "label": "Cost",
           "does": "A price or cost sensor shown beside the main figure.",
           "type": "entity (sensor)"
         },
         {
-          "key": "show_cost",
-          "label": "Show the cost",
-          "does": "Shows the cost sensor beside the main figure.",
-          "type": "boolean",
-          "default": true
+          "key": "unit",
+          "label": "Unit",
+          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
+          "type": "choice or text",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "W": "W",
+            "kW": "kW",
+            "MW": "MW",
+            "Wh": "Wh",
+            "kWh": "kWh",
+            "MWh": "MWh",
+            "L": "L",
+            "m³": "m³",
+            "gal": "gal",
+            "ft³": "ft³"
+          }
+        },
+        {
+          "key": "decimals",
+          "label": "Decimals",
+          "does": "How many decimals the figures have; automatic decides by their size.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "0": "0",
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "auto": "Automatic"
+          }
         },
         {
           "key": "chart",
@@ -28342,37 +28282,97 @@
           "default": true
         },
         {
-          "key": "unit",
-          "label": "Unit",
-          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
-          "type": "choice or text",
-          "default": "auto",
+          "key": "tone",
+          "label": "Tone",
+          "does": "The card’s colour from the palette’s tones; left out, the tone of what it shows.",
+          "type": "choice",
+          "default_in_words": "the card’s own",
           "values": {
-            "auto": "Automatic",
-            "W": "W",
-            "kW": "kW",
-            "MW": "MW",
-            "Wh": "Wh",
-            "kWh": "kWh",
-            "MWh": "MWh",
-            "L": "L",
-            "m³": "m³",
-            "gal": "gal",
-            "ft³": "ft³"
+            "accent": "Accent",
+            "light": "Light",
+            "heat": "Heat",
+            "cool": "Cool",
+            "dry": "Dry",
+            "fan": "Fan",
+            "water": "Water",
+            "solar": "Solar",
+            "grid": "Grid",
+            "media": "Media",
+            "presence": "Presence",
+            "armed": "Armed",
+            "battery": "Battery",
+            "house": "House",
+            "gas": "Gas",
+            "vehicle": "Car",
+            "neutral": "Neutral",
+            "ok": "Good",
+            "warning": "Warning",
+            "danger": "Danger"
           }
         },
         {
-          "key": "decimals",
-          "label": "Decimals",
-          "does": "How many decimals the figures have; automatic decides by their size.",
+          "key": "color",
+          "label": "Colour",
+          "does": "The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows.",
+          "type": "colour"
+        },
+        {
+          "key": "card_color",
+          "label": "Card colour",
+          "does": "Paints the card’s surface in a colour of your own.",
+          "type": "colour"
+        },
+        {
+          "key": "card_opacity",
+          "label": "Card opacity",
+          "does": "How solid the card’s surface is, in percent: under 100 the view’s background shows through. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "number",
+          "default": 100,
+          "range": "0 % to 100 %, in steps of 5"
+        },
+        {
+          "key": "card_border",
+          "label": "Card border",
+          "does": "Whether the card draws its hairline border. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "card_blur",
+          "label": "Blur what shows through",
+          "does": "Whether what shows through a see-through card is blurred. Left out, the house’s, and none at 0 %.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings; none at 0 %",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "stretch",
+          "label": "As tall as its row",
+          "does": "Makes the card as tall as its row in a section, so the cards beside each other end level. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "exact_colors",
+          "label": "Exact colours",
+          "does": "Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s.",
+          "helper": "Names as Home Assistant draws them, a hex as typed. Untouched: every card’s, from Fluvy’s settings",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "unavailable",
+          "label": "When unavailable",
+          "does": "How the card looks while its entity is unavailable: dashed, or quiet as when it is off. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
           "type": "choice",
-          "default": "auto",
+          "default": "dashed",
           "values": {
-            "0": "0",
-            "1": "1",
-            "2": "2",
-            "3": "3",
-            "auto": "Automatic"
+            "dashed": "Dashed",
+            "quiet": "As when off"
           }
         },
         {
@@ -30079,23 +30079,10 @@
           "type": "text"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "type": "text"
-        },
-        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
           "type": "icon"
-        },
-        {
-          "key": "reserve",
-          "label": "Reserve (%): where “empty in” stops",
-          "does": "The charge kept back, in percent: where \"empty in\" counts down to.",
-          "type": "number",
-          "range": "0 to 100"
         },
         {
           "key": "show_icon",
@@ -30129,30 +30116,50 @@
           }
         },
         {
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
+        },
+        {
+          "key": "reserve",
+          "label": "Reserve (%): where “empty in” stops",
+          "does": "The charge kept back, in percent: where \"empty in\" counts down to.",
+          "type": "number",
+          "range": "0 to 100"
+        },
+        {
           "key": "mode",
           "label": "Mode (a select entity)",
           "does": "A select entity of the batteries’ mode, shown as tiles to choose from.",
           "type": "entity (select, input_select)"
         },
         {
-          "key": "reading_style",
-          "label": "Reading style",
-          "does": "Draws the reading as a needle on the ruler or as a thin bar, the card as tall either way; left out, as set for every reading.",
-          "helper": "Untouched: every reading’s, from Fluvy’s settings",
-          "type": "choice",
-          "default": "house",
+          "key": "unit",
+          "label": "Unit",
+          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
+          "type": "choice or text",
+          "default": "auto",
           "values": {
-            "house": "House (Needle)",
-            "needle": "Needle",
-            "bar": "Bar"
+            "auto": "Automatic",
+            "W": "W",
+            "kW": "kW",
+            "MW": "MW"
           }
         },
         {
-          "key": "reading_scale",
-          "label": "Show the scale",
-          "does": "Writes the scale’s figures under the reading; left out, it does.",
-          "type": "boolean",
-          "default": true
+          "key": "decimals",
+          "label": "Decimals",
+          "does": "How many decimals the figures have; automatic decides by their size.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "0": "0",
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "auto": "Automatic"
+          }
         },
         {
           "key": "tone",
@@ -30249,31 +30256,24 @@
           }
         },
         {
-          "key": "unit",
-          "label": "Unit",
-          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
-          "type": "choice or text",
-          "default": "auto",
+          "key": "reading_style",
+          "label": "Reading style",
+          "does": "Draws the reading as a needle on the ruler or as a thin bar, the card as tall either way; left out, as set for every reading.",
+          "helper": "Untouched: every reading’s, from Fluvy’s settings",
+          "type": "choice",
+          "default": "house",
           "values": {
-            "auto": "Automatic",
-            "W": "W",
-            "kW": "kW",
-            "MW": "MW"
+            "house": "House (Needle)",
+            "needle": "Needle",
+            "bar": "Bar"
           }
         },
         {
-          "key": "decimals",
-          "label": "Decimals",
-          "does": "How many decimals the figures have; automatic decides by their size.",
-          "type": "choice",
-          "default": "auto",
-          "values": {
-            "0": "0",
-            "1": "1",
-            "2": "2",
-            "3": "3",
-            "auto": "Automatic"
-          }
+          "key": "reading_scale",
+          "label": "Show the scale",
+          "does": "Writes the scale’s figures under the reading; left out, it does.",
+          "type": "boolean",
+          "default": true
         },
         {
           "key": "tap_action",
@@ -30441,16 +30441,17 @@
           "required": true
         },
         {
+          "key": "invert",
+          "label": "The sensor counts charging as negative",
+          "does": "Reads the charger’s sensor the other way round, for one that counts charging as negative.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "name",
           "label": "Name",
           "does": "The name the card shows, in place of the entity’s own.",
           "type": "name"
-        },
-        {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "type": "text"
         },
         {
           "key": "icon",
@@ -30490,11 +30491,16 @@
           }
         },
         {
-          "key": "invert",
-          "label": "The sensor counts charging as negative",
-          "does": "Reads the charger’s sensor the other way round, for one that counts charging as negative.",
-          "type": "boolean",
-          "default": false
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
+        },
+        {
+          "key": "vehicle",
+          "label": "The car’s name",
+          "does": "The car’s name, said after the status.",
+          "type": "text"
         },
         {
           "key": "level",
@@ -30503,42 +30509,22 @@
           "type": "entity (sensor)"
         },
         {
+          "key": "status",
+          "label": "Status (charging, connected)",
+          "does": "A sensor that says whether the car is charging or connected.",
+          "type": "entity (sensor, binary_sensor)"
+        },
+        {
           "key": "target",
           "label": "Target: a % or an entity",
           "does": "Where the charge should stop: a percentage, or an entity that holds one.",
           "type": "text"
         },
         {
-          "key": "reading_style",
-          "label": "Reading style",
-          "does": "Draws the reading as a needle on the ruler or as a thin bar, the card as tall either way; left out, as set for every reading.",
-          "helper": "Untouched: every reading’s, from Fluvy’s settings",
-          "type": "choice",
-          "default": "house",
-          "values": {
-            "house": "House (Needle)",
-            "needle": "Needle",
-            "bar": "Bar"
-          }
-        },
-        {
-          "key": "reading_scale",
-          "label": "Show the scale",
-          "does": "Writes the scale’s figures under the reading; left out, it does.",
-          "type": "boolean",
-          "default": true
-        },
-        {
           "key": "ready_by",
           "label": "Ready by: a time (07:00) or an entity",
           "does": "When the car should be charged: a time, or an entity that holds one.",
           "type": "text"
-        },
-        {
-          "key": "status",
-          "label": "Status (charging, connected)",
-          "does": "A sensor that says whether the car is charging or connected.",
-          "type": "entity (sensor, binary_sensor)"
         },
         {
           "key": "session_energy",
@@ -30553,16 +30539,44 @@
           "type": "entity (sensor)"
         },
         {
-          "key": "vehicle",
-          "label": "The car’s name",
-          "does": "The car’s name, said after the status.",
-          "type": "text"
-        },
-        {
           "key": "mode",
           "label": "Mode (a select entity)",
           "does": "A select entity of the charging mode, shown as tiles to choose from.",
           "type": "entity (select, input_select)"
+        },
+        {
+          "key": "unit",
+          "label": "Unit",
+          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
+          "type": "choice or text",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "W": "W",
+            "kW": "kW",
+            "MW": "MW",
+            "Wh": "Wh",
+            "kWh": "kWh",
+            "MWh": "MWh",
+            "L": "L",
+            "m³": "m³",
+            "gal": "gal",
+            "ft³": "ft³"
+          }
+        },
+        {
+          "key": "decimals",
+          "label": "Decimals",
+          "does": "How many decimals the figures have; automatic decides by their size.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "0": "0",
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "auto": "Automatic"
+          }
         },
         {
           "key": "tone",
@@ -30659,38 +30673,24 @@
           }
         },
         {
-          "key": "unit",
-          "label": "Unit",
-          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
-          "type": "choice or text",
-          "default": "auto",
+          "key": "reading_style",
+          "label": "Reading style",
+          "does": "Draws the reading as a needle on the ruler or as a thin bar, the card as tall either way; left out, as set for every reading.",
+          "helper": "Untouched: every reading’s, from Fluvy’s settings",
+          "type": "choice",
+          "default": "house",
           "values": {
-            "auto": "Automatic",
-            "W": "W",
-            "kW": "kW",
-            "MW": "MW",
-            "Wh": "Wh",
-            "kWh": "kWh",
-            "MWh": "MWh",
-            "L": "L",
-            "m³": "m³",
-            "gal": "gal",
-            "ft³": "ft³"
+            "house": "House (Needle)",
+            "needle": "Needle",
+            "bar": "Bar"
           }
         },
         {
-          "key": "decimals",
-          "label": "Decimals",
-          "does": "How many decimals the figures have; automatic decides by their size.",
-          "type": "choice",
-          "default": "auto",
-          "values": {
-            "0": "0",
-            "1": "1",
-            "2": "2",
-            "3": "3",
-            "auto": "Automatic"
-          }
+          "key": "reading_scale",
+          "label": "Show the scale",
+          "does": "Writes the scale’s figures under the reading; left out, it does.",
+          "type": "boolean",
+          "default": true
         },
         {
           "key": "tap_action",
@@ -33489,16 +33489,48 @@
           "type": "name"
         },
         {
-          "key": "subtitle",
-          "label": "Subtitle",
-          "does": "The line under the title: your own words, an entity’s state or a template.",
-          "type": "text"
-        },
-        {
           "key": "icon",
           "label": "Icon",
           "does": "The card’s icon, in place of the entity’s own.",
           "type": "icon"
+        },
+        {
+          "key": "variant",
+          "label": "Style",
+          "does": "The card’s layout.",
+          "type": "choice",
+          "default": "full",
+          "values": {
+            "full": "Full",
+            "compact": "Compact"
+          }
+        },
+        {
+          "key": "day",
+          "label": "What it shows",
+          "does": "The day the card shows: today’s production, tomorrow’s forecast, or the days ahead.",
+          "type": "choice",
+          "default": "today",
+          "values": {
+            "today": "Today",
+            "tomorrow": "Tomorrow",
+            "ahead": "Days ahead"
+          }
+        },
+        {
+          "key": "days",
+          "label": "Days ahead",
+          "does": "How many days ahead the forecast shows.",
+          "type": "number",
+          "range": "2 to 14"
+        },
+        {
+          "key": "collection_key",
+          "label": "Follow a date picker",
+          "does": "Makes the card follow an Energy date picker on the same dashboard.",
+          "helper": "The key of an Energy date picker on this dashboard (Fluvy’s Energy period card or Home Assistant’s)",
+          "type": "choice or text",
+          "default": ""
         },
         {
           "key": "show_icon",
@@ -33530,6 +33562,123 @@
             "1": "1",
             "2": "2"
           }
+        },
+        {
+          "key": "subtitle",
+          "label": "Subtitle",
+          "does": "The line under the title: your own words, an entity’s state or a template.",
+          "type": "text"
+        },
+        {
+          "key": "badge",
+          "label": "Badge",
+          "does": "What the head’s badge compares with the forecast: the day so far, or the hour under the pointer.",
+          "type": "choice",
+          "default": "day",
+          "values": {
+            "day": "The day so far",
+            "hour": "The hour under the pointer, else the day"
+          }
+        },
+        {
+          "key": "forecast_entity",
+          "label": "Forecast entity",
+          "does": "A sensor of today’s forecast: its state is the day’s total, its attributes may hold the hours.",
+          "type": "entity (sensor)"
+        },
+        {
+          "key": "peak_entity",
+          "label": "Peak power entity",
+          "does": "A sensor of today’s peak power; left out, the best hour stands in.",
+          "type": "entity (sensor)"
+        },
+        {
+          "key": "show_forecast",
+          "label": "Show the forecast",
+          "does": "Shows the forecast; hidden, the card is the weather now alone.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "show_peak",
+          "label": "Show the peak",
+          "does": "Shows the day’s peak and its hour.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "unit",
+          "label": "Unit",
+          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
+          "type": "choice or text",
+          "default": "auto",
+          "values": {
+            "auto": "Automatic",
+            "W": "W",
+            "kW": "kW",
+            "MW": "MW",
+            "Wh": "Wh",
+            "kWh": "kWh",
+            "MWh": "MWh",
+            "L": "L",
+            "m³": "m³",
+            "gal": "gal",
+            "ft³": "ft³"
+          }
+        },
+        {
+          "key": "decimals",
+          "label": "Decimals",
+          "does": "How many decimals the figures have; automatic decides by their size.",
+          "type": "choice",
+          "default": "auto",
+          "values": {
+            "0": "0",
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "auto": "Automatic"
+          }
+        },
+        {
+          "key": "chart",
+          "label": "Chart",
+          "does": "The bars’ style.",
+          "type": "choice",
+          "default": "classic",
+          "values": {
+            "classic": "Classic",
+            "soft": "Soft",
+            "columns": "Columns"
+          }
+        },
+        {
+          "key": "show_now",
+          "label": "Mark now",
+          "does": "Marks the present moment on the chart.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "highlight",
+          "label": "Highlight",
+          "does": "Marks out readings on the chart: the lowest, the highest, both, or the current one.",
+          "type": "choice",
+          "default": "none",
+          "values": {
+            "none": "None",
+            "min": "The lowest reading",
+            "max": "The highest reading",
+            "both": "Lowest and highest",
+            "current": "The current one"
+          }
+        },
+        {
+          "key": "animate",
+          "label": "Animate",
+          "does": "Lets the chart or the gauge move as it draws; off, it shows its resting frame at once.",
+          "type": "boolean",
+          "default": true
         },
         {
           "key": "tone",
@@ -33623,155 +33772,6 @@
           "values": {
             "dashed": "Dashed",
             "quiet": "As when off"
-          }
-        },
-        {
-          "key": "day",
-          "label": "What it shows",
-          "does": "The day the card shows: today’s production, tomorrow’s forecast, or the days ahead.",
-          "type": "choice",
-          "default": "today",
-          "values": {
-            "today": "Today",
-            "tomorrow": "Tomorrow",
-            "ahead": "Days ahead"
-          }
-        },
-        {
-          "key": "days",
-          "label": "Days ahead",
-          "does": "How many days ahead the forecast shows.",
-          "type": "number",
-          "range": "2 to 14"
-        },
-        {
-          "key": "forecast_entity",
-          "label": "Forecast entity",
-          "does": "A sensor of today’s forecast: its state is the day’s total, its attributes may hold the hours.",
-          "type": "entity (sensor)"
-        },
-        {
-          "key": "peak_entity",
-          "label": "Peak power entity",
-          "does": "A sensor of today’s peak power; left out, the best hour stands in.",
-          "type": "entity (sensor)"
-        },
-        {
-          "key": "show_forecast",
-          "label": "Show the forecast",
-          "does": "Shows the forecast; hidden, the card is the weather now alone.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "show_peak",
-          "label": "Show the peak",
-          "does": "Shows the day’s peak and its hour.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "badge",
-          "label": "Badge",
-          "does": "What the head’s badge compares with the forecast: the day so far, or the hour under the pointer.",
-          "type": "choice",
-          "default": "day",
-          "values": {
-            "day": "The day so far",
-            "hour": "The hour under the pointer, else the day"
-          }
-        },
-        {
-          "key": "variant",
-          "label": "Style",
-          "does": "The card’s layout.",
-          "type": "choice",
-          "default": "full",
-          "values": {
-            "full": "Full",
-            "compact": "Compact"
-          }
-        },
-        {
-          "key": "collection_key",
-          "label": "Follow a date picker",
-          "does": "Makes the card follow an Energy date picker on the same dashboard.",
-          "helper": "The key of an Energy date picker on this dashboard (Fluvy’s Energy period card or Home Assistant’s)",
-          "type": "choice or text",
-          "default": ""
-        },
-        {
-          "key": "chart",
-          "label": "Chart",
-          "does": "The bars’ style.",
-          "type": "choice",
-          "default": "classic",
-          "values": {
-            "classic": "Classic",
-            "soft": "Soft",
-            "columns": "Columns"
-          }
-        },
-        {
-          "key": "show_now",
-          "label": "Mark now",
-          "does": "Marks the present moment on the chart.",
-          "type": "boolean",
-          "default": false
-        },
-        {
-          "key": "highlight",
-          "label": "Highlight",
-          "does": "Marks out readings on the chart: the lowest, the highest, both, or the current one.",
-          "type": "choice",
-          "default": "none",
-          "values": {
-            "none": "None",
-            "min": "The lowest reading",
-            "max": "The highest reading",
-            "both": "Lowest and highest",
-            "current": "The current one"
-          }
-        },
-        {
-          "key": "animate",
-          "label": "Animate",
-          "does": "Lets the chart or the gauge move as it draws; off, it shows its resting frame at once.",
-          "type": "boolean",
-          "default": true
-        },
-        {
-          "key": "unit",
-          "label": "Unit",
-          "does": "The unit the figures are written in; automatic keeps the sensor’s.",
-          "type": "choice or text",
-          "default": "auto",
-          "values": {
-            "auto": "Automatic",
-            "W": "W",
-            "kW": "kW",
-            "MW": "MW",
-            "Wh": "Wh",
-            "kWh": "kWh",
-            "MWh": "MWh",
-            "L": "L",
-            "m³": "m³",
-            "gal": "gal",
-            "ft³": "ft³"
-          }
-        },
-        {
-          "key": "decimals",
-          "label": "Decimals",
-          "does": "How many decimals the figures have; automatic decides by their size.",
-          "type": "choice",
-          "default": "auto",
-          "values": {
-            "0": "0",
-            "1": "1",
-            "2": "2",
-            "3": "3",
-            "auto": "Automatic"
           }
         },
         {

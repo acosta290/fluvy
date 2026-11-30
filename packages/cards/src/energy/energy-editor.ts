@@ -5,6 +5,7 @@ import type { ChartCaps } from '../shared/chart-config.js';
 import { configKeys } from '../shared/config.js';
 import {
   actionFields,
+  appearanceSection,
   boolField,
   choiceField,
   colourFields,
@@ -14,6 +15,7 @@ import {
   entityField,
   fieldRow,
   hasLadder,
+  headSection,
   iconField,
   nameField,
   NUMBER_DEFAULTS,
@@ -22,6 +24,7 @@ import {
   onlyWhen,
   selectField,
   headFields,
+  showsSection,
   textField,
   unitChoicesOf,
 } from '../shared/form.js';
@@ -136,26 +139,28 @@ export function getConfigForm(): LovelaceConfigForm {
     schema: [
       entityField(['sensor']),
       boolField('invert'),
-      fieldRow(nameField(), textField('subtitle')),
-      iconField(),
-      headFields(),
-      ...colourFields(),
-      // a date picker's range stands in for the window; a stacked chart draws today
-      fieldRow(
-        selectField('variant', ['full', 'compact', 'sources', 'overview']),
-        onlyWhen(
-          (data) => !following(data) && capsIn(data) === LINE_CAPS,
-          numberField('hours', 1, 168),
+      fieldRow(nameField(), iconField()),
+      selectField('variant', ['full', 'compact', 'sources', 'overview']),
+      headSection(headFields(), textField('subtitle')),
+      showsSection(
+        // a date picker's range stands in for the window; a stacked chart draws today
+        fieldRow(
+          collectionField(),
+          onlyWhen(
+            (data) => !following(data) && capsIn(data) === LINE_CAPS,
+            numberField('hours', 1, 168),
+          ),
         ),
+        fieldRow(boolField('show_soc'), boolField('show_house')),
+        // the sources stacked, and the cost beside the reading (its sensor under them)
+        fieldRow(boolField('stack'), boolField('show_cost')),
+        entityField(['sensor'], 'cost_entity', false),
+        entitiesField('legend', ['sensor']),
+        numberFields({ when: hasLadder }),
       ),
-      collectionField(),
-      fieldRow(boolField('show_soc'), boolField('show_house')),
-      boolField('stack'),
-      fieldRow(entityField(['sensor'], 'cost_entity', false), boolField('show_cost')),
-      entitiesField('legend', ['sensor']),
       // the line's styles, or a stacked chart's: what each variant draws
       chartSection([LINE_CAPS, STACK_CAPS], capsIn),
-      numberFields({ when: hasLadder }),
+      appearanceSection(...colourFields()),
       actionFields({ icon: true }),
     ],
     ...editorLabels(

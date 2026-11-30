@@ -30,23 +30,23 @@ The picture above, on the demo house: put your own entities in place of its.
 ```yaml
 type: custom:fluvy-ev-charger-card
 entity: sensor.st_wallbox
+invert: false
 # name:
-# subtitle:
 # icon:
 show_icon: auto
 show_badge: true
 name_lines: 1
-invert: false
+# subtitle:
+vehicle: Model 3
 level: sensor.st_car_level
-target: 80
-reading_style: house
-reading_scale: true
-ready_by: '07:00'
 status: sensor.st_wallbox_status
+target: 80
+ready_by: '07:00'
 session_energy: sensor.st_session
 solar_share: sensor.st_solar_share
-vehicle: Model 3
 mode: select.st_wallbox_mode
+# unit: auto
+# decimals: auto
 # tone:
 # color:
 # card_color:
@@ -55,8 +55,8 @@ mode: select.st_wallbox_mode
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
-# unit: auto
-# decimals: auto
+reading_style: house
+reading_scale: true
 # tap_action:
 #   action: more-info
 # hold_action:
@@ -76,31 +76,36 @@ mode: select.st_wallbox_mode
 | Option | Default | What it does |
 | --- | --- | --- |
 | `entity` | **required** | The charger’s power sensor, positive while it charges the car. A `sensor`. |
-| `name` |  | The name the card shows, in place of the entity’s own. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
-| `icon` |  | The card’s icon, in place of the entity’s own. |
 | `invert` | `false` | Reads the charger’s sensor the other way round, for one that counts charging as negative. |
+| `name` |  | The name the card shows, in place of the entity’s own. |
+| `icon` |  | The card’s icon, in place of the entity’s own. |
+| **Head** |  |  |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| `vehicle` |  | The car’s name, said after the status. |
+| **What it shows** |  |  |
 | `level` |  | A sensor of the car’s state of charge. A `sensor`. |
-| `target` |  | Where the charge should stop: a percentage, or an entity that holds one. |
-| `reading_style` | `house` | Draws the reading as a needle on the ruler or as a thin bar, the card as tall either way; left out, as set for every reading. `house` · `needle` · `bar`. |
-| `reading_scale` | `true` | Writes the scale’s figures under the reading; left out, it does. |
-| `ready_by` |  | When the car should be charged: a time, or an entity that holds one. |
 | `status` |  | A sensor that says whether the car is charging or connected. A `sensor` or `binary_sensor`. |
+| `target` |  | Where the charge should stop: a percentage, or an entity that holds one. |
+| `ready_by` |  | When the car should be charged: a time, or an entity that holds one. |
 | `session_energy` |  | A sensor of the energy this charging session has added. A `sensor`. |
 | `solar_share` |  | A sensor of how much of the charge comes from the sun, in percent. A `sensor`. |
-| `vehicle` |  | The car’s name, said after the status. |
 | `mode` |  | A select entity of the charging mode, shown as tiles to choose from. A `select` or `input_select`. |
 | `unit` | `auto` | The unit the figures are written in; automatic keeps the sensor’s. `auto` · `W` · `kW` · `MW` · `Wh` · `kWh` · `MWh` · `L` · `m³` · `gal` · `ft³`, or your own. |
 | `decimals` | `auto` | How many decimals the figures have; automatic decides by their size. `auto` · `0` · `1` · `2` · `3`. |
+| **Appearance** |  |  |
+| `reading_style` | `house` | Draws the reading as a needle on the ruler or as a thin bar, the card as tall either way; left out, as set for every reading. `house` · `needle` · `bar`. |
+| `reading_scale` | `true` | Writes the scale’s figures under the reading; left out, it does. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `show_badge` | `true` | Shows the badge at the end of the head, such as the card’s state or a count. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |

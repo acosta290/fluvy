@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { fitSet } from '../chart/engine/index.js';
 import type { HeadFit } from '../energy/head.js';
 import { familiesDefined } from '../index.js';
+import { shownFields } from '../shared/fixtures/editor.js';
 import { FluvyProductionCard, type ProductionCardConfig } from './production-card.js';
 
 // the energy family lands with the index: the card's tag is defined before a page needs it
@@ -572,7 +573,7 @@ describe('the production card’s editor, by the day it shows', () => {
       .flatMap((item) => (item.schema ? names(item.schema, data) : [item.name]));
 
   it('offers the day as a choice of three, and only the fields that act on it', () => {
-    const day = schema.find((item) => item.name === 'day');
+    const day = shownFields(schema).find((item) => item.name === 'day');
     expect(day?.selector).toEqual({
       select: {
         mode: 'dropdown',
@@ -620,7 +621,7 @@ describe('the production card’s editor, by the day it shows', () => {
     expect(offered({ show_forecast: false })).toBe(false);
     expect(offered({ day: 'tomorrow' })).toBe(false);
     expect(offered({ day: 'ahead' })).toBe(false);
-    expect(schema.find((item) => item.name === 'badge')?.selector).toEqual({
+    expect(shownFields(schema).find((item) => item.name === 'badge')?.selector).toEqual({
       select: {
         mode: 'dropdown',
         options: [

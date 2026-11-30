@@ -75,6 +75,7 @@ import { muted } from '../shared/head-lines.js';
 
 import {
   actionFields,
+  appearanceSection,
   boolField,
   choiceField,
   colourFields,
@@ -82,6 +83,7 @@ import {
   entityField,
   fieldRow,
   hasLadder,
+  headSection,
   iconField,
   nameField,
   NUMBER_DEFAULTS,
@@ -90,6 +92,7 @@ import {
   onlyWhen,
   selectField,
   headFields,
+  showsSection,
   textField,
   unitChoicesOf,
 } from '../shared/form.js';
@@ -476,40 +479,45 @@ export class FluvyProductionCard extends Card<ProductionCardConfig> {
     return {
       schema: [
         entityField(['sensor']),
-        fieldRow(nameField(), textField('subtitle')),
-        iconField(),
-        headFields({ badge: true }),
-        ...colourFields(),
-        choiceField('day', [
-          ['today', 'common.today'],
-          ['tomorrow', 'common.tomorrow'],
-          ['ahead', 'editor.days'],
-        ]),
-        onlyWhen(onDay('ahead'), numberField('days', 2, MAX_DAYS)),
-        // a forecast day reads no meter: its peak sensor, its forecast's switch and a date picker have nothing to do
+        fieldRow(nameField(), iconField()),
+        selectField('variant', ['full', 'compact']),
+        // the day it shows: today (a date picker to follow), tomorrow, or the days ahead (how many)
         fieldRow(
-          { name: 'forecast_entity', selector: { entity: { domain: ['sensor'] } } },
-          onlyWhen(onDay('today'), {
-            name: 'peak_entity',
-            selector: { entity: { domain: ['sensor'] } },
-          }),
-        ),
-        fieldRow(onlyWhen(onDay('today'), boolField('show_forecast')), boolField('show_peak')),
-        // the badge compares the day, or a held hour, with today's forecast: nothing to choose without one
-        onlyWhen(
-          (data) => onDay('today')(data) && data['show_forecast'] !== false,
-          choiceField('badge', [
-            ['day', 'production.badge_day'],
-            ['hour', 'production.badge_hour'],
+          choiceField('day', [
+            ['today', 'common.today'],
+            ['tomorrow', 'common.tomorrow'],
+            ['ahead', 'editor.days'],
           ]),
-        ),
-        fieldRow(
-          selectField('variant', ['full', 'compact']),
+          onlyWhen(onDay('ahead'), numberField('days', 2, MAX_DAYS)),
           onlyWhen(onDay('today'), collectionField()),
+        ),
+        headSection(
+          headFields({ badge: true }),
+          textField('subtitle'),
+          // the badge compares the day, or a held hour, with today's forecast: nothing to choose without one
+          onlyWhen(
+            (data) => onDay('today')(data) && data['show_forecast'] !== false,
+            choiceField('badge', [
+              ['day', 'production.badge_day'],
+              ['hour', 'production.badge_hour'],
+            ]),
+          ),
+        ),
+        // a forecast day reads no meter: its peak sensor and its forecast's switch have nothing to do
+        showsSection(
+          fieldRow(
+            { name: 'forecast_entity', selector: { entity: { domain: ['sensor'] } } },
+            onlyWhen(onDay('today'), {
+              name: 'peak_entity',
+              selector: { entity: { domain: ['sensor'] } },
+            }),
+          ),
+          fieldRow(onlyWhen(onDay('today'), boolField('show_forecast')), boolField('show_peak')),
+          numberFields({ when: hasLadder }),
         ),
         // the day's bars, the arrays' stacks, or a forecast day's
         chartSection([DAY_CAPS, ARRAYS_CAPS, FORECAST_CAPS], capsIn),
-        numberFields({ when: hasLadder }),
+        appearanceSection(...colourFields()),
         actionFields({ icon: true }),
       ],
       ...editorLabels(

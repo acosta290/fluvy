@@ -462,6 +462,10 @@ const SECTIONED = new Set([
   'fluvy-energy-score-card',
   'fluvy-energy-period-card',
   'fluvy-energy-usage-card',
+  'fluvy-energy-card',
+  'fluvy-production-card',
+  'fluvy-batteries-card',
+  'fluvy-ev-charger-card',
   // the cards of lists
   'fluvy-entities-card',
   'fluvy-actions-card',

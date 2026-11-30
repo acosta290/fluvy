@@ -36,11 +36,23 @@ The picture above, on the demo house: put your own entities in place of its.
 type: custom:fluvy-production-card
 entity: sensor.so_energy_today
 # name:
-# subtitle:
 # icon:
+variant: full
+day: today
+# collection_key:
 show_icon: auto
 show_badge: true
 name_lines: 1
+# subtitle:
+badge: day
+forecast_entity: sensor.so_forecast_today
+peak_entity: sensor.so_peak_today
+show_forecast: true
+show_peak: true
+# unit: auto
+# decimals: auto
+# chart: classic
+# animate: true
 # tone:
 # color:
 # card_color:
@@ -49,18 +61,6 @@ name_lines: 1
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
-day: today
-forecast_entity: sensor.so_forecast_today
-peak_entity: sensor.so_peak_today
-show_forecast: true
-show_peak: true
-badge: day
-variant: full
-# collection_key:
-# chart: classic
-# animate: true
-# unit: auto
-# decimals: auto
 # tap_action:
 #   action: more-info
 # hold_action:
@@ -82,20 +82,22 @@ variant: full
 | --- | --- | --- |
 | `entity` | **required** | A sensor of what the panels made today: its state is the day’s total so far. A `sensor`. |
 | `name` |  | The name the card shows, in place of the entity’s own. |
-| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
+| `variant` | `full` | The card’s layout. `full` · `compact`. |
 | `day` | `today` | The day the card shows: today’s production, tomorrow’s forecast, or the days ahead. `today` · `tomorrow` · `ahead` (Days ahead). |
 | `days` |  | How many days ahead the forecast shows. 2 to 14. |
+| `collection_key` | none | Makes the card follow an Energy date picker on the same dashboard. |
+| [`arrays`](#arrays) |  | The arrays, each its own power or energy sensor, drawn on the same bars. A list: [its items](#arrays). |
+| **Head** |  |  |
+| `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
+| `badge` | `day` | What the head’s badge compares with the forecast: the day so far, or the hour under the pointer. `day` (The day so far) · `hour` (The hour under the pointer, else the day). |
+| **What it shows** |  |  |
 | `forecast_entity` |  | A sensor of today’s forecast: its state is the day’s total, its attributes may hold the hours. A `sensor`. |
 | `peak_entity` |  | A sensor of today’s peak power; left out, the best hour stands in. A `sensor`. |
 | `show_forecast` | `true` | Shows the forecast; hidden, the card is the weather now alone. |
 | `show_peak` | `true` | Shows the day’s peak and its hour. |
-| `badge` | `day` | What the head’s badge compares with the forecast: the day so far, or the hour under the pointer. `day` (The day so far) · `hour` (The hour under the pointer, else the day). |
-| `variant` | `full` | The card’s layout. `full` · `compact`. |
-| `collection_key` | none | Makes the card follow an Energy date picker on the same dashboard. |
 | `unit` | `auto` | The unit the figures are written in; automatic keeps the sensor’s. `auto` · `W` · `kW` · `MW` · `Wh` · `kWh` · `MWh` · `L` · `m³` · `gal` · `ft³`, or your own. |
 | `decimals` | `auto` | How many decimals the figures have; automatic decides by their size. `auto` · `0` · `1` · `2` · `3`. |
-| [`arrays`](#arrays) |  | The arrays, each its own power or energy sensor, drawn on the same bars. A list: [its items](#arrays). |
 | **Chart** |  |  |
 | `chart` | `classic` | The bars’ style. `classic` · `soft` · `columns`. |
 | `show_now` | `false` | Marks the present moment on the chart. |
@@ -107,9 +109,11 @@ variant: full
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Head** |  |  |
 | `show_icon` | `auto` | Shows the icon, hides it, or lets the card decide. `auto` · `always` · `never`. |
 | `show_badge` | `true` | Shows the badge at the end of the head, such as the card’s state or a count. |
 | `name_lines` | `1` | Lets the name in the card’s head take two balanced lines where one would cut it; the head is a line taller whatever the name. 0 hides the name: the head keeps its circle and its line. `0` · `1` · `2`. |
+| **Appearance** |  |  |
 | `tone` | the card’s own | The card’s colour from the palette’s tones; left out, the tone of what it shows. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` |  | The card’s colour: its circle, its accents and its tints wear it. Left out, the colour of what it shows. |
 | `card_color` |  | Paints the card’s surface in a colour of your own. |
