@@ -5,6 +5,8 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.27.2] — 2026-11-30
+
 ### Visible on upgrade
 
 - A field in Home Assistant's forms and dialogs (a card's editor, a helper's form, Settings) is one box with no line
