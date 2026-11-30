@@ -185,10 +185,12 @@ const watchConfigs = (page) =>
   await settle(page, REST);
   check('Home turns to the first page', (await seen(chips)).at === 0);
 
-  // a trackpad's sideways wheel turns it (a page in Chromium; WebKit's wheel may carry it two): the chip follows
+  // a trackpad's sideways wheel turns it (a page in Chromium; WebKit's wheel may carry it two): the chip follows.
+  // A swipe past half the page: the row snaps to the nearest page, and of six steps of 40 a loaded machine may apply
+  // under 180 of the 360 (seen at 164 to 177), the row then rightly back on its first page
   const box = await chips.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + 130);
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 8; i++) {
     await page.mouse.wheel(40, 0);
     await page.waitForTimeout(16);
   }

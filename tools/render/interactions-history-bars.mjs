@@ -533,6 +533,13 @@ const chart = (c) =>
         ).length,
       id,
     );
+  // its first reads in (on a loaded machine they may come after 300 ms): asked, and nothing more asked a while
+  for (let last = -1, i = 0; i < 25; i++) {
+    const now = await asked('sensor.hb_live');
+    if (now > 0 && now === last) break;
+    last = now;
+    await page.waitForTimeout(200);
+  }
   await reset(page);
   const reading = await page.evaluate(() =>
     Number(window.fluvyMock.hass().states['sensor.hb_live'].state),

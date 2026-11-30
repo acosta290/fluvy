@@ -305,12 +305,13 @@ const configs = (page) => page.evaluate(() => window.__configs.length);
     JSON.stringify(now),
   );
 
-  // a trackpad's sideways wheel turns it a page
+  // a trackpad's sideways wheel turns it a page: a swipe past half the page, since the row snaps to the nearest and of
+  // six steps of 40 a loaded machine may apply under half (interactions-swipe-header.mjs)
   const energy = card(page, 'Energy');
   await energy.scrollIntoViewIfNeeded();
   const box = await energy.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + 120);
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 8; i++) {
     await page.mouse.wheel(40, 0);
     await page.waitForTimeout(16);
   }
