@@ -5,6 +5,11 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- A palm among the outdoors' icons, `fluvy:palm` (its fronds over a leaning trunk, a coconut): a yard where the
+  tree is a palm finds its own in the icon picker, under "palm", "beach", "tropical" or "coconut".
+
 ## [1.27.2] — 2026-11-30
 
 ### Visible on upgrade
