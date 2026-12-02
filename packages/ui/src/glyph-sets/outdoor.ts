@@ -1,5 +1,5 @@
 /*
- * The set's outdoors (1.23, #226): the garden, the pool, the post and the bins. No card draws them by itself: Home
+ * The set's outdoors (1.23, #226): the garden, the pool, the palm, the post and the bins. No card draws them by itself: Home
  * Assistant's icon picker and a card's `icon: fluvy:sprinkler` draw their outlines, the set's part `outdoor`
  * (`tools/icons`), fetched the first time one of them is asked for; a chunk that draws one adds the table
  * (`addGlyphs`). Same grid and hand as the set: 24 grid, 1.75 round stroke, ink 3..21 centred on (12, 12). The design
@@ -32,6 +32,8 @@ export const OUTDOOR_GLYPHS = {
     '<path d="M7 14.5h10l-1.25 6.5h-7.5Z"/><path d="M12 14.5V9.5"/><path d="M12 11.5C9 11.5 7 9.5 6.5 6.5c3 0 5 2 5.5 5Z"/><path d="M12 9.5c0-3 2-5.5 5.5-6-.5 3.5-2.5 5.5-5.5 6Z"/>',
   /** a tree: its crown, its trunk and two branches */
   tree: '<path d="M8.5 15.5A4.5 4.5 0 0 1 6.6 7a5.5 5.5 0 0 1 10.8 0 4.5 4.5 0 0 1-1.9 8.5Z"/><path d="M12 11v10"/><path d="M12 14l2.5-2.5"/><path d="M12 16.5 9.5 14"/>',
+  /** a palm: its fronds over a leaning trunk, a coconut */
+  palm: `<path d="M12 7c1.75 4.25 2.25 9.5 1.5 14"/><path d="M12 7C10 4.25 6.5 3.5 3.75 5"/><path d="M12 7c2-2.75 5.5-3.5 8.25-2"/><path d="M12 7c-2.75 0-5 1.75-5.75 4.75"/><path d="M12 7c2.75 0 5 1.75 5.75 4.75"/>${dot(10.5, 9.75)}`,
   /** a barbecue: its kettle on three legs, smoke over the grill */
   bbq: '<path d="M3.5 10.5h17"/><path d="M4.5 10.5a7.5 7.5 0 0 0 15 0"/><path d="M8 17 6.5 21"/><path d="M16 17l1.5 4"/><path d="M9 3.5c-.8.9-.8 1.6 0 2.5"/><path d="M12 3c-.8.9-.8 1.6 0 2.5"/><path d="M15 3.5c-.8.9-.8 1.6 0 2.5"/>',
   /** an outdoor light: a lantern on its wall bracket */

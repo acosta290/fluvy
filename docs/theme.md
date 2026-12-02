@@ -261,7 +261,7 @@ asked for (1.23, #226):
 | Devices | `router`, `ethernet`, `bluetooth`, `phone`, `tablet`, `laptop`, `desktop`, `watch`, `speaker-smart`, `remote`, `game-controller`, `server`, `printer` |
 | Climate and air | `radiator`, `boiler`, `aircon`, `dehumidifier`, `purifier`, `ceiling-fan`, `co2`, `air-quality`, `particles`, `voc`, `pressure`, `uv`, `rain-gauge`, `thermo-high`, `thermo-low`, `humid-high`, `humid-low` |
 | Water and safety | `tank`, `leak`, `flood`, `doorbell`, `intercom`, `siren`, `smoke`, `co-alarm`, `alarm-panel`, `keypad`, `fingerprint`, `safe`, `parcel` |
-| Outdoors | `mailbox`, `fence`, `pool`, `sprinkler`, `mower`, `plant`, `tree`, `bbq`, `outdoor-light`, `recycle` |
+| Outdoors | `mailbox`, `fence`, `pool`, `sprinkler`, `mower`, `plant`, `tree`, `palm`, `bbq`, `outdoor-light`, `recycle` |
 | Home | `ceiling-light`, `desk-lamp`, `led-strip`, `curtains`, `shutter`, `awning`, `freezer`, `hood` |
 | Rooms | `kitchen`, `bedroom`, `bathroom`, `kids-room`, `office`, `dining`, `laundry`, `garden`, `living-room`, `hallway`, `stairs`, `toilet` |
 

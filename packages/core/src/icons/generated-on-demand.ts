@@ -49,7 +49,7 @@ export const PARTS: Readonly<
     () => import('./parts/levels.js'),
   ],
   outdoor: [
-    'bbq fence mailbox mower outdoor-light plant pool recycle sprinkler tree',
+    'bbq fence mailbox mower outdoor-light palm plant pool recycle sprinkler tree',
     () => import('./parts/outdoor.js'),
   ],
   rooms: [
