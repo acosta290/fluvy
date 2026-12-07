@@ -40,6 +40,32 @@ html[data-mode='dark'] body {
   justify-content: center;
   padding: 32px;
 }
+/* `/` with nothing named: the sheets' index (main.ts `sheetIndex`) */
+.pg-index {
+  width: min(960px, 100%);
+  color: #2a2620;
+}
+html[data-mode='dark'] .pg-index {
+  color: #e8e2d6;
+}
+.pg-index h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+.pg-index p {
+  margin: 0 0 24px;
+}
+.pg-index ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 4px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pg-index a {
+  color: inherit;
+}
 /* ?dashboard: Home Assistant's page, edge to edge (its header, then the view on its background: `hui-view-background`,
    under the view, which nothing above the page may paint over — Home Assistant's body paints nothing either, in
    either mode) */

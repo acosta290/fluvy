@@ -58,7 +58,9 @@ import { outOfReachView } from './out-of-reach.js';
 import { loadFixture, SHEETS, type FrameSpec, type SheetSpec } from './scenes.js';
 
 /**
- * ?sheet=home            which design sheet to mount (default: all; `measurer` the measurer's fixtures)
+ * ?sheet=home            which design sheet to mount (`all` every one, ~1,500 cards: tens of seconds to draw; `measurer` the
+ *                        measurer's fixtures). Without it, and with nothing else to show (no `dashboard`, `panel`,
+ *                        `activity`, `history`, `frames=none`), the page is the sheets' index: a link to each
  * ?mode=dark             Home Assistant's dark mode + the dark token block
  * ?width=392             a frame's width: the section's, which a full card fills (a half card is (width − 16) / 2);
  *                        a frame with a width of its own keeps it
@@ -136,7 +138,9 @@ const width = Number(params.get('width') ?? 360);
 const dashboard = params.get('dashboard');
 /** The automatic dashboard: the house of every sheet (or of one, `&house=`), its views drawn in place of a sheet's frames. */
 const automatic = dashboard === 'auto';
-const only = automatic ? params.get('house') : (dashboard ?? params.get('sheet'));
+const named = automatic ? params.get('house') : (dashboard ?? params.get('sheet'));
+/** The sheet asked for; none for every sheet (`sheet=all`, or nothing named). */
+const only = named === 'all' ? null : named;
 const language = params.get('lang') ?? 'en';
 const country = params.get('country') ?? undefined;
 const clock = params.get('clock') === '12' ? '12' : undefined;
@@ -303,8 +307,14 @@ const panelTab = params.get('panel');
 const panelStates = (params.get('state') ?? '').split(',').filter(Boolean) as PanelState[];
 // the panel stands alone unless a sheet is named beside it; a fixture sheet is asked for by name
 const fixture = only && !SHEETS[only] ? await loadFixture(only) : undefined;
+/**
+ * Nothing named and nothing else to show: the sheets' index, not every sheet drawn — the page's first draw of ~1,500
+ * cards, each fitting its text in a page that big, took tens of seconds. `sheet=all` still draws them all.
+ */
+const index =
+  !named && !panelTab && !activity && !history && !automatic && params.get('frames') !== 'none';
 const selected: Array<[string, SheetSpec]> =
-  (panelTab && !only) || activity || history
+  index || (panelTab && !only) || activity || history
     ? []
     : fixture && only
       ? [[only, fixture]]
@@ -501,6 +511,7 @@ for (const column of columns)
       cards.push(...mounted.cards);
       column.append(mounted.el);
     }
+if (index) stage.append(sheetIndex());
 if (viewTheme)
   await mountViewTheme(columns[0] ?? stage, {
     theme: viewTheme,
@@ -555,3 +566,29 @@ void Promise.all([document.fonts.ready, levels]).then(() =>
     }),
   ),
 );
+
+/** The sheets' index: a link to each sheet (the page's other parameters kept), and one to every sheet at once. */
+function sheetIndex(): HTMLElement {
+  const nav = document.createElement('nav');
+  nav.className = 'pg-index';
+  const link = (sheet: string, text = sheet): HTMLAnchorElement => {
+    const query = new URLSearchParams(params);
+    query.set('sheet', sheet);
+    const a = document.createElement('a');
+    a.href = `?${query}`;
+    a.textContent = text;
+    return a;
+  };
+  const title = document.createElement('h1');
+  title.textContent = 'fluvy playground';
+  const note = document.createElement('p');
+  note.append('A sheet to open, or ', link('all', 'every sheet at once'), ' (slow: ~1,500 cards).');
+  const list = document.createElement('ul');
+  for (const name of Object.keys(SHEETS).sort()) {
+    const item = document.createElement('li');
+    item.append(link(name));
+    list.append(item);
+  }
+  nav.append(title, note, list);
+  return nav;
+}
