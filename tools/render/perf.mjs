@@ -23,7 +23,8 @@ const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
 const cdp = await page.context().newCDPSession(page);
 if (cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu });
 
-await page.goto(`${BASE}${sheet ? `?sheet=${sheet}` : ''}`);
+// no sheet named: every sheet (`/` alone is the sheets' index)
+await page.goto(`${BASE}?sheet=${sheet || 'all'}`);
 await page.waitForSelector('html[data-ready="1"]');
 const paint = await page.evaluate(() => {
   const p = Object.fromEntries(

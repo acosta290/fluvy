@@ -38,7 +38,8 @@ const args = parseArgs(process.argv.slice(2), {
   fit: '0',
 });
 const query = new URLSearchParams({
-  ...(args.sheet ? { sheet: args.sheet } : {}),
+  // no sheet named: every sheet (`/` alone is the sheets' index); a panel stands alone
+  ...(args.sheet ? { sheet: args.sheet } : args.panel ? {} : { sheet: 'all' }),
   mode: args.mode,
   width: args.width,
   lang: args.lang,
