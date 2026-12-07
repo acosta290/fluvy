@@ -1,4 +1,9 @@
-import { resolveEntity, strings, type LovelaceConfigForm, type MessageKey } from '@fluvy/core';
+import {
+  resolveEntity,
+  type HaFormSchemaItem,
+  type LovelaceConfigForm,
+  type MessageKey,
+} from '@fluvy/core';
 import { BADGE_BASE } from '../shared/base.js';
 import { configKeys } from '../shared/config.js';
 import {
@@ -8,6 +13,7 @@ import {
   editorWord,
   entityField,
   formLabels,
+  type FormLabeler,
   headFields,
   headSection,
   nameIconFields,
@@ -17,6 +23,7 @@ import {
   rowsList,
   selectField,
   showsSection,
+  textField,
   stateLabels,
   stateTintFields,
 } from '../shared/form.js';
@@ -31,11 +38,25 @@ import {
 import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { STATE_TINT_KEYS } from '../shared/state-tint.js';
 import { ALARM_SECTIONS, alarmSections } from '../devices-family.js';
-import { MODES, panelModes, type AlarmCardConfig } from './alarm-card.js';
+import { MODES, modeName, panelModes, type AlarmCardConfig } from './alarm-card.js';
 
 /** The Alarm card's editor: fetched by its `editor()` the first time the card is edited, never by a dashboard. */
 
-const s = strings('alarm');
+/** A mode's word, by its key: what its field under `mode_names` is labelled with. */
+const MODE_WORDS: ReadonlyMap<string, MessageKey> = new Map(
+  MODES.map((mode) => [mode.key, `alarm.${mode.tile}` as MessageKey]),
+);
+
+/**
+ * The modes in the owner's words, folded under a title of their own and held under that key: their names (`mode_names`)
+ * or what each covers (`mode_descriptions`), a text for each mode, empty while it keeps Fluvy's.
+ */
+const modeWordsField = (name: 'mode_names' | 'mode_descriptions'): HaFormSchemaItem => ({
+  type: 'expandable',
+  name,
+  helper: `editor.${name}_helper`,
+  schema: MODES.map((mode) => textField(mode.key)),
+});
 
 /** A panel's states, as Home Assistant writes them: what the editor offers a colour for. */
 const STATES = [...MODES.map((mode) => mode.state), 'arming', 'pending', 'triggered'];
@@ -57,6 +78,8 @@ export const keys = configKeys<AlarmCardConfig>()([
   'max_rows',
   'subtitle',
   'modes',
+  'mode_names',
+  'mode_descriptions',
   'variant',
   'sections',
   'buttons',
@@ -93,7 +116,7 @@ export const choices: EditorChoices = (config, hass) => {
       ? {
           modes: panelModes(view).map((mode) => ({
             value: mode.key,
-            label: s(hass, mode.tile),
+            label: modeName(hass, config as AlarmCardConfig, mode),
           })),
         }
       : {}),
@@ -118,12 +141,24 @@ export function getConfigForm(): LovelaceConfigForm {
             label: editorWord(`alarm.${mode.tile}` as MessageKey),
           })),
         ),
+        modeWordsField('mode_names'),
+        modeWordsField('mode_descriptions'),
         ...rowsFields(undefined, parts.partSwitch('show_rows')),
         ...quickFields(),
       ),
       appearanceSection(...colourFields(), ...stateTintFields(STATES)),
       actionFields({ icon: true }),
     ],
-    ...stateLabels(formLabels(PARTS_LABELS), STATES, 'alarm_control_panel'),
+    ...modeLabels(stateLabels(formLabels(PARTS_LABELS), STATES, 'alarm_control_panel')),
   };
 }
+
+/** A form's labels with the modes' fields (`mode_names`) named by their modes' words. */
+const modeLabels = (labels: {
+  readonly computeLabel: FormLabeler;
+}): { readonly computeLabel: FormLabeler } => ({
+  computeLabel: (schema, localize) => {
+    const word = MODE_WORDS.get(schema.name);
+    return word ? editorWord(word) : labels.computeLabel(schema, localize);
+  },
+});

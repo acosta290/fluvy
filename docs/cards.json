@@ -12513,6 +12513,36 @@
           }
         },
         {
+          "key": "mode_names",
+          "label": "Names of the modes",
+          "does": "The modes in your own words, on their tiles and chips, held under this key: a name for each mode, empty while it keeps the card’s.",
+          "helper": "Empty: Fluvy’s word for the mode",
+          "type": "map",
+          "values": {
+            "disarm": "disarm",
+            "arm_home": "arm_home",
+            "arm_away": "arm_away",
+            "arm_night": "arm_night",
+            "arm_vacation": "arm_vacation",
+            "arm_custom_bypass": "arm_custom_bypass"
+          }
+        },
+        {
+          "key": "mode_descriptions",
+          "label": "What the modes cover",
+          "does": "What each mode covers in your own words, under its name on its tile, held under this key; empty while it keeps the card’s, and an empty text (\"\") leaves every tile without that line.",
+          "helper": "Empty: Fluvy’s line under the mode",
+          "type": "map",
+          "values": {
+            "disarm": "disarm",
+            "arm_home": "arm_home",
+            "arm_away": "arm_away",
+            "arm_night": "arm_night",
+            "arm_vacation": "arm_vacation",
+            "arm_custom_bypass": "arm_custom_bypass"
+          }
+        },
+        {
           "key": "show_rows",
           "label": "Show the rows",
           "does": "Shows the rows under the main control.",
