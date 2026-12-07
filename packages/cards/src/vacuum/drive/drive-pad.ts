@@ -24,9 +24,9 @@ export interface DriveEndDetail {
 
 const GLYPHS: Readonly<Record<Direction, GlyphName>> = {
   forward: 'up',
-  right: 'chevron',
+  right: 'turnRight',
   back: 'down',
-  left: 'chevronLeft',
+  left: 'turnLeft',
 };
 
 /** The keyboard's arrows drive too, while the pad has the focus. */
