@@ -35,6 +35,11 @@ const GLYPHS = {
   film: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 5v14"/><path d="M17 5v14"/><path d="M3 12h4"/><path d="M17 12h4"/>',
   chevron: '<path d="m9 6 6 6-6 6"/>',
   chevronLeft: '<g transform="matrix(-1 0 0 1 24 0)"><path d="m9 6 6 6-6 6"/></g>',
+  /** an arrow bending over to the right: turn on the spot clockwise (the drive pad) */
+  turnRight: '<path d="M5.5 15.5A7 7 0 1 1 18.5 12"/><path d="M16.25 9.75 18.5 12l2.25-2.25"/>',
+  /** the same, to the left */
+  turnLeft:
+    '<g transform="matrix(-1 0 0 1 24 0)"><path d="M5.5 15.5A7 7 0 1 1 18.5 12"/><path d="M16.25 9.75 18.5 12l2.25-2.25"/></g>',
   minus: '<path d="M6 12h12"/>',
   plus: '<path d="M12 6v12"/><path d="M6 12h12"/>',
   home: '<path d="M4 11 12 4l8 7v8.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5Z"/><path d="M9.5 21v-6h5v6"/>',

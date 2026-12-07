@@ -5,6 +5,12 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The Vacuum card's drive pad shows its left and right arrows as turns (`turnLeft`, `turnRight`, an arrow
+  bending round on the spot), as the robot does: a press turns it where it stands, where the chevrons read as a step
+  sideways. The keyboard's arrows drive as before.
+
 ## [1.27.2] — 2026-11-30
 
 ### Visible on upgrade
