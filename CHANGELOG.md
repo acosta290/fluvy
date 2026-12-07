@@ -9,6 +9,11 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 - A palm among the outdoors' icons, `fluvy:palm` (its fronds over a leaning trunk, a coconut): a yard where the
   tree is a palm finds its own in the icon picker, under "palm", "beach", "tropical" or "coconut".
+- The Alarm card's modes in your words: `mode_names` gives a mode a name of its own on its tile and its chip
+  (`disarm: Disarmed`, `arm_home: Partial`, `arm_away: Armed`), `mode_descriptions` the line under it (`arm_home: Ground
+  floor`; `""` leaves every tile with its name alone), and the editor has a field for each mode under What it shows ›
+  Names of the modes and What the modes cover. A mode left empty keeps Fluvy's words; the keypad's sheet still says what
+  its button does.
 
 ## [1.27.2] — 2026-11-30
 

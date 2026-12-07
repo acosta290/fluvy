@@ -62,6 +62,13 @@ export interface AlarmCardConfig extends RowsCardConfig, StateTintConfig, PartsC
   subtitle?: string;
   /** The modes to offer, in this order (`['disarm', 'arm_home', 'arm_away']`). Default: every mode the panel has. */
   modes?: readonly string[];
+  /** The modes in the owner's words (`disarm: Off`, `arm_away: Armed`), on their tiles and chips, before Fluvy's. */
+  mode_names?: Readonly<Partial<Record<string, string>>>;
+  /**
+   * What each mode covers in the owner's words (`arm_home: Ground floor`), under its name on its tile, before Fluvy's;
+   * an empty one leaves every tile without that line, as the card shows every tile's or none.
+   */
+  mode_descriptions?: Readonly<Partial<Record<string, string>>>;
   /** `tiles` (default): the modes as option tiles, then the rows. `compact`: the head and the modes as chips. */
   variant?: 'tiles' | 'compact';
   /**
@@ -144,6 +151,26 @@ export const MODES: readonly Mode[] = [
     value: 'v_bypass',
   },
 ];
+
+/** A mode's word on its tile and its chip: the config's own (`mode_names`), else Fluvy's. */
+export function modeName(
+  hass: Pick<HomeAssistant, 'language'> | undefined,
+  config: Pick<AlarmCardConfig, 'mode_names'> | undefined,
+  mode: Mode,
+): string {
+  const own: unknown = config?.mode_names?.[mode.key];
+  return typeof own === 'string' && own.trim() ? own.trim() : s(hass, mode.tile);
+}
+
+/** What a mode covers, under its name on its tile: the config's own (`mode_descriptions`, empty for none), else Fluvy's. */
+export function modeDescription(
+  hass: Pick<HomeAssistant, 'language'> | undefined,
+  config: Pick<AlarmCardConfig, 'mode_descriptions'> | undefined,
+  mode: Mode,
+): string {
+  const own: unknown = config?.mode_descriptions?.[mode.key];
+  return typeof own === 'string' ? own.trim() : s(hass, mode.value);
+}
 
 /** A panel that reports no features at all still arms home and away — the two every integration has. */
 const DEFAULT_FEATURES = 1 | 2;
@@ -472,7 +499,7 @@ export class FluvyAlarmCard extends RowsCard<AlarmCardConfig> {
       : this.activeState(view);
 
     const columns = optionColumnsFor(
-      modes.map((mode) => s(this.hass, mode.tile)),
+      modes.map((mode) => modeName(this.hass, this.config, mode)),
       this.contentWidth,
       (n) => this.tileGap(this.contentWidth, n),
       (text) => this.ruler.width('fv-option__label', text),
@@ -482,24 +509,25 @@ export class FluvyAlarmCard extends RowsCard<AlarmCardConfig> {
     // tiles only while every mode's word holds its cell (fr's "Personnalisé" in a 211 column does not): else the
     // compact layout's chips, which give way in their order and never cut a word
     const tiled = optionsHold(
-      modes.map((mode) => s(this.hass, mode.tile)),
+      modes.map((mode) => modeName(this.hass, this.config, mode)),
       this.contentWidth,
       (n) => this.tileGap(this.contentWidth, n),
       (text) => this.ruler.width('fv-option__label', text),
     );
     // the modes' meanings under their names: every tile's or none — not in a narrow cell, nor where a word of one
     // would be cut (nl's "Overbrugging" in a 266 column)
+    // the owner's lines too, and none where one of them is empty
+    const values = modes.map((mode) => modeDescription(this.hass, this.config, mode));
     const described =
       !narrow &&
-      valuesHold(
-        modes.map((mode) => s(this.hass, mode.value)),
-        optionCell(this.contentWidth, gap, columns),
-        (text) => this.ruler.width('fv-option__value', text),
+      values.every(Boolean) &&
+      valuesHold(values, optionCell(this.contentWidth, gap, columns), (text) =>
+        this.ruler.width('fv-option__value', text),
       );
-    const tiles: OptionItem[] = modes.map((mode) => ({
+    const tiles: OptionItem[] = modes.map((mode, i) => ({
       key: mode.key,
-      label: s(this.hass, mode.tile),
-      value: described ? s(this.hass, mode.value) : '',
+      label: modeName(this.hass, this.config, mode),
+      value: described ? (values[i] ?? '') : '',
       glyph: mode.glyph,
       // the lit tile wears the state's tone (the mode in force, a warning while the panel alerts); the one just
       // chosen, until the panel answers, the accent

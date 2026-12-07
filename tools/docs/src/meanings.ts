@@ -184,6 +184,10 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   max_sources: 'How many sources keep their own name before the rest fold into "Other".',
   mode: 'A select entity of the charging mode, shown as tiles to choose from.',
   modes: 'The modes the card offers, in this order; left out, every mode the device has.',
+  mode_descriptions:
+    'What each mode covers in your own words, under its name on its tile, held under this key; empty while it keeps the card’s, and an empty text ("") leaves every tile without that line.',
+  mode_names:
+    'The modes in your own words, on their tiles and chips, held under this key: a name for each mode, empty while it keeps the card’s.',
   modes_style: 'How the modes are drawn.',
   more: 'How many more entities the "More" row says there are.',
   more_path: 'Where the "More" row goes.',

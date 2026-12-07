@@ -415,6 +415,49 @@ export const sheet: SheetSpec = {
         },
       ],
     },
+    // the modes in the owner's words (`mode_names`, `mode_descriptions`): a mode left out keeps Fluvy's; a name too long
+    // for its tile turns the row into chips, as a long word of Fluvy's does
+    {
+      title: 'Alarm · modes named',
+      cards: [
+        {
+          type: 'custom:fluvy-alarm-card',
+          entity: 'alarm_control_panel.house',
+          mode_names: { disarm: 'Disarmed', arm_home: 'Partial', arm_away: 'Armed' },
+          mode_descriptions: { disarm: 'Nothing watched', arm_home: 'Ground floor' },
+        },
+      ],
+    },
+    // an empty line leaves every tile with its name alone
+    {
+      title: 'Alarm · modes named · no lines',
+      cards: [
+        {
+          type: 'custom:fluvy-alarm-card',
+          entity: 'alarm_control_panel.house',
+          mode_names: { disarm: 'Disarmed', arm_home: 'Partial', arm_away: 'Armed' },
+          mode_descriptions: { disarm: '' },
+        },
+      ],
+    },
+    {
+      title: 'Alarm · modes named · compact · half a section',
+      cards: [
+        {
+          type: 'custom:fluvy-alarm-card',
+          entity: 'alarm_control_panel.house',
+          variant: 'compact',
+          cols: 6,
+          mode_names: { disarm: 'Off', arm_home: 'Partial', arm_away: 'Armed' },
+        },
+        {
+          type: 'custom:fluvy-alarm-card',
+          entity: 'alarm_control_panel.away',
+          cols: 6,
+          mode_names: { arm_home: 'Ground floor only', arm_away: 'Whole house' },
+        },
+      ],
+    },
     {
       title: 'Alarm · keypad sheet',
       cards: [{ type: 'custom:pg-keypad-demo', entity: 'alarm_control_panel.keypad' }],
