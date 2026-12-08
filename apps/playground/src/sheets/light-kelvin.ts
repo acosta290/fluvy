@@ -82,9 +82,22 @@ export const sheet: SheetSpec = {
     },
     {
       title: 'Quick whites · half a section',
+      heights: [152, 172, 211, 266],
       cards: [
-        { type: LIGHT, entity: 'light.lk_ceiling', colors: WHITES, cols: 6 },
-        { type: LIGHT, entity: 'light.lk_reading', colors: WHITES, cols: 6 },
+        {
+          type: LIGHT,
+          entity: 'light.lk_ceiling',
+          colors: WHITES,
+          cols: 6,
+          grid_options: { columns: 6 },
+        },
+        {
+          type: LIGHT,
+          entity: 'light.lk_reading',
+          colors: WHITES,
+          cols: 6,
+          grid_options: { columns: 6 },
+        },
       ],
     },
   ],

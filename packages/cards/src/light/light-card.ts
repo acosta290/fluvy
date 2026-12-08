@@ -29,7 +29,7 @@ import { Card, type CardEditor } from '../shared/base.js';
 import { HeadFit, SWITCH_SLOT } from '../energy/head.js';
 
 import { iconOf, stateWord } from '../shared/domain.js';
-import { listedRows, rowsOf } from '../shared/heights.js';
+import { columnOf, HALF_COLUMN, listedRows, rowsOf } from '../shared/heights.js';
 import {
   deviceHeights,
   deviceParts,
@@ -158,19 +158,23 @@ export function lightSections(config: LightCardConfig): LightSection[] {
 }
 
 /**
- * The card's height at a 360 column, for the automatic dashboard's columns: its parts (`lightSections`) in their order
- * (#284) — the head; the brightness (the level, the 40 its bubble rises into, the ruler and its labels: 168, the
- * compact card's 80 with its bubble's 16 in place of the 16 over it, #295); the colour's slot (a label, the ruler and
- * its labels: 84) when a temperature or a hue ruler may show, and the quick colours (44 rounds, six a row, 8 between,
- * as many rows as the count takes; a named entry counts one, one that draws no round none: `swatchDraws`) when they
- * may — for what the bulb does, as the house
+ * The card's height at a 360 column, or the part of one `grid_options.columns` asks, for the automatic dashboard's
+ * columns: its parts (`lightSections`) in their order (#284) — the head; the brightness (the level, the 40 its bubble
+ * rises into, the ruler and its labels: 168, the compact card's 80 with its bubble's 16 in place of the 16 over it,
+ * #295); the colour's slot (a label, the ruler and its labels: 84) when a temperature or a hue ruler may show, and the
+ * quick colours (44 rounds, six a row, 8 between, as many rows as the count takes; a named entry counts one, one that
+ * draws no round none: `swatchDraws`) when they may. A card compact by its width (`auto` in a column under
+ * `HALF_COLUMN`: half a section) draws the compact brightness, no slot, and its quick colours in one row of as many as
+ * the column holds — for what the bulb does, as the house
  * describes it (`house-heights.ts`), a colour bulb's where it is not there to say; a list of none draws no row; the
  * keys, the rows (#262) and the quick actions. A bulb that only switches is its head, 84, whatever the config asks, as
  * a card that never shows the brightness is; one that shows it while the light is on declares its head, which it is
  * while off, and grows from it as the light turns on, its grid row following (`getGridOptions`).
  */
 export function lightHeight(config: LightCardConfig, bulb: BulbDoes = COLOUR_BULB): number {
-  const compact = config.variant === 'compact';
+  const compact =
+    config.variant === 'compact' ||
+    ((config.variant ?? 'auto') === 'auto' && columnOf(config) < HALF_COLUMN);
   const body = bulb.dimmable && config.show_brightness !== 'when_on';
   const rows = rowsOf(
     Array.isArray(config.colors) ? config.colors.filter(swatchDraws).length : 6,
@@ -183,18 +187,16 @@ export function lightHeight(config: LightCardConfig, bulb: BulbDoes = COLOUR_BUL
       brightness: body ? (compact ? 80 : 168) : null,
       color:
         body &&
+        !compact &&
         ((config.show_temperature !== false && bulb.temperature) ||
           (config.show_color !== false && bulb.colour))
           ? 84
           : null,
-      colors: body && bulb.colour && rows ? 52 * rows - 8 : null,
+      colors: body && bulb.colour && rows ? (compact ? 44 : 52 * rows - 8) : null,
     },
     { brightness: compact ? 0 : 16 },
   );
 }
-
-/** Under this content width the full layout has no room for its value and stepper: the compact one takes over. */
-const COMPACT_BELOW = 260;
 
 /**
  * The precision dimmer: a big tabular value with its stepper, the ruler underneath (relative drag,
@@ -479,12 +481,11 @@ export class FluvyLightCard extends Card<LightCardConfig> {
     const look = sliderStyleOf(this.config);
     const variant = this.config?.variant ?? 'auto';
     // the compact layout is the dimmer's: a bulb that only switches has one anatomy, its head
-    const compact =
-      dimmable && (variant === 'compact' || (variant === 'auto' && w < COMPACT_BELOW));
+    const compact = dimmable && (variant === 'compact' || (variant === 'auto' && w < HALF_COLUMN));
     // on the fine scale the labels are the major ticks themselves (whole values); the ones too close to an end are left out
     const ticks =
       this.level.fineLabels((v) => formatNumber(this.hass, v, { digits: 0 })) ??
-      (compact || w < COMPACT_BELOW
+      (compact || w < HALF_COLUMN
         ? [
             [0, '0'],
             [0.5, '50'],

@@ -227,6 +227,24 @@ describe('the card of a bulb that only switches (#65)', () => {
     expect(lightHeight(config({ variant: 'compact' }), { ...SWITCH, dimmable: true })).toBe(164);
   });
 
+  it('declares the layout a dimmable bulb takes by its width where its grid options give it half a section', () => {
+    const half = (more: Partial<LightCardConfig>, columns: number): LightCardConfig =>
+      config({ ...more, grid_options: { columns } } as Partial<LightCardConfig>);
+    // the head, the compact brightness (80, its bubble's 16 the gap) and one row of its quick colours: no slot
+    expect(lightHeight(half({}, 6))).toBe(84 + 80 + 16 + 44);
+    // nine columns (226 of content) are still under the 260 the full layout needs; a whole section is not
+    expect(lightHeight(half({}, 9))).toBe(84 + 80 + 16 + 44);
+    expect(lightHeight(half({}, 12))).toBe(lightHeight(config({})));
+    // the full style asked for stays full at any width
+    expect(lightHeight(half({ variant: 'full' }, 6))).toBe(
+      lightHeight(config({ variant: 'full' })),
+    );
+    // the compact style asked for draws no quick colours, wherever it stands
+    expect(lightHeight(half({ variant: 'compact' }, 6))).toBe(
+      lightHeight(config({ variant: 'compact' })),
+    );
+  });
+
   it('draws its head alone — no level, no ruler — with its switch, in the full and the compact style alike', async () => {
     const full = await drawn({}, lamp('on', ONOFF));
     expect(full.classes).toContain('sl-card--switch');
