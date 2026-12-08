@@ -483,16 +483,16 @@ export const chargerHeight = (config: LovelaceCardConfig, options?: readonly str
  * The sankey's drawing at a 360 column for a house with the sun, a battery and devices: a tier of source words, the
  * sources' ribbons, two tiers of targets, the house's ribbons and its devices' bars, 8 under them.
  */
-const SANKEY_DRAWING = 344;
+export const SANKEY_DRAWING = 344;
 
 /**
- * The devices' legend under the drawing, 12 under it, in the rows its names take (`legendRows`, 40 a row and 12
- * between): the devices a config lists that stand on their own (one inside another listed is in that one's figure),
+ * The rows of the devices' legend under the drawing, 12 under it (`legendRows`, 40 a row and 12 between: 52 a row),
+ * the rows its names take, which the card keeps in half a section: the devices a config lists that stand on their own (one inside another listed is in that one's figure),
  * by their names, else their ids' words; else the Energy dashboard's, which a config cannot name nor count: a few
  * (three, `max_devices` at most); past `max_devices` (4) the smallest, two at least, as "Other devices"; and what no
  * meter accounts for.
  */
-function sankeyLegend(config: LovelaceCardConfig): number {
+export function sankeyLegendRows(config: LovelaceCardConfig): number {
   const max = config['max_devices'];
   const cap = Math.max(1, Math.floor(typeof max === 'number' ? max : 4));
   const listed = (Array.isArray(config['devices']) ? (config['devices'] as unknown[]) : []).map(
@@ -510,18 +510,17 @@ function sankeyLegend(config: LovelaceCardConfig): number {
             .replace(/_/g, ' '),
     );
   const names = own.length ? own : Array<string>(Math.min(cap, 3)).fill('Device');
-  const rows = legendRows([
+  return legendRows([
     ...(names.length > cap
       ? [...names.slice(0, Math.min(cap, names.length - 2)), 'Other devices']
       : names),
     'Not measured',
   ]);
-  return 12 + rows * 40 + (rows - 1) * 12;
 }
 
 /** The sankey's body: its drawing and its legend, which a loading card keeps as it waits. */
 export const sankeyBody = (config: LovelaceCardConfig): number =>
-  SANKEY_DRAWING + sankeyLegend(config);
+  SANKEY_DRAWING + 52 * sankeyLegendRows(config);
 
 /** The sankey at a 360 column; a head left with nothing in it goes, with the 16 under it (#259). */
 export const sankeyHeight = (config: LovelaceCardConfig): number =>

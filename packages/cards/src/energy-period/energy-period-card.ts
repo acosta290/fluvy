@@ -29,7 +29,7 @@ import {
   type EnergyCollectionLike,
 } from '../energy-model/collection.js';
 import { rangeWords } from '../energy-model/range-words.js';
-import { PeriodChips, periodChipsStyles } from '../energy/period-chips.js';
+import { ScrollRows, scrollRowsStyles } from '../energy/scroll-rows.js';
 import {
   COLLECTION_LABEL,
   collectionChoices,
@@ -176,7 +176,7 @@ export class FluvyEnergyPeriodCard extends Card<EnergyPeriodCardConfig> {
   static override styles: CSSResultGroup = [
     ...(Card.styles as CSSResultGroup[]),
     sheetDialog,
-    periodChipsStyles,
+    scrollRowsStyles,
     css`
       .ep-card--compact {
         padding: 12px;
@@ -273,7 +273,7 @@ export class FluvyEnergyPeriodCard extends Card<EnergyPeriodCardConfig> {
       .ep-card > .fv-chips {
         max-width: ${CAP}px;
       }
-      /* a column too narrow for them on one line: they keep it and scroll (\`PeriodChips\`), 8 under the row, no
+      /* a column too narrow for them on one line: they keep it and scroll (\`ScrollRows\`), 8 under the row, no
          wider than the capsule */
       .ep-card > .en-scroll {
         max-width: ${CAP + 8}px;
@@ -455,7 +455,7 @@ export class FluvyEnergyPeriodCard extends Card<EnergyPeriodCardConfig> {
 
   private readonly follower = new CollectionFollower(this);
   private readonly ruler = new TextRuler(() => this.renderRoot as ParentNode | undefined);
-  private readonly periodChips = new PeriodChips(this);
+  private readonly lines = new ScrollRows(this);
   /** The key Home Assistant's date card was made for; a page without its helpers says so. */
   private helperKey: string | undefined;
   private helpless = false;
@@ -897,7 +897,7 @@ export class FluvyEnergyPeriodCard extends Card<EnergyPeriodCardConfig> {
    */
   private renderChips(items: readonly ChipItem[]): TemplateResult | typeof nothing {
     if (!items.length) return nothing;
-    return this.periodChips.render(items, this.selectGrain, {
+    return this.lines.chips(items, this.selectGrain, {
       ruler: this.ruler,
       width: Math.min(this.contentWidth, CAP),
     });

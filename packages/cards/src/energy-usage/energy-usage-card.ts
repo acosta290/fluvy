@@ -81,8 +81,9 @@ import {
   following,
 } from '../energy/collection-field.js';
 import { HeadFit } from '../energy/head.js';
-import { PeriodChips, periodChipsStyles } from '../energy/period-chips.js';
+import { ScrollRows, scrollRowsStyles } from '../energy/scroll-rows.js';
 import { energyLegend, legendColumns, type LegendEntry } from '../energy/legend-row.js';
+import { COLUMN } from '../shared/heights.js';
 import { apart, shortName } from '../energy/power.js';
 import {
   GRAIN_PRESET,
@@ -395,7 +396,7 @@ export class FluvyEnergyUsageCard extends Card<EnergyUsageCardConfig> {
     ...(Card.styles as CSSResultGroup[]),
     energyStyles,
     chartStyles,
-    periodChipsStyles,
+    scrollRowsStyles,
     css`
       .eu-card {
         width: 100%;
@@ -458,7 +459,8 @@ export class FluvyEnergyUsageCard extends Card<EnergyUsageCardConfig> {
       .eu-legend {
         margin-top: 16px;
       }
-      .eu-legend > .en-legend {
+      .eu-legend > .en-legend,
+      .eu-legend > .en-scroll > .en-legend {
         margin-top: 0;
       }
       /* nothing in the range yet: a quiet line across the plot */
@@ -723,7 +725,7 @@ export class FluvyEnergyUsageCard extends Card<EnergyUsageCardConfig> {
   }
 
   private readonly head = new HeadFit(this);
-  private readonly periods = new PeriodChips(this);
+  private readonly lines = new ScrollRows(this);
   private readonly follower = new CollectionFollower(this);
   /** Reading the chart: the pointer's place snapped to a slot's middle, or the keys walking the slots. */
   private readonly scrubber = new ScrubController(this, (fraction) => this.slotMiddle(fraction));
@@ -1301,7 +1303,7 @@ export class FluvyEnergyUsageCard extends Card<EnergyUsageCardConfig> {
       ${
         chips
           ? html`<div class="en-period" data-head>
-              ${this.periods.render(
+              ${this.lines.chips(
                 PERIODS.map((p) => ({
                   key: p,
                   label:
@@ -1534,10 +1536,37 @@ export class FluvyEnergyUsageCard extends Card<EnergyUsageCardConfig> {
       ${
         legendRoom
           ? html`<div class="eu-legend" style="min-height:${legendRoom - 16}px">
-              ${energyLegend(this.legend(series, paints, totals, factor), w, this.head.ruler, columns)}
+              ${this.renderLegend(this.legend(series, paints, totals, factor), legendRoom, columns)}
             </div>`
           : nothing
       }`;
+  }
+
+  /**
+   * The legend in the rows the card declares (`legendRoom`): narrower than a full column, where its names would fold
+   * into more, on a line that scrolls.
+   */
+  private renderLegend(
+    items: readonly LegendEntry[],
+    room: number,
+    columns: number | undefined,
+  ): TemplateResult | typeof nothing {
+    const w = this.contentWidth;
+    const rows = Math.max(1, Math.round((room - 4) / 52));
+    const folds =
+      columns === undefined &&
+      w < COLUMN &&
+      Math.ceil(
+        items.length /
+          legendColumns(
+            items.map((item) => item.name),
+            w,
+            this.head.ruler,
+          ),
+      ) > rows;
+    return folds
+      ? this.lines.line(energyLegend(items, w, this.head.ruler, items.length), rows)
+      : energyLegend(items, w, this.head.ruler, columns);
   }
 
   /**

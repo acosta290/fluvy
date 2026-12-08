@@ -277,7 +277,15 @@ function attach(
 /** How a card lays the diagram out: `legend`, it names the house's devices in a legend of its own, under the drawing. */
 export interface SankeyOptions {
   readonly legend?: boolean;
+  /**
+   * The height to stand at (a full column's, in half a section): its ribbons give their room to the words' further
+   * tiers, each band down to `RIBBONS_LEAST`.
+   */
+  readonly height?: number;
 }
+
+/** The least a band of ribbons keeps of its 88 where the words take more tiers (half a section). */
+export const RIBBONS_LEAST = 24;
 
 /**
  * The diagram in `width`, each row's words `measure`d by their node's key; under a legend (`options.legend`) the
@@ -302,11 +310,19 @@ export function layoutSankey(
   const topWords = packLabels(top, measure, width);
   const midWords = packLabels(mid, measure, width);
   const kidWords = options.legend ? [] : packLabels(kids, measure, width);
+  // each band of ribbons its 88, or what the height asked leaves it after the words (a band a row of devices too)
+  const bands = kids.length ? 2 : 1;
+  const words = (tiersOf(topWords) + tiersOf(midWords) + tiersOf(kidWords)) * TIER;
+  const fixed = words + 2 * WORDS_GAP + 2 * BAR + (kids.length ? LEAVE_GAP + BAR + WORDS_GAP : 0);
+  const band =
+    options.height === undefined
+      ? RIBBONS
+      : Math.min(RIBBONS, Math.max(RIBBONS_LEAST, (options.height - fixed) / bands));
   const y0 = tiersOf(topWords) * TIER + WORDS_GAP;
-  const y1 = y0 + BAR + RIBBONS;
+  const y1 = y0 + BAR + band;
   const midY = y1 + BAR + WORDS_GAP;
   const leave = midY + tiersOf(midWords) * TIER + LEAVE_GAP;
-  const y2 = leave + RIBBONS;
+  const y2 = leave + band;
   const kidY = y2 + BAR + WORDS_GAP;
   const height = kids.length ? kidY + tiersOf(kidWords) * TIER : midY + tiersOf(midWords) * TIER;
 

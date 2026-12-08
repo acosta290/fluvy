@@ -61,7 +61,7 @@ import {
 } from '../energy-model/sources.js';
 import { isStale, liveWords, newestReport, staleShorter } from '../energy/freshness.js';
 import { HeadFit } from '../energy/head.js';
-import { PeriodChips, periodChipsStyles } from '../energy/period-chips.js';
+import { ScrollRows, scrollRowsStyles } from '../energy/scroll-rows.js';
 import { legendStats } from '../energy/legend.js';
 import {
   family,
@@ -301,7 +301,7 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
     ...(Card.styles as CSSResultGroup[]),
     energyStyles,
     statsStyles,
-    periodChipsStyles,
+    scrollRowsStyles,
     css`
       .ef-card {
         width: 100%;
@@ -359,7 +359,7 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
   }
 
   private readonly head = new HeadFit(this);
-  private readonly periods = new PeriodChips(this);
+  private readonly lines = new ScrollRows(this);
   private readonly pulses = new PulseEngine(this);
   private readonly follower = new CollectionFollower(this);
   private ticker: number | undefined;
@@ -1162,7 +1162,7 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
       ${
         period && this.config?.show_period !== false && !this.follower.following
           ? html`<div class="en-period" data-head>
-              ${this.periods.render(
+              ${this.lines.chips(
                 PERIODS.map((p) => ({
                   key: p,
                   label: s(this.hass, `chip_${p}`),

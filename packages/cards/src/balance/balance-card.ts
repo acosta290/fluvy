@@ -73,11 +73,13 @@ import {
   staleShorter,
 } from '../energy/freshness.js';
 import { HeadFit } from '../energy/head.js';
-import { PeriodChips, periodChipsStyles } from '../energy/period-chips.js';
+import { ScrollRows, scrollRowsStyles } from '../energy/scroll-rows.js';
 import { phaseBlock, phaseStyles, phaseWatts } from '../energy/phases.js';
 import { scaled, scaleOf, sourceNames, WATT_LADDERS, type Scale } from '../energy/power.js';
 import { kindField, MEASURE_WORDS, measureFields, PHASES_ALIAS } from '../energy/sources-editor.js';
 import { statsCols, statsStyles } from '../energy/stats.js';
+import { COLUMN } from '../shared/heights.js';
+import { statsRow } from '../shared/readouts.js';
 import { ACTIONS_BASE, Card, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
 
 import { toneOf } from '../shared/colour.js';
@@ -188,7 +190,7 @@ export class FluvyEnergyBalanceCard extends Card<EnergyBalanceCardConfig> {
     energyStyles,
     phaseStyles,
     statsStyles,
-    periodChipsStyles,
+    scrollRowsStyles,
     css`
       .ef-card {
         width: 100%;
@@ -212,6 +214,15 @@ export class FluvyEnergyBalanceCard extends Card<EnergyBalanceCardConfig> {
       }
       .en-block__head--stack > .en-block__title {
         max-width: 100%;
+      }
+      /* under it, each item's figure beside its name: the legend a line of 20, 16 under the bar */
+      .en-legend--inline {
+        margin-top: 16px;
+      }
+      .en-legend--inline > .en-legend__item {
+        flex-direction: row;
+        align-items: baseline;
+        gap: 8px;
       }
     `,
   ];
@@ -318,7 +329,7 @@ export class FluvyEnergyBalanceCard extends Card<EnergyBalanceCardConfig> {
   }
 
   private readonly head = new HeadFit(this);
-  private readonly periods = new PeriodChips(this);
+  private readonly lines = new ScrollRows(this);
   private readonly follower = new CollectionFollower(this);
   private prefs: EnergyPrefs | null | undefined;
   private prefsAsked = false;
@@ -645,7 +656,7 @@ export class FluvyEnergyBalanceCard extends Card<EnergyBalanceCardConfig> {
       ${
         period && this.config?.show_period !== false && !this.follower.following
           ? html`<div class="en-period" data-head>
-              ${this.periods.render(
+              ${this.lines.chips(
                 PERIODS.map((p) => ({
                   key: p,
                   label: f(this.hass, `chip_${p}`),
@@ -729,6 +740,24 @@ export class FluvyEnergyBalanceCard extends Card<EnergyBalanceCardConfig> {
       ),
     );
     const columns = legendColumns(parts.length, widest, w);
+    // narrower than a full column, where its items would fold: the one row the card declares, on a line that scrolls —
+    // under a head on two lines, each item's figure beside its name, the head's 16 taken from the legend's second line
+    const fold = w < COLUMN && (stacked || parts.length > columns);
+    const inline = fold && stacked;
+    const legend = (row: typeof parts): TemplateResult =>
+      html`<div class="en-legend ${inline ? 'en-legend--inline' : ''}" data-align="center">
+        ${row.map(
+          (p) =>
+            html`<span class="en-legend__item" data-accent=${p.accent ?? nothing}
+              ><span class="en-legend__name"
+                ><i class="en-sq en-ink--${p.ink}"></i
+                ><span class="en-legend__text" data-name>${p.label}</span></span
+              ><span class="en-legend__value"
+                >${p.value}${p.unit ? html`<span class="en-unit">${p.unit}</span>` : nothing}</span
+              ></span
+            >`,
+        )}
+      </div>`;
     const t = fig(total);
     const heading = s(this.hass, title);
     return html`<div class="en-block">
@@ -754,22 +783,7 @@ export class FluvyEnergyBalanceCard extends Card<EnergyBalanceCardConfig> {
             : html`<span class="en-bar12__track"></span>`
         }
       </div>
-      ${rowsOf(parts, columns).map(
-        (row) =>
-          html`<div class="en-legend" data-align="center">
-            ${row.map(
-              (p) =>
-                html`<span class="en-legend__item" data-accent=${p.accent ?? nothing}
-                  ><span class="en-legend__name"
-                    ><i class="en-sq en-ink--${p.ink}"></i
-                    ><span class="en-legend__text" data-name>${p.label}</span></span
-                  ><span class="en-legend__value"
-                    >${p.value}${p.unit ? html`<span class="en-unit">${p.unit}</span>` : nothing}</span
-                  ></span
-                >`,
-            )}
-          </div>`,
-      )}
+      ${fold ? this.lines.line(legend(parts)) : rowsOf(parts, columns).map(legend)}
     </div>`;
   }
 
@@ -806,6 +820,11 @@ export class FluvyEnergyBalanceCard extends Card<EnergyBalanceCardConfig> {
       { label: s(this.hass, 'feed_in'), ...money(m.money?.feedIn) },
       { label: s(this.hass, 'net'), ...money(m.money?.net) },
     ];
-    return statsCols(this.head.ruler, w, stats);
+    // one row at its size, as a full column holds it (what the card declares); narrower, on a line that scrolls where
+    // the row would fold or its figures step down a size
+    const row = statsRow(this.head.ruler, w, stats);
+    return w < COLUMN && (row.columns < stats.length || row.size !== 's')
+      ? this.lines.line(statsCols(this.head.ruler, Infinity, stats))
+      : statsCols(this.head.ruler, w, stats);
   }
 }

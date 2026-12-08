@@ -10,6 +10,7 @@ import {
   layoutSankey,
   packLabels,
   RIBBONS,
+  RIBBONS_LEAST,
   scaleOf,
   TIER,
   WORDS_GAP,
@@ -233,6 +234,32 @@ describe('the sankey’s geometry', () => {
     expect(legend.height).toBe(g.y2 + BAR + WORDS_GAP);
     expect(legend.height).toBe(344);
     expect(g.height - legend.height).toBeGreaterThan(0);
+  });
+
+  it('half a section stands as tall as a full column: its ribbons give their room to its words’ further tiers', () => {
+    const full = layoutSankey(model, 320, (key) => WORDS[key] ?? 60, { legend: true });
+    const narrow = layoutSankey(model, 112, (key) => WORDS[key] ?? 60, { legend: true });
+    // at 112 the words take more tiers than at 320: the drawing would be taller
+    expect(narrow.height).toBeGreaterThan(full.height);
+    const held = layoutSankey(model, 112, (key) => WORDS[key] ?? 60, {
+      legend: true,
+      height: full.height,
+    });
+    expect(held.height).toBeCloseTo(full.height, 9);
+    // both bands of ribbons alike, shorter than 88 and no shorter than 24
+    const band = held.y1 - held.y0 - BAR;
+    expect(band).toBeLessThan(RIBBONS);
+    expect(band).toBeGreaterThanOrEqual(RIBBONS_LEAST);
+    // a height no tier asks for leaves the ribbons their 88: nothing grows
+    expect(
+      layoutSankey(model, 320, (key) => WORDS[key] ?? 60, { legend: true, height: 1000 }).height,
+    ).toBe(full.height);
+    // words that leave the ribbons less than 24 a band keep their 24, and the drawing grows past the height asked
+    const tight = layoutSankey(model, 112, (key) => WORDS[key] ?? 60, {
+      legend: true,
+      height: 200,
+    });
+    expect(tight.y1 - tight.y0 - BAR).toBe(RIBBONS_LEAST);
   });
 
   it('the card declares its drawing and its legend from its config alone, in the rows its names take at 320', () => {

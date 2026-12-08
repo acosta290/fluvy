@@ -84,7 +84,7 @@ import {
   following,
 } from '../energy/collection-field.js';
 import { HeadFit } from '../energy/head.js';
-import { PeriodChips, periodChipsStyles } from '../energy/period-chips.js';
+import { ScrollRows, scrollRowsStyles } from '../energy/scroll-rows.js';
 
 import {
   baseValue,
@@ -212,7 +212,7 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
   static override styles: CSSResultGroup = [
     ...(Card.styles as CSSResultGroup[]),
     energyStyles,
-    periodChipsStyles,
+    scrollRowsStyles,
     css`
       .ef-card {
         width: 100%;
@@ -221,7 +221,7 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
   ];
 
   private readonly head = new HeadFit(this);
-  private readonly periods = new PeriodChips(this);
+  private readonly lines = new ScrollRows(this);
   private readonly follower = new CollectionFollower(this);
   private prefs: EnergyPrefs | null | undefined;
   /** The Energy dashboard's devices: a row's meter, or its power, where its own sensor does not say it. */
@@ -655,7 +655,7 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
       ${
         period && this.config?.show_period === true && !this.follower.following
           ? html`<div class="en-period" data-head>
-              ${this.periods.render(
+              ${this.lines.chips(
                 PERIODS.map((p) => ({
                   key: p,
                   label: flow(this.hass, `chip_${p}`),

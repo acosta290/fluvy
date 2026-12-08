@@ -2087,6 +2087,16 @@ one (the last segment to go when the column is narrow). The Energy card over mor
 range's first, middle and last dates (the two ends where three do not hold) and its readouts with the moment's date
 and time.
 
+**Half a section (1.28).** An energy card stands as tall in half a section as in a full column, which is what it
+declares. What a full column lays in rows keeps those rows: the period's chips, the legends of the balance, the usage
+and the sankey, the rows of readouts (the balance's money, the score's totals), the score's rings. Where their items
+no longer hold them, they stand each at its own width on one line that scrolls as a tab row does (finger, trackpad,
+wheel or mouse drag), fading 24 px only where it goes on, the chosen chip in view (`ScrollRows`). The balance's head on
+two lines (its title over its total) takes its 16 from its legend, whose items then say their figure beside their
+name; the sankey's ribbons give their room to its words' further tiers, down to 24 a band, so its drawing is a full
+column's and never taller than the card declares; a ring's word keeps its one line; the sankey's title is its short
+word ("Flows") where its own would end in an ellipsis.
+
 ## Energy period (1.11)
 
 The Energy period card (#62) is the Energy dashboard's date picker as a strip: it drives an Energy date picker's

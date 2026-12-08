@@ -1,4 +1,4 @@
-import { sankeyBody, sankeyHeight } from '../energy-family.js';
+import { SANKEY_DRAWING, sankeyBody, sankeyHeight, sankeyLegendRows } from '../energy-family.js';
 import {
   isEntityId,
   strings,
@@ -49,8 +49,9 @@ import {
   following,
 } from '../energy/collection-field.js';
 import { HeadFit } from '../energy/head.js';
-import { PeriodChips, periodChipsStyles } from '../energy/period-chips.js';
-import { energyLegend, type LegendEntry } from '../energy/legend-row.js';
+import { ScrollRows, scrollRowsStyles } from '../energy/scroll-rows.js';
+import { energyLegend, legendColumns, type LegendEntry } from '../energy/legend-row.js';
+import { COLUMN } from '../shared/heights.js';
 import { deviceName, scaled, scaleOf, type Scale } from '../energy/power.js';
 import { ACTIONS_BASE, Card, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
 
@@ -144,7 +145,7 @@ export class FluvyEnergySankeyCard extends Card<EnergySankeyCardConfig> {
   static override styles: CSSResultGroup = [
     ...(Card.styles as CSSResultGroup[]),
     energyStyles,
-    periodChipsStyles,
+    scrollRowsStyles,
     css`
       .en-card {
         width: 100%;
@@ -245,7 +246,7 @@ export class FluvyEnergySankeyCard extends Card<EnergySankeyCardConfig> {
   }
 
   private readonly head = new HeadFit(this);
-  private readonly periods = new PeriodChips(this);
+  private readonly lines = new ScrollRows(this);
   private readonly follower = new CollectionFollower(this);
   private ticker: number | undefined;
   private prefs: EnergyPrefs | null | undefined;
@@ -547,7 +548,7 @@ export class FluvyEnergySankeyCard extends Card<EnergySankeyCardConfig> {
       ${
         configured && this.config?.show_period !== false && !this.follower.following
           ? html`<div class="en-period" data-head>
-              ${this.periods.render(
+              ${this.lines.chips(
                 PERIODS.map((p) => ({
                   key: p,
                   label: flow(this.hass, `chip_${p}`),
@@ -574,8 +575,19 @@ export class FluvyEnergySankeyCard extends Card<EnergySankeyCardConfig> {
   }
 
   private renderDiagram(scene: Scene, w: number): TemplateResult {
-    const g: SankeyLayout = layoutSankey(scene.model, w, (key) => this.labelWidth(scene, key), {
+    const measure = (key: string): number => this.labelWidth(scene, key);
+    // narrower than a full column, as tall as it stands there, never taller than the card declares: its ribbons give
+    // their room to the words' further tiers
+    const g: SankeyLayout = layoutSankey(scene.model, w, measure, {
       legend: true,
+      ...(w < COLUMN
+        ? {
+            height: Math.min(
+              SANKEY_DRAWING,
+              layoutSankey(scene.model, COLUMN, measure, { legend: true }).height,
+            ),
+          }
+        : {}),
     });
     const lit = this.lit;
     // a ribbon is its two nodes' (`grid-house`), lifted with either
@@ -659,6 +671,13 @@ export class FluvyEnergySankeyCard extends Card<EnergySankeyCardConfig> {
         },
       ];
     });
-    return energyLegend(items, w, this.head.ruler, undefined, (key) => this.light(key));
+    const lift = (key?: string): void => this.light(key);
+    // narrower than a full column, where its names would fold into more: the rows the card declares, on a line that
+    // scrolls
+    const rows = sankeyLegendRows(this.config ?? { type: '' });
+    const names = items.map((item) => item.name);
+    return w < COLUMN && Math.ceil(items.length / legendColumns(names, w, this.head.ruler)) > rows
+      ? this.lines.line(energyLegend(items, w, this.head.ruler, items.length, lift), rows)
+      : energyLegend(items, w, this.head.ruler, undefined, lift);
   }
 }

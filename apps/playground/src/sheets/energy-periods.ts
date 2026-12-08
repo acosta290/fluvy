@@ -78,6 +78,9 @@ const TODAY: Readonly<Record<string, readonly [number, readonly number[]]>> = {
   'sensor.ep_dishwasher_energy': [1.2, [0, 0, 0.3, 0.7]],
   'sensor.ep_living_room_energy': [0.19, [0.1, 0.1, 0.2, 0.6]],
   'sensor.ep_freezer_energy': [0.85, [0.25, 0.25, 0.25, 0.25]],
+  // what the grid cost (€0.30 a kWh) and what feeding it paid (€0.08)
+  'sensor.ep_grid_cost': [1.86, [0.42, 0.08, 0, 0.5]],
+  'sensor.ep_grid_compensation': [0.11, [0, 0.35, 0.65, 0]],
 };
 
 /** A pseudo-random fraction, the same on every page. */
@@ -166,6 +169,8 @@ const PREFS = {
       type: 'grid',
       stat_energy_from: 'sensor.ep_grid_in',
       stat_energy_to: 'sensor.ep_grid_out',
+      stat_cost: 'sensor.ep_grid_cost',
+      stat_compensation: 'sensor.ep_grid_compensation',
       power_config: { stat_rate: 'sensor.ep_grid_power' },
     },
     { type: 'solar', stat_energy_from: 'sensor.ep_solar', stat_rate: 'sensor.ep_solar_power' },
@@ -236,6 +241,23 @@ const CONSUMERS = [
   },
 ];
 
+/** The other cards with a period's chips: what came in and went out, the score, where it went, the week's use. */
+const PERIOD_CARDS = [
+  { type: 'custom:fluvy-energy-balance-card', period: 'week', _now: ISO },
+  { type: 'custom:fluvy-energy-score-card', period: 'month', _now: ISO },
+  {
+    type: 'custom:fluvy-energy-sankey-card',
+    period: 'day',
+    devices: [
+      { entity: 'sensor.ep_zappi_energy_today', name: 'Wallbox' },
+      { entity: 'sensor.ep_heat_pump_energy', name: 'Heat pump' },
+      { entity: 'sensor.ep_kitchen_energy', name: 'Kitchen' },
+    ],
+    _now: ISO,
+  },
+  { type: 'custom:fluvy-energy-usage-card', period: 'week', _now: ISO },
+];
+
 const FLOW = 'custom:fluvy-energy-flow-card';
 const DEVICES = 'custom:fluvy-energy-devices-card';
 
@@ -279,6 +301,26 @@ const STATES: readonly StateSeed[] = [
   ['sensor.ep_solar', '14022.1', meter('Solar production')],
   ['sensor.ep_battery_out', '2210.5', meter('Battery out')],
   ['sensor.ep_battery_in', '2480.2', meter('Battery in')],
+  [
+    'sensor.ep_grid_cost',
+    '2436.9',
+    {
+      friendly_name: 'Grid cost',
+      unit_of_measurement: 'EUR',
+      device_class: 'monetary',
+      state_class: 'total',
+    },
+  ],
+  [
+    'sensor.ep_grid_compensation',
+    '105.7',
+    {
+      friendly_name: 'Grid compensation',
+      unit_of_measurement: 'EUR',
+      device_class: 'monetary',
+      state_class: 'total',
+    },
+  ],
   ['sensor.ep_zappi_energy_today', '8.4', meter('Zappi energy used today')],
   ['sensor.ep_heat_pump_energy', '4211.9', meter('Heat pump energy')],
   ['sensor.ep_dryer_energy', '612.4', meter('Tumble dryer energy')],
@@ -445,25 +487,20 @@ export const sheet: SheetSpec = {
         },
       ],
     },
-    // every other card with a period's chips, half a section wide: one row of them that scrolls where they do not
-    // hold it (the bodies of these cards lay themselves out by their width there, so heights.mjs holds them at 360)
+    // the period cards, a full column and half a section wide: their chips, legends, rings and rows of readouts keep
+    // the rows a full column lays them in, on lines that scroll where they do not hold them, so every card stands as
+    // tall as it declares at every width
     {
-      title: 'Period chips · half a column',
+      title: 'Period cards · a full column',
       hass: ENERGY,
-      cards: [
-        { type: 'custom:fluvy-energy-balance-card', period: 'week', cols: 6, _now: ISO },
-        { type: 'custom:fluvy-energy-score-card', period: 'month', cols: 6, _now: ISO },
-        {
-          type: 'custom:fluvy-energy-sankey-card',
-          title: 'Today’s flows',
-          period: 'day',
-          cols: 6,
-          _now: ISO,
-        },
-        { type: 'custom:fluvy-energy-usage-card', period: 'week', cols: 6, _now: ISO },
-      ],
+      cards: PERIOD_CARDS,
     },
-
+    {
+      title: 'Period cards · half a column',
+      hass: ENERGY,
+      heights: [152, 172, 211, 266],
+      cards: PERIOD_CARDS.map((card) => ({ ...card, cols: 6 })),
+    },
     // #305: a month by its month and year, a week by its days, the one running by its word
     {
       title: 'Electricity by the month',

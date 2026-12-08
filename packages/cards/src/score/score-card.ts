@@ -38,6 +38,7 @@ import {
 } from '../energy-model/period.js';
 import { readPrefs, type EnergyPrefs, type PrefSource } from '../energy-model/prefs.js';
 import { periodShorter, rangeWords } from '../energy-model/range-words.js';
+import { COLUMN } from '../shared/heights.js';
 import {
   COLLECTION_LABEL,
   collectionChoices,
@@ -46,7 +47,7 @@ import {
   following,
 } from '../energy/collection-field.js';
 import { HeadFit } from '../energy/head.js';
-import { PeriodChips, periodChipsStyles } from '../energy/period-chips.js';
+import { ScrollRows, scrollRowsStyles } from '../energy/scroll-rows.js';
 import { scaled, scaleOf } from '../energy/power.js';
 import { ACTIONS_BASE, Card, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
 
@@ -130,7 +131,7 @@ export class FluvyEnergyScoreCard extends Card<EnergyScoreCardConfig> {
   static override styles: CSSResultGroup = [
     ...(Card.styles as CSSResultGroup[]),
     energyStyles,
-    periodChipsStyles,
+    scrollRowsStyles,
     css`
       .en-card {
         width: 100%;
@@ -147,9 +148,13 @@ export class FluvyEnergyScoreCard extends Card<EnergyScoreCardConfig> {
       .en-scores.is-centred > .en-score {
         flex: 0 0 var(--column);
       }
-      /* a label takes its column (96, or a longer word's); a column narrower than it wraps the label */
+      /* a label takes its column (96, or a longer word's), on its one line (the row the card declares); a column
+         narrower than it, a card narrower than a word, wraps the label */
       .en-scores .en-score__label {
         width: 100%;
+      }
+      .en-scores:not(.is-small) .en-score__label {
+        white-space: nowrap;
       }
       /* the small ring of a column narrower than 88: its figure a step down, centred on it */
       .en-scores.is-small .en-score__value {
@@ -173,6 +178,11 @@ export class FluvyEnergyScoreCard extends Card<EnergyScoreCardConfig> {
       }
       .en-score-cols .fv-readout {
         min-width: 0;
+      }
+      /* on a line that scrolls: the rings 16 apart from its start */
+      .en-scroll > .en-scores.is-centred {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
       }
     `,
   ];
@@ -252,7 +262,7 @@ export class FluvyEnergyScoreCard extends Card<EnergyScoreCardConfig> {
   }
 
   private readonly head = new HeadFit(this);
-  private readonly periods = new PeriodChips(this);
+  private readonly lines = new ScrollRows(this);
   private readonly follower = new CollectionFollower(this);
   private ticker: number | undefined;
   private prefs: EnergyPrefs | null | undefined;
@@ -460,7 +470,7 @@ export class FluvyEnergyScoreCard extends Card<EnergyScoreCardConfig> {
       ${
         configured && this.config?.show_period !== false && !this.follower.following
           ? html`<div class="en-period" data-head>
-              ${this.periods.render(
+              ${this.lines.chips(
                 PERIODS.map((p) => ({
                   key: p,
                   label: flow(this.hass, `chip_${p}`),
@@ -490,7 +500,13 @@ export class FluvyEnergyScoreCard extends Card<EnergyScoreCardConfig> {
     const label = shortWords(rings.length, w, { long: widest(long), short: widest(short) })
       ? short
       : long;
-    const lay = ringLayout(rings.length, w, widest(label));
+    const laid = ringLayout(rings.length, w, widest(label));
+    // narrower than a full column, where they would fold: the rings keep their one row (what the card declares) on a
+    // line that scrolls, at their size
+    const fold = w < COLUMN && laid.columns < rings.length;
+    const lay = fold
+      ? { ...ringLayout(rings.length, COLUMN, widest(label)), spread: false, gap: RING_GAP }
+      : laid;
     const size = lay.small ? RING_SMALL : RING;
     const c = size / 2;
     const co2 = this.co2();
@@ -529,13 +545,14 @@ export class FluvyEnergyScoreCard extends Card<EnergyScoreCardConfig> {
     const style = lay.spread
       ? `grid-template-columns:repeat(3, ${lay.column}px)`
       : `--column:${lay.column}px;column-gap:${lay.gap}px`;
-    return html`<div
-        class="en-scores ${lay.spread ? '' : 'is-centred'} ${lay.small ? 'is-small' : ''}"
-        style=${style}
-      >
-        ${rings.map(ring)}
-      </div>
-      ${this.renderTotals(w, lay.spread ? lay.column : RING_COLUMN)}`;
+    const scores = html`<div
+      class="en-scores ${lay.spread ? '' : 'is-centred'} ${lay.small ? 'is-small' : ''}"
+      style=${style}
+    >
+      ${rings.map(ring)}
+    </div>`;
+    return html`${fold ? this.lines.line(scores) : scores}
+    ${this.renderTotals(w, lay.spread ? lay.column : RING_COLUMN)}`;
   }
 
   /**
@@ -584,11 +601,15 @@ export class FluvyEnergyScoreCard extends Card<EnergyScoreCardConfig> {
       width(figure(imported)),
       width(figure(exported)),
     );
-    const fit = totalsLayout(
+    const laid = totalsLayout(
       w,
       { way: Math.max(common, width(withWay)), plain: Math.max(common, width(signed)) },
       column,
     );
+    // narrower than a full column, where they would stand one under the other: their one row (what the card
+    // declares) on a line that scrolls, the net saying its way
+    const fold = w < COLUMN && laid.layout === 'stacked';
+    const fit = fold ? { layout: 'line', way: true } : laid;
     const cell = (
       label: string,
       parts: { value: string; unit: string },
@@ -607,7 +628,7 @@ export class FluvyEnergyScoreCard extends Card<EnergyScoreCardConfig> {
         ${body}
       </div>`;
     };
-    return html`<div
+    const totals = html`<div
       class="fv-cols en-score-cols is-${fit.layout}"
       style=${fit.layout === 'columns' ? `grid-template-columns:repeat(3, ${column}px)` : ''}
       data-net=${fit.way ? 'way' : 'signed'}
@@ -616,5 +637,6 @@ export class FluvyEnergyScoreCard extends Card<EnergyScoreCardConfig> {
       ${cell(labels[1] as string, figure(exported), exports.find(isEntityId))}
       ${cell(labels[2] as string, fit.way ? withWay : signed)}
     </div>`;
+    return fold ? this.lines.line(totals) : totals;
   }
 }
