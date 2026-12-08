@@ -49,6 +49,7 @@ name_lines: 1
 #   - rows
 # modes:
 # mode_names:
+show_mode_descriptions: true
 # mode_descriptions:
 show_rows: true
 # max_rows:
@@ -97,12 +98,14 @@ rows:
 | **What it shows** |  |  |
 | `sections` | `head`, `modes` | The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand. Any of `head` · `modes` (Mode) · `buttons` · `rows` · `quick_actions`. |
 | `modes` | what the device offers | The modes the card offers, in this order; left out, every mode the device has. Any of `disarm` · `arm_home` (Home) · `arm_away` (Away) · `arm_night` (Night) · `arm_vacation` (Vacation) · `arm_custom_bypass` (Custom). |
-| `mode_names` |  | The modes in your own words, on their tiles and chips, held under this key: a name for each mode, empty while it keeps the card’s. Its keys: `disarm` · `arm_home` · `arm_away` · `arm_night` · `arm_vacation` · `arm_custom_bypass`. |
-| `mode_descriptions` |  | What each mode covers in your own words, under its name on its tile, held under this key; empty while it keeps the card’s, and an empty text ("") leaves every tile without that line. Its keys: `disarm` · `arm_home` · `arm_away` · `arm_night` · `arm_vacation` · `arm_custom_bypass`. |
 | `show_rows` | `true` | Shows the rows under the main control. |
 | `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | `show_quick_states` | `false` | Shows every quick action’s state in its round, unless the action says otherwise. |
 | `quick_state_position` | `under` | Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider. `under` · `beside`. |
+| **Names of the modes** |  |  |
+| `mode_names` |  | The modes in your own words, on their tiles, their chips and the badge while one is in force, held under this key: a name for each mode, empty while it keeps the card’s. Its keys: `disarm` · `arm_home` · `arm_away` · `arm_night` · `arm_vacation` · `arm_custom_bypass`. |
+| `show_mode_descriptions` | `true` | Shows under each mode’s name what it covers. |
+| `mode_descriptions` |  | What each mode covers in your own words, under its name on its tile, held under this key: a line for each mode, empty while it keeps the card’s. A line too long for its tile leaves every tile with its name alone. Its keys: `disarm` · `arm_home` · `arm_away` · `arm_night` · `arm_vacation` · `arm_custom_bypass`. |
 | **Appearance** |  |  |
 | `tint` | `off` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `off` (Never) · `on` (When active) · `always`. |
 | `tint_style` | `wash` | How the colour is shown: a wash over the card, the card’s edge, or the control alone. `wash` · `edge` · `control`. |

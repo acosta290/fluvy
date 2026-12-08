@@ -185,9 +185,9 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   mode: 'A select entity of the charging mode, shown as tiles to choose from.',
   modes: 'The modes the card offers, in this order; left out, every mode the device has.',
   mode_descriptions:
-    'What each mode covers in your own words, under its name on its tile, held under this key; empty while it keeps the card’s, and an empty text ("") leaves every tile without that line.',
+    'What each mode covers in your own words, under its name on its tile, held under this key: a line for each mode, empty while it keeps the card’s. A line too long for its tile leaves every tile with its name alone.',
   mode_names:
-    'The modes in your own words, on their tiles and chips, held under this key: a name for each mode, empty while it keeps the card’s.',
+    'The modes in your own words, on their tiles, their chips and the badge while one is in force, held under this key: a name for each mode, empty while it keeps the card’s.',
   modes_style: 'How the modes are drawn.',
   more: 'How many more entities the "More" row says there are.',
   more_path: 'Where the "More" row goes.',
@@ -302,6 +302,7 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   show_limit: 'Marks the charge limit on the battery’s ruler.',
   show_live: 'Marks a streaming picture "Live".',
   show_maintenance: 'Shows the reminders, such as salt or a filter.',
+  show_mode_descriptions: 'Shows under each mode’s name what it covers.',
   show_modes: 'Shows the modes to choose from.',
   show_name: 'Shows the entity’s name; hidden, the condition says what the card is.',
   show_next: 'Says when each automation next runs.',

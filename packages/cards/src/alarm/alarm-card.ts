@@ -62,13 +62,15 @@ export interface AlarmCardConfig extends RowsCardConfig, StateTintConfig, PartsC
   subtitle?: string;
   /** The modes to offer, in this order (`['disarm', 'arm_home', 'arm_away']`). Default: every mode the panel has. */
   modes?: readonly string[];
-  /** The modes in the owner's words (`disarm: Off`, `arm_away: Armed`), on their tiles and chips, before Fluvy's. */
-  mode_names?: Readonly<Partial<Record<string, string>>>;
   /**
-   * What each mode covers in the owner's words (`arm_home: Ground floor`), under its name on its tile, before Fluvy's;
-   * an empty one leaves every tile without that line, as the card shows every tile's or none.
+   * The modes in the owner's words (`disarm: Off`, `arm_away: Armed`), on their tiles and chips and on the badge while
+   * one is in force, before Fluvy's.
    */
+  mode_names?: Readonly<Partial<Record<string, string>>>;
+  /** What each mode covers in the owner's words (`arm_home: Ground floor`), under its name on its tile, before Fluvy's. */
   mode_descriptions?: Readonly<Partial<Record<string, string>>>;
+  /** The line under each mode's name, what it covers (default `true`); `false`, every tile with its name alone. */
+  show_mode_descriptions?: boolean;
   /** `tiles` (default): the modes as option tiles, then the rows. `compact`: the head and the modes as chips. */
   variant?: 'tiles' | 'compact';
   /**
@@ -152,25 +154,42 @@ export const MODES: readonly Mode[] = [
   },
 ];
 
+/** A mode's text of the owner's own among `texts` (`mode_names`, `mode_descriptions`): words, trimmed, or none. */
+export const ownWords = (
+  texts: Readonly<Partial<Record<string, string>>> | undefined,
+  mode: Mode,
+): string | undefined => {
+  const own: unknown = texts?.[mode.key];
+  return typeof own === 'string' && own.trim() ? own.trim() : undefined;
+};
+
 /** A mode's word on its tile and its chip: the config's own (`mode_names`), else Fluvy's. */
 export function modeName(
   hass: Pick<HomeAssistant, 'language'> | undefined,
   config: Pick<AlarmCardConfig, 'mode_names'> | undefined,
   mode: Mode,
 ): string {
-  const own: unknown = config?.mode_names?.[mode.key];
-  return typeof own === 'string' && own.trim() ? own.trim() : s(hass, mode.tile);
+  return ownWords(config?.mode_names, mode) ?? s(hass, mode.tile);
 }
 
-/** What a mode covers, under its name on its tile: the config's own (`mode_descriptions`, empty for none), else Fluvy's. */
-export function modeDescription(
-  hass: Pick<HomeAssistant, 'language'> | undefined,
-  config: Pick<AlarmCardConfig, 'mode_descriptions'> | undefined,
-  mode: Mode,
-): string {
-  const own: unknown = config?.mode_descriptions?.[mode.key];
-  return typeof own === 'string' ? own.trim() : s(hass, mode.value);
-}
+/**
+ * The modes' lines as #337 first hid them, by an empty one (`mode_descriptions: { disarm: "" }`): the lines switched
+ * off (`show_mode_descriptions: false`), the empty ones gone.
+ */
+const unlined = (config: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> => {
+  const lines = config['mode_descriptions'];
+  if (!lines || typeof lines !== 'object') return config;
+  const written = Object.entries(lines);
+  const kept = written.filter(([, line]) => typeof line !== 'string' || line.trim());
+  if (kept.length === written.length) return config;
+  const { mode_descriptions: _lines, ...rest } = config;
+  void _lines;
+  return {
+    ...rest,
+    ...(kept.length ? { mode_descriptions: Object.fromEntries(kept) } : {}),
+    show_mode_descriptions: false,
+  };
+};
 
 /** A panel that reports no features at all still arms home and away — the two every integration has. */
 const DEFAULT_FEATURES = 1 | 2;
@@ -270,7 +289,7 @@ export class FluvyAlarmCard extends RowsCard<AlarmCardConfig> {
     });
   }
 
-  static override aliases: AliasSpec = { items: { rows: ITEM_ALIASES } };
+  static override aliases: AliasSpec = { items: { rows: ITEM_ALIASES }, upgrade: unlined };
 
   /** The card's editor (its parts', its keys' and its rounds' lists among it): fetched with the visual editor. */
   static override editor(): Promise<CardEditor> {
@@ -514,16 +533,18 @@ export class FluvyAlarmCard extends RowsCard<AlarmCardConfig> {
       (n) => this.tileGap(this.contentWidth, n),
       (text) => this.ruler.width('fv-option__label', text),
     );
-    // the modes' meanings under their names: every tile's or none — not in a narrow cell, nor where a word of one
-    // would be cut (nl's "Overbrugging" in a 266 column)
-    // the owner's lines too, and none where one of them is empty
-    const values = modes.map((mode) => modeDescription(this.hass, this.config, mode));
+    // the modes' meanings under their names: every tile's or none — not where the card is asked for none, in a narrow
+    // cell, where a word of one would be cut (nl's "Overbrugging" in a 266 column), nor where a line of the owner's
+    // would take a second (#336: the tile keeps the height the card declares)
+    const own = modes.map((mode) => ownWords(this.config?.mode_descriptions, mode));
+    const values = modes.map((mode, i) => own[i] ?? s(this.hass, mode.value));
+    const cell = optionCell(this.contentWidth, gap, columns);
+    const measure = (text: string): number => this.ruler.width('fv-option__value', text);
     const described =
+      this.config?.show_mode_descriptions !== false &&
       !narrow &&
-      values.every(Boolean) &&
-      valuesHold(values, optionCell(this.contentWidth, gap, columns), (text) =>
-        this.ruler.width('fv-option__value', text),
-      );
+      valuesHold(values, cell, measure) &&
+      own.every((line) => line === undefined || measure(line) <= cell);
     const tiles: OptionItem[] = modes.map((mode, i) => ({
       key: mode.key,
       label: modeName(this.hass, this.config, mode),
@@ -538,13 +559,16 @@ export class FluvyAlarmCard extends RowsCard<AlarmCardConfig> {
     }));
 
     // the head gives way in its order: the badge first, its word then leading the line (a lit mode says which one is
-    // in force, never that the panel is triggered), then the rest of the line, then the circle
+    // in force, never that the panel is triggered), then the rest of the line, then the circle; the mode in force says
+    // the owner's name for it where they gave one (#336), arming, pending and triggered Home Assistant's words
+    const inForce = MODES.find((mode) => mode.state === state);
+    const named = inForce && ownWords(this.config?.mode_names, inForce);
     const fitted = this.headFit.fit({
       width: this.contentWidth,
       title: name,
       ...this.subtitle(changedLine(this.hass, view), changedShort(this.hass, view)),
       badge: {
-        text: armed ? s(this.hass, 'armed') : stateText(this.hass, view),
+        text: named || (armed ? s(this.hass, 'armed') : stateText(this.hass, view)),
         tone,
         lead: true,
       },

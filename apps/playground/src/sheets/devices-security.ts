@@ -415,8 +415,9 @@ export const sheet: SheetSpec = {
         },
       ],
     },
-    // the modes in the owner's words (`mode_names`, `mode_descriptions`): a mode left out keeps Fluvy's; a name too long
-    // for its tile turns the row into chips, as a long word of Fluvy's does
+    // the modes in the owner's words (`mode_names`, `mode_descriptions`), the badge saying the one in force by its name:
+    // a mode left out keeps Fluvy's; a name too long for its tile turns the row into chips, as a long word of Fluvy's
+    // does, and a line that would take a second line leaves every tile with its name alone
     {
       title: 'Alarm · modes named',
       cards: [
@@ -424,11 +425,12 @@ export const sheet: SheetSpec = {
           type: 'custom:fluvy-alarm-card',
           entity: 'alarm_control_panel.house',
           mode_names: { disarm: 'Disarmed', arm_home: 'Partial', arm_away: 'Armed' },
-          mode_descriptions: { disarm: 'Nothing watched', arm_home: 'Ground floor' },
+          mode_descriptions: { arm_home: 'Doors', arm_away: 'All rooms' },
+          rows: ['binary_sensor.living_motion', 'binary_sensor.back_door'],
         },
       ],
     },
-    // an empty line leaves every tile with its name alone
+    // the lines off: every tile with its name alone
     {
       title: 'Alarm · modes named · no lines',
       cards: [
@@ -436,7 +438,7 @@ export const sheet: SheetSpec = {
           type: 'custom:fluvy-alarm-card',
           entity: 'alarm_control_panel.house',
           mode_names: { disarm: 'Disarmed', arm_home: 'Partial', arm_away: 'Armed' },
-          mode_descriptions: { disarm: '' },
+          show_mode_descriptions: false,
         },
       ],
     },

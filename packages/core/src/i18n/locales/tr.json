@@ -635,7 +635,7 @@
     "state_colors": "Duruma göre renkler",
     "mode_names": "Mod adları",
     "mode_names_helper": "Boş: Fluvy’nin mod için kelimesi",
-    "mode_descriptions": "Modların kapsadığı",
+    "mode_descriptions": "Modların kapsamı",
     "mode_descriptions_helper": "Boş: Fluvy’nin modun altındaki satırı",
     "line_readouts": "Satırdaki okumalar",
     "readouts_first": "İlki",
