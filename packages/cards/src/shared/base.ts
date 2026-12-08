@@ -13,11 +13,12 @@ import {
   type LovelaceCardConfig,
   type LovelaceConfigForm,
 } from '@fluvy/core';
-import { baseStyles, fitPills, pressCover } from '@fluvy/ui';
+import { baseStyles, fitPillsSoon, pressCover } from '@fluvy/ui';
 import { css, nothing, type CSSResultGroup, type PropertyValues, type TemplateResult } from 'lit';
 import type { HeadFit, ShowIcon } from '../energy/head.js';
 import { loadChartEngine } from './chart-load.js';
 import { COMMON_ALIASES, normaliseConfig, type AliasSpec, type KnownKeys } from './config.js';
+import { putRulersAway } from './fit.js';
 import { FontsSettled } from './fonts.js';
 import { headless, headLines, hidesName, plainHead } from './head-lines.js';
 import { listedRows, type HeadNameLines } from './heights.js';
@@ -388,13 +389,19 @@ export abstract class Card<C extends FluvyCardConfig = FluvyCardConfig> extends 
     // `loadingdone` handler itself measured the fallback face still, which left a tab row 8 px too wide
     // until the safety net ran.
     new FontsSettled(this, () => {
-      if (this.isConnected) fitPills(this.renderRoot, true);
+      if (this.isConnected) fitPillsSoon(this.renderRoot, true);
     });
+  }
+
+  /** Drawn: the probes its words were measured in go before anything reads what it drew (#338). */
+  protected override update(changed: PropertyValues): void {
+    super.update(changed);
+    putRulersAway();
   }
 
   protected override updated(changed: PropertyValues): void {
     super.updated(changed);
-    fitPills(this.renderRoot);
+    fitPillsSoon(this.renderRoot);
   }
 
   /** The templates among the card's own texts and figures, rendered by Home Assistant: made by the first one asked. */

@@ -690,7 +690,6 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
       this.hourStep(),
     ).slice(0, Math.max(3, Math.min(6, Math.floor(this.contentWidth / HOUR_COLUMN))));
     if (ahead.length === 0) return nothing;
-    const family = getComputedStyle(this).fontFamily;
     const mark = degree(this.hass);
     const hours = ahead.map(({ item, at }) => {
       const value = this.degrees(item.temperature);
@@ -702,8 +701,8 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
       };
     });
     const widest = Math.max(
-      ...hours.map(({ hour }) => textWidth(hour, `500 12px ${family}`)),
-      ...hours.map(({ value }) => textWidth(value, `600 15px ${family}`)),
+      ...hours.map(({ hour }) => textWidth(hour, `500 12px ${this.family}`)),
+      ...hours.map(({ value }) => textWidth(value, `600 15px ${this.family}`)),
     );
     let columns = hours.length;
     while (columns > 1 && widest > this.cellWidth(columns) - 8) columns -= 1;
@@ -715,7 +714,7 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
         return {
           label:
             index === 0 && at <= now + HOUR_MS
-              ? firstFit([this.t('common.now'), hour], cell - 8, `500 12px ${family}`)
+              ? firstFit([this.t('common.now'), hour], cell - 8, `500 12px ${this.family}`)
               : hour,
           glyph: item.condition ? conditionGlyph(item.condition, dark) : null,
           value,
@@ -740,7 +739,6 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
     const later = dated.filter(({ date }) => dayOf(date) > today);
     const days = (later.length > 0 ? later : dated).slice(0, this.dayCount());
     if (days.length === 0) return nothing;
-    const family = getComputedStyle(this).fontFamily;
     const mark = degree(this.hass);
     const pairs = days.map(({ item }) => {
       const high = this.degrees(item.temperature);
@@ -751,7 +749,9 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
         measure: high === null ? '—' : low === null ? `${high}${mark}` : `${high}° ${low}${mark}`,
       };
     });
-    const widest = Math.max(...pairs.map((pair) => textWidth(pair.measure, `600 15px ${family}`)));
+    const widest = Math.max(
+      ...pairs.map((pair) => textWidth(pair.measure, `600 15px ${this.family}`)),
+    );
     let columns = Math.max(1, Math.min(days.length, Math.floor(this.contentWidth / HOUR_COLUMN)));
     while (columns > 1 && widest > this.cellWidth(columns) - 8) columns -= 1;
     const cell = this.cellWidth(columns);
@@ -765,7 +765,7 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
           // the day's weekday, "Today" when the forecast has no day after it (and the word fits the column)
           label:
             dayOf(date) === today
-              ? firstFit([this.t('common.today'), short], cell - 8, `500 12px ${family}`)
+              ? firstFit([this.t('common.today'), short], cell - 8, `500 12px ${this.family}`)
               : short,
           // a day is the day's weather: never the night face
           glyph: item.condition ? conditionGlyph(item.condition, false) : null,
@@ -917,7 +917,7 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
     // "Feels 16° · Wind 12 km/h NW": the wind goes first where the line would not hold both (a 211 column)
     const context = this.head.fitSub(this.contextLine(), this.contentWidth);
     // the label is 11/600 uppercase at 0.06 em; the name keeps its place while at least 64 px of it would show
-    const font = `600 11px ${getComputedStyle(this).fontFamily}`;
+    const font = `600 11px ${this.family}`;
     const labelWidth = (text: string): number =>
       textWidth(text.toLocaleUpperCase(), font) + text.length * 0.66;
     // a word the label may say wider than its column beside the circle (de's "Außergewöhnlich", tr's "Kullanılamıyor"

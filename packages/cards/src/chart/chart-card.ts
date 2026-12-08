@@ -2671,7 +2671,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
               width: o.width,
               value: o.several ? read.time : this.stateThen(lone, { t: read.t, least: o.least }),
               ...(o.several ? {} : { time: read.time }),
-              family: getComputedStyle(this).fontFamily,
+              family: this.family,
               lean: 0,
               look: o.style.bubble,
             })
@@ -2970,7 +2970,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
       over ?? main,
       at,
       rest,
-      getComputedStyle(this).fontFamily,
+      this.family,
     )}`;
   }
 

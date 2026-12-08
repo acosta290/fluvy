@@ -1364,7 +1364,7 @@ export class FluvyEnergyCard extends Card<EnergyCardConfig> {
         spec,
         at ? { ...at.parts, time: at.time } : null,
         live === null ? null : { value, unit },
-        getComputedStyle(this).fontFamily,
+        this.family,
       )}
     </div>`;
   }

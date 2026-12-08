@@ -913,7 +913,7 @@ export class FluvyTileCard extends Card<TileCardConfig> {
 
   /** A name's width at the tile's 600 in `size` px (a large tile's 16, a compact one's 15), 2 px of margin for a fallback face. */
   private nameWidth(name: string, size: number): number {
-    return textWidth(name, `600 ${size}px ${getComputedStyle(this).fontFamily}`) + 2;
+    return textWidth(name, `600 ${size}px ${this.family}`) + 2;
   }
 
   /** What a compact tile's name keeps beside what ends its row: all of a short one, 96 of a long one (a row's rule). */
@@ -1159,7 +1159,7 @@ export class FluvyTileCard extends Card<TileCardConfig> {
     // folds its switch into the icon circle, gives its value to the state line, keeps one readout
     const inner = Math.floor(this.tileWidth()) - 32;
     // what ends the head is drawn at 16/600: it holds where it fits beside the circle
-    const face = `600 16px ${getComputedStyle(this).fontFamily}`;
+    const face = `600 16px ${this.family}`;
     const holds = (text: string): boolean => HEAD_LEAD + textWidth(text, face) <= inner;
     // a tile of nothing (a template card without an entity) has no reading, and one whose foot sets it (a number) says
     // it on its line; a climate that says what it is doing on its line ends its head with what it measures

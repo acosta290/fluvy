@@ -689,6 +689,11 @@ export abstract class FluvyCard<C extends FluvyCardConfig = FluvyCardConfig>
   declare layout?: string;
   /** Kept in the page while it hides itself (Home Assistant's wrapper reads it): `selfHide` sets it. */
   declare connectedWhileHidden?: boolean;
+  /**
+   * The face the page draws the card's words in (its computed `font-family`), read with its look (`readLooks`), never
+   * in a render: a read there styled the page again for every card drawn before it (#338).
+   */
+  family = '';
 
   private resizeObserver: ResizeObserver | undefined;
   /** It has had no box since it was last laid out (hidden, or not laid out yet): what it drew meanwhile measured nothing. */
@@ -895,11 +900,12 @@ export abstract class FluvyCard<C extends FluvyCardConfig = FluvyCardConfig>
   }
 
   /**
-   * The look of `cards` (`syncTheme`), and with `width` their width off their boxes: every read before any write, so
-   * cards read together force one style pass (and one layout) between them. The theme carries a sentinel the fallback
-   * never defines, so its read cannot feed back on itself, nor can the mode a theme of fluvy's holds a card to (#174);
-   * the rest is read live (`getComputedStyle`) once the fallback's attributes are on each host: the palette a card is
-   * drawn in from its first frame (#40), never the default's until it is attached again.
+   * The look of `cards` (`syncTheme`) and the face their words are drawn in (`family`), and with `width` their width
+   * off their boxes: every read before any write, so cards read together force one style pass (and one layout) between
+   * them. The theme carries a sentinel the fallback never defines, so its read cannot feed back on itself, nor can the
+   * mode a theme of fluvy's holds a card to (#174); the rest is read live (`getComputedStyle`) once the fallback's
+   * attributes are on each host: the palette a card is drawn in from its first frame (#40), never the default's until
+   * it is attached again.
    */
   static readLooks(cards: readonly FluvyCard[], width = false): void {
     const computed = cards.map((card) => getComputedStyle(card));
@@ -908,6 +914,7 @@ export abstract class FluvyCard<C extends FluvyCardConfig = FluvyCardConfig>
     cards.forEach((card, i) => card.wear(bare[i] ?? false, held[i]));
     cards.forEach((card, i) => {
       const style = computed[i] as CSSStyleDeclaration;
+      card.family = style.fontFamily;
       card.readLook(style);
       if (width) card.takeWidth(parseFloat(style.width));
     });

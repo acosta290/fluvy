@@ -367,6 +367,7 @@ node tools/render/measure-fixtures.mjs                   # the measurer's self-t
 node tools/render/heights.mjs --jobs 8                  # every card's declared height is what it draws at 360 (the known drifts below), 8 pages at a time
 pnpm visual                                              # every interaction suite
 node tools/render/engines.mjs                            # where a label sits in its control, in Chromium and WebKit at 1×, 2× and 3× (below)
+node tools/render/perf.mjs --dashboard gallery --cpu 4  # what drawing a page costs (its layouts and style passes, at ready and as its faces settle), then a burst of updates
 pnpm docs:cards                                          # a page a card in docs/cards/, the index in docs/cards.md, cards.json and llms.txt, from the code and the guides
 pnpm docs:images                                         # each card's picture, its layouts' and its thumbnail in light and dark from the gallery sheet, rewritten only where it changed
 pnpm --filter @fluvy/docs check                          # the pages, the gallery, the pictures, the defaults and every key's sentence, and the facts guard

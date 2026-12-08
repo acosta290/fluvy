@@ -76,4 +76,21 @@ describe('the first frame of cards attached together', () => {
     document.body.append(card);
     expect(look).toHaveBeenCalledTimes(1);
   });
+
+  it('reads the face its words are drawn in with its look, never as it draws (#338)', async () => {
+    const card = made('200px');
+    card.style.fontFamily = 'Inter, sans-serif';
+    document.body.append(card);
+    await card.updateComplete;
+    expect(card.family).toBe('Inter, sans-serif');
+    const reads = vi.spyOn(window, 'getComputedStyle');
+    card.requestUpdate();
+    await card.updateComplete;
+    expect(reads).not.toHaveBeenCalled();
+    // another theme: read again with the look
+    card.style.fontFamily = 'Georgia, serif';
+    card.hass = { ...hass, themes: { darkMode: true } } as unknown as HomeAssistant;
+    await card.updateComplete;
+    expect(card.family).toBe('Georgia, serif');
+  });
 });

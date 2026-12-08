@@ -1047,40 +1047,73 @@ const up4 = (n: number): number => Math.ceil(n / 4) * 4;
  * pixel, and a 68.4 px label given a 68 px box breaks onto a second line. A pill is measured again when what it
  * holds changes: its words, or what stands beside them (a room's glyph comes with the room for it, where the pill
  * fitted to its name alone squeezed the glyph and cut the name). `force` re-measures pills whose content did not
- * change (a web font arrived).
+ * change (a web font arrived). Every pill is set free first, then every one read, then every one sized: the page is
+ * laid out once for them all, never once a pill (#338).
  */
 export function fitPills(root: ParentNode, force = false): void {
-  root.querySelectorAll<HTMLElement>('[data-fit]').forEach((el) => {
-    const pad = Number(el.dataset['fit']);
-    if (!pad) return;
-    // the box that lays the content out: a chip's pill, otherwise the pill itself
-    const box = el.querySelector<HTMLElement>('.fv-chip__pill') ?? el;
-    const held = `${box.childElementCount} ${el.textContent ?? ''}`;
-    if (!force && el.dataset['fitKey'] === held) return;
-    const previous = el.style.width;
+  fitAll([[root, force]]);
+}
+
+/** The roots whose pills wait to be fitted together (`fitPillsSoon`), each with whether a face landed. */
+const waiting = new Map<ParentNode, boolean>();
+
+/**
+ * `fitPills` for a card's render: its pills fitted with those of every card drawn in the same task, once their renders
+ * are done and before the browser draws them, so a page of cards drawn together is laid out once for them all (#338).
+ */
+export function fitPillsSoon(root: ParentNode, force = false): void {
+  if (!waiting.size)
+    queueMicrotask(() => {
+      const roots = [...waiting];
+      waiting.clear();
+      fitAll(roots);
+    });
+  waiting.set(root, force || (waiting.get(root) ?? false));
+}
+
+function fitAll(roots: ReadonlyArray<readonly [root: ParentNode, force: boolean]>): void {
+  const pills: { el: HTMLElement; box: HTMLElement; pad: number; held: string }[] = [];
+  for (const [root, force] of roots)
+    root.querySelectorAll<HTMLElement>('[data-fit]').forEach((el) => {
+      const pad = Number(el.dataset['fit']);
+      if (!pad) return;
+      // the box that lays the content out: a chip's pill, otherwise the pill itself
+      const box = el.querySelector<HTMLElement>('.fv-chip__pill') ?? el;
+      const held = `${box.childElementCount} ${el.textContent ?? ''}`;
+      if (force || el.dataset['fitKey'] !== held) pills.push({ el, box, pad, held });
+    });
+  for (const { el, box } of pills) {
     box.style.paddingLeft = ''; // measured without last time's lead-in and tail
     box.style.paddingRight = '';
     el.style.width = 'max-content';
-    // the content itself — the text and a glyph beside it — never the box around it: a tab in a row that fills
-    // has grown and lost its lead, and a pill measured by its box there came out 12 wider, which unfilled the row,
-    // whose next fitting filled it again (the row flickered between the two every time a font settled)
-    const range = document.createRange();
+  }
+  // the content itself — the text and a glyph beside it — never the box around it: a tab in a row that fills
+  // has grown and lost its lead, and a pill measured by its box there came out 12 wider, which unfilled the row,
+  // whose next fitting filled it again (the row flickered between the two every time a font settled)
+  const range = document.createRange();
+  const read = pills.map(({ el, box }) => {
     range.selectNodeContents(box);
     // a range's rect is visual pixels: under a zoomed view it is divided back into the element's own — by the
-    // element's own two widths, both fractional (a rounded `offsetWidth` would put a pixel on a pill at 1×)
+    // element's own two widths, both fractional (a rounded `offsetWidth` would put a pixel on a pill at 1×). A ratio
+    // a hair off 1 is no zoom (the computed width is written to six figures, the rect to the layout's 1/64), nor is a
+    // quotient a hair over a whole pixel a pixel more: either put a pixel on a pill, by where its row had laid it
     const visual = el.getBoundingClientRect().width;
     const local = parseFloat(getComputedStyle(el).width);
-    const zoom = visual > 0 && local > 0 ? visual / local : 1;
-    const natural = Math.ceil(
-      range.getBoundingClientRect().width / zoom || local || el.offsetWidth,
-    );
+    const zoom =
+      visual > 0 && local > 0 && Math.abs(visual / local - 1) > 1e-3 ? visual / local : 1;
+    const content = range.getBoundingClientRect().width / zoom;
+    return {
+      natural: Math.ceil(content ? content - 1e-3 : local || el.offsetWidth),
+      row: el.classList.contains('fv-chip') ? (el.parentElement?.clientWidth ?? 0) : 0,
+    };
+  });
+  pills.forEach(({ el, box, pad, held }, i) => {
+    const { natural, row } = read[i]!;
     // a chip rounded up past its row takes the row where its words and sides still fit in it: the grid gives way by
     // the pixel the rounding added (a 211 card's 171 row and Home Assistant's Russian "Естественный ветер")
-    const row = el.classList.contains('fv-chip') ? (el.parentElement?.clientWidth ?? 0) : 0;
     const width =
       row && natural + pad <= row ? Math.min(up4(natural + pad), row) : up4(natural + pad);
-    const next = `${width}px`;
-    el.style.width = next === previous ? previous : next;
+    el.style.width = `${width}px`;
     // content starts on a whole pixel (an icon on a half pixel blurs at 1×); the fractional remainder is air on the right.
     // The right side is padded too, never more than what is left, so the content box is at least the text: a pill capped
     // by a max-width ellipsises inside its padding, an uncapped one never does.

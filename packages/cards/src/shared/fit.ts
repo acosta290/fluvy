@@ -1,11 +1,45 @@
+import { FluvyCard } from '@fluvy/core';
+
+/**
+ * The widths the cards of a tag measured, by tag: every card of a tag lays its classes out in the same sheets, so what
+ * one measured ("On", a room's name, a unit) the next reads back without laying the page out again (#338). Kept apart
+ * within a tag by the face the card's words inherit (`FluvyCard.family`: a view of a theme of its own may draw in
+ * another) and by how many sheets its root wears (a lazy part's, adopted where the part is drawn).
+ */
+const byTag = new Map<string, Map<string, number>>();
+
+/** The card whose shadow `root` is, where it is a card's: its widths are its tag's. */
+const cardOf = (root: ParentNode | undefined): FluvyCard | undefined => {
+  const host = (root as Partial<ShadowRoot> | undefined)?.host;
+  return host instanceof FluvyCard ? host : undefined;
+};
+
+/** The frames rulers measure in now (`TextRuler.line`), each in the root of a render under way. */
+const measuring = new Set<HTMLElement>();
+
+/**
+ * Takes every ruler's frame away: the render that measured is done (a card's `update`, else a microtask later), and
+ * nothing it drew is read beside a probe in its classes.
+ */
+export function putRulersAway(): void {
+  for (const frame of measuring) frame.remove();
+  measuring.clear();
+}
+
 /**
  * Fitting text to a fluid column without guessing: the browser measures the candidate itself, in the
  * very class that will draw it, so tabular figures, tracking, the font features and the font that is
  * actually loaded all count. Results are cached per class and text — a clock measures a handful of
- * strings a day, never per frame.
+ * strings a day, never per frame — a card's with every card of its tag (`byTag`).
  */
 export class TextRuler {
-  private readonly cache = new Map<string, number>();
+  private readonly own = new Map<string, number>();
+  /**
+   * The line a render's words are laid out in, taken away once the render is done (`putRulersAway`): in its box of the
+   * parent class, in a frame as wide as what a probe in the root was laid out in and contained, so a word laid out lays
+   * out nothing around it. The page is laid out once for a render's words, never once a word (#338).
+   */
+  private line: HTMLParagraphElement | undefined;
 
   constructor(private readonly root: () => ParentNode | undefined) {}
 
@@ -27,36 +61,63 @@ export class TextRuler {
 
   /** The layout metric itself, in whole pixels; 0 while the host is hidden (measured again next time). */
   private measure(cls: string, text: string, unitCls = '', unit = ''): number {
-    const key = `${cls}|${text}|${unitCls}|${unit}`;
-    const cached = this.cache.get(key);
-    if (cached !== undefined) return cached;
     const root = this.root();
     if (!root) return 0;
+    const card = cardOf(root);
+    let cache = this.own;
+    let key = `${cls}|${text}|${unitCls}|${unit}`;
+    if (card) {
+      cache = byTag.get(card.localName) ?? new Map<string, number>();
+      byTag.set(card.localName, cache);
+      key = `${card.family}|${(root as ShadowRoot).adoptedStyleSheets.length}|${key}`;
+    }
+    const cached = cache.get(key);
+    if (cached !== undefined) return cached;
     const path = cls.split(' > ');
-    const probe = document.createElement('p');
-    probe.className = path.pop() ?? '';
-    probe.style.cssText = 'width:max-content;height:auto;margin:0;padding:0;white-space:nowrap';
-    probe.append(text);
-    if (unit) {
-      const span = document.createElement('span');
+    const line = this.lineIn(root);
+    line.className = path.pop() ?? '';
+    (line.parentElement as HTMLElement).className = path.join(' ');
+    // the words written into the line's own text: nothing laid out again but the line
+    (line.firstChild as Text).data = text;
+    const span = unit ? line.appendChild(document.createElement('span')) : undefined;
+    if (span) {
       span.className = unitCls;
       span.textContent = unit;
-      probe.append(span);
     }
-    const box = document.createElement('div');
-    box.className = path.join(' ');
-    box.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;pointer-events:none';
-    box.append(probe);
-    root.append(box);
-    const width = probe.offsetWidth; // layout metric: whole pixels, blind to a card that is still scaling in
-    box.remove();
-    if (width > 0) this.cache.set(key, width);
+    const width = line.offsetWidth; // layout metric: whole pixels, blind to a card that is still scaling in
+    span?.remove();
+    if (width > 0) cache.set(key, width);
     return width;
   }
 
-  /** A web font arrived, or a minute passed: measure afresh. */
+  /** The line in `root` (`line`): put there by a render's first word, gone once the render is done. */
+  private lineIn(root: ParentNode): HTMLParagraphElement {
+    const held = this.line;
+    if (held?.parentElement?.parentElement?.parentNode === root) return held;
+    const line = document.createElement('p');
+    line.style.cssText = 'width:max-content;height:auto;margin:0;padding:0;white-space:nowrap';
+    line.append('');
+    const box = document.createElement('div');
+    box.style.cssText = 'position:absolute;left:0;top:0';
+    box.append(line);
+    const frame = document.createElement('div');
+    // its size and its layout contained, never its styles: a style containment is kept count of by the whole document,
+    // and every word measured in one cost the page twice the styling
+    frame.style.cssText =
+      'position:absolute;left:0;top:0;width:100%;height:0;contain:size layout;visibility:hidden;pointer-events:none';
+    frame.append(box);
+    root.append(frame);
+    this.line = line;
+    if (!measuring.size) queueMicrotask(putRulersAway);
+    measuring.add(frame);
+    return line;
+  }
+
+  /** A web font arrived, or a minute passed: measure afresh, and every card of the tag with it. */
   clear(): void {
-    this.cache.clear();
+    this.own.clear();
+    const card = cardOf(this.root());
+    if (card) byTag.get(card.localName)?.clear();
   }
 }
 

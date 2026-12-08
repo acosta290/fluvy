@@ -53,11 +53,15 @@ export function textWidth(text: string, face: TextFace | string): number {
   listen();
   if (!probe) {
     probe = document.createElement('span');
-    probe.setAttribute('aria-hidden', 'true');
-    probe.style.cssText =
-      'position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none;contain:layout style;white-space:pre';
+    probe.style.cssText = 'position:absolute;left:0;top:0;white-space:pre';
+    // in a frame of no size, contained: a text laid out lays out nothing else on the page (#338)
+    const frame = document.createElement('div');
+    frame.setAttribute('aria-hidden', 'true');
+    frame.style.cssText =
+      'position:absolute;left:-9999px;top:0;width:0;height:0;contain:size layout;visibility:hidden;pointer-events:none';
+    frame.append(probe);
   }
-  if (!probe.isConnected) document.body.append(probe);
+  if (!probe.isConnected) document.body.append(probe.parentElement as HTMLElement);
   const style = probe.style;
   if (typeof face === 'string') {
     style.font = face;

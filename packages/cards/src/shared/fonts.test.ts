@@ -28,11 +28,17 @@ afterAll(() => {
   else delete (document as { fonts?: unknown }).fonts;
 });
 
+/** Every card a test made: taken out of the page after it, as the page's frame and safety net are the page's. */
+const made: { disconnect: () => void }[] = [];
+
 beforeEach(() => {
   vi.useFakeTimers({
     toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame'],
   });
-  return () => vi.useRealTimers();
+  return () => {
+    for (const one of made.splice(0)) one.disconnect();
+    vi.useRealTimers();
+  };
 });
 
 /** A card as the controller sees it: it counts the draws it is asked for. */
@@ -44,11 +50,13 @@ function card(): { draws: () => number; connect: () => void; disconnect: () => v
     requestUpdate,
   } as unknown as ReactiveControllerHost;
   new FontsSettled(host);
-  return {
+  const one = {
     draws: () => requestUpdate.mock.calls.length,
     connect: () => controller?.hostConnected?.(),
     disconnect: () => controller?.hostDisconnected?.(),
   };
+  made.push(one);
+  return one;
 }
 
 /** `document.fonts.ready`, the frame after it, the safety net and the frame after that. */
@@ -143,5 +151,31 @@ describe('FontsSettled', () => {
     faces.dispatchEvent(new Event('loadingdone'));
     vi.advanceTimersToNextFrame();
     expect(one.draws()).toBe(before + 1);
+  });
+
+  it('measures the cards attached together in one frame of the page each time, never one a card (#338)', async () => {
+    const frames = vi.spyOn(window, 'requestAnimationFrame');
+    const cards = Array.from({ length: 5 }, card);
+    // attached one task after another, as a dashboard's cards land with their chunks
+    for (const one of cards) {
+      one.connect();
+      vi.advanceTimersByTime(100);
+    }
+    await settle();
+    // the faces ready, then the safety net of them all
+    expect(frames).toHaveBeenCalledTimes(2);
+    expect(cards.map((one) => one.draws())).toEqual([2, 2, 2, 2, 2]);
+    faces.dispatchEvent(new Event('loadingdone'));
+    vi.advanceTimersToNextFrame();
+    expect(frames).toHaveBeenCalledTimes(3);
+    expect(cards.map((one) => one.draws())).toEqual([3, 3, 3, 3, 3]);
+  });
+
+  it('measures nothing for a card taken out of the page before the faces were ready', async () => {
+    const one = card();
+    one.connect();
+    one.disconnect();
+    await settle();
+    expect(one.draws()).toBe(0);
   });
 });

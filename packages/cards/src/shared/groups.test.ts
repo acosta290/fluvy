@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { setRoomOrder, type HomeAssistant } from '@fluvy/core';
 import { render } from 'lit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { TextRuler } from './fit.js';
+import { putRulersAway, TextRuler } from './fit.js';
 import { laidOut, sceneChips, shortNames, type SceneChip } from './groups.js';
 import { asksGroups, groupsHeight, groupsOf } from './lists.js';
 
@@ -460,6 +460,8 @@ describe('scenes as chips', () => {
       ),
       host,
     );
+    // drawn, as a card puts its rulers' probes away once it is
+    putRulersAway();
     const card = host.querySelector('.fv-card.am-chips');
     expect(card?.hasAttribute('data-card')).toBe(true);
     // the first group stands under no label

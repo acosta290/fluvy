@@ -580,11 +580,7 @@ export class FluvySensorCard extends Card<SensorCardConfig> {
     // the head: 44 circle + 12, the titles, 12 + the 44 round; the window is what this card is about, the context the
     // part that may go
     return forms.length > 1
-      ? firstFit(
-          forms,
-          this.contentWidth - 112 - 4,
-          `500 13px ${getComputedStyle(this).fontFamily}`,
-        )
+      ? firstFit(forms, this.contentWidth - 112 - 4, `500 13px ${this.family}`)
       : (forms[0] as string);
   }
 
@@ -741,7 +737,6 @@ export class FluvySensorCard extends Card<SensorCardConfig> {
     const values = series?.values ?? [];
     const hours = this.drawn ?? this.hours;
     const width = down4(this.contentWidth);
-    const family = getComputedStyle(this).fontFamily;
     const parts = this.parts(view, view.number);
     const stats = this.config?.show_stats ?? true;
 
@@ -817,7 +812,7 @@ export class FluvySensorCard extends Card<SensorCardConfig> {
                 { ...spec, cursor: at?.cursor },
                 at,
                 { value: parts.value, unit: parts.unit },
-                family,
+                this.family,
               )
             : html`<div class="fv-skeleton"></div>`
         }
