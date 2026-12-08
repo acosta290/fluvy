@@ -1,7 +1,15 @@
 // the pad's words first: they travel with the Vacuum card's chunk, which this one follows
 import '../english.js';
 import { localize, strings, type HomeAssistant } from '@fluvy/core';
-import { baseStyles, haptic, icon, MotionMark, preventMenu, type GlyphName } from '@fluvy/ui';
+import {
+  addGlyphs,
+  baseStyles,
+  haptic,
+  icon,
+  MotionMark,
+  preventMenu,
+  type GlyphName,
+} from '@fluvy/ui';
 import {
   LitElement,
   css,
@@ -22,11 +30,21 @@ export interface DriveEndDetail {
   readonly failed: boolean;
 }
 
+/**
+ * The pad's side arrows, in the set's hand: an arrow bending round on the spot, as a press of left or right turns the
+ * robot where it stands. The arc of a circle of 7 from below its middle over the top, its head down at its end; the
+ * ink 3.75..20.25 by 6.4..17.6, centred on (12, 12) as the set's glyphs are.
+ */
+addGlyphs({
+  turnRight: '<path d="M5.15 17.6A7 7 0 1 1 17.75 13.4"/><path d="m15.25 10.9 2.5 2.5 2.5-2.5"/>',
+  turnLeft: '<path d="M18.85 17.6A7 7 0 1 0 6.25 13.4"/><path d="m8.75 10.9-2.5 2.5-2.5-2.5"/>',
+});
+
 const GLYPHS: Readonly<Record<Direction, GlyphName>> = {
   forward: 'up',
-  right: 'turnRight',
+  right: 'turnRight' as GlyphName,
   back: 'down',
-  left: 'turnLeft',
+  left: 'turnLeft' as GlyphName,
 };
 
 /** The keyboard's arrows drive too, while the pad has the focus. */

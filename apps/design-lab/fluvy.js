@@ -75,12 +75,6 @@
     ),
     chevron: svg('<path d="m9 6 6 6-6 6"/>'),
     chevronLeft: svg('<g transform="matrix(-1 0 0 1 24 0)"><path d="m9 6 6 6-6 6"/></g>'),
-    turnRight: svg(
-      '<path d="M5.5 15.5A7 7 0 1 1 18.5 12"/><path d="M16.25 9.75 18.5 12l2.25-2.25"/>',
-    ),
-    turnLeft: svg(
-      '<g transform="matrix(-1 0 0 1 24 0)"><path d="M5.5 15.5A7 7 0 1 1 18.5 12"/><path d="M16.25 9.75 18.5 12l2.25-2.25"/></g>',
-    ),
     minus: svg('<path d="M6 12h12"/>'),
     plus: svg('<path d="M12 6v12"/><path d="M6 12h12"/>'),
     home: svg(

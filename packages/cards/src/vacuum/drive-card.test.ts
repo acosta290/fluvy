@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import type { HaFormSchemaItem, HomeAssistant } from '@fluvy/core';
+import { glyphNames } from '@fluvy/ui';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { familiesDefined } from '../index.js';
 import { visibleFields } from '../shared/form.js';
@@ -226,6 +227,27 @@ describe('the Vacuum card driven', () => {
     expect(calls.slice(1).map((call) => call.data)).toEqual([
       { velocity: 0.19, rotation: 0, duration: 600 },
       { velocity: 0, rotation: 0, duration: 600 },
+    ]);
+  });
+
+  it('draws its side arrows as turns on the spot, glyphs its chunk brings and the page never carries', async () => {
+    const id = robot();
+    const { hass, calls } = house('xiaomi_miio', id);
+    const drawn = await driven(await draw(hass, { entity: id, show_drive: true }));
+    await drawn.updateComplete;
+    const arrows = [...drawn.shadowRoot!.querySelectorAll<HTMLButtonElement>('.fv-ring__arrow')];
+    const arc = (arrow: HTMLButtonElement | undefined): string | null | undefined =>
+      arrow?.querySelector('path')?.getAttribute('d');
+    expect(arc(arrows[1])).toBe('M5.15 17.6A7 7 0 1 1 17.75 13.4');
+    expect(arc(arrows[3])).toBe('M18.85 17.6A7 7 0 1 0 6.25 13.4');
+    expect(glyphNames).not.toContain('turnRight');
+    expect(glyphNames).not.toContain('turnLeft');
+    arrows[1]!.click();
+    await vi.waitFor(() => expect(calls).toHaveLength(2));
+    arrows[3]!.click();
+    expect(calls.slice(1).map((call) => call.data)).toEqual([
+      { velocity: 0, rotation: -60, duration: 600 },
+      { velocity: 0, rotation: 60, duration: 600 },
     ]);
   });
 
