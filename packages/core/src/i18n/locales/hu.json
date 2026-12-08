@@ -4030,5 +4030,8 @@
   },
   "readings": {
     "for": "{time} óta"
+  },
+  "room-rows": {
+    "open_of": "{on} / {count} nyitva"
   }
 }

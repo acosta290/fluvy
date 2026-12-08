@@ -24,6 +24,7 @@ import type panel from './locales/en/panel.json';
 import type readings from './locales/en/readings.json';
 import type remote from './locales/en/remote.json';
 import type roomEditor from './locales/en/room-editor.json';
+import type roomRows from './locales/en/room-rows.json';
 import type roomsCard from './locales/en/rooms-card.json';
 import type rounds from './locales/en/rounds.json';
 import type schedule from './locales/en/schedule.json';
@@ -78,6 +79,7 @@ export type Catalogue = typeof core &
   typeof readings &
   typeof remote &
   typeof roomEditor &
+  typeof roomRows &
   typeof roomsCard &
   typeof rounds &
   typeof schedule &

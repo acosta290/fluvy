@@ -67,6 +67,19 @@ export function counted(
 }
 
 /**
+ * What a set of entities says of itself (`counted`) in the forms a line that must not cut it takes, longest first: "2
+ * of 4 on", then its shorter forms (`onOfShort`) while something is on.
+ */
+export function countedForms(
+  hass: HomeAssistant | undefined,
+  ids: readonly string[],
+  entity: (id: string) => EntityView,
+): string[] {
+  const on = ids.filter((id) => isWorking(entity(id))).length;
+  return [counted(hass, ids, entity), ...(on ? onOfShort(hass, on, ids.length) : [])];
+}
+
+/**
  * What a head's badge says of a set (the Entities card's count, the Room lights card's, #261): "2 on" in `tone` while
  * something is on — "On" where the card counts none (`counts`) — else "Off", neutral.
  */

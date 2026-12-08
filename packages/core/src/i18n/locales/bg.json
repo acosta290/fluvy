@@ -4030,5 +4030,8 @@
   },
   "readings": {
     "for": "От {time}"
+  },
+  "room-rows": {
+    "open_of": "Отворени: {on} от {count}"
   }
 }

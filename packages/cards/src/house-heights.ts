@@ -39,6 +39,7 @@ import { remoteGroups, remoteHeight } from './remote-family.js';
 import { buttonService } from './remote/keys.js';
 import { appSaid, platformOf, sourceChips, type AppSaid } from './remote/platforms.js';
 import { roomHeight, type RoomCardConfig } from './room/room-card.js';
+import { heldRows } from './room/rows.js';
 import { houseRooms, roomsHeight } from './rooms-family.js';
 import { scenesHeight, type ScenesCardConfig } from './scenes/scenes-card.js';
 import { isWord, sensorHeight, type SensorCardConfig } from './sensor/sensor-card.js';
@@ -226,23 +227,22 @@ const clock = (config: ClockCardConfig, hass: HomeAssistant): number =>
   clockHeight(config, !config.weather || offersDaily(hass.states[config.weather]));
 
 /**
- * What the room holds, its picture, who reads the empty panel's hint and in whose language its readouts' words are
- * said (the rows they take where they must stay); a room the registry does not know, none.
+ * What the room holds and the rows it draws of them (#319), its picture, who reads the empty panel's hint and in whose
+ * language its readouts' words are said (the rows they take where they must stay); a room the registry does not know,
+ * none.
  */
 function room(config: RoomCardConfig, hass: HomeAssistant): number {
   const areaId = typeof config.area === 'string' ? config.area : '';
   const area = areaId && hass.states ? hass.areas?.[areaId] : undefined;
-  return roomHeight(
-    config,
-    area
-      ? {
-          found: areaContents(hass, areaId, config),
-          picture: Boolean(area.picture),
-          admin: Boolean(hass.user?.is_admin),
-          reader: hass,
-        }
-      : undefined,
-  );
+  if (!area) return roomHeight(config);
+  const found = areaContents(hass, areaId, config);
+  return roomHeight(config, {
+    found,
+    rows: heldRows(hass, config, found.devices).length,
+    picture: Boolean(area.picture),
+    admin: Boolean(hass.user?.is_admin),
+    reader: hass,
+  });
 }
 
 /** Whether a number draws its ruler, read as the Helpers card reads it (`numberModel`, `drawsRuler`). */

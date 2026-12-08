@@ -49,6 +49,7 @@ path: /fluvy-auto/room-rm_living
 show_climate: true
 show_count: true
 # readouts:
+# rows:
 names: full
 readout_style: row
 readout_labels: auto
@@ -96,6 +97,7 @@ lamp_switches: false
 | [`tiles`](#tiles) |  | Tiles of the room’s entities, in this order. A list: [its items](#tiles). |
 | [`quick_actions`](#quick_actions) |  | The quick actions in the room’s head, each on a group of its devices or on one entity. A list: [its items](#quick_actions). |
 | [`readouts`](#readouts) |  | What the room’s readouts say, in this order, under its photo or alone: its own by their words, or sensors. Left out, its temperature, its humidity and its devices on. A list: [its items](#readouts). |
+| [`rows`](#rows) |  | The rows under the room’s head or its readouts, in this order, each where the room has what it stands for. Left out, its lights, its climate, its media and all its devices. A list: [its items](#rows). |
 | **Head** |  |  |
 | `show_name` | `false` | Shows the room’s name over its readouts alone. |
 | `name_position` | `bottom` | Where the photo carries the room’s name: at its foot, or at its top. `bottom` (At the bottom) · `top` (At the top). |
@@ -231,6 +233,20 @@ An item is a map with `readout` and any of these fields.
 | `unit` | The unit the figure is written in. `auto` · `W` · `kW` · `MW` · `Wh` · `kWh` · `MWh` · `L` · `m³` · `gal` · `ft³`, or your own. |
 | `decimals` | How many decimals the figure has. `auto` · `0` · `1` · `2` · `3`. |
 
+### `rows`
+
+An item is a map with `row` and any of these fields.
+
+| Field | What it does |
+| --- | --- |
+| `row` | What the row stands for: the room’s lights, climate, blinds, fans or media, or all its devices. `lights` · `climate` · `covers` (Blinds) · `fans` · `media` · `all`. |
+| `name` | The item’s own name, in place of the one the card would give it. |
+| `icon` | The item’s own icon, in place of the one the card would give it. |
+| **Interactions** |  |
+| `tap_action` | What a tap on the item does. |
+| `hold_action` | What a long press on the item does. |
+| `double_tap_action` | What two taps on the item do. |
+
 ## Guide
 
 The room card draws a room from its `area`: its lights, powered switches, fans, covers, players, thermostats and
@@ -281,6 +297,29 @@ quick_actions:
   - entity: sensor.hall_co2
     show_state: false        # this one stays a round
 ```
+
+### Rows of your choosing
+
+`rows` lists the rows under the head or the readouts, in your order: `lights`, `climate`, `covers` (the blinds, never
+a door or a gate), `fans`, `media` and `all` (every device), each drawn where the room has it. Left out, the lights,
+the climate, the media and every device, as ever.
+
+```yaml
+type: custom:fluvy-room-card
+area: study
+rows:
+  - lights
+  - covers # "2 of 5 open", "Closed", "Opening"
+  - row: fans
+    name: Ceiling fans
+    tap_action:
+      action: more-info
+      entity: fan.study_ceiling
+  - all
+```
+
+A row opens the room; one with its own `tap_action` does that instead and loses its arrow. The blinds' row is lit
+while one is open, the fans' while one turns.
 
 ### Picture and readouts
 

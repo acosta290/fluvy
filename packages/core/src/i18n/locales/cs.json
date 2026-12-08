@@ -4097,5 +4097,8 @@
   },
   "readings": {
     "for": "Již {time}"
+  },
+  "room-rows": {
+    "open_of": "{on} z {count} otevřeno"
   }
 }

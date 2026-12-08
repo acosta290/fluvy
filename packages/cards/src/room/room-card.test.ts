@@ -25,9 +25,11 @@ import {
   loadQuickActions,
   roomHeight,
   type RoomCardConfig,
+  type RoomHolds,
   type RoomReadout,
 } from './room-card.js';
 import * as roomEditor from './room-editor.js';
+import { heldRows } from './rows.js';
 
 // the index fetches the lazy families: they land before this file's page goes
 afterAll(() => familiesDefined);
@@ -156,6 +158,16 @@ async function room(
   return card;
 }
 
+/** What the house says of a room, as `house-heights.ts` says it: what it holds, and the rows it draws of it (#319). */
+function holding(
+  hass: HomeAssistant,
+  config: RoomCardConfig,
+  more: Omit<RoomHolds, 'found' | 'rows'>,
+): RoomHolds {
+  const found = areaContents(hass, config.area, config);
+  return { found, rows: heldRows(hass, config, found.devices).length, ...more };
+}
+
 const root = (card: RoomElement): ShadowRoot => card.shadowRoot!;
 const readouts = (card: RoomElement): string[] =>
   [...root(card).querySelectorAll('.am-area__stats .fv-readout__value')].map((el) =>
@@ -226,11 +238,8 @@ describe('a room finds what is in it (#39)', () => {
 
   it('declares the tiles it draws: an empty list of them is its controls, as no list is', async () => {
     const hass = house();
-    const holds = (area: string) => ({
-      found: areaContents(hass, area),
-      picture: false,
-      admin: true,
-    });
+    const holds = (area: string) =>
+      holding(hass, { type: 'x', area }, { picture: false, admin: true });
     for (const area of ['keller', 'leer'])
       for (const variant of ['photo', 'tile'] as const) {
         const config = { type: 'x', area, variant, controls: 'tiles' } as const;
@@ -447,20 +456,16 @@ describe('a room of sensors alone', () => {
       expect(root(card).querySelector('.fv-empty-state'), variant).toBeNull();
     }
     const hass = house();
-    const found = areaContents(hass, 'garten');
     // the house's height: the photo's hero and its readouts, the tile's head, and nothing under them
-    expect(
-      roomHeight(
-        { type: 'x', area: 'garten', variant: 'photo' },
-        { found, picture: false, admin: true },
-      ),
-    ).toBe(160 + 64 + 20);
-    expect(
-      roomHeight(
-        { type: 'x', area: 'garten', variant: 'tile' },
-        { found, picture: false, admin: true },
-      ),
-    ).toBe(20 + 44 + 20);
+    for (const [variant, height] of [
+      ['photo', 160 + 64 + 20],
+      ['tile', 20 + 44 + 20],
+    ] as const) {
+      const config = { type: 'x', area: 'garten', variant } as const;
+      expect(roomHeight(config, holding(hass, config, { picture: false, admin: true }))).toBe(
+        height,
+      );
+    }
   });
 });
 
@@ -574,7 +579,8 @@ describe('the room card’s editor offers what acts in the room’s style (#58)'
     const rows = await editor({ variant: 'tile' });
     expect(shownNames(cardForm(rows).schema)).not.toContain('tint');
     expect(shownNames(cardForm(rows).schema)).toContain('light_colors');
-    expect(listTitles(rows)).toEqual(['Quick actions']);
+    // its rows, in the order it lists them (#319), where it draws them
+    expect(listTitles(rows)).toEqual(['Quick actions', 'Rows']);
     const tiles = await editor({ variant: 'tile', controls: 'tiles' });
     expect(shownNames(cardForm(tiles).schema)).toContain('tint');
     expect(listTitles(tiles)).toEqual(['Tiles', 'Quick actions']);
@@ -824,18 +830,15 @@ describe('a room’s quick actions (#113)', () => {
       alone,
     );
     expect(names(only)).toEqual(['Lights']);
-    const found = areaContents(alone, 'lounge');
+    const height = (config: RoomCardConfig): number =>
+      roomHeight(config, holding(alone, config, { picture: false, admin: false }));
     expect(
-      roomHeight(
-        { type: 'custom:fluvy-room-card', area: 'lounge', lights: ['switch.lounge_floor_lamp'] },
-        { found, picture: false, admin: false },
-      ),
-    ).toBe(
-      roomHeight(
-        { type: 'custom:fluvy-room-card', area: 'lounge' },
-        { found, picture: false, admin: false },
-      ) + ROW,
-    );
+      height({
+        type: 'custom:fluvy-room-card',
+        area: 'lounge',
+        lights: ['switch.lounge_floor_lamp'],
+      }),
+    ).toBe(height({ type: 'custom:fluvy-room-card', area: 'lounge' }) + ROW);
   });
 
   it('closes open blinds, opens closed ones, and stops them while they move', async () => {
@@ -1729,6 +1732,227 @@ describe('a room’s thermostat and its robot among its quick actions (#322)', (
   });
 });
 
+describe('a room’s rows of its own choosing (#319)', () => {
+  afterEach(() => document.body.replaceChildren());
+
+  /** A study: a lamp, a thermostat, three blinds (one 40 % open), a door, two fans (one on), a speaker. */
+  const STUDY: readonly Seed[] = [
+    ['light.study_lamp', 'on', { friendly_name: 'Lamp', supported_color_modes: ['onoff'] }],
+    ['climate.study', 'heat', { friendly_name: 'Study', current_temperature: 20.5 }],
+    ['cover.study_left', 'open', { current_position: 40, supported_features: 15 }],
+    ['cover.study_right', 'closed', { current_position: 0, supported_features: 15 }],
+    ['cover.study_roof', 'closed', { current_position: 0, supported_features: 15 }],
+    ['cover.study_door', 'open', { device_class: 'door', supported_features: 3 }],
+    ['fan.study_desk', 'on', { percentage: 50, supported_features: 1 }],
+    ['fan.study_ceiling', 'off', { percentage: 0, supported_features: 1 }],
+    ['media_player.study', 'idle', { friendly_name: 'Speaker' }],
+  ];
+  const study = (seeds: readonly Seed[] = STUDY): HomeAssistant => {
+    const hass = house([...SEEDS, ...seeds]);
+    return {
+      ...hass,
+      entities: {
+        ...hass.entities,
+        ...Object.fromEntries(
+          seeds.map(([entity_id]) => [entity_id, { entity_id, area_id: 'study' }]),
+        ),
+      },
+      areas: { ...hass.areas, study: area('study', 'Study') },
+    } as unknown as HomeAssistant;
+  };
+  type Row = HTMLElement & { fvTap?: () => void; fvHold?: () => void };
+  const rows = (card: RoomElement): Row[] => [
+    ...root(card).querySelectorAll<Row>('.am-rows .fv-row'),
+  ];
+  const text = (row: Element, part: string): string =>
+    row.querySelector(`.fv-row__${part}`)?.textContent?.trim() ?? '';
+  const drawn = async (config: Partial<RoomCardConfig>, hass = study()) => {
+    const card = await room({ area: 'study', variant: 'tile', ...config }, hass);
+    return rows(card).map((row) => [text(row, 'title'), text(row, 'sub')]);
+  };
+
+  it('draws its four where it lists none, as ever', async () => {
+    expect((await drawn({})).map(([title]) => title)).toEqual([
+      'Lights',
+      'Climate',
+      'Media',
+      'All devices',
+    ]);
+  });
+
+  it('draws the rows it lists, in its order, its blinds and its fans among them, each once', async () => {
+    expect(
+      await drawn({ rows: ['covers', 'lights', 'fans', 'all', 'covers', 'nonsense'] as never }),
+    ).toEqual([
+      // its blinds, never its door: how many of them are open
+      ['Blinds', '1 of 3 open'],
+      ['Lights', '1 of 1 on'],
+      ['Fans', '1 of 2 on'],
+      ['All devices', '5 of 9 on'],
+    ]);
+    // a list of nothing it knows, or none, asks for its four
+    expect(await drawn({ rows: [] })).toHaveLength(4);
+    expect(await drawn({ rows: ['nonsense'] as never })).toHaveLength(4);
+  });
+
+  it('says what its blinds do: one alone its state and how far it is open, one moving, none open', async () => {
+    const blinds = (seeds: readonly Seed[]) => drawn({ rows: ['covers'] }, study(seeds));
+    expect(await blinds([STUDY[2]!])).toEqual([['Blinds', 'Open · 40 %']]);
+    expect(await blinds([STUDY[3]!, STUDY[4]!])).toEqual([['Blinds', 'Closed']]);
+    expect(
+      await blinds([['cover.study_left', 'opening', { supported_features: 15 }], STUDY[3]!]),
+    ).toEqual([['Blinds', 'Opening']]);
+    // a room of no blinds, a door alone, draws no row of them
+    expect(await blinds([STUDY[5]!])).toEqual([]);
+  });
+
+  it('wears its blinds’ and its fans’ tone while one is open or turns, the neutral circle at rest', async () => {
+    const card = await room({ area: 'study', variant: 'tile', rows: ['covers', 'fans'] }, study());
+    const [blinds, fans] = rows(card);
+    expect(blinds?.querySelector('.fv-ico--accent')).not.toBeNull();
+    expect(fans?.querySelector('.fv-ico--fan')).not.toBeNull();
+    const shut = await room(
+      { area: 'study', variant: 'tile', rows: ['covers', 'fans'] },
+      study([STUDY[3]!, STUDY[7]!]),
+    );
+    expect(rows(shut).map((row) => row.querySelector('.fv-ico--neutral') !== null)).toEqual([
+      true,
+      true,
+    ]);
+  });
+
+  it('gives a row its own name, icon, tap and hold; a row of a tap of its own has no chevron', async () => {
+    const opened: string[] = [];
+    const open = (event: Event): void =>
+      void opened.push((event as CustomEvent<{ entityId: string }>).detail.entityId);
+    document.addEventListener('hass-more-info', open);
+    try {
+      const card = await room(
+        {
+          area: 'study',
+          variant: 'tile',
+          path: '/fluvy-home/room-study',
+          rows: [
+            {
+              row: 'covers',
+              name: 'Shutters',
+              icon: 'mdi:window-shutter',
+              tap_action: { action: 'more-info', entity: 'cover.study_left' },
+            },
+            { row: 'lights', hold_action: { action: 'more-info', entity: 'light.study_lamp' } },
+            'climate',
+          ],
+        },
+        study(),
+      );
+      const [shutters, lights, climate] = rows(card);
+      expect(text(shutters!, 'title')).toBe('Shutters');
+      expect(shutters!.querySelector('.fv-row__title')?.hasAttribute('data-name')).toBe(true);
+      expect(shutters!.querySelector<HTMLElement & { icon?: string }>('ha-icon')?.icon).toBe(
+        'mdi:window-shutter',
+      );
+      expect(shutters!.querySelector('.fv-row__chevron')).toBeNull();
+      expect(lights!.querySelector('.fv-row__chevron')).not.toBeNull();
+      history.replaceState(null, '', '/');
+      shutters!.click();
+      lights!.fvHold?.();
+      expect(opened).toEqual(['cover.study_left', 'light.study_lamp']);
+      expect(location.pathname).toBe('/');
+      // a row that names no tap opens the room, as every row does
+      lights!.fvTap?.();
+      expect(location.pathname).toBe('/fluvy-home/room-study');
+      climate!.click();
+      expect(location.pathname).toBe('/fluvy-home/room-study');
+    } finally {
+      document.removeEventListener('hass-more-info', open);
+      history.replaceState(null, '', '/');
+    }
+  });
+
+  it('declares the rows it lists that the room holds, as many as it lists where the house is not there to say', async () => {
+    const hass = study();
+    const tile = { type: 'x', area: 'study', variant: 'tile' } as const;
+    const height = (config: RoomCardConfig): number =>
+      roomHeight(config, holding(hass, config, { picture: false, admin: true }));
+    // the head's 20 + 44 + 20, 16 over the rows, a 60 row each
+    expect(height(tile)).toBe(84 + 16 + 4 * ROW);
+    expect(height({ ...tile, rows: ['covers', 'fans', 'lights'] })).toBe(84 + 16 + 3 * ROW);
+    expect(height({ ...tile, rows: ['covers', 'covers'] })).toBe(84 + 16 + ROW);
+    // a row of what the room does not hold is not drawn, nor declared
+    const bare = study(STUDY.filter(([id]) => !id.startsWith('fan.')));
+    expect(
+      roomHeight(
+        { ...tile, rows: ['fans', 'lights'] },
+        holding(bare, { ...tile, rows: ['fans', 'lights'] }, { picture: false, admin: true }),
+      ),
+    ).toBe(84 + 16 + ROW);
+    // from its config alone: as many as it lists
+    expect(FluvyRoomCard.layoutHeight({ ...tile, rows: ['covers', 'fans'] })).toBe(
+      84 + 16 + 2 * ROW,
+    );
+    expect(FluvyRoomCard.layoutHeight(tile)).toBe(84 + 16 + 4 * ROW);
+    // what it draws, as tall as it declares (each row 60 in the head's 84 and its 16)
+    for (const asked of [
+      ['covers', 'fans', 'lights'],
+      ['fans', 'media'],
+    ] as const) {
+      const config = { ...tile, rows: [...asked] };
+      expect((await drawn(config)).length, asked.join()).toBe((height(config) - 100) / ROW);
+    }
+  });
+
+  it('gives a narrow column’s room to its counts: the circles, then the chevrons, then a count in figures', async () => {
+    // seven pixels a letter: "1 of 3 open" is 77, "1/3" 21; a row's room is the column less 56 for a circle and 56
+    // for a chevron and its gap
+    const ruler = { width: (_cls: string, text: string) => text.length * 7 };
+    const laid = async (width: number) => {
+      const card = await roomAt(
+        { area: 'study', variant: 'tile', rows: ['covers'], path: '/fluvy-home/room-study' },
+        width,
+        ruler,
+        study(),
+      );
+      const [row] = rows(card);
+      return [
+        row!.querySelector('.fv-ico') !== null,
+        row!.querySelector('.fv-row__chevron') !== null,
+        text(row!, 'sub'),
+      ];
+    };
+    // 320: all of it
+    expect(await laid(360)).toEqual([true, true, '1 of 3 open']);
+    // 211 (171): the words do not hold beside both, their figures do: the chevron goes, the words stay
+    expect(await laid(211)).toEqual([true, false, '1 of 3 open']);
+    // 152 (112): the figures do not hold beside both, nor the words beside the chevron alone: neither stays
+    expect(await laid(152)).toEqual([false, false, '1 of 3 open']);
+    // 120 (80): the words hold nowhere: their figures
+    expect(await laid(120)).toEqual([false, false, '1/3']);
+  });
+
+  it('its editor: the rows while the room draws rows, its four it holds by default, a row alone as its word', () => {
+    const shown = (data: Record<string, unknown>) =>
+      roomEditor.lists
+        .filter((list) => list.when?.({ area: 'study', ...data }) ?? true)
+        .map((list) => list.key);
+    expect(shown({})).toContain('rows');
+    expect(shown({ controls: 'tiles' })).not.toContain('rows');
+    expect(shown({ variant: 'row' })).not.toContain('rows');
+    const bare = study(STUDY.filter(([id]) => !id.startsWith('media_player.')));
+    expect(roomEditor.defaults({ type: '', area: 'study' }, bare)['rows']).toEqual([
+      'lights',
+      'climate',
+      'all',
+    ]);
+    const list = roomEditor.lists.find(({ key }) => key === 'rows')!;
+    expect(list.read?.('covers')).toEqual({ row: 'covers' });
+    expect(list.write?.({ row: 'covers', name: '', icon: undefined })).toBe('covers');
+    expect(list.write?.({ row: 'covers', name: 'Shutters' })).toEqual({
+      row: 'covers',
+      name: 'Shutters',
+    });
+  });
+});
+
 describe('a room’s own include and exclude (#95)', () => {
   afterEach(() => document.body.replaceChildren());
 
@@ -2071,12 +2295,8 @@ describe('a room’s name at the top and its readouts on one row (#159)', () => 
   it('declares the row it draws: 20 shorter without its labels, the rows its words take where they must stay', async () => {
     await preloadLanguages();
     const config: RoomCardConfig = { type: 'custom:fluvy-room-card', ...PHOTO };
-    const holds = (language: string) => ({
-      found: areaContents(salon(), 'salon'),
-      picture: false,
-      admin: true,
-      reader: { language },
-    });
+    const holds = (language: string) =>
+      holding(salon(), config, { picture: false, admin: true, reader: { language } });
     // the photo, 20, a row of readouts, 20
     expect(roomHeight(config, holds('en'))).toBe(160 + 20 + 44 + 20);
     expect(roomHeight({ ...config, readout_labels: 'none' }, holds('en'))).toBe(160 + 20 + 24 + 20);
@@ -2251,16 +2471,15 @@ describe('a room’s readouts alone (#292)', () => {
       96,
     );
     // one row whatever it lists, however it is labelled, whoever reads it: what does not hold leaves
-    const holds = {
-      found: areaContents(lounge(), 'lounge'),
-      picture: false,
-      admin: true,
-      reader: { language: 'de' },
-    };
     const many = config({
       readouts: ['temperature', 'humidity', 'lights', 'devices_on', 'sensor.lounge_co2'],
       readout_labels: 'words',
       readout_style: 'wrap',
+    });
+    const holds = holding(lounge(), many, {
+      picture: false,
+      admin: true,
+      reader: { language: 'de' },
     });
     expect(roomHeight(many, holds)).toBe(84);
     expect(FluvyRoomCard.layoutHeight(many)).toBe(84);
@@ -2427,7 +2646,11 @@ describe('a room’s readouts alone (#292)', () => {
       expect(await shown({ variant: other }), other).not.toContain('show_name');
     // the list where a row of readouts is drawn; the climate and the count are then the list's to say
     expect(listTitles(await editor({ variant: 'readouts' }))).toEqual(['Readouts']);
-    expect(listTitles(await editor({ variant: 'photo' }))).toEqual(['Quick actions', 'Readouts']);
+    expect(listTitles(await editor({ variant: 'photo' }))).toEqual([
+      'Quick actions',
+      'Readouts',
+      'Rows',
+    ]);
     const listing = await shown({ variant: 'readouts', readouts: ['temperature'] });
     expect(listing).not.toContain('show_climate');
     expect(listing).not.toContain('show_count');
@@ -2710,7 +2933,7 @@ describe('a room as a square (#343)', () => {
     ).toBe(192);
     expect(FluvyRoomCard.layoutHeight(config({ show_quick_actions: false }))).toBe(116);
     // a second readout, no hairline, no picture, a room that holds nothing: as tall
-    const holds = { found: areaContents(den(), 'leer'), picture: true, admin: true };
+    const holds = holding(den(), config({ area: 'leer' }), { picture: true, admin: true });
     const asked: Partial<RoomCardConfig>[] = [
       { show_second_readout: true },
       { show_divider: false },

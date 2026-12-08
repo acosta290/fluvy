@@ -4030,5 +4030,8 @@
   },
   "readings": {
     "for": "{time}前から"
+  },
+  "room-rows": {
+    "open_of": "{count}件中{on}件開放"
   }
 }

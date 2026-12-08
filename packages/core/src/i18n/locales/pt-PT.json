@@ -4030,5 +4030,8 @@
   },
   "readings": {
     "for": "Há {time}"
+  },
+  "room-rows": {
+    "open_of": "{on} de {count} abertos"
   }
 }

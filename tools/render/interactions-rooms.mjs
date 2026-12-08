@@ -22,6 +22,8 @@
  * one in half a section and one row at 211 in every language, nothing past its column, a reading out of reach keeping
  * the row of the card that reads, and every row as tall as its config says whatever size its figures took (a readout
  * 44, 24 without its label);
+ * the rows it lists (#319) stand in its order, its blinds' saying how many are open and opening the room, a row of
+ * a tap of its own running it with no chevron; its robot's round sends it to clean the room (#322);
  * the map's zones hold the right faces, a person nobody can place stands in Unknown, the rows say
  * the distance only for someone away with a fix, and Home Assistant's map, which the playground cannot make,
  * gives way to the zones silently.
@@ -737,6 +739,54 @@ const rowAsDeclared = (room) => {
     hints.length === 0,
     hints.slice(0, 6).join(' · '),
   );
+}
+
+/* ---------- rows of its own choosing (#319), its robot among its quick actions (#322) ---------- */
+{
+  const page = await suite.sheet('room-rows');
+  await watchNavigation(page);
+  const study = frame(page, 'The study').locator('fluvy-room-card');
+  const titles = await study.locator('.am-rows .fv-row__title').allTextContents();
+  check(
+    'the rows it lists, in its order, its blinds after its climate saying how many are open',
+    titles.join() === 'Lights,Climate,Blinds,Media,All devices' &&
+      ((await study.locator('.am-rows .fv-row').nth(2).locator('.fv-row__sub').textContent()) ??
+        '') === '1 of 3 open',
+    titles.join(),
+  );
+  await study.locator('.am-rows .fv-row').nth(2).click();
+  await settle(page, 300);
+  check(
+    'a finger on its blinds’ row opens the room, as every row does',
+    (await navigations(page)).join() === '/config/areas/area/rr_study',
+  );
+  await reset(page);
+  const own = frame(page, 'Rows of their own').locator('fluvy-room-card .am-rows .fv-row');
+  await own.nth(1).click();
+  await settle(page, 300);
+  check(
+    'a row of a tap of its own runs it, opening nothing of the room’s, and draws no chevron',
+    JSON.stringify(await moreInfo(page)) === '["fan.rr_study_desk_fan"]' &&
+      (await navigations(page)).length === 0 &&
+      (await own.nth(1).locator('.fv-row__chevron').count()) === 0 &&
+      (await own.nth(0).locator('.fv-row__title').textContent()) === 'Shutters',
+    JSON.stringify(await moreInfo(page)),
+  );
+  await reset(page);
+  const robot = frame(page, 'Its thermostat and its robot').locator(
+    'fluvy-room-card .rm-quick .lt-bulb[aria-label="Vacuum"]',
+  );
+  await robot.click();
+  await settle(page, 300);
+  check(
+    'its robot’s round sends the robot to clean the study, the page staying',
+    JSON.stringify(
+      (await calls(page)).map(({ s, d, t }) => [s, d?.cleaning_area_id, t?.entity_id]),
+    ) === JSON.stringify([['vacuum.clean_area', ['rr_study'], 'vacuum.rr_robot']]) &&
+      (await navigations(page)).length === 0,
+    JSON.stringify(await calls(page)),
+  );
+  await page.close();
 }
 
 /* ---------- the map ---------- */

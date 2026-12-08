@@ -4097,5 +4097,8 @@
   },
   "readings": {
     "for": "Už {time}"
+  },
+  "room-rows": {
+    "open_of": "Otvorené: {on} z {count}"
   }
 }

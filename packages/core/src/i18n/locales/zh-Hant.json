@@ -4030,5 +4030,8 @@
   },
   "readings": {
     "for": "已持續 {time}"
+  },
+  "room-rows": {
+    "open_of": "{count} 個中有 {on} 個開啟"
   }
 }

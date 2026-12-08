@@ -447,6 +447,14 @@ const ROOM_STRIP = /\/packages\/cards\/src\/room\/strip\.ts/;
 const ROOM_SQUARE = /\/packages\/cards\/src\/room\/square\.ts/;
 
 /**
+ * What 1.28 gave the Room card (#319: the rows a person lists, in their order, its blinds' and its fans' among them,
+ * and their English): fetched by the first room that lists its rows, its first frame waiting for it, and with the
+ * strategy, whose heights count them; a dashboard whose rooms list none never pays for it.
+ */
+const ROOM_ROWS =
+  /\/packages\/(cards\/src\/room\/rows\.ts|core\/src\/i18n\/locales\/en\/room-rows\.json)/;
+
+/**
  * What the greeting draws beyond its words (1.26, #260: its date and its weather as buttons of their own, a line of
  * quick actions under it, and their sheet): fetched by the first greeting whose config asks for any of it. The
  * greeting itself is core's, the first thing a dashboard paints, and never waits for it; its rounds are the quick
@@ -660,7 +668,7 @@ const FORMS =
  * Expander card (its editor on its own, before the forms, with the Swipe card's and the Stack card's), the Swipe card,
  * the Stack card, a dashboard's own sidebar, the Slider card, the ring, the Cover card, the drive pad, the robot's map, the Vacuum card, the Thermostat card, the platforms' logos, the
  * remote card, the Vehicle card, the Heating schedule card (its sheet on its own), Fluvy's own details, the items card (its sheet on its own), the light card's colours,
- * the Room lights card's rows, what the greeting draws beyond its words, a list's fold, the readings beside what a card
+ * the Room lights card's rows, the Room card's rows of the person's own, what the greeting draws beyond its words, a list's fold, the readings beside what a card
  * says, colours worn as they are named, a room's quick actions, the cards' editor, the fields every editor is built of, the view icons, what a see-through
  * card wears, what a quiet one wears, what reads a card's thresholds, what draws a round's gauge, what sets a number in place, Home Assistant's map on a plate, the slider styles,
  * the switch styles, a compact tile's line of its own, a tile's level, the page's background, this device's sidebar beside the page, a list in groups, the icon set's
@@ -731,6 +739,7 @@ export const GROUPS = [
   { name: 'lights-rows', test: LIGHTS_ROWS },
   { name: 'room-strip', test: ROOM_STRIP },
   { name: 'room-square', test: ROOM_SQUARE },
+  { name: 'room-rows', test: ROOM_ROWS },
   { name: 'hello-more', test: HELLO_MORE },
   { name: 'fold', test: FOLD },
   { name: 'readings', test: READINGS },

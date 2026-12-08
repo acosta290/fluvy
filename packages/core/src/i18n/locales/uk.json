@@ -4168,5 +4168,8 @@
   },
   "readings": {
     "for": "Уже {time}"
+  },
+  "room-rows": {
+    "open_of": "Відкрито: {on} з {count}"
   }
 }

@@ -65,6 +65,7 @@ import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows
 import { lists as tilesLists } from '../tiles/tiles-editor.js';
 import { ruled } from '../tile/tile-card.js';
 import { roomLights, type RoomCardConfig } from './room-card.js';
+import { DEFAULT_ROWS, heldRows, ROOM_ROWS } from './rows.js';
 import { READINGS } from './strip.js';
 import { robotOf, ROUND_GROUPS, roundEntry, SETS } from '../shared/rounds.js';
 import { defaultGroups } from './quick-actions.js';
@@ -257,6 +258,7 @@ export const keys = configKeys<RoomCardConfig>()([
   'show_arrow',
   'show_action',
   'controls',
+  'rows',
   'tiles',
   'quick_actions',
   'vacuum',
@@ -327,6 +329,43 @@ const readoutsList: RowsListSpec = {
   schemaOf: (item) => (item['readout'] === 'entity' ? SENSOR_READOUT : ROOM_READOUT),
   choices: unitChoicesOf,
   when: drawsStrip,
+};
+
+/** What a row stands for (#319): one of the room's sets, by its word, or every device. */
+const rowField = choiceField(
+  'row',
+  ROOM_ROWS.map((row) => [row, row === 'all' ? 'room.all_devices' : SETS[row][0]] as const),
+);
+
+/**
+ * The rows it draws, in order (#319): each one of the room's sets or every device, with its own name and icon and what
+ * its tap, hold and double tap do (the room's opening where it says none) — written back as the card reads them, a
+ * row that says no more of itself as its word.
+ */
+const rowsList: RowsListSpec = {
+  key: 'rows',
+  idKey: 'row',
+  title: 'editor.rows',
+  keys: ['row', 'name', 'icon', 'tap_action', 'hold_action', 'double_tap_action'],
+  picker: rowField,
+  read: (raw) =>
+    typeof raw === 'string'
+      ? { row: raw }
+      : typeof raw === 'object' && raw !== null
+        ? { ...raw }
+        : null,
+  write: ({ row, ...own }) => {
+    const kept = Object.fromEntries(
+      Object.entries(own).filter(([, value]) => value !== undefined && value !== ''),
+    );
+    return Object.keys(kept).length ? { row, ...kept } : String(row);
+  },
+  schema: [
+    rowField,
+    fieldRow(textField('name'), iconField()),
+    actionFields({ tap: null, hold: 'none' }),
+  ],
+  when: drawsRows,
 };
 
 /** What a quick action stands for: one of the room's sets, by its word, or an entity. */
@@ -627,6 +666,7 @@ export const lists: readonly RowsListSpec[] = [
   },
   roundsList('quick_actions', 'room-editor.quick_actions', drawsQuick, true),
   readoutsList,
+  rowsList,
 ];
 
 /**
@@ -681,6 +721,8 @@ export const defaults: EditorDefaults = (config, hass) => {
     variant: config['picture'] || area?.picture ? 'photo' : 'tile',
     show_name: false,
     controls: 'rows',
+    // its four, those it holds
+    rows: heldRows(hass, config as RoomCardConfig, devices, DEFAULT_ROWS),
     name_position: 'bottom',
     name_lines: '1',
     switch_style: 'toggle',
@@ -780,8 +822,10 @@ export function getConfigForm(): LovelaceConfigForm {
           fieldRow(boolField('show_climate'), boolField('show_count')),
         ),
         // the readouts its row says, edited item by item (the rows editor takes the list out of the form), and how a
-        // sensor of a device among them that says no name is named, drawn over them
+        // sensor of a device among them that says no name is named, drawn over them; the rows it draws, and in what
+        // order (#319)
         { name: 'readouts', selector: { object: {} } },
+        { name: 'rows', selector: { object: {} } },
         onlyWhen(holdsDevice('readouts'), namesField()),
         // the square's second readout, small after its first (#343)
         onlyWhen(isSquare, boolField('show_second_readout')),

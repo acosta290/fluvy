@@ -323,7 +323,13 @@ export const sheet: SheetSpec = {
     // the issue's fold (#323): three rooms, the rest behind "3 more", which opens them in place and then reads "Show
     // less"; the head counts and averages all six either way
     { title: 'Folded', hass: house, cards: [{ ...HOUSE, max_rows: 3 }] },
-    { title: 'Folded · open', hass: house, cards: [{ ...HOUSE, max_rows: 3, _unfolded: true }] },
+    // open, taller than it declares (folded, as the dashboard plans it): a width of its own, no sample of its height
+    {
+      title: 'Folded · open',
+      width: 380,
+      hass: house,
+      cards: [{ ...HOUSE, max_rows: 3, _unfolded: true }],
+    },
     // the tiles' fold a compact row 16 under them, and the compact rows'
     {
       title: 'Folded · tiles and compact',
@@ -378,7 +384,7 @@ export const sheet: SheetSpec = {
       heights: [152, 172],
       cards: [
         { ...HOUSE, max_rows: 3, cols: 6 },
-        { ...HOUSE, variant: 'tiles', max_rows: 2, cols: 6 },
+        { ...HOUSE, variant: 'compact', max_rows: 3, cols: 6 },
       ],
     },
   ],

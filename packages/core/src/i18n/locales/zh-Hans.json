@@ -4030,5 +4030,8 @@
   },
   "readings": {
     "for": "已持续 {time}"
+  },
+  "room-rows": {
+    "open_of": "已打开 {on}/{count}"
   }
 }

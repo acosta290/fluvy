@@ -910,6 +910,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'The quick actions in the room’s head, each on a group of its devices or on one entity.',
   'room.readouts[]':
     'What the room’s readouts say, in this order, under its photo or alone: its own by their words, or sensors. Left out, its temperature, its humidity and its devices on.',
+  'room.rows[]':
+    'The rows under the room’s head or its readouts, in this order, each where the room has what it stands for. Left out, its lights, its climate, its media and all its devices.',
   'room.tiles[]': 'Tiles of the room’s entities, in this order.',
   'rooms.rooms[]':
     'The rooms, in this order; left out, every area with something to show, in the house’s order.',
@@ -1182,6 +1184,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'Thresholds of its gauge: the band its reading is in colours it, gives the round its icon and is read out by its label.',
   'room.quick_actions[].show_state':
     'Shows this quick action’s state in its round, or hides it, whatever the card says.',
+  'room.rows[].row':
+    'What the row stands for: the room’s lights, climate, blinds, fans or media, or all its devices.',
   'room.readouts[].readout':
     'What the readout says: the room’s temperature, its humidity, how many of its lights or of its devices are on, or a sensor’s reading.',
   'rooms.rooms[].area': 'The room: its area.',

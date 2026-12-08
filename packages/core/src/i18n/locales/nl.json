@@ -4030,5 +4030,8 @@
   },
   "readings": {
     "for": "Al {time}"
+  },
+  "room-rows": {
+    "open_of": "{on} van {count} open"
   }
 }

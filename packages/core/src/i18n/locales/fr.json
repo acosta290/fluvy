@@ -4030,5 +4030,8 @@
   },
   "readings": {
     "for": "Depuis {time}"
+  },
+  "room-rows": {
+    "open_of": "{on} sur {count} ouverts"
   }
 }

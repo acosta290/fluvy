@@ -4030,5 +4030,8 @@
   },
   "readings": {
     "for": "Seit {time}"
+  },
+  "room-rows": {
+    "open_of": "{on} von {count} offen"
   }
 }

@@ -4030,5 +4030,8 @@
   },
   "readings": {
     "for": "I {time}"
+  },
+  "room-rows": {
+    "open_of": "{on} af {count} åbne"
   }
 }

@@ -21,6 +21,7 @@ import {
   withMinus,
   withTextName,
   wornFrom,
+  type ActionConfig,
   type AreaContents,
   type ClimateKind,
   type EntityView,
@@ -45,7 +46,7 @@ import {
 import { css, html, nothing, type CSSResultGroup, type TemplateResult } from 'lit';
 import { HeadFit, ROW_NAME_MIN } from '../energy/head.js';
 import { Crossfade } from '../shared/crossfade.js';
-import { counted, isWorking, setTone } from '../shared/counted.js';
+import { counted, countedForms, isWorking, setTone } from '../shared/counted.js';
 import { toneFor } from '../shared/domain.js';
 import { doingReading } from '../climate-family.js';
 import { ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
@@ -106,6 +107,32 @@ export interface RoomReadout extends TileReadout {
   readout?: RoomReading;
 }
 
+/** A row a room may list (#319): one of its sets, or every device. */
+export type RoomRow = 'lights' | 'climate' | 'covers' | 'fans' | 'media' | 'all';
+
+/** A row a room lists with more to say of it: its own name and icon, and what its tap, hold and double tap do. */
+export interface RoomRowSpec {
+  row: RoomRow;
+  name?: string;
+  icon?: string;
+  tap_action?: ActionConfig;
+  hold_action?: ActionConfig;
+  double_tap_action?: ActionConfig;
+}
+
+/**
+ * A row as the card draws it: its glyph, its title, its line in its forms (longest first: a count in figures last) and
+ * its tone, its word, and the entry that says more of it where the room lists one (#319).
+ */
+export type RoomRowDrawn = readonly [
+  glyph: string,
+  title: string,
+  sub: readonly string[],
+  tone: Tone,
+  row: RoomRow,
+  own?: RoomRowSpec,
+];
+
 export interface RoomCardConfig extends FluvyCardConfig, LightColours, RoomTuning, LampSwitches {
   /** The area (its id). */
   area: string;
@@ -143,6 +170,11 @@ export interface RoomCardConfig extends FluvyCardConfig, LightColours, RoomTunin
   readout_labels?: ReadoutLabels;
   /** Under the readouts: category rows (`rows`, default), the room's controls as compact tiles (`tiles`), or nothing. */
   controls?: RoomControls;
+  /**
+   * Its category rows in order (#319): its `lights`, `climate`, `covers`, `fans`, `media` and `all` its devices, each a
+   * word or an entry with its own name, icon and actions (`RoomRowSpec`). Default: its lights, climate, media, all.
+   */
+  rows?: ReadonlyArray<RoomRow | RoomRowSpec>;
   /** The tiles to draw (default: the room's lights, then its switches, covers and fans, four at most). */
   tiles?: readonly TileItem[];
   /**
@@ -259,6 +291,18 @@ const squareChunk = wornFrom(
   },
 );
 
+/**
+ * The rows a person lists (#319), a chunk of their own (`room-rows`): fetched by the first room that lists them, its
+ * first frame waiting for it; one that cannot be fetched leaves the room its four rows.
+ */
+let rowsOwn: typeof import('./rows.js') | undefined;
+const rowsChunk = wornFrom(
+  () => import('./rows.js'),
+  (module) => {
+    rowsOwn = module;
+  },
+);
+
 const HERO = 160;
 /**
  * A row of readouts: the label's 16, 4 and the figure's 24; asked for without its labels, the figure alone. One figure
@@ -364,6 +408,10 @@ export const roomReadings = (config: RoomCardConfig | undefined): RoomReading[] 
   ...(config?.show_count !== false ? (['devices_on'] as const) : []),
 ];
 
+/** The rows a room's config lists (#319), where it lists any: an empty list asks for none, as no list does. */
+const roomRows = (config: RoomCardConfig | undefined) =>
+  Array.isArray(config?.rows) && config.rows.length ? config.rows : undefined;
+
 /** The labels a room's readouts may be asked for besides `auto`, which anything else is read as. */
 const LABELS: readonly ReadoutLabels[] = ['words', 'icons', 'none'];
 
@@ -381,11 +429,13 @@ export const readoutsAsk = (config: RoomCardConfig | undefined): Required<Readou
 };
 
 /**
- * A room as the house describes it: what it holds (`areaContents`), whether it has a picture, whether the person
- * reading is an administrator, and who reads it (its readouts' words are said in their language).
+ * A room as the house describes it: what it holds (`areaContents`), the rows it draws of those it lists or its four
+ * (`heldRows`: those it holds, #319), whether it has a picture, whether the person reading is an administrator, and who
+ * reads it (its readouts' words are said in their language).
  */
 export interface RoomHolds {
   readonly found: AreaContents;
+  readonly rows: number;
   readonly picture: boolean;
   readonly admin: boolean;
   readonly reader?: Pick<HomeAssistant, 'language'>;
@@ -393,11 +443,12 @@ export interface RoomHolds {
 
 /**
  * The card's height at a 360 column, for the automatic dashboard's columns. The house says what the room holds
- * (`house-heights.ts`): its rows (the lights, the climate, the media, then every device where it has one: four where
- * the house is not there to say), its tiles (its controls, four at most), its readouts (the climate it reads and its
- * count: one row, 20 shorter without its labels, or the rows their words take where the words must stay — wrapped, or
- * asked for as words — in the language of who reads them), its picture (the photo card where the area has one, else
- * the tile); a room with nothing to show is the panel (an administrator reads why under it) where the rest would be.
+ * (`house-heights.ts`): its rows (those it lists, #319, else the lights, the climate, the media, then every device,
+ * each where it has it: as many as it lists, four, where the house is not there to say), its tiles (its controls, four
+ * at most), its readouts (the climate it reads and its count: one row, 20 shorter without its labels, or the rows
+ * their words take where the words must stay — wrapped, or asked for as words — in the language of who reads them),
+ * its picture (the photo card where the area has one, else the tile); a room with nothing to show is the panel (an
+ * administrator reads why under it) where the rest would be.
  * Its quick actions stand beside its name, or at the photo's foot where its name stands at the top: they never make
  * it taller, but for their states under their glyphs, which take the row and the head 20 more (`statesUnder`).
  */
@@ -425,15 +476,8 @@ export function roomHeight(config: RoomCardConfig, room?: RoomHolds): number {
     !(config.controls === 'tiles' && (asked ?? found.controls.length) > 0) &&
     !listedReadouts(config);
   const hint = room?.admin && (found?.keptOut ?? 0) > 0 ? 32 : 0;
-  const has = (domain: string): number =>
-    found?.devices.some((id) => id.startsWith(`${domain}.`)) ? 1 : 0;
-  // every device's row only where it has one (a room of sensors alone has its readings, and no rows)
-  const rows = found
-    ? (roomLights(config, found.devices).length ? 1 : 0) +
-      has('climate') +
-      has('media_player') +
-      (found.devices.length ? 1 : 0)
-    : 4;
+  // every row only where it has what it stands for (a room of sensors alone has its readings, and no rows)
+  const rows = room ? room.rows : (roomRows(config)?.length ?? 4);
   const tiles = Math.min(TILES, asked ?? found?.controls.length ?? TILES);
   const drawn = config.controls === 'none' ? 0 : config.controls === 'tiles' ? tiles : rows;
   const controls = empty
@@ -573,16 +617,19 @@ export class FluvyRoomCard extends FluvyTileCard {
     return this.pictureUrl() ? 'photo' : 'tile';
   }
 
-  /** The chunk the room is drawn with, where it asks for one: its square (#343), its readouts alone or its own (#292). */
+  /**
+   * The chunk the room is drawn with, where it asks for one not yet here: its square (#343), its readouts alone or its
+   * own (#292), then its rows of its own (#319).
+   */
   private get chunk() {
     const asked = this.room?.variant;
     const chunk =
       asked === 'square'
         ? squareChunk
-        : asked === 'readouts' || listedReadouts(this.room)
+        : (asked === 'readouts' || listedReadouts(this.room)) && !stripChunk.settled
           ? stripChunk
-          : undefined;
-    return chunk?.settled ? undefined : chunk;
+          : roomRows(this.room) && rowsChunk;
+    return chunk && !chunk.settled ? chunk : undefined;
   }
 
   /** A room that asks for a chunk draws its first frame once it is here. */
@@ -922,7 +969,10 @@ export class FluvyRoomCard extends FluvyTileCard {
     );
   }
 
-  /** The category rows: the lights, the climate, the media, then every device (its page reaches the rest). */
+  /**
+   * The category rows: the lights, the climate, the media, then every device (its page reaches the rest); or those it
+   * lists, in its order, its blinds and its fans among them, each its own name, icon, tap and hold (#319).
+   */
   private renderRows(): TemplateResult | typeof nothing {
     const { devices: ids } = this.contents();
     if (!this.hass) return nothing;
@@ -942,17 +992,18 @@ export class FluvyRoomCard extends FluvyTileCard {
     // every device's row where the room has one: a room of sensors alone has its readings and no rows. Each wears its
     // tone only while what it stands for is on (#318): a lamp lit, the thermostat at work (as what it is doing says,
     // once that has landed), the player on; one device out of reach, the dashed ring
-    const rows: (readonly [glyph: string, title: string, sub: string, tone: Tone])[] = [
+    const own: RoomRowDrawn[] = [
       ...(lights.length
         ? [
             [
               'bulb',
               this.t('room.lights'),
-              counted(this.hass, lights, (id) => this.entity(id)),
+              countedForms(this.hass, lights, (id) => this.entity(id)),
               setTone(
                 lights.some((id) => isWorking(this.entity(id))),
                 'light',
               ),
+              'lights',
             ] as const,
           ]
         : []),
@@ -961,10 +1012,11 @@ export class FluvyRoomCard extends FluvyTileCard {
             [
               'thermo',
               this.t('room.climate'),
-              said ? said.line : stateText(this.hass, thermostat),
+              [said ? said.line : stateText(this.hass, thermostat)],
               !isUsable(thermostat)
                 ? 'off'
                 : (said?.tone ?? setTone(isWorking(thermostat), toneFor(thermostat))),
+              'climate',
             ] as const,
           ]
         : []),
@@ -973,8 +1025,9 @@ export class FluvyRoomCard extends FluvyTileCard {
             [
               'speaker',
               this.t('room.media'),
-              stateText(this.hass, media),
+              [stateText(this.hass, media)],
               !isUsable(media) ? 'off' : setTone(playerOn(media), 'media'),
+              'media',
             ] as const,
           ]
         : []),
@@ -984,19 +1037,37 @@ export class FluvyRoomCard extends FluvyTileCard {
               'grid',
               s(this.hass, 'all_devices'),
               unavailable
-                ? plural(this.hass, 'room.unavailable', unavailable, { count: unavailable })
-                : counted(this.hass, ids, (id) => this.entity(id)),
+                ? [plural(this.hass, 'room.unavailable', unavailable, { count: unavailable })]
+                : countedForms(this.hass, ids, (id) => this.entity(id)),
               'neutral',
+              'all',
             ] as const,
           ]
         : []),
     ];
+    // those it lists, once their chunk is here
+    const rows =
+      rowsOwn && roomRows(this.room)
+        ? rowsOwn.listed({ hass: this.hass, config: this.room, devices: ids }, own)
+        : own;
     if (!rows.length) return nothing;
-    // a column too narrow for a word beside its chevron (its 44) gives every row's circle to the words, as every list does
-    const keep = this.headFit.rowsKeepIcon(
-      this.contentWidth,
-      rows.map(([, title]) => ({ title, value: '', end: to && this.arrows ? 44 : 0 })),
-    );
+    // what every row keeps whole beside its chevron (its 44): its name's least and its line's first part (a count, a
+    // state); a column too narrow for them gives every row's circle to the words, where its shortest form would not hold
+    // beside it, as every list does — then every chevron, before a line is said in a shorter form
+    const end = to && this.arrows ? 44 : 0;
+    const first = (line = ''): number =>
+      this.headFit.ruler.width('fv-row__sub', line.split(' · ')[0] ?? '');
+    const holds = (
+      icon: boolean,
+      form: (sub: readonly string[]) => string | undefined,
+    ): boolean => {
+      const room = this.headFit.rowRoom(this.contentWidth, '', { icon, end });
+      return rows.every(
+        ([, title, sub]) => room >= this.headFit.rowNameRoom(title) && room >= first(form(sub)),
+      );
+    };
+    const keep = holds(true, (sub) => sub.at(-1));
+    const arrow = end > 0 && holds(keep, (sub) => sub[0]);
     // the lights' row wears what the rule every light follows says (`lightLook`): the colour of what is lit, by
     // brightness, each lamp once (a group in the room is its members; `light_colors`, the house's where the card says
     // none), else the card's colour or tone
@@ -1011,20 +1082,24 @@ export class FluvyRoomCard extends FluvyTileCard {
         : undefined,
     );
     // a line of several parts (what the thermostat is doing, and what it is set to) keeps what its row holds
-    const room = this.headFit.rowRoom(this.contentWidth, '', {
-      icon: keep,
-      end: to && this.arrows ? 44 : 0,
-    });
+    const room = this.headFit.rowRoom(this.contentWidth, '', { icon: keep, end: arrow ? 44 : 0 });
+    // a row opens the room; one that says more of itself, its name the person's (which may end in its ellipsis), its
+    // tap, hold and double tap where it names them: one of a tap of its own opens no page, and says it with no chevron
     return html`<div class="am-rows">
-      ${rows.map(([glyph, title, sub, tone]) =>
+      ${rows.map(([glyph, title, sub, tone, row, entry]) =>
         listRow({
           icon: keep ? glyph : null,
           tone,
           ...(tone === 'light' ? { tone: lightsTone, accent: this.accents.item(colour) } : {}),
           title,
-          sub: this.headFit.fitRowSub(sub, room),
-          trailing: to && this.arrows ? 'chevron' : 'none',
-          ...(to ? { onTap: () => this.open() } : {}),
+          name: Boolean(entry?.name),
+          // its line in the longest form whose first part holds, the rest of its parts giving way
+          sub: this.headFit.fitRowSub(
+            sub.find((line) => first(line) <= room) ?? sub.at(-1) ?? '',
+            room,
+          ),
+          trailing: arrow && !entry?.tap_action ? 'chevron' : 'none',
+          ...this.pressOf(entry ?? {}, undefined, to ? () => this.open() : null, null, '', row),
         }),
       )}
     </div>`;

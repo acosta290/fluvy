@@ -47,6 +47,29 @@ quick_actions:
     show_state: false        # this one stays a round
 ```
 
+### Rows of your choosing
+
+`rows` lists the rows under the head or the readouts, in your order: `lights`, `climate`, `covers` (the blinds, never
+a door or a gate), `fans`, `media` and `all` (every device), each drawn where the room has it. Left out, the lights,
+the climate, the media and every device, as ever.
+
+```yaml
+type: custom:fluvy-room-card
+area: study
+rows:
+  - lights
+  - covers # "2 of 5 open", "Closed", "Opening"
+  - row: fans
+    name: Ceiling fans
+    tap_action:
+      action: more-info
+      entity: fan.study_ceiling
+  - all
+```
+
+A row opens the room; one with its own `tap_action` does that instead and loses its arrow. The blinds' row is lit
+while one is open, the fans' while one turns.
+
 ### Picture and readouts
 
 ```yaml

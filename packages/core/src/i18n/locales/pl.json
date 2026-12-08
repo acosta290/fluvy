@@ -4167,5 +4167,8 @@
   },
   "readings": {
     "for": "Od {time}"
+  },
+  "room-rows": {
+    "open_of": "Otwarte: {on} z {count}"
   }
 }

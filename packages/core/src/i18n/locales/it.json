@@ -4030,5 +4030,8 @@
   },
   "readings": {
     "for": "Da {time}"
+  },
+  "room-rows": {
+    "open_of": "{on} su {count} aperte"
   }
 }
