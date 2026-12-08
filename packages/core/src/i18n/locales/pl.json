@@ -1421,7 +1421,10 @@
     "height_rows_many": "{n} rzędów · {px} px",
     "height_rows": "{n} rzędu · {px} px",
     "height_helper": "W widoku sekcji. Nieustawione: wspólne dla wszystkich kart, z ustawień Fluvy",
-    "device_presets": "Gotowe ustawienia"
+    "device_presets": "Gotowe ustawienia",
+    "rest_icon": "Ikona w spoczynku",
+    "rest_icon_helper": "Nieustawione: wspólne dla wszystkich kart, z ustawień Fluvy",
+    "item_rest_icon_helper": "Puste: jak w karcie"
   },
   "energy": {
     "solar": "PV",
@@ -2871,7 +2874,8 @@
     "cards.dialogs": "Przezroczyste okna",
     "cards.dialogs_sub": "Okna Home Assistant i szczegóły Fluvy, nigdy poniżej {opacity}",
     "cards.stretch": "Tak wysokie jak rząd",
-    "cards.stretch_sub": "Karty obok siebie w sekcji"
+    "cards.stretch_sub": "Karty obok siebie w sekcji",
+    "cards.rest_icon": "Ikony w spoczynku"
   },
   "customise": {
     "title": "Dostosowanie",

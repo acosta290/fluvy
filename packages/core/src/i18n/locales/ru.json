@@ -2181,7 +2181,10 @@
     "height_rows_many": "{n} рядов · {px} px",
     "height_rows": "{n} ряда · {px} px",
     "height_helper": "В виде с разделами. Не задано: как у всех карточек в настройках Fluvy",
-    "device_presets": "Предустановки"
+    "device_presets": "Предустановки",
+    "rest_icon": "Иконка в покое",
+    "rest_icon_helper": "Не задано: как у всех карточек в настройках Fluvy",
+    "item_rest_icon_helper": "Пусто: как у карточки"
   },
   "energy-period-card": {
     "name": "Период энергии",
@@ -3266,7 +3269,8 @@
     "cards.dialogs": "Прозрачные диалоги",
     "cards.dialogs_sub": "Диалоги Home Assistant и подробности Fluvy, не ниже {opacity}",
     "cards.stretch": "По высоте ряда",
-    "cards.stretch_sub": "Карточки рядом в разделе"
+    "cards.stretch_sub": "Карточки рядом в разделе",
+    "cards.rest_icon": "Значки в покое"
   },
   "customise": {
     "title": "Настройка",

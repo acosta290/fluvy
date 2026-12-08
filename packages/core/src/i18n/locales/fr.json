@@ -717,7 +717,10 @@
     "height_rows_one": "{n} rangée · {px} px",
     "height_rows": "{n} rangées · {px} px",
     "height_helper": "Dans une vue en sections. Inchangée, celle de toutes les cartes dans les réglages de Fluvy",
-    "device_presets": "Préréglages"
+    "device_presets": "Préréglages",
+    "rest_icon": "Icône au repos",
+    "rest_icon_helper": "Inchangée, celle de toutes les cartes dans les réglages de Fluvy",
+    "item_rest_icon_helper": "Vide, celle de la carte"
   },
   "strategy": {
     "home": "Accueil",
@@ -1749,7 +1752,8 @@
     "cards.dialogs": "Dialogues translucides",
     "cards.dialogs_sub": "Boîtes de dialogue de Home Assistant et détails de Fluvy, jamais sous {opacity}",
     "cards.stretch": "Aussi hautes que leur rangée",
-    "cards.stretch_sub": "Cartes côte à côte dans une section"
+    "cards.stretch_sub": "Cartes côte à côte dans une section",
+    "cards.rest_icon": "Icônes au repos"
   },
   "customise": {
     "title": "Personnaliser",

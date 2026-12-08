@@ -183,7 +183,7 @@ describe('how hard this device works (Lite, #165)', () => {
     const own = resolveSettings(
       {
         ...HOUSE_DEFAULTS,
-        cards: { opacity: 70, blur: true, unavailable: 'quiet', border: false, stretch: false },
+        cards: { ...HOUSE_DEFAULTS.cards, opacity: 70, unavailable: 'quiet', border: false },
       },
       { ...PERSONAL_DEFAULTS, haptics: false, holdToSlide: true },
     );
@@ -192,7 +192,7 @@ describe('how hard this device works (Lite, #165)', () => {
       ...own,
       motion: 'reduced',
       // the border is the house's still: Lite turns down what costs a frame, not what a card looks like
-      cards: { opacity: 70, blur: false, unavailable: 'quiet', border: false, stretch: false },
+      cards: { ...own.cards, blur: false },
       charts: { ...own.charts, animate: false },
     });
     // what the person and the house chose is untouched: Full wears it again

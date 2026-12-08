@@ -88,6 +88,7 @@ slider_style: house
 | `label` |  | The words over the slider. |
 | **Appearance** |  |  |
 | `tint` | `off` | When the card shows its colour on its surface. `off` (Never) · `on` (When on) · `always`. |
+| `rest_icon` | `accent` | The colour of a tile’s icon while it is at rest: the accent, or grey so only what is on is coloured. Left out, the house’s. `accent` · `neutral`. |
 | `slider_style` | `house` | The slider’s style; left out, the style set for every slider. `house` · `ruler` · `bar` · `liquid` · `fill`. |
 | `slider_words` | `ends` | Writes the words at the slider’s ends, or none. `ends` · `none`. |
 

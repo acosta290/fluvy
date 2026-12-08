@@ -5,6 +5,7 @@ import {
   type EntityView,
   type FluvyCardConfig,
   type LovelaceCardConfig,
+  type RestIcon,
 } from '@fluvy/core';
 import { css, type CSSResultGroup, type PropertyValues, type TemplateResult } from 'lit';
 
@@ -48,6 +49,8 @@ export interface TemplateCardConfig extends FluvyCardConfig {
   active?: Active;
   /** `always`: the card's colour shows at rest too, a wash of it and its hairline (`on`, the default: only when on). */
   tint?: Tint;
+  /** Its icon's tone at rest (1.28, #321), as a tile's: `neutral`, grey; `accent`; else the house's (the accent). */
+  rest_icon?: RestIcon;
   /**
    * `compact` (the default): one 76 row. `mini`: 108, its icon over its name. `large`: 168, a switch and a foot.
    * `card` (#220): the compact tile at a card's 20 and corners, 84 tall, as the other cards' heads stand.

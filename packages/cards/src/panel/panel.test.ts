@@ -1395,17 +1395,11 @@ describe('the settings panel', () => {
     await settle();
     // shown on every card at once, saved only from the bar
     expect(previews.at(-1)).toEqual({
-      cards: { opacity: 80, blur: false, unavailable: 'dashed', border: true, stretch: false },
+      cards: { ...HOUSE_DEFAULTS.cards, opacity: 80, blur: false },
     });
     button('Save')!.click();
     await settle();
-    expect(handle.settings().cards).toEqual({
-      opacity: 80,
-      blur: false,
-      unavailable: 'dashed',
-      border: true,
-      stretch: false,
-    });
+    expect(handle.settings().cards).toEqual({ ...HOUSE_DEFAULTS.cards, opacity: 80, blur: false });
     panel.remove();
     // someone who is not an administrator reads them, and changes nothing
     const guest = await mount(false);
@@ -1725,9 +1719,7 @@ describe('the settings panel', () => {
       'Cards · When unavailable · As when off',
     );
     // shown on every card at once, saved only from the bar
-    expect(previews.at(-1)).toEqual({
-      cards: { opacity: 100, blur: true, unavailable: 'quiet', border: true, stretch: false },
-    });
+    expect(previews.at(-1)).toEqual({ cards: { ...HOUSE_DEFAULTS.cards, unavailable: 'quiet' } });
     button('Save')!.click();
     await settle();
     expect(handle.settings().cards.unavailable).toBe('quiet');
@@ -1744,6 +1736,35 @@ describe('the settings panel', () => {
       expect.objectContaining({ cards: expect.anything() }),
     );
     guest.panel.remove();
+  });
+
+  it('lets the house draw a tile’s icon at rest grey, the accent until chosen (1.28, #321)', async () => {
+    const { panel, root, button, handle, previews, settle } = await mount();
+    const card = [...root.querySelectorAll<HTMLElement>('.pn-card')].find(
+      (c) => c.querySelector('.fv-card__title')?.textContent?.trim() === 'Cards',
+    )!;
+    const labels = [...card.querySelectorAll('.pn-label')];
+    const row = labels.find((label) => label.textContent?.trim() === 'Icons at rest')
+      ?.nextElementSibling as HTMLElement;
+    const chip = (words: string) =>
+      [...row.querySelectorAll<HTMLElement>('.fv-chip')].find(
+        (c) => c.textContent?.trim() === words,
+      );
+    // the accent, by default: nothing changes on upgrade
+    expect(chip('Accent')?.classList.contains('is-active')).toBe(true);
+    expect(chip('Neutral')?.classList.contains('is-active')).toBe(false);
+    chip('Neutral')?.click();
+    await settle();
+    expect(chip('Neutral')?.classList.contains('is-active')).toBe(true);
+    expect(root.querySelector('.pn-bar__text')?.textContent?.trim()).toBe(
+      'Cards · Icons at rest · Neutral',
+    );
+    // shown on every card at once, saved only from the bar
+    expect(previews.at(-1)).toEqual({ cards: { ...HOUSE_DEFAULTS.cards, restIcon: 'neutral' } });
+    button('Save')!.click();
+    await settle();
+    expect(handle.settings().cards.restIcon).toBe('neutral');
+    panel.remove();
   });
 
   it('lets the house say when the devices show their state’s colour and as what, never until chosen (1.22, #196)', async () => {
@@ -1808,7 +1829,7 @@ describe('the settings panel', () => {
     expect(root.querySelector('.pn-bar__text')?.textContent?.trim()).toBe('Cards · Border · Off');
     // shown on every card at once, saved only from the bar
     expect(previews.at(-1)).toEqual({
-      cards: { opacity: 100, blur: true, unavailable: 'dashed', border: false, stretch: false },
+      cards: { ...HOUSE_DEFAULTS.cards, border: false },
     });
     button('Save')!.click();
     await settle();
@@ -1838,7 +1859,7 @@ describe('the settings panel', () => {
     );
     // shown on every card at once, saved only from the bar
     expect(previews.at(-1)).toEqual({
-      cards: { opacity: 100, blur: true, unavailable: 'dashed', border: true, stretch: true },
+      cards: { ...HOUSE_DEFAULTS.cards, stretch: true },
     });
     button('Save')!.click();
     await settle();
@@ -3635,8 +3656,15 @@ describe('the settings panel', () => {
       charts,
       chartSets: [sea, garden],
       // the cards' surface travels too (1.15), how one out of reach looks (1.16), and the sliders' style (1.18); the
-      // cards' border (1.19); whether they are as tall as their row (1.27, #276)
-      cards: { opacity: 75, blur: false, unavailable: 'quiet', border: false, stretch: true },
+      // cards' border (1.19); whether they are as tall as their row (1.27, #276); a tile's icon at rest (1.28, #321)
+      cards: {
+        opacity: 75,
+        blur: false,
+        unavailable: 'quiet',
+        border: false,
+        stretch: true,
+        restIcon: 'neutral',
+      },
       sliders: { style: 'bar', words: 'none', reading: 'bar' },
       background,
       // whose details a card opens (1.20, #162), which kinds' show their last 24 hours (1.25, #243) and which keep
@@ -3702,7 +3730,14 @@ describe('the settings panel', () => {
       details: false,
       charts,
       chartSets: [sea, garden],
-      cards: { opacity: 75, blur: false, unavailable: 'quiet', border: false, stretch: true },
+      cards: {
+        opacity: 75,
+        blur: false,
+        unavailable: 'quiet',
+        border: false,
+        stretch: true,
+        restIcon: 'neutral',
+      },
       sliders: { style: 'bar', words: 'none', reading: 'bar' },
       background,
       sheets: 'home-assistant',
@@ -3745,7 +3780,7 @@ describe('the settings panel', () => {
       details: true,
       charts: CHART_DEFAULTS,
       chartSets: [],
-      cards: { opacity: 100, blur: true, unavailable: 'dashed', border: true, stretch: false },
+      cards: HOUSE_DEFAULTS.cards,
       sliders: { style: 'ruler', words: 'ends', reading: 'needle' },
       background: BACKGROUND_DEFAULTS,
       sheets: 'fluvy',
@@ -3788,6 +3823,7 @@ describe('the settings panel', () => {
       unavailable: 'quiet',
       border: false,
       stretch: true,
+      restIcon: 'neutral',
     });
     expect(handle.settings().sliders).toEqual({ style: 'bar', words: 'none', reading: 'bar' });
     expect(handle.settings().background).toEqual(background);

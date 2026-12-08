@@ -11,6 +11,7 @@ import {
   playerOff,
   relativeTime,
   resolveEntity,
+  restIcon,
   sliderStill,
   sliderStyleOf,
   stateText,
@@ -26,6 +27,7 @@ import {
   type FluvyCardConfig,
   type HomeAssistant,
   type LovelaceGridOptions,
+  type RestIcon,
   type UnavailableLook,
   type ValueParts,
 } from '@fluvy/core';
@@ -120,6 +122,11 @@ export interface TileItem extends ThresholdsConfig {
   since?: string;
   /** How it looks out of reach (1.16, #126): `quiet`, as it rests; else the group's, else the house's (`dashed`). */
   unavailable?: UnavailableLook;
+  /**
+   * Its icon's tone at rest (1.28, #321): `neutral`, grey, so only what is on is coloured; `accent`; else the group's,
+   * else the house's (the accent).
+   */
+  rest_icon?: RestIcon;
   /**
    * A large tile's switch beside its circle (#160): hidden (`false`), or its level's figure in its place (`value`),
    * its circle the switch then; else the group's, else shown.
@@ -1000,13 +1007,15 @@ export class FluvyTileCard extends Card<TileCardConfig> {
     const figure = level && !words && this.keepsFigure(view) ? level.text : undefined;
     const told = this.doing(item, view);
     const sensorLike = view.domain === 'sensor' || view.domain === 'binary_sensor' || !canToggle;
+    // its circle in its band's tone, else its own while it is on (the accent where its entity is not), else at rest
+    // in the accent or grey, as its card or the house asks (`rest_icon`)
     const iconTone = band
       ? tone
-      : currentTone(view, on ? tone : 'accent') === 'neutral'
-        ? 'accent'
-        : on
-          ? tone
-          : 'accent';
+      : !on
+        ? restIcon(item.rest_icon, this.config?.rest_icon)
+        : currentTone(view, tone) === 'neutral'
+          ? 'accent'
+          : tone;
     // the band's words lead its line ("High · 241 V"), giving way to the reading they lead where it is short
     const banded = (line: string): string => (band?.label ? `${band.label} · ${line}` : line);
     // a tile keeps its colour at rest when the card asks (`tint: always`): one with a colour (its own, the card's)

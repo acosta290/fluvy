@@ -717,7 +717,10 @@
     "height_rows_one": "{n} riga · {px} px",
     "height_rows": "{n} righe · {px} px",
     "height_helper": "In una vista a sezioni. Invariata, quella di tutte le schede nelle impostazioni di Fluvy",
-    "device_presets": "Preimpostazioni"
+    "device_presets": "Preimpostazioni",
+    "rest_icon": "Icona a riposo",
+    "rest_icon_helper": "Invariata, quella di tutte le schede nelle impostazioni di Fluvy",
+    "item_rest_icon_helper": "Vuoto, quella della scheda"
   },
   "strategy": {
     "home": "Casa",
@@ -1749,7 +1752,8 @@
     "cards.dialogs": "Finestre trasparenti",
     "cards.dialogs_sub": "Le finestre di Home Assistant e i dettagli di Fluvy, mai sotto il {opacity}",
     "cards.stretch": "Alte quanto la loro riga",
-    "cards.stretch_sub": "Schede affiancate in una sezione"
+    "cards.stretch_sub": "Schede affiancate in una sezione",
+    "cards.rest_icon": "Icone a riposo"
   },
   "customise": {
     "title": "Personalizzazione",

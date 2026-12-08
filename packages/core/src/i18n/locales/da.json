@@ -2187,7 +2187,10 @@
     "height_rows_one": "{n} række · {px} px",
     "height_rows": "{n} rækker · {px} px",
     "height_helper": "I en visning med afsnit. Uberørt: alle korts, fra Fluvys indstillinger",
-    "device_presets": "Forudindstillinger"
+    "device_presets": "Forudindstillinger",
+    "rest_icon": "Ikon i hvile",
+    "rest_icon_helper": "Uberørt: alle korts, fra Fluvys indstillinger",
+    "item_rest_icon_helper": "Tom: kortets"
   },
   "energy-period-card": {
     "name": "Energiperiode",
@@ -3276,7 +3279,8 @@
     "cards.dialogs": "Gennemsigtige dialoger",
     "cards.dialogs_sub": "Home Assistants dialoger og Fluvys ark, aldrig under {opacity}",
     "cards.stretch": "Lige så høje som rækken",
-    "cards.stretch_sub": "Kort side om side i et afsnit"
+    "cards.stretch_sub": "Kort side om side i et afsnit",
+    "cards.rest_icon": "Ikoner i hvile"
   },
   "remote": {
     "key.power": "Tænd/sluk",

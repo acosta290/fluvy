@@ -667,7 +667,10 @@
     "height_rows_one": "{n}行 · {px}px",
     "height_rows": "{n}行 · {px}px",
     "height_helper": "セクション表示で有効。変更しないときは Fluvy の設定のすべてのカードの値",
-    "device_presets": "プリセット"
+    "device_presets": "プリセット",
+    "rest_icon": "非アクティブ時のアイコン",
+    "rest_icon_helper": "変更しないときは Fluvy の設定のすべてのカードの値",
+    "item_rest_icon_helper": "空のときはカードと同じ"
   },
   "strategy": {
     "home": "ホーム",
@@ -3097,7 +3100,8 @@
     "cards.dialogs": "透けるダイアログ",
     "cards.dialogs_sub": "Home AssistantのダイアログとFluvyのシート（不透明度は{opacity}以上）",
     "cards.stretch": "行と同じ高さ",
-    "cards.stretch_sub": "セクション内で横に並んだカード"
+    "cards.stretch_sub": "セクション内で横に並んだカード",
+    "cards.rest_icon": "非アクティブ時のアイコン"
   },
   "customise": {
     "title": "カスタマイズ",

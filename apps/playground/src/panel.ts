@@ -11,6 +11,7 @@ import { COMMUNITY_PALETTES } from '@fluvy/tokens/community';
 import '@fluvy/cards/panel';
 import {
   CHART_DEFAULTS,
+  HOUSE_DEFAULTS,
   WALL_DEFAULTS,
   writeDevice,
   type HassEntity,
@@ -295,10 +296,7 @@ export function mountPanel(
       rooms: { sort: 'auto', order: ['kitchen', 'living_room', 'bedroom', 'garden'] },
     });
   // every card see-through at 80 %, what shows through blurred (the appearance preview on its picture)
-  if (has('glass'))
-    void store.saveHouse({
-      cards: { opacity: 80, blur: true, unavailable: 'dashed', border: true, stretch: false },
-    });
+  if (has('glass')) void store.saveHouse({ cards: { ...HOUSE_DEFAULTS.cards, opacity: 80 } });
   // the wall at night: always dark, veiled at 40 %, on the mesh (the tab's preview shows it so)
   if (has('night'))
     void store.saveHouse({

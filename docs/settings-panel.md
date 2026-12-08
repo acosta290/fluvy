@@ -58,10 +58,10 @@ each dashboard's travel in the settings file, and in Home Assistant's backups wi
 How solid every card is, whether it draws its border, whether it is as tall as its row, how one looks while a device is
 unavailable, whose details it opens, which of them show their last 24 hours and which keep their dial, when a device
 shows its state's colour, whether its icon shows a level and whether it wears the colours it names exactly, where a
-card says nothing of its own (1.15, 1.19, 1.27, 1.16, 1.20, 1.22, 1.23, 1.25, 1.26), and whether the dialogs are as
-see-through as the cards (1.27). Solid, bordered, as tall as it is, dashed, every day, every dial, never and off until
-chosen, so a dashboard looks as it did; Fluvy's details sheets are on from 1.20, where Home Assistant's dialog opened
-before:
+card says nothing of its own (1.15, 1.19, 1.27, 1.16, 1.20, 1.22, 1.23, 1.25, 1.26), whether the dialogs are as
+see-through as the cards (1.27), and the colour of a tile's icon at rest (1.28). Solid, bordered, as tall as it is,
+dashed, every day, every dial, never, off and the accent until chosen, so a dashboard looks as it did; Fluvy's details
+sheets are on from 1.20, where Home Assistant's dialog opened before:
 
 | Setting | Values | What a card takes from it |
 | --- | --- | --- |
@@ -76,6 +76,7 @@ before:
 | **Sheets with a dial** | Lights · Climate · Blinds · Media · Fans, each on or off (every one by default; shown while the sheets are on) | which sheets are built round their dial (1.26): a kind turned off draws its control on [a ruler across the sheet](customising.md#a-ruler-in-the-dials-place), shorter on a phone. A card's own `sheet_dial` wins, and an action's own `dial: true` or `dial: false` over both. Stored as `sheetsDial` |
 | **A group's sheet lists its lights** | on · off (off by default; shown while the sheets are on) | whether a light group's sheet lists [its lights](customising.md#a-light-groups-lights) under its own controls (1.27), each with its switch, a tap opening its own sheet. An action's own `members: true` or `members: false` wins. Stored as `sheetsMembers` |
 | **When unavailable** | Dashed · As when off (Dashed by default) | `unavailable`: `dashed` draws a card or a tile out of reach on the page's fill in a dashed hairline, its words faded and the ⊘ glyph in its circle; `quiet` (As when off) draws it as it is while off — its own surface, its own glyph, its words and controls at full strength — still saying "Unavailable", every value it cannot know a dash, every control still |
+| **Icons at rest** | Accent · Neutral (Accent by default) | `rest_icon`: a tile's icon while the tile is at rest (a switch off, a sensor clear, a player asleep) in the accent, as before, or grey, so only what is on is coloured, as on a light card or a player — on the Tile, Tiles, Template and Slider (`variant: tile`) cards and a Room card's tiles. A tile that is on, one in a threshold's band and one out of reach look as they did, and every tile keeps its size. A tile of the Tiles card may say its own (`rest_icon` in `tiles`). Stored as `cards.restIcon` |
 | **Devices show their state's colour** | Never · When active · Always (Never by default) | `tint` on the lock, cover, alarm, vacuum, fan and thermostat cards: their state's colour beyond the circle while the device is active (unlocked, open, armed, cleaning, on, heating), or at rest too where the rest has a colour (a locked lock) — see [a device's state in colour](customising.md#a-devices-state-in-colour) |
 | **Shown as** | Wash · Edge · Control (Wash by default; shown while the colour shows) | `tint_style`: a quiet wash of the colour over the card, its edge alone in the colour, or the control alone (a lock's knob) |
 | **Icons show their level** | on · off (off by default) | where a card draws Fluvy's own glyph for an entity (no `icon` of its own, none set in Home Assistant), what it reads: a battery sensor's charge (empty to 10 %, low to 35, half to 70, full above), a low battery (a battery binary sensor on) and one charging, a signal's bars (in dBm or %), a valve open or shut — see [Fluvy's icons](theme.md#fluvys-icons). Off, each is its kind's one glyph, as before 1.23. Stored as `levelIcons` |

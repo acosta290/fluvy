@@ -283,6 +283,18 @@
           }
         },
         {
+          "key": "rest_icon",
+          "label": "Icon at rest",
+          "does": "The colour of a tile’s icon while it is at rest: the accent, or grey so only what is on is coloured. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "choice",
+          "default": "accent",
+          "values": {
+            "accent": "Accent",
+            "neutral": "Neutral"
+          }
+        },
+        {
           "key": "light_colors",
           "label": "Each light on in its bulb’s colour",
           "does": "Shows each light that is on in its bulb’s own colour.",
@@ -1012,6 +1024,18 @@
           }
         },
         {
+          "key": "rest_icon",
+          "label": "Icon at rest",
+          "does": "The colour of a tile’s icon while it is at rest: the accent, or grey so only what is on is coloured. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "choice",
+          "default": "accent",
+          "values": {
+            "accent": "Accent",
+            "neutral": "Neutral"
+          }
+        },
+        {
           "key": "light_colors",
           "label": "Each light on in its bulb’s colour",
           "does": "Shows each light that is on in its bulb’s own colour.",
@@ -1147,6 +1171,17 @@
               "values": {
                 "dashed": "Dashed",
                 "quiet": "As when off"
+              }
+            },
+            {
+              "key": "rest_icon",
+              "label": "Icon at rest",
+              "does": "The colour of the tile’s icon while it is at rest, whatever the card says.",
+              "helper": "Empty: the card’s",
+              "type": "choice",
+              "values": {
+                "accent": "Accent",
+                "neutral": "Neutral"
               }
             },
             {
@@ -1573,6 +1608,18 @@
           "values": {
             "on": "When on",
             "always": "Always"
+          }
+        },
+        {
+          "key": "rest_icon",
+          "label": "Icon at rest",
+          "does": "The colour of a tile’s icon while it is at rest: the accent, or grey so only what is on is coloured. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "choice",
+          "default": "accent",
+          "values": {
+            "accent": "Accent",
+            "neutral": "Neutral"
           }
         },
         {
@@ -2935,6 +2982,18 @@
             "off": "Never",
             "on": "When on",
             "always": "Always"
+          }
+        },
+        {
+          "key": "rest_icon",
+          "label": "Icon at rest",
+          "does": "The colour of a tile’s icon while it is at rest: the accent, or grey so only what is on is coloured. Left out, the house’s.",
+          "helper": "Untouched: every card’s, from Fluvy’s settings",
+          "type": "choice",
+          "default": "accent",
+          "values": {
+            "accent": "Accent",
+            "neutral": "Neutral"
           }
         },
         {
@@ -21482,6 +21541,17 @@
               "does": "Where the time of the last change is read from.",
               "helper": "A timestamp sensor, or attribute:name",
               "type": "choice or text"
+            },
+            {
+              "key": "rest_icon",
+              "label": "Icon at rest",
+              "does": "The colour of the tile’s icon while it is at rest, whatever the card says.",
+              "helper": "Empty: the card’s",
+              "type": "choice",
+              "values": {
+                "accent": "Accent",
+                "neutral": "Neutral"
+              }
             },
             {
               "key": "switch_style",

@@ -2187,7 +2187,10 @@
     "height_rows_one": "{n} ред · {px} px",
     "height_rows": "{n} реда · {px} px",
     "height_helper": "В изглед с раздели. Непроменено: като на всички карти, от настройките на Fluvy",
-    "device_presets": "Готови режими"
+    "device_presets": "Готови режими",
+    "rest_icon": "Икона в покой",
+    "rest_icon_helper": "Непроменено: като на всички карти, от настройките на Fluvy",
+    "item_rest_icon_helper": "Празно: като на картата"
   },
   "energy-period-card": {
     "name": "Енергиен период",
@@ -3303,7 +3306,8 @@
     "cards.dialogs": "Прозрачни диалози",
     "cards.dialogs_sub": "Диалозите на Home Assistant и подробностите на Fluvy, никога под {opacity}",
     "cards.stretch": "Високи колкото реда",
-    "cards.stretch_sub": "Карти една до друга в раздел"
+    "cards.stretch_sub": "Карти една до друга в раздел",
+    "cards.rest_icon": "Икони в покой"
   },
   "remote": {
     "key.power": "Захранване",

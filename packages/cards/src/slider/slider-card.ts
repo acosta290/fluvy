@@ -16,6 +16,7 @@ import {
   type LightTint,
   type LovelaceCardConfig,
   type LovelaceGridOptions,
+  type RestIcon,
 } from '@fluvy/core';
 
 import {
@@ -93,6 +94,8 @@ export interface SliderCardConfig extends FluvyCardConfig {
    * default), while something is on (`on`, the tile's), or at rest too (`always`: a quiet wash).
    */
   tint?: LightTint;
+  /** The tile's icon's tone at rest (1.28, #321), as a tile's: `neutral`, grey; `accent`; else the house's. */
+  rest_icon?: RestIcon;
 }
 
 /** What the card sets, by its entity: a player's volume, a fan's speed, a number's or a helper's value. */

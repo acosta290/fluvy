@@ -25,9 +25,11 @@ import { entityName, listedName, type EntityName, type ItemNames } from './names
 import { remember } from './remember.js';
 import { CHART_DEFAULTS, type ChartSettings, type SavedSeries } from './settings/charts.js';
 import {
+  REST_ICONS,
   UNAVAILABLE_LOOKS,
   type CardSurface,
   type LightTint,
+  type RestIcon,
   type TintStyle,
   type UnavailableLook,
 } from './settings/schema.js';
@@ -231,13 +233,14 @@ let houseCards: CardSurface = {
   unavailable: 'dashed',
   border: true,
   stretch: false,
+  restIcon: 'accent',
 };
 /** Whether this device draws Lite (#165): nothing is blurred behind a see-through card, whatever the card asks. */
 let liteCards = false;
 
 /**
  * The house's cards' surface, as the settings last said (a card's own `card_opacity`, `unavailable`, `card_border`,
- * `card_blur` and `stretch` win).
+ * `card_blur`, `stretch` and `rest_icon` win).
  */
 export const cardDefaults = (): CardSurface => houseCards;
 
@@ -252,17 +255,22 @@ export function setCardDefaults(next: CardSurface, lite = false): void {
     next.unavailable === houseCards.unavailable &&
     next.border === houseCards.border &&
     next.stretch === houseCards.stretch &&
+    next.restIcon === houseCards.restIcon &&
     lite === liteCards
   )
     return;
+  // a tile draws its icon's tone at rest as it renders
+  const redraw = next.restIcon !== houseCards.restIcon;
   houseCards = {
     opacity: next.opacity,
     blur: next.blur,
     unavailable: next.unavailable,
     border: next.border,
     stretch: next.stretch,
+    restIcon: next.restIcon,
   };
   liteCards = lite;
+  if (redraw) for (const card of live) card.requestUpdate();
   // a house of see-through or quiet cards fetches what they wear before they draw (a card's first frame waits for it)
   if (next.opacity < 100) void glassChunk.fetch();
   if (next.unavailable === 'quiet') void quietChunk.fetch();
@@ -447,15 +455,24 @@ export function exactColors(config: FluvyCardConfig | undefined): boolean {
   return typeof own === 'boolean' ? own : houseExact;
 }
 
-const isUnavailableLook = (value: unknown): value is UnavailableLook =>
-  (UNAVAILABLE_LOOKS as readonly unknown[]).includes(value);
+/** The first of `own` that is one of `words` (an item's own, then its card's), if any is. */
+const firstOf = <W>(words: readonly W[], own: readonly unknown[]): W | undefined =>
+  own.find((value): value is W => words.includes(value as W));
 
 /**
  * How a card or an item of it looks out of reach (1.16, #126): the first of `own` that is one of the words (an item's
  * own, then its card's), else the house's.
  */
 export function unavailableLook(...own: readonly unknown[]): UnavailableLook {
-  return own.find(isUnavailableLook) ?? houseCards.unavailable;
+  return firstOf(UNAVAILABLE_LOOKS, own) ?? houseCards.unavailable;
+}
+
+/**
+ * The tone of a tile's icon at rest (1.28, #321): the first of `own` that is one of the words (a tile's own, then its
+ * card's), else the house's.
+ */
+export function restIcon(...own: readonly unknown[]): RestIcon {
+  return firstOf(REST_ICONS, own) ?? houseCards.restIcon;
 }
 
 /**

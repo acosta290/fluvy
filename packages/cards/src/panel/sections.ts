@@ -52,6 +52,8 @@ import {
   type Chrome,
   UNAVAILABLE_LOOKS,
   type UnavailableLook,
+  REST_ICONS,
+  type RestIcon,
   type ViewTabs,
   WALL_AFTER,
   WALL_NIGHT_DIM,
@@ -1240,6 +1242,18 @@ function cardsCard(ctx: PanelContext): TemplateResult {
       })),
       admin
         ? (key) => ctx.editHouse({ cards: { ...shown.cards, unavailable: key as UnavailableLook } })
+        : null,
+    )}
+    <p class="fv-label pn-label">${ctx.t('cards.rest_icon')}</p>
+    ${choice(
+      ctx,
+      REST_ICONS.map((tone) => ({
+        key: tone,
+        label: localize(ctx.hass, `tone.${tone}`),
+        active: shown.cards.restIcon === tone,
+      })),
+      admin
+        ? (key) => ctx.editHouse({ cards: { ...shown.cards, restIcon: key as RestIcon } })
         : null,
     )}
     <p class="fv-label pn-label">${ctx.t('cards.tint')}</p>

@@ -93,7 +93,14 @@ describe('parsing stored settings', () => {
         stateTint: 'on',
         stateTintStyle: 'edge',
         statuses: { warning: '#DC630B', danger: 'red' },
-        cards: { opacity: 60, blur: false, unavailable: 'quiet', border: false, stretch: false },
+        cards: {
+          opacity: 60,
+          blur: false,
+          unavailable: 'quiet',
+          border: false,
+          stretch: false,
+          restIcon: 'neutral',
+        },
         sheets: 'home-assistant',
         // a kind once, in their order, nothing that is not one: a device's among the days, never among the dials
         sheetsHistory: ['fan', 'light', 'vehicle', 'fan', 'switch', 3],
@@ -140,7 +147,14 @@ describe('parsing stored settings', () => {
       statuses: { warning: '#dc630b' },
       charts: CHART_DEFAULTS,
       chartSets: [],
-      cards: { opacity: 60, blur: false, unavailable: 'quiet', border: false, stretch: false },
+      cards: {
+        opacity: 60,
+        blur: false,
+        unavailable: 'quiet',
+        border: false,
+        stretch: false,
+        restIcon: 'neutral',
+      },
       sliders: SLIDER_DEFAULTS,
       background: BACKGROUND_DEFAULTS,
       sheets: 'home-assistant',
@@ -471,6 +485,7 @@ describe('parsing stored settings', () => {
       unavailable: 'dashed',
       border: true,
       stretch: false,
+      restIcon: 'accent',
     });
     expect(HOUSE_DEFAULTS.cards).toEqual({
       opacity: 100,
@@ -478,6 +493,7 @@ describe('parsing stored settings', () => {
       unavailable: 'dashed',
       border: true,
       stretch: false,
+      restIcon: 'accent',
     });
     expect(upgraded.version).toBe(SETTINGS_VERSION);
     expect(parseCards({ opacity: 80, blur: false })).toEqual({
@@ -486,6 +502,7 @@ describe('parsing stored settings', () => {
       unavailable: 'dashed',
       border: true,
       stretch: false,
+      restIcon: 'accent',
     });
     expect(parseCards({ opacity: 0 }).opacity).toBe(0);
     // off its 5 % steps, out of 0 to 100, or not a number: solid; a blur that is not a switch: on
@@ -496,10 +513,18 @@ describe('parsing stored settings', () => {
         unavailable: 'dashed',
         border: true,
         stretch: false,
+        restIcon: 'accent',
       });
     expect(
       resolveSettings(parseHouse({ cards: { opacity: 50 } }), PERSONAL_DEFAULTS).cards,
-    ).toEqual({ opacity: 50, blur: true, unavailable: 'dashed', border: true, stretch: false });
+    ).toEqual({
+      opacity: 50,
+      blur: true,
+      unavailable: 'dashed',
+      border: true,
+      stretch: false,
+      restIcon: 'accent',
+    });
   });
 
   it('reads how a card out of reach looks: dashed until the house says quiet (1.16, #126: nothing changes on upgrade)', () => {
@@ -514,7 +539,14 @@ describe('parsing stored settings', () => {
       expect(parseCards({ unavailable }).unavailable).toBe('dashed');
     expect(
       resolveSettings(parseHouse({ cards: { unavailable: 'quiet' } }), PERSONAL_DEFAULTS).cards,
-    ).toEqual({ opacity: 100, blur: true, unavailable: 'quiet', border: true, stretch: false });
+    ).toEqual({
+      opacity: 100,
+      blur: true,
+      unavailable: 'quiet',
+      border: true,
+      stretch: false,
+      restIcon: 'accent',
+    });
   });
 
   it('reads whether every card draws its border: drawn until the house says not (1.19, #171: nothing changes on upgrade)', () => {
@@ -529,6 +561,7 @@ describe('parsing stored settings', () => {
       unavailable: 'quiet',
       border: true,
       stretch: false,
+      restIcon: 'accent',
     });
     expect(HOUSE_DEFAULTS.cards.border).toBe(true);
     expect(upgraded.version).toBe(SETTINGS_VERSION);
@@ -539,7 +572,14 @@ describe('parsing stored settings', () => {
       expect(parseCards({ border }).border).toBe(true);
     expect(
       resolveSettings(parseHouse({ cards: { border: false } }), PERSONAL_DEFAULTS).cards,
-    ).toEqual({ opacity: 100, blur: true, unavailable: 'dashed', border: false, stretch: false });
+    ).toEqual({
+      opacity: 100,
+      blur: true,
+      unavailable: 'dashed',
+      border: false,
+      stretch: false,
+      restIcon: 'accent',
+    });
   });
 
   it('reads whether the cards are as tall as their row: off where a 10 stored none (1.27, #276: nothing changes on upgrade)', () => {
@@ -560,6 +600,28 @@ describe('parsing stored settings', () => {
     expect(
       resolveSettings(parseHouse({ cards: { stretch: true } }), PERSONAL_DEFAULTS).cards.stretch,
     ).toBe(true);
+  });
+
+  it('reads a tile’s icon at rest: the accent until the house says grey (1.28, #321: nothing changes on upgrade)', () => {
+    // a 1.27 house stored its surface without it: every icon at rest in the accent, as before, read in this version
+    const upgraded = parseHouse({
+      version: 11,
+      cards: { opacity: 80, blur: true, unavailable: 'quiet', border: false, stretch: true },
+    });
+    expect(upgraded.cards.restIcon).toBe('accent');
+    expect(HOUSE_DEFAULTS.cards.restIcon).toBe('accent');
+    // a field inside the cards' surface: no new version
+    expect(upgraded.version).toBe(SETTINGS_VERSION);
+    expect(parseCards({ restIcon: 'neutral' }).restIcon).toBe('neutral');
+    expect(parseCards({ restIcon: 'accent' }).restIcon).toBe('accent');
+    // a word it does not know, another case, or not a word: the accent
+    for (const restIcon of ['grey', 'Neutral', true, null, 1])
+      expect(parseCards({ restIcon }).restIcon).toBe('accent');
+    // the house's, whoever looks
+    expect(
+      resolveSettings(parseHouse({ cards: { restIcon: 'neutral' } }), PERSONAL_DEFAULTS).cards
+        .restIcon,
+    ).toBe('neutral');
   });
 
   it('reads our icons place by place: a 1.18 house’s one switch is both places, so nothing changes on upgrade (1.19)', () => {

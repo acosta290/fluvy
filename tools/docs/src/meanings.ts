@@ -243,6 +243,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   remote: 'Sends the keys through this remote entity.',
   reserve: 'The charge kept back, in percent: where "empty in" counts down to.',
   reset: 'When the meter starts again from zero, so the bars count each period once.',
+  rest_icon:
+    'The colour of a tile’s icon while it is at rest: the accent, or grey so only what is on is coloured. Left out, the house’s.',
   rotate: 'How many seconds the banner shows an alert before it turns to the next.',
   row_values:
     'Where a row’s value stands: beside its words, at the end, or in one phrase with them.',
@@ -1018,6 +1020,7 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   '[].rate': 'A sensor of what flows right now.',
   '[].readouts': 'Sensors shown as readouts on the tile.',
   '[].refresh': 'How often this camera’s still picture is taken again, in seconds.',
+  '[].rest_icon': 'The colour of the tile’s icon while it is at rest, whatever the card says.',
   '[].rgb': 'Any colour, picked in the colour well.',
   '[].role': 'What the entity stands for on the card.',
   '[].row': 'Which reading the row shows.',

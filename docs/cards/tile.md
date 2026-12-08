@@ -49,6 +49,7 @@ switch_style: toggle
 # exact_colors: false
 # unavailable: dashed
 # tint: 'on'
+# rest_icon: accent
 # light_colors: false
 # tap_action:
 # hold_action:
@@ -86,6 +87,7 @@ switch_style: toggle
 | `line_readouts` | `first` | How many readouts the tile’s line says: the first, or every one that can be read. `first` (The first) · `all`. |
 | **Appearance** |  |  |
 | `tint` | `on` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `on` (When on) · `always`. |
+| `rest_icon` | `accent` | The colour of a tile’s icon while it is at rest: the accent, or grey so only what is on is coloured. Left out, the house’s. `accent` · `neutral`. |
 | `light_colors` | `false` | Shows each light that is on in its bulb’s own colour. |
 | `light_whites` | `temperature` | Draws a lit white by its colour temperature, or as the palette’s light. `palette` (The theme’s light) · `temperature` (The bulb’s white). |
 | `slider_style` | `house` | The slider’s style; left out, the style set for every slider. `house` · `ruler` · `bar` · `liquid` · `fill`. |

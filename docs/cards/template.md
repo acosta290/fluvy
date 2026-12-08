@@ -57,6 +57,7 @@ secondary: '{{ states(''sensor.tp_temperature'') }} °C here'
 # unavailable: dashed
 active: auto
 # tint: 'on'
+# rest_icon: accent
 # tap_action:
 # hold_action:
 #   action: more-info
@@ -89,6 +90,7 @@ active: auto
 | **Appearance** |  |  |
 | `active` | `auto` | Decides when the card looks on: its colour and its switch follow it. `auto` · `always` · `never`, or your own. |
 | `tint` | `on` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `on` (When on) · `always`. |
+| `rest_icon` | `accent` | The colour of a tile’s icon while it is at rest: the accent, or grey so only what is on is coloured. Left out, the house’s. `accent` · `neutral`. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>

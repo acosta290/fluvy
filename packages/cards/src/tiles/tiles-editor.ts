@@ -3,6 +3,7 @@ import {
   idsOf,
   lightDefaults,
   resolveEntity,
+  restIcon,
   type HaFormSchemaItem,
   type HomeAssistant,
   type LovelaceConfigForm,
@@ -108,6 +109,7 @@ export const keys = configKeys<TilesCardConfig>()([
   'tiles',
   'columns',
   'tint',
+  'rest_icon',
   'light_colors',
   'light_whites',
   ...GROUP_KEYS,
@@ -132,6 +134,18 @@ export const tileHeadFields = (large: When, switches: When, styled: When): HaFor
     fieldRow(nameLinesField(), onlyWhen(styled, switchStyleField())),
   ),
 ];
+
+/**
+ * A tile's icon at rest (`rest_icon`, 1.28, #321), in every editor of tiles: the accent or grey, in the tones' own
+ * words; the house's, shown and never written, until one is chosen. A group's tile (`item`) left empty is its card's.
+ */
+export const restIconField = ({ item = false } = {}): HaFormSchemaItem => ({
+  ...choiceField('rest_icon', [
+    ['accent', 'tone.accent'],
+    ['neutral', 'tone.neutral'],
+  ]),
+  helper: item ? 'editor.item_rest_icon_helper' : 'editor.rest_icon_helper',
+});
 
 /** Whether an entity is one a compact tile slides (`ruled`): what its `slider` acts on. */
 const slides = (entity: unknown, hass: HomeAssistant | undefined): boolean =>
@@ -192,6 +206,8 @@ const TILE_FIELDS = [
   thresholdsField(),
   sinceField(),
   unavailableField({ item: true }),
+  // its icon at rest (#321): a tile kept coloured among grey ones, or grey among coloured
+  restIconField({ item: true }),
   showSwitchField({ item: true }),
   switchStyleField({ item: true }),
   showActionField({ item: true }),
@@ -231,6 +247,7 @@ const TILES: RowsListSpec = {
     'thresholds',
     'since',
     'unavailable',
+    'rest_icon',
     'show_switch',
     'switch_style',
     'show_action',
@@ -334,6 +351,7 @@ export const defaults: EditorDefaults = (config) => ({
   line_readouts: 'first',
   readouts_layout: 'line',
   tint: 'on',
+  rest_icon: restIcon(),
   light_colors: lightDefaults().colors,
   light_whites: 'temperature',
   group_by: 'none',
@@ -390,7 +408,7 @@ export function getConfigForm(): LovelaceConfigForm {
       // a light's colours where the group holds a light; its large tiles' sliders in a style (the fill is theirs)
       appearanceSection(
         ...colourFields(),
-        tintField(),
+        fieldRow(tintField(), restIconField()),
         onlyWhen(holdsLight('tiles', 'entities'), lightColourFields()),
         ...sliderFields(true).map((row) => onlyWhen(({ size }) => size === 'large', row)),
       ),

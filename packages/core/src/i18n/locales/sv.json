@@ -2187,7 +2187,10 @@
     "height_rows_one": "{n} rad · {px} px",
     "height_rows": "{n} rader · {px} px",
     "height_helper": "I en sektionsvy. Orört: som alla kort, från Fluvys inställningar",
-    "device_presets": "Förinställningar"
+    "device_presets": "Förinställningar",
+    "rest_icon": "Ikon i vila",
+    "rest_icon_helper": "Orört: som alla kort, från Fluvys inställningar",
+    "item_rest_icon_helper": "Tomt: kortets"
   },
   "energy-period-card": {
     "name": "Energiperiod",
@@ -3276,7 +3279,8 @@
     "cards.dialogs": "Genomskinliga dialoger",
     "cards.dialogs_sub": "Home Assistants dialoger och Fluvys ark, aldrig under {opacity}",
     "cards.stretch": "Lika höga som raden",
-    "cards.stretch_sub": "Kort sida vid sida i en sektion"
+    "cards.stretch_sub": "Kort sida vid sida i en sektion",
+    "cards.rest_icon": "Ikoner i vila"
   },
   "remote": {
     "key.power": "Ström",

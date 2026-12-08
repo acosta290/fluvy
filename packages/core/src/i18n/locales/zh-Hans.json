@@ -2082,7 +2082,10 @@
     "height_rows_one": "{n} 行 · {px} px",
     "height_rows": "{n} 行 · {px} px",
     "height_helper": "仅在分节视图中生效。未设置：沿用 Fluvy 设置中所有卡片的值",
-    "device_presets": "预设"
+    "device_presets": "预设",
+    "rest_icon": "未激活时的图标",
+    "rest_icon_helper": "未设置：沿用 Fluvy 设置中所有卡片的值",
+    "item_rest_icon_helper": "留空：沿用卡片的设置"
   },
   "energy-period-card": {
     "name": "能源周期",
@@ -3138,7 +3141,8 @@
     "cards.dialogs": "半透明对话框",
     "cards.dialogs_sub": "Home Assistant 的对话框和 Fluvy 的详情面板，不低于 {opacity}",
     "cards.stretch": "与所在行等高",
-    "cards.stretch_sub": "同一分节中并排的卡片"
+    "cards.stretch_sub": "同一分节中并排的卡片",
+    "cards.rest_icon": "未激活时的图标"
   },
   "customise": {
     "title": "自定义",

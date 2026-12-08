@@ -175,6 +175,7 @@ An item is an entity id, or a map with `entity` and any of these fields.
 | `readouts` | Sensors shown as readouts on the tile. |
 | `thresholds` | Thresholds of the item’s own: values past which its reading takes a colour. |
 | `since` | Where the time of the last change is read from. |
+| `rest_icon` | The colour of the tile’s icon while it is at rest, whatever the card says. `accent` · `neutral`. |
 | `switch_style` | Draws the tile’s switch as a toggle, or as a wall rocker. `toggle` · `rocker` (Wall rocker). |
 | `show_action` | Says what a climate is doing on the tile’s line. `true` (On) · `false` (Off). |
 | `slider` | Makes the compact tile its own slider, or not, whatever the card says. `true` (On) · `false` (Off). |

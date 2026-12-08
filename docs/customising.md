@@ -75,6 +75,9 @@ tiles:
   a room holds one of them).
 - `slider_style`: the light, slider, tile, tiles, lights, media, fan, cover and helpers cards.
 - `reading_style`: the vacuum, batteries, car charger, vehicle, timer and humidity cards ([below](#readings-as-a-bar)).
+- `rest_icon` (1.28, #321): a tile's icon at rest, `accent` (as before) or `neutral` (grey, so only what is on is
+  coloured), on the Tile, Tiles (the card's, and each tile's own in `tiles`), Template and Slider (`variant: tile`)
+  cards; left out, the house's ([settings panel](settings-panel.md#cards), *Icons at rest*).
 - `slider` and `quick_actions` (1.27): a compact tile, the Tiles card's and the Template card's, its own slider and
   small rounds at its end; a Room card's tiles their `slider` ([Tiles](cards/tiles.md#a-row-of-one-line)).
 - `show_stepper` on a tile (1.27): a number's or a helper's − and + on the Tile card and on a tile of the Tiles card,

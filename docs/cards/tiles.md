@@ -59,6 +59,7 @@ hide_empty: false
 # exact_colors: false
 # unavailable: dashed
 # tint: 'on'
+# rest_icon: accent
 ```
 
 ## Options
@@ -84,6 +85,7 @@ hide_empty: false
 | `hide_empty` | `false` | Hides the whole card while it has nothing to show. |
 | **Appearance** |  |  |
 | `tint` | `on` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `on` (When on) · `always`. |
+| `rest_icon` | `accent` | The colour of a tile’s icon while it is at rest: the accent, or grey so only what is on is coloured. Left out, the house’s. `accent` · `neutral`. |
 | `light_colors` | `false` | Shows each light that is on in its bulb’s own colour. |
 | `light_whites` | `temperature` | Draws a lit white by its colour temperature, or as the palette’s light. `palette` (The theme’s light) · `temperature` (The bulb’s white). |
 | `slider_style` | `house` | The slider’s style; left out, the style set for every slider. `house` · `ruler` · `bar` · `liquid` · `fill`. |
@@ -128,6 +130,7 @@ An item is an entity id, or a map with `entity` and any of these fields. Between
 | `thresholds` | Thresholds of the item’s own: values past which its reading takes a colour. |
 | `since` | Where the time of the last change is read from. |
 | `unavailable` | How the tile looks while its entity is unavailable. `dashed` · `quiet` (As when off). |
+| `rest_icon` | The colour of the tile’s icon while it is at rest, whatever the card says. `accent` · `neutral`. |
 | `show_switch` | Shows the tile’s switch, hides it, or shows its level in its place. `true` (Shown) · `false` (Hidden) · `value` (Its value instead). |
 | `switch_style` | Draws the tile’s switch as a toggle, or as a wall rocker. `toggle` · `rocker` (Wall rocker). |
 | `show_action` | Says what a climate is doing on the tile’s line. `true` (On) · `false` (Off). |

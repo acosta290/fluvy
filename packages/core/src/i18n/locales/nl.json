@@ -717,7 +717,10 @@
     "height_rows_one": "{n} rij · {px} px",
     "height_rows": "{n} rijen · {px} px",
     "height_helper": "In een sectieweergave. Onaangeroerd: die van alle kaarten, uit de instellingen van Fluvy",
-    "device_presets": "Presets"
+    "device_presets": "Presets",
+    "rest_icon": "Icoon in rust",
+    "rest_icon_helper": "Onaangeroerd: die van alle kaarten, uit de instellingen van Fluvy",
+    "item_rest_icon_helper": "Leeg: die van de kaart"
   },
   "strategy": {
     "home": "Thuis",
@@ -1749,7 +1752,8 @@
     "cards.dialogs": "Doorschijnende vensters",
     "cards.dialogs_sub": "Dialoogvensters van Home Assistant en details van Fluvy, nooit onder {opacity}",
     "cards.stretch": "Even hoog als hun rij",
-    "cards.stretch_sub": "Kaarten naast elkaar in een sectie"
+    "cards.stretch_sub": "Kaarten naast elkaar in een sectie",
+    "cards.rest_icon": "Pictogrammen in rust"
   },
   "customise": {
     "title": "Aanpassen",

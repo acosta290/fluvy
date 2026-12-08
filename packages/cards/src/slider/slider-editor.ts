@@ -1,4 +1,4 @@
-import { strings, type HaFormSchemaItem, type LovelaceConfigForm } from '@fluvy/core';
+import { restIcon, strings, type HaFormSchemaItem, type LovelaceConfigForm } from '@fluvy/core';
 import { HEAD_BASE, SLIDER_BASE } from '../shared/base.js';
 import { configKeys } from '../shared/config.js';
 import {
@@ -21,6 +21,7 @@ import {
   tintField,
 } from '../shared/form.js';
 import type { EditorDefaults } from '../shared/rows-editor.js';
+import { restIconField } from '../tiles/tiles-editor.js';
 import { CONTROLS, DOMAINS, VARIANTS, type SliderCardConfig } from './slider-card.js';
 
 /** The Slider card's editor: fetched by its `editor()` the first time the card is edited, never by a dashboard. */
@@ -55,6 +56,7 @@ export const keys = configKeys<SliderCardConfig>()([
   'max',
   'label',
   'tint',
+  'rest_icon',
 ]);
 
 /** What the editor shows where the config says nothing: what the card does then (a tile shows its colour when on). */
@@ -64,6 +66,7 @@ export const defaults: EditorDefaults = (config) => ({
   show_stepper: true,
   live_update: false,
   tint: tile(config) ? 'on' : 'off',
+  rest_icon: restIcon(),
 });
 
 export function getConfigForm(): LovelaceConfigForm {
@@ -99,7 +102,8 @@ export function getConfigForm(): LovelaceConfigForm {
       ),
       appearanceSection(
         ...colourFields(),
-        tintField(['off', 'on', 'always']),
+        // the tile's icon at rest (#321)
+        fieldRow(tintField(['off', 'on', 'always']), onlyWhen(tile, restIconField())),
         // the slider's style: the fill is the tile's
         ...sliderFields(tile),
       ),

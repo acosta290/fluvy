@@ -92,10 +92,10 @@ export const SETTINGS_KEY = 'fluvy';
  * by field and ignores the rest) but a save from it drops what it does not know; from 2 on a save keeps every field
  * it does not know (`SettingsStore.saveHouse`). A field added since with a default that draws as before (1.15's
  * `cards`, 1.18's `sliders`) moves no version: a bundle without it draws its default and keeps it on save. Nor does
- * one added inside such a field (1.16's `cards.unavailable`): a 1.15 bundle draws it as its default, and a save of
- * the cards from it writes the default back. Nor does the face of Home Assistant's fields (`fields`), whose default
- * draws them anew: Home Assistant 2026.11.3 drew them as two boxes and a line, a bundle without the field draws them as
- * it did, and a save from it keeps the field.
+ * one added inside such a field (1.16's `cards.unavailable`, 1.28's `cards.restIcon`): a 1.15 bundle draws it as its
+ * default, and a save of the cards from it writes the default back. Nor does the face of Home Assistant's fields
+ * (`fields`), whose default draws them anew: Home Assistant 2026.11.3 drew them as two boxes and a line, a bundle
+ * without the field draws them as it did, and a save from it keeps the field.
  */
 export const SETTINGS_VERSION = 11;
 
@@ -189,11 +189,18 @@ export const UNAVAILABLE_LOOKS = ['dashed', 'quiet'] as const;
 export type UnavailableLook = (typeof UNAVAILABLE_LOOKS)[number];
 
 /**
+ * The tone of a tile's icon while the tile is at rest (1.28, #321): `accent`, the palette's accent, as before;
+ * `neutral`, grey, as an off light's or an idle player's, so only what is on is coloured.
+ */
+export const REST_ICONS = ['accent', 'neutral'] as const;
+export type RestIcon = (typeof REST_ICONS)[number];
+
+/**
  * The cards' surface, the house's for every card that says none of its own (1.15, #121): how opaque it is, in percent
  * (0 to 100 in steps of 5; 100 solid, as before), whether what shows through a see-through card is blurred, how a
  * card out of reach looks (1.16, #126; dashed, as before), whether it draws its border, the hairline round it (1.19,
- * #171; drawn, as before), and whether it is as tall as its row in a section of Home Assistant's grid (1.27, #276; as
- * tall as it is, as before).
+ * #171; drawn, as before), whether it is as tall as its row in a section of Home Assistant's grid (1.27, #276; as
+ * tall as it is, as before), and the tone of a tile's icon at rest (1.28, #321; the accent, as before).
  */
 export interface CardSurface {
   readonly opacity: number;
@@ -201,6 +208,7 @@ export interface CardSurface {
   readonly unavailable: UnavailableLook;
   readonly border: boolean;
   readonly stretch: boolean;
+  readonly restIcon: RestIcon;
 }
 
 /** How the house's wall panels behave (a device says it is one: `DeviceSettings`). */
@@ -411,8 +419,16 @@ export const HOUSE_DEFAULTS: HouseSettings = {
   charts: CHART_DEFAULTS,
   chartSets: [],
   // every card solid, as before 1.15; a see-through one blurs what shows through; one out of reach dashed, as before
-  // 1.16; its border drawn, as before 1.19; as tall as it is, as before 1.27
-  cards: { opacity: 100, blur: true, unavailable: 'dashed', border: true, stretch: false },
+  // 1.16; its border drawn, as before 1.19; as tall as it is, as before 1.27; a tile's icon at rest in the accent, as
+  // before 1.28
+  cards: {
+    opacity: 100,
+    blur: true,
+    unavailable: 'dashed',
+    border: true,
+    stretch: false,
+    restIcon: 'accent',
+  },
   // every slider the ruler, as before 1.18, until the house chooses a style; every reading its needle, as in 1.26
   sliders: SLIDER_DEFAULTS,
   // every page plain behind its cards, as before 1.19
@@ -515,6 +531,7 @@ export function parseCards(raw: unknown): CardSurface {
       : d.unavailable,
     border: typeof value['border'] === 'boolean' ? value['border'] : d.border,
     stretch: value['stretch'] === true,
+    restIcon: oneOf(value['restIcon'], REST_ICONS) ? value['restIcon'] : d.restIcon,
   };
 }
 

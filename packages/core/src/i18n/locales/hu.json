@@ -667,7 +667,10 @@
     "height_rows_one": "{n} sor · {px} px",
     "height_rows": "{n} sor · {px} px",
     "height_helper": "Szakaszos nézetben. Érintetlenül: az összes kártyáé, a Fluvy beállításaiból",
-    "device_presets": "Előbeállítások"
+    "device_presets": "Előbeállítások",
+    "rest_icon": "Ikon nyugalmi állapotban",
+    "rest_icon_helper": "Érintetlenül: az összes kártyáé, a Fluvy beállításaiból",
+    "item_rest_icon_helper": "Üresen: a kártyáé"
   },
   "strategy": {
     "home": "Otthon",
@@ -3219,7 +3222,8 @@
     "cards.dialogs": "Áttetsző párbeszédablakok",
     "cards.dialogs_sub": "A Home Assistant párbeszédablakai és a Fluvy részletei, sosem {opacity} alatt",
     "cards.stretch": "Olyan magasak, mint a soruk",
-    "cards.stretch_sub": "Egymás melletti kártyák egy szakaszban"
+    "cards.stretch_sub": "Egymás melletti kártyák egy szakaszban",
+    "cards.rest_icon": "Ikonok nyugalmi állapotban"
   },
   "customise": {
     "title": "Testreszabás",

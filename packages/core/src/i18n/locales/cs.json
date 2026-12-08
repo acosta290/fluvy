@@ -1485,7 +1485,10 @@
     "height_rows_many": "{n} řádku · {px} px",
     "height_rows": "{n} řádků · {px} px",
     "height_helper": "V zobrazení sekcí. Beze změny: podle nastavení Fluvy pro všechny karty",
-    "device_presets": "Předvolby"
+    "device_presets": "Předvolby",
+    "rest_icon": "Ikona v klidu",
+    "rest_icon_helper": "Beze změny: podle nastavení Fluvy pro všechny karty",
+    "item_rest_icon_helper": "Prázdné: podle karty"
   },
   "page": {
     "menu": "Otevřít nabídku",
@@ -3199,7 +3202,8 @@
     "cards.dialogs": "Průsvitné dialogy",
     "cards.dialogs_sub": "Dialogy Home Assistanta a panely Fluvy, nikdy pod {opacity}",
     "cards.stretch": "Vysoké jako řádek",
-    "cards.stretch_sub": "Karty vedle sebe v sekci"
+    "cards.stretch_sub": "Karty vedle sebe v sekci",
+    "cards.rest_icon": "Ikony v klidu"
   },
   "customise": {
     "title": "Přizpůsobit",

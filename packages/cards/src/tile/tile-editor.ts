@@ -1,6 +1,7 @@
 import {
   lightDefaults,
   resolveEntity,
+  restIcon,
   type HaFormSchemaItem,
   type LovelaceConfigForm,
 } from '@fluvy/core';
@@ -41,7 +42,7 @@ import {
   unitChoices,
 } from '../shared/form.js';
 import { roundsList, type RoundSets } from '../room/room-editor.js';
-import { tileHeadFields } from '../tiles/tiles-editor.js';
+import { restIconField, tileHeadFields } from '../tiles/tiles-editor.js';
 import { ENTITY_BASE, ICON_ACTIONS_BASE, SLIDER_BASE, type BaseKey } from '../shared/base.js';
 import { configKeys } from '../shared/config.js';
 import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
@@ -71,6 +72,7 @@ export const keys = configKeys<TileCardConfig>()([
   'since',
   'thresholds',
   'tint',
+  'rest_icon',
   'light_colors',
   'light_whites',
 ]);
@@ -87,6 +89,7 @@ export const defaults: EditorDefaults = () => ({
   readouts_layout: 'line',
   since: '',
   tint: 'on',
+  rest_icon: restIcon(),
   light_colors: lightDefaults().colors,
   light_whites: 'temperature',
 });
@@ -210,10 +213,11 @@ export function getConfigForm(): LovelaceConfigForm {
           lineReadoutsField(),
         ),
       ),
-      // a light's colours, for a light; the slider's style where a large tile's foot is one
+      // its colour at rest and its icon's (#321); a light's colours, for a light; the slider's style where a large
+      // tile's foot is one
       appearanceSection(
         ...colourFields(),
-        onlyWhen(tintsAtRest, tintField()),
+        fieldRow(onlyWhen(tintsAtRest, tintField()), restIconField()),
         onlyWhen(({ entity }) => String(entity).startsWith('light.'), lightColourFields()),
         ...sliderFields(true).map((row) => onlyWhen(largeRuled, row)),
       ),

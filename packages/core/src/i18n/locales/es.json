@@ -717,7 +717,10 @@
     "height_rows_one": "{n} fila · {px} px",
     "height_rows": "{n} filas · {px} px",
     "height_helper": "En una vista de secciones. Sin tocar, la de todas las tarjetas en los ajustes de Fluvy",
-    "device_presets": "Preajustes"
+    "device_presets": "Preajustes",
+    "rest_icon": "Icono en reposo",
+    "rest_icon_helper": "Sin tocar, el de todas las tarjetas en los ajustes de Fluvy",
+    "item_rest_icon_helper": "Vacío, el de la tarjeta"
   },
   "strategy": {
     "home": "Inicio",
@@ -1749,7 +1752,8 @@
     "cards.dialogs": "Diálogos translúcidos",
     "cards.dialogs_sub": "Los diálogos de Home Assistant y los detalles de Fluvy, nunca por debajo del {opacity}",
     "cards.stretch": "Tan altas como su fila",
-    "cards.stretch_sub": "Tarjetas lado a lado en una sección"
+    "cards.stretch_sub": "Tarjetas lado a lado en una sección",
+    "cards.rest_icon": "Iconos en reposo"
   },
   "customise": {
     "title": "Personalizar",

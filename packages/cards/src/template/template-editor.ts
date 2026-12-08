@@ -1,4 +1,4 @@
-import { resolveEntity, strings, type LovelaceConfigForm } from '@fluvy/core';
+import { resolveEntity, restIcon, strings, type LovelaceConfigForm } from '@fluvy/core';
 import { roundsList } from '../room/room-editor.js';
 import { ruled, tintsAtRest } from '../tile/tile-card.js';
 import { READOUTS, TILE_ROUNDS } from '../tile/tile-editor.js';
@@ -28,7 +28,7 @@ import {
   tintField,
 } from '../shared/form.js';
 import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
-import { tileHeadFields } from '../tiles/tiles-editor.js';
+import { restIconField, tileHeadFields } from '../tiles/tiles-editor.js';
 import { KEYWORDS, VARIANTS, type TemplateCardConfig } from './template-card.js';
 
 /** The template card's editor: fetched by its `editor()` the first time the card is edited, never by a dashboard. */
@@ -51,6 +51,7 @@ export const keys = configKeys<TemplateCardConfig>()([
   'since',
   'active',
   'tint',
+  'rest_icon',
   'variant',
   'show_switch',
   'switch_style',
@@ -69,6 +70,7 @@ export const defaults: EditorDefaults = (config) => ({
   since: '',
   active: 'auto',
   tint: 'on',
+  rest_icon: restIcon(),
 });
 
 /** `since` offers the house's timestamp sensors, as the tile's does. */
@@ -119,7 +121,7 @@ export function getConfigForm(): LovelaceConfigForm {
         entitiesField('readouts', ['sensor']),
       ),
       // what lights it, and a colour at rest, which needs a rest and something to show then (a colour, or a tone
-      // that washes)
+      // that washes); its icon at rest (#321), where it rests
       appearanceSection(
         ...colourFields(),
         fieldRow(
@@ -129,6 +131,7 @@ export function getConfigForm(): LovelaceConfigForm {
             tintField(),
           ),
         ),
+        onlyWhen((data) => data['active'] !== 'always', restIconField()),
       ),
       // a small tile's tap toggles what toggles, a large one's opens; its circle may be its switch
       actionFields({ icon: true, tap: null, iconTap: null }),

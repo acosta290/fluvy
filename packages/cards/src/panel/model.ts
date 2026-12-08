@@ -594,7 +594,7 @@ export function changeLines(ctx: PanelContext): string[] {
   if (ctx.dirty) lines.push(changeTitle(ctx.settings.look, ctx.draft, t, knownPalettes(ctx.saved)));
   const house = ctx.houseEdit;
   if (house.cards) {
-    const { opacity, blur, border, stretch, unavailable } = house.cards;
+    const { opacity, blur, border, stretch, unavailable, restIcon } = house.cards;
     if (opacity !== ctx.settings.cards.opacity)
       lines.push(
         `${t('cards.title')} · ${t('cards.opacity')} · ${t('wall.percent', { count: opacity })}`,
@@ -608,6 +608,10 @@ export function changeLines(ctx: PanelContext): string[] {
     if (unavailable !== ctx.settings.cards.unavailable)
       lines.push(
         `${t('cards.title')} · ${t('cards.unavailable')} · ${localize(ctx.hass, `option.${unavailable}`)}`,
+      );
+    if (restIcon !== ctx.settings.cards.restIcon)
+      lines.push(
+        `${t('cards.title')} · ${t('cards.rest_icon')} · ${localize(ctx.hass, `tone.${restIcon}`)}`,
       );
   }
   if (house.seeThroughDialogs !== undefined)

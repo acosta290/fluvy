@@ -717,7 +717,10 @@
     "height_rows_one": "{n} satır · {px} px",
     "height_rows": "{n} satır · {px} px",
     "height_helper": "Bölümler görünümünde. Dokunulmazsa, Fluvy ayarlarındaki tüm kartlarınki",
-    "device_presets": "Ön ayarlar"
+    "device_presets": "Ön ayarlar",
+    "rest_icon": "Etkin değilken simge",
+    "rest_icon_helper": "Dokunulmazsa, Fluvy ayarlarındaki tüm kartlarınki",
+    "item_rest_icon_helper": "Boşsa, kartınki"
   },
   "strategy": {
     "home": "Ana sayfa",
@@ -1749,7 +1752,8 @@
     "cards.dialogs": "Yarı saydam pencereler",
     "cards.dialogs_sub": "Home Assistant’ın pencereleri ve Fluvy ayrıntıları, en az {opacity}",
     "cards.stretch": "Satırları kadar yüksek",
-    "cards.stretch_sub": "Bir bölümde yan yana kartlar"
+    "cards.stretch_sub": "Bir bölümde yan yana kartlar",
+    "cards.rest_icon": "Etkin değilken simgeler"
   },
   "customise": {
     "title": "Özelleştirme",
