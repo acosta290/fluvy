@@ -3348,7 +3348,8 @@
     "second_readout": "Druhá hodnota vedle ní",
     "quick_align": "Rozložení rychlých akcí",
     "in_columns": "Ve sloupcích",
-    "across": "Rozprostřené po řádku"
+    "across": "Rozprostřené po řádku",
+    "square_style": "Styl čtverce"
   },
   "slider": {
     "mute": "Ztlumit",

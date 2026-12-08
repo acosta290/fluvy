@@ -99,6 +99,7 @@ lamp_switches: false
 | **Head** |  |  |
 | `show_name` | `false` | Shows the room’s name over its readouts alone. |
 | `name_position` | `bottom` | Where the photo carries the room’s name: at its foot, or at its top. `bottom` (At the bottom) · `top` (At the top). |
+| `square_style` | `icon` | The square’s look: its picture at its top’s end and its reading large under its name, or the room’s icon in its circle with its reading beside it, the card lit while anything is on. Left out, the picture where the room has one. `picture` · `icon`. |
 | `picture_fit` | `contain` | Shows the square’s picture whole, or fills its corner with it (for a photo), at its top’s end. `contain` (Whole picture) · `cover` (Fill (crop)). |
 | `picture` |  | A picture of the room, as an address; left out, the area’s own. |
 | `path` |  | Where a tap on the room goes. |
@@ -343,6 +344,17 @@ grid_options:
 
 The picture gives way first: it shrinks so the name and the reading keep their room, and leaves where they need it
 all. `show_icon: never` keeps the corner empty.
+
+`square_style: icon` draws the square as Fluvy's other room cards do: the room's icon in its circle beside its
+reading, its name under them, and the whole card lit while anything in the room is on. A room without a picture takes
+it by itself; `square_style: picture` keeps the picture's look.
+
+```yaml
+type: custom:fluvy-room-card
+area: living_room
+variant: square
+square_style: icon
+```
 
 <details>
 <summary>Older names the card still reads</summary>

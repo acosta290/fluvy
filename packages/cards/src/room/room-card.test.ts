@@ -2654,8 +2654,10 @@ describe('a room as a square (#343)', () => {
     expect(root(bare).querySelector('.rm-square__quick--divider')).toBeNull();
     expect(root(bare).querySelector('.rm-square__corner--cover')).not.toBeNull();
     expect(square(await drawn({ show_icon: 'never' }))).toMatchObject({ corner: 0, named: '' });
-    // no picture: the room's icon in its circle, where it holds beside the name and the reading, else none
-    const plain = (width: number) => roomAt(PLAIN, width, ruler, den());
+    // no picture, asked for the picture's look: the room's icon in its circle, where it holds beside the name and the
+    // reading, else none
+    const plain = (width: number) =>
+      roomAt({ ...PLAIN, square_style: 'picture' }, width, ruler, den());
     expect(square(await plain(266))).toMatchObject({ corner: 44, holds: 'circle' });
     expect(square(await plain(172))).toMatchObject({ corner: 0 });
     // no quick actions: no line, no hairline
@@ -2739,6 +2741,136 @@ describe('a room as a square (#343)', () => {
     });
     for (const name of ['picture_fit', 'show_second_readout', 'quick_align', 'show_divider'])
       expect(roomEditor.keys).toContain(name);
+    document.body.replaceChildren();
+  });
+
+  /** The icon look as drawn: its circle (44, the smaller 40, none) and what it draws, its reading, its name's line. */
+  const iconic = (card: RoomElement) => {
+    const shadow = root(card);
+    const circle = shadow.querySelector('.rm-square__line > .fv-ico');
+    return {
+      lit: shadow.querySelector('article.rm-square')!.classList.contains('is-lit'),
+      circle: circle ? (circle.classList.contains('fv-ico--small') ? 40 : 44) : 0,
+      glyph: circle ? (circle.querySelector('ha-icon') ? 'home assistant' : 'fluvy') : '',
+      size: shadow.querySelector('.rm-square__reading')?.className.match(/fv-readout--(\w+)/)?.[1],
+      figure: (shadow.querySelector('.rm-square__reading')?.textContent ?? '').replace(/\s+/g, ''),
+      name: shadow.querySelector('.rm-square__named > h3')?.textContent?.trim(),
+      second: (shadow.querySelector('.rm-square__named > .rm-square__second')?.textContent ?? '')
+        .replace(/\s+/g, '')
+        .trim(),
+    };
+  };
+  const ICON = { area: 'den', variant: 'square', square_style: 'icon' } as const;
+  const drawnIcon = (config: Partial<RoomCardConfig>, width = 266, hass = den()) =>
+    roomAt({ ...ICON, ...config }, width, ruler, hass);
+
+  it('draws the house’s look: the room’s own glyph in its circle, its reading at the line’s end, the card lit while anything is on', async () => {
+    const card = await drawnIcon({ quick_actions: ['lights', 'covers'] });
+    // the den's `mdi:sofa` is Fluvy's living room; its lamp is on, so the card is a lit tile
+    expect(iconic(card)).toEqual({
+      lit: true,
+      circle: 44,
+      glyph: 'fluvy',
+      size: 'l',
+      figure: 'Temperature21.4°C',
+      name: 'Den',
+      second: '',
+    });
+    const article = root(card).querySelector('article.rm-square')!;
+    expect(article.classList.contains('fv-tone--accent')).toBe(true);
+    for (const part of ['.rm-square__corner', '.fv-plate__img'])
+      expect(article.querySelector(part), part).toBeNull();
+    // the same hairline and rounds as the picture's look
+    expect(article.querySelector('.rm-square__quick--divider')).not.toBeNull();
+    expect(article.querySelectorAll('.rm-square__quick .lt-bulb')).toHaveLength(2);
+    // nothing on: the card's own surface; an icon of the person's own is drawn as it is
+    const dark = den([
+      ['light.den_lamp', 'off', { supported_color_modes: ['onoff'] }],
+      ['switch.den_plug', 'off', { device_class: 'outlet' }],
+      ['cover.den_blinds', 'closed', { current_position: 0, supported_features: 15 }],
+    ]);
+    expect(iconic(await drawnIcon({}, 266, dark))).toMatchObject({ lit: false, circle: 44 });
+    expect(iconic(await drawnIcon({ icon: 'mdi:dumbbell' }))).toMatchObject({
+      glyph: 'home assistant',
+    });
+    // as tall as the picture's look, whatever it holds
+    expect(FluvyRoomCard.layoutHeight({ type: 'x', ...ICON })).toBe(
+      FluvyRoomCard.layoutHeight(config()),
+    );
+    expect(FluvyRoomCard.layoutHeight({ type: 'x', ...ICON, show_quick_states: true })).toBe(212);
+  });
+
+  it('takes the picture’s look where the room has a picture, the house’s where it has none, unless asked', async () => {
+    const picture = root(await roomAt(SQUARE, 266, ruler, den()));
+    expect(picture.querySelector('.rm-square__corner img')).not.toBeNull();
+    expect(picture.querySelector('.rm-square__line')).toBeNull();
+    const area = root(await roomAt(PLAIN, 266, ruler, den([], '/local/den.png')));
+    expect(area.querySelector('.rm-square__corner img')).not.toBeNull();
+    const none = root(await roomAt(PLAIN, 266, ruler, den()));
+    expect(none.querySelector('.rm-square__line > .fv-ico')).not.toBeNull();
+    const asked = root(await roomAt({ ...SQUARE, square_style: 'icon' }, 266, ruler, den()));
+    expect(asked.querySelector('.rm-square__corner')).toBeNull();
+    expect(asked.querySelector('.rm-square__line > .fv-ico')).not.toBeNull();
+  });
+
+  it('gives way by measure in the house’s look: the reading’s forms beside the circle, the smaller circle, then none', async () => {
+    const at = async (width: number, more: Partial<RoomCardConfig> = {}) =>
+      iconic(await drawnIcon(more, width));
+    expect(await at(266)).toMatchObject({ circle: 44, size: 'l' });
+    expect(await at(211)).toMatchObject({ circle: 44, size: 'l' });
+    expect(await at(172)).toMatchObject({ circle: 44, size: 'm', figure: 'Temperature21.4°C' });
+    expect(await at(152)).toMatchObject({ circle: 44, size: 'm', figure: 'Temperature21.4°' });
+    // the head's smaller circle where the 44 would leave the reading no room, then none
+    expect(await at(148)).toMatchObject({ circle: 40, size: 'm', figure: 'Temperature21.4°' });
+    expect(await at(140)).toMatchObject({ circle: 0, size: 'm', figure: 'Temperature21.4°C' });
+    expect(await at(266, { show_icon: 'never' })).toMatchObject({ circle: 0, size: 'l' });
+    // the name has its whole line; out of reach, a dash and the same circle
+    expect((await at(152, { name: 'Conservatory' })).name).toBe('Conservatory');
+    const away = den([temperature('sensor.den_t', 'unavailable')]);
+    for (const width of [266, 211, 172, 152]) {
+      const live = iconic(await drawnIcon({}, width));
+      expect(iconic(await drawnIcon({}, width, away)), `${width}`).toEqual({
+        ...live,
+        figure: 'Temperature—',
+      });
+    }
+  });
+
+  it('says its second readout at the end of its name’s line, where the name leaves it room', async () => {
+    expect(iconic(await drawnIcon({ show_second_readout: true })).second).toBe('Humidity46%');
+    // a name that takes the line keeps it: the second readout leaves first
+    const long = await drawnIcon({ show_second_readout: true, name: 'Conservatory room' }, 172);
+    expect(iconic(long)).toMatchObject({ name: 'Conservatory room', second: '' });
+  });
+
+  it('offers the square’s look, and the picture’s fields only in the picture’s look', async () => {
+    const shown = async (more: Record<string, unknown>, hass = den()) => {
+      const element = await FluvyRoomCard.getConfigElement();
+      (element as HTMLElement & { hass: HomeAssistant }).hass = hass;
+      const drawnEditor = await drawEditor(element, {
+        type: 'custom:fluvy-room-card',
+        area: 'den',
+        ...more,
+      });
+      return shownNames(cardForm(drawnEditor).schema);
+    };
+    expect(await shown({ variant: 'square' })).toContain('square_style');
+    expect(await shown({ variant: 'photo' })).not.toContain('square_style');
+    const icon = await shown({
+      variant: 'square',
+      square_style: 'icon',
+      picture: '/local/den.png',
+    });
+    expect(icon).not.toContain('picture');
+    expect(icon).not.toContain('picture_fit');
+    // with no picture, its look is the house's by default: the picture's field shows once the picture's is asked for
+    expect(await shown({ variant: 'square' })).not.toContain('picture');
+    expect(await shown({ variant: 'square', square_style: 'picture' })).toContain('picture');
+    expect(roomEditor.defaults(config(), den())).toMatchObject({ square_style: 'picture' });
+    expect(roomEditor.defaults({ type: 'custom:fluvy-room-card', ...PLAIN }, den())).toMatchObject({
+      square_style: 'icon',
+    });
+    expect(roomEditor.keys).toContain('square_style');
     document.body.replaceChildren();
   });
 });

@@ -1924,7 +1924,8 @@
     "second_readout": "Yanında ikinci okuma",
     "quick_align": "Hızlı eylemlerin düzeni",
     "in_columns": "Sütunlar halinde",
-    "across": "Satıra yayılmış"
+    "across": "Satıra yayılmış",
+    "square_style": "Kare stili"
   },
   "production": {
     "production": "Üretim",

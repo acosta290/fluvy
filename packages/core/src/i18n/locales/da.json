@@ -3441,7 +3441,8 @@
     "second_readout": "Anden aflæsning ved siden af",
     "quick_align": "Placering af hurtighandlinger",
     "in_columns": "I kolonner",
-    "across": "Fordelt over linjen"
+    "across": "Fordelt over linjen",
+    "square_style": "Kvadratets stil"
   },
   "sheets": {
     "more": "Mere i Home Assistant",

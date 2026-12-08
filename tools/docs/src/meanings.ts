@@ -617,6 +617,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'room.quick_align':
     'Stands the square’s quick actions in its line’s columns, the few from its start (a grid of rooms in line), or spreads them across it.',
   'room.show_divider': 'Draws the square’s hairline over its quick actions.',
+  'room.square_style':
+    'The square’s look: its picture at its top’s end and its reading large under its name, or the room’s icon in its circle with its reading beside it, the card lit while anything is on. Left out, the picture where the room has one.',
   'room.show_second_readout':
     'Shows the square’s second readout small beside its first, where it holds.',
   'room.name_lines':

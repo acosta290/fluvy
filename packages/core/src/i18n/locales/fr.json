@@ -1924,7 +1924,8 @@
     "second_readout": "Deuxième mesure à côté",
     "quick_align": "Disposition des actions rapides",
     "in_columns": "En colonnes",
-    "across": "Réparties sur la ligne"
+    "across": "Réparties sur la ligne",
+    "square_style": "Style du carré"
   },
   "production": {
     "production": "Production",

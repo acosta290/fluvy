@@ -146,13 +146,21 @@ const isPhoto = ({ variant }: Readonly<Record<string, unknown>>): boolean => var
 /** The readouts alone (#292), which may carry the room's name. */
 const isStrip = ({ variant }: Readonly<Record<string, unknown>>): boolean => variant === 'readouts';
 
-/** The square (#343): its picture in its corner, its first readout large, its quick actions under a hairline. */
+/** The square (#343): its picture or its icon, its first readout, its quick actions under a hairline. */
 const isSquare = ({ variant }: Readonly<Record<string, unknown>>): boolean => variant === 'square';
 
-/** …a picture in its corner: its own or its area's, where its corner shows one. */
-const pictured = (form: Readonly<Record<string, unknown>>, hass?: HomeAssistant): boolean =>
-  form['show_icon'] !== 'never' &&
+/** Whether the room has a picture: its own, else its area's. */
+const hasPicture = (form: Readonly<Record<string, unknown>>, hass?: HomeAssistant): boolean =>
   Boolean(form['picture'] || hass?.areas?.[String(form['area'] ?? '')]?.picture);
+
+/** …in its picture's look (`square_style`: the default where the room has a picture), which draws one. */
+const squarePicture = (form: Readonly<Record<string, unknown>>, hass?: HomeAssistant): boolean =>
+  isSquare(form) &&
+  (form['square_style'] ?? (hasPicture(form, hass) ? 'picture' : 'icon')) === 'picture';
+
+/** …a picture in its corner, where its corner shows one. */
+const pictured = (form: Readonly<Record<string, unknown>>, hass?: HomeAssistant): boolean =>
+  squarePicture(form, hass) && form['show_icon'] !== 'never' && hasPicture(form, hass);
 
 /** …its quick actions on their line: how they are laid out, and the hairline over them. */
 const squaresQuick = (form: Readonly<Record<string, unknown>>): boolean =>
@@ -222,6 +230,7 @@ export const keys = configKeys<RoomCardConfig>()([
   'show_name',
   'picture',
   'picture_fit',
+  'square_style',
   'name_position',
   'show_climate',
   'show_count',
@@ -670,6 +679,7 @@ export const defaults: EditorDefaults = (config, hass) => {
     show_quick_states: false,
     quick_state_position: 'under',
     picture_fit: 'contain',
+    square_style: hasPicture(config, hass) ? 'picture' : 'icon',
     show_second_readout: false,
     quick_align: 'columns',
     show_divider: true,
@@ -724,17 +734,25 @@ export function getConfigForm(): LovelaceConfigForm {
             ),
           ),
         ),
-        // the square's corner (#343): its picture shown whole or filling it, where it has one; or its icon, or nothing
+        // the square's look (#343): its picture's or its icon's; its icon, or nothing; its picture shown whole or
+        // filling its corner, where it has one
         onlyWhen(
           isSquare,
           fieldRow(
+            choiceField('square_style', [
+              ['picture', 'editor.picture'],
+              ['icon', 'option.icon'],
+            ]),
             showIconField(),
-            onlyWhen(pictured, selectField('picture_fit', ['contain', 'cover'])),
           ),
         ),
-        // a picture is the photo's and the square's alone (the default where the room has one)
+        onlyWhen(pictured, selectField('picture_fit', ['contain', 'cover'])),
+        // a picture is the photo's and the square's picture look's alone (the default where the room has one)
         fieldRow(
-          onlyWhen((form) => isPhoto(form) || isSquare(form), textField('picture')),
+          onlyWhen(
+            (form, hass) => isPhoto(form) || squarePicture(form, hass),
+            textField('picture'),
+          ),
           textField('path'),
         ),
       ),
@@ -853,6 +871,7 @@ export function getConfigForm(): LovelaceConfigForm {
       show_divider: 'editor.divider',
       show_second_readout: 'room-editor.second_readout',
       picture_fit: 'editor.fit_mode',
+      square_style: 'room-editor.square_style',
       show_arrow: 'room-editor.show_arrow',
       name_position: 'room-editor.name_position',
       readout_style: 'room-editor.readout_style',

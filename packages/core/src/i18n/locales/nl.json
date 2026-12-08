@@ -1924,7 +1924,8 @@
     "second_readout": "Tweede meetwaarde ernaast",
     "quick_align": "Indeling van snelle acties",
     "in_columns": "In kolommen",
-    "across": "Over de regel verdeeld"
+    "across": "Over de regel verdeeld",
+    "square_style": "Stijl van het vierkant"
   },
   "production": {
     "production": "Opwek",

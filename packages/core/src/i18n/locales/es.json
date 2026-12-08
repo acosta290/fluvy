@@ -1924,7 +1924,8 @@
     "second_readout": "Segunda lectura al lado",
     "quick_align": "Disposición de las acciones rápidas",
     "in_columns": "En columnas",
-    "across": "Repartidas a lo ancho"
+    "across": "Repartidas a lo ancho",
+    "square_style": "Estilo del cuadrado"
   },
   "production": {
     "production": "Producción",

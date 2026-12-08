@@ -1147,6 +1147,22 @@ sheet asked for no dial draws its control with it too (§ Details sheets).
     secondary ink; it leaves before anything else gives way.
   - A room with nothing in it says so where its reading would be, in the empty ink, on two lines where one would not
     hold the words.
+  - **Two looks (1.28, the owner's review: "the icons, style and colours must be Fluvy's")**, one key
+    (`square_style`), the same anatomy below the top and the same heights, so a grid may mix them and stay level. What
+    is above is the reporter's (`picture`); **the house's (`icon`)** draws the room as its other cards do: the room's
+    glyph in its 44 circle at the start of the top's first line (Fluvy's drawing of that kind of room where the area's
+    icon names one, `ROOM_ICONS`: the sofa, the bed, the pot on the boil, the hanger; the card's own `icon` first; Home
+    Assistant's where Fluvy has none), its reading at that line's end as what trails a head, and its name under them,
+    12 lower, on its own line (its second readout at that line's end, where the name leaves it room). **The card is a
+    tile**: while anything of the room is on (its count's rule) it is lit as a tile is (`.fv-card.is-lit` in the
+    accent, or the card's colour: its tone's fill, hairline and ink), its circle and its rounds discs of the card's
+    fill in their own inks, its hairline the tone's; at rest the card's own surface and the neutral circle. The reading
+    takes 40, 24, then its short unit beside the circle, then beside the head's smaller 40, and only then the circle
+    gives way (a head's rule), laid out for what its kind usually reads 12 clear of the circle, what it reads now
+    coming as near as 8 (Inter's figures differ by a few pixels round their point, so a grid never mixes circles). So a
+    phone's half section draws the circle and the reading at 24 beside it, a desktop's quarter the reading at 40. By
+    default a room with a picture takes the picture's look, and one without the house's, as the Room card takes its
+    photo where the area has one.
 
 ## Map
 

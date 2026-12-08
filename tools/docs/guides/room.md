@@ -111,3 +111,14 @@ grid_options:
 
 The picture gives way first: it shrinks so the name and the reading keep their room, and leaves where they need it
 all. `show_icon: never` keeps the corner empty.
+
+`square_style: icon` draws the square as Fluvy's other room cards do: the room's icon in its circle beside its
+reading, its name under them, and the whole card lit while anything in the room is on. A room without a picture takes
+it by itself; `square_style: picture` keeps the picture's look.
+
+```yaml
+type: custom:fluvy-room-card
+area: living_room
+variant: square
+square_style: icon
+```

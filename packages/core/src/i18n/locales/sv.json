@@ -3441,7 +3441,8 @@
     "second_readout": "Andra mätvärdet bredvid",
     "quick_align": "Placering av snabbåtgärder",
     "in_columns": "I kolumner",
-    "across": "Utspridda över raden"
+    "across": "Utspridda över raden",
+    "square_style": "Kvadratens stil"
   },
   "sheets": {
     "more": "Mer i Home Assistant",

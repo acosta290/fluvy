@@ -206,11 +206,18 @@ export interface RoomCardConfig extends FluvyCardConfig, LightColours, RoomTunin
    * one set of columns), or each in the middle of its share of the line (`across`).
    */
   quick_align?: QuickAlign;
+  /**
+   * The square's look (#343): its picture at its top's end and its reading large under its name (`picture`, the
+   * reporter's mockup), or the room's icon in its circle with its reading at the line's end, the card lit while
+   * anything of the room is on, as a tile (`icon`). Default: `picture` where the room has a picture, else `icon`.
+   */
+  square_style?: SquareStyle;
 }
 
 export type QuickStatePosition = 'under' | 'beside';
 export type PictureFit = 'contain' | 'cover';
 export type QuickAlign = 'columns' | 'across';
+export type SquareStyle = 'picture' | 'icon';
 
 /** What a row or a head adds for the states under their glyphs: their 16 line and the 4 above it. */
 const UNDER = 20;
@@ -884,7 +891,10 @@ export class FluvyRoomCard extends FluvyTileCard {
       cover: () => this.roomCover(name),
       quick: () => this.quickHost(),
       picture: () => this.picture(),
-      circle: () => this.renderIco(glyph, this.contents().on > 0, name),
+      pictured: Boolean(this.pictureUrl()),
+      lit: () => this.contents().on > 0,
+      circle: (icon = glyph, small = false) =>
+        this.renderIco(icon, this.contents().on > 0, name, small),
       empty: () => this.empty(),
     };
   }
@@ -1205,10 +1215,14 @@ export class FluvyRoomCard extends FluvyTileCard {
     </article>`;
   }
 
-  /** The room's circle: a button of its own where it answers of its own (#179), named after the room. */
-  private renderIco(glyph: string, on: boolean, name: string): TemplateResult {
+  /**
+   * The room's circle (the head's smaller one where asked): a button of its own where it answers of its own (#179),
+   * named after the room.
+   */
+  private renderIco(glyph: string, on: boolean, name: string, small = false): TemplateResult {
     const { onIconTap, onIconHold, iconLabel } = this.iconActions(this.config?.entity);
     return ico(glyph, on ? 'accent' : 'neutral', {
+      small,
       onTap: onIconTap,
       onHold: onIconHold,
       label: iconLabel(name),

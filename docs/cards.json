@@ -21153,6 +21153,17 @@
           }
         },
         {
+          "key": "square_style",
+          "label": "Square style",
+          "does": "The square’s look: its picture at its top’s end and its reading large under its name, or the room’s icon in its circle with its reading beside it, the card lit while anything is on. Left out, the picture where the room has one.",
+          "type": "choice",
+          "default": "icon",
+          "values": {
+            "picture": "Picture",
+            "icon": "Icon"
+          }
+        },
+        {
           "key": "picture_fit",
           "label": "Fit",
           "does": "Shows the square’s picture whole, or fills its corner with it (for a photo), at its top’s end.",

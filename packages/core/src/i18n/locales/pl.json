@@ -3155,7 +3155,8 @@
     "second_readout": "Drugi odczyt obok",
     "quick_align": "Układ szybkich akcji",
     "in_columns": "W kolumnach",
-    "across": "Rozłożone na całą szerokość"
+    "across": "Rozłożone na całą szerokość",
+    "square_style": "Styl kwadratu"
   },
   "scene": {
     "devices": "{count} urządzeń",

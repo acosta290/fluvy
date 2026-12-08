@@ -3468,7 +3468,8 @@
     "second_readout": "Второ показание до него",
     "quick_align": "Подредба на бързите действия",
     "in_columns": "В колони",
-    "across": "Разпределени по реда"
+    "across": "Разпределени по реда",
+    "square_style": "Стил на квадрата"
   },
   "sheets": {
     "more": "Още в Home Assistant",

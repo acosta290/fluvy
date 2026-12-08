@@ -369,7 +369,7 @@ const AREAS = [
   { area_id: 'sq_study', name: 'Study', icon: 'mdi:desk' },
   { area_id: 'sq_shower', name: 'Shower room', icon: 'mdi:shower' },
   { area_id: 'sq_gym', name: 'Gym', icon: 'mdi:dumbbell' },
-  { area_id: 'sq_hall', name: 'Hallway', icon: 'mdi:door' },
+  { area_id: 'sq_hall', name: 'Hallway', icon: 'mdi:coat-rack' },
   { area_id: 'sq_workshop', name: 'Workshop', icon: 'mdi:tools' },
   { area_id: 'sq_garage', name: 'Garage', icon: 'mdi:garage' },
   { area_id: 'sq_laundry', name: 'Laundry', icon: 'mdi:washing-machine' },
@@ -377,7 +377,7 @@ const AREAS = [
   { area_id: 'sq_kitchen', name: 'Kitchen', icon: 'mdi:stove' },
   { area_id: 'sq_bedroom', name: 'Bedroom', icon: 'mdi:bed' },
   { area_id: 'sq_landing', name: 'Landing', icon: 'mdi:stairs' },
-  { area_id: 'sq_attic', name: 'Attic', icon: 'mdi:home-roof' },
+  { area_id: 'sq_attic', name: 'Attic', icon: 'mdi:home-outline' },
 ];
 
 /** Each of the reporter's rooms as his screenshot draws it: its picture, its quick actions. */
@@ -403,23 +403,43 @@ const ROUNDS: Readonly<Record<string, readonly unknown[]>> = {
   sq_laundry: ['lights'],
 };
 
+/** A room as a square in the reporter's look (`square_style: picture`), its picture and its rounds as his. */
 const square = (area: string, more: Record<string, unknown> = {}) => ({
   type: 'custom:fluvy-room-card',
   area,
   variant: 'square',
+  square_style: 'picture',
   ...(PICTURES[area] ? { picture: PICTURES[area] } : {}),
   ...(ROUNDS[area] ? { quick_actions: ROUNDS[area] } : {}),
   path: `/fluvy-auto/room-${area}`,
   ...more,
 });
 
+/** …and in the house's look (`square_style: icon`): the same room, its icon in its circle, lit while anything is on. */
+const icon = (area: string, more: Record<string, unknown> = {}) =>
+  square(area, { square_style: 'icon', ...more });
+
 const DAILY = ['sq_study', 'sq_shower', 'sq_gym', 'sq_hall'];
 const PRACTICAL = ['sq_workshop', 'sq_garage', 'sq_laundry'];
 const PLAIN = ['sq_living', 'sq_kitchen', 'sq_bedroom', 'sq_study'];
 
+/** …and in neither, as a person writes it: the house's look where the room has no picture, else the reporter's. */
+const unstyled = (area: string, more: Record<string, unknown> = {}) => {
+  const { square_style: _style, ...config } = square(area, more);
+  void _style;
+  return config;
+};
+
 /** Four rooms, two a row: half a section each. */
 const four = (areas: readonly string[], more: Record<string, unknown> = {}) =>
   areas.map((area) => ({ ...square(area, more), cols: 6 }));
+
+/** Each room in both looks, side by side: the picture's, then the icon's, `cols` each. */
+const pairs = (areas: readonly string[], cols: number) =>
+  areas.flatMap((area) => [
+    { ...square(area), cols },
+    { ...icon(area), cols },
+  ]);
 
 /** The reporter's ground floor at a desktop's section, four a row as his screenshot. */
 const SECTION: Pick<FrameSpec, 'section' | 'width' | 'dashboard'> = {
@@ -450,6 +470,44 @@ export const sheet: SheetSpec = {
     areas: Object.fromEntries(AREAS.map((area) => [area.area_id, area])),
   },
   frames: [
+    // the two looks the owner chooses between (1.28): the same four rooms in the reporter's look and in the house's,
+    // each room's two side by side on a phone, then a row of each at a desktop
+    { title: 'Room · square, the two looks side by side (#343)', cards: pairs(DAILY, 6) },
+    {
+      title: 'Room · square, the two looks at a desktop (#343)',
+      ...SECTION,
+      cards: [
+        ...DAILY.map((area) => ({ ...square(area), cols: 3 })),
+        ...DAILY.map((area) => ({ ...icon(area), cols: 3 })),
+      ],
+    },
+    // the house's look in a grid of four on a phone, and the ground floor at a desktop: the rooms with something on
+    // lit as tiles are, each room's own icon (a desk, a shower, a hanger; the gym and the workshop Home Assistant's)
+    {
+      title: 'Room · square, the icon look, four rooms on a phone (#343)',
+      cards: DAILY.map((area) => ({ ...icon(area), cols: 6 })),
+    },
+    {
+      title: 'Room · square, the icon look, the practical rooms (#343)',
+      cards: PRACTICAL.map((area) => ({ ...icon(area), cols: 6 })),
+    },
+    {
+      title: 'Room · square, the icon look at a desktop (#343)',
+      ...SECTION,
+      cards: [...DAILY, ...PRACTICAL].map((area) => ({ ...icon(area), cols: 3 })),
+    },
+    // rooms without pictures take the house's look by themselves; its second readout at the name's end, its states,
+    // a room out of reach and an empty one
+    {
+      title: 'Room · square, the icon look by default, its extras, out of reach (#343)',
+      cards: [
+        { ...unstyled('sq_living', { show_second_readout: true }), cols: 6 },
+        { ...unstyled('sq_kitchen'), cols: 6 },
+        { ...icon('sq_living', { show_quick_states: true, show_second_readout: true }), cols: 12 },
+        { ...icon('sq_landing', { quick_actions: ['lights'] }), cols: 6 },
+        { ...icon('sq_attic'), cols: 6 },
+      ],
+    },
     // the ask (#343) at a phone's column: four rooms, two a row, each its picture, its temperature and its rounds
     { title: 'Room · square, four rooms on a phone (#343)', cards: four(DAILY) },
     // …and the rest of the ground floor: the laundry reads nothing, its hairline and its round where its neighbours' are
@@ -548,6 +606,25 @@ export const sheet: SheetSpec = {
         { ...square('sq_living', { show_second_readout: true }), cols: 6 },
       ],
     },
+    // …and in the house's look: the reading beside the circle, the smaller circle, then the reading alone
+    {
+      title: 'Room · square, the icon look in a narrow column (#343)',
+      heights: [152, 172, 211, 266],
+      cards: [
+        ...DAILY.map((area) => ({ ...icon(area), cols: 6 })),
+        { ...icon('sq_living', { show_quick_states: true }), cols: 6 },
+        { ...icon('sq_living', { show_second_readout: true }), cols: 6 },
+      ],
+    },
+    {
+      title: 'Room · square, the icon look one a row (#343)',
+      cards: [
+        icon('sq_study'),
+        icon('sq_living', { show_second_readout: true }),
+        icon('sq_garage', { show_quick_states: true, quick_state_position: 'beside' }),
+        icon('sq_hall', { show_quick_states: true }),
+      ],
+    },
     // the editor: the square's own fields
     {
       title: 'The editor · a square room',
@@ -555,6 +632,12 @@ export const sheet: SheetSpec = {
       width: 560,
       measure: false,
       cards: [{ type: 'custom:pg-editor-card', card: square('sq_study') }],
+    },
+    {
+      title: 'The editor · a square room in the icon look',
+      width: 560,
+      measure: false,
+      cards: [{ type: 'custom:pg-editor-card', card: icon('sq_study') }],
     },
   ],
 };

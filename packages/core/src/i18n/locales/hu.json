@@ -929,7 +929,8 @@
     "second_readout": "Második kijelző mellette",
     "quick_align": "Gyorsműveletek elrendezése",
     "in_columns": "Oszlopokban",
-    "across": "A sorban szétosztva"
+    "across": "A sorban szétosztva",
+    "square_style": "Négyzet stílusa"
   },
   "readouts": {
     "rising": "emelkedik",

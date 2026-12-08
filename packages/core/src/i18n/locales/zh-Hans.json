@@ -3286,7 +3286,8 @@
     "second_readout": "旁边显示第二个读数",
     "quick_align": "快捷操作排列",
     "in_columns": "按列对齐",
-    "across": "铺满整行"
+    "across": "铺满整行",
+    "square_style": "方形样式"
   },
   "slider": {
     "mute": "静音",

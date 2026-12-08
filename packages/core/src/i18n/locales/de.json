@@ -1924,7 +1924,8 @@
     "second_readout": "Zweiter Messwert daneben",
     "quick_align": "Anordnung der Schnellaktionen",
     "in_columns": "In Spalten",
-    "across": "Über die Zeile verteilt"
+    "across": "Über die Zeile verteilt",
+    "square_style": "Quadrat-Stil"
   },
   "production": {
     "production": "Erzeugung",
