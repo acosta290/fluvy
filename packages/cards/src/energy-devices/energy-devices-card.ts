@@ -49,6 +49,7 @@ import {
   numberFields,
   onlyWhen,
   headFields,
+  selectField,
   showsSection,
   textField,
   toneField,
@@ -60,14 +61,27 @@ import {
   type EnergyDataLike,
 } from '../energy-model/collection.js';
 import { fetchPrefs } from '../energy-model/house.js';
-import { allocateFollowed, fetchPeriod, type PeriodEnergy } from '../energy-model/period.js';
-import { readPrefs, type EnergyPrefs } from '../energy-model/prefs.js';
+import {
+  allocateFollowed,
+  fetchPeriod,
+  PERIODS,
+  type Period,
+  type PeriodEnergy,
+} from '../energy-model/period.js';
+import {
+  meterOf,
+  powerOf,
+  readPrefs,
+  type EnergyPrefs,
+  type PrefDevice,
+} from '../energy-model/prefs.js';
 import { rangeWords } from '../energy-model/range-words.js';
 import {
   COLLECTION_LABEL,
   collectionChoices,
   collectionField,
   collectionHelper,
+  following,
 } from '../energy/collection-field.js';
 import { HeadFit } from '../energy/head.js';
 
@@ -84,6 +98,7 @@ import {
 } from '../energy/power.js';
 import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import type { NumberKeys } from '../shared/units.js';
+import { chipRow } from '../shared/chips.js';
 import { configKeys, ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
 import { toneOf } from '../shared/colour.js';
 import type { Segment } from '../shared/fit.js';
@@ -106,6 +121,17 @@ const INDENT = 40;
 const INDENT_BARE = 12;
 const flow = strings('energy-flow');
 
+/** What the rows read (#324): each sensor now, or the energy of a day, a week or a month. */
+export type DevicesPeriod = 'live' | Period;
+
+/** What a card reads where it asks for nothing: its own rows live, the Energy dashboard's devices over today. */
+const askedPeriod = (config: Readonly<Record<string, unknown>>): unknown =>
+  config['period'] ?? (listed(config, 'rows', 'entities').length ? 'live' : 'day');
+
+/** The editor's config reads a period: what the chips and a date picker act on. */
+const overPeriod = (data: Readonly<Record<string, unknown>>): boolean =>
+  askedPeriod(data) !== 'live';
+
 export interface DeviceRowConfig extends NumberKeys {
   entity: string;
   name?: EntityName;
@@ -125,7 +151,7 @@ export interface DeviceRowConfig extends NumberKeys {
 export interface EnergyDevicesCardConfig extends FluvyCardConfig, NumberKeys {
   title?: string;
   subtitle?: string;
-  /** The devices. Empty: the Energy dashboard's own (their meters over today, nested as it nests them). */
+  /** The devices. Empty: the Energy dashboard's own (their meters over the period, nested as it nests them). */
   rows?: ReadonlyArray<string | DeviceRowConfig>;
   /** The house's own meter, of the rows' kind: every bar on its scale, and what the devices leave unmeasured. */
   total?: string;
@@ -133,7 +159,15 @@ export interface EnergyDevicesCardConfig extends FluvyCardConfig, NumberKeys {
   sort?: boolean;
   /** Top-level rows shown at most (the biggest, when sorted); a row's devices follow it. */
   max_rows?: number;
-  /** An Energy date picker's key (`energy_…`): the Energy dashboard's devices over its range, with Home Assistant's own figures. */
+  /**
+   * What the rows read (#324): `live`, each sensor's reading now (the Energy dashboard's devices, their power), or each
+   * row's energy over the `day`, the `week` or the `month`: its meter's, or its Energy dashboard device's, change
+   * there. Left out: live for rows of its own, the day for the Energy dashboard's devices.
+   */
+  period?: DevicesPeriod;
+  /** Day · Week · Month chips under the head, over a period. */
+  show_period?: boolean;
+  /** An Energy date picker's key (`energy_…`): over a period, the rows follow its range, with Home Assistant's own figures. */
   collection_key?: string;
   /** The tests' clock: "now" for today's midnight. */
   _now?: string;
@@ -165,8 +199,9 @@ const BAR_TONES: ReadonlySet<Tone> = new Set<Tone>([
  * be part of another (`parent`): it is drawn under it, on a spine from its parent's circle, and its share is of that
  * parent; a parent that reads more than its devices shows the rest as "Not measured", and the house's meter (`total`)
  * what no device accounts for, with how much of the house is measured in the badge. Without rows the Energy
- * dashboard's devices are read, over today, nested as it nests them. A sensor of another kind (a water meter among
- * energy meters) is a plain row with its own figure: no share, no bar.
+ * dashboard's devices are read, over today, nested as it nests them. Over a period (`period`, #324) every row reads
+ * its meter's change there, never a lifetime counter's state. A sensor of another kind (a water meter among energy
+ * meters) is a plain row with its own figure: no share, no bar.
  */
 export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
   /** The card's height at a 360 column, for the automatic dashboard's columns. */
@@ -187,8 +222,12 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
   private readonly head = new HeadFit(this);
   private readonly follower = new CollectionFollower(this);
   private prefs: EnergyPrefs | null | undefined;
+  /** The Energy dashboard's devices: a row's meter, or its power, where its own sensor does not say it. */
+  private prefDevices: readonly PrefDevice[] = [];
   private prefsAsked = false;
-  private period: PeriodEnergy | null | undefined;
+  /** The period its chips chose, over the one asked. */
+  private chosen: Period | undefined;
+  private periodData: PeriodEnergy | null | undefined;
   private periodKey = '';
   /** The picker's answer the rows were last read from. */
   private followed: EnergyDataLike | undefined;
@@ -220,6 +259,8 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
     'total',
     'sort',
     'max_rows',
+    'period',
+    'show_period',
     'collection_key',
     'unit',
     'decimals',
@@ -263,8 +304,10 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
   ];
   static override aliases: AliasSpec = { items: { rows: ITEM_ALIASES } };
   /** What the editor shows where the config says nothing: what the card does then. */
-  static override defaults: EditorDefaults = () => ({
+  static override defaults: EditorDefaults = (config) => ({
     sort: true,
+    period: askedPeriod(config),
+    show_period: false,
     collection_key: '',
     ...NUMBER_DEFAULTS,
   });
@@ -279,10 +322,14 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
         headSection(headFields({ badge: true }), textField('subtitle')),
         showsSection(
           entitiesField('entities', ['sensor']),
-          // the Energy dashboard's devices (no rows of its own) can follow a date picker
+          // what the rows read, now or over a period with its chips (#324); over a period, a date picker to follow
+          fieldRow(
+            selectField('period', ['live', ...PERIODS]),
+            onlyWhen((data) => overPeriod(data) && !following(data), boolField('show_period')),
+          ),
           fieldRow(
             entityField(['sensor'], 'total', false),
-            onlyWhen((data) => !listed(data, 'rows', 'entities').length, collectionField()),
+            onlyWhen(overPeriod, collectionField()),
           ),
           fieldRow(boolField('sort'), numberField('max_rows', 1, 20)),
           numberFields({ units: WATT_LADDERS }),
@@ -293,7 +340,12 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
       ...editorLabels(
         s,
         { sort: 'editor_sort', total: 'editor_total' },
-        { max_rows: 'editor.max_rows', ...COLLECTION_LABEL },
+        {
+          max_rows: 'editor.max_rows',
+          period: 'energy-flow.editor_period',
+          show_period: 'energy-flow.editor_show_period',
+          ...COLLECTION_LABEL,
+        },
       ),
       computeHelper: collectionHelper,
     };
@@ -332,9 +384,30 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
       .filter((row) => typeof row.entity === 'string' && row.entity !== '');
   }
 
-  /** With no rows of its own, the card is the Energy dashboard's devices over today. */
+  /** With no rows of its own, the card is the Energy dashboard's devices. */
   private get fromPrefs(): boolean {
     return this.own().length === 0;
+  }
+
+  /** The period the rows read over (#324): its chips' choice, else the one asked; none, they read live. */
+  private periodOf(): Period | null {
+    const asked = askedPeriod(this.config ?? {});
+    return PERIODS.includes(asked as Period) ? (this.chosen ?? (asked as Period)) : null;
+  }
+
+  /** Rows of its own read live: each says its sensor's state, as the card always did. */
+  private ownLive(): boolean {
+    return !this.fromPrefs && !this.periodOf();
+  }
+
+  /** The statistic a row reads over a period: its sensor, an energy meter, or its Energy dashboard device's meter. */
+  private meterOf(id: string, view = this.entity(id)): string | undefined {
+    return meterOf(this.prefDevices, id, family(view) === 'energy');
+  }
+
+  /** The sensor a row reads live: its own, or, of the Energy dashboard's devices, the power the dashboard gives it. */
+  private liveOf(id: string): string | undefined {
+    return this.fromPrefs ? powerOf(this.prefDevices, id, true) : id;
   }
 
   private configured(): DeviceRowConfig[] {
@@ -347,10 +420,13 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
   }
 
   protected override watched(): readonly string[] {
+    const live = !this.periodOf();
     return [
-      ...this.configured().flatMap((row) =>
-        row.cost_entity ? [row.entity, row.cost_entity] : [row.entity],
-      ),
+      ...this.configured().flatMap((row) => [
+        row.entity,
+        row.cost_entity,
+        live ? this.liveOf(row.entity) : undefined,
+      ]),
       this.config?.total,
     ].filter((id): id is string => !!id);
   }
@@ -364,10 +440,10 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    if (this.config && this.fromPrefs) this.tick();
+    if (this.config && this.periodOf()) this.tick();
   }
 
-  /** A day's statistics grow every hour and the day turns at midnight: read again every five minutes. */
+  /** A period's statistics grow every hour and the day turns at midnight: read again every five minutes. */
   private tick(): void {
     this.ticker ??= window.setInterval(() => this.requestUpdate(), 300_000);
   }
@@ -381,70 +457,89 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
   protected override willUpdate(changed: PropertyValues): void {
     super.willUpdate(changed);
     const hass = this.hass;
-    if (!this.config || !hass || !this.fromPrefs) return;
-    this.follower.attach(hass, this.config.collection_key || undefined);
-    if (this.isConnected) this.tick();
+    const period = this.periodOf();
+    // rows of its own read live ask nothing of the Energy dashboard: their sensors say it
+    if (!this.config || !hass || this.ownLive()) return;
+    this.follower.attach(hass, period ? this.config.collection_key || undefined : undefined);
+    if (period && this.isConnected) this.tick();
     if (!this.prefsAsked) {
       this.prefsAsked = true;
       void fetchPrefs(hass).then((prefs) => {
         this.prefs = prefs;
+        this.prefDevices = readPrefs(prefs).devices;
         this.requestUpdate();
       });
     }
-    if (this.prefs === undefined) return;
-    // today's change of every device meter (and the house's own, when given), the Energy dashboard's arithmetic
-    const house = readPrefs(this.prefs);
-    const extra = [...house.devices.map((d) => d.stat), this.config.total].filter(
-      (id): id is string => !!id,
-    );
-    // a picker on the view: its figures (and the house's own meter, asked over the same range), once per answer
+    if (!period || this.prefs === undefined) return;
+    // each row's meter over the period (and the house's own, when given), the Energy dashboard's arithmetic; the
+    // dashboard's sources only where the card is its devices, whose house is what they add up to
+    const sources = this.fromPrefs ? readPrefs(this.prefs).sources : [];
+    const extra = [
+      ...new Set(
+        [...this.configured().map((row) => row.entity), this.config.total].flatMap((id) =>
+          id ? (this.meterOf(id) ?? []) : [],
+        ),
+      ),
+    ];
+    // a picker on the view: its figures (and the meters it did not ask for, over the same range), once per answer
     const range = this.follower.range();
     if (range) {
       const data = this.follower.data();
-      if (!data || data === this.followed) return;
+      const key = extra.join(',');
+      if (!data || (data === this.followed && key === this.periodKey)) return;
       this.followed = data;
-      void allocateFollowed(hass, data.stats, house.sources, extra, range).then((allocated) => {
+      this.periodKey = key;
+      void allocateFollowed(hass, data.stats, sources, extra, range).then((allocated) => {
         if (this.followed !== data) return;
-        this.period = allocated;
+        this.periodData = allocated;
         this.requestUpdate();
       });
       return;
     }
     const now = this.now();
-    const key = `${Math.floor(now.getTime() / 300_000)}|${extra.join(',')}`;
+    const key = `${period}|${Math.floor(now.getTime() / 300_000)}|${extra.join(',')}`;
     if (key === this.periodKey) return;
     this.periodKey = key;
-    void fetchPeriod(hass, house.sources, 'day', now, extra).then((data) => {
+    void fetchPeriod(hass, sources, period, now, extra).then((data) => {
       if (this.periodKey !== key) return;
-      this.period = data;
+      this.periodData = data;
       this.requestUpdate();
     });
   }
 
   /* ---------- the rows ---------- */
 
-  /** The card is either "energy today" or "power now": the first sensor that says which decides for all. */
+  /**
+   * The card is "energy over a period" or "power now"; rows of its own read live are the first sensor's that says
+   * which, for all.
+   */
   private kind(views: readonly EntityView[]): Family {
-    if (this.fromPrefs) return 'energy';
+    if (this.periodOf()) return 'energy';
+    if (this.fromPrefs) return 'power';
     return views.map(family).find((kind) => kind !== null) ?? 'energy';
   }
 
-  /** A row's reading in the card's base unit: its sensor's (or, from the Energy dashboard, today's change). */
+  /** A row's reading in the card's base unit: its meter's change over the period, else its sensor's now. */
   private readingOf(id: string, view: EntityView, kind: Family): number | null {
-    if (this.fromPrefs) {
-      const kwh = this.period?.byStat.get(id);
+    if (this.periodOf()) {
+      const meter = this.meterOf(id, view);
+      const kwh = meter === undefined ? undefined : this.periodData?.byStat.get(meter);
       return kwh === undefined ? null : kwh * 1000;
     }
-    return family(view) === kind ? baseValue(view) : null;
+    const live = this.liveOf(id);
+    const now = live === id ? view : live === undefined ? undefined : this.entity(live);
+    return now && family(now) === kind ? baseValue(now) : null;
   }
 
-  /** The house's meter: its sensor's reading, its change today, or what the Energy dashboard's sources add up to. */
+  /** The house's meter: its sensor's reading, its change over the period, or what the Energy dashboard's sources add up to. */
   private houseTotal(kind: Family): number | null {
     const id = this.config?.total;
     if (id) return this.readingOf(id, this.entity(id), kind);
-    if (!this.fromPrefs || !this.period) return null;
+    if (!this.fromPrefs || !this.periodOf() || !this.periodData) return null;
     const sources = readPrefs(this.prefs).sources;
-    return sources.some((p) => p.energyIn.length) ? this.period.allocation.usedTotal * 1000 : null;
+    return sources.some((p) => p.energyIn.length)
+      ? this.periodData.allocation.usedTotal * 1000
+      : null;
   }
 
   protected renderCard(): TemplateResult {
@@ -465,9 +560,12 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
         value: this.readingOf(config.entity, view, kind),
       };
     });
-    // a sensor of another kind is its own plain row, outside the tree and its sums
+    // a sensor of another kind is its own plain row, outside the tree and its sums: over a period, one with no meter
+    const period = this.periodOf();
     const other = (row: DeviceRow): boolean =>
-      !this.fromPrefs && row.view.status === 'ok' && family(row.view) !== kind;
+      !this.fromPrefs &&
+      row.view.status === 'ok' &&
+      (period ? this.meterOf(row.id, row.view) === undefined : family(row.view) !== kind);
     const total = this.houseTotal(kind);
     const tree = deviceTree(
       rows.filter((row) => !other(row)),
@@ -496,14 +594,17 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
     const tone: Tone = toneOf(this.config, 'accent');
     const waiting = this.fromPrefs && this.prefs === undefined;
     const empty = this.fromPrefs && !waiting && !rows.length;
-    const none = !this.fromPrefs && values.length === 0;
+    const none = this.ownLive() && values.length === 0;
     const first = rows[0]?.view;
     const width = this.contentWidth;
     const title = this.config?.title ?? s(this.hass, 'title');
+    // the period's words: a picker's range, else "Today" (as the day has always said), the week's, the month's
     const range = this.follower.range();
     const when = range
       ? rangeWords(this.hass, range, this.now())
-      : this.t(kind === 'power' ? 'energy.drawing_now' : 'common.today');
+      : period && period !== 'day'
+        ? flow(this.hass, `period_${period}`)
+        : this.t(kind === 'power' ? 'energy.drawing_now' : 'common.today');
     const fitted = this.head.fit({
       width,
       title,
@@ -544,6 +645,26 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
         cut: fitted.cut,
         ...this.headActions(),
       })}
+      ${
+        period && this.config?.show_period === true && !this.follower.following
+          ? html`<div class="en-period" data-head>
+              ${chipRow(
+                PERIODS.map((p) => ({
+                  key: p,
+                  label: flow(this.hass, `chip_${p}`),
+                  active: p === period,
+                })),
+                (key) => {
+                  this.chosen = key as Period;
+                  this.periodKey = '';
+                  this.requestUpdate();
+                },
+                'full',
+                { ruler: this.head.ruler, width },
+              )}
+            </div>`
+          : nothing
+      }
       ${
         empty
           ? this.head.empty(
@@ -615,8 +736,8 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
     depth: number,
     c: Context,
   ): TemplateResult {
-    // a device of the Energy dashboard is read from its statistics, whatever its sensor says now
-    const usable = this.fromPrefs || row.view.status === 'ok';
+    // a device of the Energy dashboard, or a row over a period, is read from its statistics, whatever its sensor says now
+    const usable = !this.ownLive() || row.view.status === 'ok';
     // an item's own tone or colour paints its circle and bar; by default a destination is ink
     const own = row.config.tone !== undefined || !!row.config.color;
     const rowTone = toneOf(row.config, c.tone);
@@ -687,7 +808,7 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
     devices: number,
     c: Context,
   ): Segment[] {
-    if (!this.fromPrefs && row.view.status !== 'ok')
+    if (this.ownLive() && row.view.status !== 'ok')
       return [{ text: stateText(this.hass, row.view) }];
     if (row.value === null) return [];
     const segments: Segment[] = [];

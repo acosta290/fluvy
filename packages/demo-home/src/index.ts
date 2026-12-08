@@ -407,8 +407,8 @@ export const DEMO_DASHBOARDS: readonly DemoDashboard[] = [
 export interface DemoHassOptions {
   /** Entities on top of the ordinary house (a later one with the same id replaces an earlier one). */
   readonly more?: readonly DemoEntity[];
-  /** The energy dashboard's device statistics. */
-  readonly consumption?: readonly string[];
+  /** The energy dashboard's devices: their statistics, or each as the dashboard lists it (its name, its parent). */
+  readonly consumption?: readonly (string | Readonly<Record<string, unknown>>)[];
   /** The energy dashboard's sources, meters and power sensors (`DEMO_ENERGY_SOURCES`), beside its devices. */
   readonly sources?: readonly Record<string, unknown>[];
   readonly language?: string;
@@ -448,7 +448,9 @@ export function demoHass(options: DemoHassOptions = {}): DemoHass {
     user: { id: 'u-marta', name: 'Marta', is_admin: true },
     callWS: async () => ({
       ...(options.sources ? { energy_sources: options.sources } : {}),
-      device_consumption: consumption.map((stat) => ({ stat_consumption: stat })),
+      device_consumption: consumption.map((stat) =>
+        typeof stat === 'string' ? { stat_consumption: stat } : stat,
+      ),
     }),
   };
 }

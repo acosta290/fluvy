@@ -588,6 +588,7 @@ exports[`the dashboard templates > generate the same dashboard for the demo home
               "grid_options": {
                 "columns": 12,
               },
+              "period": "day",
               "rows": [
                 {
                   "entity": "sensor.washing_machine_energy_today",

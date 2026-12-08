@@ -31791,6 +31791,26 @@
           "type": "text"
         },
         {
+          "key": "period",
+          "label": "What it shows",
+          "does": "What the rows read: each sensor now, or each row’s energy over the day, the week or the month (its meter’s change, or its Energy dashboard device’s), never a lifetime counter’s state. Left out, rows of your own read live and the Energy dashboard’s devices the day.",
+          "type": "choice",
+          "default": "day",
+          "values": {
+            "live": "Live",
+            "day": "Day",
+            "week": "Week",
+            "month": "Month"
+          }
+        },
+        {
+          "key": "show_period",
+          "label": "Day · Week · Month chips",
+          "does": "Shows the chips that choose the period.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "total",
           "label": "The house’s own meter (optional: shows what is not measured)",
           "does": "The house’s own meter: the card then shows what the rows do not measure.",

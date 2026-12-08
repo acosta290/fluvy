@@ -93,8 +93,9 @@ collection_key: energy_casa       # the key of a date picker on this dashboard (
 ```
 
 - **What follows.** The flow, the balance, the sankey and the score (set `period` to anything but `live`), the
-  Energy devices card (the Energy dashboard's devices), the Grid card's totals (when it names no readouts), the
-  Energy card, the Energy usage card (electricity, water or gas), the Chart card, Production and Water & gas.
+  Energy devices card (the Energy dashboard's devices, or rows of your own over a `period`), the Grid card's totals
+  (when it names no readouts), the Energy card, the Energy usage card (electricity, water or gas), the Chart card,
+  Production and Water & gas.
   History bars keep their own `period` and `days`.
 - **What a follower does.** It takes the picker's range (the day, the week, the month, whatever was picked) and
   draws **Home Assistant's own figures for it** — the statistics HA fetched once for the whole view, allocated the
@@ -267,6 +268,10 @@ show_compare: true              # Compare: the period before beside the span, on
   go: "Gas · figures up to 11 Nov"; a range with none yet says "No gas figures for this range yet" across the chart,
   at the card's height. It has no "right now" and no typical day: Water & gas keeps those.
 - **Energy devices** — rows can nest (`parent`), and a `total` meter shows what is not measured, at every level.
+  `period: day | week | month` reads each row's meter over that span (its change, never a lifetime counter's state;
+  a power sensor reads its Energy dashboard device's meter), and `show_period: true` gives it the Day · Week · Month
+  chips; rows of your own read live by default, the Energy dashboard's devices over today, and `period: live` reads
+  those by the power the dashboard gives each.
 - **Production** — `arrays` stacks each array's hourly bars. Where `entity` is one of the arrays, the day's figure
   ("So far today", the hour under a finger, the badge against the forecast) is the arrays' together; a meter of its
   own (a whole-house counter) keeps its own figure. The automatic dashboards write it so for a house with several
@@ -470,6 +475,15 @@ total: sensor.house_energy_today        # what no device accounts for
 rows:
   - { entity: sensor.kitchen_energy_today, name: Kitchen }
   - { entity: sensor.oven_energy_today, name: Oven, parent: sensor.kitchen_energy_today }
+```
+
+```yaml
+type: custom:fluvy-energy-devices-card
+period: week                            # each plug's week, whatever its counter says
+show_period: true                       # Day · Week · Month
+rows:
+  - { entity: sensor.dishwasher_plug_energy, name: Dishwasher }
+  - { entity: sensor.freezer_plug_energy, name: Freezer }
 ```
 
 ```yaml

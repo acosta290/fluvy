@@ -147,13 +147,26 @@ function usageCards(ctx: StrategyContext, collection: string): Card[] {
   ];
 }
 
-/** The energy dashboard's devices as rows, at the cap (`consumption`: eight here, `cap` on a view of their own). */
+/**
+ * The energy dashboard's devices as rows, at the cap (`consumption`: eight here, `cap` on a view of their own): each
+ * by the dashboard's name for it, else its device's, nested as the dashboard nests them, its meter read over today
+ * (#324: a lifetime counter's state is no day's figure).
+ */
 export function consumptionRows(ctx: StrategyContext, cap?: number): Card[] {
   const { home, t } = ctx;
+  const byStat = new Map(ctx.energy.consumptionDevices.map((d) => [d.stat, d]));
   const card = (ids: readonly string[]): Card =>
     full('energy-devices', {
       title: t('strategy.appliances'),
-      rows: deviceRows(home, ids),
+      period: 'day',
+      rows: deviceRows(home, ids).map((row) => {
+        const device = byStat.get(row.entity);
+        return {
+          ...row,
+          ...(device?.name ? { name: device.name } : {}),
+          ...(device?.parent ? { parent: device.parent } : {}),
+        };
+      }),
     });
   const devices = capped(
     ctx,

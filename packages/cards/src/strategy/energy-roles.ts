@@ -132,9 +132,8 @@ export function findEnergyRoles(home: HomeRegistry, prefs: EnergyPrefs | null): 
   );
   const solarToday =
     solarMeters[0] ?? saying(energies, 'solar').find((id) => TODAY.test(home.label(id)));
-  const consumption = (prefs?.device_consumption ?? [])
-    .map((d) => d.stat_consumption)
-    .filter((id) => home.hasState(id));
+  const consumptionDevices = house.devices.filter((d) => home.hasState(d.stat));
+  const consumption = consumptionDevices.map((d) => d.stat);
   // each device's power: the power sensor beside its energy statistic (same device, or the same name stem);
   // without devices in the energy dashboard, the appliances' own plugs
   const powerBeside = (id: string): string | undefined =>
@@ -174,6 +173,7 @@ export function findEnergyRoles(home: HomeRegistry, prefs: EnergyPrefs | null): 
     ),
     consumption,
     consumptionPowers,
+    consumptionDevices,
     // the cards read the energy dashboard themselves when it carries the grid's power (or the house has no grid to
     // find): a dashboard that measures only the sun would otherwise hide the grid the words found
     prefsPower:

@@ -180,12 +180,19 @@ export const energyHeight = (config: LovelaceCardConfig): number =>
   headlessOf(config, energyQuiet(config), 16);
 
 /**
- * The devices at a 360 column: a 76 bar row each, one more under each parent (what its devices leave unmeasured) and
- * one for the rest of the house when its meter is given. With no rows, the Energy dashboard's devices: four, say.
+ * The devices at a 360 column: the period's chips where it asks for them (#324), a 76 bar row each, one more under
+ * each parent (what its devices leave unmeasured) and one for the rest of the house when its meter is given. With no
+ * rows, the Energy dashboard's devices: four, say.
  */
 export function devicesHeight(config: LovelaceCardConfig): number {
   const list = config['rows'] ?? config['entities'];
-  if (!Array.isArray(list) || !list.length) return HEAD + ROW_BAR * 4;
+  const rows = Array.isArray(list) && list.length > 0;
+  const period: unknown = config['period'] ?? (rows ? 'live' : 'day');
+  const chips =
+    config['show_period'] === true && ['day', 'week', 'month'].includes(period as string)
+      ? periodChips(config)
+      : 0;
+  if (!rows) return HEAD + chips + ROW_BAR * 4;
   const items = list.map((row: unknown) =>
     typeof row === 'string' ? { entity: row } : ((row ?? {}) as Record<string, unknown>),
   );
@@ -193,7 +200,7 @@ export function devicesHeight(config: LovelaceCardConfig): number {
   const parents = new Set(
     items.map((row) => row['parent']).filter((parent) => parent !== undefined && ids.has(parent)),
   );
-  return HEAD + ROW_BAR * (items.length + parents.size + (config['total'] ? 1 : 0));
+  return HEAD + chips + ROW_BAR * (items.length + parents.size + (config['total'] ? 1 : 0));
 }
 
 /** The legend's lead (its swatch and gap) before a name. */

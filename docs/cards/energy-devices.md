@@ -48,6 +48,7 @@ rows:
   - entity: sensor.ef_heat_pump_power
     icon: thermo
     tone: heat
+# period: live
 # total:
 sort: true
 # max_rows:
@@ -85,6 +86,8 @@ sort: true
 | **Head** |  |  |
 | `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | **What it shows** |  |  |
+| `period` | `day` | What the rows read: each sensor now, or each row’s energy over the day, the week or the month (its meter’s change, or its Energy dashboard device’s), never a lifetime counter’s state. Left out, rows of your own read live and the Energy dashboard’s devices the day. `live` · `day` · `week` · `month`. |
+| `show_period` | `false` | Shows the chips that choose the period. |
 | `total` |  | The house’s own meter: the card then shows what the rows do not measure. A `sensor`. |
 | `collection_key` | none | Makes the card follow an Energy date picker on the same dashboard. |
 | `sort` | `true` | Orders the devices by what they use, the biggest first. |

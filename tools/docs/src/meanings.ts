@@ -485,6 +485,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'energy-balance.period': 'Shows the power now, or a period’s totals.',
   'energy-balance.show_cost': 'Shows what the grid cost and what feeding it paid, over a period.',
   'energy-devices.max_rows': 'How many devices are drawn before the rest become "Other devices".',
+  'energy-devices.period':
+    'What the rows read: each sensor now, or each row’s energy over the day, the week or the month (its meter’s change, or its Energy dashboard device’s), never a lifetime counter’s state. Left out, rows of your own read live and the Energy dashboard’s devices the day.',
   'energy-devices.sort': 'Orders the devices by what they use, the biggest first.',
   'energy-devices.total':
     'The house’s own meter: the card then shows what the rows do not measure.',

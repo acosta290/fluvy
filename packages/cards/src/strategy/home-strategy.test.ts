@@ -2124,6 +2124,48 @@ describe('custom:fluvy-home strategy', () => {
     expect(devices.rows.map((r) => r.entity)).toEqual(['sensor.washing_machine_energy_today']);
   });
 
+  it("reads the energy dashboard's devices over today, by its names, nested as it nests them (#324)", async () => {
+    // smart plugs that count for ever: their states are no day's figure
+    const lifetime = (id: string, state: string, friendly_name: string) =>
+      entity(id, state, {
+        friendly_name,
+        unit_of_measurement: 'kWh',
+        device_class: 'energy',
+        state_class: 'total_increasing',
+      });
+    const hass = demoHass({
+      more: [
+        lifetime('sensor.kitchen_circuit_energy', '1802.6', 'Kitchen circuit energy'),
+        lifetime('sensor.dishwasher_plug_energy', '2574', 'Dishwasher plug energy'),
+        lifetime('sensor.freezer_plug_energy', '128', 'Freezer plug energy'),
+      ],
+      consumption: [
+        { stat_consumption: 'sensor.kitchen_circuit_energy', name: 'Kitchen' },
+        {
+          stat_consumption: 'sensor.dishwasher_plug_energy',
+          name: 'Dishwasher',
+          included_in_stat: 'sensor.kitchen_circuit_energy',
+        },
+        'sensor.freezer_plug_energy',
+      ],
+    }) as never;
+    const { views } = await FluvyHomeStrategy.generate({ type: 'custom:fluvy-home' }, hass);
+    const energy = views.find((v) => v.path === 'energy')!.sections.flatMap((s) => s.cards);
+    const devices = energy.find(
+      (c) => c.type === 'custom:fluvy-energy-devices-card',
+    ) as unknown as { period: string; rows: Record<string, string>[] };
+    expect(devices.period).toBe('day');
+    expect(devices.rows).toEqual([
+      { entity: 'sensor.kitchen_circuit_energy', name: 'Kitchen' },
+      {
+        entity: 'sensor.dishwasher_plug_energy',
+        name: 'Dishwasher',
+        parent: 'sensor.kitchen_circuit_energy',
+      },
+      { entity: 'sensor.freezer_plug_energy', name: expect.any(String) },
+    ]);
+  });
+
   it('counts every array and battery the energy dashboard names, each with its own sign and charge (#140)', async () => {
     const power = (id: string, state: string) =>
       entity(id, state, {

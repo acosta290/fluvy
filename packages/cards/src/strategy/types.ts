@@ -7,6 +7,7 @@ import type {
   RoomTuning,
 } from '@fluvy/core';
 import type { FlowStyle } from '../energy-flow/energy-flow-card.js';
+import type { PrefDevice } from '../energy-model/prefs.js';
 import type { ThermostatVariant } from '../thermostat/thermostat-card.js';
 import type { HomeRegistry } from './home-registry.js';
 import type { LightsVariant } from '../lights/lights-card.js';
@@ -328,6 +329,8 @@ export interface EnergyRoles {
   /** The energy dashboard's devices (their energy statistics) and the power sensor beside each. */
   readonly consumption: readonly string[];
   readonly consumptionPowers: readonly string[];
+  /** The same devices as the energy dashboard lists them: each one's name and the device it is part of (#324). */
+  readonly consumptionDevices: readonly PrefDevice[];
   /** The energy dashboard's sources carry their power: the energy cards read them without being told. */
   readonly prefsPower: boolean;
   /** The energy dashboard meters its sources: a day's flow, where it went, the score, the house by source. */

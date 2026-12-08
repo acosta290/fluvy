@@ -515,6 +515,7 @@ exports[`custom:fluvy-home strategy > generates the same dashboard for the demo 
               "grid_options": {
                 "columns": 12,
               },
+              "period": "day",
               "rows": [
                 {
                   "entity": "sensor.washing_machine_energy_today",
