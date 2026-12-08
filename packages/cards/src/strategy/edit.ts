@@ -37,14 +37,16 @@ const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
 
 /**
- * A view's own changes with its name and icon well formed (#331): a name of words, without the spaces round them, and
- * an icon as Home Assistant names one; either is left out where it is not.
+ * A view's own changes with its name and icon well formed (#331): a name of words, without the spaces round them (a
+ * figure YAML reads as a number, `2024`, is its words), and an icon as Home Assistant names one; either is left out
+ * where it is not.
  */
 function viewEdit(own: Readonly<Record<string, unknown>>): Record<string, unknown> {
   const { title, icon, ...rest } = own;
+  const words = typeof title === 'number' && Number.isFinite(title) ? String(title) : title;
   return {
     ...rest,
-    ...(typeof title === 'string' && title.trim() ? { title: title.trim() } : {}),
+    ...(typeof words === 'string' && words.trim() ? { title: words.trim() } : {}),
     ...(isIcon(icon) ? { icon } : {}),
   };
 }
@@ -74,13 +76,19 @@ export const OWN_VIEW = /^own-[\w-]+$/;
 /** The icon of a view of the person's own where they chose none: a grid of cards. */
 export const OWN_ICON = 'fluvy:grid';
 
-/** The views of the person's own a dashboard's `edit` holds, in its order: each under `own-`, with a name. */
+/**
+ * The views of the person's own a dashboard's `edit` holds, in its order: each under `own-`, with a name. None where
+ * its template has no tabs to stand them among (`header: 'none'`: a wall, which a kiosk shows without them).
+ */
 export const ownViews = (
   edit: DashboardEdit,
+  template: { readonly header: 'hello' | 'none' },
 ): { readonly path: string; readonly title: string; readonly icon: string }[] =>
-  Object.entries(edit.views ?? {}).flatMap(([path, { title, icon }]) =>
-    OWN_VIEW.test(path) && title !== undefined ? [{ path, title, icon: icon ?? OWN_ICON }] : [],
-  );
+  template.header === 'hello'
+    ? Object.entries(edit.views ?? {}).flatMap(([path, { title, icon }]) =>
+        OWN_VIEW.test(path) && title !== undefined ? [{ path, title, icon: icon ?? OWN_ICON }] : [],
+      )
+    : [];
 
 /**
  * What a list takes of what a person adds to it (`edit.entities.<id>.add`), by its name, where that is more than the

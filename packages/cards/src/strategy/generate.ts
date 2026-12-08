@@ -53,15 +53,16 @@ const tabOf = (spec: ViewSpec, ctx: StrategyContext, edit: DashboardEdit): Tab =
 };
 
 /**
- * The views of the person's own (#331), after the template's: what they added to each and what it shows of other
- * views, laid out in the template's columns; one with nothing yet still stands, for them to fill.
+ * The views of the person's own (#331), after the template's where it has tabs (a wall has none): what they added to
+ * each and what it shows of other views, laid out in the template's columns; one with nothing yet still stands, for
+ * them to fill.
  */
-const ownTabs = (edit: DashboardEdit, columns: number): Tab[] =>
-  ownViews(edit).map(({ path, title, icon }) => ({
+const ownTabs = (edit: DashboardEdit, template: Template): Tab[] =>
+  ownViews(edit, template).map(({ path, title, icon }) => ({
     key: path,
     title,
     icon,
-    build: (ctx) => flowed(ctx, [], [], columns),
+    build: (ctx) => flowed(ctx, [], [], template.columns),
     when: () => true,
   }));
 
@@ -189,7 +190,7 @@ export async function generateWith(
   const order = ({ key }: { readonly key: string }): unknown => edit.views?.[key]?.order;
   const specs = [
     ...viewsOf(template, ctx).map((spec) => tabOf(spec, ctx, edit)),
-    ...ownTabs(edit, template.columns),
+    ...ownTabs(edit, template),
   ].filter((spec, index) => index === 0 || !hidden.has(spec.key));
   // the view the greeting stands on where it is the first's alone (`greeting: first`): the first of the tabs in the
   // person's order, told before they are built

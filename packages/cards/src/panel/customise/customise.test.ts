@@ -620,20 +620,26 @@ describe('Customise (#170)', () => {
       await m.settle(2);
     };
     const title = () => m.root.querySelector('.cz-view .fv-card__title')?.textContent?.trim();
+    /** The name's field left, as a tap elsewhere leaves it. */
+    const leave = async (field: Field) => {
+      field.dispatchEvent(new FocusEvent('focusout', { bubbles: true, composed: true }));
+      await m.settle(2);
+    };
     chip('Sensors')!.click();
     await m.settle(2);
     // empty, each field says what the house calls the view and draws it with
     let [name, icon] = fields('.cz-view');
     expect([name.value, name.placeholder]).toEqual(['', 'Sensors']);
     expect([icon.value, icon.selector]).toEqual(['', { icon: { placeholder: 'fluvy:signal' } }]);
-    // a name as it is typed, its spaces too, which the dashboard and the chips read without them
+    // a name kept without the spaces round it, while its field holds them as typed until it is left
     await say(name, 'Car ');
-    expect(m.edit()).toEqual({ views: { sensors: { title: 'Car ' } } });
+    expect(m.edit()).toEqual({ views: { sensors: { title: 'Car' } } });
     [name, icon] = fields('.cz-view');
     expect(name.value).toBe('Car ');
     expect(chip('Car')?.classList.contains('is-active')).toBe(true);
     expect(title()).toBe('Car');
-    // the next change keeps the name as the dashboard reads it
+    await leave(name);
+    expect(fields('.cz-view')[0].value).toBe('Car');
     await say(icon, 'mdi:car-electric');
     // a word that names no icon changes nothing
     await say(fields('.cz-view')[1], 'car');
@@ -655,7 +661,7 @@ describe('Customise (#170)', () => {
     expect(add().disabled).toBe(true);
     await say(fields('.cz-sheet')[0], '  ');
     expect(add().disabled).toBe(true);
-    await say(fields('.cz-sheet')[0], 'Garage');
+    await say(fields('.cz-sheet')[0], 'Garage ');
     await say(fields('.cz-sheet')[1], 'mdi:garage');
     add().click();
     await m.until(() => !sheet());
@@ -665,15 +671,24 @@ describe('Customise (#170)', () => {
     // nothing of the house's on it: no cards to list, a way to add one, and a way to take it away
     expect(m.parts()).toEqual([]);
     expect(m.row('Add a card')).toBeDefined();
-    // its name is kept where its field is emptied; another of that name is a view of its own
+    // its name is kept where its field is emptied, and the field says it again once it is left
     await say(fields('.cz-view')[0], undefined);
     expect(m.edit()?.['views']?.['own-garage']?.['title']).toBe('Garage');
+    expect(fields('.cz-view')[0].value).toBe('');
+    await leave(fields('.cz-view')[0]);
+    expect(fields('.cz-view')[0].value).toBe('Garage');
+    // another of that name is a view of its own; the icon such a view has by itself is never written
     m.row('Add a view')!.click();
     await m.settle(2);
     await say(fields('.cz-sheet')[0], 'Garage');
+    await say(fields('.cz-sheet')[1], 'fluvy:grid');
     add().click();
     await m.until(() => !sheet());
     expect(Object.keys(m.edit()?.['views'] ?? {})).toEqual(['own-garage', 'own-garage-2']);
+    expect(m.edit()?.['views']?.['own-garage-2']).toEqual({ title: 'Garage' });
+    // nor is it once picked on the view itself
+    await say(fields('.cz-view')[1], 'fluvy:grid');
+    expect(m.edit()?.['views']?.['own-garage-2']).toEqual({ title: 'Garage' });
     // removed on a second tap, with its cards: the dashboard as it was
     m.row('This view')!.click();
     await m.settle(2);

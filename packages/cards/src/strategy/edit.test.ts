@@ -881,7 +881,8 @@ describe('views named and made by the person (#331)', () => {
     const plain = await built('home');
     for (const sensors of [
       { title: '   ' },
-      { title: 5 },
+      { title: ['Car'] },
+      { title: true },
       { icon: 'car' },
       { icon: 'https://example.com/car.png' },
       { icon: 'mdi:car electric' },
@@ -894,6 +895,11 @@ describe('views named and made by the person (#331)', () => {
         views: { sensors: { title: ' Car ', icon: 'car', hidden: true }, home: { icon: 3 } },
       }),
     ).toEqual({ views: { sensors: { title: 'Car', hidden: true }, home: {} } });
+    // a figure YAML reads as a number is a name all the same
+    const year = await built('home', {
+      views: { sensors: { title: 2024 }, 'own-2024': { title: 2024 } },
+    });
+    expect([year.view('sensors').title, year.view('own-2024').title]).toEqual(['2024', '2024']);
   });
 
   it('builds a view of the person’s own after the tabs, with what they added to it', async () => {
@@ -935,12 +941,11 @@ describe('views named and made by the person (#331)', () => {
     expect(first.host('own-garage').lead).toBe(76);
     const hidden = await built('home', { views: { 'own-garage': { ...own, hidden: true } } });
     expect(tabs(hidden.views)).not.toContain('own-garage');
-    // on a wall: its two columns, no greeting
+    // a wall has no tabs to stand it among: none, whatever its YAML says
+    const plainWall = await built('wall');
     const wall = await built('wall', { views: { 'own-garage': own } });
-    expect(wall.view('own-garage').sections.map((s) => s.cards.map((c) => c.type))).toEqual([
-      ['markdown'],
-      [],
-    ]);
+    expect(wall.views.map((v) => v.path)).toEqual(plainWall.views.map((v) => v.path));
+    expect(wall.views.some((v) => v.path === 'own-garage')).toBe(false);
   });
 });
 

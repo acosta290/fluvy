@@ -35,6 +35,7 @@ import {
   withOptions,
 } from '../../strategy/edit.js';
 import { generateWith } from '../../strategy/generate.js';
+import type { Template } from '../../strategy/templates.js';
 import type { Card, DashboardEdit, FluvyStrategyConfig, ListEdit } from '../../strategy/types.js';
 import type { DashboardInfo, PanelContext } from '../model.js';
 import { choice, gap, pairStacks } from '../sections.js';
@@ -168,13 +169,20 @@ interface Listed extends ViewOutline {
   readonly house: Pick<ViewOutline, 'title' | 'icon'> | undefined;
 }
 
-/** A dashboard's views as Customise lists them: the house's, each tab as the person named it, then their own. */
-const listedViews = (views: readonly ViewOutline[], edit: DashboardEdit): Listed[] => [
+/**
+ * A dashboard's views as Customise lists them: the house's, each tab as the person named it, then their own where
+ * its template has tabs (`template`).
+ */
+const listedViews = (
+  views: readonly ViewOutline[],
+  edit: DashboardEdit,
+  template: Pick<Template, 'header'>,
+): Listed[] => [
   ...views.map((view) => {
     const own = view.tab ? edit.views?.[view.id] : undefined;
     return { ...view, title: own?.title ?? view.title, icon: own?.icon ?? view.icon, house: view };
   }),
-  ...ownViews(edit).map(({ path, title, icon }) => ({
+  ...ownViews(edit, template).map(({ path, title, icon }) => ({
     id: path,
     title,
     icon,
@@ -346,6 +354,12 @@ export class Customiser {
   private way: Way = 'dashboard';
   /** Counts the entities added: the picker starts empty again after each. */
   private picked = 0;
+  /**
+   * A view's name as the person is typing it (#331), spaces and all: what its field holds until they leave it, while
+   * the edit keeps it without the spaces round it — so a space typed after a word stays while they type on, and a
+   * view of their own whose field they emptied keeps its name, which the field says again once it is left.
+   */
+  private typing: { readonly view: string; readonly name: string } | undefined;
   /** The open view's cards as the dashboard will draw them, and what they were drawn for. */
   private drawn: readonly Drawn[] | undefined;
   private drawnFor = '';
@@ -398,17 +412,6 @@ export class Customiser {
     return editOf(this.ctx?.strategyOf(this.urlPath)?.['edit']);
   }
 
-  /**
-   * A view's name as the person is typing it (#331), its spaces where they were typed: what its field is handed back,
-   * so one typed after a word stays while they type on. The dashboard reads it without the ones round it.
-   */
-  private typedName(view: string): string {
-    const views = (this.ctx?.strategyOf(this.urlPath)?.['edit'] as DashboardEdit | undefined)
-      ?.views;
-    const title: unknown = views?.[view]?.title;
-    return typeof title === 'string' ? title : '';
-  }
-
   /** Keeps an edit as the dashboard's pending one: gone from its configuration once nothing is left of it. */
   private change(next: DashboardEdit): void {
     this.ctx?.editStrategy(this.urlPath, { edit: written(next) });
@@ -445,7 +448,8 @@ export class Customiser {
   private shown(ctx: PanelContext, dashboard: DashboardInfo) {
     const outline = this.outline(ctx, dashboard);
     const edit = editOf(ctx.strategyOf(dashboard.urlPath)?.['edit']);
-    const views = outline.views && listedViews(outline.views, edit);
+    const views =
+      outline.views && dashboard.template && listedViews(outline.views, edit, dashboard.template);
     const tabs = (views ?? []).filter((view) => view.tab);
     const pages = (views ?? []).filter((view) => !view.tab);
     const placed = pinned(tabs, (view) => edit.views?.[view.id]?.order);
@@ -519,6 +523,7 @@ export class Customiser {
     this.openPart = '';
     this.openItem = '';
     this.query = '';
+    this.typing = undefined;
     this.host.requestUpdate();
   }
 
@@ -800,13 +805,14 @@ export class Customiser {
   /**
    * A view's name and icon (#331), in Home Assistant's own fields, as its view editor has them: what each says while
    * it is empty (`empty`: the house's name and icon), and what is typed or picked handed on as it changes (none: the
-   * field emptied; an icon only as Home Assistant names one).
+   * field emptied; an icon only as Home Assistant names one); `left`, told when the name's field is left.
    */
   private naming(
     ctx: PanelContext,
     value: { readonly title: string; readonly icon: string },
     empty: { readonly title: string; readonly icon: string },
     name: (key: 'title' | 'icon', value: string | undefined) => void,
+    left?: () => void,
   ): TemplateResult {
     const said = (event: CustomEvent<{ value?: unknown }>): string | undefined => {
       event.stopPropagation();
@@ -822,6 +828,7 @@ export class Customiser {
         .value=${value.title}
         .required=${false}
         @value-changed=${(event: CustomEvent<{ value?: unknown }>) => name('title', said(event))}
+        @focusout=${() => left?.()}
       ></ha-selector>
       <ha-selector
         .hass=${ctx.hass}
@@ -857,9 +864,9 @@ export class Customiser {
           'accent',
           () => {
             const path = ownPath(title, Object.keys(this.edit.views ?? {}));
-            this.change(
-              patched(this.edit, 'views', path, { title, icon: sheet.icon || undefined }),
-            );
+            // the icon a view of one's own has by itself is no choice of theirs
+            const icon = sheet.icon === OWN_ICON ? undefined : sheet.icon || undefined;
+            this.change(patched(this.edit, 'views', path, { title, icon }));
             this.pick(path);
             this.closeSheet();
           },
@@ -1625,18 +1632,29 @@ export class Customiser {
     // a view the person made (#331): theirs whole, so it is removed rather than reset, and never said to be edited
     const made = view.house === undefined;
     /**
-     * Its name or icon as the person gives it (#331): none where it is the house's own again, its name kept where the
-     * field of one they made is emptied.
+     * Its name or icon as the person gives it (#331), kept without the spaces round it: none where it is the house's
+     * own again, and its name kept where the field of one they made is emptied. The name's field holds what is typed
+     * until it is left (`typing`).
      */
     const name = (key: 'title' | 'icon', value: string | undefined): void => {
-      if (made && key === 'title' && value === undefined) return;
+      if (key === 'title') this.typing = { view: view.id, name: value ?? '' };
+      const given = value?.trim();
+      if (made && key === 'title' && given === undefined) {
+        this.host.requestUpdate();
+        return;
+      }
       const house = key === 'title' ? view.house?.title : (view.house?.icon ?? OWN_ICON);
       this.change(
-        patched(this.edit, 'views', view.id, {
-          [key]: value?.trim() === house ? undefined : value,
-        }),
+        patched(this.edit, 'views', view.id, { [key]: given === house ? undefined : given }),
       );
     };
+    /** The name's field left: it says the name as the edit keeps it. */
+    const left = (): void => {
+      if (!this.typing) return;
+      this.typing = undefined;
+      this.host.requestUpdate();
+    };
+    const typed = this.typing?.view === view.id ? this.typing.name : undefined;
     const changed =
       own !== undefined ||
       [...Object.keys(edit.cards ?? {}), ...Object.keys(edit.entities ?? {})].some((id) =>
@@ -1755,9 +1773,10 @@ export class Customiser {
         view.tab
           ? this.naming(
               ctx,
-              { title: this.typedName(view.id), icon: own?.icon ?? '' },
+              { title: typed ?? own?.title ?? '', icon: own?.icon ?? '' },
               { title: view.house?.title ?? view.title, icon: view.house?.icon ?? OWN_ICON },
               name,
+              left,
             )
           : nothing
       }

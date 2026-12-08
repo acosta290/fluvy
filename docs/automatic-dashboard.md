@@ -501,7 +501,9 @@ strategy:
 after the template's tabs (or where its `order` puts it): what it holds is its `add` and `also`, laid out in the
 dashboard's columns, under the greeting where the dashboard has it, with `fluvy:grid` as its icon where it names none.
 No view of the house's ever has such a path, so one the house adds later never takes its place. *Add a view* writes
-the path from the name (`own-garage`, then `own-garage-2`); a name in no Latin letters is `own-view`.
+the path from the name (`own-garage`, then `own-garage-2`); a name in no Latin letters is `own-view`. A name is kept
+without the spaces round it, and a figure (`title: 2024`) is a name too. The wall has no tabs to stand such a view
+among, so it builds none, even one written in its YAML.
 
 **Ids.** A view is named by its path (`home`, `climate`, `room-kitchen`). Every card stands in a part with an id of its
 own, given by the generator and never read from what the card holds, so a renamed entity or a device added elsewhere
