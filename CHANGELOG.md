@@ -27,6 +27,7 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 - The playground's `/` is the sheets' index, a link to each sheet that keeps the page's other parameters, and
   `?sheet=all` draws every sheet, where `/` drew them all and its first draw froze for tens of seconds (#338, #339, by
   @davidmonnom).
+- Dev dependencies: eslint 10.16.0, Vite 8.4.1, Playwright 1.65.2 (#326).
 
 ## [1.27.2] — 2026-11-30
 
