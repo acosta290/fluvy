@@ -412,7 +412,7 @@ reads:
 | --- | --- | --- |
 | `liquid` | A percentage, a humidity | Two slow waves |
 | `thermo` | A temperature | A sky: snow, sun, a desert from 35 °C |
-| `tank` | A volume or level | Bubbles while it fills |
+| `tank` | A volume, a level, or the rain fallen (`mm`, `in`) | Bubbles while it fills |
 | `battery` | A charge | A level, the bolt while charging |
 | `pulse` | Power | Rings, faster with more |
 | `air` | Wind, airflow | Streamlines |
@@ -427,6 +427,16 @@ stats: [max, average] # the row under it; show_stats: false leaves it out
 
 A moving gauge on a sensor it does not fit draws the ticks; `animate: false` rests it. The humidity card takes
 `ticks` (its ruler) or `liquid`; its older `ruler` is the same ruler, the reading's needle on it.
+
+A tank fills to its `max` (else the highest it read in its window): a day's rain gauge reads well at `max: 50` (mm),
+or `max: 2` (in).
+
+```yaml
+type: custom:fluvy-gauge-card
+entity: sensor.garden_rain_today
+gauge: tank
+max: 50
+```
 
 ### A gauge on a round
 

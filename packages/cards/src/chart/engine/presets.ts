@@ -277,8 +277,9 @@ const of =
  * value), the thermostat's dial with its disc and its knob (`<fluvy-dial readonly>`), a ring lit to the value with the
  * knob at its end, the ruler with its marker (`<fluvy-ruler marker>`) — read anything. The gauges that move with what
  * they read (`motion`, drawn in `scenes.ts`) each read one kind of sensor (`reads`): the liquid a percentage (a
- * humidity, a moisture), the sky over the ground a temperature, the tank a volume or a level, the battery its charge,
- * the pulse power, the air the wind (or a ventilation's flow), the sun what the sun gives (power, irradiance).
+ * humidity, a moisture), the sky over the ground a temperature, the tank a volume, a level or the rain fallen, the
+ * battery its charge, the pulse power, the air the wind (or a ventilation's flow), the sun what the sun gives (power,
+ * irradiance).
  */
 export interface GaugeSpec {
   readonly motion: boolean;
@@ -296,7 +297,11 @@ export const GAUGE_PRESETS: Readonly<Record<GaugePreset, GaugeSpec>> = {
   thermo: { motion: true, reads: of(['temperature'], ['°C', '°F', 'K']) },
   tank: {
     motion: true,
-    reads: of(['volume', 'volume_storage', 'water', 'distance'], ['L', 'm³', 'gal', 'ft³']),
+    // what a tank holds, and the rain a day has filled a gauge with (#309: mm, in; not a rate's mm/h)
+    reads: of(
+      ['volume', 'volume_storage', 'water', 'distance', 'precipitation'],
+      ['L', 'm³', 'gal', 'ft³', 'mm', 'in'],
+    ),
     tone: 'water',
   },
   battery: { motion: true, reads: of(['battery']), tone: 'battery' },

@@ -62,6 +62,10 @@ describe('the moving gauges, each where it reads the sensor', () => {
     expect(offered({ deviceClass: 'temperature', unit: '°F' })).toEqual(['thermo']);
     expect(offered({ deviceClass: 'volume_storage', unit: 'L' })).toEqual(['tank']);
     expect(offered({ deviceClass: 'distance', unit: 'cm' })).toEqual(['tank']);
+    // a day's rain in millimetres or inches (#309), never a rate of it
+    expect(offered({ deviceClass: 'precipitation', unit: 'mm' })).toEqual(['tank']);
+    expect(offered({ unit: 'in' })).toEqual(['tank']);
+    expect(offered({ deviceClass: 'precipitation_intensity', unit: 'mm/h' })).toEqual([]);
     expect(offered({ deviceClass: 'power', unit: 'W' })).toEqual(['pulse', 'sun']);
     expect(offered({ deviceClass: 'irradiance', unit: 'W/m²' })).toEqual(['sun']);
     expect(offered({ deviceClass: 'wind_speed', unit: 'km/h' })).toEqual(['air']);
@@ -73,6 +77,9 @@ describe('the moving gauges, each where it reads the sensor', () => {
     expect(resolveGauge('thermo', {}, undefined, power).preset).toBe('ticks');
     expect(resolveGauge('pulse', {}, undefined, power).preset).toBe('pulse');
     expect(resolveGauge('ring', {}, undefined, power).preset).toBe('ring');
+    // a house whose gauge is the tank draws a rain gauge as one (#309)
+    const rain = { deviceClass: 'precipitation', unit: 'mm' };
+    expect(resolveGauge('tank', {}, undefined, rain).preset).toBe('tank');
     // the house's moving gauge where it reads the sensor, its ticks elsewhere
     const house = { ...CHART_DEFAULTS, gauge: 'liquid' as const };
     expect(resolveGauge(undefined, {}, house, { deviceClass: 'humidity', unit: '%' }).preset).toBe(
