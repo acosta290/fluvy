@@ -58,6 +58,7 @@ import {
   type TabsFor,
 } from './tabs.js';
 import { safeStorage } from '../storage.js';
+import { isAppPage, urlPathOf } from '../pages.js';
 
 /**
  * What the panel can show on its page before it is saved: the look and the house's status colours, where it applies
@@ -199,10 +200,12 @@ export function startLook(): LookHandle | undefined {
   /**
    * The frame as the house wants it, told to `<home-assistant>` only while the page wears Fluvy (the frame's sheet is
    * empty on any other, and Home Assistant's elements carry nothing of ours there); a wall has none whatever the house
-   * says: the dashboard fills the tablet.
+   * says: the dashboard fills the tablet. It steps aside while the page is another app's (#310): read again as the
+   * page moves, and with the house's settings (Home Assistant asked for its panels first, and has them by then).
    */
   const frame = (): void => {
-    const off = !current().frame || wall.on;
+    const off =
+      !current().frame || wall.on || isAppPage(appHass()?.panels, urlPathOf(location.pathname));
     env.document
       .querySelector('home-assistant')
       ?.toggleAttribute(NO_FRAME, off && themed(env.document));
@@ -360,6 +363,8 @@ export function startLook(): LookHandle | undefined {
     if (event.key === null || event.key === DEVICE_KEY) wearDevice();
   };
   window.addEventListener('storage', onStorage);
+  window.addEventListener('location-changed', frame);
+  window.addEventListener('popstate', frame);
   dock();
 
   let running = true;
@@ -414,6 +419,8 @@ export function startLook(): LookHandle | undefined {
       observer.disconnect();
       reduced.removeEventListener('change', wearDevice);
       window.removeEventListener('storage', onStorage);
+      window.removeEventListener('location-changed', frame);
+      window.removeEventListener('popstate', frame);
       window.removeEventListener('location-changed', dock);
       window.removeEventListener('popstate', dock);
       offSidebar?.();

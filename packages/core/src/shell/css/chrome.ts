@@ -30,7 +30,10 @@ import { mask } from './shared.js';
  * window: it steps in by the inset (`--fluvy-view-start`, `frameViewCss`).
  */
 const GAP = '16px';
-/** On `<home-assistant>`: the house turned the frame off (fluvy's settings); the app then fills the window. */
+/**
+ * On `<home-assistant>`: the house turned the frame off (fluvy's settings), the page is a wall or another app's (#310);
+ * the app then fills the window.
+ */
 export const NO_FRAME = 'fluvy-no-frame';
 /** On `<html>`: the places where the house keeps Home Assistant's own icons (`sidebar`, `settings`; fluvy's settings). */
 export const ORIGINAL_ICONS = 'fluvy-original-icons';

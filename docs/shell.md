@@ -11,7 +11,8 @@ wears for you is Fluvy. This is the shell: a set of stylesheets the module attac
   page. It is the *Frame* switch in the *Scope* tab. With the sidebar hidden (Home Assistant's *Always hide the
   sidebar*, or this device's sidebar beside the page between asks), a page's menu button (or its way back) stands off
   the frame's corner, where the sidebar's own menu button does, and a dashboard's view keeps the frame's 16 px on its
-  left, where Home Assistant insets it on a phone alone.
+  left, where Home Assistant insets it on a phone alone. On another app's page (an app such as Music Assistant, or a
+  web page in a frame) the frame steps aside and the app fills the window, as it draws its own edges; HACS keeps it.
 - **Icons**: the Material icons Home Assistant draws in its chrome (menus, pencils, close, back, search…) are shown
   as Fluvy's glyphs: in the sidebar with its glyphs (the *Our icons in the sidebar* switch), everywhere else with
   Settings' icon circles (*Our icons in Settings*).
