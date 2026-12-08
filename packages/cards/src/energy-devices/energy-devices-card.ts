@@ -405,9 +405,12 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
     return meterOf(this.prefDevices, id, family(view) === 'energy');
   }
 
-  /** The sensor a row reads live: its own, or, of the Energy dashboard's devices, the power the dashboard gives it. */
-  private liveOf(id: string): string | undefined {
-    return this.fromPrefs ? powerOf(this.prefDevices, id, true) : id;
+  /**
+   * The sensor a row reads live: its own, or, of the Energy dashboard's devices, the power the dashboard gives each (a
+   * house's power meter as its `total` reads itself).
+   */
+  private liveOf(id: string, view = this.entity(id)): string | undefined {
+    return this.fromPrefs ? powerOf(this.prefDevices, id, family(view) === 'energy') : id;
   }
 
   private configured(): DeviceRowConfig[] {
@@ -526,7 +529,7 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
       const kwh = meter === undefined ? undefined : this.periodData?.byStat.get(meter);
       return kwh === undefined ? null : kwh * 1000;
     }
-    const live = this.liveOf(id);
+    const live = this.liveOf(id, view);
     const now = live === id ? view : live === undefined ? undefined : this.entity(live);
     return now && family(now) === kind ? baseValue(now) : null;
   }

@@ -28,6 +28,7 @@ const STATES = [
   sensor('sensor.freezer_power', '80', 'W'),
   sensor('sensor.kettle_power', '0', 'W'),
   sensor('sensor.water_meter', '120', 'L'),
+  sensor('sensor.house_power', '2100', 'W'),
 ];
 /** Each meter's change, by the span asked: the day, the week. */
 const DAY: Record<string, number> = {
@@ -239,6 +240,14 @@ describe('the Energy devices card over a period (#324)', () => {
     expect(headOf(card)).toContain('Drawing now');
     expect(statsAsked(asked)).toEqual([]);
     card.remove();
+    // the house's own power meter as their total reads itself, and each share is of it
+    const { card: house } = await draw({ period: 'live', total: 'sensor.house_power' });
+    expect(rowsOf(house).slice(0, 2)).toEqual([
+      'Dishwasher 90 % of the house 1.9 kW',
+      'Freezer 4 % of the house 0.08 kW',
+    ]);
+    expect(headOf(house)).toContain('Drawing now · 2.1 kW');
+    house.remove();
   });
 
   it('the Energy dashboard’s devices still read the day by default, as they always did', async () => {
