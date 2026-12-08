@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { THEME_SENTINEL } from '@fluvy/tokens/config';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { startLook } from '../look/start.js';
 import { NO_FRAME } from '../shell/css/chrome.js';
 
@@ -67,6 +67,29 @@ describe('the floating frame', () => {
     // the house's settings come after the panels: the look reads the page again as it applies them
     look.preview({});
     expect(app.hasAttribute(NO_FRAME)).toBe(true);
+    look.stop();
+  });
+
+  it('steps aside on a reload straight onto an app’s page once Home Assistant has its panels, the settings there first', async () => {
+    document.documentElement.style.setProperty(THEME_SENTINEL, '1');
+    // connected, the house's settings answered (an empty answer), its panels not yet
+    const connection = {
+      subscribeMessage: (callback: (message: { value: unknown }) => void) => {
+        callback({ value: null });
+        return Promise.resolve(() => undefined);
+      },
+    };
+    const app = Object.assign(document.createElement('home-assistant'), {
+      hass: { connection, language: 'en' } as Record<string, unknown>,
+    });
+    document.body.append(app);
+    history.replaceState(null, '', '/music-assistant');
+    const look = startLook()!;
+    await look.settled();
+    expect(app.hasAttribute(NO_FRAME)).toBe(false);
+    // the panels arrive: no navigation, no setting, and the frame steps aside
+    app.hass = { ...app.hass, panels: PANELS };
+    await vi.waitFor(() => expect(app.hasAttribute(NO_FRAME)).toBe(true));
     look.stop();
   });
 });

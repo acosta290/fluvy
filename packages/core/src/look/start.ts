@@ -205,7 +205,8 @@ export function startLook(): LookHandle | undefined {
    * The frame as the house wants it, told to `<home-assistant>` only while the page wears Fluvy (the frame's sheet is
    * empty on any other, and Home Assistant's elements carry nothing of ours there); a wall has none whatever the house
    * says: the dashboard fills the tablet. It steps aside while the page is another app's (#310): read again as the
-   * page moves, and with the house's settings (Home Assistant asked for its panels first, and has them by then).
+   * page moves, and once Home Assistant has its panels (a reload straight onto an app's page, the house's settings
+   * perhaps there first).
    */
   const frame = (): void => {
     const off =
@@ -382,6 +383,11 @@ export function startLook(): LookHandle | undefined {
     if (!hass || !handle) return;
     console.debug(`[fluvy] ${versionNote()}`);
     frame(); // `<home-assistant>` exists now
+    // and again once Home Assistant has its panels: the page may be another app's
+    void connected(
+      () => (appHass()?.panels ? appHass() : undefined),
+      () => running,
+    ).then((ready) => ready && frame());
     // the page's language as Home Assistant connects: the card picker's list says it before any card has asked
     languageOf(hass);
     store.start((next) => {
