@@ -29463,7 +29463,7 @@
         {
           "key": "consumers",
           "label": "Where it goes",
-          "does": "Where the house’s power goes: devices drawn under the house.",
+          "does": "Where the house’s power goes, or a period’s energy: devices drawn under the house.",
           "id": "entity",
           "item": [
             {
@@ -29472,6 +29472,12 @@
               "does": "The entity the item shows.",
               "type": "entity (sensor)",
               "required": true
+            },
+            {
+              "key": "energy",
+              "label": "Energy",
+              "does": "Its energy meter over a day, a week or a month, where neither its sensor (an energy meter) nor the Energy dashboard (a device whose power is its sensor) says it.",
+              "type": "entity (sensor)"
             },
             {
               "key": "name",

@@ -3,6 +3,7 @@ import type { EntityView, HaFormSchemaItem, HomeAssistant } from '@fluvy/core';
 import { describe, expect, it } from 'vitest';
 import { flowStage } from '../energy-family.js';
 import { allocate } from '../energy-model/allocate.js';
+import { clearPeriodCache } from '../energy-model/period.js';
 import { shortName } from '../energy/power.js';
 import { normaliseConfig } from '../shared/config.js';
 import { writesZero } from '../shared/units.js';
@@ -721,6 +722,24 @@ describe('the sources editor', () => {
     ]);
   });
 
+  it('offers a consumer its own meter over a period, or where it names one (#330)', () => {
+    const consumers = lists.find((list) => list.key === 'consumers');
+    const fields = (item: Record<string, unknown>, card: Record<string, unknown>): string[] =>
+      names(consumers?.schemaOf?.(item, card) ?? []);
+    expect(fields({ entity: 'sensor.car' }, {})).toEqual(['entity', 'name', 'icon', 'color']);
+    expect(fields({ entity: 'sensor.car' }, { period: 'live' })).not.toContain('energy');
+    expect(fields({ entity: 'sensor.car' }, { period: 'week' })).toEqual([
+      'entity',
+      'energy',
+      'name',
+      'icon',
+      'color',
+    ]);
+    expect(fields({ entity: 'sensor.car', energy: 'sensor.car_energy' }, {})).toContain('energy');
+    const label = consumers?.computeLabel?.({ name: 'energy' } as HaFormSchemaItem, (k) => k);
+    expect(label).toBe('Energy');
+  });
+
   it('asks a source that flows both ways how it says its way (#277)', () => {
     for (const type of ['grid', 'battery', 'vehicle']) expect(shown({ type })).toContain('way');
     for (const type of ['solar', 'generator']) expect(shown({ type })).not.toContain('way');
@@ -1096,5 +1115,218 @@ describe('the house’s own name and icon, and the ways’ words (#277)', () => 
       expect.stringMatching(/^Other devices 28 %/),
     ]);
     card.remove();
+  });
+});
+
+describe('consumers over a period (#330)', () => {
+  if (!customElements.get('fluvy-energy-flow-card'))
+    customElements.define('fluvy-energy-flow-card', FluvyEnergyFlowCard);
+  const sensor = (id: string, state: string, unit: 'W' | 'kWh') => ({
+    entity_id: id,
+    state,
+    attributes: {
+      unit_of_measurement: unit,
+      device_class: unit === 'W' ? 'power' : 'energy',
+      friendly_name: id.replace(/^sensor\./, '').replace(/_/g, ' '),
+    },
+    last_changed: '',
+    last_updated: '',
+  });
+  /** A day's statistics (kWh): 6 in from the grid, 1 out, 10 from the sun (15 used), and the devices' meters. */
+  const DAY: Record<string, number> = {
+    'sensor.grid_in': 6,
+    'sensor.grid_out': 1,
+    'sensor.solar': 10,
+    'sensor.zappi_energy': 5.4,
+    'sensor.pump_energy': 3,
+    'sensor.dryer_energy': 0.6,
+  };
+  const START = Date.parse('2026-09-17T00:00:00Z');
+  const rowsFor = (table: Record<string, number>, ids: readonly string[]) =>
+    Object.fromEntries(
+      ids.flatMap((id) =>
+        table[id] === undefined ? [] : [[id, [{ start: START, change: table[id] }]]],
+      ),
+    );
+  const prefs = {
+    energy_sources: [
+      { type: 'grid', stat_energy_from: 'sensor.grid_in', stat_energy_to: 'sensor.grid_out' },
+      { type: 'solar', stat_energy_from: 'sensor.solar' },
+    ],
+    device_consumption: [
+      { stat_consumption: 'sensor.zappi_energy', stat_rate: 'sensor.zappi_power' },
+      { stat_consumption: 'sensor.pump_energy', stat_rate: 'sensor.pump_power' },
+    ],
+  };
+  /** A picker's collection over the day, its statistics those `stats` holds. */
+  const pickerOf = (stats: Record<string, number>) => {
+    const start = new Date(START);
+    const end = new Date(START + 86_400_000 - 1);
+    const state = { start, end, prefs, stats: rowsFor(stats, Object.keys(stats)) };
+    return {
+      start,
+      end,
+      state,
+      subscribe(subscriber: (data: unknown) => void) {
+        subscriber(state);
+        return () => undefined;
+      },
+    };
+  };
+  /** The issue's wallbox among a house's consumers, drawn as `config` asks, a picker's statistics `followed`. */
+  const draw = async (
+    config: Record<string, unknown>,
+    followed?: Record<string, number>,
+  ): Promise<{ card: FluvyEnergyFlowCard; asked: Record<string, unknown>[] }> => {
+    clearPeriodCache();
+    const asked: Record<string, unknown>[] = [];
+    const card = document.createElement('fluvy-energy-flow-card') as FluvyEnergyFlowCard;
+    card.setConfig({
+      type: 'custom:fluvy-energy-flow-card',
+      _now: '2026-09-17T20:00:00Z',
+      ...config,
+    });
+    card.hass = {
+      language: 'en',
+      locale: { language: 'en', number_format: 'language', time_format: '24' },
+      config: {},
+      themes: { darkMode: false },
+      states: Object.fromEntries(
+        [
+          sensor('sensor.zappi_energy', '2574', 'kWh'),
+          sensor('sensor.zappi_power', '7200', 'W'),
+          sensor('sensor.pump_power', '900', 'W'),
+          sensor('sensor.dryer_power', '0', 'W'),
+          sensor('sensor.dryer_energy', '310', 'kWh'),
+          sensor('sensor.kettle_power', '0', 'W'),
+          sensor('sensor.house_power', '9000', 'W'),
+        ].map((s) => [s.entity_id, s]),
+      ),
+      entities: {},
+      devices: {},
+      areas: {},
+      connection: followed ? { _energy_today: pickerOf(followed) } : {},
+      localize: (key: string) => key,
+      callWS: async (message: Record<string, unknown>) => {
+        asked.push(message);
+        if (message['type'] === 'energy/get_prefs') return prefs;
+        return rowsFor(DAY, (message['statistic_ids'] as string[] | undefined) ?? []);
+      },
+    } as unknown as HomeAssistant;
+    document.body.append(card);
+    for (let i = 0; i < 4; i++) {
+      await card.updateComplete;
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    return { card, asked };
+  };
+  /** The consumers' rows as they read: a name, a share, a figure. */
+  const rowsOf = (card: FluvyEnergyFlowCard): string[] =>
+    [...card.shadowRoot!.querySelectorAll('.ef-rows .fv-row')].map((row) => {
+      const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+      const parts: string[] = [];
+      for (let node = walker.nextNode(); node; node = walker.nextNode())
+        if (node.textContent?.trim()) parts.push(node.textContent.trim());
+      return parts.join(' ');
+    });
+  const consumers = [
+    { entity: 'sensor.zappi_energy', name: 'Wallbox' },
+    { entity: 'sensor.pump_power', name: 'Heat pump' },
+    { entity: 'sensor.dryer_power', name: 'Dryer', energy: 'sensor.dryer_energy' },
+  ];
+
+  it('reads each consumer’s meter over the day, the rest of the house what they leave of what it used', async () => {
+    const { card, asked } = await draw({ period: 'day', consumers });
+    expect(rowsOf(card)).toEqual([
+      'Wallbox 36 % of the house 5.4 kWh',
+      'Heat pump 20 % of the house 3.0 kWh',
+      'Dryer 4 % of the house 0.6 kWh',
+      'Rest of the house 40 % of the house 6.0 kWh',
+    ]);
+    // each consumer's meter asked with the sources': its sensor, its dashboard device's, its own
+    const ids = asked.find((m) => m['type'] === 'recorder/statistics_during_period')?.[
+      'statistic_ids'
+    ];
+    expect(ids).toEqual(
+      expect.arrayContaining(['sensor.zappi_energy', 'sensor.pump_energy', 'sensor.dryer_energy']),
+    );
+    card.remove();
+  });
+
+  it('a consumer with no meter to read says "—" in its place, and no rest is said that cannot be known', async () => {
+    const { card } = await draw({
+      period: 'day',
+      consumers: [...consumers, { entity: 'sensor.kettle_power', name: 'Kettle' }],
+    });
+    expect(rowsOf(card)).toEqual([
+      'Wallbox 36 % of the house 5.4 kWh',
+      'Heat pump 20 % of the house 3.0 kWh',
+      'Dryer 4 % of the house 0.6 kWh',
+      'Kettle —',
+    ]);
+    card.remove();
+  });
+
+  it('over a followed picker, asks only for the meters its statistics lack, over its range', async () => {
+    const { card, asked } = await draw(
+      { period: 'day', collection_key: 'energy_today', consumers },
+      {
+        'sensor.grid_in': 6,
+        'sensor.grid_out': 1,
+        'sensor.solar': 10,
+        'sensor.zappi_energy': 5.4,
+        'sensor.pump_energy': 3,
+      },
+    );
+    expect(rowsOf(card)).toEqual([
+      'Wallbox 36 % of the house 5.4 kWh',
+      'Heat pump 20 % of the house 3.0 kWh',
+      'Dryer 4 % of the house 0.6 kWh',
+      'Rest of the house 40 % of the house 6.0 kWh',
+    ]);
+    const stats = asked.filter((m) => m['type'] === 'recorder/statistics_during_period');
+    expect(stats.map((m) => m['statistic_ids'])).toEqual([['sensor.dryer_energy']]);
+    card.remove();
+  });
+
+  it('live, an energy meter among the consumers reads the power its Energy dashboard device draws', async () => {
+    const { card } = await draw({
+      sources: [{ type: 'grid', power: 'sensor.house_power' }],
+      consumers: consumers.slice(0, 2),
+    });
+    expect(rowsOf(card)).toEqual([
+      'Wallbox 80 % of the house 7.2 kW',
+      'Heat pump 10 % of the house 0.9 kW',
+      'Rest of the house 10 % of the house 0.9 kW',
+    ]);
+    card.remove();
+  });
+
+  it('a live card of power sensors asks nothing of the Energy dashboard, as before', async () => {
+    const { card, asked } = await draw({
+      sources: [{ type: 'grid', power: 'sensor.house_power' }],
+      consumers: [{ entity: 'sensor.pump_power', name: 'Heat pump' }],
+    });
+    expect(asked).toEqual([]);
+    card.remove();
+  });
+
+  it('over a period, the rest of the house is said from 50 Wh, a moment’s threshold', () => {
+    const card = document.createElement('fluvy-energy-flow-card') as unknown as {
+      consumers(house: number | null, period: 'day' | null): readonly { key: string }[];
+      consumerList(): unknown[];
+      periodValue(): number;
+      liveValue(): number;
+      entity(): EntityView;
+      nameFor(): string;
+    };
+    card.consumerList = () => [{ entity: 'sensor.a', name: 'A' }];
+    card.entity = () => ({ name: 'A' }) as EntityView;
+    card.nameFor = () => 'A';
+    card.periodValue = () => 14_960;
+    card.liveValue = () => 14_960;
+    expect(card.consumers(15_000, 'day').map((c) => c.key)).toEqual(['consumer-0']);
+    expect(card.consumers(15_010, 'day').map((c) => c.key)).toEqual(['consumer-0', 'rest']);
+    expect(card.consumers(15_000, null).map((c) => c.key)).toEqual(['consumer-0', 'rest']);
   });
 });

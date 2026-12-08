@@ -163,7 +163,9 @@ show_compare: true              # Compare: the period before beside the span, on
 - **Energy flow** — where the energy comes from and where it goes. Variants `rows` (sources left, the house right),
   `cross` (the sun above, the grid left, the house right, the battery below, with the flows between sources) and
   `list`; styles `stream` (lanes with pulses of light), `legs` (thin dashed lanes) and `rail` (one quiet track);
-  `motion: full | calm | off`; `consumers` (where it goes: the house's biggest loads, and the rest of the house);
+  `motion: full | calm | off`; `consumers` (where it goes: the house's biggest loads, and the rest of the house; over
+  a period each reads its meter: its own `energy`, its sensor where that is an energy meter, else the Energy
+  dashboard's device whose power its sensor is; live, an energy meter reads its device's power);
   the badge says how much of the house runs on sun (`badge: solar`), its self-sufficiency (`self_powered`), or the
   grid's way (`grid`). In a narrow column the words give way before the diagram does: a source says its way on the
   line under its figure, or by its lane's arrowhead beside it; a long name ("Wechselrichter Süddach", "逆变器 E2 南

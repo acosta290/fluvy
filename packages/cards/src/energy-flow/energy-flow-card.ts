@@ -28,7 +28,7 @@ import {
 import { fetchPrefs } from '../energy-model/house.js';
 import { downLine } from '../energy-model/outage.js';
 import {
-  allocatePeriod,
+  allocateFollowed,
   fetchPeriod,
   PERIODS,
   type Period,
@@ -36,8 +36,11 @@ import {
 } from '../energy-model/period.js';
 import { rangeWords } from '../energy-model/range-words.js';
 import {
+  meterOf,
+  powerOf,
   readPrefs,
   type EnergyPrefs,
+  type PrefDevice,
   type PrefSource,
   type SourceKind,
 } from '../energy-model/prefs.js';
@@ -60,6 +63,7 @@ import { isStale, liveWords, newestReport, staleShorter } from '../energy/freshn
 import { HeadFit } from '../energy/head.js';
 import { legendStats } from '../energy/legend.js';
 import {
+  family,
   scaled,
   scaleOf,
   shortName,
@@ -131,6 +135,11 @@ export interface EnergyFlowReadout extends NumberKeys {
 
 export interface EnergyFlowConsumer {
   entity: string;
+  /**
+   * Its energy meter over a period (#330), where neither its sensor (an energy meter) nor the Energy dashboard (a
+   * device whose power is its sensor) says it.
+   */
+  energy?: string;
   name?: EntityName;
   icon?: string;
   color?: string;
@@ -147,7 +156,10 @@ export interface EnergyFlowCardConfig extends FluvyCardConfig, NumberKeys {
   home_name?: string;
   /** Its icon, in place of the house's. */
   home_icon?: string;
-  /** Where it goes: the house's biggest consumers, and the rest of the house. */
+  /**
+   * Where it goes: the house's biggest consumers, and the rest of the house. Live, each reads its power (an energy
+   * meter, its Energy dashboard device's); over a period, its meter (`energy`, its sensor or its device's, #330).
+   */
   consumers?: ReadonlyArray<string | EnergyFlowConsumer>;
   /** `rows` (sources left, house right), `cross` (Home Assistant's arrangement) or `list`; narrow cards list. */
   variant?: FlowVariant;
@@ -179,6 +191,9 @@ const DEFAULT_PEAK = 6000;
 const CONSUMERS_WIDE = 560;
 /** Over a period, a way under 50 Wh rests: its lane and its figure dim, the figure still its total. */
 const PERIOD_THRESHOLD = 50;
+/** What a flow rests below, live or over a period: a consumer's lane, the rest of the house said at all. */
+const restsBelow = (period: Period | null): number =>
+  period ? PERIOD_THRESHOLD : DEFAULT_THRESHOLD;
 /**
  * A reading as wide as a house's usually is (W, or Wh over a period): one whole figure in kW or kWh, 8.9, four in W or
  * Wh, at the card's decimals. The rows are laid out for it, so the day's figures never swing the card to its list.
@@ -227,7 +242,8 @@ interface Consumer {
   readonly label: string;
   readonly glyph: string;
   readonly accent: string | undefined;
-  readonly watts: number | null;
+  /** Its power (W), or its energy over the period (Wh). */
+  readonly value: number | null;
   readonly entity: string | undefined;
 }
 
@@ -346,6 +362,8 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
   private readonly follower = new CollectionFollower(this);
   private ticker: number | undefined;
   private prefs: EnergyPrefs | null | undefined;
+  /** The Energy dashboard's devices: a consumer's meter, or its power, where its own sensor does not say it. */
+  private prefDevices: readonly PrefDevice[] = [];
   private prefsAsked = false;
   private chosen: Period | undefined;
   private periodData: PeriodEnergy | null | undefined;
@@ -391,9 +409,24 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
     return [
       ...this.sourceList().flatMap(sourceIds),
       this.config?.home,
-      ...this.consumerList().map((c) => c.entity),
+      ...this.consumerList().flatMap((c) => [c.entity, this.livePower(c)]),
       ...this.readouts().map((r) => r.entity),
     ].filter((id): id is string => !!id);
+  }
+
+  /** Whether a sensor is an energy meter (kWh), not a power sensor. */
+  private metered(id: string): boolean {
+    return family(this.entity(id)) === 'energy';
+  }
+
+  /** What a consumer reads live: its sensor, else, an energy meter, the power the Energy dashboard gives its device. */
+  private livePower(c: EnergyFlowConsumer): string | undefined {
+    return powerOf(this.prefDevices, c.entity, this.metered(c.entity));
+  }
+
+  /** What a consumer reads over a period (#330): its `energy`, else its sensor's meter or its device's. */
+  private meterFor(c: EnergyFlowConsumer): string | undefined {
+    return meterOf(this.prefDevices, c.entity, this.metered(c.entity), c.energy);
   }
 
   /* ---------- lifecycle ---------- */
@@ -442,35 +475,54 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
     );
   }
 
-  /** The Energy dashboard's preferences: read when a card has no sources of its own or shows a period. */
+  /**
+   * The Energy dashboard's preferences: read when a card has no sources of its own, shows a period, or reads an energy
+   * meter among its consumers live (its power is its dashboard device's).
+   */
   private askPrefs(): void {
     if (this.prefsAsked || !this.hass) return;
-    if ((this.config?.sources ?? []).length && !this.periodOf()) return;
+    if (
+      (this.config?.sources ?? []).length &&
+      !this.periodOf() &&
+      !this.consumerList().some((c) => this.metered(c.entity))
+    )
+      return;
     this.prefsAsked = true;
     void fetchPrefs(this.hass).then((prefs) => {
       this.prefs = prefs;
+      this.prefDevices = readPrefs(prefs).devices;
       this.requestUpdate();
     });
   }
 
   private askPeriod(): void {
     const period = this.periodOf();
-    if (!period || !this.hass || this.prefs === undefined) return;
+    const hass = this.hass;
+    if (!period || !hass || this.prefs === undefined) return;
     const house = readPrefs(this.prefs);
-    // a picker on the view: its figures, allocated once per answer, and nothing asked of our own
-    if (this.follower.range()) {
+    // the consumers' meters, totalled beside the sources' (#330)
+    const extra = [...new Set(this.consumerList().flatMap((c) => this.meterFor(c) ?? []))];
+    // a picker on the view: its figures, allocated once per answer, and the meters it did not ask for over its range
+    const range = this.follower.range();
+    if (range) {
       const data = this.follower.data();
-      if (data && data !== this.followed) {
-        this.followed = data;
-        this.periodData = allocatePeriod(data.stats, house.sources);
-      }
+      const key = extra.join(',');
+      if (!data || (data === this.followed && key === this.periodKey)) return;
+      this.followed = data;
+      this.periodKey = key;
+      void allocateFollowed(hass, data.stats, house.sources, extra, range).then((allocated) => {
+        if (this.followed !== data) return;
+        this.periodData = allocated;
+        this.requestUpdate();
+      });
       return;
     }
     const now = new Date(this.now());
-    const key = `${period}|${Math.floor(now.getTime() / 300_000)}|${this.prefs ? 'p' : ''}`;
+    const key = `${period}|${Math.floor(now.getTime() / 300_000)}|${this.prefs ? 'p' : ''}|${extra.join(',')}`;
     if (key === this.periodKey) return;
     this.periodKey = key;
-    void fetchPeriod(this.hass, house.sources, period, now).then((data) => {
+    void fetchPeriod(hass, house.sources, period, now, extra).then((data) => {
+      if (this.periodKey !== key) return; // a newer question is on its way
       this.periodData = data;
       this.requestUpdate();
     });
@@ -581,11 +633,11 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
         ? watts(this.entity(homeId))
         : (allocation?.usedTotal ?? null);
 
-    const consumers = period ? [] : this.consumers(houseValue);
+    const consumers = this.consumers(houseValue, period);
     const figures = [
       ...shown.flatMap((n) => [n.reading.in, n.reading.out]),
       houseValue,
-      ...consumers.map((c) => c.watts),
+      ...consumers.map((c) => c.value),
     ];
     const scale = scaleOf(figures, base, this.config);
     const fig = (v: number | null): { value: string; unit: string } =>
@@ -619,7 +671,7 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
     };
     const consumerWords = consumers.map((c): Words => ({
       label: c.label,
-      ...fig(c.watts),
+      ...fig(c.value),
       way: '',
       dim: stale,
     }));
@@ -722,7 +774,11 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
     };
   }
 
-  private consumers(house: number | null): Consumer[] {
+  /**
+   * Where it goes: each consumer's power, or over a period its meter's total (#330), and the rest of the house; one
+   * that cannot be read says "—" in its place.
+   */
+  private consumers(house: number | null, period: Period | null): Consumer[] {
     const list = this.consumerList();
     if (!list.length) return [];
     const out: Consumer[] = list.map((c, i) => {
@@ -732,26 +788,39 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
         label: c.name == null ? shortName(view) : this.nameFor(view, c.name),
         glyph: c.icon ?? 'plug',
         accent: c.color !== undefined && c.color !== '' ? this.accents.item(c.color) : undefined,
-        watts: watts(view),
+        value: period ? this.periodValue(c) : this.liveValue(c),
         entity: c.entity,
       };
     });
-    // the rest of the house: what its meter says the named ones do not account for
+    // the rest of the house: what its meter (or the period's total) says the named ones do not account for
     const named = out.reduce<number | null>(
-      (sum, c) => (sum === null || c.watts === null ? null : sum + c.watts),
+      (sum, c) => (sum === null || c.value === null ? null : sum + c.value),
       0,
     );
     // a node of the person's own (a heat pump's parts) has the rest of its devices, not of a house (#277)
-    if (house !== null && named !== null && house - named >= DEFAULT_THRESHOLD)
+    if (house !== null && named !== null && house - named >= restsBelow(period))
       out.push({
         key: 'rest',
         label: this.homeName() ? sankey(this.hass, 'other_devices') : s(this.hass, 'rest_of_house'),
         glyph: 'plug',
         accent: undefined,
-        watts: house - named,
+        value: house - named,
         entity: undefined,
       });
     return out;
+  }
+
+  /** A consumer's power now (W). */
+  private liveValue(c: EnergyFlowConsumer): number | null {
+    const id = this.livePower(c);
+    return id ? watts(this.entity(id)) : null;
+  }
+
+  /** A consumer's energy over the period (Wh): its meter's total, once the period's statistics are read. */
+  private periodValue(c: EnergyFlowConsumer): number | null {
+    const id = this.meterFor(c);
+    const kwh = id === undefined ? undefined : this.periodData?.byStat.get(id);
+    return kwh === undefined ? null : kwh * 1000;
   }
 
   /** The newest reading of every source: "live" is only said when it is true. */
@@ -1220,9 +1289,9 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
           const c = scene.consumers[i] as Consumer;
           const state: LaneState = {
             way: 'in',
-            rest: scene.stale || (c.watts ?? 0) < DEFAULT_THRESHOLD,
+            rest: scene.stale || (c.value ?? 0) < restsBelow(scene.period),
             hidden: false,
-            watts: c.watts ?? 0,
+            watts: c.value ?? 0,
             ink: c.accent ? { tone: 'accent', accent: c.accent } : { tone: 'home' },
           };
           return this.lane(path, state, {
@@ -1553,8 +1622,8 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
     const rows = scene.consumers.map((c, i) => {
       const words = scene.consumerWords[i] as Words;
       const value = words.value === '—' ? '—' : `${words.value} ${words.unit}`;
-      if (!house || c.watts === null) return { c, value, share: 0, segment: null };
-      const share = c.watts / house;
+      if (!house || c.value === null) return { c, value, share: 0, segment: null };
+      const share = c.value / house;
       const percent = Math.round(Math.min(1, share) * 100);
       const short = devices(this.hass, 'share', { percent });
       // "64 % of the house", where the node is the house
@@ -1672,9 +1741,9 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
           path,
           {
             way: 'in',
-            rest: (c.watts ?? 0) < DEFAULT_THRESHOLD,
+            rest: (c.value ?? 0) < DEFAULT_THRESHOLD,
             hidden: false,
-            watts: c.watts ?? 0,
+            watts: c.value ?? 0,
             ink: c.accent ? { tone: 'accent', accent: c.accent } : { tone: 'home' },
           },
           true,

@@ -856,7 +856,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'distribution.entities[]': 'The parts of the whole, a row and a share of the bar each.',
   'energy.legend[]': 'The rows of figures under the chart.',
   'energy-devices.rows[]': 'The devices whose power the card shows, a row each.',
-  'energy-flow.consumers[]': 'Where the house’s power goes: devices drawn under the house.',
+  'energy-flow.consumers[]':
+    'Where the house’s power goes, or a period’s energy: devices drawn under the house.',
   'energy-sankey.devices[]': 'The devices drawn by name; left out, the Energy dashboard’s.',
   'energy-usage.meters[]': 'The water or gas meters charted; left out, the Energy dashboard’s.',
   'hello.quick_actions[]':
@@ -916,6 +917,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'compass.stats[]': 'Up to three sensors read out under the compass, in this order.',
 
   // ---- a field of a list's items, on every card that has it ----
+  'energy-flow.consumers[].energy':
+    'Its energy meter over a day, a week or a month, where neither its sensor (an energy meter) nor the Energy dashboard (a device whose power is its sensor) says it.',
   'vacuum.presets[].name': 'The preset’s name, on its chip and on the map.',
   'vacuum.presets[].icon': 'An icon before its name.',
   'vacuum.presets[].color':

@@ -37,6 +37,7 @@ import {
   entitiesField,
   entityField,
   fieldRow,
+  formLabels,
   headSection,
   iconField,
   nameField,
@@ -142,6 +143,19 @@ function sourceSchema(item: Readonly<Record<string, unknown>>): readonly HaFormS
   return form;
 }
 
+/** A consumer's fields: its sensor, its meter over a period (#330), its name, icon and colour. */
+const CONSUMER_FIELDS: HaFormSchemaItem[] = [
+  entityField(['sensor']),
+  entityField(['sensor'], 'energy', false),
+  nameIconFields(),
+  accentField('color', { item: 'own' }),
+];
+/** A live diagram's consumer: its meter reads nothing there. */
+const LIVE_CONSUMER = pickFields(
+  CONSUMER_FIELDS,
+  byName((name) => name !== 'energy'),
+);
+
 /** A diagram of many sensors has no entity of its own: its head's icon, tone and colour, and its actions on the head. */
 export const base: readonly BaseKey[] = [
   'icon',
@@ -213,8 +227,12 @@ export const lists: readonly RowsListSpec[] = [
     key: 'consumers',
     title: 'energy-flow.editor_consumers',
     domains: ['sensor'],
-    keys: ['entity', 'name', 'icon', 'color'],
-    schema: [entityField(['sensor']), nameIconFields(), accentField('color', { item: 'own' })],
+    keys: ['entity', 'energy', 'name', 'icon', 'color'],
+    schema: CONSUMER_FIELDS,
+    // its own meter acts over a period (#330): shown there, or where the consumer already names one
+    schemaOf: (item, card) =>
+      (card && periodic(card)) || item['energy'] ? CONSUMER_FIELDS : LIVE_CONSUMER,
+    computeLabel: formLabels({ energy: 'gauge.energy' }).computeLabel,
   },
   {
     key: 'readouts',

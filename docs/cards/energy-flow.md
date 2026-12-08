@@ -115,7 +115,7 @@ sources:
 | `period` | `live` | Shows the power now, or a period’s totals. `live` · `day` · `week` · `month`. |
 | `collection_key` | none | Makes the card follow an Energy date picker on the same dashboard. |
 | [`sources`](#sources) |  | The sources of energy, each with its sensors; left out, the Energy dashboard’s. A list: [its items](#sources). |
-| [`consumers`](#consumers) |  | Where the house’s power goes: devices drawn under the house. A list: [its items](#consumers). |
+| [`consumers`](#consumers) |  | Where the house’s power goes, or a period’s energy: devices drawn under the house. A list: [its items](#consumers). |
 | [`readouts`](#readouts) |  | The readouts under the card, in this order. A list: [its items](#readouts). |
 | **Head** |  |  |
 | `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
@@ -193,6 +193,7 @@ An item is an entity id, or a map with `entity` and any of these fields.
 | Field | What it does |
 | --- | --- |
 | `entity` | The entity the item shows. A `sensor`. |
+| `energy` | Its energy meter over a day, a week or a month, where neither its sensor (an energy meter) nor the Energy dashboard (a device whose power is its sensor) says it. A `sensor`. |
 | `name` | The item’s own name, in place of the one the card would give it. |
 | `icon` | The item’s own icon, in place of the one the card would give it. |
 | `color` | The item’s colour, in place of the one the card gives it. |

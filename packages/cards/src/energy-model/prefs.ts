@@ -213,3 +213,29 @@ export function readPrefs(prefs: EnergyPrefs | null | undefined): HouseEnergy {
 /** Every entity a measure reads. */
 export const measureIds = (m: PowerMeasure | null | undefined): string[] =>
   m ? [...(m.power ?? []), m.import, m.export].filter(nonEmpty) : [];
+
+/**
+ * The statistic an item's energy over a period is read from (#330, #324): its own meter (`own`), else its sensor where
+ * that is an energy meter (`metered`, or one of the Energy dashboard's devices), else the meter of the dashboard's
+ * device whose power that sensor is. None: the item reads "—".
+ */
+export function meterOf(
+  devices: readonly PrefDevice[],
+  entity: string,
+  metered: boolean,
+  own?: string,
+): string | undefined {
+  if (own) return own;
+  if (metered || devices.some((d) => d.stat === entity)) return entity;
+  return devices.find((d) => d.power === entity)?.stat;
+}
+
+/** The other way round, what an item draws now: its sensor, else, an energy meter, its dashboard device's power. */
+export function powerOf(
+  devices: readonly PrefDevice[],
+  entity: string,
+  metered: boolean,
+): string | undefined {
+  const device = devices.find((d) => d.stat === entity);
+  return metered || device ? device?.power : entity;
+}
