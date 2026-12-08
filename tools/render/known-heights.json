@@ -241,6 +241,20 @@
       "reason": "a water meter among the energy rows is a plain 60 row (its kind is live): a bar row is declared"
     },
     {
+      "frame": "energy-periods/The Energy dashboard’s devices, now",
+      "tag": "fluvy-energy-devices-card",
+      "declared": 404,
+      "drawn": 632,
+      "reason": "the Energy dashboard's devices (live): four are declared"
+    },
+    {
+      "frame": "energy-periods/The Energy dashboard’s devices, this month",
+      "tag": "fluvy-energy-devices-card",
+      "declared": 464,
+      "drawn": 844,
+      "reason": "the Energy dashboard's devices (live) under their chips: four are declared"
+    },
+    {
       "frame": "expander/A Template card in its column",
       "tag": "fluvy-expander-card",
       "declared": 84,
