@@ -33,6 +33,10 @@ const STATES = [
   state('media_player.kids_tv', 'on', { device_class: 'tv', app_name: 'YouTube' }),
   state('media_player.guest_tv', 'on', { device_class: 'tv' }),
   state('media_player.speaker', 'idle'),
+  state('media_player.lounge_tv', 'idle', {
+    device_class: 'tv',
+    app_name: 'com.google.android.apps.tv.launcherx',
+  }),
   state('media_player.bedroom_tv', 'standby', { device_class: 'tv', source: 'HDMI 1' }),
   state('media_player.kitchen', 'playing', {
     media_title: 'Midnight Coda',
@@ -142,6 +146,38 @@ describe('a player that is on and plays nothing (#101)', () => {
     );
     expect(lines(await draw({ entity: 'media_player.bedroom_tv' }))[0]).toMatch(
       /^Standby · last played /,
+    );
+  });
+});
+
+/*
+ * #320: the mini's circle is lit while its player is on, as its line says it, a television idle at its home screen
+ * too; a speaker idle, a television in standby and a player out of reach are not.
+ */
+describe('the mini row’s circle (#320)', () => {
+  const circle = async (entity: string): Promise<string> =>
+    [
+      ...((await draw({ entity, variant: 'mini' })).shadowRoot!.querySelector(
+        '.md-mini__row .fv-ico',
+      )?.classList ?? []),
+    ]
+      .filter((name) => name.startsWith('fv-ico--'))
+      .join(' ');
+
+  it('is lit while the player is on, playing or not; quiet at rest', async () => {
+    expect(await circle('media_player.den_tv')).toBe('fv-ico--media');
+    expect(await circle('media_player.lounge_tv')).toBe('fv-ico--media');
+    expect(await circle('media_player.speaker')).toBe('fv-ico--neutral');
+    expect(await circle('media_player.bedroom_tv')).toBe('fv-ico--neutral');
+    expect(await circle('media_player.garden')).toBe('fv-ico--off');
+  });
+
+  it('says what a television idle at its home screen shows, where a speaker idle says when it last played', async () => {
+    expect(lines(await draw({ entity: 'media_player.lounge_tv', variant: 'mini' }))).toEqual([
+      'Idle · com.google.android.apps.tv.launcherx',
+    ]);
+    expect(lines(await draw({ entity: 'media_player.speaker', variant: 'mini' }))[0]).toMatch(
+      /^Idle · last played /,
     );
   });
 });

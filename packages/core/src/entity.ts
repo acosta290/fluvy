@@ -215,6 +215,14 @@ export function isActiveState(domain: string, state: string): boolean {
 /** A player that is switched off (a television in standby counts): a toggle wakes it; it has no volume to set. */
 export const playerOff = (state: string): boolean => state === 'off' || state === 'standby';
 
+/**
+ * A player that is on (#320), in the state it shows (`state`: the expected one while a change is in flight): read, and
+ * neither switched off nor idle; a television idle is on all the same (an Android TV at its home screen says idle).
+ * Whether it has a session (plays, or is paused) is the player's own question.
+ */
+export const playerOn = (view: EntityView, state = view.state): boolean =>
+  view.status === 'ok' && !playerOff(state) && (state !== 'idle' || view.deviceClass === 'tv');
+
 /** Whether the entity reads as "on/active" for the purposes of a filled tone. */
 export function isActive(view: EntityView): boolean {
   if (view.status !== 'ok') return false;

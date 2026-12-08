@@ -5,6 +5,7 @@ import {
   isUsable,
   numberAttr,
   playerOff,
+  playerOn,
   relativeTime,
   sliderStill,
   sliderStyleOf,
@@ -454,14 +455,14 @@ export class FluvyMediaCard extends Card<MediaCardConfig> {
   }
 
   /**
-   * The line of a player that plays nothing. One at rest (idle, in standby, off) says when it last played; one that is
-   * on says what it shows, its input or its app ("On · HDMI 1": a television watched, #101), else its state alone —
-   * never what its title says already (`said`: a television's app).
+   * The line of a player that plays nothing. One at rest (a speaker idle, in standby, off) says when it last played; one
+   * that is on (`playerOn`, a television idle at its home screen too) says what it shows, its input or its app ("On ·
+   * HDMI 1": a television watched, #101), else its state alone — never what its title says already (`said`: a
+   * television's app).
    */
   private idleLine(view: EntityView, said = ''): string {
     const text = stateText(this.hass, view);
-    const resting = playerOff(view.state) || view.state === 'idle';
-    if (!resting) {
+    if (playerOn(view)) {
       const shows = [textAttr(view, 'source'), textAttr(view, 'app_name')].find(
         (shown) => shown && shown !== said,
       );
@@ -1146,7 +1147,11 @@ export class FluvyMediaCard extends Card<MediaCardConfig> {
               ? ico('ban', 'off')
               : picture
                 ? this.art(44, picture, `md-art--s ${own ? 'fv-art--idle' : ''}`)
-                : ico(iconOf(view, this.config?.icon), active ? 'media' : 'neutral')
+                : // lit while the player is on, a television at its home screen too, as its line says (#320)
+                  ico(
+                    iconOf(view, this.config?.icon),
+                    playerOn(view, this.stateOf(view)) ? 'media' : 'neutral',
+                  )
         }
         <div class="fv-row__text">
           <span class="fv-row__title" data-name

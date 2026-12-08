@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { domainOf, isActive, isEntityId, resolveEntity } from '../entity.js';
+import { canBeOn, domainOf, isActive, isEntityId, playerOn, resolveEntity } from '../entity.js';
 import type { HomeAssistant } from '../ha/types.js';
 
 const hass = (
@@ -286,6 +286,46 @@ describe('isActive', () => {
     });
     for (const id of ['button.restart', 'input_button.doorbell', 'scene.evening', 'event.doorbell'])
       expect(isActive(resolveEntity(h, id)), id).toBe(false);
+  });
+});
+
+describe('canBeOn', () => {
+  it('is every domain but the measures and the moments, whose states never read as on', () => {
+    for (const domain of ['light', 'switch', 'climate', 'binary_sensor', 'media_player'])
+      expect(canBeOn(domain), domain).toBe(true);
+    for (const domain of ['sensor', 'number', 'weather', 'button', 'scene', 'event'])
+      expect(canBeOn(domain), domain).toBe(false);
+  });
+});
+
+describe('playerOn (#320)', () => {
+  const h = hass({
+    'media_player.tv': { state: 'on', attributes: { device_class: 'tv' } },
+    'media_player.android_tv': { state: 'idle', attributes: { device_class: 'tv' } },
+    'media_player.bedroom_tv': { state: 'standby', attributes: { device_class: 'tv' } },
+    'media_player.speaker': { state: 'idle' },
+    'media_player.kitchen': { state: 'paused' },
+    'media_player.den': { state: 'off' },
+    'media_player.garden': { state: 'unavailable' },
+    'media_player.attic': { state: 'unknown' },
+  });
+  const on = (id: string, state?: string) =>
+    playerOn(resolveEntity(h, `media_player.${id}`), state);
+
+  it('is a player read and neither off nor idle, a television idle at its home screen counting as on', () => {
+    expect(['tv', 'android_tv', 'kitchen'].map((id) => on(id))).toEqual([true, true, true]);
+    expect(['bedroom_tv', 'speaker', 'den', 'garden', 'attic'].map((id) => on(id))).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it('reads the state it is shown in while a change is in flight', () => {
+    expect(on('den', 'playing')).toBe(true);
+    expect(on('tv', 'off')).toBe(false);
   });
 });
 
