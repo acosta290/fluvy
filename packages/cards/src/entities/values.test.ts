@@ -236,6 +236,32 @@ describe('a row’s values (#302)', () => {
     expect(airing).toBeUndefined();
   });
 
+  it('show as soon as their condition holds, the entity they read followed while they are hidden', async () => {
+    const airing = {
+      entity: 'binary_sensor.airing',
+      icon: 'fluvy:wind',
+      state_display: 'icon',
+      show_when: { state: 'on' },
+    } as const;
+    const root = await draw({ rows: [{ entity: 'sensor.bedroom_temperature', values: [airing] }] });
+    // the row's own reading alone while the cellar needs no airing
+    expect(rowOf(root).values).toHaveLength(1);
+    const card = root.host as FluvyEntitiesCard;
+    card.hass = {
+      ...card.hass!,
+      states: { ...card.hass!.states, ...state('binary_sensor.airing', 'on') },
+    } as HomeAssistant;
+    await card.updateComplete;
+    expect(rowOf(root).values).toHaveLength(2);
+  });
+
+  it('say "—" for an entity their value names that the house does not hold', async () => {
+    const root = await draw({
+      rows: [{ entity: 'sensor.bedroom_temperature', values: [{ value: 'sensor.nowhere' }] }],
+    });
+    expect(shown(rowOf(root).values[1])).toBe('—');
+  });
+
   it('say a template’s answer with its unit, and words of the person’s own', async () => {
     const template = "{{ states('sensor.bedroom_co2') | int // 10 * 10 }}";
     const root = await draw(

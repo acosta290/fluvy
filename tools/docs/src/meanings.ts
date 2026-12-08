@@ -1167,7 +1167,7 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'entities.rows[].show_names':
     'Whether this row’s values stand under their names, whatever the card says.',
   'heading.entities[].state_display':
-    'How the badge says its entity: its icon and its words, its icon alone, or its words alone (Home Assistant’s `show_state: false` and `show_icon: false` read as these).',
+    'How the badge says its entity: its icon and its words, its icon alone, or its words alone (where it says nothing, Home Assistant’s `show_state: false` and `show_icon: false` read as these).',
   'heading.entities[].state_content':
     'What the badge’s words say: its state, when it last changed, or an attribute by its name; a list joins them.',
   'heading.entities[].color':

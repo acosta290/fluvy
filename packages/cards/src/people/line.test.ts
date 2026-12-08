@@ -29,19 +29,26 @@ const person = (id: string, value: string, since: string): Record<string, HassEn
   } as unknown as HassEntity,
 });
 
+/** A sensor's reading in its unit. */
+const reading = (id: string, value: string, unit: string): Record<string, HassEntity> => ({
+  [id]: {
+    entity_id: id,
+    state: value,
+    attributes: { friendly_name: id.split('.')[1], unit_of_measurement: unit },
+    last_changed: NOW,
+    last_updated: NOW,
+  } as unknown as HassEntity,
+});
+
 const house = (answers: Record<string, string> = {}): HomeAssistant =>
   ({
     states: {
       ...person('person.michael', 'home', '2026-09-17T15:21:00Z'),
       ...person('person.robin', 'not_home', '2026-09-17T17:30:00Z'),
       ...person('person.kim', 'home', '2026-09-17T19:30:00Z'),
-      'sensor.robin_drive': {
-        entity_id: 'sensor.robin_drive',
-        state: '18',
-        attributes: { friendly_name: 'Robin drive', unit_of_measurement: 'min' },
-        last_changed: NOW,
-        last_updated: NOW,
-      } as unknown as HassEntity,
+      ...reading('sensor.robin_drive', '18', 'min'),
+      ...reading('sensor.michael_phone', '64', '%'),
+      ...reading('sensor.michael_commute', '125', 'minutes'),
     },
     entities: {},
     devices: {},
@@ -176,6 +183,49 @@ describe('a person’s line (#303)', () => {
     );
     const subs = [...root.querySelectorAll('.fv-row__sub')].map((sub) => sub.textContent?.trim());
     expect(subs).toEqual(['For 4 h 26 min', '18 min home']);
+  });
+
+  it('shows as soon as its condition holds, the entity it reads followed while it is hidden', async () => {
+    const root = await draw({
+      people: [
+        {
+          entity: 'person.robin',
+          line: { entity: 'sensor.robin_drive', show_when: { above: 20 } },
+        },
+        'person.kim',
+      ],
+    });
+    expect(gridLines(root)[0]!.line).toBe('');
+    const card = root.host as FluvyPeopleCard;
+    card.hass = {
+      ...card.hass!,
+      states: { ...card.hass!.states, ...reading('sensor.robin_drive', '25', 'min') },
+    } as HomeAssistant;
+    await card.updateComplete;
+    expect(gridLines(root)[0]!.line).toBe('25 min');
+  });
+
+  it('in a row too narrow for it, leaves the line out for the detail it took the place of, no dot after the battery', async () => {
+    // half a section: the line has 36 after the battery, "125 minutes" is 66; the time (30) holds there
+    const root = await draw(
+      {
+        variant: 'rows',
+        people: [
+          {
+            entity: 'person.michael',
+            battery: 'sensor.michael_phone',
+            line: 'sensor.michael_commute',
+          },
+        ],
+      },
+      172,
+    );
+    const row = root.querySelector<HTMLElement>('.am-rows > .fv-row')!;
+    expect(row.querySelector('.fv-row__sub')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      '64 % · 15:21',
+    );
+    expect(row.querySelector('.am-line')).toBeNull();
+    expect(row.getAttribute('aria-label')).toBe('Michael · Home · 125 minutes');
   });
 
   it('is edited per person and for everyone', () => {

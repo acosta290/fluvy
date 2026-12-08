@@ -81,7 +81,7 @@ An item is an entity id, or a map with `entity` and any of these fields.
 | `entity` | The entity the item shows. |
 | `name` | The item’s own name, in place of the one the card would give it. |
 | `icon` | The item’s own icon, in place of the one the card would give it. |
-| `state_display` | How the badge says its entity: its icon and its words, its icon alone, or its words alone (Home Assistant’s `show_state: false` and `show_icon: false` read as these). `both` (Icon and words) · `icon` · `text` (Words). |
+| `state_display` | How the badge says its entity: its icon and its words, its icon alone, or its words alone (where it says nothing, Home Assistant’s `show_state: false` and `show_icon: false` read as these). `both` (Icon and words) · `icon` · `text` (Words). |
 | `state_content` | What the badge’s words say: its state, when it last changed, or an attribute by its name; a list joins them. `state` · `last_changed`, or your own. |
 | `color` | The badge’s icon colour while its entity is active, as Home Assistant’s heading draws it; `none` keeps it quiet. |
 | `show_when` | A condition under which the badge shows. |

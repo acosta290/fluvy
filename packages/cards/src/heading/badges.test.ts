@@ -3,7 +3,8 @@ import type { HassEntity, HomeAssistant } from '@fluvy/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { HeadFit } from '../energy/head.js';
 import { FluvyHeadingCard, type HeadingCardConfig } from './heading-card.js';
-import { lists } from './heading-editor.js';
+import { shownFields } from '../shared/fixtures/editor.js';
+import { getConfigForm, lists } from './heading-editor.js';
 
 if (!customElements.get('fluvy-heading-card'))
   customElements.define('fluvy-heading-card', FluvyHeadingCard);
@@ -144,6 +145,23 @@ describe('a heading’s badges (#314)', () => {
     ]);
   });
 
+  it('say themselves as `state_display` asks, the key their editor writes, over Home Assistant’s own', async () => {
+    const root = await draw({
+      title: 'Hall',
+      variant: 'badges',
+      entities: [
+        { entity: 'sensor.temperature', state_display: 'icon' },
+        { entity: 'sensor.humidity', state_display: 'text' },
+        { entity: 'light.living', state_display: 'both', show_state: false },
+      ],
+    });
+    expect(badgesOf(root).map(({ words, icon }) => [words, icon])).toEqual([
+      ['', true],
+      ['40 %', false],
+      ['On', true],
+    ]);
+  });
+
   it('give way: the last ones’ words first, then the last badges, then the title’s ellipsis', async () => {
     // the title is 88; with their words the badges are 76, 52 and 16 and their gaps
     const at = async (width: number, config: Record<string, unknown> = BADGES) =>
@@ -180,5 +198,18 @@ describe('a heading’s badges (#314)', () => {
     expect(badges!.when?.({ variant: 'badges' })).toBe(true);
     expect(badges!.when?.({ variant: 'bar' })).toBe(false);
     expect(badges!.when?.({ variant: 'badges', heading_style: 'label' })).toBe(false);
+    // back to the count with a badge's keys still on them: each its entity alone, never in the picker that cannot
+    // hold them
+    const bar = {
+      variant: 'bar',
+      entities: [{ entity: 'sensor.a', state_display: 'icon' }, 'sensor.b'],
+    };
+    expect(badges!.when?.(bar)).toBe(true);
+    expect(badges!.schemaOf!({}, bar).map((field) => field.name)).toEqual(['entity']);
+    expect(badges!.schemaOf!({}, { variant: 'badges' }).length).toBeGreaterThan(1);
+    const picker = shownFields(getConfigForm().schema).find((field) => field.name === 'entities')!;
+    expect(picker.when?.(bar)).toBe(false);
+    expect(picker.when?.({ variant: 'bar', entities: ['sensor.a', 'sensor.b'] })).toBe(true);
+    expect(badges!.when?.({ variant: 'bar', entities: ['sensor.a', 'sensor.b'] })).toBe(false);
   });
 });

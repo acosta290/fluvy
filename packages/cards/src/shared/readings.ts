@@ -88,9 +88,9 @@ export interface ReadingConfig {
 /** A heading's badge (#314): a reading, with the keys Home Assistant's own heading gives its entities. */
 export interface BadgeConfig extends ReadingConfig {
   readonly entity: string;
-  /** Its state's words beside its icon (the default), or its icon alone. */
+  /** Its state's words beside its icon (the default), or its icon alone, where `state_display` says nothing. */
   readonly show_state?: boolean;
-  /** Its icon before its words (the default), or its words alone. */
+  /** Its icon before its words (the default), or its words alone, where `state_display` says nothing. */
   readonly show_icon?: boolean;
   /** What its words say: its state (the default), `last_changed`, `last_updated`, `name`, an attribute, or several. */
   readonly state_content?: string | readonly string[];
@@ -213,8 +213,8 @@ function ownUnit(
 
 /**
  * A reading as it is now, from its entity (`entity`: the row's, the person's, where it names none) — none while its
- * condition does not hold. An entity it reads, and the one its condition reads, are followed: a change draws the card
- * again. `title` is what the reading stands beside (its row's name), which its sensor's name is said beyond. A badge's
+ * condition does not hold. An entity it reads, and the one its condition reads, are followed, shown or not: a change
+ * draws the card again. `title` is what the reading stands beside (its row's name), which its sensor's name is said beyond. A badge's
  * colour of its own shows while its entity is active, as Home Assistant's heading draws it.
  */
 function read(
@@ -227,19 +227,16 @@ function read(
   const { card, host, texts } = r;
   const { hass } = card;
   const id = spec.entity || entity;
+  // its entity, and the one its condition reads, are followed whether it shows or not: a change may show it
+  if (isEntityId(id)) host.follow(id);
   const when = spec.show_when;
   if (typeof when === 'object' && when !== null) {
     if (typeof when.entity === 'string' && when.entity) host.follow(when.entity);
     if (!holds(hass, id ?? '', when)) return undefined;
   }
   const said = spec.value === undefined || spec.value === null ? undefined : String(spec.value);
-  // what it is read from: its entity, or the entity its value names (an id the house holds, never words that look like one)
-  const from =
-    said === undefined || said === DURATION
-      ? id
-      : isEntityId(said) && hass?.states[said]
-        ? said
-        : undefined;
+  // what it is read from: its entity, or the entity its value names ("—" where the house holds none)
+  const from = said === undefined || said === DURATION ? id : isEntityId(said) ? said : undefined;
   const view = from ? host.entity(from) : undefined;
   if (from) host.follow(from);
   const digits = decimalsOf(spec.decimals);
@@ -734,7 +731,8 @@ export function badges(
       {
         ...spec,
         state_display:
-          spec.show_icon === false ? 'text' : spec.show_state === false ? 'icon' : 'both',
+          spec.state_display ??
+          (spec.show_icon === false ? 'text' : spec.show_state === false ? 'icon' : 'both'),
       },
       undefined,
       '',
@@ -813,9 +811,12 @@ export function badges(
 /** The cards whose lines say how long: each keeps a minute's clock of its own, so the span keeps up. */
 const ticking = new WeakSet<object>();
 
-/** A person's line as the People card draws it, and what a reader hears of it. */
+/**
+ * A person's line as the People card draws it — none in a row where no entry holds or its words are left out, so the
+ * row's own detail stands there — and what a reader hears of it.
+ */
 export interface PersonLine {
-  readonly drawn: TemplateResult | typeof nothing;
+  readonly drawn: TemplateResult | undefined;
   readonly said: string;
 }
 
@@ -860,7 +861,7 @@ export function personLine(
     if (line) break;
   }
   const cls = row ? 'am-line' : 'am-person__line';
-  if (!line?.text) return { drawn: row ? nothing : html`<span class=${cls}></span>`, said: '' };
+  if (!line?.text) return { drawn: row ? undefined : html`<span class=${cls}></span>`, said: '' };
   const measure = (text: string): number =>
     ruler.width(row ? 'fv-row__sub' : 'am-person__line', text);
   const whole = measure(line.text);
@@ -883,7 +884,7 @@ export function personLine(
               >${text}</span
             ></span
           >`
-        : nothing,
+        : undefined,
     said: line.text,
   };
 }

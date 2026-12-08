@@ -5470,7 +5470,9 @@ or unavailable move nothing (the control stays, disabled), and two cards of one 
   a page's title), 12 apart, on the heading's one line (24, 32): its height never changes. The glyph wears its
   entity's tone while active (`color`: another, `none`: none), else the quiet ink; a threshold colours glyph and words.
 - **What it says:** its state (`state_content`: or when it changed, or an attribute; a list joins them with a dot);
-  `show_state: false` is the glyph alone, `show_icon: false` the words alone; `show_when` shows it on a condition.
+  `state_display` says glyph and words (the default), the glyph alone or the words alone, and where it says nothing
+  Home Assistant's `show_state: false` is the glyph alone, `show_icon: false` the words alone; `show_when` shows it
+  on a condition.
 - **Each a button** to its entity's details, the finger's 44 round it.
 - **Giving way:** where they would not stand beside the whole title, the last ones' words go first, one by one (their
   glyphs stay, the words read aloud), then the last badges; only where not even one stands does the title end in its

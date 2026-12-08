@@ -464,7 +464,8 @@ export class FluvyPeopleCard extends Card<PeopleCardConfig> {
             ? DASH
             : person.word;
         const room = this.contentWidth - (keep ? 56 : 0) - 12 - ruler.width('fv-row__value', word);
-        // their line (#303) takes the detail's place while it says something, after the battery
+        // their line (#303) takes the detail's place while it says something after the battery; where its words are
+        // left out (read in the row's label), the detail stands as it did
         const own = this.line(
           person,
           battery
@@ -472,14 +473,14 @@ export class FluvyPeopleCard extends Card<PeopleCardConfig> {
             : room,
           true,
         );
-        const sub = own?.said
-          ? own.drawn
-          : !detail ||
-              (battery
-                ? 18 + ruler.width('fv-row__sub', `${this.batteryFigure(person)} · ${detail}`)
-                : ruler.width('fv-row__sub', detail)) <= room
+        const sub =
+          own?.drawn ??
+          (!detail ||
+          (battery
+            ? 18 + ruler.width('fv-row__sub', `${this.batteryFigure(person)} · ${detail}`)
+            : ruler.width('fv-row__sub', detail)) <= room
             ? detail
-            : '';
+            : '');
         return html`<div
           class="fv-row fv-row--tap ${keep ? '' : 'fv-row--bare'}"
           role="button"

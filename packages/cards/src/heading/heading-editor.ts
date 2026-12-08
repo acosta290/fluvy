@@ -14,6 +14,7 @@ import {
   fieldRow,
   formLabels,
   iconField,
+  listed,
   nameField,
   onlyWhen,
   optionChoices,
@@ -53,6 +54,17 @@ const badged = (data: Readonly<Record<string, unknown>>): boolean =>
   headed(data) && data['variant'] === 'badges';
 
 /**
+ * Whether its entities are edited one by one: as badges, or where a badge's keys stay on them (a heading back from
+ * badges to its count), which Home Assistant's entity picker cannot hold — each then its entity alone.
+ */
+const oneByOne = (data: Readonly<Record<string, unknown>>): boolean =>
+  badged(data) ||
+  (headed(data) && listed(data, 'entities').some((entry) => typeof entry === 'object'));
+
+/** An entity the heading counts: its id alone. */
+const COUNTED: readonly HaFormSchemaItem[] = [entityField()];
+
+/**
  * A badge's fields (#314): its entity, name and icon; how it is said — its icon and its words (the default), its icon
  * alone, its words alone — and what its words say (its state, when it changed, an attribute typed); its colour while
  * active (its state's by default, as Home Assistant's heading draws it); when it shows; what it answers.
@@ -90,12 +102,12 @@ const BADGE: readonly HaFormSchemaItem[] = [
   actionFields(),
 ];
 
-/** The badges, one by one, while the heading draws them. */
+/** The entities one by one: each a badge's fields while the heading draws them as badges, else its entity alone. */
 export const lists: readonly RowsListSpec[] = [
   {
     key: 'entities',
-    title: 'editor.badges',
-    when: badged,
+    title: 'editor.entities',
+    when: oneByOne,
     keys: [
       'entity',
       'name',
@@ -109,6 +121,7 @@ export const lists: readonly RowsListSpec[] = [
       'double_tap_action',
     ],
     schema: BADGE,
+    schemaOf: (_item, card) => (card && badged(card) ? BADGE : COUNTED),
     computeLabel: formLabels({ state_content: 'editor.state_content' }).computeLabel,
   },
 ];
@@ -136,7 +149,7 @@ export function getConfigForm(): LovelaceConfigForm {
           textField('path'),
         ),
       ),
-      onlyWhen((data) => headed(data) && !badged(data), entitiesField('entities')),
+      onlyWhen((data) => headed(data) && !oneByOne(data), entitiesField('entities')),
       // the badges' colours as named (#250)
       onlyWhen(badged, appearanceSection(exactField())),
       // a tap alone, as Home Assistant's own heading: its path's where none is chosen

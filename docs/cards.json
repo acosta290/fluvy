@@ -24118,7 +24118,7 @@
       "lists": [
         {
           "key": "entities",
-          "label": "Badges",
+          "label": "Entities",
           "does": "The entities the heading counts at its end, or shows as badges (`variant: badges`), in this order.",
           "id": "entity",
           "item": [
@@ -24144,7 +24144,7 @@
             {
               "key": "state_display",
               "label": "State shown as",
-              "does": "How the badge says its entity: its icon and its words, its icon alone, or its words alone (Home Assistant’s `show_state: false` and `show_icon: false` read as these).",
+              "does": "How the badge says its entity: its icon and its words, its icon alone, or its words alone (where it says nothing, Home Assistant’s `show_state: false` and `show_icon: false` read as these).",
               "type": "choice",
               "values": {
                 "both": "Icon and words",
