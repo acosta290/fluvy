@@ -2685,7 +2685,8 @@
     "editor.item_values": "Значення у стовпцях",
     "editor.show_columns": "Показувати заголовки стовпців",
     "editor.value_name_helper": "Заголовок стовпця та підпис у деталях",
-    "editor.value_color_helper": "Порожньо: без кольору; у YAML також тон (warning), {field} або шаблон"
+    "editor.value_color_helper": "Порожньо: без кольору; у YAML також тон (warning), {field} або шаблон",
+    "editor.show_item_icon": "Показувати значки елементів"
   },
   "flights": {
     "title": "Літаки поруч",

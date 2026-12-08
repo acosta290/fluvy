@@ -3348,7 +3348,8 @@
     "editor.item_values": "Valores",
     "editor.show_columns": "Mostrar los títulos de las columnas",
     "editor.value_name_helper": "El título de su columna y su etiqueta en los detalles",
-    "editor.value_color_helper": "Vacío, sin color; en YAML también un tono (warning), {field} o una plantilla"
+    "editor.value_color_helper": "Vacío, sin color; en YAML también un tono (warning), {field} o una plantilla",
+    "editor.show_item_icon": "Mostrar los iconos de los elementos"
   },
   "flights": {
     "title": "Vuelos cercanos",

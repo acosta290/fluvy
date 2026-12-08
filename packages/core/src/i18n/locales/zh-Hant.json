@@ -2718,7 +2718,8 @@
     "editor.item_values": "數值欄",
     "editor.show_columns": "顯示欄標題",
     "editor.value_name_helper": "其欄標題，以及詳細資訊中的標籤",
-    "editor.value_color_helper": "留空：無顏色；在 YAML 中也可為色調（warning）、{field} 或範本"
+    "editor.value_color_helper": "留空：無顏色；在 YAML 中也可為色調（warning）、{field} 或範本",
+    "editor.show_item_icon": "顯示各項目的圖示"
   },
   "flights": {
     "title": "附近航班",

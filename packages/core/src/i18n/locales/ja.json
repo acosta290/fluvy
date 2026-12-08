@@ -3348,7 +3348,8 @@
     "editor.item_values": "値の列",
     "editor.show_columns": "列の見出しを表示",
     "editor.value_name_helper": "列の見出しと、詳細でのラベル",
-    "editor.value_color_helper": "空のときは色なし。YAMLではトーン（warning）、{field}、テンプレートも使えます"
+    "editor.value_color_helper": "空のときは色なし。YAMLではトーン（warning）、{field}、テンプレートも使えます",
+    "editor.show_item_icon": "項目のアイコンを表示"
   },
   "flights": {
     "title": "付近のフライト",

@@ -3348,7 +3348,8 @@
     "editor.item_values": "Valeurs",
     "editor.show_columns": "Afficher les en-têtes des colonnes",
     "editor.value_name_helper": "L’en-tête de sa colonne et son libellé dans les détails",
-    "editor.value_color_helper": "Vide, aucune couleur ; en YAML, aussi une tonalité (warning), {field} ou un modèle"
+    "editor.value_color_helper": "Vide, aucune couleur ; en YAML, aussi une tonalité (warning), {field} ou un modèle",
+    "editor.show_item_icon": "Afficher les icônes des éléments"
   },
   "flights": {
     "title": "Vols à proximité",

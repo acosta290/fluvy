@@ -2560,7 +2560,8 @@
     "editor.item_values": "数值列",
     "editor.show_columns": "显示列标题",
     "editor.value_name_helper": "其列标题，以及详情中的标签",
-    "editor.value_color_helper": "留空：无颜色；在 YAML 中也可为色调（warning）、{field} 或模板"
+    "editor.value_color_helper": "留空：无颜色；在 YAML 中也可为色调（warning）、{field} 或模板",
+    "editor.show_item_icon": "显示各项的图标"
   },
   "flights": {
     "title": "附近航班",

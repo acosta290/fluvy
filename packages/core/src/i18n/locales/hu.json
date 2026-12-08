@@ -2646,7 +2646,8 @@
     "editor.item_values": "Értékek",
     "editor.show_columns": "Oszlopfejlécek megjelenítése",
     "editor.value_name_helper": "Az oszlop fejléce és a címkéje a részletekben",
-    "editor.value_color_helper": "Üresen: nincs szín; YAML-ben színárnyalat (warning), {field} vagy sablon is lehet"
+    "editor.value_color_helper": "Üresen: nincs szín; YAML-ben színárnyalat (warning), {field} vagy sablon is lehet",
+    "editor.show_item_icon": "Az elemek ikonjainak megjelenítése"
   },
   "flights": {
     "title": "Járatok a közelben",

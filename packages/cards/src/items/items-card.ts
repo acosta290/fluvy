@@ -142,6 +142,11 @@ export interface ItemsCardConfig extends FluvyCardConfig, HeadConfig, EmptyList,
   show_count?: boolean;
   /** An item's picture as its circle, where it has one. */
   show_image?: boolean;
+  /**
+   * The items' circles (#311): their icons and their pictures (the default), or none, every row and tile bare, its
+   * words in the circle's room; the head keeps its own.
+   */
+  show_item_icon?: boolean;
   /** What a tap on an item does: its sheet (the default), or nothing. */
   item_tap?: 'sheet' | 'none';
   /** Test hook: the first item's sheet docked in the card's place (the playground). Undocumented. */
@@ -462,6 +467,7 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
     'variant',
     'show_count',
     'show_image',
+    'show_item_icon',
     'item_tap',
     'show_head',
     ...EMPTY_KEYS,
@@ -476,6 +482,7 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
     max_rows: 5,
     show_count: true,
     show_image: true,
+    show_item_icon: true,
     show_columns: false,
     item_tap: 'sheet',
   });
@@ -530,8 +537,13 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
           headFields({ head: true }),
           fieldRow(textField('subtitle'), boolField('show_count')),
         ),
+        // the items' circles, and their pictures in them where they show (#311)
         showsSection(
-          fieldRow(numberField('max_rows', 1, 20), onlyWhen(notCompact, boolField('show_image'))),
+          fieldRow(numberField('max_rows', 1, 20), boolField('show_item_icon')),
+          onlyWhen(
+            (data) => notCompact(data) && data['show_item_icon'] !== false,
+            boolField('show_image'),
+          ),
           // drawn over the values' list, at the head of its section
           onlyWhen(columns, boolField('show_columns')),
           choiceField('item_tap', [
@@ -583,6 +595,7 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
         sort: 'editor.sort',
         sort_order: 'editor.sort_order',
         show_image: 'editor.show_image',
+        show_item_icon: 'editor.show_item_icon',
         item_tap: 'editor.item_tap',
       }),
       computeHelper: helper,
@@ -828,6 +841,7 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
     const end = spanOf(columns);
     const keepIcon =
       !stack &&
+      this.config?.show_item_icon !== false &&
       this.headFit.rowsKeepIcon(
         width,
         shown.map((one) => ({
@@ -964,9 +978,14 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
               : ruler.width(TILE_STATE, shown.secondary.split(' · ')[0] ?? '')),
       );
     };
+    // a card that shows no items' circles (#311) lays its tiles out without them
     const layouts: readonly TileLayout[] = [
-      { circles: true, glyphs: true },
-      { circles: true, glyphs: false },
+      ...(this.config?.show_item_icon === false
+        ? []
+        : [
+            { circles: true, glyphs: true },
+            { circles: true, glyphs: false },
+          ]),
       { circles: false, glyphs: true },
     ];
     return layouts.find(holds) ?? { circles: false, glyphs: false };

@@ -3348,7 +3348,8 @@
     "editor.item_values": "Werte",
     "editor.show_columns": "Spaltenüberschriften anzeigen",
     "editor.value_name_helper": "Die Überschrift der Spalte und die Bezeichnung in den Details",
-    "editor.value_color_helper": "Leer: keine Farbe; in YAML auch ein Farbton (warning), {field} oder ein Template"
+    "editor.value_color_helper": "Leer: keine Farbe; in YAML auch ein Farbton (warning), {field} oder ein Template",
+    "editor.show_item_icon": "Symbole der Einträge anzeigen"
   },
   "flights": {
     "title": "Flüge in der Nähe",

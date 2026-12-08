@@ -42,6 +42,7 @@ name_lines: 1
 # subtitle:
 show_count: true
 max_rows: 5
+show_item_icon: true
 show_image: true
 item_tap: sheet
 # empty_text:
@@ -96,6 +97,7 @@ sort_order: ascending
 | `show_count` | `true` | Says on the head’s line how many items there are. |
 | **What it shows** |  |  |
 | `max_rows` | `5` | How many rows the card has room for. 1 to 20. |
+| `show_item_icon` | `true` | Shows each item’s circle, its icon or its picture; off, the rows and tiles are its words alone, the head keeping its own. |
 | `show_image` | `true` | Shows each item’s picture in its circle. |
 | `show_columns` | `false` | Draws the values’ names over their columns, as a table’s headings. |
 | `item_tap` | `sheet` | What a tap on an item does: open its sheet, or nothing. `sheet` (Opens its details) · `none`. |

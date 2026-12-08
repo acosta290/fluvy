@@ -2685,7 +2685,8 @@
     "editor.item_values": "Значения",
     "editor.show_columns": "Показывать заголовки столбцов",
     "editor.value_name_helper": "Заголовок столбца и подпись в подробностях",
-    "editor.value_color_helper": "Пусто: без цвета; в YAML также тон (warning), {field} или шаблон"
+    "editor.value_color_helper": "Пусто: без цвета; в YAML также тон (warning), {field} или шаблон",
+    "editor.show_item_icon": "Показывать иконки элементов"
   },
   "flights": {
     "title": "Самолёты рядом",

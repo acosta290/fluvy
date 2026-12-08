@@ -34,7 +34,8 @@
     "editor.item_values": "Values",
     "editor.show_columns": "Show the column headings",
     "editor.value_name_helper": "Its column’s heading, and its label in the details",
-    "editor.value_color_helper": "Empty: no colour; in YAML also a tone (warning), {field} or a template"
+    "editor.value_color_helper": "Empty: no colour; in YAML also a tone (warning), {field} or a template",
+    "editor.show_item_icon": "Show the items’ icons"
   },
   "flights": {
     "title": "Flights nearby",

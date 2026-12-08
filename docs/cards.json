@@ -7026,6 +7026,13 @@
           "range": "1 to 20"
         },
         {
+          "key": "show_item_icon",
+          "label": "Show the items’ icons",
+          "does": "Shows each item’s circle, its icon or its picture; off, the rows and tiles are its words alone, the head keeping its own.",
+          "type": "boolean",
+          "default": true
+        },
+        {
           "key": "show_image",
           "label": "Show pictures",
           "does": "Shows each item’s picture in its circle.",

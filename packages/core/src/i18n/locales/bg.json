@@ -2725,7 +2725,8 @@
     "editor.item_values": "Стойности",
     "editor.show_columns": "Показване на заглавията на колоните",
     "editor.value_name_helper": "Заглавието на колоната и етикетът в подробностите",
-    "editor.value_color_helper": "Празно: без цвят; в YAML също тон (warning), {field} или шаблон"
+    "editor.value_color_helper": "Празно: без цвят; в YAML също тон (warning), {field} или шаблон",
+    "editor.show_item_icon": "Показване на иконите на елементите"
   },
   "flights": {
     "title": "Полети наблизо",

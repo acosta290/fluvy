@@ -3348,7 +3348,8 @@
     "editor.item_values": "Değerler",
     "editor.show_columns": "Sütun başlıklarını göster",
     "editor.value_name_helper": "Sütunun başlığı ve ayrıntılardaki etiketi",
-    "editor.value_color_helper": "Boşsa renk yok; YAML’de bir ton (warning), {field} ya da bir şablon da olabilir"
+    "editor.value_color_helper": "Boşsa renk yok; YAML’de bir ton (warning), {field} ya da bir şablon da olabilir",
+    "editor.show_item_icon": "Öğelerin simgelerini göster"
   },
   "flights": {
     "title": "Yakındaki uçuşlar",

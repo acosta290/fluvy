@@ -1987,7 +1987,8 @@
     "editor.item_values": "Wartości",
     "editor.show_columns": "Pokaż nagłówki kolumn",
     "editor.value_name_helper": "Nagłówek kolumny i etykieta w szczegółach",
-    "editor.value_color_helper": "Puste: bez koloru; w YAML także odcień (warning), {field} lub szablon"
+    "editor.value_color_helper": "Puste: bez koloru; w YAML także odcień (warning), {field} lub szablon",
+    "editor.show_item_icon": "Pokaż ikony pozycji"
   },
   "job": {
     "progress": "Postęp",

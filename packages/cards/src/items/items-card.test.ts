@@ -358,6 +358,28 @@ describe('the Items card drawn', () => {
     expect(root(own).querySelector('.it-pic')).toBeNull();
   });
 
+  it('draws its items bare where asked (#311): no circle, no picture, the head’s own kept, the rows as tall', async () => {
+    const circles = (card: Inner): number =>
+      root(card).querySelectorAll(':is(.fv-row, .it-tile) > :is(.fv-ico, .it-pic)').length;
+    for (const variant of ['rows', 'compact', 'tiles'] as const) {
+      const shown = await draw({ variant });
+      const bare = await draw({ variant, show_item_icon: false });
+      expect(circles(shown), variant).toBeGreaterThan(0);
+      expect(circles(bare), variant).toBe(0);
+      // the head keeps its circle
+      expect(root(bare).querySelector('.fv-card__head > .fv-ico'), variant).not.toBeNull();
+      if (variant !== 'tiles')
+        expect(root(bare).querySelectorAll('.fv-row--bare'), variant).toHaveLength(3);
+    }
+    // out of reach, its resting rows bare too
+    const dead = await draw({ entity: 'sensor.gone', show_item_icon: false });
+    expect(circles(dead)).toBe(0);
+    expect(root(dead).querySelectorAll('.fv-row--bare').length).toBeGreaterThan(0);
+    expect(FluvyItemsCard.layoutHeight({ type: 'x', show_item_icon: false })).toBe(
+      FluvyItemsCard.layoutHeight({ type: 'x' }),
+    );
+  });
+
   it('draws compact rows of the name and the value, and tiles of its circle, name and value', async () => {
     const compact = await draw({ variant: 'compact' });
     expect(root(compact).querySelectorAll('.fv-row--compact')).toHaveLength(3);
@@ -641,6 +663,9 @@ describe('the Items card’s editor', () => {
     expect(await shown({})).toContain('item_url');
     expect(await shown({ variant: 'compact' })).not.toContain('show_image');
     expect(await shown({ variant: 'tiles' })).toContain('show_image');
+    // no pictures to show where the items' circles are hidden (#311)
+    expect(await shown({})).toContain('show_item_icon');
+    expect(await shown({ show_item_icon: false })).not.toContain('show_image');
   });
 
   it('edits the values value by value, the columns’ headings at their head, where no preset draws the items (#272)', async () => {

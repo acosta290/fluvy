@@ -3348,7 +3348,8 @@
     "editor.item_values": "Valores",
     "editor.show_columns": "Mostrar os títulos das colunas",
     "editor.value_name_helper": "O título da coluna e o rótulo nos detalhes",
-    "editor.value_color_helper": "Vazio, sem cor; no YAML, também um tom (warning), {field} ou um modelo"
+    "editor.value_color_helper": "Vazio, sem cor; no YAML, também um tom (warning), {field} ou um modelo",
+    "editor.show_item_icon": "Mostrar os ícones dos itens"
   },
   "flights": {
     "title": "Voos por perto",

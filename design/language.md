@@ -4119,6 +4119,10 @@ The Items card (#66) lists the items of one sensor's list attribute — the airc
   answers: no word is guessed to be taken back.
 - **Pictures** (`show_image`, on by default) fill a 44 circle (`object-fit: cover`); one that will not load gives way
   to the glyph, in the row and in the sheet. Home Assistant's own paths go through `hassUrl`.
+- **Bare items (1.28, #311):** `show_item_icon: false` draws every row, compact row and tile without its circle (its
+  icon, its picture): the rows bare (`fv-row--bare`), their names and lines in the circle's room, the tiles laid out
+  as a tile squeezed narrow is, words alone; out of reach, the resting rows bare too. The head keeps its own circle,
+  the sheet its item's, and the heights are the same (60, 48, 76). Its editor offers no pictures while it is off.
 - **The sheet** (`item_tap: sheet`, the default; `none` makes the rows still): the cameras sheet's shape — a modal
   bottom sheet, Escape, the scrim and Close, the focus back where it came from — fetched the first time an item is
   tapped (its own chunk). Its head: the picture or the glyph, the name over the line (its segments giving way), and a

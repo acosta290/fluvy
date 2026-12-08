@@ -567,6 +567,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'items.show_columns': 'Draws the values’ names over their columns, as a table’s headings.',
   'items.show_count': 'Says on the head’s line how many items there are.',
   'items.show_image': 'Shows each item’s picture in its circle.',
+  'items.show_item_icon':
+    'Shows each item’s circle, its icon or its picture; off, the rows and tiles are its words alone, the head keeping its own.',
   'items.sort': 'Sorts the items by one of their fields.',
   'items.subtitle': 'The line under the title.',
   'lights.control':

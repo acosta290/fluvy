@@ -3348,7 +3348,8 @@
     "editor.item_values": "Valori",
     "editor.show_columns": "Mostra le intestazioni delle colonne",
     "editor.value_name_helper": "L’intestazione della colonna e la sua etichetta nei dettagli",
-    "editor.value_color_helper": "Vuoto, nessun colore; in YAML anche un tono (warning), {field} o un template"
+    "editor.value_color_helper": "Vuoto, nessun colore; in YAML anche un tono (warning), {field} o un template",
+    "editor.show_item_icon": "Mostra le icone degli elementi"
   },
   "flights": {
     "title": "Voli nelle vicinanze",

@@ -3348,7 +3348,8 @@
     "editor.item_values": "Waarden",
     "editor.show_columns": "Kolomkoppen tonen",
     "editor.value_name_helper": "De kop van de kolom en het label in de details",
-    "editor.value_color_helper": "Leeg: geen kleur; in YAML ook een toon (warning), {field} of een sjabloon"
+    "editor.value_color_helper": "Leeg: geen kleur; in YAML ook een toon (warning), {field} of een sjabloon",
+    "editor.show_item_icon": "Iconen van de items tonen"
   },
   "flights": {
     "title": "Vluchten in de buurt",

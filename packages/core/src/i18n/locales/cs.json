@@ -2620,7 +2620,8 @@
     "editor.item_values": "Hodnoty",
     "editor.show_columns": "Zobrazit záhlaví sloupců",
     "editor.value_name_helper": "Záhlaví sloupce a popisek v podrobnostech",
-    "editor.value_color_helper": "Prázdné: bez barvy; v YAML také tón (warning), {field} nebo šablona"
+    "editor.value_color_helper": "Prázdné: bez barvy; v YAML také tón (warning), {field} nebo šablona",
+    "editor.show_item_icon": "Zobrazit ikony položek"
   },
   "flights": {
     "title": "Lety v okolí",
