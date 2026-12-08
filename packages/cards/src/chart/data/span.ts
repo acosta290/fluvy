@@ -13,8 +13,13 @@ import type { Reading } from './attribute.js';
 export const HOUR = 3_600_000;
 export const DAY = 24 * HOUR;
 
-/** The longest rolling window a card reads: 90 days (the recorder's statistics keep years; a plot holds 192 slots). */
+/**
+ * The longest rolling window a card reads: 90 days of anything read finer than a day (the recorder's history, a list,
+ * a statistic by the hour), two years of statistics by the day, the week or the month (#305), whose slots the plot
+ * draws round and few (`MOST_SLOTS`).
+ */
 const LONGEST = 90 * 24;
+const LONGEST_COARSE = 2 * 365 * 24;
 
 /** A span as a card says it: rolling hours, or the house's day (`today`), or today and tomorrow. */
 export interface Span {
@@ -28,8 +33,12 @@ export const houseSpan = (): Span => ({ kind: 'rolling', hours: chartDefaults().
 
 const ROLLING = /^\s*(\d+(?:\.\d+)?)\s*([hd])\s*$/i;
 
-/** A config's `span` read: `today`, `today+tomorrow`, `<N>h` or `<N>d` (`24h`, `7d`); anything else the house's. */
-export function spanOf(raw: unknown): Span {
+/**
+ * A config's `span` read: `today`, `today+tomorrow`, `<N>h` or `<N>d` (`24h`, `7d`); anything else the house's. A
+ * rolling window runs 90 days at most, two years where `coarse` says every series reads its hours by the day, the
+ * week or the month.
+ */
+export function spanOf(raw: unknown, coarse?: (hours: number) => boolean): Span {
   if (typeof raw !== 'string') return houseSpan();
   const word = raw.trim().toLowerCase().replace(/\s+/g, '');
   if (word === 'today') return { kind: 'today', hours: 24 };
@@ -37,9 +46,9 @@ export function spanOf(raw: unknown): Span {
   const match = ROLLING.exec(word);
   if (!match) return houseSpan();
   const hours = Number(match[1]) * ((match[2] ?? 'h').toLowerCase() === 'd' ? 24 : 1);
-  return Number.isFinite(hours) && hours > 0
-    ? { kind: 'rolling', hours: Math.min(LONGEST, Math.max(1, Math.round(hours))) }
-    : houseSpan();
+  if (!(Number.isFinite(hours) && hours > 0)) return houseSpan();
+  const longest = hours > LONGEST && coarse?.(hours) ? LONGEST_COARSE : LONGEST;
+  return { kind: 'rolling', hours: Math.min(longest, Math.max(1, Math.round(hours))) };
 }
 
 /** The house's midnight on the day of `at` (the clock Home Assistant shows), `days` later (or earlier). */

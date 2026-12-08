@@ -14,7 +14,15 @@ import { rangeWords } from '../energy-model/range-words.js';
 import { familiesDefined } from '../index.js';
 import { visibleFields } from '../shared/form.js';
 import { FluvyChartCard, legendColumns, type ChartCardConfig } from './chart-card.js';
-import { capsIn, defaultWindows, isPrice, SERIES_LIST, seriesOf, windowAt } from './config.js';
+import {
+  capsIn,
+  defaultWindows,
+  isPrice,
+  SERIES_LIST,
+  seriesOf,
+  spanIn,
+  windowAt,
+} from './config.js';
 import type { Reading } from './data/attribute.js';
 import { historyReadings, sourceOf, stateReadings } from './data/sources.js';
 import { evenEdges, gains, slotted, spanOf, stepOf, windowOf } from './data/span.js';
@@ -292,6 +300,30 @@ describe('the window', () => {
     setChartDefaults({ settings: { ...CHART_DEFAULTS, window: 168 }, sets: [] });
     expect(spanOf(undefined)).toEqual({ kind: 'rolling', hours: 168 });
     setChartDefaults({ settings: CHART_DEFAULTS, sets: [] });
+  });
+
+  it('runs two years where every series reads statistics by the day, the week or the month, 90 days else (#305)', () => {
+    const odometer = (more: Record<string, unknown> = {}) => ({
+      entity: 'sensor.odometer',
+      source: 'statistics',
+      ...more,
+    });
+    const span = (series: readonly unknown[], raw = '365d') => spanIn({ span: raw, series }, hass);
+    // the reporter's card: twelve months, a column each
+    expect(span([odometer({ period: 'month' })]).hours).toBe(365 * 24);
+    expect(span([odometer({ period: 'week' }), odometer({ period: 'day' })]).hours).toBe(365 * 24);
+    // a statistic that names no bucket is read by the day past a week
+    expect(span([odometer()]).hours).toBe(365 * 24);
+    expect(span([odometer({ period: 'month' })], '5000d').hours).toBe(2 * 365 * 24);
+    // anything read finer keeps the window to 90 days: the recorder's history, a statistic by the hour, a strip
+    expect(span([odometer({ period: 'month' }), { entity: 'sensor.temperature' }]).hours).toBe(
+      90 * 24,
+    );
+    expect(span([odometer({ period: 'hour' })]).hours).toBe(90 * 24);
+    expect(span([odometer({ period: 'month', kind: 'states' })]).hours).toBe(90 * 24);
+    expect(span([]).hours).toBe(90 * 24);
+    // a window of 90 days or less is as it was
+    expect(span([{ entity: 'sensor.temperature' }], '30d').hours).toBe(30 * 24);
   });
 
   it('rolls up to now, or runs over the house’s day — today and tomorrow once tomorrow is published', () => {
@@ -2716,12 +2748,11 @@ describe('a statistic by the month and by the week (#305, reported by CM000n)', 
     root(card).querySelectorAll('svg.fc-chart .fc-bar').length;
 
   it('says a month by its month and its year, never as the day it starts, and the month still running as this one', async () => {
-    // the issue's 365 days, read as the longest rolling window (90 days): the months that start in it, a slot each,
-    // November's still running
+    // the issue's 365 days: the twelve months that start in them, a slot each, November's still running
     const card = await odometer('month', '365d');
-    expect(columns(card)).toBe(3);
-    expect(await when(card, 0.5)).toEqual(['October 2026']);
-    expect(await when(card, 0.9)).toEqual(['This month']);
+    expect(columns(card)).toBe(12);
+    expect(await when(card, 10.5 / 12)).toEqual(['October 2026']);
+    expect(await when(card, 11.5 / 12)).toEqual(['This month']);
   });
 
   it('says a week by its days, and the week still running as this one', async () => {

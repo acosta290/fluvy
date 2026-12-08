@@ -77,14 +77,22 @@ const jitter = (n: number): number => (((Math.sin(n * 12.9898) * 43758.5453) % 1
 
 /**
  * A meter's whole day `k` days before today (kWh): its share of today's, a day longer than the evening so far, each
- * day its own; the car charged two days in three, more or less.
+ * day its own, the grid's more in the winter and the roof's less; the car charged two days in three, more or less.
  */
 const dayOf = (id: string, k: number): number => {
   const [today] = TODAY[id] ?? [0];
   if (k === 0) return today;
   const seed = jitter(k * 7 + id.length);
   if (id === 'sensor.ep_zappi_energy_today') return seed > 0.35 ? 4 + 10 * seed : 0;
-  return today * (0.85 + 0.5 * seed);
+  // 1 in mid-January, −1 in mid-July, about 0 in September
+  const winter = Math.cos(((new Date(midnight(k)).getMonth() + 0.5) / 12) * 2 * Math.PI);
+  const season =
+    id === 'sensor.ep_grid_in'
+      ? 1 + 0.45 * winter
+      : id === 'sensor.ep_solar'
+        ? 1 - 0.5 * winter
+        : 1;
+  return today * (0.85 + 0.5 * seed) * season;
 };
 
 /** Midnight `k` days before the sheets' Thursday, on the page's clock. */
@@ -128,7 +136,7 @@ function statistics(message: Record<string, unknown>): unknown {
     }
     const buckets = new Map<number, number>();
     const first = bucketOf(from, period)[0];
-    for (let k = 150; k >= 0; k--) {
+    for (let k = 400; k >= 0; k--) {
       const t = midnight(k);
       if (t < first || t >= to) continue;
       const [start] = bucketOf(t, period);
@@ -434,7 +442,7 @@ export const sheet: SheetSpec = {
     {
       title: 'Electricity by the month',
       hass: ENERGY,
-      cards: [columns('sensor.ep_grid_in', 'Grid import', 'month', '90d')],
+      cards: [columns('sensor.ep_grid_in', 'Grid import', 'month', '365d')],
     },
     {
       title: 'The car by the week',

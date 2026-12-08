@@ -123,7 +123,6 @@ import {
   previousOf,
   readSlots,
   slotted,
-  spanOf,
   stepOf,
   windowOf,
   type Holding,
@@ -143,6 +142,7 @@ import {
   SERIES_LIST,
   seriesOf,
   spanField,
+  spanIn,
   windowAt,
   type ChartSeriesConfig,
   type SeriesKind,
@@ -1243,7 +1243,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
   }
 
   private get span(): Span {
-    return spanOf(this.config?.span);
+    return spanIn(this.config ?? {}, this.hass);
   }
 
   /**

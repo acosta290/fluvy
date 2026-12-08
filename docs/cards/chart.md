@@ -308,7 +308,9 @@ readouts: true # a readout each over the chart, in place of the legend
 ### Window
 
 `span`: the house's window (12 hours), `<N>h` or `<N>d` rolling to now, `today`, or `today+tomorrow` (today alone until
-tomorrow's prices are out). With `collection_key` it follows a
+tomorrow's prices are out). A rolling window runs 90 days at most, and two years where every series reads its
+statistics by the day, the week or the month: `span: 365d` with `period: month` draws a year's twelve months, each
+said by its name and year where the chart is read. With `collection_key` it follows a
 [date picker](../energy.md#following-home-assistants-date-picker).
 
 `readouts: true` gives two series or more a readout each over the chart, in place of the legend, as the sensor card

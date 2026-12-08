@@ -42,7 +42,7 @@ import {
   type Source,
   type Stat,
 } from './data/sources.js';
-import { dayStart, DAY, spanOf } from './data/span.js';
+import { dayStart, DAY, spanOf, type Span } from './data/span.js';
 import { CHART_PRESETS, resolveStyle, seriesColourField, type Bounds } from './engine/index.js';
 
 /*
@@ -190,6 +190,29 @@ export const capsFor = (count: number, ahead: boolean): ChartCaps => ({
   several: count > 1,
 });
 
+/** The statistics' buckets a window may run two years of: few, and round (#305). */
+const COARSE: ReadonlySet<Period> = new Set(['day', 'week', 'month']);
+
+/**
+ * A config's `span` as its series let it run (#305): two years where every series reads the recorder's statistics by
+ * the day, the week or the month (its own, else the span's: a day beyond a week), 90 days where any reads finer (the
+ * recorder's history, a list, a forecast, a statistic by the hour).
+ */
+export function spanIn(data: Readonly<Record<string, unknown>>, hass?: HomeAssistant): Span {
+  const items = seriesOf(data);
+  return spanOf(
+    data['span'],
+    (hours) =>
+      items.length > 0 &&
+      items.every(
+        (item) =>
+          !isStates(item) &&
+          sourceOf(item, hass?.states[item.entity]?.attributes) === 'statistics' &&
+          COARSE.has(item.period ?? periodOf(hours)),
+      ),
+  );
+}
+
 /**
  * What a config lets the card draw, as its editor reads it (with the house it shows: a sensor that holds a list reads
  * it): a calendar window, a list or a forecast run past now; a line through time where a series reads the recorder,
@@ -197,7 +220,7 @@ export const capsFor = (count: number, ahead: boolean): ChartCaps => ({
  */
 export function capsIn(data: Readonly<Record<string, unknown>>, hass?: HomeAssistant): ChartCaps {
   const items = seriesOf(data);
-  const span = spanOf(data['span']);
+  const span = spanIn(data, hass);
   const sources = items.map((item) => sourceOf(item, hass?.states[item.entity]?.attributes));
   const ahead =
     span.kind !== 'rolling' ||
