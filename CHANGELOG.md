@@ -87,7 +87,8 @@ and the versions follow [Semantic Versioning](https://semver.org/).
   sent instead, or no round was drawn); and the card is as tall as the quick colours it draws, where an entry that
   draws no round still made it a row taller. (Discussion #312)
 - The Weather card's hero in half a section and a narrow column: its circle gives way where what the hero says would
-  not hold beside it (the figure in half a section, a word the label may say at 211), the label and the figure taking
+  not hold beside it (in every language in half a section and at 211, where no language's longest condition word
+  holds beside it), the label and the figure taking
   the hero's row at the same height, the figure then answering the card's tap and hold as the circle did; the line
   under it leaves out a part that does not hold whole (bg's "Усеща се като 16°" in half a section) rather than cut it.
   The figure ran out of its column and the line was cut in half a section, and the hero was a line taller at 211.
@@ -96,6 +97,12 @@ and the versions follow [Semantic Versioning](https://semver.org/).
   it in another. The Light and compact Thermostat cards declare the height they draw where their grid options give
   them half a section, so the automatic dashboard plans them as they are.
 
+- A Mushroom card pasted in with `picture`, or with `icon_type: entity-picture`, draws that picture in its circle,
+  where it was left undrawn (#341).
+- A compact tile whose `icon_tap_action` asks first also asks on its default tap, which runs that toggle (Discussion
+  #342).
+- A picture used as an icon is round wherever it stands in a circle, so a square logo used as a chip's icon is cropped
+  to it, and a remote's app picture that will not load shows the grid glyph in its place (#341).
 ### Added
 
 - A palm among the outdoors' icons, `fluvy:palm` (its fronds over a leaning trunk, a coconut): a yard where the
@@ -151,7 +158,8 @@ and the versions follow [Semantic Versioning](https://semver.org/).
   Crisp; a switch stays a capsule and a circle a circle (#332).
 - Appearance › Cards › Home Assistant's cards too: Home Assistant's own cards on the dashboards wear the house's
   opacity, blur and border, their quieter words nearer their main ink while see-through, and cards from HACS built on
-  Home Assistant's card follow too; Settings keeps its solid cards (#333).
+  Home Assistant's card follow too, the view's badges, the Energy cards and the calendar among them; Settings,
+  headings and the page's own words keep theirs (#333).
 - Getting started opens on the three ways to build: an automatic dashboard, Customise, and your own view with Fluvy's
   cards (#307).
 - Rooms card: `max_rows` folds the rooms after the first few behind an "N more" row that opens them in place and then
@@ -180,10 +188,13 @@ and the versions follow [Semantic Versioning](https://semver.org/).
   reads Mushroom's `icon_type: entity-picture`. (#341)
 - Tile, Template, Tiles and Room cards: `confirm: true` ("Ask first", off by default) makes whatever switches the tile
   ask in Home Assistant's dialog first (its switch, its rocker, its circle, a tap or a hold that toggles it), never
-  its details or its slider; a Tiles card may say it for all its tiles, each tile for itself. (Discussion #342)
+  its details or its slider; a Tiles card may say it for all its tiles, each tile for itself. It only ever adds a
+  question: a lock still asks before it unlocks whatever `confirm` says, and a blind's rocker never asks for its
+  stop. (Discussion #342)
 - Items card: `show_item_icon: false` draws the rows, compact rows and tiles without their circles (their icons and
   pictures), the names in the circles' room, while the head keeps its own icon. (#311, thanks @sebfrie)
-- Thermostat and Thermostats cards: `current_entity` reads what the room measures from another sensor where the
+- Thermostat and Thermostats cards: `current_entity` reads what the room measures from another sensor of its kind (a
+  temperature sensor; a humidifier's, a humidity sensor) where the
   thermostat's own reading is wrong or missing (a stove's by its flue): the dial, the row's figure, the average, the
   value row and the details sheet (its "Now" and its day's line) say the sensor's, a sensor in the other unit
   converted, and the thermostat's own while the sensor cannot be read; per thermostat on the Thermostats card. (#306,
