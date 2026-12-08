@@ -75,7 +75,7 @@ import {
   type EnergyPrefs,
   type PrefDevice,
 } from '../energy-model/prefs.js';
-import { rangeWords } from '../energy-model/range-words.js';
+import { periodShorter, rangeWords } from '../energy-model/range-words.js';
 import {
   COLLECTION_LABEL,
   collectionChoices,
@@ -605,15 +605,17 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
       : period && period !== 'day'
         ? flow(this.hass, `period_${period}`)
         : this.t(kind === 'power' ? 'energy.drawing_now' : 'common.today');
+    const line = (words: string): string =>
+      [words, house === null ? '' : figure(house)].filter(Boolean).join(' · ');
     const fitted = this.head.fit({
       width,
       title,
-      sub:
-        none && first
-          ? stateText(this.hass, first)
-          : [this.config?.subtitle ?? when, house === null ? '' : figure(house)]
-              .filter(Boolean)
-              .join(' · '),
+      sub: none && first ? stateText(this.hass, first) : line(this.config?.subtitle ?? when),
+      // the period's words their shorter ones where half a section cannot hold them ("Last 7 days", "7 days")
+      shorter:
+        period && !range && this.config?.subtitle === undefined
+          ? periodShorter(this.hass, period).map(line)
+          : [],
       // a share measured says something only when there are devices to measure it by
       badge:
         tree.measured === null || none || tree.measured <= 0
@@ -828,6 +830,7 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
                   c.total !== null
                     ? flow(this.hass, 'share_of_house', { percent: share })
                     : s(this.hass, 'share_of_total', { percent: share }),
+                short: s(this.hass, 'share', { percent: share }),
               },
       );
     if (devices)
