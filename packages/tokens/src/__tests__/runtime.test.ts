@@ -9,6 +9,7 @@ import {
   customSeed,
   declarationsCss,
   derivePalette,
+  isPillName,
   lookDeclarations,
   PALETTE_NAMES,
   seedOf,
@@ -164,6 +165,17 @@ describe('lookDeclarations', () => {
     const round = new Map(lookDeclarations(palette, 'light', 'round'));
     expect(round.get('--fluvy-radius-card')).toBe('28px');
     expect(round.get('--ha-card-border-radius')).toBe('var(--fluvy-radius-card)');
+  });
+
+  it('squares the pill-shaped things where the house asks (#332), Home Assistant’s pills with them, and nothing else', () => {
+    const palette = derivePalette(seedOf('linen'));
+    const square = new Map(lookDeclarations(palette, 'light', 'soft', 'square'));
+    expect(square.get('--fluvy-radius-pill')).toBe('0px');
+    expect(square.get('--ha-border-radius-pill')).toBe('var(--fluvy-radius-pill)');
+    expect(square.get('--fluvy-radius-circle')).toBe('50%');
+    expect(square.get('--fluvy-radius-control')).toBe('12px');
+    expect(isPillName('square')).toBe(true);
+    expect(isPillName('sharp')).toBe(false);
   });
 
   it('writes a rule body, important when asked', () => {

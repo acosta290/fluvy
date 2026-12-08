@@ -25,15 +25,17 @@ export const DEFAULT_SHAPE: ShapeName = 'soft';
 
 /**
  * How round the pill-shaped things are (chips, tabs, badges, a notice), chosen apart from the shape: a true pill
- * (the approved one), or the corners of a soft or a crisp button. A switch stays a capsule and a circle a circle.
+ * (the approved one), the corners of a soft or a crisp button, or square ones (1.28, #332). A switch stays a capsule
+ * and a circle a circle.
  */
-export type PillName = 'round' | 'soft' | 'crisp';
-export const PILL_NAMES: readonly PillName[] = ['round', 'soft', 'crisp'];
+export type PillName = 'round' | 'soft' | 'crisp' | 'square';
+export const PILL_NAMES: readonly PillName[] = ['round', 'soft', 'crisp', 'square'];
 export const DEFAULT_PILL: PillName = 'round';
 export const PILLS: Readonly<Record<PillName, string>> = {
   round: '9999px',
   soft: '12px',
   crisp: '6px',
+  square: '0px',
 };
 
 const scale = (

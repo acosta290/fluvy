@@ -72,6 +72,7 @@ import { loadFixture, SHEETS, type FrameSpec, type SheetSpec } from './scenes.js
  * &fallback=mist           …and those are this palette's, the page wearing none (a dashboard without the look, #40)
  * ?palette=volt          a preset, applied by the live palette engine (the one the bundle runs)
  * ?shape=round           soft | round | crisp
+ * ?pills=square          the pill-shaped things: round | soft | crisp | square
  * ?accent=%23ff4a1a      a custom palette instead: &character=vivid &base=cool &fill=solid &highlight=%23e2ff3d
  *                        &surface=line (its page and cards one colour, each card closed by its edge; ink: the edge
  *                        in the text's ink)

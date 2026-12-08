@@ -537,6 +537,8 @@
     "pref.sheets_standard": "Standard",
     "pref.sheets_full": "Full width",
     "pref.sheets_sub": "Full width: on a phone, across the whole screen",
+    "pills.square": "Square",
+    "pills.size_square": "0",
     "cards.rest_icon": "Icons at rest"
   }
 }

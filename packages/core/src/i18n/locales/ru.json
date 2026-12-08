@@ -3292,6 +3292,8 @@
     "pref.sheets_standard": "Стандартные",
     "pref.sheets_full": "Во всю ширину",
     "pref.sheets_sub": "Во всю ширину: на телефоне от края до края экрана",
+    "pills.square": "Квадратные",
+    "pills.size_square": "0",
     "cards.rest_icon": "Значки в покое"
   },
   "customise": {

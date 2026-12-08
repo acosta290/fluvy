@@ -3592,6 +3592,29 @@ describe('the settings panel', () => {
     panel.remove();
   });
 
+  it('offers square buttons as a fourth step, on a tile of their own (#332)', async () => {
+    const { panel, root, button, handle, settle } = await mount();
+    const card = [...root.querySelectorAll('.pn-card')].find(
+      (one) => one.querySelector('.fv-card__title')?.textContent?.trim() === 'Buttons',
+    )!;
+    const tiles = [...card.querySelectorAll<HTMLElement>('.fv-option')];
+    expect(tiles.map((tile) => tile.textContent?.replace(/\s+/g, '').trim())).toEqual([
+      'FullPill',
+      '12Soft',
+      '6Crisp',
+      '0Square',
+    ]);
+    // its glyph a box with square corners: the panel brings it
+    expect(tiles[3]!.querySelector('svg rect')?.getAttribute('stroke-linejoin')).toBe('miter');
+    tiles[3]!.click();
+    await settle();
+    expect(root.querySelector('.pn-bar__text')?.textContent?.trim()).toBe('Pill → Square');
+    button('Apply to the house')!.click();
+    await settle();
+    expect(handle.settings().look.pills).toBe('square');
+    panel.remove();
+  });
+
   it('resets the house only on a second tap, and says so after the first', async () => {
     const { panel, row, written } = await mount();
     panel.tab = 'preferences';

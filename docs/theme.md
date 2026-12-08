@@ -113,7 +113,8 @@ one of them is that palette, not "Custom". [How to contribute one](../CONTRIBUTI
 Three shapes set the radii of cards, tiles and controls: **soft** (20 / 16 / 12 px, the default), **round**
 (28 / 22 / 16) and **crisp** (14 / 12 / 8). Circles and the rulers' 2 px lines never change. The buttons — the
 pill-shaped things: chips, tabs, badges, the panel's notice — are chosen apart from the shape: a true **pill** (the
-default), or the corners of a **soft** (12) or a **crisp** (6) button; a switch stays a capsule.
+default), the corners of a **soft** (12) or a **crisp** (6) button, or **square** ones (0); a switch stays a capsule
+and a circle a circle.
 
 ## A colour per card, and per item
 

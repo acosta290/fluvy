@@ -597,10 +597,13 @@ const SHAPE_SIZES: Readonly<Record<ShapeName, string>> = {
   round: '28 · 22 · 16',
   crisp: '14 · 12 · 8',
 };
+/** The square step's tile (#332): its corners mitred where the set's hand rounds them; the panel alone draws it. */
+addGlyphs({ pillSquare: '<rect x="3" y="7" width="18" height="10" stroke-linejoin="miter"/>' });
 const PILL_GLYPH: Readonly<Record<PillName, string>> = {
   round: 'pillRound',
   soft: 'pillSoft',
   crisp: 'pillCrisp',
+  square: 'pillSquare',
 };
 const TAB_GLYPH: Readonly<Record<TabStyle, string>> = {
   fluvy: 'tabsText',
