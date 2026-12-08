@@ -2553,7 +2553,8 @@
     "editor_devices": "Dispositivos (ninguno: los del panel Energía)",
     "editor_parent": "Forma parte de (el medidor de otro dispositivo)",
     "editor_max_devices": "Dispositivos antes de agrupar el resto en «Otros dispositivos»",
-    "editor_period": "Periodo"
+    "editor_period": "Periodo",
+    "title_short": "Flujos"
   },
   "energy-score": {
     "title": "Nota energética",

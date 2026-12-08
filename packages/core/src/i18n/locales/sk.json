@@ -2496,7 +2496,8 @@
     "editor_devices": "Zariadenia (prázdne: zariadenia z panelu Energia)",
     "editor_parent": "Súčasť (merača iného zariadenia)",
     "editor_max_devices": "Počet zariadení pred skupinou „Ostatné zariadenia“",
-    "editor_period": "Obdobie"
+    "editor_period": "Obdobie",
+    "title_short": "Toky"
   },
   "energy-score": {
     "title": "Energetické skóre",

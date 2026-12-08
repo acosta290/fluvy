@@ -2496,7 +2496,8 @@
     "editor_devices": "Zařízení (prázdné: z panelu Energie)",
     "editor_parent": "Součást (měřidla jiného zařízení)",
     "editor_max_devices": "Zařízení, než se zbytek sloučí do „Ostatní zařízení“",
-    "editor_period": "Období"
+    "editor_period": "Období",
+    "title_short": "Toky"
   },
   "energy-score": {
     "title": "Energetické skóre",

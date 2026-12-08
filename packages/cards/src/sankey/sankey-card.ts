@@ -484,7 +484,7 @@ export class FluvyEnergySankeyCard extends Card<EnergySankeyCardConfig> {
 
   protected renderCard(): TemplateResult {
     const w = this.contentWidth;
-    const title = this.config?.title ?? s(this.hass, 'title');
+    let title = this.config?.title ?? s(this.hass, 'title');
     const period = this.period();
     const configured = this.prefs === undefined || this.sources().length > 0;
     const data = configured ? this.data : undefined;
@@ -503,7 +503,15 @@ export class FluvyEnergySankeyCard extends Card<EnergySankeyCardConfig> {
     // "Since midnight" is "Today" where a column cannot hold it (es "Desde medianoche" in half a column), "Last 7 days"
     // "7 days"
     const shorter = own === undefined && !range ? periodShorter(this.hass, period).map(line) : [];
-    const fitted = this.head.fit({ width: w, title, sub, badge: null, shorter });
+    const fit = (words: string) =>
+      this.head.fit({ width: w, title: words, sub, badge: null, shorter });
+    let fitted = fit(title);
+    // the card's own title where it holds whole, else its short one ("Flows" in half a section); a typed title is the
+    // person's
+    if (this.config?.title === undefined && fitted.cut) {
+      title = s(this.hass, 'title_short');
+      fitted = fit(title);
+    }
     let body: TemplateResult;
     if (!configured)
       body = this.head.empty(

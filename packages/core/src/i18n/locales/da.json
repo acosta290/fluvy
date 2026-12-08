@@ -2546,7 +2546,8 @@
     "editor_devices": "Enheder (ingen: fra betjeningspanelet Energi)",
     "editor_parent": "Del af (en anden enheds måler)",
     "editor_max_devices": "Enheder, før resten bliver til »Andre enheder«",
-    "editor_period": "Periode"
+    "editor_period": "Periode",
+    "title_short": "Strømme"
   },
   "energy-score": {
     "title": "Energiscore",

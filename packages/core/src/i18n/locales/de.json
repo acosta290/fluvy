@@ -2553,7 +2553,8 @@
     "editor_devices": "Geräte (leer: die des Energie-Dashboards)",
     "editor_parent": "Teil von (Zähler eines anderen Geräts)",
     "editor_max_devices": "Geräte, bevor der Rest unter „Weitere Geräte“ fällt",
-    "editor_period": "Zeitraum"
+    "editor_period": "Zeitraum",
+    "title_short": "Flüsse"
   },
   "energy-score": {
     "title": "Energie-Score",

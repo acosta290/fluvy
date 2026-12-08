@@ -2527,7 +2527,8 @@
     "editor_devices": "Eszközök (egy sem: az Energia vezérlőpult eszközei)",
     "editor_parent": "Része ennek (egy másik eszköz mérője)",
     "editor_max_devices": "Eszközök száma, mielőtt a többi „Egyéb eszközök” lesz",
-    "editor_period": "Időszak"
+    "editor_period": "Időszak",
+    "title_short": "Áramlások"
   },
   "energy-score": {
     "title": "Energiapontszám",

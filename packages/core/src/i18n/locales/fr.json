@@ -2553,7 +2553,8 @@
     "editor_devices": "Appareils (aucun : ceux du tableau Énergie)",
     "editor_parent": "Fait partie de (compteur d’un autre appareil)",
     "editor_max_devices": "Appareils avant que le reste devienne « Autres appareils »",
-    "editor_period": "Période"
+    "editor_period": "Période",
+    "title_short": "Flux"
   },
   "energy-score": {
     "title": "Score énergétique",

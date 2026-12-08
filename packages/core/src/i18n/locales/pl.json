@@ -1610,7 +1610,8 @@
     "editor_devices": "Urządzenia (brak: z pulpitu Energia)",
     "editor_parent": "Część (licznika innego urządzenia)",
     "editor_max_devices": "Urządzenia, zanim reszta trafi do „Inne urządzenia”",
-    "editor_period": "Okres"
+    "editor_period": "Okres",
+    "title_short": "Przepływy"
   },
   "energy-score": {
     "title": "Wynik energetyczny",

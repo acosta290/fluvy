@@ -2553,7 +2553,8 @@
     "editor_devices": "Cihazlar (yoksa: Enerji panosununkiler)",
     "editor_parent": "Şunun parçası (başka bir cihazın sayacı)",
     "editor_max_devices": "Geri kalanı “Diğer cihazlar” olmadan önceki cihaz sayısı",
-    "editor_period": "Dönem"
+    "editor_period": "Dönem",
+    "title_short": "Akışlar"
   },
   "energy-score": {
     "title": "Enerji karnesi",

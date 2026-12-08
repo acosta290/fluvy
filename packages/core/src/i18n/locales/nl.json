@@ -2553,7 +2553,8 @@
     "editor_devices": "Apparaten (geen: die van het Energie-dashboard)",
     "editor_parent": "Onderdeel van (meter van een ander apparaat)",
     "editor_max_devices": "Apparaten voordat de rest “Overige apparaten” wordt",
-    "editor_period": "Periode"
+    "editor_period": "Periode",
+    "title_short": "Stromen"
   },
   "energy-score": {
     "title": "Energiescore",

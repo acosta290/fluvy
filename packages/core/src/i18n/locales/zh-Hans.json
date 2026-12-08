@@ -2441,7 +2441,8 @@
     "editor_devices": "设备（留空：用能源仪表盘的）",
     "editor_parent": "属于（另一设备的电表）",
     "editor_max_devices": "超过后归入“其他设备”的设备数",
-    "editor_period": "周期"
+    "editor_period": "周期",
+    "title_short": "流向"
   },
   "energy-score": {
     "title": "能源评分",

@@ -2566,7 +2566,8 @@
     "editor_devices": "裝置（留空：使用能源儀表板的）",
     "editor_parent": "隸屬於（另一裝置的電表）",
     "editor_max_devices": "超過此數量的裝置歸入「其他裝置」",
-    "editor_period": "期間"
+    "editor_period": "期間",
+    "title_short": "流向"
   },
   "energy-score": {
     "title": "能源評分",

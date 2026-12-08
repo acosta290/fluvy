@@ -2418,7 +2418,8 @@
     "editor_devices": "デバイス（未設定：エネルギーダッシュボードのもの）",
     "editor_parent": "上流デバイス（別のデバイスのメーター）",
     "editor_max_devices": "個別に表示するデバイス数（残りは「その他のデバイス」）",
-    "editor_period": "期間"
+    "editor_period": "期間",
+    "title_short": "流れ"
   },
   "energy-score": {
     "title": "エネルギースコア",

@@ -2553,7 +2553,8 @@
     "editor_devices": "Dispositivos (nenhum: os do painel Energia)",
     "editor_parent": "Parte de (medidor de outro dispositivo)",
     "editor_max_devices": "Dispositivos antes de o resto virar “Outros dispositivos”",
-    "editor_period": "Período"
+    "editor_period": "Período",
+    "title_short": "Fluxos"
   },
   "energy-score": {
     "title": "Nota de energia",

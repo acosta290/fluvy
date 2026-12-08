@@ -2553,7 +2553,8 @@
     "editor_devices": "Dispositivi (nessuno: quelli della dashboard Energia)",
     "editor_parent": "Parte di (contatore di un altro dispositivo)",
     "editor_max_devices": "Dispositivi prima che il resto diventi “Altri dispositivi”",
-    "editor_period": "Periodo"
+    "editor_period": "Periodo",
+    "title_short": "Flussi"
   },
   "energy-score": {
     "title": "Punteggio energetico",

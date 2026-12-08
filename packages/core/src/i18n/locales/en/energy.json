@@ -288,7 +288,8 @@
     "editor_devices": "Devices (none: the Energy dashboard’s)",
     "editor_parent": "Part of (another device’s meter)",
     "editor_max_devices": "Devices before the rest become “Other devices”",
-    "editor_period": "Period"
+    "editor_period": "Period",
+    "title_short": "Flows"
   },
   "energy-score": {
     "title": "Energy score",

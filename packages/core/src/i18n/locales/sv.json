@@ -2546,7 +2546,8 @@
     "editor_devices": "Enheter (inga: energikontrollpanelens)",
     "editor_parent": "Del av (en annan enhets mätare)",
     "editor_max_devices": "Enheter innan resten blir ”Andra enheter”",
-    "editor_period": "Period"
+    "editor_period": "Period",
+    "title_short": "Flöden"
   },
   "energy-score": {
     "title": "Energipoäng",
