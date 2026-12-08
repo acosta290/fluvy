@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { swatchDraws } from '../shared/light.js';
 import {
   activeSwatch,
   hsToRgb,
@@ -40,6 +41,59 @@ describe('a colour bulb’s quick colours', () => {
     expect(resolveSwatch('mauve-ish', 2200, 6500)).toBeUndefined();
     expect(resolveSwatch('constructor', 2200, 6500)).toBeUndefined(); // no colour of the prototype's
     expect(resolveSwatch([1, 2], 2200, 6500)).toBeUndefined();
+  });
+
+  it('resolves a white in kelvin (D#312): kept to the bulb, sent as its temperature, its look its own or its colour’s', () => {
+    expect(resolveSwatch({ kelvin: 2700 }, 2200, 6500)).toEqual({
+      kind: 'white',
+      kelvin: 2700,
+      hex: whiteHex(2700),
+    });
+    // the reporter's: a colour beside it changes how the round looks, never what is sent
+    expect(resolveSwatch({ kelvin: 2700, color: '#ffd2a1', name: 'Warmweiß' }, 2200, 6500)).toEqual(
+      { kind: 'white', kelvin: 2700, hex: '#ffd2a1', label: 'Warmweiß' },
+    );
+    expect(resolveSwatch({ kelvin: 1800 }, 2200, 6500)).toMatchObject({ kelvin: 2200 });
+    expect(resolveSwatch({ kelvin: 9000 }, 2200, 6500)).toMatchObject({ kelvin: 6500 });
+    // its round says its temperature where it has no name
+    const t = (key: string): string => key;
+    expect(swatchWord(resolveSwatch({ kelvin: 3000 }, 2200, 6500)!, t as never)).toBe('3000 K');
+    // matched as a white is: within 15 % of the bulb's range
+    const all = [resolveSwatch('red', 2200, 6500)!, resolveSwatch({ kelvin: 3000 }, 2200, 6500)!];
+    expect(activeSwatch(all, { kelvin: 3100 }, 4300)).toBe(1);
+  });
+
+  it('says the same as the card’s height of what draws a round (`swatchDraws`)', () => {
+    const entries: unknown[] = [
+      'warm',
+      'cool',
+      'picker',
+      'red',
+      'deep-orange',
+      'black',
+      'mauve-ish',
+      'constructor',
+      '#FF2D55',
+      '#abc',
+      'abc',
+      '',
+      [10, 300, -4],
+      [1, 2],
+      [1, 2, 'x'],
+      { color: 'red', name: 'Red' },
+      { color: 'nope', name: 'Nope' },
+      { name: 'Nameless' },
+      { kelvin: 2700 },
+      { kelvin: 2700, color: 'nope' },
+      { kelvin: 'warm', color: 'red' },
+      { kelvin: -5 },
+      42,
+      null,
+    ];
+    for (const entry of entries)
+      expect(swatchDraws(entry), JSON.stringify(entry)).toBe(
+        resolveSwatch(entry as never, 2200, 6500) !== undefined,
+      );
   });
 
   it('shows the whites as the eye reads them side by side: the cool one cool, the warm one warm (#41)', () => {

@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { CUSTOM, defaultSwatches, rgbOf, swatchEntry, swatchItem, tripletOf } from './swatches.js';
+import {
+  CUSTOM,
+  defaultSwatches,
+  rgbOf,
+  swatchEntry,
+  swatchItem,
+  TEMPERATURE,
+  tripletOf,
+} from './swatches.js';
 
 describe('the quick colours’ grammar', () => {
   it('reads a hex with or without its hash, short or long, and a triplet kept to 0–255', () => {
@@ -111,5 +119,41 @@ describe('a row of the editor as a quick colour', () => {
     expect(back([0, 128, 128])).toBe('#008080'); // a triplet becomes its hex once the list is touched
     expect(back({ color: '#ff2d55', name: 'Lila' })).toEqual({ color: '#ff2d55', name: 'Lila' });
     expect(back({ color: 'amber', name: 'Honey' })).toEqual({ color: 'amber', name: 'Honey' });
+    // a white in kelvin (D#312), with the look and the name it was given
+    expect(back({ kelvin: 2700, color: '#ffd2a1', name: 'Warmweiß' })).toEqual({
+      kelvin: 2700,
+      color: '#ffd2a1',
+      name: 'Warmweiß',
+    });
+    expect(back({ kelvin: 4000 })).toEqual({ kelvin: 4000 });
+  });
+});
+
+describe('a white in kelvin as a row of the editor (D#312)', () => {
+  it('reads as Colour temperature on its ruler, its look and its name kept', () => {
+    expect(swatchItem({ kelvin: 2700, name: 'Warmweiß' })).toEqual({
+      color: TEMPERATURE,
+      kelvin: 2700,
+      name: 'Warmweiß',
+    });
+    expect(swatchItem({ kelvin: 3000.4, color: 'amber' })).toEqual({
+      color: TEMPERATURE,
+      kelvin: 3000,
+      look: 'amber',
+    });
+    // a temperature that is no number: the colour beside it, as before
+    expect(swatchItem({ kelvin: 'warm', color: 'red' })).toEqual({ color: 'red' });
+    expect(swatchItem({ kelvin: -1 })).toBeNull();
+  });
+
+  it('writes a Temperature row as { kelvin }, a fresh one a warm white, a well left on it ignored', () => {
+    expect(swatchEntry({ color: TEMPERATURE })).toEqual({ kelvin: 2700 });
+    expect(swatchEntry({ color: TEMPERATURE, kelvin: 5200, rgb: [1, 2, 3] })).toEqual({
+      kelvin: 5200,
+    });
+    expect(swatchEntry({ color: TEMPERATURE, kelvin: 2200, name: 'Candle' })).toEqual({
+      kelvin: 2200,
+      name: 'Candle',
+    });
   });
 });

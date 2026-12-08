@@ -539,9 +539,13 @@ colors:                        # quick colours, in this order
     name: Lila
   - color: [0, 128, 128]
   - deep-purple
+  - kelvin: 2200               # a white at this temperature, kept to the bulb's range
+    name: Candle
   - picker                     # the browser's colour picker
 ```
 
+- A white in `kelvin` is sent as that colour temperature, its round the white's (1.28); a `color` beside it only
+  changes how the round looks. The room lights card's quick colours take it too.
 - A white shows its warmth, a candle's warmest; `light_whites: palette` uses the palette's lit colour.
 - `light_colors: true` puts the bulbs' colours on tiles, a room's tiles and entities rows (the room lights card does by
   default).

@@ -3207,7 +3207,10 @@ automatic dashboards, no thermostat leaves the Thermostats card and no switch na
   5000 K, clamped to the bulb; each round shown beside a neutral 4000 K, so the cool one reads as a cool white and
   the warm one warm — a black body's 5000 K is a peach cream on a screen) then red, orange, green, blue; a bulb without a white gets red, orange, green, blue,
   purple, pink. The house lists its own (`colors`: `warm`, `cool`, a Home Assistant colour name, `#rrggbb`,
-  `[r, g, b]`, `picker`, or any of those with a name — `{ color: '#ff2d55', name: 'Lila' }`, 1.8); a colour name is
+  `[r, g, b]`, `picker`, a white in kelvin — `{ kelvin: 2700 }` (1.28, D#312), kept to the bulb's range, sent as
+  `color_temp_kelvin`, its round the white's as `warm` and `cool` are drawn (a `color` beside it changes the round's
+  look alone) and said by its temperature ("2700 K") where it has no name — or any of those with a name —
+  `{ color: '#ff2d55', name: 'Lila' }`, 1.8); a colour name is
   Home Assistant's own bulb colour, not the palette's tone — a bulb wears no palette. **The list is the house's, any
   number, any mix, any order** (1.8): no cap and no minimum, the rounds wrap by count (three one short row from the
   left, twelve two rows of six at a phone's column), the card's height follows the rows, `colors: []` draws no row,
@@ -3215,7 +3218,8 @@ automatic dashboards, no thermostat leaves the Thermostats card and no switch na
   the picker's input): the name the config gave it; else a white's word, the picker's, a colour's word where the
   catalogue has one, a hex as itself (canonical, `#ff2d55`), any other Home Assistant colour as words ("Deep purple").
   **The editor edits the list row by row** (the rows editor, reorderable): a row is a colour — the words, the
-  picker, or Custom colour, which shows Home Assistant's colour well under it with its word as the helper (the well
+  picker, Colour temperature (Home Assistant's own temperature ruler in kelvin under it, D#312), or Custom colour,
+  which shows Home Assistant's colour well under it with its word as the helper (the well
   paints its whole box, so it carries no floating label; nothing is typed into the select — Home Assistant's select
   with a typed value says the value, not the word; a Home Assistant colour name still reads from YAML) — and a name; the bulb's default six show as rows until the list is touched, and the YAML
   stays the smallest that says the same (a word alone bare, a custom colour its hex, a name wrapping it as

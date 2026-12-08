@@ -1,4 +1,5 @@
 import { resolveEntity, WHITE, type EntityView, type HomeAssistant } from '@fluvy/core';
+import { HA_COLOR_NAMES } from '@fluvy/tokens/runtime';
 import type { Tone } from '@fluvy/ui';
 import type { Coloured } from './colour.js';
 
@@ -62,6 +63,41 @@ export const hexOf = (rgb: readonly number[]): string =>
         .padStart(2, '0'),
     )
     .join('')}`;
+
+/** A colour of the person's own as a quick colour writes it: `#rrggbb` or `#rgb`, any case, the hash optional. */
+export const HEX_COLOUR = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
+
+/** A colour's channels as a quick colour writes them: three numbers, any further one left out. */
+export const isTriplet = (value: unknown): value is readonly number[] =>
+  Array.isArray(value) &&
+  value.length >= 3 &&
+  value.slice(0, 3).every((n) => typeof n === 'number' && Number.isFinite(n));
+
+/** A white a quick colour names in kelvin (`kelvin: 2700`, D#312): a positive number, whole; anything else nothing. */
+export const kelvinOf = (value: unknown): number | undefined =>
+  typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.round(value) : undefined;
+
+/**
+ * Whether a quick colour as configured draws a round (D#312), as the light's controls read it (`resolveSwatch`), so
+ * the card's height counts only those: three channels, a hex, `picker`, `warm` or `cool`, one of Home Assistant's
+ * colour names a bulb glows (black is none), a white in kelvin, or any of them with a name.
+ */
+export function swatchDraws(entry: unknown): boolean {
+  if (Array.isArray(entry)) return isTriplet(entry);
+  if (typeof entry === 'object' && entry !== null) {
+    const { color, kelvin } = entry as { readonly color?: unknown; readonly kelvin?: unknown };
+    return kelvinOf(kelvin) !== undefined || swatchDraws(color);
+  }
+  if (typeof entry !== 'string') return false;
+  const text = entry.trim().toLowerCase();
+  return (
+    text === 'picker' ||
+    text === 'warm' ||
+    text === 'cool' ||
+    (text !== 'black' && (HA_COLOR_NAMES as readonly string[]).includes(text)) ||
+    HEX_COLOUR.test(text)
+  );
+}
 
 /**
  * How a lit white shows its colour: by its temperature (the default since 1.10, #58), or as the palette's lit light

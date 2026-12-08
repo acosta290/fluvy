@@ -1185,8 +1185,12 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'items.item_values[].unit': 'The unit after it: words, or a field of the item in braces.',
   'items.item_values[].value': 'A field of the item, or words with {field} in them.',
   'light.colors[].color': 'The quick colour: a named one, or any colour of your own.',
+  'light.colors[].kelvin':
+    'A white at this temperature in kelvin (`kelvin: 2700`), kept to the bulb’s range; a `color` beside it only changes how its round looks.',
   'light.colors[].name': 'What the round says.',
   'lights.colors[].color': 'The quick colour: a named one, or any colour of your own.',
+  'lights.colors[].kelvin':
+    'A white at this temperature in kelvin (`kelvin: 2700`), kept to the bulb’s range; a `color` beside it only changes how its round looks.',
   'hello.quick_actions[].show_state':
     'Shows this quick action’s state in its round, or hides it, whatever the card says.',
   'lights.colors[].name': 'What the round says.',

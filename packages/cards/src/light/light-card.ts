@@ -43,6 +43,7 @@ import {
   dims,
   hexOf,
   litColour,
+  swatchDraws,
   withMembers,
   type LightWhites,
 } from '../shared/light.js';
@@ -161,7 +162,8 @@ export function lightSections(config: LightCardConfig): LightSection[] {
  * (#284) — the head; the brightness (the level, the 40 its bubble rises into, the ruler and its labels: 168, the
  * compact card's 80 with its bubble's 16 in place of the 16 over it, #295); the colour's slot (a label, the ruler and
  * its labels: 84) when a temperature or a hue ruler may show, and the quick colours (44 rounds, six a row, 8 between,
- * as many rows as the count takes; a named entry counts one) when they may — for what the bulb does, as the house
+ * as many rows as the count takes; a named entry counts one, one that draws no round none: `swatchDraws`) when they
+ * may — for what the bulb does, as the house
  * describes it (`house-heights.ts`), a colour bulb's where it is not there to say; a list of none draws no row; the
  * keys, the rows (#262) and the quick actions. A bulb that only switches is its head, 84, whatever the config asks, as
  * a card that never shows the brightness is; one that shows it while the light is on declares its head, which it is
@@ -170,7 +172,10 @@ export function lightSections(config: LightCardConfig): LightSection[] {
 export function lightHeight(config: LightCardConfig, bulb: BulbDoes = COLOUR_BULB): number {
   const compact = config.variant === 'compact';
   const body = bulb.dimmable && config.show_brightness !== 'when_on';
-  const rows = rowsOf(config.colors?.length ?? 6, 6);
+  const rows = rowsOf(
+    Array.isArray(config.colors) ? config.colors.filter(swatchDraws).length : 6,
+    6,
+  );
   return partsHeight(
     lightSections(config),
     {

@@ -2476,6 +2476,7 @@
                 "purple": "Purple",
                 "pink": "Pink",
                 "picker": "Colour picker",
+                "temperature": "Colour temperature",
                 "custom": "Custom colour"
               }
             },
@@ -2491,6 +2492,12 @@
               "label": "Any colour",
               "does": "Any colour, picked in the colour well.",
               "type": "colour"
+            },
+            {
+              "key": "kelvin",
+              "label": "Temperature",
+              "does": "A white at this temperature in kelvin (`kelvin: 2700`), kept to the bulb’s range; a `color` beside it only changes how its round looks.",
+              "type": "color_temp"
             }
           ]
         },
@@ -3742,6 +3749,7 @@
                 "purple": "Purple",
                 "pink": "Pink",
                 "picker": "Colour picker",
+                "temperature": "Colour temperature",
                 "custom": "Custom colour"
               }
             },
@@ -3757,6 +3765,12 @@
               "label": "Any colour",
               "does": "Any colour, picked in the colour well.",
               "type": "colour"
+            },
+            {
+              "key": "kelvin",
+              "label": "Temperature",
+              "does": "A white at this temperature in kelvin (`kelvin: 2700`), kept to the bulb’s range; a `color` beside it only changes how its round looks.",
+              "type": "color_temp"
             }
           ]
         }

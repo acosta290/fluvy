@@ -164,9 +164,10 @@ An item is a map with `color` and any of these fields.
 
 | Field | What it does |
 | --- | --- |
-| `color` | The quick colour: a named one, or any colour of your own. `warm` · `cool` · `red` · `orange` · `yellow` · `green` · `blue` · `purple` · `pink` · `picker` (Colour picker) · `custom`. |
+| `color` | The quick colour: a named one, or any colour of your own. `warm` · `cool` · `red` · `orange` · `yellow` · `green` · `blue` · `purple` · `pink` · `picker` (Colour picker) · `temperature` (Colour temperature) · `custom`. |
 | `name` | What the round says. |
 | `rgb` | Any colour, picked in the colour well. |
+| `kelvin` | A white at this temperature in kelvin (`kelvin: 2700`), kept to the bulb’s range; a `color` beside it only changes how its round looks. |
 
 ### `rows`
 

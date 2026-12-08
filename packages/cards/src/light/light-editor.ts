@@ -42,7 +42,14 @@ import {
   quickList,
 } from '../shared/parts-editor.js';
 import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
-import { CUSTOM, defaultSwatches, SWATCH_WORDS, swatchEntry, swatchItem } from './swatches.js';
+import {
+  CUSTOM,
+  defaultSwatches,
+  SWATCH_WORDS,
+  swatchEntry,
+  swatchItem,
+  TEMPERATURE,
+} from './swatches.js';
 import {
   LIGHT_SECTIONS,
   lightSections,
@@ -71,6 +78,9 @@ interface SwatchFields {
   readonly color: HaFormSchemaItem;
   readonly word: readonly HaFormSchemaItem[];
   readonly custom: readonly HaFormSchemaItem[];
+  readonly temperature: readonly HaFormSchemaItem[];
+  /** Every field a row may show: the list's whole form. */
+  readonly all: readonly HaFormSchemaItem[];
 }
 /**
  * The editor's `when`s, from what the bulb does as the house reports it (`modesOf`; an entity the house has not
@@ -80,10 +90,11 @@ interface SwatchFields {
 type BulbWhen = NonNullable<HaFormSchemaItem['when']>;
 
 /**
- * The quick colour a row of the editor is: the words, the picker, or Custom colour — one of your own, picked in the
- * well the row then shows (Home Assistant's select with a typed value says the value, not the word, so none is
- * typed here: a name or a hex still reads from YAML). Worded when the editor first asks, in its language: a select
- * worded as its module lands could say its raw values ("warm", "custom") in a house whose catalogue had not yet.
+ * The quick colour a row of the editor is: the words, the picker, Colour temperature — a white of your own, set on the
+ * ruler the row then shows (D#312) — or Custom colour — one of your own, picked in the well the row then shows (Home
+ * Assistant's select with a typed value says the value, not the word, so none is typed here: a name or a hex still
+ * reads from YAML). Worded when the editor first asks, in its language: a select worded as its module lands could say
+ * its raw values ("warm", "custom") in a house whose catalogue had not yet.
  */
 const swatchSelect = (): HaFormSchemaItem => ({
   name: 'color',
@@ -99,6 +110,7 @@ const swatchSelect = (): HaFormSchemaItem => ({
               : `option.${value}`) as MessageKey,
           ),
         })),
+        { value: TEMPERATURE, label: editorWord('light.temperature') },
         { value: CUSTOM, label: editorWord('option.custom') },
       ],
     },
@@ -107,6 +119,12 @@ const swatchSelect = (): HaFormSchemaItem => ({
 
 /** A Custom row's well: Home Assistant's own colour selector, `[r, g, b]`. */
 const RGB_FIELD: HaFormSchemaItem = { name: 'rgb', selector: { color_rgb: {} } };
+
+/** A Colour temperature row's ruler: Home Assistant's own, in kelvin, over a bulb's usual range (each kept to its own). */
+const KELVIN_FIELD: HaFormSchemaItem = {
+  name: 'kelvin',
+  selector: { color_temp: { unit: 'kelvin', min: 2000, max: 6500 } },
+};
 
 const fieldsByLanguage = new Map<string, SwatchFields>();
 
@@ -117,15 +135,28 @@ const swatchFieldsFor = (): SwatchFields => {
   if (!fields) {
     const color = swatchSelect();
     const word: readonly HaFormSchemaItem[] = [fieldRow(color, textField('name'))];
-    fields = { color, word, custom: [...word, RGB_FIELD] };
+    fields = {
+      color,
+      word,
+      custom: [...word, RGB_FIELD],
+      temperature: [...word, KELVIN_FIELD],
+      all: [...word, RGB_FIELD, KELVIN_FIELD],
+    };
     fieldsByLanguage.set(language, fields);
   }
   return fields;
 };
 
-/** The fields a row shows: the well only while the row is Custom; the same array for the same answer. */
+/**
+ * The fields a row shows: the well only while the row is Custom, the temperature's ruler only while it is Colour
+ * temperature; the same array for the same answer.
+ */
 const swatchFields = (item: Readonly<Record<string, unknown>>): readonly HaFormSchemaItem[] =>
-  item['color'] === CUSTOM ? swatchFieldsFor().custom : swatchFieldsFor().word;
+  item['color'] === CUSTOM
+    ? swatchFieldsFor().custom
+    : item['color'] === TEMPERATURE
+      ? swatchFieldsFor().temperature
+      : swatchFieldsFor().word;
 
 /** The colour modes a config's bulb supports, as the house reports them; none where the editor has no house yet. */
 const modesOf = (
@@ -210,8 +241,8 @@ export const keys = configKeys<LightCardConfig>()([
 ]);
 
 /**
- * The quick colours, edited row by row in their order, any number of them: each a colour (a word, the picker,
- * or Custom with its well) and a name of its own. The bulb's default six show as rows until the list is touched;
+ * The quick colours, edited row by row in their order, any number of them: each a colour (a word, the picker, a
+ * white on its temperature's ruler, or Custom with its well) and a name of its own. The bulb's default six show as rows until the list is touched;
  * `when` says while which cards the list is edited (the room lights card's sheet shares it, #137).
  */
 export const swatchList = (when: BulbWhen): RowsListSpec => ({
@@ -222,16 +253,21 @@ export const swatchList = (when: BulbWhen): RowsListSpec => ({
   get picker() {
     return swatchFieldsFor().color;
   },
-  keys: ['color', 'rgb', 'name'],
+  keys: ['color', 'rgb', 'kelvin', 'name'],
   get schema() {
-    return swatchFieldsFor().custom;
+    return swatchFieldsFor().all;
   },
   schemaOf: swatchFields,
   read: swatchItem,
   write: swatchEntry,
   // the well is Home Assistant's colour input, which paints its whole field: a floating label would sit on the
   // colour, so the well carries no label and its word goes under it as the helper
-  computeLabel: (schema) => (schema.name === 'rgb' ? '' : undefined),
+  computeLabel: (schema) =>
+    schema.name === 'rgb'
+      ? ''
+      : schema.name === 'kelvin'
+        ? editorWord('light.temperature_short')
+        : undefined,
   computeHelper: (schema) =>
     schema.name === 'color'
       ? editorWord('editor.color_help')

@@ -1,8 +1,8 @@
 import type { EntityView, MessageKey, SliderStyle } from '@fluvy/core';
 import { HA_STANDARD_COLORS } from '@fluvy/tokens/standard';
-import { icon, label, rulerLabels, textWidth, type RulerChangeDetail } from '@fluvy/ui';
+import { clamp, icon, label, rulerLabels, textWidth, type RulerChangeDetail } from '@fluvy/ui';
 import { css, html, nothing, type TemplateResult } from 'lit';
-import { COLOURED, hexOf } from '../shared/light.js';
+import { COLOURED, hexOf, kelvinOf } from '../shared/light.js';
 import {
   clamp255,
   defaultSwatches,
@@ -10,6 +10,7 @@ import {
   tripletOf,
   type Rgb,
   type SwatchEntry,
+  type SwatchObject,
 } from './swatches.js';
 
 /*
@@ -30,7 +31,8 @@ export type { Rgb, SwatchEntry, SwatchObject } from './swatches.js';
 export type Swatch =
   | {
       readonly kind: 'white';
-      readonly word: 'warm' | 'cool';
+      /** The white's word (`warm`, `cool`); none for one in kelvin of its own (D#312), said by its temperature. */
+      readonly word?: 'warm' | 'cool';
       readonly kelvin: number;
       readonly hex: string;
       readonly label?: string;
@@ -134,24 +136,31 @@ export function hueOf([r, g, b]: Rgb): number {
 
 /**
  * A quick colour as configured, resolved for a bulb whose temperatures run `minK`–`maxK`; nothing for what is not
- * one. A named entry (`{ color, name }`) is its colour with the name as its label; a hex is named by its canonical
- * `#rrggbb`, a Home Assistant colour by its name.
+ * one (`swatchDraws` says the same of a config, for the card's height). A named entry (`{ color, name }`) is its colour
+ * with the name as its label; a white in kelvin (`{ kelvin }`, D#312) is that white kept to the bulb's range, its round
+ * the white's, or the colour it names beside it; a hex is named by its canonical `#rrggbb`, a Home Assistant colour by
+ * its name.
  */
 export function resolveSwatch(entry: SwatchEntry, minK: number, maxK: number): Swatch | undefined {
   if (Array.isArray(entry)) {
     const rgb = tripletOf(entry);
     return rgb ? { kind: 'colour', name: hexOf(rgb), rgb, hex: hexOf(rgb) } : undefined;
   }
-  if (typeof entry === 'object' && entry !== null && 'color' in entry) {
-    const swatch = resolveSwatch(entry.color, minK, maxK);
-    const label = typeof entry.name === 'string' ? entry.name.trim() : '';
+  if (typeof entry === 'object' && entry !== null) {
+    const own = entry as SwatchObject;
+    const asked = kelvinOf(own.kelvin);
+    const look = own.color === undefined ? undefined : resolveSwatch(own.color, minK, maxK);
+    const kelvin = asked === undefined ? undefined : clamp(asked, minK, maxK);
+    const swatch: Swatch | undefined =
+      kelvin === undefined ? look : { kind: 'white', kelvin, hex: look?.hex || whiteHex(kelvin) };
+    const label = typeof own.name === 'string' ? own.name.trim() : '';
     return swatch && label ? { ...swatch, label } : swatch;
   }
   if (typeof entry !== 'string') return undefined;
   const text = entry.trim().toLowerCase();
   if (text === 'picker') return { kind: 'picker', hex: '' };
   if (text === 'warm' || text === 'cool') {
-    const kelvin = Math.max(minK, Math.min(maxK, text === 'warm' ? 2700 : 5000));
+    const kelvin = clamp(text === 'warm' ? 2700 : 5000, minK, maxK);
     return { kind: 'white', word: text, kelvin, hex: whiteHex(kelvin) };
   }
   const known = Object.hasOwn(BULB_COLORS, text);
@@ -163,12 +172,13 @@ export function resolveSwatch(entry: SwatchEntry, minK: number, maxK: number): S
 
 /**
  * What a swatch's round says (its title, its accessible name, the picker's input): the name the config gave it,
- * else a white's word, the picker's, a colour's word where the catalogue has one, a hex as itself, and any other
- * Home Assistant colour as words ("Deep purple").
+ * else a white's word (one in kelvin its temperature, "2700 K"), the picker's, a colour's word where the catalogue has
+ * one, a hex as itself, and any other Home Assistant colour as words ("Deep purple").
  */
 export function swatchWord(swatch: Swatch, t: (key: MessageKey) => string): string {
   if (swatch.label) return swatch.label;
-  if (swatch.kind === 'white') return t(`light.${swatch.word}`);
+  if (swatch.kind === 'white')
+    return swatch.word ? t(`light.${swatch.word}`) : `${swatch.kelvin} K`;
   if (swatch.kind === 'picker') return t('option.picker');
   if (WORDED.has(swatch.name)) return t(`option.${swatch.name}` as MessageKey);
   return swatch.name.startsWith('#') ? swatch.name : wordsOf(swatch.name);

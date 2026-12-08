@@ -36,10 +36,10 @@ const house = (modes: readonly string[]): HomeAssistant =>
   }) as unknown as HomeAssistant;
 
 describe('the light card’s quick colours in the editor', () => {
-  it('edits the list row by row: a colour first, the well and a name', () => {
+  it('edits the list row by row: a colour first, the well, a white’s temperature and a name', () => {
     expect(list.key).toBe('colors');
     expect(list.idKey).toBe('color');
-    expect(names(list.schema)).toEqual(['color', 'name', 'rgb']);
+    expect(names(list.schema)).toEqual(['color', 'name', 'rgb', 'kelvin']);
     expect(list.picker?.name).toBe('color');
     const options = (
       list.picker?.selector?.['select'] as { options: { value: string; label: string }[] }
@@ -55,20 +55,30 @@ describe('the light card’s quick colours in the editor', () => {
       'purple',
       'pink',
       'picker',
+      'temperature',
       'custom',
     ]);
+    expect(options.at(-2)?.label).toBe('Colour temperature');
     expect(options.at(-1)?.label).toBe('Custom colour');
   });
 
-  it('shows the well only while a row is Custom, and the same form for the same answer', () => {
+  it('shows the well only while a row is Custom, the temperature’s ruler while it is Colour temperature (D#312), and the same form for the same answer', () => {
     expect(names(list.schemaOf!({ color: 'custom' }))).toEqual(['color', 'name', 'rgb']);
+    expect(names(list.schemaOf!({ color: 'temperature', rgb: [1, 2, 3] }))).toEqual([
+      'color',
+      'name',
+      'kelvin',
+    ]);
+    expect(list.computeLabel?.({ name: 'kelvin' }, (key) => key)).toBe('Temperature');
     expect(names(list.schemaOf!({ color: 'warm' }))).toEqual(['color', 'name']);
     expect(names(list.schemaOf!({ color: 'blue', rgb: [1, 2, 3] }))).toEqual(['color', 'name']);
     expect(list.schemaOf!({ color: 'custom' })).toBe(
       list.schemaOf!({ color: 'custom', name: 'x' }),
     );
     expect(list.schemaOf!({ color: 'red' })).toBe(list.schemaOf!({ color: 'amber' }));
-    expect(list.schemaOf!({ color: 'custom' })).toBe(list.schema);
+    expect(list.schemaOf!({ color: 'temperature' })).toBe(
+      list.schemaOf!({ color: 'temperature', kelvin: 3000 }),
+    );
   });
 
   it('says what the fields mean: how to pick a colour, what the name is for', () => {
@@ -112,6 +122,15 @@ describe('the light card’s height follows the count of its quick colours', () 
     expect(height(['warm', { color: '#ff2d55', name: 'Lila' }, [0, 128, 128]])).toBe(six); // one short row
     expect(height(Array.from({ length: 12 }, () => 'red'))).toBe(six + 52); // two rows
     expect(height(Array.from({ length: 13 }, () => 'red'))).toBe(six + 104); // and a third
+  });
+
+  it('counts only the entries that draw a round (D#312): whites in kelvin do, what is no colour does not', () => {
+    const whites = Array.from({ length: 7 }, (_, i) => ({ kelvin: 2200 + i * 500 }));
+    expect(height(whites)).toBe(six + 52); // two rows
+    // seven written, six that draw: one row, as drawn
+    expect(height(['red', 'green', 'blue', 'amber', 'pink', 'warm', 'not-a-colour'])).toBe(six);
+    // what YAML may write that is no colour at all
+    expect(height(['mauve-ish', { name: 'Nameless' } as never, [1, 2]])).toBe(268 + 100);
   });
 
   it('draws no row for a list of none, and stays on the 4 px grid', () => {
