@@ -3064,7 +3064,7 @@
     "preset.errors": "Fouten",
     "preset.updates": "Updates",
     "preset.lights_on": "Lampen aan",
-    "preset.ha_alerts": "Home Assistant-meldingen",
+    "preset.ha_alerts": "Home Assistant-alarmeringen",
     "preset.repairs": "Reparaties",
     "severity.critical": "Kritiek",
     "severity.warning": "Waarschuwing",

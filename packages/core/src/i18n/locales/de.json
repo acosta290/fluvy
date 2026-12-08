@@ -3064,7 +3064,7 @@
     "preset.errors": "Fehler",
     "preset.updates": "Updates",
     "preset.lights_on": "Lichter an",
-    "preset.ha_alerts": "Home-Assistant-Meldungen",
+    "preset.ha_alerts": "Home-Assistant-Warnmeldungen",
     "preset.repairs": "Reparaturen",
     "severity.critical": "Kritisch",
     "severity.warning": "Warnung",
