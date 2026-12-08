@@ -277,7 +277,8 @@ one, and no older name is shown.
 pnpm --filter @fluvy/playground dev      # http://127.0.0.1:5183/ (the sheets' index)
 ```
 
-`?sheet=home` mounts one sheet (without it, `/` is the sheets' index, a link to each; `sheet=all` every sheet at once, ~1,500 cards and tens of seconds to draw; `sheet=measurer` the measurer's fixtures, which no other page shows);
+`?sheet=home` mounts one sheet (without it, `/` is the sheets' index, a link to each; `sheet=all` every sheet at once,
+slow to draw; `sheet=measurer` the measurer's fixtures, which no other page shows);
 `mode=dark`, `width=392` (a frame is a section: a full card is its width, a half card `(width − 16) / 2`), `lang=es`, `theme=off` (the cards on their
 own tokens), `palette=volt`, `shape=round`, `accent=%23ff4a1a&character=vivid&base=cool`, `compare=linen,volt`,
 `panel=appearance&state=pending,guest` (`panel=preferences&state=menu` opens the language menu; `nopopover=1` takes

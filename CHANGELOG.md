@@ -22,6 +22,12 @@ and the versions follow [Semantic Versioning](https://semver.org/).
   Fluvy's words, a line too long for its tile leaves every tile with its name alone, and the keypad's sheet still says
   what its button does (#336, #337, by @davidmonnom).
 
+### Development
+
+- The playground's `/` is the sheets' index, a link to each sheet that keeps the page's other parameters, and
+  `?sheet=all` draws every sheet, where `/` drew them all and its first draw froze for tens of seconds (#338, #339, by
+  @davidmonnom).
+
 ## [1.27.2] — 2026-11-30
 
 ### Visible on upgrade

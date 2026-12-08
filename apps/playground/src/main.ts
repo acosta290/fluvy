@@ -58,8 +58,8 @@ import { outOfReachView } from './out-of-reach.js';
 import { loadFixture, SHEETS, type FrameSpec, type SheetSpec } from './scenes.js';
 
 /**
- * ?sheet=home            which design sheet to mount (`all` every one, ~1,500 cards: tens of seconds to draw; `measurer` the
- *                        measurer's fixtures). Without it, and with nothing else to show (no `dashboard`, `panel`,
+ * ?sheet=home            which design sheet to mount (`all` every one, slow to draw; `measurer` the measurer's
+ *                        fixtures). Without it, and with nothing else to show (no `dashboard`, `panel`,
  *                        `activity`, `history`, `frames=none`), the page is the sheets' index: a link to each
  * ?mode=dark             Home Assistant's dark mode + the dark token block
  * ?width=392             a frame's width: the section's, which a full card fills (a half card is (width − 16) / 2);
@@ -308,8 +308,8 @@ const panelStates = (params.get('state') ?? '').split(',').filter(Boolean) as Pa
 // the panel stands alone unless a sheet is named beside it; a fixture sheet is asked for by name
 const fixture = only && !SHEETS[only] ? await loadFixture(only) : undefined;
 /**
- * Nothing named and nothing else to show: the sheets' index, not every sheet drawn — the page's first draw of ~1,500
- * cards, each fitting its text in a page that big, took tens of seconds. `sheet=all` still draws them all.
+ * Nothing named and nothing else to show: the sheets' index, not every sheet drawn — the page's first draw of every
+ * card, each fitting its text in a page that big, took tens of seconds. `sheet=all` still draws them all.
  */
 const index =
   !named && !panelTab && !activity && !history && !automatic && params.get('frames') !== 'none';
@@ -580,9 +580,9 @@ function sheetIndex(): HTMLElement {
     return a;
   };
   const title = document.createElement('h1');
-  title.textContent = 'fluvy playground';
+  title.textContent = 'Fluvy playground';
   const note = document.createElement('p');
-  note.append('A sheet to open, or ', link('all', 'every sheet at once'), ' (slow: ~1,500 cards).');
+  note.append('A sheet to open, or ', link('all', 'every sheet at once'), ' (slow to draw).');
   const list = document.createElement('ul');
   for (const name of Object.keys(SHEETS).sort()) {
     const item = document.createElement('li');
