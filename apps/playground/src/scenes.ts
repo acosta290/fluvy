@@ -74,6 +74,15 @@ export interface FrameSpec {
    * the house's cards are at `opacity` (never under the floor), unblurred where the device draws `lite`.
    */
   readonly dialogs?: { readonly opacity: number; readonly lite?: boolean };
+  /**
+   * The house's cards' surface worn by Home Assistant's own cards on this frame alone (1.28, #333: `cards.native`), as
+   * the look writes it on a dashboard: their opacity, the blur behind them (on unless said) and their border.
+   */
+  readonly native?: {
+    readonly opacity: number;
+    readonly blur?: boolean;
+    readonly border?: boolean;
+  };
 }
 
 export interface SheetSpec {

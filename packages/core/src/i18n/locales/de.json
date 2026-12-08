@@ -1768,6 +1768,8 @@
     "pref.sheets_sub": "Volle Breite: auf einem Smartphone über den ganzen Bildschirm",
     "pills.square": "Eckig",
     "pills.size_square": "0",
+    "cards.native": "Auch die Karten von Home Assistant",
+    "cards.native_sub": "Durchscheinen und Rand wie oben, auf den Dashboards; die meisten Karten aus HACS folgen auch",
     "cards.rest_icon": "Symbole im Ruhezustand"
   },
   "customise": {

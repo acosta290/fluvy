@@ -1768,6 +1768,8 @@
     "pref.sheets_sub": "Ancho completo: en un móvil, de lado a lado de la pantalla",
     "pills.square": "Cuadrado",
     "pills.size_square": "0",
+    "cards.native": "También las tarjetas de Home Assistant",
+    "cards.native_sub": "Translucidez y borde como arriba, en los paneles; también la mayoría de las tarjetas de HACS",
     "cards.rest_icon": "Iconos en reposo"
   },
   "customise": {

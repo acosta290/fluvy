@@ -3294,6 +3294,8 @@
     "pref.sheets_sub": "Во всю ширину: на телефоне от края до края экрана",
     "pills.square": "Квадратные",
     "pills.size_square": "0",
+    "cards.native": "И карточки Home Assistant",
+    "cards.native_sub": "Прозрачность и рамка как выше, на панелях; большинство карточек из HACS тоже",
     "cards.rest_icon": "Значки в покое"
   },
   "customise": {

@@ -1768,6 +1768,8 @@
     "pref.sheets_sub": "Tam genişlik: telefonda ekranın bir ucundan diğerine",
     "pills.square": "Köşeli",
     "pills.size_square": "0",
+    "cards.native": "Home Assistant kartları da",
+    "cards.native_sub": "Yukarıdaki gibi saydamlık ve kenarlık, panellerde; HACS kartlarının çoğu da",
     "cards.rest_icon": "Etkin değilken simgeler"
   },
   "customise": {

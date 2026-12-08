@@ -1768,6 +1768,8 @@
     "pref.sheets_sub": "Largura total: num telemóvel, de uma ponta à outra do ecrã",
     "pills.square": "Quadrado",
     "pills.size_square": "0",
+    "cards.native": "Também os cartões do Home Assistant",
+    "cards.native_sub": "Translucidez e contorno como acima, nos painéis; a maioria dos cartões do HACS também",
     "cards.rest_icon": "Ícones em repouso"
   },
   "customise": {

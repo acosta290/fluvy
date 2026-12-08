@@ -3322,6 +3322,8 @@
     "pref.sheets_sub": "全寬：在手機上占滿整個螢幕寬度",
     "pills.square": "方角",
     "pills.size_square": "0",
+    "cards.native": "Home Assistant 的卡片也套用",
+    "cards.native_sub": "在儀表板上套用與上方相同的透明度與邊框；多數 HACS 卡片也會跟著套用",
     "cards.rest_icon": "未運作時的圖示"
   },
   "remote": {

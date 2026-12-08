@@ -7,7 +7,7 @@ import {
   type StatusColours,
 } from '@fluvy/tokens/runtime';
 import { setFallbackTokens } from '@fluvy/ui';
-import type { EffectiveSettings } from '../settings/schema.js';
+import type { CardSurface, EffectiveSettings } from '../settings/schema.js';
 import { ORIGINAL_ICONS } from '../shell/css/chrome.js';
 import { setSeeThrough } from '../shell/css/dialogs.js';
 import { inUse } from '../shell/patches.js';
@@ -38,7 +38,9 @@ const DIALOG_BLUR = 16;
  * pixels, none on a device that draws Lite (#165): `75 16`, `75 0`; '' where they are solid.
  */
 export function dialogGlass(
-  settings: Pick<EffectiveSettings, 'scope' | 'cards' | 'seeThroughDialogs'>,
+  settings: Pick<EffectiveSettings, 'scope' | 'seeThroughDialogs'> & {
+    readonly cards: Pick<CardSurface, 'opacity'>;
+  },
   lite: boolean,
 ): string {
   const { opacity } = settings.cards;

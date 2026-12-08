@@ -539,6 +539,8 @@
     "pref.sheets_sub": "Full width: on a phone, across the whole screen",
     "pills.square": "Square",
     "pills.size_square": "0",
+    "cards.native": "Home Assistant’s cards too",
+    "cards.native_sub": "See-through and border as above, on the dashboards; most HACS cards too",
     "cards.rest_icon": "Icons at rest"
   }
 }

@@ -594,7 +594,7 @@ export function changeLines(ctx: PanelContext): string[] {
   if (ctx.dirty) lines.push(changeTitle(ctx.settings.look, ctx.draft, t, knownPalettes(ctx.saved)));
   const house = ctx.houseEdit;
   if (house.cards) {
-    const { opacity, blur, border, stretch, unavailable, restIcon } = house.cards;
+    const { opacity, blur, border, native, stretch, unavailable, restIcon } = house.cards;
     if (opacity !== ctx.settings.cards.opacity)
       lines.push(
         `${t('cards.title')} · ${t('cards.opacity')} · ${t('wall.percent', { count: opacity })}`,
@@ -603,6 +603,8 @@ export function changeLines(ctx: PanelContext): string[] {
       lines.push(`${t('cards.title')} · ${t('cards.blur')} · ${onOff(blur)}`);
     if (border !== ctx.settings.cards.border)
       lines.push(`${t('cards.title')} · ${t('cards.border')} · ${onOff(border)}`);
+    if (native !== ctx.settings.cards.native)
+      lines.push(`${t('cards.title')} · ${t('cards.native')} · ${onOff(native)}`);
     if (stretch !== ctx.settings.cards.stretch)
       lines.push(`${t('cards.title')} · ${t('cards.stretch')} · ${onOff(stretch)}`);
     if (unavailable !== ctx.settings.cards.unavailable)

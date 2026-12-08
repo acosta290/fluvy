@@ -1768,6 +1768,8 @@
     "pref.sheets_sub": "Larghezza piena: su un telefono, da un bordo all’altro dello schermo",
     "pills.square": "Squadrati",
     "pills.size_square": "0",
+    "cards.native": "Anche le schede di Home Assistant",
+    "cards.native_sub": "Trasparenza e bordo come sopra, nelle dashboard; anche la maggior parte delle schede di HACS",
     "cards.rest_icon": "Icone a riposo"
   },
   "customise": {

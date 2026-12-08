@@ -86,6 +86,7 @@ const moved = (
     border: false,
     stretch: true,
     restIcon: 'neutral',
+    native: false,
   },
   sliders: { style: 'bar', words: 'none', reading: 'bar' },
   exactColors: true,

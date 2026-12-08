@@ -1,5 +1,5 @@
 import { readStored, writeStored } from '../storage.js';
-import type { EffectiveSettings } from './schema.js';
+import type { CardSurface, EffectiveSettings } from './schema.js';
 
 /*
  * What this browser is: a wall panel, or not, the size it reads its dashboards at, and how hard it works. The house
@@ -113,9 +113,11 @@ export function isLite(performance: DevicePerformance = readDevice().performance
  * card enters, no spring glides), nothing blurred behind a see-through card, every chart and gauge at rest (a liquid
  * on its first frame). What the person and the house chose stays theirs: Full wears it again.
  */
-export function wornLite<T extends Pick<EffectiveSettings, 'motion' | 'cards' | 'charts'>>(
-  settings: T,
-): T {
+export function wornLite<
+  T extends Pick<EffectiveSettings, 'motion' | 'charts'> & {
+    readonly cards: Omit<CardSurface, 'native'>;
+  },
+>(settings: T): T {
   return {
     ...settings,
     motion: 'reduced',

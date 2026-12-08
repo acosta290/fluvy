@@ -9,6 +9,7 @@ import {
   type PageBackground,
 } from '@fluvy/core';
 import type { PaletteChoice, StatusColours } from '@fluvy/tokens/runtime';
+import { nativeCards } from '../../../packages/core/src/look/glass.js';
 import type { MockPeriod } from './collection.js';
 import { createHass, type MockHouse, type MockOptions, type StateSeed } from './hass.js';
 import { mergeWs, NOW, type FrameSpec, type SheetSpec } from './scenes.js';
@@ -189,6 +190,9 @@ export function mountFrame(
       frame.dialogs.lite ?? false,
     );
   if (glass) el.style.cssText += sheetGlass(glass);
+  // Home Assistant's cards as the house's, written on the frame as the look writes them on a dashboard (#333)
+  if (frame.native)
+    el.style.cssText += nativeCards({ ...cardDefaults(), native: true, ...frame.native });
   const total = frame.columns ?? 12;
   if (frame.columns) el.style.gridTemplateColumns = `repeat(${total}, minmax(0, 1fr))`;
   const cards: MountedCard[] = [];

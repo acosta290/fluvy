@@ -3302,6 +3302,8 @@
     "pref.sheets_sub": "Fuld bredde: på en telefon, over hele skærmen",
     "pills.square": "Firkantet",
     "pills.size_square": "0",
+    "cards.native": "Også Home Assistants kort",
+    "cards.native_sub": "Gennemsigtighed og kant som ovenfor, på betjeningspanelerne; de fleste kort fra HACS følger med",
     "cards.rest_icon": "Ikoner i hvile"
   },
   "remote": {

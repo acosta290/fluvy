@@ -186,6 +186,8 @@ export function startLook(): LookHandle | undefined {
    * system's motion changes (Auto follows it).
    */
   let lite = isLite();
+  /** Whether the house has asked for Home Assistant's cards as its own on this page (#333). */
+  let native = false;
   const listeners = new Set<(settings: EffectiveSettings) => void>();
   /**
    * What this page wears: the settings, or the settings being previewed on it, turned down where the device draws Lite
@@ -271,6 +273,10 @@ export function startLook(): LookHandle | undefined {
     setTintDefaults({ tint: now.stateTint, style: now.stateTintStyle });
     setChartDefaults({ settings: now.charts, sets: now.chartSets });
     setCardDefaults(now.cards, lite);
+    // Home Assistant's cards on the dashboards as the house's (#333), the see-through cards' chunk fetched the first
+    // time the house asks, and told every change from then on
+    if ((native ||= now.cards.native))
+      void import('./glass.js').then((m) => m.wearNative(now.cards, now.scope));
     setExactDefault(now.exactColors);
     setSliderDefaults(now.sliders);
     setRoomDefaults(now.rooms);

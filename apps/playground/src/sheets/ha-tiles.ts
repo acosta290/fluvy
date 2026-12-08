@@ -1,5 +1,6 @@
 import { defineCardWrapper } from '../hui-card.js';
-import type { SheetSpec } from '../scenes.js';
+import type { FrameSpec, SheetSpec } from '../scenes.js';
+import { PICTURE } from './glass.js';
 
 /*
  * Home Assistant's own tile cards under Fluvy's theme (#240): their names and states in Home Assistant's own sizes
@@ -8,6 +9,10 @@ import type { SheetSpec } from '../scenes.js';
  * phone's half section now, cut before), two a row on a phone, 172 each. Light and dark are the page's
  * (`&mode=dark`); `&viewtheme=Fluvy` draws them in a view Home Assistant themed with the theme file. Its own entities
  * (`ht_`), each with the icon Home Assistant gives its kind (the playground draws an icon by its name).
+ *
+ * Then Home Assistant's cards too (1.28, #333, `cards.native`): its tiles and its entities card over Fluvy's at the
+ * same opacity, on a busy picture — at 60 %, blurred, and at 30 %, its quiet words written as the main ink — and
+ * solid without their border, light and dark the page's.
  */
 
 // Home Assistant's cards are drawn by the playground's stand-in, as its own `hui-card` would build them
@@ -21,6 +26,31 @@ const HA_TILES = [
   'water_heater.ht_hot_water_tank',
   'media_player.ht_study_speaker',
 ] as const;
+
+const UPSTAIRS = ['light.ht_bedside_lamps', 'cover.ht_bedroom_blind', 'lock.ht_front_door'];
+
+/** Home Assistant's tiles and its entities card over Fluvy's, the house's surface on both (#333). */
+const together = (
+  title: string,
+  native: NonNullable<FrameSpec['native']>,
+  backdrop?: string,
+): FrameSpec => ({
+  title: `${title} (#333)`,
+  measure: false,
+  ...(backdrop ? { backdrop } : {}),
+  native,
+  cards: [
+    ...HA_TILES.slice(0, 4).map((entity) => ({ type: 'tile', entity, cols: 6 })),
+    { type: 'entities', entities: UPSTAIRS },
+    {
+      type: 'custom:fluvy-entities-card',
+      title: 'Upstairs',
+      entities: UPSTAIRS,
+      card_opacity: native.opacity,
+      ...(native.border === false ? { card_border: false } : {}),
+    },
+  ],
+});
 
 export const sheet: SheetSpec = {
   states: [
@@ -90,5 +120,8 @@ export const sheet: SheetSpec = {
       measure: false,
       cards: HA_TILES.map((entity) => ({ type: 'tile', entity, cols: 6 })),
     },
+    together('Home Assistant’s cards too · 60 % on a picture', { opacity: 60 }, PICTURE),
+    together('Home Assistant’s cards too · 30 % on a picture', { opacity: 30 }, PICTURE),
+    together('Home Assistant’s cards too · solid, no border', { opacity: 100, border: false }),
   ],
 };

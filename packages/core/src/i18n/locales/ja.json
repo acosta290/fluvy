@@ -3127,6 +3127,8 @@
     "pref.sheets_sub": "全幅：スマートフォンでは画面の端から端まで",
     "pills.square": "角型",
     "pills.size_square": "0",
+    "cards.native": "Home Assistantのカードにも",
+    "cards.native_sub": "上と同じ透け感と枠線をダッシュボードで。HACSのカードの多くも同様",
     "cards.rest_icon": "非アクティブ時のアイコン"
   },
   "customise": {

@@ -200,7 +200,9 @@ export type RestIcon = (typeof REST_ICONS)[number];
  * (0 to 100 in steps of 5; 100 solid, as before), whether what shows through a see-through card is blurred, how a
  * card out of reach looks (1.16, #126; dashed, as before), whether it draws its border, the hairline round it (1.19,
  * #171; drawn, as before), whether it is as tall as its row in a section of Home Assistant's grid (1.27, #276; as
- * tall as it is, as before), and the tone of a tile's icon at rest (1.28, #321; the accent, as before).
+ * tall as it is, as before), the tone of a tile's icon at rest (1.28, #321; the accent, as before), and whether
+ * Home Assistant's own cards on the dashboards wear the same opacity, blur and border (1.28, #333; as the look draws
+ * them, as before).
  */
 export interface CardSurface {
   readonly opacity: number;
@@ -209,6 +211,7 @@ export interface CardSurface {
   readonly border: boolean;
   readonly stretch: boolean;
   readonly restIcon: RestIcon;
+  readonly native: boolean;
 }
 
 /** How the house's wall panels behave (a device says it is one: `DeviceSettings`). */
@@ -419,8 +422,8 @@ export const HOUSE_DEFAULTS: HouseSettings = {
   charts: CHART_DEFAULTS,
   chartSets: [],
   // every card solid, as before 1.15; a see-through one blurs what shows through; one out of reach dashed, as before
-  // 1.16; its border drawn, as before 1.19; as tall as it is, as before 1.27; a tile's icon at rest in the accent, as
-  // before 1.28
+  // 1.16; its border drawn, as before 1.19; as tall as it is, as before 1.27; a tile's icon at rest in the accent and
+  // Home Assistant's cards as the look draws them, as before 1.28
   cards: {
     opacity: 100,
     blur: true,
@@ -428,6 +431,7 @@ export const HOUSE_DEFAULTS: HouseSettings = {
     border: true,
     stretch: false,
     restIcon: 'accent',
+    native: false,
   },
   // every slider the ruler, as before 1.18, until the house chooses a style; every reading its needle, as in 1.26
   sliders: SLIDER_DEFAULTS,
@@ -532,6 +536,7 @@ export function parseCards(raw: unknown): CardSurface {
     border: typeof value['border'] === 'boolean' ? value['border'] : d.border,
     stretch: value['stretch'] === true,
     restIcon: oneOf(value['restIcon'], REST_ICONS) ? value['restIcon'] : d.restIcon,
+    native: value['native'] === true,
   };
 }
 

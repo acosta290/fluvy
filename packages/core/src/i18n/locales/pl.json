@@ -2899,6 +2899,8 @@
     "pref.sheets_sub": "Na całą szerokość: na telefonie od krawędzi do krawędzi ekranu",
     "pills.square": "Kwadratowe",
     "pills.size_square": "0",
+    "cards.native": "Także karty Home Assistant",
+    "cards.native_sub": "Przezroczystość i obramowanie jak wyżej, na pulpitach; także większość kart z HACS",
     "cards.rest_icon": "Ikony w spoczynku"
   },
   "customise": {

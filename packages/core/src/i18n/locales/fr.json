@@ -1768,6 +1768,8 @@
     "pref.sheets_sub": "Pleine largeur : sur un téléphone, d’un bord à l’autre de l’écran",
     "pills.square": "Carré",
     "pills.size_square": "0",
+    "cards.native": "Les cartes de Home Assistant aussi",
+    "cards.native_sub": "Transparence et bordure comme ci-dessus, sur les tableaux de bord ; la plupart des cartes de HACS aussi",
     "cards.rest_icon": "Icônes au repos"
   },
   "customise": {

@@ -1092,7 +1092,8 @@ function sheetKinds(
  * brightness is set on (5 % steps, its figure at the row's end), whether what shows through a see-through card is
  * blurred — said always, as a card may be see-through of its own on a solid house — whether Home Assistant's dialogs
  * and Fluvy's sheets are as see-through as the cards (1.27, #289: said only where it can act, the look covering the app
- * and the cards under 100 %), whether it draws its border (1.19, #171), whether it is as tall as its row in a section
+ * and the cards under 100 %), whether it draws its border (1.19, #171), whether Home Assistant's own cards on the
+ * dashboards wear the same (1.28, #333: off, as before), whether it is as tall as its row in a section
  * of Home Assistant's grid (1.27, #276: off, as before), whether a card opens Fluvy's details sheets, which kinds of
  * device open one too (1.27, #289: none, as before), which kinds' show their last 24 hours (1.25, #243), which keep
  * their dial (1.26, #258: every one, as before) and whether a light group's lists its lights (1.27, #280: off, as
@@ -1176,6 +1177,15 @@ function cardsCard(ctx: PanelContext): TemplateResult {
         on: shown.cards.border,
         readonly: !admin,
         onToggle: (on) => ctx.editHouse({ cards: { ...shown.cards, border: on } }),
+      })}
+      ${listRow({
+        icon: 'ha',
+        title: ctx.t('cards.native'),
+        sub: ctx.t('cards.native_sub'),
+        trailing: 'switch',
+        on: shown.cards.native,
+        readonly: !admin,
+        onToggle: (on) => ctx.editHouse({ cards: { ...shown.cards, native: on } }),
       })}
       ${listRow({
         icon: 'updown',

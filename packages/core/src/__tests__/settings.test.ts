@@ -100,6 +100,7 @@ describe('parsing stored settings', () => {
           border: false,
           stretch: false,
           restIcon: 'neutral',
+          native: false,
         },
         sheets: 'home-assistant',
         // a kind once, in their order, nothing that is not one: a device's among the days, never among the dials
@@ -154,6 +155,7 @@ describe('parsing stored settings', () => {
         border: false,
         stretch: false,
         restIcon: 'neutral',
+        native: false,
       },
       sliders: SLIDER_DEFAULTS,
       background: BACKGROUND_DEFAULTS,
@@ -486,6 +488,7 @@ describe('parsing stored settings', () => {
       border: true,
       stretch: false,
       restIcon: 'accent',
+      native: false,
     });
     expect(HOUSE_DEFAULTS.cards).toEqual({
       opacity: 100,
@@ -494,6 +497,7 @@ describe('parsing stored settings', () => {
       border: true,
       stretch: false,
       restIcon: 'accent',
+      native: false,
     });
     expect(upgraded.version).toBe(SETTINGS_VERSION);
     expect(parseCards({ opacity: 80, blur: false })).toEqual({
@@ -503,6 +507,7 @@ describe('parsing stored settings', () => {
       border: true,
       stretch: false,
       restIcon: 'accent',
+      native: false,
     });
     expect(parseCards({ opacity: 0 }).opacity).toBe(0);
     // off its 5 % steps, out of 0 to 100, or not a number: solid; a blur that is not a switch: on
@@ -514,6 +519,7 @@ describe('parsing stored settings', () => {
         border: true,
         stretch: false,
         restIcon: 'accent',
+        native: false,
       });
     expect(
       resolveSettings(parseHouse({ cards: { opacity: 50 } }), PERSONAL_DEFAULTS).cards,
@@ -524,6 +530,7 @@ describe('parsing stored settings', () => {
       border: true,
       stretch: false,
       restIcon: 'accent',
+      native: false,
     });
   });
 
@@ -546,6 +553,7 @@ describe('parsing stored settings', () => {
       border: true,
       stretch: false,
       restIcon: 'accent',
+      native: false,
     });
   });
 
@@ -562,6 +570,7 @@ describe('parsing stored settings', () => {
       border: true,
       stretch: false,
       restIcon: 'accent',
+      native: false,
     });
     expect(HOUSE_DEFAULTS.cards.border).toBe(true);
     expect(upgraded.version).toBe(SETTINGS_VERSION);
@@ -579,6 +588,7 @@ describe('parsing stored settings', () => {
       border: false,
       stretch: false,
       restIcon: 'accent',
+      native: false,
     });
   });
 
@@ -622,6 +632,23 @@ describe('parsing stored settings', () => {
       resolveSettings(parseHouse({ cards: { restIcon: 'neutral' } }), PERSONAL_DEFAULTS).cards
         .restIcon,
     ).toBe('neutral');
+  });
+
+  it('reads whether Home Assistant’s cards wear the house’s surface: off where an 11 stored none (1.28, #333: nothing changes on upgrade)', () => {
+    // a 1.27 house stored its surface without it: Home Assistant's cards as the look draws them, as before
+    const upgraded = parseHouse({
+      version: 11,
+      cards: { opacity: 80, blur: true, unavailable: 'quiet', border: false, stretch: true },
+    });
+    expect(upgraded.cards.native).toBe(false);
+    expect(HOUSE_DEFAULTS.cards.native).toBe(false);
+    // a field inside the cards' surface moves no version
+    expect(SETTINGS_VERSION).toBe(11);
+    expect(parseCards({ native: true }).native).toBe(true);
+    for (const native of ['true', 1, null, {}]) expect(parseCards({ native }).native).toBe(false);
+    expect(
+      resolveSettings(parseHouse({ cards: { native: true } }), PERSONAL_DEFAULTS).cards.native,
+    ).toBe(true);
   });
 
   it('reads our icons place by place: a 1.18 house’s one switch is both places, so nothing changes on upgrade (1.19)', () => {

@@ -226,8 +226,13 @@ export function setChartDefaults(next: HouseCharts): void {
   for (const card of live) card.requestUpdate();
 }
 
+/**
+ * What our cards wear of the house's cards' surface (Home Assistant's own, `native`, are the look's: `look/engine.ts`).
+ */
+type OurSurface = Omit<CardSurface, 'native'>;
+
 /** What the house says of every card's surface where a card says nothing (fluvy's settings → Appearance, 1.15). */
-let houseCards: CardSurface = {
+let houseCards: OurSurface = {
   opacity: 100,
   blur: true,
   unavailable: 'dashed',
@@ -242,13 +247,13 @@ let liteCards = false;
  * The house's cards' surface, as the settings last said (a card's own `card_opacity`, `unavailable`, `card_border`,
  * `card_blur`, `stretch` and `rest_icon` win).
  */
-export const cardDefaults = (): CardSurface => houseCards;
+export const cardDefaults = (): OurSurface => houseCards;
 
 /**
  * The house's cards' surface changed (saved, or previewed in the panel), or this device draws Lite or Full again
  * (`lite`, its surface then turned down by `wornLite`): every card wears it at once.
  */
-export function setCardDefaults(next: CardSurface, lite = false): void {
+export function setCardDefaults(next: OurSurface, lite = false): void {
   if (
     next.opacity === houseCards.opacity &&
     next.blur === houseCards.blur &&

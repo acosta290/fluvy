@@ -1845,6 +1845,36 @@ describe('the settings panel', () => {
     guest.panel.remove();
   });
 
+  it('lets the house dress Home Assistant’s own cards as its own, off until chosen (1.28, #333)', async () => {
+    const { panel, root, row, button, handle, previews, settle } = await mount();
+    const native = () => row('Home Assistant’s cards too');
+    // off, by default: nothing changes on upgrade; it says what follows and what else does
+    expect(native()?.textContent).toContain(
+      'See-through and border as above, on the dashboards; most HACS cards too',
+    );
+    expect(native()?.querySelector('.fv-switch')?.getAttribute('aria-checked')).toBe('false');
+    native()?.querySelector<HTMLElement>('.fv-hit')?.click();
+    await settle();
+    expect(native()?.querySelector('.fv-switch')?.getAttribute('aria-checked')).toBe('true');
+    expect(root.querySelector('.pn-bar__text')?.textContent?.trim()).toBe(
+      'Cards · Home Assistant’s cards too · On',
+    );
+    // shown on the dashboards at once, saved only from the bar
+    expect(previews.at(-1)).toEqual({ cards: { ...HOUSE_DEFAULTS.cards, native: true } });
+    button('Save')!.click();
+    await settle();
+    expect(handle.settings().cards.native).toBe(true);
+    panel.remove();
+    // someone who is not an administrator reads it, and changes nothing
+    const guest = await mount(false);
+    guest.row('Home Assistant’s cards too')?.querySelector<HTMLElement>('.fv-hit')?.click();
+    await guest.settle();
+    expect(guest.previews.at(-1)).not.toEqual(
+      expect.objectContaining({ cards: expect.anything() }),
+    );
+    guest.panel.remove();
+  });
+
   it('lets the house make every card as tall as its row, off until chosen (1.27, #276)', async () => {
     const { panel, root, row, button, handle, previews, settle } = await mount();
     // off, by default: nothing changes on upgrade
@@ -3710,7 +3740,8 @@ describe('the settings panel', () => {
       charts,
       chartSets: [sea, garden],
       // the cards' surface travels too (1.15), how one out of reach looks (1.16), and the sliders' style (1.18); the
-      // cards' border (1.19); whether they are as tall as their row (1.27, #276); a tile's icon at rest (1.28, #321)
+      // cards' border (1.19); whether they are as tall as their row (1.27, #276); a tile's icon at rest (1.28, #321);
+      // whether Home Assistant's cards wear it too (1.28, #333)
       cards: {
         opacity: 75,
         blur: false,
@@ -3718,6 +3749,7 @@ describe('the settings panel', () => {
         border: false,
         stretch: true,
         restIcon: 'neutral',
+        native: true,
       },
       sliders: { style: 'bar', words: 'none', reading: 'bar' },
       background,
@@ -3791,6 +3823,7 @@ describe('the settings panel', () => {
         border: false,
         stretch: true,
         restIcon: 'neutral',
+        native: true,
       },
       sliders: { style: 'bar', words: 'none', reading: 'bar' },
       background,
@@ -3878,6 +3911,7 @@ describe('the settings panel', () => {
       border: false,
       stretch: true,
       restIcon: 'neutral',
+      native: true,
     });
     expect(handle.settings().sliders).toEqual({ style: 'bar', words: 'none', reading: 'bar' });
     expect(handle.settings().background).toEqual(background);

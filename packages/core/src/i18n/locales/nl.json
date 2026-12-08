@@ -1768,6 +1768,8 @@
     "pref.sheets_sub": "Volledige breedte: op een telefoon over het hele scherm",
     "pills.square": "Hoekig",
     "pills.size_square": "0",
+    "cards.native": "Ook de kaarten van Home Assistant",
+    "cards.native_sub": "Doorschijnendheid en rand als hierboven, op de dashboards; ook de meeste kaarten uit HACS",
     "cards.rest_icon": "Pictogrammen in rust"
   },
   "customise": {

@@ -43,6 +43,8 @@ const PLATE = `
     border-radius: var(--ha-card-border-radius, var(--fluvy-radius-card));
     background: var(--ha-card-background, var(--fluvy-card));
     box-shadow: var(--ha-card-box-shadow, none);
+    -webkit-backdrop-filter: var(--ha-card-backdrop-filter, none);
+    backdrop-filter: var(--ha-card-backdrop-filter, none);
     color: var(--fluvy-text);
     font: 500 14px/20px Inter, system-ui, sans-serif;
   }

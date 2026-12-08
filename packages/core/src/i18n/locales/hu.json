@@ -3249,6 +3249,8 @@
     "pref.sheets_sub": "Teljes szélesség: telefonon a képernyő teljes szélességében",
     "pills.square": "Szögletes",
     "pills.size_square": "0",
+    "cards.native": "A Home Assistant kártyái is",
+    "cards.native_sub": "Áttetszőség és keret, mint fent, a vezérlőpultokon; a legtöbb HACS-kártya is követi",
     "cards.rest_icon": "Ikonok nyugalmi állapotban"
   },
   "customise": {

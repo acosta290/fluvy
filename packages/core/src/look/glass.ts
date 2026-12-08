@@ -1,6 +1,9 @@
 import { declarationsCss, type PaletteMode } from '@fluvy/tokens/runtime';
 import { glassCss } from '@fluvy/ui/styles/glass';
+import type { CardSurface, Scope } from '../settings/schema.js';
+import { attachToElementClass } from '../shell/index.js';
 import { colorsOf } from './accent.js';
+import { PANEL_ATTRIBUTE } from './attributes.js';
 
 /*
  * See-through cards (1.15, #121): what a card under 100 % wears, fetched by the first card that is one (`card.ts`), so
@@ -8,7 +11,8 @@ import { colorsOf } from './accent.js';
  * and the page's colours at the card's opacity (`--fv-glass`), its solid colour kept beside it (`--fv-solid-…`) for
  * what lies over the card and what a finger holds on it, then the rules of a see-through card (`ui/styles/glass.css`:
  * those solid ones, its blur). And Home Assistant's dialogs as see-through as the cards (1.27, #289), fetched by the
- * look where the house asks for them (`engine.ts`).
+ * look where the house asks for them (`engine.ts`), and its cards on the dashboards as the house's (1.28, #333),
+ * fetched by the look's start where the house asks for them (`start.ts`).
  */
 
 /** A palette's own surfaces and quiet inks, per palette × mode, kept (the last 32). */
@@ -73,6 +77,56 @@ export function seeThroughSurface(part: string, hex: string, glass: string, blur
 @supports ((backdrop-filter: none) or (-webkit-backdrop-filter: none)) and (color: color-mix(in srgb, red, red)) {
 ${part} { background: rgb(${rgb} / ${glass}%); -webkit-backdrop-filter: ${filter}; backdrop-filter: ${filter}; box-shadow: 0 0 0 1px var(--fluvy-edge, var(--fluvy-border))${SHADOWS[part] ?? ''}; --secondary-text-color: color-mix(in srgb, var(--fluvy-text-secondary) ${Number(glass) * 2 - 100}%, var(--fluvy-text)); --ha-dialog-header-subtitle-color: var(--secondary-text-color); }
 }`;
+}
+
+/**
+ * Home Assistant's cards on a dashboard as the house's own (#333: `cards.native`), in Home Assistant's own variables,
+ * which cards built on its `ha-card` read too: the look's card colour at the cards' opacity, what shows through blurred
+ * as behind a see-through card (none where the house blurs nothing, or the device draws Lite: `wornLite`), no hairline
+ * where the house draws none; while they are see-through, their secondary words go towards the main ink as a
+ * see-through card's quiet inks do (`ui/styles/glass.css`: all of it solid, none from half see-through), a tile's line
+ * under its name with them. Over the look's own variables, so it follows the mode: one that did not resolve leaves
+ * Home Assistant's own colour (`ha-card` falls back to `--card-background-color`). Nothing where the house does not
+ * ask, or where nothing would change (solid, with its hairline).
+ */
+export function nativeCards({ native, opacity, blur, border }: CardSurface): string {
+  if (!native) return '';
+  const quiet = Math.max(0, opacity * 2 - 100);
+  return declarationsCss([
+    ...(opacity < 100
+      ? ([
+          [
+            '--ha-card-background',
+            `color-mix(in srgb, var(--fluvy-card) ${opacity}%, transparent)`,
+          ],
+          ['--ha-card-backdrop-filter', blur ? 'blur(16px)' : 'none'],
+          [
+            '--secondary-text-color',
+            `color-mix(in srgb, var(--fluvy-text-secondary) ${quiet}%, var(--fluvy-text))`,
+          ],
+          ['--ha-tile-info-secondary-color', 'var(--secondary-text-color)'],
+        ] as const)
+      : []),
+    ...(border ? [] : ([['--ha-card-border-width', '0px']] as const)),
+  ]);
+}
+
+/** What every dashboard's panel adopts of Home Assistant's cards as the house's: made the first time the house asks. */
+let native: CSSStyleSheet | undefined;
+
+/**
+ * Home Assistant's cards on the dashboards as the house says now (`nativeCards`): on every dashboard while the look
+ * covers the app, on those that wear it (`PANEL_ATTRIBUTE`) while it covers the dashboards alone; never on Settings.
+ */
+export function wearNative(cards: CardSurface, scope: Scope): void {
+  if (!native) {
+    native = new CSSStyleSheet();
+    void attachToElementClass('ha-panel-lovelace', native);
+  }
+  const css = nativeCards(cards);
+  native.replaceSync(
+    css && `:host${scope === 'everywhere' ? '' : `([${PANEL_ATTRIBUTE}])`}{${css}}`,
+  );
 }
 
 /** The fills a see-through card takes at its opacity, wherever its sheet writes one. */

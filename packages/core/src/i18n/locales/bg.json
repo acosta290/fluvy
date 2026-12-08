@@ -3329,6 +3329,8 @@
     "pref.sheets_sub": "На цялата ширина: на телефон, през целия екран",
     "pills.square": "Квадратни",
     "pills.size_square": "0",
+    "cards.native": "И картите на Home Assistant",
+    "cards.native_sub": "Прозрачност и рамка като горе, в таблата; повечето карти от HACS също",
     "cards.rest_icon": "Икони в покой"
   },
   "remote": {
