@@ -93,4 +93,21 @@ describe('the first frame of cards attached together', () => {
     await card.updateComplete;
     expect(card.family).toBe('Georgia, serif');
   });
+
+  it('reads its face again when the page speaks another language (Chinese draws in a face of its own)', async () => {
+    const card = made('200px');
+    card.style.fontFamily = 'Inter, sans-serif';
+    document.body.append(card);
+    await card.updateComplete;
+    // the page's language and its face change together, the theme stays the one it was
+    card.style.fontFamily = "'Inter', 'PingFang SC', sans-serif";
+    card.hass = { ...hass, language: 'zh-Hans' } as unknown as HomeAssistant;
+    await card.updateComplete;
+    expect(card.family).toContain('PingFang SC');
+    // a house's states alone read nothing
+    const reads = vi.spyOn(window, 'getComputedStyle');
+    card.hass = { ...card.rawHass, states: {} } as unknown as HomeAssistant;
+    await card.updateComplete;
+    expect(reads).not.toHaveBeenCalled();
+  });
 });

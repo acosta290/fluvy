@@ -692,8 +692,9 @@ export abstract class FluvyCard<C extends FluvyCardConfig = FluvyCardConfig>
   /** Kept in the page while it hides itself (Home Assistant's wrapper reads it): `selfHide` sets it. */
   declare connectedWhileHidden?: boolean;
   /**
-   * The face the page draws the card's words in (its computed `font-family`), read with its look (`readLooks`), never
-   * in a render: a read there styled the page again for every card drawn before it (#338).
+   * The face the page draws the card's words in (its computed `font-family`), read with its look (`readLooks`: as it is
+   * first drawn, attached again, themed or spoken in another language), never in a render: a read there styled the page
+   * again for every card drawn before it (#338).
    */
   family = '';
 
@@ -886,10 +887,12 @@ export abstract class FluvyCard<C extends FluvyCardConfig = FluvyCardConfig>
   }
 
   protected override willUpdate(changed: PropertyValues): void {
-    // the first frame's look was read as it was scheduled, with the `hass` it is drawn with
+    // the first frame's look was read as it was scheduled, with the `hass` it is drawn with; another theme, or another
+    // language (Chinese draws in a face of its own, `:lang(zh-Hans)`), is read again with the face it draws in
     if (changed.has('hass') && this.hasUpdated) {
       const previous = changed.get('hass') as HomeAssistant | undefined;
-      if (previous?.themes !== this.hass?.themes) this.syncTheme();
+      if (previous?.themes !== this.hass?.themes || previous?.language !== this.hass?.language)
+        this.syncTheme();
     }
   }
 
