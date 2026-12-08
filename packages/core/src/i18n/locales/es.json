@@ -1770,6 +1770,8 @@
     "pills.size_square": "0",
     "cards.native": "También las tarjetas de Home Assistant",
     "cards.native_sub": "Translucidez y borde como arriba, en los paneles; también la mayoría de las tarjetas de HACS",
+    "sheets.title": "Detalles",
+    "sheets.sub": "Lo que abre un toque en una tarjeta",
     "cards.rest_icon": "Iconos en reposo"
   },
   "customise": {

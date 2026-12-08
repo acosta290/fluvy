@@ -1770,6 +1770,8 @@
     "pills.size_square": "0",
     "cards.native": "Anche le schede di Home Assistant",
     "cards.native_sub": "Trasparenza e bordo come sopra, nelle dashboard; anche la maggior parte delle schede di HACS",
+    "sheets.title": "Dettagli",
+    "sheets.sub": "Cosa apre un tocco su una scheda",
     "cards.rest_icon": "Icone a riposo"
   },
   "customise": {

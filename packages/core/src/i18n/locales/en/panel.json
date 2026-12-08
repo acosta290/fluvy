@@ -541,6 +541,8 @@
     "pills.size_square": "0",
     "cards.native": "Home Assistant’s cards too",
     "cards.native_sub": "See-through and border as above, on the dashboards; most HACS cards too",
+    "sheets.title": "Details sheets",
+    "sheets.sub": "What a tap on a card opens",
     "cards.rest_icon": "Icons at rest"
   }
 }

@@ -1093,15 +1093,13 @@ function sheetKinds(
  * blurred — said always, as a card may be see-through of its own on a solid house — whether Home Assistant's dialogs
  * and Fluvy's sheets are as see-through as the cards (1.27, #289: said only where it can act, the look covering the app
  * and the cards under 100 %), whether it draws its border (1.19, #171), whether Home Assistant's own cards on the
- * dashboards wear the same (1.28, #333: off, as before), whether it is as tall as its row in a section
- * of Home Assistant's grid (1.27, #276: off, as before), whether a card opens Fluvy's details sheets, which kinds of
- * device open one too (1.27, #289: none, as before), which kinds' show their last 24 hours (1.25, #243), which keep
- * their dial (1.26, #258: every one, as before) and whether a light group's lists its lights (1.27, #280: off, as
- * before), whether its icons show their level (1.23, #226), whether it wears the colours it names as they are named
- * (1.25, #250: off, the palette's tones, as before), how a card out of reach looks (1.16, #126: dashed, or as when off)
- * and when a device card shows its state's colour beyond its circle (1.22, #196: never, as before; while it is active;
- * at rest too) and, while it does, as what (a wash, its edge, its control). The house's, an administrator's to set;
- * shown on the preview and the page while it is chosen.
+ * dashboards wear the same (1.28, #333: off, as before), whether it is as tall as its row in a section of Home
+ * Assistant's grid (1.27, #276: off, as before), whether its icons show their level (1.23, #226), whether it wears the
+ * colours it names as they are named (1.25, #250: off, the palette's tones, as before), how a card out of reach looks
+ * (1.16, #126: dashed, or as when off) and when a device card shows its state's colour beyond its circle (1.22, #196:
+ * never, as before; while it is active; at rest too) and, while it does, as what (a wash, its edge, its control). What
+ * a card opens is the Details sheets card's (`sheetsCard`). The house's, an administrator's to set; shown on the
+ * preview and the page while it is chosen.
  */
 function cardsCard(ctx: PanelContext): TemplateResult {
   const { shown, admin } = ctx;
@@ -1197,37 +1195,6 @@ function cardsCard(ctx: PanelContext): TemplateResult {
         onToggle: (on) => ctx.editHouse({ cards: { ...shown.cards, stretch: on } }),
       })}
       ${listRow({
-        icon: 'dots',
-        title: ctx.t('cards.sheets'),
-        sub: ctx.t('cards.sheets_sub'),
-        trailing: 'switch',
-        on: shown.sheets === 'fluvy',
-        readonly: !admin,
-        onToggle: (on) => ctx.editHouse({ sheets: on ? 'fluvy' : 'home-assistant' }),
-      })}
-    </div>
-    ${
-      shown.sheets === 'fluvy'
-        ? html`${sheetKinds(ctx, 'sheetsDevices', 'cards.sheets_devices', DEVICE_SHEET_KINDS)}
-          ${sheetKinds(ctx, 'sheetsHistory', 'cards.sheets_history', daysOffered(shown))}
-          ${sheetKinds(ctx, 'sheetsDial', 'cards.sheets_dial', SHEET_KINDS)}`
-        : nothing
-    }
-    <div class="pn-rows">
-      ${
-        shown.sheets === 'fluvy'
-          ? listRow({
-              icon: 'bulb',
-              title: ctx.t('cards.sheets_members'),
-              sub: ctx.t('cards.sheets_members_sub'),
-              trailing: 'switch',
-              on: shown.sheetsMembers,
-              readonly: !admin,
-              onToggle: (on) => ctx.editHouse({ sheetsMembers: on }),
-            })
-          : nothing
-      }
-      ${listRow({
         icon: 'battery',
         title: ctx.t('cards.levels'),
         sub: ctx.t('cards.levels_sub'),
@@ -1295,6 +1262,70 @@ function cardsCard(ctx: PanelContext): TemplateResult {
               admin ? (key) => ctx.editHouse({ stateTintStyle: key as TintStyle }) : null,
             )}`
     }
+  </section>`;
+}
+
+/** The This device card's id (Preferences): where the Details sheets card's way to it lands (#307). */
+const DEVICE_CARD = 'device';
+
+/** A screen with a sheet risen from its foot, its grabber on it: the Details sheets card's (#307), the panel's alone. */
+addGlyphs({
+  sheet:
+    '<rect x="4.5" y="3.5" width="15" height="17" rx="3"/><path d="M4.5 12h15"/><path d="M10.5 15h3"/>',
+});
+
+/**
+ * What a Fluvy card opens for an entity, gathered from the Cards card (1.28, #307): whether it opens Fluvy's details
+ * sheets (1.20, #162), which kinds of device open one too (1.27, #289: none, as before), which kinds' show their last
+ * 24 hours (1.25, #243), which keep their dial (1.26, #258: every one, as before) and whether a light group's lists its
+ * lights (1.27, #280: off, as before) — the house's, an administrator's to set — and the way to how wide this device
+ * opens a phone's sheets, every sheet of ours (Preferences › This device, #304: its own, whoever looks).
+ */
+function sheetsCard(ctx: PanelContext): TemplateResult {
+  const { shown, admin } = ctx;
+  const fluvy = shown.sheets === 'fluvy';
+  const width = ctx.deviceEdit.sheets ?? ctx.device.sheets;
+  return html`<section class="fv-card pn-card">
+    ${head({ icon: 'sheet', title: ctx.t('sheets.title'), sub: ctx.t(admin ? 'sheets.sub' : 'scope.admin_only') })}
+    <div class="pn-rows">
+      ${listRow({
+        icon: 'dots',
+        title: ctx.t('cards.sheets'),
+        sub: ctx.t('cards.sheets_sub'),
+        trailing: 'switch',
+        on: fluvy,
+        readonly: !admin,
+        onToggle: (on) => ctx.editHouse({ sheets: on ? 'fluvy' : 'home-assistant' }),
+      })}
+    </div>
+    ${
+      fluvy
+        ? html`${sheetKinds(ctx, 'sheetsDevices', 'cards.sheets_devices', DEVICE_SHEET_KINDS)}
+          ${sheetKinds(ctx, 'sheetsHistory', 'cards.sheets_history', daysOffered(shown))}
+          ${sheetKinds(ctx, 'sheetsDial', 'cards.sheets_dial', SHEET_KINDS)}`
+        : nothing
+    }
+    <div class="pn-rows">
+      ${
+        fluvy
+          ? listRow({
+              icon: 'bulb',
+              title: ctx.t('cards.sheets_members'),
+              sub: ctx.t('cards.sheets_members_sub'),
+              trailing: 'switch',
+              on: shown.sheetsMembers,
+              readonly: !admin,
+              onToggle: (on) => ctx.editHouse({ sheetsMembers: on }),
+            })
+          : nothing
+      }
+      ${listRow({
+        icon: 'frame',
+        title: ctx.t('pref.device'),
+        sub: `${ctx.t('pref.sheets')} · ${ctx.t(`pref.sheets_${width}`)}`,
+        onTap: () => ctx.openTab('preferences', DEVICE_CARD),
+      })}
+    </div>
   </section>`;
 }
 
@@ -1649,8 +1680,8 @@ export function appearance(ctx: PanelContext, share: ShareActions): TemplateResu
       )}
     </section>
     ${tabsCard(ctx)} ${cornerCard(ctx)} ${separatorsCard(ctx)} ${fieldsCard(ctx)}
-    ${backgroundCard(ctx)} ${cardsCard(ctx)} ${slidersCard(ctx)} ${lightsCard(ctx)}
-    ${statusesCard(ctx)}
+    ${backgroundCard(ctx)} ${cardsCard(ctx)} ${sheetsCard(ctx)} ${slidersCard(ctx)}
+    ${lightsCard(ctx)} ${statusesCard(ctx)}
     ${
       settings.personalLook
         ? html`<section class="fv-card pn-card pn-rows">
@@ -2765,7 +2796,7 @@ export function preferences(ctx: PanelContext): TemplateResult {
         })}
       </div>
     </section>
-    <section class="fv-card pn-card">
+    <section class="fv-card pn-card" id=${DEVICE_CARD}>
       ${head({ icon: 'frame', title: ctx.t('pref.device'), sub: ctx.t('pref.device_sub') })}
       <div class="pn-rows">
         ${listRow({

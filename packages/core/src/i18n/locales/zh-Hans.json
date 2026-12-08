@@ -3166,6 +3166,8 @@
     "pills.size_square": "0",
     "cards.native": "Home Assistant 的卡片也适用",
     "cards.native_sub": "在仪表盘上采用与上方相同的透明度和边框；多数 HACS 卡片也会跟随",
+    "sheets.title": "详情面板",
+    "sheets.sub": "点按卡片时打开的内容",
     "cards.rest_icon": "未激活时的图标"
   },
   "customise": {

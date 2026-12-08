@@ -5,7 +5,7 @@ everyone else reads it, and changes their own (a palette of their own, their pre
 
 | Tab | What it holds | Whose |
 | --- | --- | --- |
-| **Appearance** | palette (fifteen presets, the house's saved palettes, the community's, or a custom accent — shared as a file), shape (soft, round, crisp), button style (pill, soft, crisp or square), the dashboards' tabs (Fluvy, pills, original or hidden; names, icons or both; the dashboard's name), the sidebar and header (Home Assistant's logo, dividers, the header on the page), lines in the sidebar after the items chosen; the fields of Home Assistant's forms and dialogs (soft, outline, filled with outline or Home Assistant's own: see [Fields](#fields)); the page behind the cards (plain, the palette's gradient, a colour or two, a picture — see [Background](#background)); the cards (how opaque, and the blur behind a see-through one), the sliders (the style every slider is drawn in), the lights, where a card says nothing, and the status colours (see below); a live preview on real cards (its little house answers a tap itself: nothing at home changes) | the house; a person may keep their own palette and shape |
+| **Appearance** | palette (fifteen presets, the house's saved palettes, the community's, or a custom accent — shared as a file), shape (soft, round, crisp), button style (pill, soft, crisp or square), the dashboards' tabs (Fluvy, pills, original or hidden; names, icons or both; the dashboard's name), the sidebar and header (Home Assistant's logo, dividers, the header on the page), lines in the sidebar after the items chosen; the fields of Home Assistant's forms and dialogs (soft, outline, filled with outline or Home Assistant's own: see [Fields](#fields)); the page behind the cards (plain, the palette's gradient, a colour or two, a picture — see [Background](#background)); the cards (how opaque, and the blur behind a see-through one, Home Assistant's too), what a card opens (see [Details sheets](#details-sheets)), the sliders (the style every slider is drawn in), the lights, where a card says nothing, and the status colours (see below); a live preview on real cards (its little house answers a tap itself: nothing at home changes) | the house; a person may keep their own palette and shape |
 | **Charts** | the style every chart is drawn in and the gauge every gauge reads in, each a tile the chart engine draws; what the style lets the house tune; motion; how much of the past every chart shows and how far apart a line's points stand; the series colours (the palette's six, or a set of the house's own, made and checked here); a preview of a chart, its bars and a gauge in both modes side by side — see [Charts](#charts) | the house |
 | **Scope** | dashboards only or everywhere; which dashboards when "only"; the frame, our icons in the sidebar and in Settings (a switch each — see [Our icons](#our-icons)), the Activity page (and who did each entry in it, see [Activity](pages.md#activity)), the History page, our chart in the details dialog (see [the details dialog](pages.md#the-details-dialog)) | the house |
 | **Dashboards** | the automatic dashboards: create any with one tap, open it, **Customise** it (its views and cards hidden, moved and tuned, its tabs named in your words and icons, its lists thinned out and added to, cards and views of your own: see [Customise](automatic-dashboard.md#customise)), its **Sidebar** (none, *Clock and pages* or your own, beside its views on every one: see [A dashboard's sidebar](sidebar.md#in-the-settings-panel); the dashboards of your own take one too, from *Other dashboards*), its options (its background among them: the house's, or its own), its sidebar entry, recreate it | the house |
@@ -56,12 +56,11 @@ each dashboard's travel in the settings file, and in Home Assistant's backups wi
 ## Cards
 
 How solid every card is, whether it draws its border, whether it is as tall as its row, how one looks while a device is
-unavailable, whose details it opens, which of them show their last 24 hours and which keep their dial, when a device
-shows its state's colour, whether its icon shows a level and whether it wears the colours it names exactly, where a
-card says nothing of its own (1.15, 1.19, 1.27, 1.16, 1.20, 1.22, 1.23, 1.25, 1.26), whether the dialogs are as
-see-through as the cards (1.27), and the colour of a tile's icon at rest (1.28). Solid, bordered, as tall as it is,
-dashed, every day, every dial, never, off and the accent until chosen, so a dashboard looks as it did; Fluvy's details
-sheets are on from 1.20, where Home Assistant's dialog opened before:
+unavailable, when a device shows its state's colour, whether its icon shows a level and whether it wears the colours it
+names exactly, where a card says nothing of its own (1.15, 1.19, 1.27, 1.16, 1.22, 1.23, 1.25), whether the dialogs
+are as see-through as the cards (1.27), whether Home Assistant's own cards are too (1.28) and the colour of a tile's
+icon at rest (1.28). Solid, bordered, as tall as it is, dashed, never, off and the accent until chosen, so a dashboard
+looks as it did. What a card opens has a card of its own, [Details sheets](#details-sheets):
 
 | Setting | Values | What a card takes from it |
 | --- | --- | --- |
@@ -71,11 +70,6 @@ sheets are on from 1.20, where Home Assistant's dialog opened before:
 | **Border** | on · off (on by default) | `card_border`: off, a card draws no border, the hairline round it — round each tile where the card is a tile or a group of them — so it stands on its fill alone, or on its content alone where it is see-through at 0 % |
 | **Home Assistant's cards too** | on · off (off by default) | Home Assistant's own cards on the dashboards (a tile, an entities card, a picture, a heading's badges…) wear the opacity, the blur and the border above (1.28): the card's colour at that opacity, what shows through blurred (nothing blurred on a device that draws Lite), no hairline where the border is off, and their quieter words written nearer their main ink as a see-through card's are. It goes through Home Assistant's own variables (`--ha-card-background`, `--ha-card-backdrop-filter`, `--ha-card-border-width`), so cards from HACS built on Home Assistant's card (Mushroom's and most others) follow too. Settings and the other pages keep their solid cards. Stored as `cards.native` |
 | **As tall as their row** | on · off (off by default) | `stretch`: in a sections view, every card as tall as the tallest card of its row, so the cards side by side end level — see [as tall as its row](customising.md#as-tall-as-its-row) |
-| **Fluvy's details sheets** | on · off (on by default) | whose details a `more-info` opens for a light, a thermostat (a climate, a water heater, a humidifier), a cover or a valve, a media player and a fan: Fluvy's own [sheet](customising.md#details-sheets), or, off, Home Assistant's dialog as for every other entity. An action's own `details: fluvy` or `details: home-assistant` wins. Stored as `sheets: fluvy` or `sheets: home-assistant` |
-| **Devices with a sheet** | Vacuum · Lock · Alarm · Camera · 3D printer · Appliance · Vehicle, each on or off (none by default; shown while the sheets are on) | which devices open [a sheet of their own](customising.md#a-devices-sheet) too (1.27): the device's Fluvy card under the sheet's head, a printer, an appliance and a car from any entity of theirs. A kind left off opens Home Assistant's dialog; an action's own `details: fluvy` opens the sheet whatever this says. Stored as `sheetsDevices` |
-| **Sheets show their last 24 hours** | Lights · Climate · Blinds · Media · Fans, and each device turned on above but a camera, each on or off (every one by default; shown while the sheets are on) | which sheets end with the last 24 hours (1.25): a kind turned off draws its sheet without them and asks Home Assistant's recorder nothing. An action's own `history: true` or `history: false` wins. Stored as `sheetsHistory` |
-| **Sheets with a dial** | Lights · Climate · Blinds · Media · Fans, each on or off (every one by default; shown while the sheets are on) | which sheets are built round their dial (1.26): a kind turned off draws its control on [a ruler across the sheet](customising.md#a-ruler-in-the-dials-place), shorter on a phone. A card's own `sheet_dial` wins, and an action's own `dial: true` or `dial: false` over both. Stored as `sheetsDial` |
-| **A group's sheet lists its lights** | on · off (off by default; shown while the sheets are on) | whether a light group's sheet lists [its lights](customising.md#a-light-groups-lights) under its own controls (1.27), each with its switch, a tap opening its own sheet. An action's own `members: true` or `members: false` wins. Stored as `sheetsMembers` |
 | **When unavailable** | Dashed · As when off (Dashed by default) | `unavailable`: `dashed` draws a card or a tile out of reach on the page's fill in a dashed hairline, its words faded and the ⊘ glyph in its circle; `quiet` (As when off) draws it as it is while off — its own surface, its own glyph, its words and controls at full strength — still saying "Unavailable", every value it cannot know a dash, every control still |
 | **Icons at rest** | Accent · Neutral (Accent by default) | `rest_icon`: a tile's icon while the tile is at rest (a switch off, a sensor clear, a player asleep) in the accent, as before, or grey, so only what is on is coloured, as on a light card or a player — on the Tile, Tiles, Template and Slider (`variant: tile`) cards and a Room card's tiles. A tile that is on, one in a threshold's band and one out of reach look as they did, and every tile keeps its size. A tile of the Tiles card may say its own (`rest_icon` in `tiles`). Stored as `cards.restIcon` |
 | **Devices show their state's colour** | Never · When active · Always (Never by default) | `tint` on the lock, cover, alarm, vacuum, fan and thermostat cards: their state's colour beyond the circle while the device is active (unlocked, open, armed, cleaning, on, heating), or at rest too where the rest has a colour (a locked lock) — see [a device's state in colour](customising.md#a-devices-state-in-colour) |
@@ -91,8 +85,8 @@ house's until a value is chosen, and never writes it). It applies to every Fluvy
 the card editor and the card picker; not to Fluvy's own pages (Activity, History, this panel), nor to what opens from a
 card (a sheet, a menu, a dialog), which stay solid (a sheet takes the dialogs' surface while **See-through dialogs**
 is on). Home Assistant's own cards follow the theme's `ha-card-background`,
-not this setting, unless **Home Assistant's cards too** is on. A card that draws no surface (a heading, the greeting, the chips card's tabs, the web page card
-`bare`) is unchanged.
+not this setting, unless **Home Assistant's cards too** is on. A card that draws no surface (a heading, the greeting,
+the chips card's tabs, the web page card `bare`) is unchanged.
 Inside a see-through card its wells and washes go see-through with it, one material; a lit tile, a light card lit
 whole, a switch's thumb and a knob keep their colour solid (a light's colour is what it says). Its quieter words (a
 line under a name, a ruler's figures) darken in light mode and lighten in dark mode as the card goes see-through, and
@@ -111,6 +105,22 @@ background shows, and the wall's (the mesh, the plain page, or the dashboard's) 
 
 Blur costs a tablet's graphics: on an older wall panel that scrolls slowly, turn it off (the cards stay see-through),
 or set that tablet alone to [Lite](#lite).
+
+## Details sheets
+
+What a tap on a card opens for its entity (*Appearance › Details sheets*, 1.28: gathered from the Cards card, where
+these were; nothing a house set changes): Fluvy's own sheet or Home Assistant's dialog, which devices open one too,
+which sheets end with their last 24 hours, which keep their dial and whether a light group's lists its lights. The
+house's, an administrator's to set. At its foot, *This device* says how wide this screen opens a phone's sheets and
+takes you to where that is set ([Sheets on a phone](#sheets-on-a-phone)).
+
+| Setting | Values | What a card takes from it |
+| --- | --- | --- |
+| **Fluvy's details sheets** | on · off (on by default) | whose details a `more-info` opens for a light, a thermostat (a climate, a water heater, a humidifier), a cover or a valve, a media player and a fan: Fluvy's own [sheet](customising.md#details-sheets), or, off, Home Assistant's dialog as for every other entity. An action's own `details: fluvy` or `details: home-assistant` wins. Stored as `sheets: fluvy` or `sheets: home-assistant` |
+| **Devices with a sheet** | Vacuum · Lock · Alarm · Camera · 3D printer · Appliance · Vehicle, each on or off (none by default; shown while the sheets are on) | which devices open [a sheet of their own](customising.md#a-devices-sheet) too (1.27): the device's Fluvy card under the sheet's head, a printer, an appliance and a car from any entity of theirs. A kind left off opens Home Assistant's dialog; an action's own `details: fluvy` opens the sheet whatever this says. Stored as `sheetsDevices` |
+| **Sheets show their last 24 hours** | Lights · Climate · Blinds · Media · Fans, and each device turned on above but a camera, each on or off (every one by default; shown while the sheets are on) | which sheets end with the last 24 hours (1.25): a kind turned off draws its sheet without them and asks Home Assistant's recorder nothing. An action's own `history: true` or `history: false` wins. Stored as `sheetsHistory` |
+| **Sheets with a dial** | Lights · Climate · Blinds · Media · Fans, each on or off (every one by default; shown while the sheets are on) | which sheets are built round their dial (1.26): a kind turned off draws its control on [a ruler across the sheet](customising.md#a-ruler-in-the-dials-place), shorter on a phone. A card's own `sheet_dial` wins, and an action's own `dial: true` or `dial: false` over both. Stored as `sheetsDial` |
+| **A group's sheet lists its lights** | on · off (off by default; shown while the sheets are on) | whether a light group's sheet lists [its lights](customising.md#a-light-groups-lights) under its own controls (1.27), each with its switch, a tap opening its own sheet. An action's own `members: true` or `members: false` wins. Stored as `sheetsMembers` |
 
 ## Sliders
 

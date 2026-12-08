@@ -1770,6 +1770,8 @@
     "pills.size_square": "0",
     "cards.native": "Home Assistant kartları da",
     "cards.native_sub": "Yukarıdaki gibi saydamlık ve kenarlık, panellerde; HACS kartlarının çoğu da",
+    "sheets.title": "Ayrıntılar",
+    "sheets.sub": "Bir karta dokununca açılan",
     "cards.rest_icon": "Etkin değilken simgeler"
   },
   "customise": {

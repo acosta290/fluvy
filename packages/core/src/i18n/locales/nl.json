@@ -1770,6 +1770,8 @@
     "pills.size_square": "0",
     "cards.native": "Ook de kaarten van Home Assistant",
     "cards.native_sub": "Doorschijnendheid en rand als hierboven, op de dashboards; ook de meeste kaarten uit HACS",
+    "sheets.title": "Details",
+    "sheets.sub": "Wat een tik op een kaart opent",
     "cards.rest_icon": "Pictogrammen in rust"
   },
   "customise": {

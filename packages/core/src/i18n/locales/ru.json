@@ -3296,6 +3296,8 @@
     "pills.size_square": "0",
     "cards.native": "И карточки Home Assistant",
     "cards.native_sub": "Прозрачность и рамка как выше, на панелях; большинство карточек из HACS тоже",
+    "sheets.title": "Подробности",
+    "sheets.sub": "Что открывает нажатие на карточку",
     "cards.rest_icon": "Значки в покое"
   },
   "customise": {

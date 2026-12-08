@@ -3129,6 +3129,8 @@
     "pills.size_square": "0",
     "cards.native": "Home Assistantのカードにも",
     "cards.native_sub": "上と同じ透け感と枠線をダッシュボードで。HACSのカードの多くも同様",
+    "sheets.title": "詳細シート",
+    "sheets.sub": "カードをタップしたときに開くもの",
     "cards.rest_icon": "非アクティブ時のアイコン"
   },
   "customise": {

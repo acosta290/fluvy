@@ -3251,6 +3251,8 @@
     "pills.size_square": "0",
     "cards.native": "A Home Assistant kártyái is",
     "cards.native_sub": "Áttetszőség és keret, mint fent, a vezérlőpultokon; a legtöbb HACS-kártya is követi",
+    "sheets.title": "Részletek",
+    "sheets.sub": "Amit egy kártya érintése megnyit",
     "cards.rest_icon": "Ikonok nyugalmi állapotban"
   },
   "customise": {

@@ -250,6 +250,8 @@ export interface PanelContext {
   editDevice(patch: DevicePatch): void;
   /** The screensaver as the wall would show it now, over this page until a tap. */
   previewScreensaver(): void;
+  /** Opens another tab, and the card of it whose id is `card` (a choice kept there: this device's sheets, #307). */
+  openTab(tab: Tab, card?: string): void;
   setTryOnApp(on: boolean): void;
   /** A word for a moment (the notice under the bar). */
   notify(key: StringKey): void;
@@ -618,8 +620,9 @@ export function changeLines(ctx: PanelContext): string[] {
   }
   if (house.seeThroughDialogs !== undefined)
     lines.push(`${t('cards.title')} · ${t('cards.dialogs')} · ${onOff(house.seeThroughDialogs)}`);
+  // what a card opens: the Details sheets card's (#307)
   if (house.sheets)
-    lines.push(`${t('cards.title')} · ${t('cards.sheets')} · ${onOff(house.sheets === 'fluvy')}`);
+    lines.push(`${t('sheets.title')} · ${t('cards.sheets')} · ${onOff(house.sheets === 'fluvy')}`);
   for (const [kinds, label] of [
     [house.sheetsDevices, 'cards.sheets_devices'],
     [
@@ -630,14 +633,14 @@ export function changeLines(ctx: PanelContext): string[] {
   ] as const)
     if (kinds)
       lines.push(
-        `${t('cards.title')} · ${t(label)} · ${
+        `${t('sheets.title')} · ${t(label)} · ${
           kinds.map((kind) => localize(ctx.hass, SHEET_WORD[kind])).join(', ') ||
           localize(ctx.hass, 'option.none')
         }`,
       );
   if (house.sheetsMembers !== undefined)
     lines.push(
-      `${t('cards.title')} · ${t('cards.sheets_members')} · ${onOff(house.sheetsMembers)}`,
+      `${t('sheets.title')} · ${t('cards.sheets_members')} · ${onOff(house.sheetsMembers)}`,
     );
   if (house.levelIcons !== undefined)
     lines.push(`${t('cards.title')} · ${t('cards.levels')} · ${onOff(house.levelIcons)}`);

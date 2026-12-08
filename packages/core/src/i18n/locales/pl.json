@@ -2901,6 +2901,8 @@
     "pills.size_square": "0",
     "cards.native": "Także karty Home Assistant",
     "cards.native_sub": "Przezroczystość i obramowanie jak wyżej, na pulpitach; także większość kart z HACS",
+    "sheets.title": "Szczegóły",
+    "sheets.sub": "Co otwiera dotknięcie karty",
     "cards.rest_icon": "Ikony w spoczynku"
   },
   "customise": {

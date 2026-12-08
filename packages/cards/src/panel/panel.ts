@@ -861,6 +861,13 @@ export class FluvyPanel extends LitElement {
         this.deviceEdit = unsaved({ ...this.deviceEdit, ...patch }, this.device);
       },
       previewScreensaver: () => this.previewScreensaver(),
+      openTab: (tab, card) => {
+        this.select(tab);
+        if (card)
+          void this.updateComplete.then(() =>
+            this.renderRoot.querySelector(`#${card}`)?.scrollIntoView({ block: 'start' }),
+          );
+      },
       setTryOnApp: (on) => {
         this.tryOnApp = on;
       },

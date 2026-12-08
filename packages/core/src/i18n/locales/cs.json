@@ -3228,6 +3228,8 @@
     "pills.size_square": "0",
     "cards.native": "I karty Home Assistanta",
     "cards.native_sub": "Průsvitnost a okraj jako výše, na panelech; většina karet z HACS také",
+    "sheets.title": "Panely podrobností",
+    "sheets.sub": "Co otevře klepnutí na kartu",
     "cards.rest_icon": "Ikony v klidu"
   },
   "customise": {

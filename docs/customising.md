@@ -198,9 +198,9 @@ other entity, or a card that is not Fluvy's, opens Home Assistant's dialog.
 | Fan | Speed | −, switch, +; **Oscillate**, **Direction**, **Preset** |
 
 Its **…** opens Home Assistant's details; its foot shows the last 24 hours, and a tap there opens
-[History](pages.md#history). The house turns the sheets off in the settings panel (Appearance → Cards), and chooses
-there which kinds keep their last 24 hours (*Sheets show their last 24 hours*: every kind until chosen). One action
-chooses with `details` and `history`:
+[History](pages.md#history). The house turns the sheets off in the settings panel (Appearance → Details sheets), and
+chooses there which kinds keep their last 24 hours (*Sheets show their last 24 hours*: every kind until chosen). One
+action chooses with `details` and `history`:
 
 ```yaml
 type: custom:fluvy-tile-card
@@ -226,7 +226,7 @@ A sheet can draw its one control on a ruler across it, the figure beside it, in 
 and set with one thumb (a range is two rulers, low over high). Every sheet keeps its dial until one of three says
 otherwise, the nearest first: the action (`dial`), then the card built round that control (`sheet_dial` on the Cover,
 Thermostat, Light, Fan and Media cards, for their own entity; *Dial in the details sheet* in their editors), then the
-house (*Sheets with a dial* in the settings panel, Appearance → Cards: every kind until chosen).
+house (*Sheets with a dial* in the settings panel, Appearance → Details sheets: every kind until chosen).
 
 ```yaml
 type: custom:fluvy-cover-card
@@ -253,9 +253,9 @@ degrees (`invert_tilt`, `tilt_angle`).
 ### A device's sheet
 
 A robot vacuum or mower, a lock, an alarm, a camera, a 3D printer, an appliance and a car open Home Assistant's dialog
-until the house turns their sheet on (*Devices with a sheet* in the settings panel, Appearance → Cards, each off until
-chosen) or an action asks for it with `details: fluvy`. Their sheet is the device's own Fluvy card under the sheet's
-head: the robot's map, commands and suction, the lock's slide, the alarm's modes and keypad, the camera's picture, the
+until the house turns their sheet on (*Devices with a sheet* in the settings panel, Appearance → Details sheets, each
+off until chosen) or an action asks for it with `details: fluvy`. Their sheet is the device's own Fluvy card under the
+sheet's head: the robot's map, commands and suction, the lock's slide, the alarm's modes and keypad, the camera's picture, the
 printer's, the appliance's and the car's readings and controls, each asking first where its card asks. A printer, an
 appliance and a car open theirs from any entity of their device; opened from the device's own card, the sheet keeps
 what that card says (its name, its map, its parts in your order). Its foot shows the last 24 hours where the kind has
@@ -277,7 +277,7 @@ tap_action:
 A light that is a group can list its lights in its sheet, under the group's own controls: each with its name, its
 state and level and its switch, in its own colour where the house shows lights' colours, a tap opening that light's
 own sheet with the way back. The house turns it on (*A group's sheet lists its lights* in the settings panel,
-Appearance → Cards: off until chosen), and one action with `members`:
+Appearance → Details sheets: off until chosen), and one action with `members`:
 
 ```yaml
 type: custom:fluvy-tile-card

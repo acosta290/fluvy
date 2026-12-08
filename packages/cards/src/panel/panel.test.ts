@@ -2027,7 +2027,7 @@ describe('the settings panel', () => {
     await settle();
     expect(kinds()?.map(([, on]) => on)).toEqual([true, true, true, false, false]);
     expect(root.querySelector('.pn-bar__text')?.textContent?.trim()).toBe(
-      'Cards · Sheets show their last 24 hours · Lights, Climate, Blinds',
+      'Details sheets · Sheets show their last 24 hours · Lights, Climate, Blinds',
     );
     button('Save')!.click();
     await settle();
@@ -2085,7 +2085,7 @@ describe('the settings panel', () => {
     await settle();
     expect(kinds()?.map(([, on]) => on)).toEqual([true, true, false, true, true]);
     expect(root.querySelector('.pn-bar__text')?.textContent?.trim()).toBe(
-      'Cards · Sheets with a dial · Lights, Climate, Media, Fans',
+      'Details sheets · Sheets with a dial · Lights, Climate, Media, Fans',
     );
     button('Save')!.click();
     await settle();
@@ -2099,7 +2099,7 @@ describe('the settings panel', () => {
       await settle();
     }
     expect(root.querySelector('.pn-bar__text')?.textContent?.trim()).toBe(
-      'Cards · Sheets with a dial · None',
+      'Details sheets · Sheets with a dial · None',
     );
     // the sheets off: Home Assistant's dialog has no dial of ours to keep
     row('Fluvy’s details sheets')?.querySelector<HTMLElement>('.fv-hit')?.click();
@@ -2118,7 +2118,7 @@ describe('the settings panel', () => {
     await settle();
     expect(switched()).toBe('true');
     expect(root.querySelector('.pn-bar__text')?.textContent?.trim()).toBe(
-      'Cards · A group’s sheet lists its lights · On',
+      'Details sheets · A group’s sheet lists its lights · On',
     );
     button('Save')!.click();
     await settle();
@@ -2184,7 +2184,7 @@ describe('the settings panel', () => {
     await settle();
     expect(kinds(days)?.slice(5)).toEqual([['Vehicle', true]]);
     const bar = () => root.querySelector('.pn-bar__text')?.textContent?.trim();
-    expect(bar()).toBe('Cards · Devices with a sheet · Camera, Vehicle');
+    expect(bar()).toBe('Details sheets · Devices with a sheet · Camera, Vehicle');
     button('Save')!.click();
     await settle();
     expect(handle.settings().sheetsDevices).toEqual(['camera', 'vehicle']);
@@ -2192,7 +2192,7 @@ describe('the settings panel', () => {
     tap(days, 'Vehicle');
     await settle();
     expect(bar()).toBe(
-      'Cards · Sheets show their last 24 hours · Lights, Climate, Blinds, Media, Fans',
+      'Details sheets · Sheets show their last 24 hours · Lights, Climate, Blinds, Media, Fans',
     );
     button('Save')!.click();
     await settle();
@@ -2346,6 +2346,40 @@ describe('the settings panel', () => {
     one.panel.remove();
   });
 
+  it('gathers what a card opens in a Details sheets card of its own, with the way to this device’s width (#307)', async () => {
+    localStorage.setItem('fluvy:device', JSON.stringify({ version: 1, sheets: 'full' }));
+    const { panel, root, row, settle } = await mount();
+    const titled = (title: string) =>
+      [...root.querySelectorAll<HTMLElement>('.pn-card')].find(
+        (card) => card.querySelector('.fv-card__title')?.textContent?.trim() === title,
+      );
+    const titles = (card: HTMLElement | undefined) =>
+      [...(card?.querySelectorAll('.fv-row__title, .pn-label') ?? [])].map((one) =>
+        one.textContent?.trim(),
+      );
+    const sheets = titled('Details sheets');
+    // right after the cards' surface, whose card keeps the surface alone
+    expect(sheets?.previousElementSibling).toBe(titled('Cards'));
+    expect(titles(sheets)).toEqual([
+      'Fluvy’s details sheets',
+      'Devices with a sheet',
+      'Sheets show their last 24 hours',
+      'Sheets with a dial',
+      'A group’s sheet lists its lights',
+      'This device',
+    ]);
+    expect(titles(titled('Cards'))).not.toContain('Fluvy’s details sheets');
+    // this device's width said where it is set, and a tap opens it there
+    const device = row('This device')!;
+    expect(device.querySelector('.fv-row__sub')?.textContent?.trim()).toBe('Sheets · Full width');
+    device.click();
+    await settle();
+    expect(panel.tab).toBe('preferences');
+    expect(root.querySelector('#device .fv-card__title')?.textContent?.trim()).toBe('This device');
+    panel.remove();
+    localStorage.removeItem('fluvy:device');
+  });
+
   it('lets the house keep Home Assistant’s details dialog, Fluvy’s sheets until then (1.20, #162)', async () => {
     const { panel, root, row, button, handle, settle } = await mount();
     const name = 'Fluvy’s details sheets';
@@ -2359,7 +2393,7 @@ describe('the settings panel', () => {
     await settle();
     expect(sheets()?.getAttribute('aria-checked')).toBe('false');
     expect(root.querySelector('.pn-bar__text')?.textContent?.trim()).toBe(
-      'Cards · Fluvy’s details sheets · Off',
+      'Details sheets · Fluvy’s details sheets · Off',
     );
     button('Save')!.click();
     await settle();

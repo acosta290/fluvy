@@ -2,6 +2,21 @@
 
 Ten minutes after installing Fluvy, this is the house.
 
+## Start here
+
+There are three ways to build with Fluvy. Most houses start with the first and reach for the others only where they
+want more:
+
+- **An automatic dashboard.** Fluvy builds it from your areas, devices and energy, and keeps it up to date as the house
+  changes: one tap in the panel ([step 4](#4-let-it-build-a-dashboard),
+  [the automatic dashboard](automatic-dashboard.md)).
+- **Customise it.** Hide, move and tune its views and cards, thin out or add to its lists and add cards of your own,
+  while it goes on building the rest ([Customise](automatic-dashboard.md#customise)).
+- **Your own view.** Any dashboard of Home Assistant's, with Fluvy's cards added by hand from the card picker, each with
+  its own form ([step 5](#5-add-a-card-by-hand), [the cards](cards.md)).
+
+Every setting in the panel starts at a value that already looks right: change one only when you want something else.
+
 ## 1. Wear the theme
 
 Open your profile (your name at the bottom of the sidebar) and choose **Fluvy** under *Theme*. The theme carries the

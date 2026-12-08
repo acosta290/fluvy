@@ -1770,6 +1770,8 @@
     "pills.size_square": "0",
     "cards.native": "Auch die Karten von Home Assistant",
     "cards.native_sub": "Durchscheinen und Rand wie oben, auf den Dashboards; die meisten Karten aus HACS folgen auch",
+    "sheets.title": "Detailansichten",
+    "sheets.sub": "Was ein Tippen auf eine Karte öffnet",
     "cards.rest_icon": "Symbole im Ruhezustand"
   },
   "customise": {
