@@ -45,6 +45,7 @@ import {
   pictures,
   readoutsField,
   readoutsLayoutField,
+  sectionField,
   selectField,
   showActionField,
   showsSection,
@@ -109,6 +110,7 @@ export const keys = configKeys<TilesCardConfig>()([
   'show_action',
   'slider',
   'show_stepper',
+  'confirm',
   'line_readouts',
   'readouts_layout',
   'tiles',
@@ -223,6 +225,8 @@ const TILE_FIELDS = [
   // a number's − and + (#297)
   itemToggleField('show_stepper'),
   roundsField(),
+  // whatever switches it asks first (D#342)
+  itemToggleField('confirm'),
   // a small tile's tap toggles what toggles, a large one's opens; its circle may be its switch
   actionFields({ icon: true, tap: null, iconTap: null }),
 ];
@@ -262,6 +266,7 @@ const TILES: RowsListSpec = {
     'slider',
     'show_stepper',
     'quick_actions',
+    'confirm',
     'tap_action',
     'hold_action',
     'double_tap_action',
@@ -281,6 +286,7 @@ const TILES: RowsListSpec = {
     const rocker =
       switches(entity) && (item['switch_style'] ?? card?.['switch_style']) === 'rocker';
     return without([
+      ...(switches(entity) ? [] : ['confirm']),
       ...(!card || size === 'mini' || !switches(entity)
         ? ['show_switch', 'switch_style']
         : size !== 'large'
@@ -359,6 +365,7 @@ export const defaults: EditorDefaults = (config) => ({
   show_action: false,
   slider: false,
   show_stepper: false,
+  confirm: false,
   line_readouts: 'first',
   readouts_layout: 'line',
   tint: 'on',
@@ -426,6 +433,10 @@ export function getConfigForm(): LovelaceConfigForm {
         onlyWhen(holdsLight('tiles', 'entities'), lightColourFields()),
         ...sliderFields(true).map((row) => onlyWhen(({ size }) => size === 'large', row)),
       ),
+      // whatever switches its tiles asks first, where a tile switches (D#342): each tile's own say first
+      sectionField('editor.interactions', [
+        onlyWhen(holdsSwitch('tiles', 'entities'), boolField('confirm')),
+      ]),
     ],
     ...formLabels({ slider: 'cards.slider', quick_actions: 'room-editor.quick_actions' }),
   };

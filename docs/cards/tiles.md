@@ -60,6 +60,7 @@ hide_empty: false
 # unavailable: dashed
 # tint: 'on'
 # rest_icon: accent
+confirm: false
 ```
 
 ## Options
@@ -92,6 +93,8 @@ hide_empty: false
 | `light_whites` | `temperature` | Draws a lit white by its colour temperature, or as the palette’s light. `palette` (The theme’s light) · `temperature` (The bulb’s white). |
 | `slider_style` | `house` | The slider’s style; left out, the style set for every slider. `house` · `ruler` · `bar` · `liquid` · `fill`. |
 | `slider_words` | `ends` | Writes the words at the slider’s ends, or none. `ends` · `none`. |
+| **Interactions** |  |  |
+| `confirm` | `false` | Asks first, in Home Assistant’s dialog, before anything switches a tile; a tile may say its own. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
@@ -140,6 +143,7 @@ An item is an entity id, or a map with `entity` and any of these fields. Between
 | `slider` | Makes the compact tile its own slider, or not, whatever the card says. `true` (On) · `false` (Off). |
 | `show_stepper` | Gives the number its − and + on its tile, or not, whatever the card says. `true` (On) · `false` (Off). |
 | `quick_actions` | Small rounds at the compact tile’s end, as many as its width holds: `controls`, its entity’s own, or entities with their own icon, colour and actions, as the Tile card’s. |
+| `confirm` | Asks before the control acts. `true` (On) · `false` (Off). |
 | **Interactions** |  |
 | `tap_action` | What a tap on the item does. |
 | `hold_action` | What a long press on the item does. |

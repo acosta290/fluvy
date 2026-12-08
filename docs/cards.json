@@ -372,6 +372,13 @@
           "default": "more-info"
         },
         {
+          "key": "confirm",
+          "label": "Ask first",
+          "does": "Asks first, in Home Assistant’s dialog, before anything switches it: its switch, its rocker, its circle, a tap that toggles it.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "double_tap_action",
           "label": "Double tap action",
           "does": "What two taps on the card do.",
@@ -1123,6 +1130,13 @@
             "ends": "Ends and middle",
             "none": "None"
           }
+        },
+        {
+          "key": "confirm",
+          "label": "Ask first",
+          "does": "Asks first, in Home Assistant’s dialog, before anything switches a tile; a tile may say its own.",
+          "type": "boolean",
+          "default": false
         }
       ],
       "lists": [
@@ -1301,6 +1315,18 @@
               "label": "Quick actions",
               "does": "Small rounds at the compact tile’s end, as many as its width holds: `controls`, its entity’s own, or entities with their own icon, colour and actions, as the Tile card’s.",
               "type": "object"
+            },
+            {
+              "key": "confirm",
+              "label": "Ask first",
+              "does": "Asks before the control acts.",
+              "helper": "Empty: the card’s",
+              "type": "choice",
+              "default_in_words": "each appliance’s own",
+              "values": {
+                "true": "On",
+                "false": "Off"
+              }
             },
             {
               "key": "tap_action",
@@ -1705,6 +1731,13 @@
           "does": "What a long press on the card does.",
           "type": "action",
           "default": "more-info"
+        },
+        {
+          "key": "confirm",
+          "label": "Ask first",
+          "does": "Asks first, in Home Assistant’s dialog, before anything switches it: its switch, its rocker, its circle, a tap that toggles it.",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "double_tap_action",
@@ -22053,6 +22086,18 @@
               "does": "Makes the compact tile its own slider, or not, whatever the card says.",
               "helper": "Empty: the card’s",
               "type": "choice",
+              "values": {
+                "true": "On",
+                "false": "Off"
+              }
+            },
+            {
+              "key": "confirm",
+              "label": "Ask first",
+              "does": "Asks before the control acts.",
+              "helper": "Empty: the card’s",
+              "type": "choice",
+              "default_in_words": "each appliance’s own",
               "values": {
                 "true": "On",
                 "false": "Off"

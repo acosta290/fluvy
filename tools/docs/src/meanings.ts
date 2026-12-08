@@ -693,6 +693,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'The least width a card keeps in a row, in pixels; narrower, the cards stand one under another.',
   'stat-tiles.columns': 'How many tiles stand in a row.',
   'stat-tiles.entity': 'An entity whose value stands large over the tiles.',
+  'template.confirm':
+    'Asks first, in Home Assistant’s dialog, before anything switches it: its switch, its rocker, its circle, a tap that toggles it.',
   'template.name_lines':
     'Lets the tile’s name take two lines where one would cut it, the tile a line taller.',
   'template.picture':
@@ -734,6 +736,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'Says on the head’s line how many heat (or cool, else are on) of those that can be read.',
   'thermostats.show_round':
     'Ends each row in a round that opens its details, before the row’s own rounds.',
+  'tiles.confirm':
+    'Asks first, in Home Assistant’s dialog, before anything switches a tile; a tile may say its own.',
   'tiles.name_lines':
     'Lets each tile’s name take two lines where one would cut it, every tile a line taller.',
   'tiles.show_stepper':
@@ -741,6 +745,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'tiles.size': 'The tiles’ size.',
   'tiles.slider':
     'Makes the compact tiles their own sliders, a drag along each setting its level; a tile may say otherwise.',
+  'tile.confirm':
+    'Asks first, in Home Assistant’s dialog, before anything switches it: its switch, its rocker, its circle, a tap that toggles it.',
   'tile.name_lines':
     'Lets the tile’s name take two lines where one would cut it, the tile a line taller.',
   'tile.show_stepper':

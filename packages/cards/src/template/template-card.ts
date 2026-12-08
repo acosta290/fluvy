@@ -76,6 +76,8 @@ export interface TemplateCardConfig extends FluvyCardConfig {
   picture?: string;
   /** Rounds at a compact tile's end (1.27, Discussion #262), as a tile's: entities' rounds, or its entity's `controls`. */
   quick_actions?: NonNullable<TileItem['quick_actions']>;
+  /** Whatever switches its entity asks first (D#342), as a tile's. */
+  confirm?: boolean;
 }
 
 export const VARIANTS: readonly TemplateVariant[] = ['compact', 'mini', 'large', 'card'];

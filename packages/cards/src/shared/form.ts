@@ -388,7 +388,8 @@ export const sheetDialField = (
  * may answer on its own (`icon`), the circle's tap, hold and double tap: nothing until set (a tile's circle that is its
  * switch flips it: `iconTap`); then what other parts of the card answer of their own (`parts`: the greeting's weather
  * and date, #260). Under them, on a card built round one control (`dial`: whether its entity has one to set), whether
- * the details sheet those open keeps its dial (`sheetDialField`).
+ * the details sheet those open keeps its dial (`sheetDialField`). On a card that switches its entity (`asks`: whether
+ * it does), whether whatever switches it asks first (`confirm`, D#342), under its tap and its hold.
  */
 export const actionFields = ({
   icon = false,
@@ -397,6 +398,7 @@ export const actionFields = ({
   hold,
   iconTap = 'none',
   dial,
+  asks,
   parts = [],
 }: {
   icon?: boolean;
@@ -405,6 +407,7 @@ export const actionFields = ({
   hold?: Fallback;
   iconTap?: Fallback;
   dial?: NonNullable<HaFormSchemaItem['when']>;
+  asks?: NonNullable<HaFormSchemaItem['when']>;
   parts?: readonly HaFormSchemaItem[];
 } = {}): HaFormSchemaItem => {
   const fallback = many ? 'none' : 'more-info';
@@ -413,6 +416,7 @@ export const actionFields = ({
   return sectionField('editor.interactions', [
     actionField('tap_action', said(tap)),
     actionField('hold_action', said(hold)),
+    ...(asks ? [onlyWhen(asks, boolField('confirm'))] : []),
     optionalActions(
       doubleTapField(),
       ...(icon

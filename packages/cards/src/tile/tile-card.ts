@@ -166,6 +166,12 @@ export interface TileItem extends ThresholdsConfig {
    * end, a compact one's at its row's, a mini one's in its circle's place. Its own, else the group's, else not.
    */
   show_stepper?: boolean;
+  /**
+   * Whether whatever switches the tile asks first, in Home Assistant's dialog (D#342, "Ask first"): its switch, its
+   * rocker, its circle and its taps that toggle it, never its details or its slider; an action's own `confirmation`
+   * says how. Its own, else the group's; unset, as its actions say.
+   */
+  confirm?: boolean;
   tap_action?: ActionConfig;
   hold_action?: ActionConfig;
   double_tap_action?: ActionConfig;
@@ -255,6 +261,20 @@ type TileDoing = ReturnType<typeof import('../thermostat/doing.js').doingLine>;
 const COVER_SET_POSITION = 4;
 const FAN_SET_SPEED = 1;
 const TOGGLE: ActionConfig = { action: 'toggle' };
+
+/** A toggle of the tile's own entity (one that names no other), else nothing. */
+const ownToggle = (action: ActionConfig | undefined): ActionConfig | undefined =>
+  action?.action === 'toggle' && !action.entity ? action : undefined;
+
+/**
+ * A toggle of the tile's entity as the tile asks it (`confirm`, D#342: its own, else its card's): Home Assistant's
+ * dialog where it is asked to ask (the action's own `confirmation` its words), none where it is asked not to; unset,
+ * as the action says.
+ */
+const asked = (action: ActionConfig, confirm: boolean | undefined): ActionConfig =>
+  confirm === undefined
+    ? action
+    : { ...action, confirmation: confirm && (action.confirmation ?? true) };
 /** A head's circle and the 8 of air before what ends it: its switch, a reading, a level's figure. */
 const HEAD_LEAD = 44 + 8;
 /** A large tile's head holds its icon circle, 8 of air and the switch; a narrower tile's circle is the switch. */
@@ -810,16 +830,18 @@ export class FluvyTileCard extends Card<TileCardConfig> {
 
   /**
    * Runs a tile action; a toggle goes through the optimistic flip so the fill answers under the finger — unless it
-   * is to be asked about first: then nothing moves before the answer.
+   * is to be asked about first (as the tile asks, `confirm`): then nothing moves before the answer.
    */
-  private act(view: EntityView, on: boolean, action: ActionConfig): void {
-    if (action.action === 'toggle' && !action.entity) this.flip(view, !on, action);
+  private act(view: EntityView, on: boolean, action: ActionConfig, confirm?: boolean): void {
+    const own = ownToggle(action);
+    if (own) this.flip(view, !on, asked(own, confirm));
     else this.tap(view.id, action);
   }
 
   /**
    * The wall rocker in the switch's place (`switch_style: rocker`), drawn by its chunk; until that lands, its box
-   * alone, so nothing moves when it does.
+   * alone, so nothing moves when it does. It switches as the switch does (`action`), and a blind's or a valve's travel
+   * asks first where its switch would.
    */
   private plate(
     view: EntityView,
@@ -827,6 +849,7 @@ export class FluvyTileCard extends Card<TileCardConfig> {
     tone: Tone,
     label: string,
     usable: boolean,
+    action: ActionConfig,
   ): TemplateResult {
     if (plates)
       return plates.plate(
@@ -838,8 +861,16 @@ export class FluvyTileCard extends Card<TileCardConfig> {
         tone,
         label,
         usable,
-        (next) => this.flip(view, next),
+        (next) => this.flip(view, next, action),
         (service, state) => {
+          const asks = this.hass && confirmationOf(this.hass, action, view.id);
+          if (asks)
+            return this.tap(view.id, {
+              action: 'perform-action',
+              perform_action: `${view.domain}.${service}`,
+              target: { entity_id: view.id },
+              confirmation: asks,
+            });
           this.expect(view.id, state);
           this.call(view.domain, service, {}, view.id);
         },
@@ -1032,11 +1063,18 @@ export class FluvyTileCard extends Card<TileCardConfig> {
     const classes = usable
       ? `fv-tile fv-tile--${tone} fv-tile--tap${sizeClass}${tinted} ${on ? 'is-on' : ''}`
       : `fv-tile fv-tile--off fv-tile--tap${sizeClass}`;
+    // what switches the tile — its switch, its rocker, its circle that is one (D#342) — runs the toggle its tap runs,
+    // else its circle's, where one toggles its entity (asking first as it says), else a plain one: asked as it asks
+    const confirm = item.confirm ?? this.config?.confirm;
+    const switching = asked(
+      ownToggle(item.tap_action) ?? ownToggle(item.icon_tap_action) ?? TOGGLE,
+      confirm,
+    );
     // what cannot be read cannot be switched: its tap opens the details, its toggle (if asked) goes to Home Assistant;
     // a tap, a hold and a double tap of the tile all run so, in every size
     const runs = (action: ActionConfig | undefined): (() => void) | undefined =>
       action && actionRuns(action, view.id, this.hass)
-        ? () => (usable ? this.act(view, lit, action) : this.tap(view.id, action))
+        ? () => (usable ? this.act(view, lit, action, confirm) : this.tap(view.id, action))
         : undefined;
     const holdNow = runs(item.hold_action ?? MORE_INFO);
     const doubleNow = runs(item.double_tap_action);
@@ -1044,10 +1082,12 @@ export class FluvyTileCard extends Card<TileCardConfig> {
     // (`flips`), it flips it, as it did
     const circle = (flips: boolean): TemplateResult => {
       const isSwitch = flips && !item.icon_tap_action;
+      // a toggle of its own asks as the tile asks
+      const own = ownToggle(item.icon_tap_action);
       const { onTap, onHold } = this.pressOf(
-        item,
+        own ? { ...item, icon_tap_action: asked(own, confirm) } : item,
         view.id,
-        flips ? () => this.flip(view, !lit) : null,
+        flips ? () => this.flip(view, !lit, switching) : null,
         null,
         'icon_',
       );
@@ -1068,7 +1108,7 @@ export class FluvyTileCard extends Card<TileCardConfig> {
       const tapNow = this.tapper(
         item.double_tap_action,
         view.id,
-        runs(item.tap_action ?? (usable && canToggle && !plated ? TOGGLE : MORE_INFO)),
+        runs(item.tap_action ?? (usable && canToggle && !plated ? switching : MORE_INFO)),
         doubleNow,
       );
       // asked to be its own slider where its entity is set to a level, or for rounds at its end (`slider`,
@@ -1154,7 +1194,8 @@ export class FluvyTileCard extends Card<TileCardConfig> {
           <p class="fv-tile__state" data-name=${words ? '' : nothing}>${line}</p>
         </div>
         ${ends?.count ? html`<div class="fv-tile__end">${readings.slice(0, ends.count).map((reading) => cell(reading))}</div>` : nothing}
-        ${more?.rounds ?? nothing} ${plated ? this.plate(view, lit, tone, label, usable) : nothing}
+        ${more?.rounds ?? nothing}
+        ${plated ? this.plate(view, lit, tone, label, usable, switching) : nothing}
         ${steps?.end ?? nothing} ${tapNow || holdNow ? pressCover(label, tapNow, holdNow) : nothing}
       </article>`;
     }
@@ -1207,8 +1248,8 @@ export class FluvyTileCard extends Card<TileCardConfig> {
         ? control
         : switchApart
           ? rocker
-            ? this.plate(view, lit, tone, label, usable)
-            : toggle(lit, tone, (next) => this.flip(view, next), label, !usable)
+            ? this.plate(view, lit, tone, label, usable, switching)
+            : toggle(lit, tone, (next) => this.flip(view, next, switching), label, !usable)
           : raised
             ? headValue(scaleText(this.hass, raised.scale, raised.value), raised.scale.unit)
             : parts && valueInHead

@@ -189,6 +189,7 @@ An item is an entity id, or a map with `entity` and any of these fields.
 | `switch_style` | Draws the tile’s switch as a toggle, or as a wall rocker. `toggle` · `rocker` (Wall rocker). |
 | `show_action` | Says what a climate is doing on the tile’s line. `true` (On) · `false` (Off). |
 | `slider` | Makes the compact tile its own slider, or not, whatever the card says. `true` (On) · `false` (Off). |
+| `confirm` | Asks before the control acts. `true` (On) · `false` (Off). |
 | **Interactions** |  |
 | `tap_action` | What a tap on the item does. |
 | `hold_action` | What a long press on the item does. |

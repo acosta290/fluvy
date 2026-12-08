@@ -66,6 +66,7 @@ export const keys = configKeys<TemplateCardConfig>()([
   'slider',
   'quick_actions',
   'picture',
+  'confirm',
 ]);
 
 export const defaults: EditorDefaults = (config) => ({
@@ -75,6 +76,7 @@ export const defaults: EditorDefaults = (config) => ({
   show_switch: true,
   switch_style: 'toggle',
   slider: false,
+  confirm: false,
   secondary: config['entity'] ? 'state' : 'none',
   since: '',
   active: 'auto',
@@ -145,8 +147,14 @@ export function getConfigForm(): LovelaceConfigForm {
         ),
         onlyWhen((data) => data['active'] !== 'always', restIconField()),
       ),
-      // a small tile's tap toggles what toggles, a large one's opens; its circle may be its switch
-      actionFields({ icon: true, tap: null, iconTap: null }),
+      // a small tile's tap toggles what toggles, a large one's opens; its circle may be its switch; what switches it
+      // may ask first (D#342)
+      actionFields({
+        icon: true,
+        tap: null,
+        iconTap: null,
+        asks: (data) => switches(data['entity']),
+      }),
     ],
     ...editorLabels(
       s,

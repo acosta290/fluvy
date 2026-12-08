@@ -62,6 +62,7 @@ active: auto
 # tap_action:
 # hold_action:
 #   action: more-info
+confirm: false
 # double_tap_action:
 #   action: none
 # icon_tap_action:
@@ -94,6 +95,8 @@ active: auto
 | `active` | `auto` | Decides when the card looks on: its colour and its switch follow it. `auto` · `always` · `never`, or your own. |
 | `tint` | `on` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `on` (When on) · `always`. |
 | `rest_icon` | `accent` | The colour of a tile’s icon while it is at rest: the accent, or grey so only what is on is coloured. Left out, the house’s. `accent` · `neutral`. |
+| **Interactions** |  |  |
+| `confirm` | `false` | Asks first, in Home Assistant’s dialog, before anything switches it: its switch, its rocker, its circle, a tap that toggles it. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>

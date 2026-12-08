@@ -54,6 +54,7 @@ switch_style: toggle
 # tap_action:
 # hold_action:
 #   action: more-info
+confirm: false
 # double_tap_action:
 #   action: none
 # icon_tap_action:
@@ -94,6 +95,8 @@ switch_style: toggle
 | `light_whites` | `temperature` | Draws a lit white by its colour temperature, or as the palette’s light. `palette` (The theme’s light) · `temperature` (The bulb’s white). |
 | `slider_style` | `house` | The slider’s style; left out, the style set for every slider. `house` · `ruler` · `bar` · `liquid` · `fill`. |
 | `slider_words` | `ends` | Writes the words at the slider’s ends, or none. `ends` · `none`. |
+| **Interactions** |  |  |
+| `confirm` | `false` | Asks first, in Home Assistant’s dialog, before anything switches it: its switch, its rocker, its circle, a tap that toggles it. |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>

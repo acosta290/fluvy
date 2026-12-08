@@ -623,9 +623,9 @@ const ownField = (key: string): boolean =>
   key !== 'show_stepper';
 const TILE_FIELDS = (tilesLists[0]?.schema ?? []).filter((field) => ownField(field.name));
 /**
- * A tile's fields by what its entity is: one that switches has its switch's style, a thermostat what it is doing, one
- * set to a level without a rocker its slider (1.27), one with a picture whether its circle is it (#341) — one form an
- * answer.
+ * A tile's fields by what its entity is: one that switches has its switch's style and may ask first (D#342), a
+ * thermostat what it is doing, one set to a level without a rocker its slider (1.27), one with a picture whether its
+ * circle is it (#341) — one form an answer.
  */
 const TILE_FORMS = new Map<string, readonly HaFormSchemaItem[]>();
 const tileForm = (
@@ -641,7 +641,7 @@ const tileForm = (
       key,
       (form = TILE_FIELDS.filter(
         (field) =>
-          (styled || field.name !== 'switch_style') &&
+          (styled || (field.name !== 'switch_style' && field.name !== 'confirm')) &&
           (acting || field.name !== 'show_action') &&
           (sliding || field.name !== 'slider') &&
           (pictured || field.name !== 'show_entity_picture'),

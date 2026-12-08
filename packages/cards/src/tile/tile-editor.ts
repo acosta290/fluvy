@@ -69,6 +69,7 @@ export const keys = configKeys<TileCardConfig>()([
   'show_action',
   'slider',
   'show_stepper',
+  'confirm',
   'quick_actions',
   'readouts',
   'line_readouts',
@@ -90,6 +91,7 @@ export const defaults: EditorDefaults = () => ({
   show_action: false,
   slider: false,
   show_stepper: false,
+  confirm: false,
   line_readouts: 'first',
   readouts_layout: 'line',
   since: '',
@@ -227,8 +229,14 @@ export function getConfigForm(): LovelaceConfigForm {
         onlyWhen(({ entity }) => String(entity).startsWith('light.'), lightColourFields()),
         ...sliderFields(true).map((row) => onlyWhen(largeRuled, row)),
       ),
-      // a small tile's tap toggles what toggles, a large one's opens; its circle may be its switch
-      actionFields({ icon: true, tap: null, iconTap: null }),
+      // a small tile's tap toggles what toggles, a large one's opens; its circle may be its switch; what switches it
+      // may ask first (D#342)
+      actionFields({
+        icon: true,
+        tap: null,
+        iconTap: null,
+        asks: ({ entity }) => switches(entity),
+      }),
     ],
     ...formLabels({
       readouts: 'editor.readouts',

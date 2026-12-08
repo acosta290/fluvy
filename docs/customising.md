@@ -119,6 +119,17 @@ tap_action:
   confirmation: false # this lock unlocks without asking
 ```
 
+**A tile asks first** wherever its toggle does: its switch, its wall rocker and its circle where it is the switch run
+the toggle its `tap_action` (else its `icon_tap_action`) names, `confirmation` and all. `confirm: true` ("Ask first")
+makes whatever switches it ask in Home Assistant's dialog, on the Tile and Template cards, a Tiles card (or one of its
+tiles) and a Room card's tiles; its details and its slider never ask:
+
+```yaml
+type: custom:fluvy-tile-card
+entity: switch.printer
+confirm: true
+```
+
 A row's switch (the Entities and Water & gas cards) and a round of the [Rounds](cards/rounds.md) card, where it names
 no tap, flip only what a second tap undoes: lights, switches, fans, blinds, valves, humidifiers, sirens, automations,
 remotes, groups (and a lock, as above), as the quick actions of the Vacuum, Lock and Alarm cards do. A vacuum, a
