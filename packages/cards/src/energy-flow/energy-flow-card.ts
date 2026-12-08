@@ -34,7 +34,7 @@ import {
   type Period,
   type PeriodEnergy,
 } from '../energy-model/period.js';
-import { rangeWords } from '../energy-model/range-words.js';
+import { periodShorter, rangeWords } from '../energy-model/range-words.js';
 import {
   meterOf,
   powerOf,
@@ -75,7 +75,7 @@ import {
 import { statsCols, statsStyles } from '../energy/stats.js';
 import { Card, type CardEditor } from '../shared/base.js';
 import { chipRow } from '../shared/chips.js';
-import { fitLine } from '../shared/fit.js';
+import { fitLine, type Segment } from '../shared/fit.js';
 import { toneOf } from '../shared/colour.js';
 import { ITEM_ALIASES, type AliasSpec, type Move } from '../shared/config.js';
 import { writesZero, type NumberKeys } from '../shared/units.js';
@@ -1117,11 +1117,16 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
     const title = this.config?.title ?? s(this.hass, 'title');
     const badge = this.badge(scene);
     const sub = this.sub(scene);
-    // stale, "Updated 32 days ago" says its age alone where the column cannot hold it ("32 days ago")
+    // stale, "Updated 32 days ago" says its age alone where the column cannot hold it ("32 days ago"); a period's words
+    // their shorter ones ("Last 7 days", "7 days")
     const shorter =
-      sub === this.shownFreshness && !scene.period
-        ? staleShorter(this.hass, this.newest(), this.now())
-        : [];
+      sub !== this.shownFreshness
+        ? []
+        : !scene.period
+          ? staleShorter(this.hass, this.newest(), this.now())
+          : this.follower.range()
+            ? []
+            : periodShorter(this.hass, scene.period);
     const fitted = this.head.fit({ width: w, title, sub, badge, shorter });
     const period = scene.period;
     const body =
@@ -1642,28 +1647,41 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
         ...(segment ? { sub: segment.short } : {}),
       })),
     );
-    return html`<div class="ef-rows">
-      ${rows.map(({ c, value, share, segment }) =>
-        barRow({
+    // where a share would be cut even so (half a section), every figure leads its row's second line, the share after
+    // it, as the Energy devices card's rows do: "8.4 kWh · 44 %"
+    const stack = rows.some(
+      ({ value, segment }) =>
+        segment !== null &&
+        this.head.ruler.width('fv-row__sub', segment.short) >
+          this.head.rowRoom(w, value, { icon: keep }),
+    );
+    return html`<div class="ef-rows ${stack ? 'ef-rows--stack' : ''}">
+      ${rows.map(({ c, value, share, segment }) => {
+        const segments: readonly Segment[] = stack
+          ? [{ text: value }, ...(segment ? [{ text: segment.short, optional: true }] : [])]
+          : segment
+            ? [segment]
+            : [];
+        return barRow({
           icon: keep ? c.glyph : null,
           tone: 'neutral',
           title: c.label,
           name: true,
           accent: c.accent,
-          ...(segment
+          ...(segments.length
             ? {
                 sub: this.head.fitRowSegments(
-                  [segment],
-                  this.head.rowRoom(w, value, { icon: keep }),
+                  segments,
+                  this.head.rowRoom(w, stack ? '' : value, { icon: keep }),
                 ),
               }
             : {}),
-          value,
+          value: stack ? '' : value,
           fraction: share,
           barTone: c.accent ? 'accent' : 'ink',
           ...(c.entity ? { onTap: () => this.tap(c.entity, { action: 'more-info' }) } : {}),
-        }),
-      )}
+        });
+      })}
     </div>`;
   }
 

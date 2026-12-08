@@ -1,6 +1,6 @@
 import { ensureLanguage, type HomeAssistant } from '@fluvy/core';
 import { describe, expect, it } from 'vitest';
-import { bucketWords, grainOf, rangeWords } from './range-words.js';
+import { bucketWords, grainOf, periodShorter, rangeWords } from './range-words.js';
 
 /** A house on a clock without summer time (Reykjavik's, UTC the year round), read in `language`. */
 const house = (language: string): HomeAssistant =>
@@ -143,5 +143,14 @@ describe('bucketWords (#305)', () => {
     expect(grainOf(31 * day)).toBe('month');
     expect(grainOf(7 * day - 3_600_000)).toBe('week');
     expect(grainOf(day + 3_600_000)).toBe('day');
+  });
+});
+
+describe('periodShorter', () => {
+  it('gives a narrow head a period’s shorter words: the day’s, the week’s; a month’s are short already', () => {
+    const en = house('en');
+    expect(periodShorter(en, 'day')).toEqual(['Today']);
+    expect(periodShorter(en, 'week')).toEqual(['7 days']);
+    expect(periodShorter(en, 'month')).toEqual([]);
   });
 });

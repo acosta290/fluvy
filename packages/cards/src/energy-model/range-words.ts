@@ -3,11 +3,12 @@ import {
   formatDate,
   houseZone,
   localize,
+  plural,
   strings,
   wallClock,
   type HomeAssistant,
 } from '@fluvy/core';
-import type { Range } from './period.js';
+import type { Period, Range } from './period.js';
 
 const p = strings('energy-period');
 const bars = strings('history-bars');
@@ -60,6 +61,17 @@ export function rangeWords(hass: HomeAssistant | undefined, range: Range, now: D
   }
   return words({ day: 'numeric', month: 'short' }, true);
 }
+
+/**
+ * A card's own period in shorter words, for a head too narrow for its own ("Since midnight", "Last 7 days"): "Today",
+ * "7 days"; a month's are short already.
+ */
+export const periodShorter = (hass: HomeAssistant | undefined, period: Period): string[] =>
+  period === 'day'
+    ? [localize(hass, 'common.today')]
+    : period === 'week'
+      ? [plural(hass, 'page.days', 7)]
+      : [];
 
 /** What a bucket of a chart holds: a day, a week, a month. */
 export type Grain = 'day' | 'week' | 'month';
