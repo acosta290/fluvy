@@ -2195,6 +2195,11 @@
     "height_rows": "{n} rækker · {px} px",
     "height_helper": "I en visning med afsnit. Uberørt: alle korts, fra Fluvys indstillinger",
     "device_presets": "Forudindstillinger",
+    "values": "Værdier",
+    "values_helper": "Efter rækkens egen aflæsning: en entitet, en egenskab, en skabelon eller dine egne ord",
+    "attribute": "Egenskab",
+    "icon_and_words": "Ikon og ord",
+    "show_names": "Vis navnene",
     "rest_icon": "Ikon i hvile",
     "rest_icon_helper": "Uberørt: alle korts, fra Fluvys indstillinger",
     "item_rest_icon_helper": "Tom: kortets"
@@ -4006,5 +4011,8 @@
     "editor.wrap": "Smalleste kort i en række (px)",
     "editor.wrap_helper": "Smallere: under hinanden",
     "editor.keep_cards": "Hvert kort beholder sin egen flade"
+  },
+  "readings": {
+    "for": "I {time}"
   }
 }

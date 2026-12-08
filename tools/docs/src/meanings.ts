@@ -507,7 +507,9 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'How a number’s row ends: its value, its value between − and +, or a value you tap to type.',
   'entities.show_count': 'Says on the head’s line how many are on.',
   'entities.state_display':
-    'How a row that ends in its state says it: in words, or as the icon its state names in Icons by state.',
+    'How a row that ends in its state says it: in words, as the icon its state names in Icons by state, or not at all (a row that only opens something, or whose values say it all).',
+  'entities.show_names':
+    'Puts each value’s name over it, as a multiple-entity-row does; a row may say its own. Never in a compact row, where the names are read aloud.',
   'entities.state_icons':
     'An icon for each state, by the state as Home Assistant writes it (ok: mdi:check-circle-outline); a state left out keeps its words.',
   'entities.state_colors':
@@ -1119,6 +1121,10 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'entities.rows[].state_display': 'How this row says its state, whatever the card says.',
   'entities.rows[].state_icons': 'This row’s icon for each state, before the card’s.',
   'entities.rows[].state_colors': 'This row’s colour for each state’s icon, before the card’s.',
+  'entities.rows[].values':
+    'Readings after the row’s own, before what ends it: an entity, one of its attributes, a template or words, each with its name, icon, unit, decimals, colours, condition and actions.',
+  'entities.rows[].show_names':
+    'Whether this row’s values stand under their names, whatever the card says.',
   'history-bars.facts[].kind': 'What the fact says.',
   'history-bars.facts[].name': 'The fact’s name.',
   'history-bars.head[].kind': 'What the figure says.',

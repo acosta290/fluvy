@@ -718,6 +718,11 @@
     "height_rows": "{n} satır · {px} px",
     "height_helper": "Bölümler görünümünde. Dokunulmazsa, Fluvy ayarlarındaki tüm kartlarınki",
     "device_presets": "Ön ayarlar",
+    "values": "Değerler",
+    "values_helper": "Satırın kendi okumasından sonra: bir varlık, bir öznitelik, bir şablon veya kendi sözcükleriniz",
+    "attribute": "Öznitelik",
+    "icon_and_words": "Simge ve sözcükler",
+    "show_names": "Adları göster",
     "rest_icon": "Etkin değilken simge",
     "rest_icon_helper": "Dokunulmazsa, Fluvy ayarlarındaki tüm kartlarınki",
     "item_rest_icon_helper": "Boşsa, kartınki"
@@ -4006,5 +4011,8 @@
     "editor.wrap": "Bir satırdaki en dar kart (px)",
     "editor.wrap_helper": "Daha dar: alt alta",
     "editor.keep_cards": "Her kart kendi yüzeyini korur"
+  },
+  "readings": {
+    "for": "{time} süredir"
   }
 }

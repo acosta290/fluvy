@@ -718,6 +718,11 @@
     "height_rows": "{n} Reihen · {px} px",
     "height_helper": "In einer Abschnittsansicht. Unverändert: wie in den Fluvy-Einstellungen für alle Karten",
     "device_presets": "Voreinstellungen",
+    "values": "Werte",
+    "values_helper": "Nach dem eigenen Wert der Zeile: eine Entität, ein Attribut, ein Template oder eigener Text",
+    "attribute": "Attribut",
+    "icon_and_words": "Symbol und Wörter",
+    "show_names": "Namen anzeigen",
     "rest_icon": "Symbol im Ruhezustand",
     "rest_icon_helper": "Unverändert: wie in den Fluvy-Einstellungen für alle Karten",
     "item_rest_icon_helper": "Leer: wie bei der Karte"
@@ -4006,5 +4011,8 @@
     "editor.wrap": "Schmalste Karte in einer Reihe (px)",
     "editor.wrap_helper": "Schmaler: untereinander",
     "editor.keep_cards": "Jede Karte behält ihre eigene Fläche"
+  },
+  "readings": {
+    "for": "Seit {time}"
   }
 }

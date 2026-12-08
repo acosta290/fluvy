@@ -744,6 +744,8 @@ export interface ListRowOptions {
   readonly sub?: string;
   /** What ends the row; a template: an end of the row's own (a select's value and the list it opens). */
   readonly trailing?: 'switch' | 'chevron' | 'value' | 'button' | 'none' | TemplateResult;
+  /** What stands before its end, after its words (a row's values, #302). */
+  readonly before?: TemplateResult | typeof nothing | undefined;
   readonly on?: boolean;
   readonly value?: string;
   /** A 16 glyph before the value (a trend's arrow). */
@@ -860,7 +862,7 @@ export function listRow(o: ListRowOptions): TemplateResult {
       ><span class="fv-row__title" data-name=${o.name ? '' : nothing}>${o.title}</span
       >${o.sub && !o.compact ? html`<span class="fv-row__sub ${o.subTone ? `fv-row__sub--${o.subTone}` : ''}" data-name=${o.subName ? '' : nothing}>${o.sub}</span>` : nothing}</span
     >
-    ${tail}
+    ${o.before}${tail}
   </div>`;
 }
 

@@ -668,6 +668,11 @@
     "height_rows": "{n} sor · {px} px",
     "height_helper": "Szakaszos nézetben. Érintetlenül: az összes kártyáé, a Fluvy beállításaiból",
     "device_presets": "Előbeállítások",
+    "values": "Értékek",
+    "values_helper": "A sor saját értéke után: egy entitás, egy attribútum, egy sablon vagy saját szöveg",
+    "attribute": "Attribútum",
+    "icon_and_words": "Ikon és szöveg",
+    "show_names": "A nevek megjelenítése",
     "rest_icon": "Ikon nyugalmi állapotban",
     "rest_icon_helper": "Érintetlenül: az összes kártyáé, a Fluvy beállításaiból",
     "item_rest_icon_helper": "Üresen: a kártyáé"
@@ -4006,5 +4011,8 @@
     "editor.wrap": "Legkeskenyebb kártya egy sorban (px)",
     "editor.wrap_helper": "Keskenyebben: egymás alatt",
     "editor.keep_cards": "Minden kártya megtartja a saját felületét"
+  },
+  "readings": {
+    "for": "{time} óta"
   }
 }

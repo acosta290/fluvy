@@ -5197,12 +5197,13 @@
         {
           "key": "state_display",
           "label": "State shown as",
-          "does": "How a row that ends in its state says it: in words, or as the icon its state names in Icons by state.",
+          "does": "How a row that ends in its state says it: in words, as the icon its state names in Icons by state, or not at all (a row that only opens something, or whose values say it all).",
           "type": "choice",
           "default": "text",
           "values": {
             "text": "Words",
-            "icon": "Icon"
+            "icon": "Icon",
+            "none": "None"
           }
         },
         {
@@ -5218,6 +5219,13 @@
           "does": "The colour of each state’s icon: a tone, a colour of your own, or none; ok, warning and critical have theirs.",
           "helper": "A state and its tone or colour on each line (warning: warning)",
           "type": "object"
+        },
+        {
+          "key": "show_names",
+          "label": "Show the names",
+          "does": "Puts each value’s name over it, as a multiple-entity-row does; a row may say its own. Never in a compact row, where the names are read aloud.",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "max_rows",
@@ -5480,7 +5488,8 @@
               "type": "choice",
               "values": {
                 "text": "Words",
-                "icon": "Icon"
+                "icon": "Icon",
+                "none": "None"
               }
             },
             {
@@ -5572,6 +5581,24 @@
               "label": "Show",
               "does": "A condition under which the row shows.",
               "type": "condition"
+            },
+            {
+              "key": "values",
+              "label": "Values",
+              "does": "Readings after the row’s own, before what ends it: an entity, one of its attributes, a template or words, each with its name, icon, unit, decimals, colours, condition and actions.",
+              "helper": "After the row’s own reading: an entity, an attribute, a template or your own words",
+              "type": "object"
+            },
+            {
+              "key": "show_names",
+              "label": "Show the names",
+              "does": "Whether this row’s values stand under their names, whatever the card says.",
+              "helper": "Empty: the card’s",
+              "type": "choice",
+              "values": {
+                "true": "On",
+                "false": "Off"
+              }
             }
           ]
         }

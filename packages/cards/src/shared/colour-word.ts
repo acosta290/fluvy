@@ -22,3 +22,20 @@ export function colourOf(text: string, pick: (choice: string) => string | undefi
   const color = word ? pick(word) : undefined;
   return color ? { color } : {};
 }
+
+/** What a card's palette is asked of a colour said in words: the hex it draws a colour in, the ink a figure is said in. */
+interface Inks {
+  pick(choice: string): string | undefined;
+  ink(source: string): string;
+}
+
+/**
+ * A colour said in words as a figure's ink (`data-ink`): a tone of the palette, or a colour as the card's palette draws
+ * it (`colourOf`); none for the neutral, or a word no colour answers to. An Items card's value's (#272), and a reading's
+ * (1.28, `readings.ts`).
+ */
+export function inkOf(accents: Inks, colour: string | undefined): string | undefined {
+  const { tone, color } = colour ? colourOf(colour, (choice) => accents.pick(choice)) : {};
+  const source = tone === 'neutral' ? undefined : (tone ?? color);
+  return source ? accents.ink(source) : undefined;
+}

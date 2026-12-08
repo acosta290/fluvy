@@ -1494,6 +1494,11 @@
     "height_rows": "{n} radov · {px} px",
     "height_helper": "V zobrazení sekcií. Bez zmeny: ako pri všetkých kartách v nastaveniach Fluvy",
     "device_presets": "Predvoľby",
+    "values": "Hodnoty",
+    "values_helper": "Za vlastnou hodnotou riadka: entita, atribút, šablóna alebo vlastný text",
+    "attribute": "Atribút",
+    "icon_and_words": "Ikona a slová",
+    "show_names": "Zobraziť názvy",
     "rest_icon": "Ikona v pokoji",
     "rest_icon_helper": "Bez zmeny: ako pri všetkých kartách v nastaveniach Fluvy",
     "item_rest_icon_helper": "Prázdne: ako karta"
@@ -4073,5 +4078,8 @@
     "editor.wrap": "Najužšia karta v rade (px)",
     "editor.wrap_helper": "Užšia: pod sebou",
     "editor.keep_cards": "Každá karta si ponechá vlastnú plochu"
+  },
+  "readings": {
+    "for": "Už {time}"
   }
 }

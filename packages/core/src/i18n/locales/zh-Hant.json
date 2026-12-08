@@ -2215,6 +2215,11 @@
     "height_rows": "{n} 列 · {px} px",
     "height_helper": "僅在區段檢視中生效。未設定：沿用 Fluvy 設定中所有卡片的值",
     "device_presets": "預置",
+    "values": "附加數值",
+    "values_helper": "顯示在該列本身的讀數之後：實體、屬性、範本或自訂文字",
+    "attribute": "屬性",
+    "icon_and_words": "圖示和文字",
+    "show_names": "顯示名稱",
     "rest_icon": "未運作時的圖示",
     "rest_icon_helper": "未設定：沿用 Fluvy 設定中所有卡片的值",
     "item_rest_icon_helper": "留空：沿用卡片設定"
@@ -4006,5 +4011,8 @@
     "editor.wrap": "並排時卡片最小寬度（px）",
     "editor.wrap_helper": "更窄時上下排列",
     "editor.keep_cards": "每張卡片保留自己的底面"
+  },
+  "readings": {
+    "for": "已持續 {time}"
   }
 }

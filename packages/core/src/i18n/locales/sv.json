@@ -2195,6 +2195,11 @@
     "height_rows": "{n} rader · {px} px",
     "height_helper": "I en sektionsvy. Orört: som alla kort, från Fluvys inställningar",
     "device_presets": "Förinställningar",
+    "values": "Värden",
+    "values_helper": "Efter radens eget mätvärde: en entitet, ett attribut, en mall eller egna ord",
+    "attribute": "Attribut",
+    "icon_and_words": "Ikon och ord",
+    "show_names": "Visa namnen",
     "rest_icon": "Ikon i vila",
     "rest_icon_helper": "Orört: som alla kort, från Fluvys inställningar",
     "item_rest_icon_helper": "Tomt: kortets"
@@ -4006,5 +4011,8 @@
     "editor.wrap": "Smalaste kort i en rad (px)",
     "editor.wrap_helper": "Smalare: under varandra",
     "editor.keep_cards": "Varje kort behåller sin egen yta"
+  },
+  "readings": {
+    "for": "I {time}"
   }
 }

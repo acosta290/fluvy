@@ -718,6 +718,11 @@
     "height_rows": "{n} rangées · {px} px",
     "height_helper": "Dans une vue en sections. Inchangée, celle de toutes les cartes dans les réglages de Fluvy",
     "device_presets": "Préréglages",
+    "values": "Valeurs",
+    "values_helper": "Après la mesure propre à la ligne : une entité, un attribut, un modèle ou vos propres mots",
+    "attribute": "Attribut",
+    "icon_and_words": "Icône et mots",
+    "show_names": "Afficher les noms",
     "rest_icon": "Icône au repos",
     "rest_icon_helper": "Inchangée, celle de toutes les cartes dans les réglages de Fluvy",
     "item_rest_icon_helper": "Vide, celle de la carte"
@@ -4006,5 +4011,8 @@
     "editor.wrap": "Carte la plus étroite d’une rangée (px)",
     "editor.wrap_helper": "Plus étroite : l’une sous l’autre",
     "editor.keep_cards": "Chaque carte garde sa propre surface"
+  },
+  "readings": {
+    "for": "Depuis {time}"
   }
 }

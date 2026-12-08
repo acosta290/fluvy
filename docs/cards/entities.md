@@ -105,9 +105,10 @@ hide_empty: false
 | `show_rows_when` |  | A condition for the rows: while it holds they show, else only the rows that ask to. |
 | `names` | `full` | How a row is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
 | `number_control` | `value` | How a number’s row ends: its value, its value between − and +, or a value you tap to type. `value` (As a value) · `stepper` (With − and +) · `entry` (Typed). |
-| `state_display` | `text` | How a row that ends in its state says it: in words, or as the icon its state names in Icons by state. `text` (Words) · `icon`. |
+| `state_display` | `text` | How a row that ends in its state says it: in words, as the icon its state names in Icons by state, or not at all (a row that only opens something, or whose values say it all). `text` (Words) · `icon` · `none`. |
 | `state_icons` |  | An icon for each state, by the state as Home Assistant writes it (ok: mdi:check-circle-outline); a state left out keeps its words. |
 | `state_colors` |  | The colour of each state’s icon: a tone, a colour of your own, or none; ok, warning and critical have theirs. |
+| `show_names` | `false` | Puts each value’s name over it, as a multiple-entity-row does; a row may say its own. Never in a compact row, where the names are read aloud. |
 | `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | `more` |  | How many more entities the "More" row says there are. 1 to 999. |
 | `more_path` |  | Where the "More" row goes. |
@@ -161,7 +162,7 @@ An item is an entity id, or a map with `entity` and any of these fields. Between
 | `secondary` | The line under the item’s name. `area` · `last-changed` · `state` · `none`, or your own. |
 | `since` | Where the time of the last change is read from. |
 | `number_control` | How this number’s row ends, whatever the card says. `value` (As a value) · `stepper` (With − and +) · `entry` (Typed). |
-| `state_display` | How this row says its state, whatever the card says. `text` (Words) · `icon`. |
+| `state_display` | How this row says its state, whatever the card says. `text` (Words) · `icon` · `none`. |
 | `state_icons` | This row’s icon for each state, before the card’s. |
 | `state_colors` | This row’s colour for each state’s icon, before the card’s. |
 | `options` | The select’s options offered, in this order. A list. |
@@ -169,10 +170,63 @@ An item is an entity id, or a map with `entity` and any of these fields. Between
 | `tone` | The item’s colour from the palette’s tones. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` | The item’s colour, in place of the one the card gives it. |
 | `show_when` | A condition under which the row shows. |
+| `values` | Readings after the row’s own, before what ends it: an entity, one of its attributes, a template or words, each with its name, icon, unit, decimals, colours, condition and actions. |
+| `show_names` | Whether this row’s values stand under their names, whatever the card says. `true` (On) · `false` (Off). |
 | **Interactions** |  |
 | `tap_action` | What a tap on the item does. |
 | `hold_action` | What a long press on the item does. |
 | `double_tap_action` | What two taps on the item do. |
+
+## Guide
+
+A list of entities, a row each: its circle, its name and its line, and what ends it — a switch for what can be
+switched, the value for what is read, a chevron for the rest. A row may say more than its own value: its `values`
+stand after it, before its switch or its chevron.
+
+```yaml
+type: custom:fluvy-entities-card
+title: House overview
+rows:
+  - entity: sensor.nursery_status
+    state_display: icon # its own state as the icon `state_icons` names
+    state_icons: { ok: mdi:check-circle-outline, warning: mdi:alert-outline }
+    values:
+      - entity: climate.nursery # the radiator: red while it heats, quiet while it idles
+        attribute: hvac_action
+        icon: mdi:radiator
+        state_display: icon
+        state_colors: { heating: danger }
+  - entity: sensor.garden_solar
+    state_display: none # its own value out: the one below says it
+    values:
+      - entity: sensor.garden_solar
+        icon: fluvy:sun
+        state_display: both # "☀ 21 W"
+        decimals: 0
+  - entity: sensor.bedroom_temperature
+    show_names: true # each value under its name, as a multiple-entity-row draws it
+    values:
+      - entity: sensor.bedroom_humidity
+        name: Humidity
+      - value: "{{ states('sensor.bedroom_co2') | int // 10 * 10 }}"
+        name: CO₂
+        unit: ppm
+        thresholds: [{ value: 800, tone: warning }]
+        tap_action: { action: more-info, entity: sensor.bedroom_co2 }
+```
+
+- A value is an entity (the row's own where it names none), one of its `attribute`s, or a `value`: your own words,
+  an entity whose state it says, or a template. `state_display` says it `auto` (the icon its state names in
+  `state_icons`, else its words), in words (`text`), as an icon, or `both`.
+- Its colour is its threshold's, else its state's (`state_colors`), else its own (`color`, a tone, a colour or a
+  template). An icon with none wears its entity's tone while it is active, and the quiet ink at rest.
+- `show_when` shows it while its condition holds, read on its own entity. A value that cannot be read says "—".
+- A value with an action of its own (`tap_action`, `hold_action`, `double_tap_action`) is a button over the row; one
+  without is part of the row.
+- In a narrow column the values give way as every row's end does: the circles first, then they go under the name
+  across the row, the last ones left out and read aloud. The card's height never changes for them.
+- A multiple-entity-row pastes in as it is: its `entities` are the row's values, `show_state: false` takes its own
+  value out, `format: precision1` is `decimals: 1` and `template` is a `value`.
 
 <details>
 <summary>Older names the card still reads</summary>

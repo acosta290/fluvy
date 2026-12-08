@@ -68,6 +68,7 @@ import {
 import { HeadFit, SWITCH_SLOT } from '../energy/head.js';
 import { numberControls, numbersLanding, numberText } from '../shared/number.js';
 import type { NumberEnd } from '../shared/number-controls.js';
+import type { ReadingConfig, RowValues } from '../shared/readings.js';
 
 /**
  * How a number (an `input_number`, a `number`, a `counter`) ends its row (#218): its value, as any row's (the default),
@@ -77,10 +78,11 @@ export type NumberControl = 'value' | 'stepper' | 'entry';
 
 /**
  * How a row whose end is its value says its state (#234): in words (`text`, the default), or as the icon its state
- * names (`icon`) — a row's own, else the card's, for the state as Home Assistant writes it.
+ * names (`icon`) — a row's own, else the card's, for the state as Home Assistant writes it; or not at all (`none`,
+ * #302: a row that only opens something, or one whose values say it all).
  */
 export interface StateIcons {
-  state_display?: 'text' | 'icon';
+  state_display?: 'text' | 'icon' | 'none';
   /** A state's icon (`ok: mdi:check-circle-outline`); a state left out keeps its words. */
   state_icons?: Readonly<Record<string, string>>;
   /** A state's icon's colour (`warning: warning`): a tone's name, a colour, or `none`; the row's own, else the card's. */
@@ -93,11 +95,44 @@ export interface StateIcons {
  */
 export type EntityRowConfig = RowConfig &
   ConditionalRow &
-  StateIcons & { number_control?: NumberControl };
+  StateIcons &
+  ShowsNames & {
+    number_control?: NumberControl;
+    /**
+     * Readings after the row's own, before what ends it (#302, #340): each an entity, an attribute, a template or words,
+     * said in words, as an icon or both (`readings.ts`). A multiple-entity-row pasted in is read as it is written: its
+     * `entities` as them, `show_state: false` as `state_display: none` (`pasted`).
+     */
+    values?: ReadonlyArray<string | ReadingConfig>;
+  };
+
+/** A row as a multiple-entity-row writes it (#340): what it is, its values, whether it says its own state. */
+export interface Pasted {
+  readonly type?: unknown;
+  readonly entities?: ReadonlyArray<string | ReadingConfig>;
+  readonly show_state?: unknown;
+}
+
+/** A row's values: its own, else a multiple-entity-row's pasted in (#340). */
+export const valuesOf = (row: EntityRowConfig): ReadonlyArray<string | ReadingConfig> | undefined =>
+  row.values ?? (row as Pasted).entities;
+
+/** Whether a row's readings stand under their names (#340): the row's own say, else the card's; never in a compact row. */
+export interface ShowsNames {
+  show_names?: boolean;
+}
 
 /** `show_rows_when`: one condition for every row that names none; the state as an icon for every row that says none. */
 export interface EntitiesCardConfig
-  extends FluvyCardConfig, EmptyList, ConditionalRows, Folded, ShowsHead, LightColours, StateIcons {
+  extends
+    FluvyCardConfig,
+    EmptyList,
+    ConditionalRows,
+    Folded,
+    ShowsHead,
+    LightColours,
+    StateIcons,
+    ShowsNames {
   title?: string;
   subtitle?: string;
   /** The entities, with a section's label or a hairline between them where the list is in parts (`SectionEntry`). */
@@ -140,7 +175,7 @@ export const READ_OUT: ReadonlySet<string> = new Set([
 const STATE_ICON = 20;
 
 /** The tones of the status words a state's icon wears with no colour of its own (#234). */
-const STATUS_TONES: Readonly<Record<string, Tone>> = {
+export const STATUS_TONES: Readonly<Record<string, Tone>> = {
   ok: 'ok',
   good: 'ok',
   normal: 'ok',
@@ -182,6 +217,9 @@ export const stateIconTone = (
     STATUS_TONES[state] ?? usual,
   );
 };
+
+/** What ends a row: its switch, its value, a chevron, a select's dropdown, a number's control, or nothing (#302). */
+type Trailing = 'switch' | 'value' | 'chevron' | 'menu' | 'number' | 'none';
 
 /** Whether a row (or the card, for the rows that say none) sets its number in place (#218). */
 const setsNumber = (own: NumberControl | undefined): boolean =>
@@ -324,6 +362,11 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
       numberControls(this)?.focusEntry(this.renderRoot);
   }
 
+  /** A row that lists values (#302) draws its first frame once what draws them is here. */
+  protected override get readsMore(): boolean {
+    return this.rows().some((row) => Number(valuesOf(row)?.length) > 0);
+  }
+
   /** Whether the card or a row asks for a number set in place (#218). */
   private setsNumbers(): boolean {
     return (
@@ -371,11 +414,12 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
    */
   private fit(
     row: {
-      readonly trailing: 'switch' | 'value' | 'chevron' | 'menu' | 'number';
+      readonly trailing: Trailing;
       readonly title: string;
       readonly value: string;
       readonly end: number | undefined;
       readonly lines: RowLine;
+      readonly values: RowValues | undefined;
     },
     keep: boolean,
     compact: boolean,
@@ -383,6 +427,8 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
     const { ruler } = this.head;
     const width = this.contentWidth;
     const base = this.head.rowRoom(width, '', { icon: keep, compact });
+    // a row's values stand beside its words, or under them where they would leave its name under its room (#302)
+    if (row.values) return { stack: false, room: row.values.place(base) };
     const [, short, least] = row.lines.forms;
     if (row.trailing === 'menu') {
       const stack =
@@ -450,6 +496,7 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
     // decided before the rows are drawn: a column too narrow for a name beside its end gives every row's circle to the
     // names, as every list does
     const numbers = this.numberEnds(rows, views);
+    const read = this.readingsEngine;
     const laid = rows.map((row, i) => {
       const view = views[i] as EntityView;
       const usable = isUsable(view);
@@ -457,23 +504,29 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
       const menu = SELECTS.has(view.domain) && !row.tap_action;
       // a row switch is for what is safe to flip by accident: never a lock, and not the things that are not on/off
       const canToggle = usable && SAFE_TOGGLE.has(view.domain);
-      const measured = view.domain === 'sensor' || view.number !== null;
+      // a row that reads its entity ends in its state, unless it asks for none (#302)
+      const reads = view.domain === 'sensor' || view.number !== null || READ_OUT.has(view.domain);
       const title = this.nameFor(view, row.name);
       // a number set in the row (#218)
       const number = numbers[i] ?? null;
-      const trailing: 'switch' | 'value' | 'chevron' | 'menu' | 'number' = menu
+      const trailing: Trailing = menu
         ? 'menu'
         : number
           ? 'number'
           : canToggle
             ? 'switch'
-            : usable && (measured || READ_OUT.has(view.domain))
-              ? 'value'
-              : 'chevron';
+            : reads &&
+                (row.state_display ??
+                  ((row as Pasted).show_state === false ? 'none' : this.config?.state_display)) ===
+                  'none'
+              ? 'none'
+              : usable && reads
+                ? 'value'
+                : 'chevron';
       const parts = valueParts(this.hass, view);
       // a select says its option in the row's words (`labels`); a number set in the row, its figure
       const value =
-        trailing === 'switch' || trailing === 'chevron'
+        trailing === 'switch' || trailing === 'chevron' || trailing === 'none'
           ? ''
           : number
             ? `${numberText(this.hass, number.m)}${view.unit ? ` ${view.unit}` : ''}`
@@ -506,7 +559,34 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
         this.texts,
         row.since,
       );
-      return { view, usable, trailing, title, value, end, lines, number, glyph };
+      // its values (#302): its own reading first, then theirs, before what ends it
+      const values = valuesOf(row)
+        ? read?.rowValues(
+            this,
+            this.controlHost,
+            this.head.ruler,
+            this.texts,
+            row,
+            view,
+            title,
+            trailing === 'value' ? [value, glyph] : null,
+            trailing === 'value' ? 0 : (end ?? 0),
+            this.contentWidth,
+            compact,
+          )
+        : undefined;
+      return {
+        view,
+        usable,
+        trailing: values && trailing === 'value' ? 'none' : trailing,
+        title,
+        value,
+        end: values ? values.end : end,
+        lines,
+        number,
+        glyph,
+        values,
+      };
     });
     // the "N more" row says it in words where they hold beside its chevron, else as "+N"
     const moreWords = more ? this.t('common.more_count', { count: more.count }) : '';
@@ -570,7 +650,7 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
       <div class="fv-rows ${titled ? '' : 'fv-rows--bare'}">
         ${panel}
         ${withSections(more ? drawn : this.folded(drawn, isRow), (row, i) => {
-          const { view, usable, trailing, title, value, number, glyph } = laid[i]!;
+          const { view, usable, trailing, title, value, number, glyph, values } = laid[i]!;
           const state = this.stateOf(view);
           const on =
             state === view.state ? isActive(view) : !['off', 'closed', 'locked'].includes(state);
@@ -589,6 +669,10 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
           const look = glyph
             ? stateIconTone(this.accents, row, this.config, state, warn ? 'warning' : 'neutral')
             : undefined;
+          const valueInk =
+            look && look.tone !== 'neutral'
+              ? this.accents.ink(look.accent ?? look.tone)
+              : undefined;
           const fit = fits[i]!;
           const sub = line(i);
           const whole = laid[i]!.lines.forms[0];
@@ -646,11 +730,9 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
             switchTone: rowTone === 'warning' ? 'accent' : rowTone,
             value,
             valueIcon: glyph,
-            valueInk:
-              look && look.tone !== 'neutral'
-                ? this.accents.ink(look.accent ?? look.tone)
-                : undefined,
+            valueInk,
             valueTone: warn ? 'warning' : '',
+            before: values?.draw(valueInk, warn),
             unavailable: !usable,
             // out of reach, a row whose end sets its entity opens its details
             ...(control && usable ? {} : this.pressOf(row, view.id)),

@@ -5370,6 +5370,32 @@ or unavailable move nothing (the control stays, disabled), and two cards of one 
 - **Paid for where asked:** the controls and their sheet are a chunk of their own (`number-controls`), fetched by the
   first card that asks for one, its first frame waiting for them; a dashboard that asks for none never loads them.
 
+## A row's values (1.28, #302, #340)
+
+- **After its own reading, before what ends it:** an Entities row may say more than its value (`values`): each an
+  entity (the row's own where it names none), one of its attributes, a template's answer or words, 12 apart, the row's
+  own reading first and its switch, chevron, dropdown or number's control at the column's edge after them, so a list's
+  switches stay in one column. `state_display: none` takes the row's own reading out (a row that only opens a page,
+  or whose values say it all).
+- **Each as it asks:** its figure in the row value's face (16/600, tabular), its 20 icon (`icon`; `auto` is the icon
+  its state names, else its words), or its 16 glyph 4 before its figure (`both`: "☀ 21 W"). Its colour is its
+  threshold's band, else its state's (`state_colors`), else its own (`color`: a tone, a colour, a template); an icon
+  with none wears its entity's tone while active and the quiet ink at rest (a radiator red while it heats, grey while
+  it idles), and in `both` the colour is the glyph's, the figure staying in the value's ink unless a band colours it.
+  The row's own reading keeps the look #234 gave it. One that cannot be read says "—" in its slot.
+- **Names over them** (`show_names`, the card's or the row's; a multiple-entity-row pasted in draws them): 12/16 in
+  the secondary ink over each value, the two centred on each other in a 36 column inside the 60 row; the row's own
+  reading is named by what it measures beyond the row's name, or by nothing. A compact row never shows them; a reader
+  hears each value after its name everywhere.
+- **A tap of its own:** a value with an action is a button over its row, its 44 round it, pressed as a circle with
+  actions of its own is (#179); one without is part of the row.
+- **Giving way:** each value is measured whole before the row is drawn, so the list's circles give way for them as for
+  any end (`rowsKeepIcon`); where even without its circle a row's values would leave its name under its room (96, or
+  the name itself), they go under the words across the row, one line, the row growing by it (8 + words + 4 + 20 + 8),
+  the last ones left out first and read aloud. The card's declared height never counts them.
+- **Paid for where asked:** the values are a chunk of their own (`readings`), fetched by the first card that asks for
+  one, its first frame waiting for it.
+
 ## Narrow columns (1.7, the 1.6.1 list)
 
 **Where a card must hold.** A half-section card holds at **152** (a 320 section with Fluvy's 16 gap; 156 under Home

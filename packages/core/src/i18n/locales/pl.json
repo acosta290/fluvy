@@ -1431,6 +1431,11 @@
     "height_rows": "{n} rzędu · {px} px",
     "height_helper": "W widoku sekcji. Nieustawione: wspólne dla wszystkich kart, z ustawień Fluvy",
     "device_presets": "Gotowe ustawienia",
+    "values": "Wartości",
+    "values_helper": "Po własnym odczycie wiersza: encja, atrybut, szablon lub własny tekst",
+    "attribute": "Atrybut",
+    "icon_and_words": "Ikona i słowa",
+    "show_names": "Pokaż nazwy",
     "rest_icon": "Ikona w spoczynku",
     "rest_icon_helper": "Nieustawione: wspólne dla wszystkich kart, z ustawień Fluvy",
     "item_rest_icon_helper": "Puste: jak w karcie"
@@ -4143,5 +4148,8 @@
     "editor.wrap": "Najwęższa karta w rzędzie (px)",
     "editor.wrap_helper": "Węższa: jedna pod drugą",
     "editor.keep_cards": "Każda karta zachowuje własną powierzchnię"
+  },
+  "readings": {
+    "for": "Od {time}"
   }
 }

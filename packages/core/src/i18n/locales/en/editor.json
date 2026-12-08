@@ -308,6 +308,11 @@
     "height_rows": "{n} rows · {px} px",
     "height_helper": "In a sections view. Untouched: every card’s, from Fluvy’s settings",
     "device_presets": "Presets",
+    "values": "Values",
+    "values_helper": "After the row’s own reading: an entity, an attribute, a template or your own words",
+    "attribute": "Attribute",
+    "icon_and_words": "Icon and words",
+    "show_names": "Show the names",
     "rest_icon": "Icon at rest",
     "rest_icon_helper": "Untouched: every card’s, from Fluvy’s settings",
     "item_rest_icon_helper": "Empty: the card’s"

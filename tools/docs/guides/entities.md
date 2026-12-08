@@ -1,0 +1,48 @@
+A list of entities, a row each: its circle, its name and its line, and what ends it — a switch for what can be
+switched, the value for what is read, a chevron for the rest. A row may say more than its own value: its `values`
+stand after it, before its switch or its chevron.
+
+```yaml
+type: custom:fluvy-entities-card
+title: House overview
+rows:
+  - entity: sensor.nursery_status
+    state_display: icon # its own state as the icon `state_icons` names
+    state_icons: { ok: mdi:check-circle-outline, warning: mdi:alert-outline }
+    values:
+      - entity: climate.nursery # the radiator: red while it heats, quiet while it idles
+        attribute: hvac_action
+        icon: mdi:radiator
+        state_display: icon
+        state_colors: { heating: danger }
+  - entity: sensor.garden_solar
+    state_display: none # its own value out: the one below says it
+    values:
+      - entity: sensor.garden_solar
+        icon: fluvy:sun
+        state_display: both # "☀ 21 W"
+        decimals: 0
+  - entity: sensor.bedroom_temperature
+    show_names: true # each value under its name, as a multiple-entity-row draws it
+    values:
+      - entity: sensor.bedroom_humidity
+        name: Humidity
+      - value: "{{ states('sensor.bedroom_co2') | int // 10 * 10 }}"
+        name: CO₂
+        unit: ppm
+        thresholds: [{ value: 800, tone: warning }]
+        tap_action: { action: more-info, entity: sensor.bedroom_co2 }
+```
+
+- A value is an entity (the row's own where it names none), one of its `attribute`s, or a `value`: your own words,
+  an entity whose state it says, or a template. `state_display` says it `auto` (the icon its state names in
+  `state_icons`, else its words), in words (`text`), as an icon, or `both`.
+- Its colour is its threshold's, else its state's (`state_colors`), else its own (`color`, a tone, a colour or a
+  template). An icon with none wears its entity's tone while it is active, and the quiet ink at rest.
+- `show_when` shows it while its condition holds, read on its own entity. A value that cannot be read says "—".
+- A value with an action of its own (`tap_action`, `hold_action`, `double_tap_action`) is a button over the row; one
+  without is part of the row.
+- In a narrow column the values give way as every row's end does: the circles first, then they go under the name
+  across the row, the last ones left out and read aloud. The card's height never changes for them.
+- A multiple-entity-row pastes in as it is: its `entities` are the row's values, `show_state: false` takes its own
+  value out, `format: precision1` is `decimals: 1` and `template` is a `value`.

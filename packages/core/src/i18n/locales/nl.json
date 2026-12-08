@@ -718,6 +718,11 @@
     "height_rows": "{n} rijen · {px} px",
     "height_helper": "In een sectieweergave. Onaangeroerd: die van alle kaarten, uit de instellingen van Fluvy",
     "device_presets": "Presets",
+    "values": "Waarden",
+    "values_helper": "Na de eigen meetwaarde van de rij: een entiteit, een attribuut, een sjabloon of je eigen woorden",
+    "attribute": "Attribuut",
+    "icon_and_words": "Icoon en woorden",
+    "show_names": "Namen tonen",
     "rest_icon": "Icoon in rust",
     "rest_icon_helper": "Onaangeroerd: die van alle kaarten, uit de instellingen van Fluvy",
     "item_rest_icon_helper": "Leeg: die van de kaart"
@@ -4006,5 +4011,8 @@
     "editor.wrap": "Smalste kaart in een rij (px)",
     "editor.wrap_helper": "Smaller: onder elkaar",
     "editor.keep_cards": "Elke kaart houdt zijn eigen vlak"
+  },
+  "readings": {
+    "for": "Al {time}"
   }
 }

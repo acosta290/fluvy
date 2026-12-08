@@ -718,6 +718,11 @@
     "height_rows": "{n} linhas · {px} px",
     "height_helper": "Em uma visualização de seções. Sem mexer, a de todos os cartões nas configurações do Fluvy",
     "device_presets": "Predefinições",
+    "values": "Valores",
+    "values_helper": "Depois da leitura da própria linha: uma entidade, um atributo, um modelo ou suas próprias palavras",
+    "attribute": "Atributo",
+    "icon_and_words": "Ícone e palavras",
+    "show_names": "Mostrar os nomes",
     "rest_icon": "Ícone em repouso",
     "rest_icon_helper": "Sem mexer, o de todos os cartões nas configurações do Fluvy",
     "item_rest_icon_helper": "Vazio, o do cartão"
@@ -4006,5 +4011,8 @@
     "editor.wrap": "Cartão mais estreito numa linha (px)",
     "editor.wrap_helper": "Mais estreito: um embaixo do outro",
     "editor.keep_cards": "Cada cartão mantém a sua própria superfície"
+  },
+  "readings": {
+    "for": "Há {time}"
   }
 }

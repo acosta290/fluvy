@@ -38,7 +38,7 @@ import {
   type HeadConfig,
 } from '../shared/base.js';
 import { toneOf } from '../shared/colour.js';
-import { colourOf } from '../shared/colour-word.js';
+import { inkOf } from '../shared/colour-word.js';
 import { configKeys } from '../shared/config.js';
 import { lineCount } from '../shared/fit.js';
 import {
@@ -663,16 +663,6 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
     return mappingOf(config, (template) => this.texts.text(template, config.entity));
   }
 
-  /**
-   * A value's colour as its words' ink (#272, `data-ink`): a tone of the palette, or a colour as the card's palette
-   * draws it; none for the neutral, or a word no colour answers to.
-   */
-  private inkOf(colour: string | undefined): string | undefined {
-    const { tone, color } = colour ? colourOf(colour, (choice) => this.accents.pick(choice)) : {};
-    const source = tone === 'neutral' ? undefined : (tone ?? color);
-    return source ? this.accents.ink(source) : undefined;
-  }
-
   /** The card's glyph: its own, else the preset's, else the list. */
   private glyph(preset: Preset | undefined): IconRef {
     return (this.config?.icon as IconRef | undefined) ?? preset?.icon ?? 'list';
@@ -878,7 +868,7 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
         trailing: count > 1 ? this.cells(one, columns, dead) : 'value',
         value: share.units ? one.value : (one.bare ?? one.value),
         valueGlyph: share.glyphs ? one.glyph : undefined,
-        valueInk: dead ? undefined : this.inkOf(one.colour),
+        valueInk: dead ? undefined : inkOf(this.accents, one.colour),
         ...(one.quiet ? { quiet: true } : {}),
         ...(label ? { label } : {}),
         compact,
@@ -938,7 +928,7 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
         html`<span
           class="fv-row__value it-col"
           style="width:${column}px"
-          data-ink=${(dead ? undefined : this.inkOf(values[j]?.colour)) ?? nothing}
+          data-ink=${(dead ? undefined : inkOf(this.accents, values[j]?.colour)) ?? nothing}
           >${values[j]?.value ?? ''}</span
         >`,
     )}`;
@@ -1022,7 +1012,7 @@ export class FluvyItemsCard extends Card<ItemsCardConfig> {
           <h3 class="fv-tile__name" data-name>${shown.name}</h3>
           <p
             class="fv-tile__state"
-            data-ink=${(dead || !shown.value ? undefined : this.inkOf(shown.colour)) ?? nothing}
+            data-ink=${(dead || !shown.value ? undefined : inkOf(this.accents, shown.colour)) ?? nothing}
           >
             ${glyphs && shown.glyph && shown.value ? icon(shown.glyph) : nothing}${state}
           </p>

@@ -194,7 +194,11 @@ export interface ControlHost {
  * an entity, and a tap that waits for a second where a double tap is set (`tapper`).
  */
 export interface RowsHost extends ControlHost {
-  readonly accents: { item(choice: unknown): string | undefined };
+  readonly accents: {
+    item(choice: unknown): string | undefined;
+    pick(choice: unknown): string | undefined;
+    ink(source: string): string;
+  };
   width(): number;
   entity(id: string): EntityView;
   name(view: EntityView, name: EntityName | undefined): string;
@@ -258,6 +262,18 @@ const partsChunk = wornFrom(
   () => import('./buttons.js'),
   (module) => {
     partsEngine = module;
+  },
+);
+
+/**
+ * What draws the readings beside what a card already says (`readings.ts`, 1.28), once the first card whose config asks
+ * for one has fetched it (`Card.readingsEngine`).
+ */
+let readingsModule: typeof import('./readings.js') | undefined;
+const readingsChunk = wornFrom(
+  () => import('./readings.js'),
+  (module) => {
+    readingsModule = module;
   },
 );
 
@@ -413,8 +429,27 @@ export abstract class Card<C extends FluvyCardConfig = FluvyCardConfig> extends 
       (folds && config?.['max_rows'] !== undefined && !foldChunk.settled
         ? foldChunk.fetch()
         : undefined) ??
-      (!gaugesChunk.settled && namesGauge(config) ? gaugesChunk.fetch() : undefined)
+      (!gaugesChunk.settled && namesGauge(config) ? gaugesChunk.fetch() : undefined) ??
+      (this.readsMore && !readingsChunk.settled ? readingsChunk.fetch() : undefined)
     );
+  }
+
+  /**
+   * Whether the card's config asks for a reading `readings.ts` draws (1.28): its first frame waits for it. None on a
+   * card that draws none.
+   */
+  protected get readsMore(): boolean {
+    return false;
+  }
+
+  /**
+   * What draws them, where the config asks for them (`readsMore`): none until it has landed (the card draws again as
+   * it does), nor where it cannot be fetched (the card then draws as it did before them).
+   */
+  protected get readingsEngine(): typeof import('./readings.js') | undefined {
+    if (!this.readsMore) return undefined;
+    if (!readingsChunk.settled) void readingsChunk.fetch().then(() => this.requestUpdate());
+    return readingsModule;
   }
 
   /**

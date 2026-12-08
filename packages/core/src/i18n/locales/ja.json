@@ -668,6 +668,11 @@
     "height_rows": "{n}行 · {px}px",
     "height_helper": "セクション表示で有効。変更しないときは Fluvy の設定のすべてのカードの値",
     "device_presets": "プリセット",
+    "values": "追加の値",
+    "values_helper": "行自身の値のあとに表示：エンティティ、属性、テンプレート、または任意の文",
+    "attribute": "属性",
+    "icon_and_words": "アイコンと文字",
+    "show_names": "名前を表示",
     "rest_icon": "非アクティブ時のアイコン",
     "rest_icon_helper": "変更しないときは Fluvy の設定のすべてのカードの値",
     "item_rest_icon_helper": "空のときはカードと同じ"
@@ -4006,5 +4011,8 @@
     "editor.wrap": "横並びでの最小カード幅（px）",
     "editor.wrap_helper": "これより狭いと縦に重ねる",
     "editor.keep_cards": "各カードの面をそのまま残す"
+  },
+  "readings": {
+    "for": "{time}前から"
   }
 }

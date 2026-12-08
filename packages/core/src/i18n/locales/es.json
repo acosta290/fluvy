@@ -718,6 +718,11 @@
     "height_rows": "{n} filas · {px} px",
     "height_helper": "En una vista de secciones. Sin tocar, la de todas las tarjetas en los ajustes de Fluvy",
     "device_presets": "Preajustes",
+    "values": "Valores",
+    "values_helper": "Tras la lectura propia de la fila: una entidad, un atributo, una plantilla o tus propias palabras",
+    "attribute": "Atributo",
+    "icon_and_words": "Icono y palabras",
+    "show_names": "Mostrar los nombres",
     "rest_icon": "Icono en reposo",
     "rest_icon_helper": "Sin tocar, el de todas las tarjetas en los ajustes de Fluvy",
     "item_rest_icon_helper": "Vacío, el de la tarjeta"
@@ -4006,5 +4011,8 @@
     "editor.wrap": "Tarjeta más estrecha en una fila (px)",
     "editor.wrap_helper": "Más estrecha: una debajo de otra",
     "editor.keep_cards": "Cada tarjeta conserva su propia superficie"
+  },
+  "readings": {
+    "for": "Desde hace {time}"
   }
 }

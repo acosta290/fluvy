@@ -2090,6 +2090,11 @@
     "height_rows": "{n} 行 · {px} px",
     "height_helper": "仅在分节视图中生效。未设置：沿用 Fluvy 设置中所有卡片的值",
     "device_presets": "预设",
+    "values": "附加数值",
+    "values_helper": "显示在该行自己的读数之后：实体、属性、模板或自定义文字",
+    "attribute": "属性",
+    "icon_and_words": "图标和文字",
+    "show_names": "显示名称",
     "rest_icon": "未激活时的图标",
     "rest_icon_helper": "未设置：沿用 Fluvy 设置中所有卡片的值",
     "item_rest_icon_helper": "留空：沿用卡片的设置"
@@ -4006,5 +4011,8 @@
     "editor.wrap": "并排时卡片最小宽度（px）",
     "editor.wrap_helper": "更窄时上下排列",
     "editor.keep_cards": "每张卡片保留自己的底面"
+  },
+  "readings": {
+    "for": "已持续 {time}"
   }
 }

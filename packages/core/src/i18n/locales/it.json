@@ -718,6 +718,11 @@
     "height_rows": "{n} righe · {px} px",
     "height_helper": "In una vista a sezioni. Invariata, quella di tutte le schede nelle impostazioni di Fluvy",
     "device_presets": "Preimpostazioni",
+    "values": "Valori",
+    "values_helper": "Dopo la lettura della riga: un’entità, un attributo, un template o parole tue",
+    "attribute": "Attributo",
+    "icon_and_words": "Icona e parole",
+    "show_names": "Mostra i nomi",
     "rest_icon": "Icona a riposo",
     "rest_icon_helper": "Invariata, quella di tutte le schede nelle impostazioni di Fluvy",
     "item_rest_icon_helper": "Vuoto, quella della scheda"
@@ -4006,5 +4011,8 @@
     "editor.wrap": "Scheda più stretta in una riga (px)",
     "editor.wrap_helper": "Più stretta: una sotto l’altra",
     "editor.keep_cards": "Ogni scheda mantiene la propria superficie"
+  },
+  "readings": {
+    "for": "Da {time}"
   }
 }

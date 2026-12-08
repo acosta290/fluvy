@@ -14,10 +14,13 @@ import {
   holdsDomain,
   holdsLight,
   iconField,
+  itemToggleField,
   lightColourFields,
   namesField,
   numberField,
   onlyWhen,
+  readingItemFields,
+  readingsField,
   rowItems,
   selectField,
   headFields,
@@ -25,6 +28,7 @@ import {
   showsSection,
   textField,
   whenField,
+  listed,
 } from '../shared/form.js';
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { configKeys } from '../shared/config.js';
@@ -71,6 +75,7 @@ export const keys = configKeys<EntitiesCardConfig>()([
   'state_display',
   'state_icons',
   'state_colors',
+  'show_names',
   ...EMPTY_KEYS,
 ]);
 
@@ -88,8 +93,19 @@ const numberControlField = (): HaFormSchemaItem =>
 /** The domains whose rows end in their state's words (a select's opens its dropdown), which an icon may say (#234). */
 const STATE_DOMAINS = ['sensor', ...READ_OUT].filter((domain) => !SELECTS.has(domain));
 
-/** How the rows say their state (#234): in words, or as the icon their state names. */
-const stateDisplayField = (): HaFormSchemaItem => selectField('state_display', ['text', 'icon']);
+/** How the rows say their state (#234): in words, as the icon their state names, or not at all (#302). */
+const stateDisplayField = (): HaFormSchemaItem =>
+  selectField('state_display', ['text', 'icon', 'none']);
+
+/** A row's values (#302, #340), and whether their names show over them: the row's own say, else the card's. */
+const VALUES: readonly HaFormSchemaItem[] = [
+  readingsField('values', readingItemFields(), 'editor.values_helper'),
+  itemToggleField('show_names'),
+];
+
+/** Whether a row (or a card's rows) lists values: what their names act on. */
+const holdsValues = (item: Readonly<Record<string, unknown>>): boolean =>
+  Array.isArray(item['values']) && item['values'].length > 0;
 
 /** The states' icons and their icons' colours, by the state as Home Assistant writes it (#234). */
 const STATE_ICON_FIELDS: readonly HaFormSchemaItem[] = [
@@ -101,6 +117,11 @@ const STATE_ICON_FIELDS: readonly HaFormSchemaItem[] = [
 const ROW_OWN = { helper: 'editor.item_show_switch_helper' } as const;
 
 const ROWS = rowItems(true, true);
+/** A row's form, its values last: the names over them while it lists some. */
+const withValues = (
+  schema: readonly HaFormSchemaItem[],
+  item: Readonly<Record<string, unknown>>,
+): HaFormSchemaItem[] => [...schema, ...VALUES.slice(0, holdsValues(item) ? 2 : 1)];
 /** A row's fields with `fields` after where its time is read from. */
 const afterSince = (
   schema: readonly HaFormSchemaItem[],
@@ -142,21 +163,36 @@ export const lists: readonly RowsListSpec[] = [
     // the condition every row keeps to stands over the rows, and how those that say no name are named
     fields: ['show_rows_when', 'names'],
     ...ROWS,
-    keys: [...ROWS.keys!, 'number_control', 'state_display', 'state_icons', 'state_colors'],
-    schema: afterSince(ROWS.schema, [
-      { ...numberControlField(), ...ROW_OWN },
-      { ...stateDisplayField(), ...ROW_OWN },
-      ...STATE_ICON_FIELDS,
-    ]),
-    // a number's row says how it ends (#218), a row that ends in its state how it says it (#234)
+    keys: [
+      ...ROWS.keys!,
+      'number_control',
+      'state_display',
+      'state_icons',
+      'state_colors',
+      'values',
+      'show_names',
+    ],
+    schema: [
+      ...afterSince(ROWS.schema, [
+        { ...numberControlField(), ...ROW_OWN },
+        { ...stateDisplayField(), ...ROW_OWN },
+        ...STATE_ICON_FIELDS,
+      ]),
+      ...VALUES,
+    ],
+    // a number's row says how it ends (#218), a row that ends in its state how it says it (#234); every row its values
+    // (#302)
     schemaOf: (item, card) =>
-      isNumberRow(item)
-        ? NUMBER_ROW
-        : isStateRow(item)
-          ? iconic(item, card)
-            ? STATE_ICON_ROW
-            : STATE_ROW
-          : (ROWS.schemaOf?.(item) ?? ROWS.schema),
+      withValues(
+        isNumberRow(item)
+          ? NUMBER_ROW
+          : isStateRow(item)
+            ? iconic(item, card)
+              ? STATE_ICON_ROW
+              : STATE_ROW
+            : (ROWS.schemaOf?.(item) ?? ROWS.schema),
+        item,
+      ),
   },
 ];
 
@@ -169,6 +205,7 @@ export const defaults: EditorDefaults = () => ({
   light_whites: 'temperature',
   number_control: 'value',
   state_display: 'text',
+  show_names: false,
 });
 
 export function getConfigForm(): LovelaceConfigForm {
@@ -196,6 +233,17 @@ export function getConfigForm(): LovelaceConfigForm {
         ),
         ...STATE_ICON_FIELDS.map((field) =>
           onlyWhen((data) => holdsState(data) && iconic(data, undefined), field),
+        ),
+        // the values' names over them (#340), while a row lists values
+        onlyWhen(
+          (data) =>
+            [...listed(data, 'rows', 'entities')].some(
+              (row) =>
+                typeof row === 'object' &&
+                row !== null &&
+                holdsValues(row as Readonly<Record<string, unknown>>),
+            ),
+          boolField('show_names'),
         ),
         // the rows before the rest folds away (#290): never on a list cut already, which ends in the row to the rest
         onlyWhen((data) => !data['more_path'], numberField('max_rows', 1)),

@@ -1597,6 +1597,86 @@ export const readoutsField = (): HaFormSchemaItem => {
   };
 };
 
+/**
+ * A reading's fields (1.28, `readings.ts`), in the editor's language: whose it is — an entity, one of its attributes,
+ * or a value of its own (words, an entity, a template, `duration`) — what it is called, its icon, its figure's unit
+ * and decimals, how it is said, its colours, its thresholds and when it shows, as YAML, and what it answers of its own.
+ */
+export const readingItemFields = (): HaFormSchemaItem[] => [
+  entityField(undefined, 'entity', false),
+  textField('attribute'),
+  textField('value'),
+  textField('name'),
+  iconField(),
+  numberFields(),
+  {
+    name: 'state_display',
+    selector: {
+      select: {
+        mode: 'dropdown',
+        options: [
+          ...optionChoices(['auto', 'text', 'icon']),
+          { value: 'both', label: editorWord('editor.icon_and_words') },
+        ],
+      },
+    },
+  },
+  accentField('color', { item: 'own' }),
+  { name: 'state_icons', selector: { object: {} } },
+  { name: 'state_colors', selector: { object: {} } },
+  { name: 'thresholds', selector: { object: {} } },
+  { name: 'show_when', selector: { object: {} } },
+  actionField(),
+  actionField('hold_action'),
+  actionField('double_tap_action', 'none'),
+];
+
+/**
+ * Readings inside an item's form (1.28, `readings.ts`): Home Assistant's list of objects, each reading's `fields`,
+ * added and edited in its dialog and dragged into order; named by its entity, else by its value (`label`). The rows
+ * editor hands it items and writes them back as the card reads them (`innerLists`).
+ */
+export const readingsField = (
+  name: string,
+  fields: readonly HaFormSchemaItem[],
+  helper: MessageKey,
+  label = 'entity',
+): HaFormSchemaItem => {
+  const { computeLabel } = formLabels({
+    attribute: 'editor.attribute',
+    value: 'editor.threshold_value',
+    state_display: 'editor.state_display',
+    state_icons: 'editor.state_icons',
+    state_colors: 'editor.state_colors',
+    thresholds: 'editor.thresholds',
+    show_when: 'editor.show_when',
+    double_tap_action: 'editor.double_tap_action',
+  });
+  return {
+    name,
+    helper,
+    selector: {
+      object: {
+        multiple: true,
+        label_field: label,
+        description_field: 'name',
+        fields: Object.fromEntries(
+          fields
+            .flatMap((field) => field.schema ?? [field])
+            .map((field) => [
+              field.name,
+              {
+                selector: field.selector,
+                required: false,
+                label: computeLabel(field, (key) => key),
+              },
+            ]),
+        ),
+      },
+    },
+  };
+};
+
 /** A threshold's tone (1.22, #204): the palette's, or None — what it claims is then drawn as past none (a band ends). */
 const thresholdTone = (): HaFormSchemaItem => ({
   name: 'tone',

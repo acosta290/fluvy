@@ -21,6 +21,7 @@ import type items from './locales/en/items.json';
 import type job from './locales/en/job.json';
 import type media from './locales/en/media.json';
 import type panel from './locales/en/panel.json';
+import type readings from './locales/en/readings.json';
 import type remote from './locales/en/remote.json';
 import type roomEditor from './locales/en/room-editor.json';
 import type roomsCard from './locales/en/rooms-card.json';
@@ -74,6 +75,7 @@ export type Catalogue = typeof core &
   typeof job &
   typeof media &
   typeof panel &
+  typeof readings &
   typeof remote &
   typeof roomEditor &
   typeof roomsCard &
