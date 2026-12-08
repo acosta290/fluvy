@@ -14,7 +14,7 @@ if (!customElements.get('fluvy-clock-card'))
  * The temperature outside from a sensor (#325, `temperature_entity`): the issue's boiler's outdoor probe at 16.4 °C in
  * the weather's place (its 18 °C) on the Weather card's hero and its compact head, the forecast still the weather's; a
  * clock's sky and the greeting's weather (#325's comment: the wall's head); and a probe out of reach, the weather's own
- * said meanwhile, in a narrow column. On the ambient and home sheets' houses, their evening's clock.
+ * said meanwhile, in half a section. On the ambient and home sheets' houses, their evening's clock.
  */
 
 const NOW = '2026-09-17T21:47:12';
@@ -47,13 +47,15 @@ export const sheet: SheetSpec = {
       title: 'Outside sensor · compact',
       cards: [{ ...WEATHER, variant: 'compact', forecast: 'hourly' }],
     },
-    // a narrow column (the hero's own narrowest): the probe's figure, and the garden's out of reach, the weather's
-    // own said meanwhile
+    // half a section: the probe's figure, and the garden's out of reach, the weather's own said meanwhile; the figure
+    // takes the hero's row where it does not hold beside the circle, and a part of the line that does not hold whole
+    // is left out
     {
-      title: 'Outside sensor · a narrow column',
+      title: 'Outside sensor · half a section',
+      heights: [152, 172, 211, 266],
       cards: [
-        { ...WEATHER, show_forecast: false },
-        { ...WEATHER, temperature_entity: 'sensor.os_garden', show_forecast: false },
+        { ...WEATHER, show_forecast: false, cols: 6 },
+        { ...WEATHER, temperature_entity: 'sensor.os_garden', show_forecast: false, cols: 6 },
       ],
     },
     {

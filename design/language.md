@@ -5625,9 +5625,14 @@ What a card does at those widths, beyond the rules above — never a word cut, n
   chevron's 44) gives every row's circle to the names together. The map's rows also take the people card's rule for a
   word that would leave the name under 40: a dash, the word the row's label.
 - **The weather hero's figure** is drawn at 40 while it holds its column beside the 64 circle (measured), at the
-  readout's 24 where it would cut its unit (a 211 column with "17.6 °C"). Its label takes the hero's width, over the
-  figure and the circle, where a word it may say (any condition's, or a state's) is wider than its column beside the
-  circle — read on every such word, so the hero never changes with the sky — and wraps at its words only. The day rows
+  readout's 24 where it would cut its unit (a 230 column with "−12.5 °C"). The circle gives way (1.28) where the hero
+  would not hold beside it what it says: the figure at 24, read on the widest figure of its shape (a sign, two whole
+  digits, its decimals) so it never comes and goes as the temperature moves — half a section does not hold one — or a
+  word the label may say (any condition's, or a state's) wider than its column beside the circle (a 211 column) —
+  read on every such word, so the hero never changes with the sky. The label and the figure then take the hero's row,
+  which keeps its 64, the figure answering as the circle did (the weather's tap and hold, unless it is a sensor's);
+  the label wraps at its words only. The line under the hero leaves out a part that does not hold whole even alone
+  (bg's "Усеща се като 16°" in half a section), never cut, the line keeping its place. The day rows
   take the short weekday (`Seg.`) for every row where a long one (pt-BR's "Segunda-feira") would not hold beside its
   figures even without its circle; long otherwise. A day's line is measured in the row's class, its rain chance leaving
   whole; where a condition the language may say would not hold beside the figures, every day's condition runs under

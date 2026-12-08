@@ -26,6 +26,7 @@ import {
   ico,
   listRow,
   pressOwn,
+  preventMenu,
   sheetStyles,
   textWidth,
   type GlyphName,
@@ -134,6 +135,13 @@ interface Outside {
   readonly open: () => void;
 }
 
+/** What a figure answers where it is a button of its own: its tap, its hold, and what a reader hears. */
+interface FigurePress {
+  readonly tap: () => void;
+  readonly hold?: (() => void) | undefined;
+  readonly label: string;
+}
+
 /** One entry of `weather/subscribe_forecast`; every field but `datetime` may be absent or null. */
 interface ForecastItem {
   readonly datetime: string;
@@ -231,8 +239,15 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
         align-content: start;
         height: auto;
       }
+      /* the row the circle's 64 makes, kept where the circle gave way and the figure steps down to 24 */
       .am-weather__now {
         min-width: 0;
+        min-height: 64px;
+      }
+      /* the circle gave way (half a section, a word wider than the label's column beside it): the label and the
+         figure take the hero's row */
+      .am-weather__hero--bare {
+        grid-template-columns: minmax(0, 1fr);
       }
       .am-weather__hero > .fv-card__sub {
         grid-column: 1 / -1;
@@ -259,20 +274,6 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
         flex: 0 1 auto;
         min-width: 0;
         white-space: normal;
-      }
-      /* a word the label may say wider than its column beside the circle (de's "AUSSERGEWÖHNLICH" at 211): the label
-         takes the hero's width, over the figure and the circle, rather than break inside a word */
-      .am-weather__hero--wide .am-weather__now,
-      .am-weather__hero--wide .fv-readout {
-        display: contents;
-      }
-      .am-weather__hero--wide .am-weather__label {
-        grid-column: 1 / -1;
-        margin-bottom: 4px;
-      }
-      .am-weather__hero--wide .fv-readout__value {
-        align-self: center;
-        margin-top: 0;
       }
       /* a day's condition the language may say wider than its room beside the figures (fr's "Partiellement nuageux" at
          266) runs under them, across the row: the figures stay on the day's line */
@@ -463,44 +464,53 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
       : null;
   }
 
+  /** The sensor's figure as a button (#325): its tap opens the sensor, and a reader hears whose figure it is. */
+  private sensorPress(sensor: Outside | null, said: string): FigurePress | null {
+    return sensor && { tap: sensor.open, label: `${sensor.name} · ${said.trim()}` };
+  }
+
   /**
-   * The figure (`hero`: the hero's readout, else the compact head's), a button of its own where it is the sensor's
-   * (#325), in the figure's own box: its tap opens the sensor, raised over a head that is the card's button, and a
-   * reader hears whose figure it is.
+   * The figure (`hero`: the hero's readout, else the compact head's), a button of its own where it answers (`press`:
+   * the sensor's details, #325; the weather's tap and hold where the hero's circle gave way to it), in the figure's own
+   * box, raised over a head that is the card's button.
    */
   private figure(
-    sensor: Outside | null,
+    press: FigurePress | null,
     content: TemplateResult,
     hero: boolean,
-    said: string,
   ): TemplateResult {
-    const press = {
-      role: sensor ? 'button' : nothing,
-      tabindex: sensor ? 0 : nothing,
-      label: sensor ? `${sensor.name} · ${said.trim()}` : nothing,
+    const own = {
+      role: press ? 'button' : nothing,
+      tabindex: press ? 0 : nothing,
+      label: press?.label ?? nothing,
+      menu: press?.hold ? preventMenu : nothing,
     };
     return hero
       ? html`<p
-          class="fv-readout__value ${sensor ? 'am-weather__reading' : ''}"
-          role=${press.role}
-          tabindex=${press.tabindex}
-          aria-label=${press.label}
-          .fvTap=${sensor?.open}
-          @pointerdown=${sensor ? pressOwn : nothing}
-          @click=${sensor ? clickOwn : nothing}
-          @keydown=${activateKey(sensor?.open)}
+          class="fv-readout__value ${press ? 'am-weather__reading' : ''}"
+          role=${own.role}
+          tabindex=${own.tabindex}
+          aria-label=${own.label}
+          .fvTap=${press?.tap}
+          .fvHold=${press?.hold}
+          @pointerdown=${press ? pressOwn : nothing}
+          @click=${press ? clickOwn : nothing}
+          @contextmenu=${own.menu}
+          @keydown=${activateKey(press?.tap, press?.hold)}
         >
           ${content}
         </p>`
       : html`<span
-          class="am-weather__temp ${sensor ? 'am-weather__reading' : ''}"
-          role=${press.role}
-          tabindex=${press.tabindex}
-          aria-label=${press.label}
-          .fvTap=${sensor?.open}
-          @pointerdown=${sensor ? pressOwn : nothing}
-          @click=${sensor ? clickOwn : nothing}
-          @keydown=${activateKey(sensor?.open)}
+          class="am-weather__temp ${press ? 'am-weather__reading' : ''}"
+          role=${own.role}
+          tabindex=${own.tabindex}
+          aria-label=${own.label}
+          .fvTap=${press?.tap}
+          .fvHold=${press?.hold}
+          @pointerdown=${press ? pressOwn : nothing}
+          @click=${press ? clickOwn : nothing}
+          @contextmenu=${own.menu}
+          @keydown=${activateKey(press?.tap, press?.hold)}
           >${content}</span
         >`;
   }
@@ -670,11 +680,6 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
         `${this.t('weather.humidity')} ${formatNumber(this.hass, humidity, { digits: 0 })} %`,
       );
     return parts;
-  }
-
-  /** The hero's one line of context: "Feels 16° · Wind 12 km/h NW". */
-  private contextLine(): string {
-    return this.contextParts().join(' · ');
   }
 
   /**
@@ -1011,40 +1016,61 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
         ${days ? this.renderDayColumns(this.forecast('daily')) : nothing}
       </article>`;
 
-    // "Feels 16° · Wind 12 km/h NW": the wind goes first where the line would not hold both (a 211 column)
-    const context = this.head.fitSub(this.contextLine(), this.contentWidth);
+    // "Feels 16° · Wind 12 km/h NW": the wind goes first where the line would not hold both (a 211 column); a part
+    // that does not hold whole even alone is left out, never cut (bg's "Усеща се като 16°" in half a section), the
+    // line keeping its place
+    const parts = this.contextParts();
+    const holdsLine = (text: string): boolean =>
+      this.head.ruler.width('fv-card__sub', text) <= this.contentWidth;
+    const line = this.head.fitSub(parts.join(' · '), this.contentWidth);
+    const context = holdsLine(line) ? line : (parts.find(holdsLine) ?? '\u00a0');
+    // the circle stays while what the hero says holds its column beside it: the figure at the readout's 24 (read on
+    // the widest figure of its shape — a sign, two whole digits, its decimals: "16.4" as "−88.8" — so it never comes
+    // and goes as the temperature moves; half a section does not hold one), and every word the label may say (de's
+    // "Außergewöhnlich", tr's "Kullanılamıyor" at 211, read on every word so the hero never changes with the sky).
+    // Else it gives way, as a head's circle gives way to its name: the label and the figure take the hero's row, the
+    // figure answering as the circle did, and the hero keeps its 64
+    const unit = value === null ? '' : (sensor?.parts.unit ?? this.unit());
+    const holds = (figure: string, large: boolean, room: number): boolean =>
+      this.head.ruler.width(
+        `fv-readout ${large ? 'fv-readout--l ' : ''}> fv-readout__value`,
+        figure,
+        'fv-unit',
+        unit,
+      ) <= room;
+    const shape =
+      value === null
+        ? '—'
+        : `−${value
+            .replace(/^[−-]/, '')
+            .replace(/\d/g, '8')
+            .replace(/^8(?!8)/, '88')}`;
+    const beside = this.contentWidth - 64 - 12;
+    const circled =
+      holds(shape, false, beside) &&
+      [
+        ...this.conditionWords(),
+        this.t('state.unavailable'),
+        this.t('state.unknown'),
+        this.t('state.not_found'),
+        condition,
+      ]
+        .flatMap((text) => text.split(' '))
+        .every((word) => this.head.ruler.width('fv-readout__label', word) <= beside);
+    const column = circled ? beside : this.contentWidth;
+    // the figure at the hero's 40 while it holds its column (a 211 column does not hold "17.6 °C" beside the
+    // circle): else at the readout's 24, a step down before its unit is cut
+    const large = holds(value ?? '—', true, column);
     // the label is 11/600 uppercase at 0.06 em; the name keeps its place while at least 64 px of it would show
     const font = `600 11px ${this.family}`;
     const labelWidth = (text: string): number =>
       textWidth(text.toLocaleUpperCase(), font) + text.length * 0.66;
-    // a word the label may say wider than its column beside the circle (de's "Außergewöhnlich", tr's "Kullanılamıyor"
-    // at 211): the label takes the hero's width — read on every word it may say, so the hero never changes with the sky
-    const column = this.contentWidth - 76;
-    const wide = [
-      ...this.conditionWords(),
-      this.t('state.unavailable'),
-      this.t('state.unknown'),
-      this.t('state.not_found'),
-      condition,
-    ]
-      .flatMap((text) => text.split(' '))
-      .some((word) => this.head.ruler.width('fv-readout__label', word) > column);
-    const nameRoom = (wide ? this.contentWidth : column) - labelWidth(` · ${condition}`);
+    const nameRoom = column - labelWidth(` · ${condition}`);
     const named = namesItself(this.config) && nameRoom >= Math.min(64, labelWidth(name) + 2);
-    // the figure at the hero's 40 while it holds its column beside the 64 circle (a 211 column does not hold
-    // "17.6 °C"): else at the readout's 24, a step down before its unit is cut
-    const unit = value === null ? '' : (sensor?.parts.unit ?? this.unit());
-    const large =
-      this.head.ruler.width(
-        'fv-readout fv-readout--l > fv-readout__value',
-        value ?? '—',
-        'fv-unit',
-        unit,
-      ) <=
-      this.contentWidth - 64 - 12;
+    const said = `${value ?? ''} ${unit}`;
 
     return html`<article class="fv-card am-card ${usable ? '' : 'is-off'}" data-card>
-      <div class="am-weather__hero ${wide ? 'am-weather__hero--wide' : ''}" data-head>
+      <div class="am-weather__hero ${circled ? '' : 'am-weather__hero--bare'}" data-head>
         <div class="am-weather__now">
           <div class="fv-readout ${large ? 'fv-readout--l' : ''}">
             <p class="fv-readout__label am-weather__label">
@@ -1054,20 +1080,30 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
               >
             </p>
             ${this.figure(
-              sensor,
+              this.sensorPress(sensor, said) ??
+                (circled
+                  ? null
+                  : {
+                      tap: () => this.tap(view.id),
+                      hold: () => this.hold(view.id),
+                      label: `${condition} · ${said.trim()}`,
+                    }),
               html`<span>${value ?? '—'}</span
                 >${value === null ? nothing : html`<span class="fv-unit">${unit}</span>`}`,
               true,
-              `${value ?? ''} ${unit}`,
             )}
           </div>
         </div>
-        ${ico(icon, tone, {
-          hero: true,
-          label: condition,
-          onTap: () => this.tap(view.id),
-          onHold: () => this.hold(view.id),
-        })}
+        ${
+          circled
+            ? ico(icon, tone, {
+                hero: true,
+                label: condition,
+                onTap: () => this.tap(view.id),
+                onHold: () => this.hold(view.id),
+              })
+            : nothing
+        }
         ${context ? html`<p class="fv-card__sub">${context}</p>` : nothing}
       </div>
       ${hours ? this.renderHours(this.forecast('hourly')) : nothing}
@@ -1129,7 +1165,7 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
       title,
       name: true,
       sub: fitted.sub,
-      trailing: this.figure(o.sensor, html`${temperature}`, false, temperature),
+      trailing: this.figure(this.sensorPress(o.sensor, temperature), html`${temperature}`, false),
       cut: fitted.cut,
       // the button reads what the circle said: the place, and the sky over it
       ...this.headActions(view.id, `${o.name} · ${o.condition}`),
