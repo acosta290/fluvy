@@ -25,6 +25,7 @@ import {
   sinceChoices,
   sinceField,
   switches,
+  asksFirst,
   textField,
   tintField,
 } from '../shared/form.js';
@@ -153,7 +154,7 @@ export function getConfigForm(): LovelaceConfigForm {
         icon: true,
         tap: null,
         iconTap: null,
-        asks: (data) => switches(data['entity']),
+        asks: (data) => asksFirst(data['entity']),
       }),
     ],
     ...editorLabels(

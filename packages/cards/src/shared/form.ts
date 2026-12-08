@@ -587,6 +587,19 @@ export const holdsDomain =
 export const switches = (entity: unknown): boolean =>
   typeof entity === 'string' && TOGGLE_DOMAINS.has(domainOf(entity));
 
+/**
+ * Whether a tile is offered "Ask first" (`confirm`, D#342): it switches its entity, a lock's excepted — a lock asks
+ * before it unlocks by itself, which a switch shown off could only misstate.
+ */
+export const asksFirst = (entity: unknown): boolean =>
+  switches(entity) && domainOf(String(entity)) !== 'lock';
+
+/** Whether a card's list names an entity a tile is offered "Ask first" for. */
+export const holdsAsking =
+  (key: string, alias?: string) =>
+  (data: Readonly<Record<string, unknown>>): boolean =>
+    idsOf(listed(data, key, alias)).some(asksFirst);
+
 /** Whether a card's list names an entity a tile switches. */
 export const holdsSwitch =
   (key: string, alias?: string) =>

@@ -268,13 +268,12 @@ const ownToggle = (action: ActionConfig | undefined): ActionConfig | undefined =
 
 /**
  * A toggle of the tile's entity as the tile asks it (`confirm`, D#342: its own, else its card's): Home Assistant's
- * dialog where it is asked to ask (the action's own `confirmation` its words), none where it is asked not to; unset,
- * as the action says.
+ * dialog where it is asked to ask (the action's own `confirmation` its words). `confirm` only ever adds one: off, the
+ * action asks as it says — a lock still asks before it unlocks (`confirmationOf`), and only the action's own
+ * `confirmation: false` says never.
  */
 const asked = (action: ActionConfig, confirm: boolean | undefined): ActionConfig =>
-  confirm === undefined
-    ? action
-    : { ...action, confirmation: confirm && (action.confirmation ?? true) };
+  confirm ? { ...action, confirmation: action.confirmation ?? true } : action;
 /** A head's circle and the 8 of air before what ends it: its switch, a reading, a level's figure. */
 const HEAD_LEAD = 44 + 8;
 /** A large tile's head holds its icon circle, 8 of air and the switch; a narrower tile's circle is the switch. */
@@ -841,7 +840,7 @@ export class FluvyTileCard extends Card<TileCardConfig> {
   /**
    * The wall rocker in the switch's place (`switch_style: rocker`), drawn by its chunk; until that lands, its box
    * alone, so nothing moves when it does. It switches as the switch does (`action`), and a blind's or a valve's travel
-   * asks first where its switch would.
+   * asks first where its switch would — never its stop.
    */
   private plate(
     view: EntityView,
@@ -863,7 +862,9 @@ export class FluvyTileCard extends Card<TileCardConfig> {
         usable,
         (next) => this.flip(view, next, action),
         (service, state) => {
-          const asks = this.hass && confirmationOf(this.hass, action, view.id);
+          // a blind's travel asks where its switch would; its stop never does
+          const asks =
+            !service.startsWith('stop_') && this.hass && confirmationOf(this.hass, action, view.id);
           if (asks)
             return this.tap(view.id, {
               action: 'perform-action',

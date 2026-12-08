@@ -220,15 +220,57 @@ describe('Ask first (confirm, D#342)', () => {
     ]);
   });
 
-  it('confirm: false lets a lock unlock without asking', async () => {
+  it('a lock tile with confirm: false still asks before unlocking: Ask first only ever adds a question', async () => {
+    // "Ask first" turned on and then off writes confirm: false, which leaves the lock's own question in place
+    for (const confirm of [false, undefined]) {
+      const { hass, calls } = calling();
+      const [tile] = await drawn(
+        {
+          type: TILE,
+          entity: 'lock.front',
+          size: 'compact',
+          ...(confirm === false ? { confirm } : {}),
+        },
+        hass,
+      );
+      body(tile!).click();
+      expect(asked).toHaveLength(1);
+      expect(calls).toEqual([]);
+      asked = [];
+      document.body.replaceChildren();
+    }
+    // a group's tile set off, under a group that asks, asks as its action says: a switch at once, a lock first
     const { hass, calls } = calling();
-    const [tile] = await drawn(
-      { type: TILE, entity: 'lock.front', size: 'compact', confirm: false },
+    const tiles = await drawn(
+      {
+        type: 'custom:fluvy-tiles-card',
+        confirm: true,
+        tiles: [
+          { entity: 'switch.kettle', confirm: false },
+          { entity: 'lock.front', confirm: false },
+        ],
+      },
       hass,
     );
-    body(tile!).click();
+    body(tiles[0]!).click();
+    body(tiles[1]!).click();
+    expect(asked).toHaveLength(1);
+    expect(calls).toEqual([['switch', 'turn_on', {}, { entity_id: 'switch.kettle' }]]);
+  });
+
+  it('a blind’s rocker never asks for its stop', async () => {
+    const { hass, calls } = calling();
+    const moving = {
+      ...hass,
+      states: { ...STATES, 'cover.awning': { ...STATES['cover.awning'], state: 'opening' } },
+    } as HomeAssistant;
+    const [tile] = await drawn(
+      { type: TILE, entity: 'cover.awning', confirm: true, switch_style: 'rocker' },
+      moving,
+    );
+    rocker(tile!).click();
     expect(asked).toEqual([]);
-    expect(calls).toEqual([['lock', 'unlock', {}, { entity_id: 'lock.front' }]]);
+    expect(calls).toEqual([['cover', 'stop_cover', {}, { entity_id: 'cover.awning' }]]);
   });
 
   it('a group’s tiles follow it, each tile’s own say first; a room’s tile asks for itself', async () => {
@@ -267,5 +309,8 @@ describe('Ask first (confirm, D#342)', () => {
     expect(await shown('switch.printer')).toContain('confirm');
     document.body.replaceChildren();
     expect(await shown('sensor.office')).not.toContain('confirm');
+    document.body.replaceChildren();
+    // a lock asks before it unlocks by itself: a switch shown off would misstate it
+    expect(await shown('lock.front')).not.toContain('confirm');
   });
 });

@@ -54,6 +54,7 @@ import {
   showsSection,
   sinceChoices,
   switches,
+  asksFirst,
   switchStyleField,
   TEMPERATURE_BASE,
   textField,
@@ -630,18 +631,20 @@ const TILE_FIELDS = (tilesLists[0]?.schema ?? []).filter((field) => ownField(fie
 const TILE_FORMS = new Map<string, readonly HaFormSchemaItem[]>();
 const tileForm = (
   styled: boolean,
+  asking: boolean,
   acting: boolean,
   sliding: boolean,
   pictured: boolean,
 ): readonly HaFormSchemaItem[] => {
-  const key = `${styled}${acting}${sliding}${pictured}`;
+  const key = `${styled}${asking}${acting}${sliding}${pictured}`;
   let form = TILE_FORMS.get(key);
   if (!form)
     TILE_FORMS.set(
       key,
       (form = TILE_FIELDS.filter(
         (field) =>
-          (styled || (field.name !== 'switch_style' && field.name !== 'confirm')) &&
+          (styled || field.name !== 'switch_style') &&
+          (asking || field.name !== 'confirm') &&
           (acting || field.name !== 'show_action') &&
           (sliding || field.name !== 'slider') &&
           (pictured || field.name !== 'show_entity_picture'),
@@ -664,6 +667,7 @@ export const lists: readonly RowsListSpec[] = [
       const rocker = styled && (item['switch_style'] ?? card?.['switch_style']) === 'rocker';
       return tileForm(
         styled,
+        asksFirst(entity),
         acts(entity),
         !rocker && ruled(resolveEntity(hass, String(entity ?? ''))),
         item['show_entity_picture'] !== undefined || pictures(entity, hass),

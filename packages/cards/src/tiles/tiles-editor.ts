@@ -30,6 +30,7 @@ import {
   groupFields,
   holdsDevice,
   holdsLight,
+  holdsAsking,
   holdsSwitch,
   iconField,
   itemToggleField,
@@ -55,6 +56,7 @@ import {
   sliderFields,
   steps,
   switches,
+  asksFirst,
   switchStyleField,
   TEMPERATURE_BASE,
   textField,
@@ -286,7 +288,7 @@ const TILES: RowsListSpec = {
     const rocker =
       switches(entity) && (item['switch_style'] ?? card?.['switch_style']) === 'rocker';
     return without([
-      ...(switches(entity) ? [] : ['confirm']),
+      ...(asksFirst(entity) ? [] : ['confirm']),
       ...(!card || size === 'mini' || !switches(entity)
         ? ['show_switch', 'switch_style']
         : size !== 'large'
@@ -435,7 +437,7 @@ export function getConfigForm(): LovelaceConfigForm {
       ),
       // whatever switches its tiles asks first, where a tile switches (D#342): each tile's own say first
       sectionField('editor.interactions', [
-        onlyWhen(holdsSwitch('tiles', 'entities'), boolField('confirm')),
+        onlyWhen(holdsAsking('tiles', 'entities'), boolField('confirm')),
       ]),
     ],
     ...formLabels({ slider: 'cards.slider', quick_actions: 'room-editor.quick_actions' }),

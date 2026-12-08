@@ -38,6 +38,7 @@ import {
   sliderFields,
   steps,
   switches,
+  asksFirst,
   TEMPERATURE_BASE,
   thresholdsList,
   tintField,
@@ -235,7 +236,7 @@ export function getConfigForm(): LovelaceConfigForm {
         icon: true,
         tap: null,
         iconTap: null,
-        asks: ({ entity }) => switches(entity),
+        asks: ({ entity }) => asksFirst(entity),
       }),
     ],
     ...formLabels({
