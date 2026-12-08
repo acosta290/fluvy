@@ -2245,7 +2245,7 @@ describe('a room’s readouts alone (#292)', () => {
           select: { options: { value: string }[] };
         }
       ).select.options.map(({ value }) => value),
-    ).toEqual(['photo', 'tile', 'row', 'readouts']);
+    ).toEqual(['photo', 'tile', 'row', 'readouts', 'square']);
     const strip = await shown({ variant: 'readouts' });
     for (const name of ['show_name', 'readout_labels', 'show_climate', 'show_count', 'path'])
       expect(strip, name).toContain(name);
@@ -2447,5 +2447,298 @@ describe('a room’s rows by what is on (#318)', () => {
   it('wears the dashed ring where the thermostat or the player is out of reach', async () => {
     const card = await drawn(bathroom('off', 'unavailable', '', 'unavailable'));
     expect(tones(card).slice(1, 3)).toEqual(['Climate off', 'Media off']);
+  });
+});
+
+describe('a room as a square (#343)', () => {
+  afterEach(() => document.body.replaceChildren());
+
+  /** The den: its climate, two lights (one on), its blinds, a plug. */
+  const DEN: readonly Seed[] = [
+    temperature('sensor.den_t', '21.4'),
+    humidity('sensor.den_h', '46'),
+    ['light.den_lamp', 'on', { supported_color_modes: ['onoff'] }],
+    ['light.den_ceiling', 'off', { supported_color_modes: ['onoff'] }],
+    ['cover.den_blinds', 'open', { current_position: 100, supported_features: 15 }],
+    ['switch.den_plug', 'on', { device_class: 'outlet' }],
+  ];
+  /** The house with the den, its area's own picture where given. */
+  const den = (more: readonly Seed[] = [], picture: string | null = null): HomeAssistant => {
+    const hass = house([...SEEDS, ...DEN, ...more]);
+    return {
+      ...hass,
+      entities: {
+        ...hass.entities,
+        ...Object.fromEntries(DEN.map(([entity_id]) => [entity_id, { entity_id, area_id: 'den' }])),
+      },
+      areas: { ...hass.areas, den: area('den', 'Den', { picture, icon: 'mdi:sofa' }) },
+    } as unknown as HomeAssistant;
+  };
+  /** A ruler for the square: a big figure 18 a character with its unit, 11 at 24, 8 small; a name 8 a letter. */
+  const ruler = {
+    width: (cls: string, text: string, _unitCls?: string, unit = '') =>
+      cls.includes('fv-readout__value')
+        ? (text.length + unit.length) * (cls.includes('--l') ? 18 : cls.includes('--m') ? 11 : 8)
+        : text.length * 8,
+  };
+  /** The den as a square, without a picture, and with one of its own (as most of these draw it). */
+  const PLAIN = { area: 'den', variant: 'square' } as const;
+  const SQUARE = { ...PLAIN, picture: '/local/den.png' } as const;
+  const drawn = (config: Partial<RoomCardConfig>, width = 266, hass = den()) =>
+    roomAt({ ...SQUARE, ...config }, width, ruler, hass);
+  /** The square as drawn: its reading's size and words, its corner's size and what it holds, the name's room. */
+  const square = (card: RoomElement) => {
+    const shadow = root(card);
+    const reading = shadow.querySelector('.rm-square__reading');
+    const corner = shadow.querySelector<HTMLElement>('.rm-square__corner');
+    return {
+      size: reading?.className.match(/fv-readout--(\w+)/)?.[1],
+      figure: (reading?.querySelector('.fv-readout__value')?.textContent ?? '')
+        .replace(/\s+/g, '')
+        .trim(),
+      corner: corner ? Number.parseInt(corner.style.width) : 0,
+      holds: corner?.querySelector('img')
+        ? 'picture'
+        : corner?.querySelector('.fv-ico')
+          ? 'circle'
+          : '',
+      named: shadow.querySelector<HTMLElement>('.rm-square__top > h3')?.style.marginInlineEnd ?? '',
+    };
+  };
+  const config = (more: Partial<RoomCardConfig> = {}): RoomCardConfig => ({
+    type: 'custom:fluvy-room-card',
+    ...SQUARE,
+    ...more,
+  });
+
+  it('draws the reporter’s anatomy: its name, its reading large, its picture, a hairline, its quick actions', async () => {
+    const card = await drawn({ quick_actions: ['lights', 'covers'] });
+    const article = root(card).querySelector('article.rm-square')!;
+    expect(article).not.toBeNull();
+    for (const part of [
+      '.rm-hero',
+      '.am-area__badge',
+      '.am-rows',
+      '.rm-controls',
+      '.am-area__stats',
+    ])
+      expect(article.querySelector(part), part).toBeNull();
+    expect(article.querySelector('.rm-square__top > h3')?.textContent?.trim()).toBe('Den');
+    // its temperature, its words read out: the figure large and its unit
+    expect(square(card)).toMatchObject({ size: 'l', figure: 'Temperature21.4°C', corner: 76 });
+    expect(article.querySelector('.rm-square__corner img')?.getAttribute('src')).toBe(
+      '/local/den.png',
+    );
+    // its hairline over its rounds, the room's lights and blinds
+    const quick = article.querySelector('.rm-square__quick')!;
+    expect(quick.classList.contains('rm-square__quick--divider')).toBe(true);
+    expect(quick.querySelectorAll('.lt-bulb')).toHaveLength(2);
+    // the card is the room's button, its rounds their own
+    expect(article.classList.contains('fv-tile--tap')).toBe(true);
+    expect(article.querySelector(':scope > .fv-tile__tap')?.getAttribute('aria-label')).toBe('Den');
+    const square3 = card as unknown as FluvyRoomCard;
+    expect(square3.getGridOptions()).toEqual({ columns: 6, rows: 'auto', min_columns: 3 });
+    expect(square3.getCardSize()).toBe(4);
+  });
+
+  it('declares one height from its config alone, whatever it holds: 20 taller with its states under their glyphs', () => {
+    expect(FluvyRoomCard.layoutHeight(config())).toBe(20 + 76 + 16 + 16 + 44 + 20);
+    expect(FluvyRoomCard.layoutHeight(config({ show_quick_states: true }))).toBe(212);
+    expect(
+      FluvyRoomCard.layoutHeight(
+        config({ show_quick_states: true, quick_state_position: 'beside' }),
+      ),
+    ).toBe(192);
+    expect(FluvyRoomCard.layoutHeight(config({ show_quick_actions: false }))).toBe(116);
+    // a second readout, no hairline, no picture, a room that holds nothing: as tall
+    const holds = { found: areaContents(den(), 'leer'), picture: true, admin: true };
+    const asked: Partial<RoomCardConfig>[] = [
+      { show_second_readout: true },
+      { show_divider: false },
+      { area: 'leer' },
+    ];
+    for (const more of asked)
+      expect(roomHeight(config(more), holds), JSON.stringify(more)).toBe(192);
+    expect(roomHeight({ type: 'custom:fluvy-room-card', ...PLAIN }, holds)).toBe(192);
+  });
+
+  it('gives way by measure: the reading never shrinks for the corner, the name is never squeezed by it', async () => {
+    const at = async (width: number, more: Partial<RoomCardConfig> = {}) =>
+      square(await drawn(more, width));
+    // the corner as large as the name and the reading leave it, up to the top's 76, on the 4 grid
+    expect(await at(266)).toMatchObject({ size: 'l', corner: 76, holds: 'picture', named: '88px' });
+    expect(await at(211)).toMatchObject({ size: 'l', corner: 48, named: '60px' });
+    // less than a circle beside them both: the picture beside the name alone, 32, over the reading's line
+    expect(await at(172)).toMatchObject({ size: 'l', corner: 32, named: '44px' });
+    expect(await at(152)).toMatchObject({ size: 'l', corner: 32 });
+    // a long name keeps its line whole: the corner shrinks, then leaves
+    expect(await at(211, { name: 'Conservatory' })).toMatchObject({ corner: 48 });
+    expect(await at(172, { name: 'Conservatory' })).toMatchObject({
+      size: 'l',
+      corner: 0,
+      named: '',
+    });
+    // the reading takes its smaller size, then its short unit, where the card would not hold it
+    const cold = den([temperature('sensor.den_t', '-12.5')]);
+    expect(square(await drawn({}, 152, cold))).toMatchObject({
+      size: 'm',
+      figure: 'Temperature−12.5°C',
+    });
+    expect(square(await drawn({}, 112, cold))).toMatchObject({
+      size: 'm',
+      figure: 'Temperature−12.5°',
+    });
+  });
+
+  it('keeps its layout out of reach and where it reads nothing: a dash, or the reading’s place kept', async () => {
+    const away = den([temperature('sensor.den_t', 'unavailable')]);
+    for (const width of [266, 211, 172, 152]) {
+      const live = square(await drawn({}, width));
+      expect(square(await drawn({}, width, away)), `${width}`).toEqual({
+        ...live,
+        figure: 'Temperature—',
+      });
+    }
+    // no temperature in the room: its place is kept empty, its corner as its neighbours'
+    expect(square(await drawn({ area: 'keller' }, 266))).toMatchObject({
+      size: 'l',
+      figure: '',
+      corner: 76,
+    });
+  });
+
+  it('says what its readouts say first, and the second small beside it where asked and where it holds', async () => {
+    const listed = await drawn(
+      { readouts: ['humidity', 'temperature'], show_second_readout: true },
+      360,
+    );
+    expect(square(listed).figure).toBe('Humidity46%Temperature21.4°C');
+    expect(root(listed).querySelector('.rm-square__second')).not.toBeNull();
+    // off by default; where it does not hold beside the reading and the corner, it leaves
+    expect(root(await drawn({}, 360)).querySelector('.rm-square__second')).toBeNull();
+    const narrow = await drawn({ show_second_readout: true }, 266);
+    expect(root(narrow).querySelector('.rm-square__second')).toBeNull();
+    expect(square(narrow).corner).toBe(76);
+    // the lights on of all the room's lights
+    expect(square(await drawn({ readouts: ['lights'] }, 360)).figure).toBe('Lights1of2');
+  });
+
+  it('stands its quick actions in the line’s columns, or across it; its hairline and its corner as asked', async () => {
+    const lefts = (card: RoomElement) =>
+      [...root(card).querySelectorAll<HTMLElement>('.lt-bulbs--columns > .lt-bulb')].map(
+        (bulb) => bulb.style.left,
+      );
+    // 226 holds four columns: the room's two rounds in the first two, edge to edge on them
+    const columns = await drawn({ quick_actions: ['lights', 'covers'] });
+    expect(lefts(columns)).toEqual(['0px', '61px']);
+    const across = await drawn({ quick_actions: ['lights', 'covers'], quick_align: 'across' });
+    expect(lefts(across)).toEqual([]);
+    expect(root(across).querySelectorAll('.lt-bulbs--across > .lt-bulb')).toHaveLength(2);
+    // their states: 320 holds four keys; two stand on those columns, each its share on the 4 grid; four are the line's
+    const keys = await drawn({ quick_actions: ['lights', 'covers'], show_quick_states: true }, 360);
+    expect(lefts(keys)).toEqual(['0px', '83px']);
+    const widths = [...root(keys).querySelectorAll<HTMLElement>('.lt-bulbs--columns > .lt-bulb')];
+    expect(widths.map((bulb) => bulb.style.width)).toEqual(['72px', '72px']);
+    const four = await drawn(
+      {
+        quick_actions: ['lights', 'covers', 'switch.den_plug', 'light.den_lamp'],
+        show_quick_states: true,
+      },
+      360,
+    );
+    expect(root(four).querySelectorAll('.lt-bulbs--keys[data-fill-row] > .lt-bulb')).toHaveLength(
+      4,
+    );
+    // no hairline; a photo filling its corner; nothing in the corner
+    const bare = await drawn({ show_divider: false, picture_fit: 'cover' });
+    expect(root(bare).querySelector('.rm-square__quick--divider')).toBeNull();
+    expect(root(bare).querySelector('.rm-square__corner--cover')).not.toBeNull();
+    expect(square(await drawn({ show_icon: 'never' }))).toMatchObject({ corner: 0, named: '' });
+    // no picture: the room's icon in its circle, where it holds beside the name and the reading, else none
+    const plain = (width: number) => roomAt(PLAIN, width, ruler, den());
+    expect(square(await plain(266))).toMatchObject({ corner: 44, holds: 'circle' });
+    expect(square(await plain(172))).toMatchObject({ corner: 0 });
+    // no quick actions: no line, no hairline
+    const quiet = await drawn({ show_quick_actions: false });
+    expect(root(quiet).querySelector('.rm-square__quick')).toBeNull();
+  });
+
+  it('draws itself once its chunk lands where it is asked for after its first frame (a config saved in place)', async () => {
+    const card = await drawn({ variant: 'photo' });
+    expect(root(card).querySelector('.rm-hero')).not.toBeNull();
+    card.setConfig(config());
+    await card.updateComplete;
+    await new Promise((settle) => setTimeout(settle));
+    await card.updateComplete;
+    expect(root(card).querySelector('.rm-square')).not.toBeNull();
+  });
+
+  it('offers the square’s own fields, and none it does not draw', async () => {
+    const editor = async (more: Record<string, unknown>, hass = den()) => {
+      const element = await FluvyRoomCard.getConfigElement();
+      (element as HTMLElement & { hass: HomeAssistant }).hass = hass;
+      return drawEditor(element, { type: 'custom:fluvy-room-card', area: 'den', ...more });
+    };
+    const shown = async (more: Record<string, unknown>, hass = den()) =>
+      shownNames(cardForm(await editor(more, hass)).schema);
+    const variant = cardForm(await editor({})).schema.flatMap((item) =>
+      item.schema ? item.schema : [item],
+    );
+    expect(
+      (
+        variant.find((item) => item.name === 'variant')?.selector as {
+          select: { options: { value: string }[] };
+        }
+      ).select.options.map(({ value }) => value),
+    ).toEqual(['photo', 'tile', 'row', 'readouts', 'square']);
+    const own = await shown({ variant: 'square', picture: '/local/den.png' });
+    for (const name of [
+      'show_icon',
+      'picture_fit',
+      'picture',
+      'path',
+      'show_climate',
+      'show_count',
+      'show_second_readout',
+      'show_quick_actions',
+      'quick_align',
+      'show_divider',
+      'show_quick_states',
+    ])
+      expect(own, name).toContain(name);
+    for (const name of [
+      'controls',
+      'name_position',
+      'readout_style',
+      'readout_labels',
+      'show_arrow',
+      'show_name',
+      'tint',
+    ])
+      expect(own, name).not.toContain(name);
+    // the fit acts on a picture: none, or none shown, and it is not offered; the area's own is one
+    expect(await shown({ variant: 'square' })).not.toContain('picture_fit');
+    expect(
+      await shown({ variant: 'square', picture: '/local/den.png', show_icon: 'never' }),
+    ).not.toContain('picture_fit');
+    expect(await shown({ variant: 'square' }, den([], '/local/den.png'))).toContain('picture_fit');
+    // the quick actions' layout and hairline where it draws them
+    const quiet = await shown({ variant: 'square', show_quick_actions: false });
+    expect(quiet).not.toContain('quick_align');
+    expect(quiet).not.toContain('show_divider');
+    for (const other of ['photo', 'tile', 'row', 'readouts'])
+      for (const name of ['picture_fit', 'show_second_readout', 'quick_align', 'show_divider'])
+        expect(await shown({ variant: other }), `${other} ${name}`).not.toContain(name);
+    // its readouts' list; the editor shows what the card does where the config says nothing
+    expect(listTitles(await editor({ variant: 'square' }))).toEqual(['Quick actions', 'Readouts']);
+    expect(roomEditor.defaults(config(), den())).toMatchObject({
+      picture_fit: 'contain',
+      show_second_readout: false,
+      quick_align: 'columns',
+      show_divider: true,
+    });
+    for (const name of ['picture_fit', 'show_second_readout', 'quick_align', 'show_divider'])
+      expect(roomEditor.keys).toContain(name);
+    document.body.replaceChildren();
   });
 });

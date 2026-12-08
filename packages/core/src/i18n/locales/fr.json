@@ -1901,7 +1901,11 @@
     "gauge_zero_arc": "Depuis zéro",
     "gauge_sector": "Secteur",
     "gauge_fill": "Remplissage",
-    "attribute": "Attribut"
+    "attribute": "Attribut",
+    "second_readout": "Deuxième mesure à côté",
+    "quick_align": "Disposition des actions rapides",
+    "in_columns": "En colonnes",
+    "across": "Réparties sur la ligne"
   },
   "production": {
     "production": "Production",

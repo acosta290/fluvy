@@ -3325,7 +3325,11 @@
     "gauge_zero_arc": "Od nuly",
     "gauge_sector": "Výseč",
     "gauge_fill": "Výplň",
-    "attribute": "Atribut"
+    "attribute": "Atribut",
+    "second_readout": "Druhá hodnota vedle ní",
+    "quick_align": "Rozložení rychlých akcí",
+    "in_columns": "Ve sloupcích",
+    "across": "Rozprostřené po řádku"
   },
   "slider": {
     "mute": "Ztlumit",

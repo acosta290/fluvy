@@ -82,11 +82,14 @@ import {
   type TileReadout,
 } from '../tile/tile-card.js';
 import type { RoundsBlock, RoundSpec } from '../shared/rounds.js';
-import type { StripHost } from './strip.js';
+import type { QuickHost } from './quick-actions.js';
+import type { SquareHost } from './square.js';
 
 const s = strings('room');
 
-export type RoomVariant = 'photo' | 'tile' | 'row' | 'readouts';
+export type RoomVariant = 'photo' | 'tile' | 'row' | 'readouts' | 'square';
+/** The layouts a room may be asked for: anything else is its photo where it has a picture, else its tile. */
+const VARIANTS: readonly RoomVariant[] = ['photo', 'tile', 'row', 'readouts', 'square'];
 export type RoomControls = 'rows' | 'tiles' | 'none';
 export type NamePosition = 'bottom' | 'top';
 export type ReadoutStyle = 'row' | 'wrap';
@@ -109,6 +112,7 @@ export interface RoomCardConfig extends FluvyCardConfig, LightColours, RoomTunin
   /**
    * `photo` (default where the area has a picture, else `tile`): the picture, the readouts and the controls. `tile`: the
    * head and the controls. `row`: a compact tile. `readouts` (#292): its readouts alone, on the card's own surface.
+   * `square` (#343): its name, its picture or its icon, its first readout large, and its quick actions under a hairline.
    */
   variant?: RoomVariant;
   /** The readouts alone (`readouts`) with the room's name over them (#292). Default: off. */
@@ -191,9 +195,22 @@ export interface RoomCardConfig extends FluvyCardConfig, LightColours, RoomTunin
    * tall as ever, the pills wider).
    */
   quick_state_position?: QuickStatePosition;
+  /** The square's picture shown whole (`contain`, default) or filling its corner (`cover`, for a photo). */
+  picture_fit?: PictureFit;
+  /** The square's hairline over its quick actions (default). */
+  show_divider?: boolean;
+  /** The square's second readout, small after its first. Default: off. */
+  show_second_readout?: boolean;
+  /**
+   * The square's quick actions in the line's columns, the few from its start (`columns`, default: a grid of rooms in
+   * one set of columns), or each in the middle of its share of the line (`across`).
+   */
+  quick_align?: QuickAlign;
 }
 
 export type QuickStatePosition = 'under' | 'beside';
+export type PictureFit = 'contain' | 'cover';
+export type QuickAlign = 'columns' | 'across';
 
 /** What a row or a head adds for the states under their glyphs: their 16 line and the 4 above it. */
 const UNDER = 20;
@@ -220,6 +237,18 @@ const stripChunk = wornFrom(
   },
 );
 
+/**
+ * The square (#343), a chunk of its own (`room-square`): fetched with the quick actions' by the first room asked for
+ * it, its first frame waiting for both; one that cannot be fetched leaves the room its photo.
+ */
+let square: typeof import('./square.js') | undefined;
+const squareChunk = wornFrom(
+  () => Promise.all([import('./square.js'), loadQuickActions()]).then(([module]) => module),
+  (module) => {
+    square = module;
+  },
+);
+
 const HERO = 160;
 /**
  * A row of readouts: the label's 16, 4 and the figure's 24; asked for without its labels, the figure alone. One figure
@@ -228,7 +257,7 @@ const HERO = 160;
 const READOUT = 44;
 const READOUT_BARE = 24;
 /** What a reading usually writes: two digits and a tenth of a degree, two of a percent. Its readout keeps that room. */
-const USUAL = 88.8;
+export const USUAL = 88.8;
 const TILES = 4;
 /** An inner tile (a compact tile inside a card) is 84 tall. */
 const INNER = 84;
@@ -319,6 +348,12 @@ export const listedReadouts = (
 ): readonly (string | RoomReadout)[] | undefined =>
   Array.isArray(config?.readouts) && config.readouts.length ? config.readouts : undefined;
 
+/** A room's readouts where it lists none: its climate, then its devices on (`show_climate`, `show_count`). */
+export const roomReadings = (config: RoomCardConfig | undefined): RoomReading[] => [
+  ...(config?.show_climate !== false ? (['temperature', 'humidity'] as const) : []),
+  ...(config?.show_count !== false ? (['devices_on'] as const) : []),
+];
+
 /** The labels a room's readouts may be asked for besides `auto`, which anything else is read as. */
 const LABELS: readonly ReadoutLabels[] = ['words', 'icons', 'none'];
 
@@ -367,6 +402,10 @@ export function roomHeight(config: RoomCardConfig, room?: RoomHolds): number {
       (config.show_name ? 32 : 0) +
       (readoutsAsk(config).labels === 'none' ? READOUT_BARE : READOUT)
     );
+  // the square (#343): its name, 12 and its reading's 44 beside its picture in the card's 20; its quick actions' 44
+  // 16 under a hairline 16 under them, 20 taller with their states under their glyphs: a grid of rooms stays level
+  if (config.variant === 'square')
+    return 116 + (config.show_quick_actions === false ? 0 : 76 + under);
   const found = room?.found;
   const climate = config.show_climate === false ? {} : (found?.climate ?? {});
   const asked = askedTiles(config)?.length;
@@ -520,19 +559,25 @@ export class FluvyRoomCard extends FluvyTileCard {
 
   private get variant(): RoomVariant {
     const asked = this.room?.variant;
-    if (asked === 'photo' || asked === 'tile' || asked === 'row' || asked === 'readouts')
-      return asked;
+    if (asked && VARIANTS.includes(asked)) return asked;
     return this.pictureUrl() ? 'photo' : 'tile';
   }
 
-  /** A room asked for its readouts alone, or for readouts of its own, draws its first frame once they are here (#292). */
+  /** The chunk the room is drawn with, where it asks for one: its square (#343), its readouts alone or its own (#292). */
+  private get chunk() {
+    const asked = this.room?.variant;
+    const chunk =
+      asked === 'square'
+        ? squareChunk
+        : asked === 'readouts' || listedReadouts(this.room)
+          ? stripChunk
+          : undefined;
+    return chunk?.settled ? undefined : chunk;
+  }
+
+  /** A room that asks for a chunk draws its first frame once it is here. */
   protected override wearing(): Promise<void> | undefined {
-    return (
-      super.wearing() ??
-      ((this.room?.variant === 'readouts' || listedReadouts(this.room)) && !stripChunk.settled
-        ? stripChunk.fetch()
-        : undefined)
-    );
+    return super.wearing() ?? this.chunk?.fetch();
   }
 
   private pictureUrl(): string {
@@ -627,12 +672,20 @@ export class FluvyRoomCard extends FluvyTileCard {
 
   override getCardSize(): number {
     const variant = this.variant;
-    return variant === 'row' ? 1 : variant === 'readouts' ? 2 : variant === 'tile' ? 4 : 7;
+    return variant === 'row'
+      ? 1
+      : variant === 'readouts'
+        ? 2
+        : variant === 'tile' || variant === 'square'
+          ? 4
+          : 7;
   }
   override getGridOptions(): LovelaceGridOptions {
-    // a row in a third of a section left its state line no room (1.9: six, as Home Assistant's own compact cards)
-    return this.variant === 'row'
-      ? { columns: 6, rows: 'auto', min_columns: 6 }
+    const variant = this.variant;
+    // a row in a third of a section left its state line no room (1.9: six, as Home Assistant's own compact cards); a
+    // square is half a section, and a quarter where a section holds four rooms a row (#343)
+    return variant === 'row' || variant === 'square'
+      ? { columns: 6, rows: 'auto', min_columns: variant === 'row' ? 6 : 3 }
       : { columns: 12, rows: 'auto', min_columns: 6 };
   }
 
@@ -677,24 +730,30 @@ export class FluvyRoomCard extends FluvyTileCard {
       return NO_ROUNDS;
     }
     return quick.quickRounds(
-      {
-        hass: this.hass,
-        config: this.room,
-        devices: this.contents().devices,
-        lights: this.lights(this.contents().devices),
-        state: (view) => this.stateOf(view),
-        expect: (id, state) => this.expect(id, state),
-        call: (domain, service, data) => this.call(domain, service, data, ''),
-        run: (action, entity) => this.tap(entity, action),
-        tapper: (of, at, tap, double) => this.tapper(of, at, tap, double),
-        accent: (colour) => this.accents.item(colour),
-        destination: this.destination(),
-        ruler: this.headFit.ruler,
-        root: this.renderRoot,
-        card: this,
-      },
+      this.quickHost(),
       room - (cls ? Math.min(ROW_NAME_MIN, this.headFit.ruler.width(cls, name)) : 0),
     );
+  }
+
+  /** What the quick actions reach of the room: its house and config, its devices and lights, its states, calls and taps. */
+  private quickHost(): QuickHost {
+    const { devices } = this.contents();
+    return {
+      hass: this.hass,
+      config: this.room,
+      devices,
+      lights: this.lights(devices),
+      state: (view) => this.stateOf(view),
+      expect: (id, state) => this.expect(id, state),
+      call: (domain, service, data) => this.call(domain, service, data, ''),
+      run: (action, entity) => this.tap(entity, action),
+      tapper: (of, at, tap, double) => this.tapper(of, at, tap, double),
+      accent: (colour) => this.accents.item(colour),
+      destination: this.destination(),
+      ruler: this.headFit.ruler,
+      root: this.renderRoot,
+      card: this,
+    };
   }
 
   /** The state line in `room`: "3 of 5 on · 21.4 °C". */
@@ -776,13 +835,9 @@ export class FluvyRoomCard extends FluvyTileCard {
     };
   }
 
-  /** The readouts where it lists none: the climate the room reads, then its devices on (`show_climate`, `show_count`). */
+  /** The readouts where it lists none (`roomReadings`), those the room gives. */
   private stats(): Stat[] {
-    const kinds: RoomReading[] = [
-      ...(this.room?.show_climate !== false ? (['temperature', 'humidity'] as const) : []),
-      ...(this.room?.show_count !== false ? (['devices_on'] as const) : []),
-    ];
-    return kinds.flatMap((kind) => this.stat(kind) ?? []);
+    return roomReadings(this.room).flatMap((kind) => this.stat(kind) ?? []);
   }
 
   /** The readouts' row as laid out (`readoutsRow`): equal columns, each readout centred in its own. */
@@ -810,8 +865,11 @@ export class FluvyRoomCard extends FluvyTileCard {
     </div>`;
   }
 
-  /** What the readouts' chunk reads of the room (#292): its house and config, its name and glyph, its ruler, its parts. */
-  private stripHost(name: string, glyph: string): StripHost {
+  /**
+   * What the readouts' and the square's chunks read of the room (#292, #343): its house and config, its name and glyph,
+   * its ruler, its parts.
+   */
+  private roomHost(name: string, glyph: string): SquareHost {
     return {
       hass: this.hass,
       config: this.room,
@@ -824,6 +882,10 @@ export class FluvyRoomCard extends FluvyTileCard {
       stats: () => this.stats(),
       row: (stats, row) => this.statsRow(stats, row),
       cover: () => this.roomCover(name),
+      quick: () => this.quickHost(),
+      picture: () => this.picture(),
+      circle: () => this.renderIco(glyph, this.contents().on > 0, name),
+      empty: () => this.empty(),
     };
   }
 
@@ -835,7 +897,7 @@ export class FluvyRoomCard extends FluvyTileCard {
    */
   private renderStats(name: string, glyph: string): TemplateResult | typeof nothing {
     const stats =
-      strip && listedReadouts(this.room) ? strip.listed(this.stripHost(name, glyph)) : this.stats();
+      strip && listedReadouts(this.room) ? strip.listed(this.roomHost(name, glyph)) : this.stats();
     if (!stats.length) return nothing;
     return this.statsRow(
       stats,
@@ -978,11 +1040,7 @@ export class FluvyRoomCard extends FluvyTileCard {
    * the name at its top (`name_position: top`, #159) the foot is theirs alone and the pill has the hero's width.
    */
   private renderHero(name: string, glyph: string): TemplateResult {
-    const picture = this.pictureUrl();
-    if (picture !== this.shownPicture) {
-      this.shownPicture = picture;
-      if (picture) this.photo.show(picture);
-    }
+    const picture = this.picture();
     const top = this.room?.name_position === 'top';
     const quick = top
       ? // nothing stands before them: the 12 that would is theirs
@@ -990,11 +1048,21 @@ export class FluvyRoomCard extends FluvyTileCard {
       : // what the pill keeps: its 28 and its glyph's 28 beside the name's room
         this.rounds(this.contentWidth - 56, 'am-area__badge', name);
     return html`<div class="rm-hero ${top ? 'rm-hero--top' : ''}" data-grow>
-      ${picture ? this.photo.render() : nothing}
-      ${picture ? html`<span class="rm-hero__scrim" data-measure="skip"></span>` : nothing}
+      ${picture}
+      ${picture === nothing ? nothing : html`<span class="rm-hero__scrim" data-measure="skip"></span>`}
       ${this.renderBadge(name, glyph, this.contentWidth - (top ? 0 : quick.taken))}
       ${this.roomCover(name)} ${quick.template}
     </div>`;
+  }
+
+  /** The room's picture, cross-faded in once decoded (the hero's, the square's); nothing where it has none. */
+  private picture(): TemplateResult | typeof nothing {
+    const picture = this.pictureUrl();
+    if (picture !== this.shownPicture) {
+      this.shownPicture = picture;
+      if (picture) this.photo.show(picture);
+    }
+    return picture ? this.photo.render() : nothing;
   }
 
   /**
@@ -1056,8 +1124,11 @@ export class FluvyRoomCard extends FluvyTileCard {
     const to = this.destination();
     const { onTap, onHold } = this.roomActions();
 
-    // the readouts alone (#292), drawn by their chunk
-    if (variant === 'readouts' && strip) return strip.drawn(this.stripHost(name, glyph));
+    // a chunk asked for after the first frame (a config saved in place): fetched, the card drawn again once it is here
+    void this.chunk?.fetch().then(() => this.requestUpdate());
+    // the readouts alone (#292) and the square (#343), drawn by their chunks
+    if (variant === 'readouts' && strip) return strip.drawn(this.roomHost(name, glyph));
+    if (variant === 'square' && square) return square.drawn(this.roomHost(name, glyph));
 
     if (variant === 'row') {
       // the words have the tile less its 16 px sides, and less its circle and gap where it keeps one (128 and wider:

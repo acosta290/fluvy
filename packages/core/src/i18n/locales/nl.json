@@ -1901,7 +1901,11 @@
     "gauge_zero_arc": "Vanaf nul",
     "gauge_sector": "Sector",
     "gauge_fill": "Vulling",
-    "attribute": "Attribuut"
+    "attribute": "Attribuut",
+    "second_readout": "Tweede meetwaarde ernaast",
+    "quick_align": "Indeling van snelle acties",
+    "in_columns": "In kolommen",
+    "across": "Over de regel verdeeld"
   },
   "production": {
     "production": "Opwek",

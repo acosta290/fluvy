@@ -1901,7 +1901,11 @@
     "gauge_zero_arc": "Sıfırdan",
     "gauge_sector": "Dilim",
     "gauge_fill": "Dolgu",
-    "attribute": "Öznitelik"
+    "attribute": "Öznitelik",
+    "second_readout": "Yanında ikinci okuma",
+    "quick_align": "Hızlı eylemlerin düzeni",
+    "in_columns": "Sütunlar halinde",
+    "across": "Satıra yayılmış"
   },
   "production": {
     "production": "Üretim",

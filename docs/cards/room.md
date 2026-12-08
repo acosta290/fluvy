@@ -20,7 +20,7 @@ The picture above, on the demo house: put your own entities in place of its.
 
 ## Layouts
 
-`variant` chooses the layout. The picture above is `photo`, the one the card takes by itself here; each of the others is the example plus the line over it, and opens in the live demo.
+`variant` chooses the layout. The picture above is `photo`, the one the card takes by itself here; each of the others is the example plus the lines over it, and opens in the live demo.
 
 <table>
 <tbody><tr>
@@ -29,7 +29,7 @@ The picture above, on the demo house: put your own entities in place of its.
 </tr></tbody>
 <tbody><tr>
 <td align="center" valign="top" width="50%"><code>variant: readouts</code><br><a href="https://acosta290.github.io/fluvy/?card=room&amp;layout=readouts"><picture><source media="(prefers-color-scheme: dark)" srcset="../images/cards/room.readouts-dark.webp"><img src="../images/cards/room.readouts-light.webp" width="392" alt="The Room card in its readouts layout"></picture></a></td>
-<td align="center" valign="top" width="50%"></td>
+<td align="center" valign="top" width="50%"><code>variant: square</code><br><code>picture_fit: cover</code><br><a href="https://acosta290.github.io/fluvy/?card=room&amp;layout=square"><picture><source media="(prefers-color-scheme: dark)" srcset="../images/cards/room.square-dark.webp"><img src="../images/cards/room.square-light.webp" width="392" alt="The Room card in its square layout"></picture></a></td>
 </tr></tbody>
 </table>
 
@@ -91,7 +91,7 @@ lamp_switches: false
 | `area` | **required** | Limits the card to the entities of this area. |
 | `name` |  | The name the card shows, in place of the entity’s own. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
-| `variant` | `tile` | The card’s layout. `photo` · `tile` · `row` · `readouts`. |
+| `variant` | `tile` | The card’s layout. `photo` · `tile` · `row` · `readouts` · `square`. |
 | `controls` | `rows` | Draws the room’s controls as rows, as tiles, or not at all. `rows` · `tiles` · `none`. |
 | [`tiles`](#tiles) |  | Tiles of the room’s entities, in this order. A list: [its items](#tiles). |
 | [`quick_actions`](#quick_actions) |  | The quick actions in the room’s head, each on a group of its devices or on one entity. A list: [its items](#quick_actions). |
@@ -99,16 +99,20 @@ lamp_switches: false
 | **Head** |  |  |
 | `show_name` | `false` | Shows the room’s name over its readouts alone. |
 | `name_position` | `bottom` | Where the photo carries the room’s name: at its foot, or at its top. `bottom` (At the bottom) · `top` (At the top). |
+| `picture_fit` | `contain` | Shows the square’s picture whole, or fills its corner with it (for a photo), at its top’s end. `contain` (Whole picture) · `cover` (Fill (crop)). |
 | `picture` |  | A picture of the room, as an address; left out, the area’s own. |
 | `path` |  | Where a tap on the room goes. |
 | **What it shows** |  |  |
 | `show_climate` | `true` | Shows the room’s temperature and humidity. |
 | `show_count` | `true` | Says how many of the room’s devices are on. |
 | `names` | `full` | How a readout of a sensor is named where it has no name of its own: the entity’s full name, its own, or its device’s. `full` · `entity` · `device`. |
+| `show_second_readout` | `false` | Shows the square’s second readout small beside its first, where it holds. |
 | `readout_style` | `row` | Keeps the readouts on one row, or lets them wrap. `row` (One row) · `wrap` (Several rows). |
 | `readout_labels` | `auto` | How the readouts are labelled: words, icons, or nothing. `auto` · `words` · `icons` · `none`. |
 | `show_quick_actions` | `true` | Shows the quick actions at the end of the room’s head, its row or its photo. |
 | `show_arrow` | `true` | Shows the arrows that say the room opens. |
+| `quick_align` | `columns` | Stands the square’s quick actions in its line’s columns, the few from its start (a grid of rooms in line), or spreads them across it. `columns` (In columns) · `across` (Spread across). |
+| `show_divider` | `true` | Draws the square’s hairline over its quick actions. |
 | `show_quick_states` | `false` | Shows every quick action’s state in its round, unless the action says otherwise. |
 | `quick_state_position` | `under` | Where the quick actions’ states stand: under their icons, the head a line taller, or beside them, the rounds wider. `under` · `beside`. |
 | `switch_style` | `toggle` | Draws the switch as a toggle, or as a wall rocker that only switches. `toggle` · `rocker` (Wall rocker). |
@@ -316,6 +320,29 @@ readouts:       # what they say, in order, under the photo too
 ```
 
 ![A room's readouts alone, its temperature, humidity and devices on, over the photo card they come from, in dark and light](../images/1.27/room-readouts.webp)
+
+### The square
+
+`variant: square` is a compact room for a grid of rooms, two a row on a phone: its name, its picture at the top's end
+(else its icon), its first readout large, a hairline and its quick actions under it. Every square is as tall, so a
+grid stays level.
+
+```yaml
+type: custom:fluvy-room-card
+area: study
+variant: square
+picture: /local/rooms/study.png # else the area's picture
+picture_fit: cover              # contain (the default) shows it whole
+readouts: [temperature, humidity] # the first large
+show_second_readout: true       # the second small beside it
+quick_align: across             # columns (the default) keeps a grid's rounds in line
+show_divider: false
+grid_options:
+  columns: 3 # four a row in a section
+```
+
+The picture gives way first: it shrinks so the name and the reading keep their room, and leaves where they need it
+all. `show_icon: never` keeps the corner empty.
 
 <details>
 <summary>Older names the card still reads</summary>

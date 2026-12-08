@@ -320,6 +320,9 @@ const BUDGETS = {
   // what 1.27 gave the Room card (#292): its readouts alone, the room's name over them, the readouts a person lists and
   // their sheet; fetched by the first room asked for any of it
   'room-strip': 2048,
+  // the Room card's square (1.28, #343): its anatomy, its corner's and its reading's fit, and its sheet; fetched with
+  // the quick actions by the first room asked for it
+  'room-square': 2048,
   // what the greeting draws beyond its words (1.26, #260): its date and its weather as buttons, its quick actions'
   // line and their sheet; fetched by the first greeting that asks for any of it. Measured at 1.2 KB
   'hello-more': 2048,

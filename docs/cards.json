@@ -20977,7 +20977,8 @@
           "photo",
           "tile",
           "row",
-          "readouts"
+          "readouts",
+          "square"
         ],
         "default": "tile"
       },
@@ -20999,6 +21000,13 @@
           "area": "rm_living",
           "path": "/fluvy-auto/room-rm_living",
           "variant": "readouts"
+        },
+        "square": {
+          "type": "custom:fluvy-room-card",
+          "area": "rm_living",
+          "path": "/fluvy-auto/room-rm_living",
+          "variant": "square",
+          "picture_fit": "cover"
         }
       },
       "layout_pictures": {
@@ -21019,6 +21027,12 @@
           "dark": "images/cards/room.readouts-dark.webp",
           "width": 784,
           "height": 232
+        },
+        "square": {
+          "light": "images/cards/room.square-light.webp",
+          "dark": "images/cards/room.square-dark.webp",
+          "width": 784,
+          "height": 448
         }
       },
       "keys": [
@@ -21051,7 +21065,8 @@
             "photo": "Photo",
             "tile": "Tile",
             "row": "Row",
-            "readouts": "Readouts"
+            "readouts": "Readouts",
+            "square": "Square"
           }
         },
         {
@@ -21097,6 +21112,17 @@
           }
         },
         {
+          "key": "picture_fit",
+          "label": "Fit",
+          "does": "Shows the square’s picture whole, or fills its corner with it (for a photo), at its top’s end.",
+          "type": "choice",
+          "default": "contain",
+          "values": {
+            "contain": "Whole picture",
+            "cover": "Fill (crop)"
+          }
+        },
+        {
           "key": "picture",
           "label": "Picture",
           "does": "A picture of the room, as an address; left out, the area’s own.",
@@ -21136,6 +21162,13 @@
           }
         },
         {
+          "key": "show_second_readout",
+          "label": "Second readout beside it",
+          "does": "Shows the square’s second readout small beside its first, where it holds.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "readout_style",
           "label": "Readouts as",
           "does": "Keeps the readouts on one row, or lets them wrap.",
@@ -21170,6 +21203,24 @@
           "key": "show_arrow",
           "label": "Show the arrow",
           "does": "Shows the arrows that say the room opens.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "quick_align",
+          "label": "Quick actions laid out",
+          "does": "Stands the square’s quick actions in its line’s columns, the few from its start (a grid of rooms in line), or spreads them across it.",
+          "type": "choice",
+          "default": "columns",
+          "values": {
+            "columns": "In columns",
+            "across": "Spread across"
+          }
+        },
+        {
+          "key": "show_divider",
+          "label": "Divider",
+          "does": "Draws the square’s hairline over its quick actions.",
           "type": "boolean",
           "default": true
         },

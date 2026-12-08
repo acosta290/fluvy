@@ -484,6 +484,11 @@
     "width": 784,
     "height": 232
   },
+  "room.square": {
+    "example": "6d4807c00f1f",
+    "width": 784,
+    "height": 448
+  },
   "rooms": {
     "example": "228adabf41b4",
     "width": 784,

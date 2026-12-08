@@ -88,3 +88,26 @@ readouts:       # what they say, in order, under the photo too
 ```
 
 ![A room's readouts alone, its temperature, humidity and devices on, over the photo card they come from, in dark and light](../images/1.27/room-readouts.webp)
+
+### The square
+
+`variant: square` is a compact room for a grid of rooms, two a row on a phone: its name, its picture at the top's end
+(else its icon), its first readout large, a hairline and its quick actions under it. Every square is as tall, so a
+grid stays level.
+
+```yaml
+type: custom:fluvy-room-card
+area: study
+variant: square
+picture: /local/rooms/study.png # else the area's picture
+picture_fit: cover              # contain (the default) shows it whole
+readouts: [temperature, humidity] # the first large
+show_second_readout: true       # the second small beside it
+quick_align: across             # columns (the default) keeps a grid's rounds in line
+show_divider: false
+grid_options:
+  columns: 3 # four a row in a section
+```
+
+The picture gives way first: it shrinks so the name and the reading keep their room, and leaves where they need it
+all. `show_icon: never` keeps the corner empty.

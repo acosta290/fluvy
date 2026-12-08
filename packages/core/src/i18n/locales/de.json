@@ -1901,7 +1901,11 @@
     "gauge_zero_arc": "Ab null",
     "gauge_sector": "Sektor",
     "gauge_fill": "Füllung",
-    "attribute": "Attribut"
+    "attribute": "Attribut",
+    "second_readout": "Zweiter Messwert daneben",
+    "quick_align": "Anordnung der Schnellaktionen",
+    "in_columns": "In Spalten",
+    "across": "Über die Zeile verteilt"
   },
   "production": {
     "production": "Erzeugung",

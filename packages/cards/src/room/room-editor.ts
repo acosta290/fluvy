@@ -76,11 +76,11 @@ addEnglish(words);
 /** The room card's editor: fetched by its `editor()` the first time the card is edited, never by a dashboard. */
 
 /**
- * Whether the room draws what its editor offers under its head or hero (its form's data): a row and the readouts alone
- * draw none of it.
+ * Whether the room draws what its editor offers under its head or hero (its form's data): a row, the readouts alone
+ * and the square draw none of it.
  */
 const drawsControls = ({ variant }: Readonly<Record<string, unknown>>): boolean =>
-  variant !== 'row' && variant !== 'readouts';
+  variant !== 'row' && variant !== 'readouts' && variant !== 'square';
 
 /** …its tiles (`controls: tiles`), and their colour at rest with them. */
 const drawsTiles = (form: Readonly<Record<string, unknown>>): boolean =>
@@ -146,17 +146,33 @@ const isPhoto = ({ variant }: Readonly<Record<string, unknown>>): boolean => var
 /** The readouts alone (#292), which may carry the room's name. */
 const isStrip = ({ variant }: Readonly<Record<string, unknown>>): boolean => variant === 'readouts';
 
-/** …a row of readouts: the photo's, and the readouts alone. */
+/** The square (#343): its picture in its corner, its first readout large, its quick actions under a hairline. */
+const isSquare = ({ variant }: Readonly<Record<string, unknown>>): boolean => variant === 'square';
+
+/** …a picture in its corner: its own or its area's, where its corner shows one. */
+const pictured = (form: Readonly<Record<string, unknown>>, hass?: HomeAssistant): boolean =>
+  form['show_icon'] !== 'never' &&
+  Boolean(form['picture'] || hass?.areas?.[String(form['area'] ?? '')]?.picture);
+
+/** …its quick actions on their line: how they are laid out, and the hairline over them. */
+const squaresQuick = (form: Readonly<Record<string, unknown>>): boolean =>
+  isSquare(form) && drawsQuick(form);
+
+/** …a row of readouts: the photo's, and the readouts alone; and the square's, which says its first (and second). */
 const drawsStrip = (form: Readonly<Record<string, unknown>>): boolean =>
-  isPhoto(form) || isStrip(form);
+  isPhoto(form) || isStrip(form) || isSquare(form);
 
 /** …which says what its list says (#292), where it lists any: the climate and the count are then the list's to say. */
 const listsReadouts = (form: Readonly<Record<string, unknown>>): boolean =>
   drawsStrip(form) && listed(form, 'readouts').length > 0;
 
-/** …its readouts, while it lists some or shows the climate or the count: how they are laid out and labelled. */
+/**
+ * …its readouts, while it lists some or shows the climate or the count: how they are laid out and labelled (the
+ * square's are its reading, unlabelled).
+ */
 const drawsReadouts = (form: Readonly<Record<string, unknown>>): boolean =>
   drawsStrip(form) &&
+  !isSquare(form) &&
   (listsReadouts(form) || form['show_climate'] !== false || form['show_count'] !== false);
 
 /** …its lights: in its rows, its quick actions, or a readout of how many are on (#292). */
@@ -205,15 +221,19 @@ export const keys = configKeys<RoomCardConfig>()([
   'variant',
   'show_name',
   'picture',
+  'picture_fit',
   'name_position',
   'show_climate',
   'show_count',
   'readouts',
+  'show_second_readout',
   'readout_style',
   'readout_labels',
   'show_quick_actions',
   'show_quick_states',
   'quick_state_position',
+  'quick_align',
+  'show_divider',
   'show_arrow',
   'show_action',
   'controls',
@@ -649,6 +669,10 @@ export const defaults: EditorDefaults = (config, hass) => {
     show_quick_actions: true,
     show_quick_states: false,
     quick_state_position: 'under',
+    picture_fit: 'contain',
+    show_second_readout: false,
+    quick_align: 'columns',
+    show_divider: true,
     show_arrow: true,
     show_action: false,
     quick_actions: defaultGroups({ hass, devices, lights }),
@@ -673,6 +697,7 @@ export function getConfigForm(): LovelaceConfigForm {
           ['tile', 'option.tile'],
           ['row', 'option.row'],
           ['readouts', 'editor.readouts'],
+          ['square', 'option.square'],
         ]),
         onlyWhen(drawsControls, selectField('controls', ['rows', 'tiles', 'none'])),
       ),
@@ -687,7 +712,7 @@ export function getConfigForm(): LovelaceConfigForm {
         ),
         // the room's icon; where the photo carries the name (#159): at its foot beside the quick actions, or at its top
         onlyWhen(
-          (form) => !isStrip(form),
+          (form) => !isStrip(form) && !isSquare(form),
           fieldRow(
             showIconField(),
             onlyWhen(
@@ -699,8 +724,19 @@ export function getConfigForm(): LovelaceConfigForm {
             ),
           ),
         ),
-        // a picture is the photo's alone (the default where the room has one)
-        fieldRow(onlyWhen(isPhoto, textField('picture')), textField('path')),
+        // the square's corner (#343): its picture shown whole or filling it, where it has one; or its icon, or nothing
+        onlyWhen(
+          isSquare,
+          fieldRow(
+            showIconField(),
+            onlyWhen(pictured, selectField('picture_fit', ['contain', 'cover'])),
+          ),
+        ),
+        // a picture is the photo's and the square's alone (the default where the room has one)
+        fieldRow(
+          onlyWhen((form) => isPhoto(form) || isSquare(form), textField('picture')),
+          textField('path'),
+        ),
       ),
       showsSection(
         // the readouts the room shows where it lists none, and its line's
@@ -712,6 +748,8 @@ export function getConfigForm(): LovelaceConfigForm {
         // sensor of a device among them that says no name is named, drawn over them
         { name: 'readouts', selector: { object: {} } },
         onlyWhen(holdsDevice('readouts'), namesField()),
+        // the square's second readout, small after its first (#343)
+        onlyWhen(isSquare, boolField('show_second_readout')),
         // the photo's readouts: on one row or wrapped (words alone wrap; the readouts alone keep one row), and what
         // stands over their figures
         fieldRow(
@@ -735,6 +773,17 @@ export function getConfigForm(): LovelaceConfigForm {
         fieldRow(
           onlyWhen((form) => !isStrip(form), boolField('show_quick_actions')),
           onlyWhen(drawsArrows, boolField('show_arrow')),
+        ),
+        // the square's quick actions in their line's columns or across it, and the hairline over them (#343)
+        fieldRow(
+          onlyWhen(
+            squaresQuick,
+            choiceField('quick_align', [
+              ['columns', 'room-editor.in_columns'],
+              ['across', 'room-editor.across'],
+            ]),
+          ),
+          onlyWhen(squaresQuick, boolField('show_divider')),
         ),
         // what the quick actions say of their state, and where (#205)
         ...quickStateFields(drawsQuick),
@@ -800,6 +849,10 @@ export function getConfigForm(): LovelaceConfigForm {
       show_quick_actions: 'room-editor.show_quick_actions',
       show_quick_states: 'room-editor.show_quick_states',
       quick_state_position: 'room-editor.quick_state_position',
+      quick_align: 'room-editor.quick_align',
+      show_divider: 'editor.divider',
+      show_second_readout: 'room-editor.second_readout',
+      picture_fit: 'editor.fit_mode',
       show_arrow: 'room-editor.show_arrow',
       name_position: 'room-editor.name_position',
       readout_style: 'room-editor.readout_style',

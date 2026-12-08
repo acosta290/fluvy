@@ -3445,7 +3445,11 @@
     "gauge_zero_arc": "От нулата",
     "gauge_sector": "Сектор",
     "gauge_fill": "Запълване",
-    "attribute": "Атрибут"
+    "attribute": "Атрибут",
+    "second_readout": "Второ показание до него",
+    "quick_align": "Подредба на бързите действия",
+    "in_columns": "В колони",
+    "across": "Разпределени по реда"
   },
   "sheets": {
     "more": "Още в Home Assistant",

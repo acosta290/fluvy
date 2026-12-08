@@ -29,6 +29,10 @@
     "gauge_zero_arc": "From zero",
     "gauge_sector": "Sector",
     "gauge_fill": "Fill",
-    "attribute": "Attribute"
+    "attribute": "Attribute",
+    "second_readout": "Second readout beside it",
+    "quick_align": "Quick actions laid out",
+    "in_columns": "In columns",
+    "across": "Spread across"
   }
 }

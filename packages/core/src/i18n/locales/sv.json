@@ -3418,7 +3418,11 @@
     "gauge_zero_arc": "Från noll",
     "gauge_sector": "Sektor",
     "gauge_fill": "Fyllning",
-    "attribute": "Attribut"
+    "attribute": "Attribut",
+    "second_readout": "Andra mätvärdet bredvid",
+    "quick_align": "Placering av snabbåtgärder",
+    "in_columns": "I kolumner",
+    "across": "Utspridda över raden"
   },
   "sheets": {
     "more": "Mer i Home Assistant",

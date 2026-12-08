@@ -428,7 +428,8 @@ export const GALLERY: Readonly<Record<string, Example>> = {
       path: '/fluvy-auto/room-rm_living',
     },
     own: 'photo',
-    variants: { tile: {}, row: {}, readouts: {} },
+    // the square (#343): the room's photo filling its corner (in half a phone's section the name keeps the line)
+    variants: { tile: {}, row: {}, readouts: {}, square: { config: { picture_fit: 'cover' } } },
   },
   'fluvy-rooms-card': {
     // the reporter's own (#225): each room with its lights', its thermostat's and its blinds' rounds

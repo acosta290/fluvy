@@ -607,6 +607,13 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'room.names':
     'How a readout of a sensor is named where it has no name of its own: the entity’s full name, its own, or its device’s.',
   'room.picture': 'A picture of the room, as an address; left out, the area’s own.',
+  'room.picture_fit':
+    'Shows the square’s picture whole, or fills its corner with it (for a photo), at its top’s end.',
+  'room.quick_align':
+    'Stands the square’s quick actions in its line’s columns, the few from its start (a grid of rooms in line), or spreads them across it.',
+  'room.show_divider': 'Draws the square’s hairline over its quick actions.',
+  'room.show_second_readout':
+    'Shows the square’s second readout small beside its first, where it holds.',
   'room.name_lines':
     'Lets the names of the room’s tiles take two lines where one would cut them, every tile a line taller.',
   'room.path': 'Where a tap on the room goes.',

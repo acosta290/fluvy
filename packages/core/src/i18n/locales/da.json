@@ -3418,7 +3418,11 @@
     "gauge_zero_arc": "Fra nul",
     "gauge_sector": "Sektor",
     "gauge_fill": "Fyld",
-    "attribute": "Egenskab"
+    "attribute": "Egenskab",
+    "second_readout": "Anden aflæsning ved siden af",
+    "quick_align": "Placering af hurtighandlinger",
+    "in_columns": "I kolonner",
+    "across": "Fordelt over linjen"
   },
   "sheets": {
     "more": "Mere i Home Assistant",

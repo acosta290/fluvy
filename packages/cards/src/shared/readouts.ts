@@ -172,7 +172,7 @@ const FIGURES = [
 export function figureWidth(
   ruler: TextRuler,
   figure: GivingFigure,
-  size: StatSize | 'm',
+  size: StatSize | 'm' | 'l',
   short: boolean,
 ): number {
   const { value, unit = '', tight = false }: StatFigure = (short && figure.short) || figure;

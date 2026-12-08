@@ -916,7 +916,11 @@
     "gauge_zero_arc": "Nullától",
     "gauge_sector": "Körcikk",
     "gauge_fill": "Kitöltés",
-    "attribute": "Attribútum"
+    "attribute": "Attribútum",
+    "second_readout": "Második kijelző mellette",
+    "quick_align": "Gyorsműveletek elrendezése",
+    "in_columns": "Oszlopokban",
+    "across": "A sorban szétosztva"
   },
   "readouts": {
     "rising": "emelkedik",

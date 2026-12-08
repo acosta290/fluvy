@@ -736,6 +736,13 @@ const PILLS = css`
   .lt-bulbs--keys > .lt-bulb--bare > .lt-said {
     display: none;
   }
+  /* rounds or keys in a line's columns (\`columns\`): placed by the card on whole pixels, the line as tall as they are */
+  .lt-bulbs--columns {
+    position: relative;
+  }
+  .lt-bulbs--columns > .lt-bulb {
+    position: absolute;
+  }
   /* a key an odd number of pixels wide (what the line's division leaves) keeps the odd one at its end where its
      glyph stands over its words: the glyph on its middle on a whole pixel */
   .lt-bulbs--keys[data-odd] > .lt-bulb--under {
@@ -938,28 +945,56 @@ export function roundsBlock(
  * beside its glyph: `beside`), the first and the last flush with the line's ends, 64 wide at the least (a pill 96),
  * its words down the keys' ladder (`keyStates`). The keys are for a line that draws one that says its state: where
  * the first to ask stands past the keys the line holds, the line is rounds, as many as it holds, never keys with no
- * word (a round among them that would say its state says it to a reader alone).
+ * word (a round among them that would say its state says it to a reader alone). Asked for `columns` (a Room card's
+ * square, #343), the cells are as many as the line holds whatever the list draws in them, the few in the first, so
+ * every line of that width stands in one set of columns: its rounds edge to edge on them, on whole pixels, the first
+ * on the line's start and the last cell's on its end, and so its keys where they do not fill the line (each its share
+ * on the 4 grid).
  */
 export function roundsAcross(
   host: RoundsHost,
   items: readonly RoundSpec[],
   width: number,
   under = host.look?.beside !== true,
+  columns = false,
 ): TemplateResult | typeof nothing {
-  const held = (least: number): number =>
-    Math.min(items.length, Math.max(1, Math.floor((width + ROUND_GAP) / (least + ROUND_GAP))));
+  const held = (least: number): number => {
+    const fits = Math.max(1, Math.floor((width + ROUND_GAP) / (least + ROUND_GAP)));
+    return columns ? fits : Math.min(items.length, fits);
+  };
   const first = items.findIndex((item) => item.show_state ?? host.look?.states ?? false);
   const cells = held(under ? KEY : KEY_BESIDE);
   const keys = first >= 0 && first < cells;
   const count = keys ? cells : held(ROUND);
   const rounds = items.slice(0, count).map((item) => roundOf(host, item));
-  if (!count) return nothing;
+  if (!rounds.length) return nothing;
   wear(host.root);
+  const key = Math.floor((width - (count - 1) * ROUND_GAP) / count);
+  // in columns, each at its column's place: a round's 44, or a key its share on the 4 grid where they do not fill the
+  // line (keys that do are the line's, as ever)
+  if (columns && (!keys || rounds.length < count)) {
+    const wide = keys ? Math.floor(key / 4) * 4 : ROUND;
+    const pitch = count > 1 ? (width - wide) / (count - 1) : 0;
+    const states = keys ? keyStates(host, rounds, wide, under) : [];
+    return html`<div
+      class="lt-bulbs lt-bulbs--columns"
+      style="height:${keys && under ? KEY : ROUND}px"
+    >
+      ${rounds.map((round, index) =>
+        drawRound(
+          host,
+          { ...round, place: `left:${Math.round(index * pitch)}px` },
+          keys ? (states[index] ?? '') : undefined,
+          under,
+          wide,
+        ),
+      )}
+    </div>`;
+  }
   if (!keys)
     return html`<div class="lt-bulbs lt-bulbs--across" data-align="center">
       ${rounds.map((round) => drawRound(host, round, undefined, under))}
     </div>`;
-  const key = Math.floor((width - (count - 1) * ROUND_GAP) / count);
   // an odd key keeps its odd pixel at its end (`data-odd`): its words under its glyph stand in the even box it leaves
   const odd = key % 2;
   const states = keyStates(host, rounds, under ? key - odd : key, under);

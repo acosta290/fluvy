@@ -28,7 +28,7 @@ export interface LevelRound {
   readonly switches: boolean;
   readonly onTap: (() => void) | undefined;
   readonly onHold: (() => void) | undefined;
-  /** Where it stands among rounds placed one by one (`left`, `top`). */
+  /** Where it stands among rounds (or keys) placed one by one (`left`, `top`). */
   readonly place?: string | undefined;
   /** A gauge of its reading (1.26, #257: `round-gauge.ts`'s layer), drawn under its glyph in its ring's place. */
   readonly gauge?: TemplateResult | undefined;
@@ -51,7 +51,7 @@ export function levelRound(round: LevelRound): TemplateResult {
   const said = round.state;
   return html`<button
     class="lt-bulb fv-ico fv-ico--${tone} ${round.on ? 'is-on' : ''} ${said ? 'lt-bulb--said' : ''} ${said?.under ? 'lt-bulb--under' : ''} ${said && !said.text ? 'lt-bulb--bare' : ''}"
-    style=${said ? `width:${said.width}px` : (round.place ?? nothing)}
+    style=${said ? `width:${said.width}px;${round.place ?? ''}` : (round.place ?? nothing)}
     data-target
     data-accent=${round.on ? (round.accent ?? nothing) : nothing}
     role=${round.switches ? 'switch' : nothing}

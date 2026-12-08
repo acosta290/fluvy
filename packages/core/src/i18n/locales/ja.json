@@ -916,7 +916,11 @@
     "gauge_zero_arc": "ゼロから",
     "gauge_sector": "扇形",
     "gauge_fill": "塗りつぶし",
-    "attribute": "属性"
+    "attribute": "属性",
+    "second_readout": "2つ目の表示値を横に",
+    "quick_align": "クイックアクションの並べ方",
+    "in_columns": "列に揃える",
+    "across": "行全体に広げる"
   },
   "readouts": {
     "rising": "上昇中",

@@ -1901,7 +1901,11 @@
     "gauge_zero_arc": "Desde cero",
     "gauge_sector": "Sector",
     "gauge_fill": "Relleno",
-    "attribute": "Atributo"
+    "attribute": "Atributo",
+    "second_readout": "Segunda lectura al lado",
+    "quick_align": "Disposición de las acciones rápidas",
+    "in_columns": "En columnas",
+    "across": "Repartidas a lo ancho"
   },
   "production": {
     "production": "Producción",

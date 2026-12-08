@@ -3438,7 +3438,11 @@
     "gauge_zero_arc": "從零開始",
     "gauge_sector": "扇形",
     "gauge_fill": "填滿",
-    "attribute": "屬性"
+    "attribute": "屬性",
+    "second_readout": "旁邊顯示第二個讀數",
+    "quick_align": "快速操作排列",
+    "in_columns": "依欄對齊",
+    "across": "鋪滿整列"
   },
   "rooms-card": {
     "count_one": "{count} 個房間",

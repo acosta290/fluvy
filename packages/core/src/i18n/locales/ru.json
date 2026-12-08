@@ -3492,7 +3492,11 @@
     "gauge_zero_arc": "От нуля",
     "gauge_sector": "Сектор",
     "gauge_fill": "Заливка",
-    "attribute": "Атрибут"
+    "attribute": "Атрибут",
+    "second_readout": "Второе показание рядом",
+    "quick_align": "Расположение быстрых действий",
+    "in_columns": "По столбцам",
+    "across": "Во всю ширину"
   },
   "slider": {
     "mute": "Выключить звук",

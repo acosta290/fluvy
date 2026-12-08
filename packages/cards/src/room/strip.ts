@@ -102,40 +102,36 @@ function wear(root: Node): void {
 }
 
 /**
- * The readouts the room's config lists, in its order: each of the room's own by its word (alone, or as `readout`),
- * where the room gives it (a room without lights says nothing of them); each sensor's figure in the unit and the
- * decimals it asks for, said as a tile's readout says it (`readoutName`: its own name, a power's word, "CO₂" for
- * "Living room CO₂" on the living room's card), with its own icon, else its entity's. What names neither a word of the
- * room's nor an entity is left out.
+ * One of the readouts a room's config lists: one of the room's own by its word (alone, or as `readout`), where the
+ * room gives it (a room without lights says nothing of them); a sensor's figure in the unit and the decimals it asks
+ * for, said as a tile's readout says it (`readoutName`: its own name, a power's word, "CO₂" for "Living room CO₂" on
+ * the living room's card), with its own icon, else its entity's. What names neither a word of the room's nor an entity
+ * is none.
  */
-export function listed(host: StripHost): Stat[] {
+export function readoutOf(host: StripHost, entry: unknown): Stat | undefined {
   const { hass, config } = host;
-  return (listedReadouts(config) ?? []).flatMap((entry): Stat[] => {
-    const own = (
-      typeof entry !== 'string'
-        ? entry
-        : READINGS.includes(entry)
-          ? { readout: entry }
-          : { entity: entry }
-    ) as Partial<RoomReadout> | null;
-    if (own?.readout && READINGS.includes(own.readout)) {
-      const stat = host.stat(own.readout);
-      return stat ? [stat] : [];
-    }
-    if (typeof own?.entity !== 'string' || !own.entity.includes('.')) return [];
-    const view = resolveEntity(hass, own.entity);
-    // its own name as configured, else the one its card asks for what says none (`names`), as a tile's readout is named
-    const named = own.name ? entityName(hass, view, own.name) : '';
-    return [
-      {
-        label: readoutName(hass, view, named, listedName(hass, view, config?.names), host.name)
-          .label,
-        glyph: iconOf(view, own.icon),
-        ...giving(askedParts(hass, view, own)),
-      },
-    ];
-  });
+  const own = (
+    typeof entry !== 'string'
+      ? entry
+      : READINGS.includes(entry)
+        ? { readout: entry }
+        : { entity: entry }
+  ) as Partial<RoomReadout> | null;
+  if (own?.readout && READINGS.includes(own.readout)) return host.stat(own.readout);
+  if (typeof own?.entity !== 'string' || !own.entity.includes('.')) return undefined;
+  const view = resolveEntity(hass, own.entity);
+  // its own name as configured, else the one its card asks for what says none (`names`), as a tile's readout is named
+  const named = own.name ? entityName(hass, view, own.name) : '';
+  return {
+    label: readoutName(hass, view, named, listedName(hass, view, config?.names), host.name).label,
+    glyph: iconOf(view, own.icon),
+    ...giving(askedParts(hass, view, own)),
+  };
 }
+
+/** The readouts the room's config lists, in its order (`readoutOf`): what the room cannot give is left out. */
+export const listed = (host: StripHost): Stat[] =>
+  (listedReadouts(host.config) ?? []).flatMap((entry) => readoutOf(host, entry) ?? []);
 
 /**
  * Its name over the readouts (`show_name`): the room's glyph, which gives way first where the name and the glyph do

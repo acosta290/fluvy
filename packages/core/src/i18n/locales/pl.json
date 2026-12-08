@@ -3132,7 +3132,11 @@
     "gauge_zero_arc": "Od zera",
     "gauge_sector": "Wycinek",
     "gauge_fill": "Wypełnienie",
-    "attribute": "Atrybut"
+    "attribute": "Atrybut",
+    "second_readout": "Drugi odczyt obok",
+    "quick_align": "Układ szybkich akcji",
+    "in_columns": "W kolumnach",
+    "across": "Rozłożone na całą szerokość"
   },
   "scene": {
     "devices": "{count} urządzeń",

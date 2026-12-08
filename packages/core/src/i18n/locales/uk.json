@@ -3492,7 +3492,11 @@
     "gauge_zero_arc": "Від нуля",
     "gauge_sector": "Сектор",
     "gauge_fill": "Заливка",
-    "attribute": "Атрибут"
+    "attribute": "Атрибут",
+    "second_readout": "Друге показання поруч",
+    "quick_align": "Розташування швидких дій",
+    "in_columns": "У стовпцях",
+    "across": "На всю ширину"
   },
   "slider": {
     "mute": "Вимкнути звук",
