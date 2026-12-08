@@ -370,6 +370,17 @@ key hold.
 - 44 with a 20 glyph everywhere; **hero 64 with a 32 glyph** only for the weather condition and confirm sheets.
 - Glyphs live on the 24 grid with a 1.75 round stroke, ink 3..21 tall and centred on (12, 12) — a glyph that draws smaller (flame, moon) is re-centred with a `<g transform>` or redrawn to the set's height; the flame keeps its inner tongue ≥ 1 unit clear of the outer base.
 - Fill semantics: filled pastel = on / active / alert. Off, idle, events (person detected, vehicle) and weather day rows are neutral.
+- **A head of a set (1.28, #317)** wears its tone only while something it counts is on, as its badge says
+  (`setTone`): the Entities, Helpers and Expander cards' (a list of readings and values alone, nothing in it that can
+  be on, keeps its tone), the Room lights', Rounds', Room's, Rooms', Openings' and Automations' heads. On is one rule
+  for every count, badge and line (`isWorking`): a thermostat by what it is doing, never a value (a select's choice,
+  a counter, words, a date); a player is on while it is neither off nor idle, a television idle at its home screen
+  on all the same (`playerOn`, #320).
+- **A tile at rest (1.28, #321)** keeps its icon in the accent, as it always has, or draws it grey where the tile, its
+  card or the house asks (`rest_icon: neutral`, *Appearance › Cards › Icons at rest*), so only what is on is
+  coloured: a tile beside a light card or a player then rests as they do. A band, a tile that is on and one out of
+  reach are as they were (one quiet out of reach rests as asked), its `tint: always` wash is its own, and it keeps
+  its size.
 - Dashed ring = unavailable.
 - **Which icon (1.10, the owner's rule: Fluvy's glyphs for as much as possible, Home Assistant's where we have
   none), on every card, row, tile, chip and sheet that draws an entity:** the card's own `icon`; else the icon the
@@ -952,7 +963,10 @@ sheet asked for no dial draws its control with it too (§ Details sheets).
   room's controls: **category rows**
   (Lights, Climate, Media, All devices — 60, chevron, the hairline from the text's left edge) or **inner tiles** two a
   row. The hero and the rows open the room's page (`path`), or the area's settings for an administrator; nowhere to
-  go, no chevron.
+  go, no chevron. A row's circle wears its tone only while what it stands for is on (1.28, #318): Lights while a lamp
+  is lit (the bulbs' colour where the room shows it), Climate while the thermostat works as what it is doing says
+  (heating, cooling; a window open holding it back is the warning), Media while the player is on; out of reach, the
+  thermostat's and the player's are the dashed ring; All devices is an index, always quiet.
 - **Inner tile** = a compact tile inside a card: 84 tall, radius 12, page fill, no hairline; on = the tone's fill
   alone with the tone's ink and a card-fill circle; off = a card-fill circle with the text ink (a pastel circle on
   the page ground would read as lit). Two a row, 8 apart; a name steps to 14 under 200 and may end in an ellipsis
