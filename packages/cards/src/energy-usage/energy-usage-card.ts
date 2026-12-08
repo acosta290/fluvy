@@ -72,7 +72,7 @@ import {
   type PrefSource,
   type SourceKind,
 } from '../energy-model/prefs.js';
-import { rangeWords } from '../energy-model/range-words.js';
+import { bucketWords, rangeWords } from '../energy-model/range-words.js';
 import {
   COLLECTION_LABEL,
   collectionChoices,
@@ -1119,22 +1119,19 @@ export class FluvyEnergyUsageCard extends Card<EnergyUsageCardConfig> {
     });
   }
 
-  /** A slot as the bubble says it: its hour ("10:00 – 11:00"), its day ("Mon 14 Sep"), its month ("September 2026"). */
+  /**
+   * A slot as the bubble says it: its hour ("10:00 – 11:00"), else as every chart says a bucket (`bucketWords`): its
+   * day ("Mon 14 Sep"), its month ("September 2026").
+   */
   private slotWords(
     drawn: { readonly slots: readonly number[] },
     grain: Grain,
     index: number,
   ): string {
     const start = drawn.slots[index] ?? 0;
-    if (grain === 'hour') {
-      const clock = this.format({ hour: '2-digit', minute: '2-digit', hour12: clock12(this.hass) });
-      return `${clock.format(start)} – ${clock.format(start + 3_600_000)}`;
-    }
-    return this.format(
-      grain === 'day'
-        ? { weekday: 'short', day: 'numeric', month: 'short' }
-        : { month: 'long', year: 'numeric' },
-    ).format(start);
+    if (grain !== 'hour') return bucketWords(this.hass, start, grain);
+    const clock = this.format({ hour: '2-digit', minute: '2-digit', hour12: clock12(this.hass) });
+    return `${clock.format(start)} – ${clock.format(start + 3_600_000)}`;
   }
 
   /** A mark of a day's axis: the hour, "06:00" (a 12-hour clock's "6 AM"). */

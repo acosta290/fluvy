@@ -40,7 +40,7 @@ import {
 import { chartHeight, chartPlot, readable, readsEach } from '../chart-family.js';
 import { CollectionFollower, collectionKeyOf } from '../energy-model/collection.js';
 import { fullDays, stepFor } from '../energy-model/period.js';
-import { rangeWords } from '../energy-model/range-words.js';
+import { bucketWords, grainOf, houseDates, rangeWords } from '../energy-model/range-words.js';
 import {
   COLLECTION_LABEL,
   collectionChoices,
@@ -323,6 +323,8 @@ const linesTall = (lines: number): number => lines * (LEGEND_LINE + LEGEND_GAP) 
  * date.
  */
 const daylong = (length: number): boolean => length > 12 * HOUR;
+/** A date with its year, where a window's two ends would read alike without it ("17 Sep 2025" · "17 Sep 2026"). */
+const YEAR_DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' };
 
 /**
  * Whether a series of numbers marks its lowest and highest points (#264): where it asks for them, but in a stack of
@@ -1868,14 +1870,26 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
 
   /**
    * When a moment was: its time, with its weekday where it is not today — a slot or a statistic's bucket of a day or
-   * more (`lasting`, from its start) its date alone (#273).
+   * more (`lasting`, from its start) by its day, its week or its month (#273, #305).
    */
   private when(t: number, window: Window, lasting = 0): string {
-    if (daylong(lasting)) return formatDate(this.hass, new Date(t), 'short');
+    if (daylong(lasting)) return this.bucket(t, lasting, window.now);
     const time = formatTime(this.hass, new Date(t));
     return dayStart(this.hass, new Date(t)) === dayStart(this.hass, new Date(window.now))
       ? time
       : `${formatDate(this.hass, new Date(t), 'weekday')} ${time}`;
+  }
+
+  /**
+   * A bucket of a day or more in words (`bucketWords`, #305): "Thu 1 Oct", "5–11 Oct", "October 2026", the one that
+   * holds `now` "Today", "This week", "This month"; a month's long name where the value row's label holds it.
+   */
+  private bucket(t: number, length: number, now: number): string {
+    return bucketWords(this.hass, t, grainOf(length), {
+      now,
+      fits: (words) =>
+        this.headFit.ruler.width('fv-readout > fv-readout__label', words) <= this.contentWidth,
+    });
   }
 
   /**
@@ -1927,7 +1941,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
       weekday,
       day: (t) => formatDate(this.hass, new Date(t), 'day'),
       date: (t) => formatDate(this.hass, new Date(t), 'short'),
-      dateYear: (t) => formatDate(this.hass, new Date(t), 'short'),
+      dateYear: (t) => houseDates(this.hass, YEAR_DATE).format(t),
     }).map(([fraction, text], index, all) =>
       length <= 2 * DAY && index > 0 && index < all.length - 1 && midnight(at(fraction))
         ? [fraction, `${weekday(at(fraction))} ${time(at(fraction))}`]
@@ -2045,7 +2059,12 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
               : window.start + (d.at ? (d.at[i] ?? 1) : i / count) * length;
           return {
             ...this.figureOf(d, extreme.value),
-            time: this.pointTime(t, length, slotwise ? (edges[i + 1] ?? window.end) - t : 0),
+            time: this.pointTime(
+              t,
+              length,
+              slotwise ? (edges[i + 1] ?? window.end) - t : 0,
+              window.now,
+            ),
             ink: wear(d)?.band(extreme.value)?.ink,
           };
         };
@@ -2059,11 +2078,11 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
 
   /**
    * When a lowest or highest point was, in the house's time format: its weekday too on a window longer than a day, its
-   * date where a week holds a weekday twice; a slot of a day or more its date alone.
+   * date where a week holds a weekday twice; a slot of a day or more by its day, its week or its month.
    */
-  private pointTime(t: number, length: number, slot: number): string {
+  private pointTime(t: number, length: number, slot: number, now: number): string {
     const date = new Date(t);
-    if (daylong(slot)) return formatDate(this.hass, date, 'short');
+    if (daylong(slot)) return this.bucket(t, slot, now);
     const time = formatTime(this.hass, date);
     return length > DAY
       ? `${formatDate(this.hass, date, length < 7 * DAY ? 'weekday' : 'short')} ${time}`
@@ -2874,12 +2893,14 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     // a key's step lands on a slot's start: a hair of rounding must not leave it in the slot before
     const slot = Math.min(count - 1, Math.floor(f * count + 1e-6));
     const length = window.end - window.start;
-    // a slot's readings are its round period's, and the one still running is so far: it says now
+    // a slot's readings are its round period's, and the one still running is so far: it says now, a day's or more
+    // its word (today, this week, this month)
     const from = grid.edges[slot] as number;
+    const lasting = (grid.edges[slot + 1] ?? window.end) - from;
     const slotTime =
-      window.running && slot === count - 1
+      window.running && slot === count - 1 && !daylong(lasting)
         ? this.t('common.now')
-        : this.when(from, window, (grid.edges[slot + 1] ?? window.end) - from);
+        : this.when(from, window, lasting);
     return {
       cursor,
       x: read.x,

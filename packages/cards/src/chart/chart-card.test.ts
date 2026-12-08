@@ -2589,13 +2589,13 @@ describe('a statistic as columns and as a line (#273, reported by alcohol)', () 
     // a day is said by its date, not its midnight ("Wed 00:00")
     await read(card, 0.5 / count);
     expect(texts(card, '.ch-when')).toEqual(['Wed, Oct 28']);
-    // today's column and the line's today: what it has so far, never "—"
+    // today's column and the line's today: what it has so far, never "—", said as the day it is (#305)
     for (const quarter of [0.25, 0.5, 0.75])
       expect(await read(card, (count - 1 + quarter) / count)).toEqual([
         figure('11-26'),
         figure('11-26'),
       ]);
-    expect(texts(card, '.ch-when')).toEqual(['Now']);
+    expect(texts(card, '.ch-when')).toEqual(['Today']);
   });
 
   it('lights the column under the pointer, past the scale’s column: the column the pointer is over is the one read', async () => {
@@ -2632,5 +2632,108 @@ describe('a statistic as columns and as a line (#273, reported by alcohol)', () 
     // over the scale's column, the plot's start
     const first = `${changeOf(TODAY - (count - 1) * DAY).toFixed(3)}m³`;
     expect(await point(left / 2)).toEqual([first, first]);
+  });
+});
+
+describe('a statistic by the month and by the week (#305, reported by CM000n)', () => {
+  /** Thursday 26 November at 15:00 (UTC, the tests' house's clock). */
+  const AT = '2026-11-26T15:00:00Z';
+  /** Where each bucket of `period` starts, from the one that holds `from` to the one that holds now. */
+  const starts = (from: number, period: string): number[] => {
+    const out: number[] = [];
+    const at = new Date(from);
+    let t =
+      period === 'month'
+        ? Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), 1)
+        : Date.UTC(
+            at.getUTCFullYear(),
+            at.getUTCMonth(),
+            at.getUTCDate() - ((at.getUTCDay() + 6) % 7),
+          );
+    while (t <= Date.parse(AT)) {
+      out.push(t);
+      const next = new Date(t);
+      t =
+        period === 'month'
+          ? Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 1)
+          : t + 7 * 24 * HOUR;
+    }
+    return out;
+  };
+  /** The issue's odometer, kept by the recorder month by month (or week by week): 1 000 km and more a bucket. */
+  const recorder = (): HomeAssistant => {
+    const base = house();
+    return {
+      ...base,
+      states: {
+        ...base.states,
+        'sensor.odometer': state('sensor.odometer', '48210', {
+          unit_of_measurement: 'km',
+          device_class: 'distance',
+          state_class: 'total_increasing',
+        }),
+      },
+      callWS: (message: Record<string, unknown>) => {
+        if (message['type'] !== 'recorder/statistics_during_period')
+          return base.callWS(message as never);
+        const period = String(message['period']);
+        const list = starts(Date.parse(String(message['start_time'])), period);
+        const rows = list.map((t, i) => ({
+          start: t,
+          end: list[i + 1] ?? (period === 'month' ? Date.UTC(2026, 11, 1) : t + 7 * 24 * HOUR),
+          change: 1000 + 37 * i,
+        }));
+        return Promise.resolve({ 'sensor.odometer': rows });
+      },
+    } as HomeAssistant;
+  };
+  /** The issue's card, by `period`, over `span`. */
+  const odometer = (period: 'month' | 'week', span: string): Promise<Inner> =>
+    draw(
+      {
+        _now: AT,
+        span,
+        series: [
+          {
+            entity: 'sensor.odometer',
+            source: 'statistics',
+            stat: 'change',
+            period,
+            kind: 'columns',
+          },
+        ],
+      },
+      recorder(),
+      400,
+    );
+  /** What the value row says when the chart is read at `fraction`. */
+  const when = async (card: Inner, fraction: number): Promise<string[]> => {
+    (card as unknown as { scrubber: { set(value: number): void } }).scrubber.set(fraction);
+    await card.updateComplete;
+    return texts(card, '.ch-now .fv-readout__label');
+  };
+  const columns = (card: Inner): number =>
+    root(card).querySelectorAll('svg.fc-chart .fc-bar').length;
+
+  it('says a month by its month and its year, never as the day it starts, and the month still running as this one', async () => {
+    // the issue's 365 days, read as the longest rolling window (90 days): the months that start in it, a slot each,
+    // November's still running
+    const card = await odometer('month', '365d');
+    expect(columns(card)).toBe(3);
+    expect(await when(card, 0.5)).toEqual(['October 2026']);
+    expect(await when(card, 0.9)).toEqual(['This month']);
+  });
+
+  it('says a week by its days, and the week still running as this one', async () => {
+    // twelve weeks to Thursday: the weeks that start in them, a slot each, this one still running
+    const card = await odometer('week', '84d');
+    const count = columns(card);
+    expect(count).toBe(12);
+    const [last] = await when(card, (count - 2 + 0.5) / count);
+    // Monday 16 to Sunday 22 November
+    expect(last).toMatch(/16/);
+    expect(last).toMatch(/22/);
+    expect(last).toMatch(/Nov/);
+    expect(await when(card, (count - 1 + 0.5) / count)).toEqual(['This week']);
   });
 });

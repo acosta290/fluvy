@@ -1,6 +1,6 @@
 import { ensureLanguage, type HomeAssistant } from '@fluvy/core';
 import { describe, expect, it } from 'vitest';
-import { rangeWords } from './range-words.js';
+import { bucketWords, grainOf, rangeWords } from './range-words.js';
 
 /** A house on a clock without summer time (Reykjavik's, UTC the year round), read in `language`. */
 const house = (language: string): HomeAssistant =>
@@ -69,5 +69,79 @@ describe('rangeWords', () => {
     expect(rangeWords(de, days('2026-10-24'), NOW)).toBe('Heute');
     expect(rangeWords(de, days('2026-10-23'), NOW)).toBe('Gestern');
     expect(rangeWords(de, days('2026-09-01', '2026-09-30'), NOW)).toBe('September');
+  });
+});
+
+describe('bucketWords (#305)', () => {
+  const at = (iso: string): number => Date.parse(iso);
+
+  it('says a month by its month and year, short where the long one does not hold, the running one as this month', () => {
+    const en = house('en');
+    expect(bucketWords(en, at('2026-09-01T00:00:00Z'), 'month', { now: NOW.getTime() })).toBe(
+      'September 2026',
+    );
+    expect(
+      bucketWords(en, at('2026-09-01T00:00:00Z'), 'month', {
+        now: NOW.getTime(),
+        fits: (words) => words.length <= 10,
+      }),
+    ).toBe('Sep 2026');
+    expect(bucketWords(en, at('2026-10-01T00:00:00Z'), 'month', { now: NOW.getTime() })).toBe(
+      'This month',
+    );
+    // without a now, no bucket is running: the Energy usage card's bubble
+    expect(bucketWords(en, at('2026-10-01T00:00:00Z'), 'month')).toBe('October 2026');
+  });
+
+  it('says a week by its days, the running one as this week', () => {
+    const en = house('en');
+    const week = bucketWords(en, at('2026-10-12T00:00:00Z'), 'week', { now: NOW.getTime() });
+    expect(week).toMatch(/12/);
+    expect(week).toMatch(/18/);
+    expect(week).toMatch(/Oct/);
+    expect(bucketWords(en, at('2026-10-19T00:00:00Z'), 'week', { now: NOW.getTime() })).toBe(
+      'This week',
+    );
+  });
+
+  it('a week the clocks go forward in ends on its Sunday, not the Monday after', () => {
+    const madrid = {
+      ...house('en'),
+      config: { time_zone: 'Europe/Madrid' },
+    } as unknown as HomeAssistant;
+    // Monday 23 March 2026 at Madrid's midnight; its Sunday is 23 hours long
+    const week = bucketWords(madrid, at('2026-03-22T23:00:00Z'), 'week');
+    expect(week).toMatch(/23/);
+    expect(week).toMatch(/29/);
+    expect(week).not.toMatch(/30/);
+  });
+
+  it('says a day by its date, the running one as today', () => {
+    const en = house('en');
+    expect(bucketWords(en, at('2026-10-22T00:00:00Z'), 'day', { now: NOW.getTime() })).toMatch(
+      /Thu.*22|22.*Thu/,
+    );
+    expect(bucketWords(en, at('2026-10-24T00:00:00Z'), 'day', { now: NOW.getTime() })).toBe(
+      'Today',
+    );
+  });
+
+  it('speaks the house’s language: the issue’s German months', async () => {
+    await ensureLanguage('de');
+    const de = house('de');
+    expect(bucketWords(de, at('2026-09-01T00:00:00Z'), 'month', { now: NOW.getTime() })).toBe(
+      'September 2026',
+    );
+    expect(bucketWords(de, at('2026-10-01T00:00:00Z'), 'month', { now: NOW.getTime() })).toBe(
+      'Dieser Monat',
+    );
+  });
+
+  it('tells a bucket’s grain by its length: a calendar month, a week, a day, a clock change either way', () => {
+    const day = 86_400_000;
+    expect(grainOf(28 * day)).toBe('month');
+    expect(grainOf(31 * day)).toBe('month');
+    expect(grainOf(7 * day - 3_600_000)).toBe('week');
+    expect(grainOf(day + 3_600_000)).toBe('day');
   });
 });
