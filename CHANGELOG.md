@@ -10,6 +10,90 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 - The Vacuum card's drive pad shows its left and right arrows as turns, an arrow bending round on the spot, as the
   robot does: a press turns it where it stands, where the chevrons read as a step sideways. The keyboard's arrows
   drive as before (#335, by @maxhayim).
+- Thermostats: the head counts a thermostat as on only while its row says it is at work (heating, cooling, drying, its
+  fan), so five thermostats idle in their mode read "5 thermostats" where they read "5 of 5 on"; one an open window
+  holds back is not counted, and one that says no action still counts by its mode (#308).
+- Entities, Rounds, Expander, Room, Rooms, Heading: a count says on as the rows do: a thermostat idle in its mode is
+  off, and a value is never on (a select's choice, a counter, a to-do list's count, words, a date or a time), so a
+  badge no longer says "1 on" over a select and a narrow Rounds or Expander head no longer says "1/3 on" under "3
+  devices" (#308).
+- Entities, Helpers, Expander: the head's circle wears its colour only while something it lists is on, as its badge
+  says, where it stayed coloured over everything off; a list of readings and values alone keeps its colour (#317).
+- Room: the Lights, Climate and Media rows wear their colour only while a lamp is lit, the thermostat works as what it
+  is doing says and the player is on, where Lights and Climate stayed coloured over everything off and Media stayed
+  grey while it played; a thermostat or a player out of reach is the dashed ring (#318).
+- Media: the mini row's circle is lit while its player is on, a television on its input or idle at its home screen
+  included, where it waited for something to play; that television's line says its input or its app where it said when
+  it last played (#320).
+- Alerts: an alert written wrong no longer turns the whole card into Home Assistant's error card; it shows in its
+  place as a Configuration error saying why, and the other alerts keep working (#327).
+- Alerts: Home Assistant's alerts preset is called by Home Assistant's own word in German
+  (Home-Assistant-Warnmeldungen), Dutch (Home Assistant-alarmeringen) and Slovak (Poplachy Home Assistantu), where it
+  read as Home Assistant's notifications (#344).
+- Alerts: `preset: custom`, as the docs list it, is read as an alert of your own instead of an unknown preset (#327).
+- Energy flow: over a day, a week or a month it draws its consumers, each read from its meter (its own `energy`, its
+  sensor where that is an energy meter, else the Energy dashboard's device whose power it is), and the rest of the
+  house is what they leave (#330).
+- The automatic dashboards' Energy devices show each device's energy today, by the Energy dashboard's names and nested
+  as it nests them, where a smart plug's lifetime counter showed its state under "Today" (#324).
+- Chart card: a statistic's monthly column says its month and year ("October 2026") and a weekly one its days, where
+  both read as the day they start; the bucket still running says "Today", "This week" or "This month" (#305).
+- Every period card's Day · Week · Month chips (Energy flow, balance, sankey, score, usage, devices) stay on one row
+  at every width, scrolling where they don't fit, where in half a section they folded onto more rows and the card
+  stood taller than it declares.
+- The Energy balance, sankey and score heads say "7 days" where half a section can't hold "Last 7 days".
+- The Chart card's rolling window runs up to two years where every series reads statistics by the day, week or month,
+  so `span: 365d` with monthly statistics draws twelve months, where it stopped at 90 days (#305).
+- The Energy balance, score, sankey and usage cards are as tall in half a section as they declare, in every language:
+  legends, readouts and rings that a full column lays in rows keep those rows and scroll sideways where their items
+  don't fit, where the cards stood 44 to 380 px taller. Nothing changes in a full column.
+- The sankey card says its short title ("Flows") where half a section can't hold "Where it went", where it ended in an
+  ellipsis.
+- Room: a room changed to its readouts alone, or given readouts of its own, on a dashboard already open now draws them
+  once their part has loaded, where it kept its photo until the page was reloaded.
+- The floating frame steps aside on another app's page (Music Assistant, an add-on's page, a web page in a frame),
+  which now fills the window: those apps draw their own edges, and the frame's rounded corners cut their menu, logo
+  and artwork; HACS keeps the frame (#310).
+- Every card's editor stands each switch on a line of its own, at the end of its own label's row, where two side by
+  side put the first switch beside the second one's label (#313).
+- A light's sheet and a room's colours sheet lay their quick colours across their line where they hold one, as every
+  line of rounds is laid, where they stood grouped at its start (#304).
+- The settings panel gathers what a card opens in a card of its own, Appearance › Details sheets: Fluvy's details
+  sheets, the devices with one, their last 24 hours, their dial and a light group's lights, which stood in the Cards
+  card; nothing a house set changes (#307).
+- Weather card: a day's row gives its circle, then its "Today", to the weekday before the weekday's name is cut
+  (Russian's Sunday in a 266 column) (#316, thanks @maxhayim)
+- The Appliances card's tiles keep one layout whatever the appliances are doing: two a row or one is chosen by what a
+  tile may say in your language (every state's word, the longest time left, its figures), so a narrow card no longer
+  doubles its height when an appliance starts preheating or goes out of reach. In a narrow column the tiles stand one
+  a row where a state's word would not fit half of it, a state too long for one line takes a second, and a word of the
+  integration's own too long for its tile shows the state in Fluvy's words (#338, reported by @davidmonnom).
+- A pill fitted to its words (a chip, a badge, a tab) is exactly as wide as its words: a zoom of 1 read as 0.99999
+  made some a pixel wider, an icon-only chip 56 wide where its glyph asks 52 (#338).
+- A dashboard draws much faster, most of all on a slow wall tablet: cards measure their words in one contained probe
+  and share what they measured with every card of their kind, fit the pills of every card drawn together in one pass,
+  read the page's font with their look, and measure again for a newly loaded font in one frame for the whole page,
+  where each word, each pill and each card laid the whole page out again. The playground's gallery of every card is
+  ready in about half the time at a quarter of the processor's speed (#338, reported by @davidmonnom).
+- A picture written as a card's `icon` (an address, `icon: https://…/icon.png`, as the Template card was given in
+  #341) fills its icon's circle, round and cropped to it, where it drew at its own size over the card; outside a
+  circle it takes the icon's size. One that will not load gives way to the icon it stands for. (#341)
+- A tile's switch, its wall rocker and its circle where the circle is its switch ask first wherever its toggle does:
+  they run the toggle its `tap_action` names (else its `icon_tap_action`'s), `confirmation` and all, where they
+  flipped at once whatever the toggle said (a 3D printer's switch toggled without its dialog). (Discussion #342)
+- The Light card's quick colours: a white in kelvin (`{ kelvin: 2700 }`) is sent as that colour temperature, its round
+  the white's (a `color` beside it changes only how the round looks), where its `kelvin` was ignored (the `color` was
+  sent instead, or no round was drawn); and the card is as tall as the quick colours it draws, where an entry that
+  draws no round still made it a row taller. (Discussion #312)
+- The Weather card's hero in half a section and a narrow column: its circle gives way where what the hero says would
+  not hold beside it (the figure in half a section, a word the label may say at 211), the label and the figure taking
+  the hero's row at the same height, the figure then answering the card's tap and hold as the circle did; the line
+  under it leaves out a part that does not hold whole (bg's "Усеща се като 16°" in half a section) rather than cut it.
+  The figure ran out of its column and the line was cut in half a section, and the hero was a line taller at 211.
+- The compact Thermostat card stands its stepper under its figure in every column under 260 (half a section however
+  wide), whatever its language: on a wide screen's half a section it stood beside the figure in one language and under
+  it in another. The Light and compact Thermostat cards declare the height they draw where their grid options give
+  them half a section, so the automatic dashboard plans them as they are.
 
 ### Added
 
@@ -21,6 +105,98 @@ and the versions follow [Semantic Versioning](https://semver.org/).
   holds them under What it shows › Names of the modes, a field for each mode the card draws. A mode left empty keeps
   Fluvy's words, a line too long for its tile leaves every tile with its name alone, and the keypad's sheet still says
   what its button does (#336, #337, by @davidmonnom).
+- Tile, Tiles, Template, Slider: a tile's icon at rest can be grey, so only what is on is coloured (`rest_icon:
+  neutral`; `accent`, the default, as before), on the card, on each tile of the Tiles card and of a Room card's tiles,
+  and for the whole house under Settings › Appearance › Cards › Icons at rest; a tile that is on, past a threshold or
+  out of reach looks as it did, and every tile keeps its size (#321, thanks @HeLau1337).
+- Automatic dashboards: in Customise each tab takes a name and an icon of your own (Name, and Home Assistant's icon
+  picker), which its tab, the chips under the greeting and the way back from its pages say; its address stays the same
+  (#331)
+- Automatic dashboards: Add a view in Customise makes a view of your own after the tabs, with the cards you add and
+  those of other views you show there, placed, hidden and named like the others and removed on a second tap (#331)
+- Alerts: `preset: notifications` shows Home Assistant's notifications as its bell lists them, a row each with
+  Dismiss; a tap opens the whole message, Dismiss all clears the ones the alert lists, `notification_id` keeps one
+  automation's (ids or `*` patterns), and `split: true` gives each its own tile (#344).
+- Alerts: an action can use `row` inside its `data`, and an alert's own button whose action names `row` runs once for
+  each of its rows (#344).
+- Energy devices card: `period` (live, day, week, month) reads each row's energy over the day, week or month, and
+  `show_period` gives it the Day · Week · Month chips; the Energy dashboard's devices can read live by the power the
+  dashboard gives each (#324).
+- Energy flow: a consumer's `energy` meter, in its row editor over a period (#330).
+- Gauge card: the tank draws a day's rain (a precipitation sensor in mm or in) (#309).
+- Room: a square layout for a grid of rooms (`variant: square`), with the room's name, its picture or its icon at the
+  top's end, its temperature large and its quick actions under a hairline, every square as tall so the grid stays
+  level, two a row on a phone and four in a desktop's section; the picture shown whole or filling its corner
+  (`picture_fit`), the quick actions in the line's columns or spread across it (`quick_align`), the second readout
+  small beside the first (`show_second_readout`), and the hairline hidden (`show_divider: false`) (#343, thanks
+  @zoic21).
+- The Entities card says several values on one row (`values`): after the row's own reading and before its switch or
+  chevron, each an entity, one of its attributes, a template or your own words, said in words, as an icon or both, in
+  its own colours, on a condition and with a tap of its own; `show_names` puts each under its name, and a
+  multiple-entity-row pastes in as it is (#302, thanks @ramuwe; #340, thanks @SentinelXS).
+- The Entities card's `state_display: none` leaves a row's own reading out: a row that only opens a page ends in
+  nothing, and one whose values say it all shows them alone (#302, thanks @ramuwe).
+- The Heading card shows its entities as badges (`variant: badges`): each entity's icon and state after the title, as
+  Home Assistant's own heading draws them, each opening its details, on one line that never grows; the count stays the
+  default (#314).
+- The People card gives each person a line of their own under their state (`line`): how long they have been home, the
+  drive home from a travel-time sensor with its icon, or any entity, template or words, the first entry whose
+  condition holds, for one person or for everyone, the card keeping its height (#303, thanks @ramuwe).
+- Preferences › This device › Sheets: Standard or Full width; Full width opens every sheet of Fluvy's across the whole
+  screen of a phone held upright, its top corners round, where a large phone or one read zoomed out showed it 392 px
+  wide with the page on its sides, and a tablet's or a desktop's dialog keeps its size (#304).
+- Appearance › Buttons › Square: the tabs, chips and badges with square corners, a fourth step after Pill, Soft and
+  Crisp; a switch stays a capsule and a circle a circle (#332).
+- Appearance › Cards › Home Assistant's cards too: Home Assistant's own cards on the dashboards wear the house's
+  opacity, blur and border, their quieter words nearer their main ink while see-through, and cards from HACS built on
+  Home Assistant's card follow too; Settings keeps its solid cards (#333).
+- Getting started opens on the three ways to build: an automatic dashboard, Customise, and your own view with Fluvy's
+  cards (#307).
+- Rooms card: `max_rows` folds the rooms after the first few behind an "N more" row that opens them in place and then
+  reads "Show less", as on the Thermostats card, in rows, compact rows and tiles (#323, thanks @Gnomi2)
+- Rooms and Room cards: a `vacuum` quick action sends the robot vacuum to clean that room with Home Assistant's
+  `vacuum.clean_area`, lit while it cleans, a hold opening the robot; the robot is the room's or the card's `vacuum`,
+  else the house's that cleans by area (#322, thanks @bladecell)
+- Rooms card: `defaults` in a room's own `quick_actions` puts the card's default actions in that place, and a room's
+  form lists them first so an action you add keeps them (#322, thanks @bladecell)
+- Room card: `climate` among its quick actions is the room's thermostat, as on the Rooms card (#322)
+- Every round, a room's quick action or a card's, asks before its tap acts with `confirm: true` (#322)
+- Room card: `rows` lists its rows in your order (`lights`, `climate`, `covers`, `fans`, `media`, `all`), each with
+  its own name, icon, tap and hold; the blinds' row says how many are open ("2 of 5 open", "Closed", "Opening") and
+  lights up while one is open, the fans' row while one turns (#319, thanks @Gnomi2)
+- Each person can read every temperature in °C or °F whatever Home Assistant's own unit (Fluvy's settings ›
+  Preferences › Temperatures in): readings, thermostats, water heaters, the weather and its forecast, charts and the
+  History page follow it, a thermostat steps a degree of that unit and sends Home Assistant its own on the device's
+  step, and a bare degree says the unit where it is not the house's (#316, thanks @maxhayim)
+- A card can keep a unit of its own for its temperatures, `temperature_unit: c` or `f`, in the Appearance section of
+  every card that can draw one (#316, thanks @maxhayim)
+- Tile, Tiles, Template, Slider and Entities cards: `show_entity_picture: true` (Home Assistant's Tile key, off by
+  default) draws the entity's own picture in its circle where it has one (a person's face, a pet's, a player's
+  artwork), its icon where it has none or the picture will not load; a group's tile, a Room card's tile and an
+  Entities row may say it for themselves, and the editor offers it while the entity has a picture. The Template card
+  draws Mushroom's `picture` (an address, an entity that has one, or a template that gives either) in its circle, and
+  reads Mushroom's `icon_type: entity-picture`. (#341)
+- Tile, Template, Tiles and Room cards: `confirm: true` ("Ask first", off by default) makes whatever switches the tile
+  ask in Home Assistant's dialog first (its switch, its rocker, its circle, a tap or a hold that toggles it), never
+  its details or its slider; a Tiles card may say it for all its tiles, each tile for itself. (Discussion #342)
+- Items card: `show_item_icon: false` draws the rows, compact rows and tiles without their circles (their icons and
+  pictures), the names in the circles' room, while the head keeps its own icon. (#311, thanks @sebfrie)
+- Thermostat and Thermostats cards: `current_entity` reads what the room measures from another sensor where the
+  thermostat's own reading is wrong or missing (a stove's by its flue): the dial, the row's figure, the average, the
+  value row and the details sheet (its "Now" and its day's line) say the sensor's, a sensor in the other unit
+  converted, and the thermostat's own while the sensor cannot be read; per thermostat on the Thermostats card. (#306,
+  thanks @mysiki)
+- Weather, Clock and Hello cards: `temperature_entity` says a sensor's temperature in the weather's place (a boiler's
+  outdoor probe, a garden thermometer), in its unit and Home Assistant's precision for it; the forecast, what it feels
+  like and the wind stay the weather's, a tap on the Weather card's figure opens the sensor, and the weather's own
+  figure is said while the sensor cannot be read. (#325)
+- Light and Room lights cards: a quick colour may be a white in kelvin, `{ kelvin: 2700, name: Warm white }`, kept to
+  the bulb's range, said by its temperature ("2700 K") where it has no name, and set in the editor as Colour
+  temperature on Home Assistant's own temperature ruler. (Discussion #312)
+- Room card: the square in the house's own look (`square_style: icon`): the room's icon in its circle beside its
+  reading, its name under them, the whole square lit as a tile is while anything in the room is on, its rounds and
+  hairline as in the picture look; a room with a picture takes the picture look (`square_style: picture`) and one
+  without the icon look unless the card says, both as tall at every width (#343, thanks @zoic21).
 
 ### Development
 
@@ -28,6 +204,30 @@ and the versions follow [Semantic Versioning](https://semver.org/).
   `?sheet=all` draws every sheet, where `/` drew them all and its first draw froze for tens of seconds (#338, #339, by
   @davidmonnom).
 - Dev dependencies: eslint 10.16.0, Vite 8.4.1, Playwright 1.65.2 (#326).
+- The playground's `counts` sheet shows each count, head and room row by what is on, a television's circle, and a
+  tile's icon at rest, light and dark.
+- The playground's Customise moments `named`, `garage` and `addview`, a stand-in for Home Assistant's text field and
+  icon picker, their measured panel pages, and Customise interaction checks for a tab named and a view added (#331)
+- The playground's house keeps Home Assistant's notifications, and dismissing one removes it as Home Assistant does;
+  the alerts interaction suite checks a slip in YAML, opening and dismissing a notification, and Dismiss all.
+- The playground's energy-periods sheet shows a house's day, week and month of energy.
+- The rounds' line can stand its rounds in the line's columns, the few from its start, on whole pixels.
+- The readings beside what a card already says (a row's values, a heading's badges, a person's line) are drawn by a
+  chunk of their own (`readings`), fetched by the first card that asks for one.
+- The playground reads `?pills=square`, a frame may wear the house's surface on Home Assistant's cards (`native`), its
+  form stand-in stacks the rows that ask for it and its `ha-card` stand-in blurs what shows through; the sheets suite
+  opens every sheet on a 430 phone at its own width and at full width.
+- The Room card's listed rows are a chunk of their own, `room-rows`, fetched only by a room that lists them (#319)
+- A room's sets are one table in `shared/rounds.ts`, read by the rounds, the Rooms card's actions and the Room card's
+  rows (#322)
+- Temperatures in a chosen unit are a chunk of their own (`temperatures`), fetched only when a person or a card
+  chooses one (#316, thanks @maxhayim)
+- `tools/render/perf.mjs` measures a dashboard (`--dashboard home`) as well as a sheet: when it is ready, its layouts,
+  style passes and script at ready and once its fonts settle (`--reads 1` counts the reads that lay the page out), and
+  `--updates 0` leaves out the burst of updates.
+- The playground's sheets `pictures`, `items-bare`, `thermostat-sensor`, `outside-sensor` and `light-kelvin` show an
+  entity's picture in its circle, bare items, a thermostat's room from a sensor, the temperature outside from a sensor
+  and quick whites in kelvin, light and dark, at a phone's column and half a section.
 
 ## [1.27.2] — 2026-11-30
 
