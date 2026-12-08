@@ -102,6 +102,7 @@ const KEYWORDS: Readonly<Record<string, string>> = {
   mower: 'lawn grass',
   plant: 'pot leaf',
   tree: 'nature',
+  palm: 'tree beach tropical coconut',
   bbq: 'barbecue grill',
   'outdoor-light': 'lantern porch lamp',
   recycle: 'bin waste',

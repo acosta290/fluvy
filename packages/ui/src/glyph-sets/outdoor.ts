@@ -1,7 +1,7 @@
 /*
- * The set's outdoors (1.23, #226): the garden, the pool, the palm, the post and the bins. No card draws them by itself: Home
- * Assistant's icon picker and a card's `icon: fluvy:sprinkler` draw their outlines, the set's part `outdoor`
- * (`tools/icons`), fetched the first time one of them is asked for; a chunk that draws one adds the table
+ * The set's outdoors (1.23, #226): the garden, the pool, the palm, the post and the bins. No card draws them by
+ * itself: Home Assistant's icon picker and a card's `icon: fluvy:sprinkler` draw their outlines, the set's part
+ * `outdoor` (`tools/icons`), fetched the first time one of them is asked for; a chunk that draws one adds the table
  * (`addGlyphs`). Same grid and hand as the set: 24 grid, 1.75 round stroke, ink 3..21 centred on (12, 12). The design
  * lab keeps the same table (`FLUVY.GLYPH_SETS` in `apps/design-lab/fluvy.js`); `glyphs.test.ts` holds them together.
  * Nothing here imports: the icon tools read it as it is.
