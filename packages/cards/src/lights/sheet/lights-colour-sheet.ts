@@ -34,7 +34,7 @@ import { COLOURED, hexOf } from '../../shared/light.js';
 import { FontsSettled } from '../../shared/fonts.js';
 import { LaidWidth } from '../../shared/laid.js';
 import { namesOf } from '../../shared/names-list.js';
-import { sheetDialog, sheetInsets } from '../../shared/sheet-insets.js';
+import { openSheet, sheetDialog, sheetInsets } from '../../shared/sheet-insets.js';
 import { ringSize, type HueRingChangeDetail } from './hue-ring.js';
 
 /** A light of the room as the sheet reads it. */
@@ -288,7 +288,7 @@ export class FluvyLightsColourSheet extends LitElement {
 
   protected override updated(changed: PropertyValues): void {
     const dialog = this.renderRoot.querySelector('dialog');
-    if (dialog && !dialog.open && this.open_ && !this.leaving_) dialog.showModal();
+    if (dialog && !dialog.open && this.open_ && !this.leaving_) openSheet(this, dialog);
     if (changed.has('open_') && this.open_ && !this.docked)
       requestAnimationFrame(() =>
         this.renderRoot.querySelector<HTMLElement>('.fv-sheet [role="switch"]')?.focus(),
@@ -372,6 +372,7 @@ export class FluvyLightsColourSheet extends LitElement {
         width: this.room,
         on,
         colors: card?.colors(),
+        across: true,
         minK: bulb.minK,
         maxK: bulb.maxK,
         format,

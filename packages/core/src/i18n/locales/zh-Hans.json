@@ -3158,6 +3158,10 @@
     "cards.dialogs_sub": "Home Assistant 的对话框和 Fluvy 的详情面板，不低于 {opacity}",
     "cards.stretch": "与所在行等高",
     "cards.stretch_sub": "同一分节中并排的卡片",
+    "pref.sheets": "详情面板",
+    "pref.sheets_standard": "标准",
+    "pref.sheets_full": "全宽",
+    "pref.sheets_sub": "全宽：在手机上占满整个屏幕宽度",
     "cards.rest_icon": "未激活时的图标"
   },
   "customise": {

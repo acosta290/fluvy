@@ -3220,6 +3220,10 @@
     "cards.dialogs_sub": "Dialogy Home Assistanta a panely Fluvy, nikdy pod {opacity}",
     "cards.stretch": "Vysoké jako řádek",
     "cards.stretch_sub": "Karty vedle sebe v sekci",
+    "pref.sheets": "Panely",
+    "pref.sheets_standard": "Standardní",
+    "pref.sheets_full": "Na celou šířku",
+    "pref.sheets_sub": "Na celou šířku: na telefonu přes celou obrazovku",
     "cards.rest_icon": "Ikony v klidu"
   },
   "customise": {

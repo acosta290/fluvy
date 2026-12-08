@@ -12,7 +12,7 @@ import {
 import { TextRuler } from '../../shared/fit.js';
 import { FontsSettled } from '../../shared/fonts.js';
 import { LaidWidth } from '../../shared/laid.js';
-import { sheetDialog, sheetInsets } from '../../shared/sheet-insets.js';
+import { openSheet, sheetDialog, sheetInsets } from '../../shared/sheet-insets.js';
 import { fitSegments } from '../fields.js';
 import type { SheetRow } from '../presets.js';
 
@@ -241,7 +241,7 @@ export class FluvyItemsSheet extends LitElement {
 
   protected override updated(changed: PropertyValues): void {
     const dialog = this.renderRoot.querySelector('dialog');
-    if (dialog && !dialog.open && this.open_ && !this.leaving_) dialog.showModal();
+    if (dialog && !dialog.open && this.open_ && !this.leaving_) openSheet(this, dialog);
     // the focus on Close, the sheet at its head: a tall one opens where it starts, not at its foot (#190)
     if (changed.has('open_') && this.open_ && !this.docked)
       requestAnimationFrame(() =>

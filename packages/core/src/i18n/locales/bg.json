@@ -3323,6 +3323,10 @@
     "cards.dialogs_sub": "Диалозите на Home Assistant и подробностите на Fluvy, никога под {opacity}",
     "cards.stretch": "Високи колкото реда",
     "cards.stretch_sub": "Карти една до друга в раздел",
+    "pref.sheets": "Подробности",
+    "pref.sheets_standard": "Стандартни",
+    "pref.sheets_full": "На цялата ширина",
+    "pref.sheets_sub": "На цялата ширина: на телефон, през целия екран",
     "cards.rest_icon": "Икони в покой"
   },
   "remote": {

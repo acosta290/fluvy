@@ -1,3 +1,4 @@
+import { readDevice } from '@fluvy/core';
 import { css, unsafeCSS, type CSSResult } from 'lit';
 
 /**
@@ -8,14 +9,29 @@ import { css, unsafeCSS, type CSSResult } from 'lit';
 export const screenInset = (side: 'top' | 'right' | 'bottom' | 'left', zoom: string): CSSResult =>
   unsafeCSS(`var(--safe-area-inset-${side}, env(safe-area-inset-${side}, 0px)) / var(${zoom}, 1)`);
 
+/** On a sheet's host: this device opens a phone's sheets across the whole screen (#304). */
+export const FULL_WIDTH = 'full-width';
+
+/**
+ * Opens a sheet's dialog, the one way every sheet of ours opens: the host says first how wide this device opens a
+ * phone's sheets (Preferences › This device, #304), read as it opens.
+ */
+export function openSheet(host: Element, dialog: HTMLDialogElement): void {
+  host.toggleAttribute(FULL_WIDTH, readDevice().sheets === 'full');
+  dialog.showModal();
+}
+
 /**
  * A modal bottom sheet's dialog, the frame every sheet of ours draws in (a light's details, the alerts', the cameras',
- * an item's, a schedule's, the room lights' colours, the robot's drive, the keypad, the Energy period's): the whole
- * screen under a scrim of the darkest neutral at 48 %, which fades in as the sheet (`.fv-sheet`, 392 at most) rises
- * from its foot, and out as it goes down again (`is-leaving`). The scrim fades by its colour and the sheet by itself:
- * a dialog that fades whole would cut a see-through sheet off from the page it blurs (#289). A finger on the scrim
- * moves nothing under it; one on the sheet scrolls the sheet alone. A sheet drawn in the flow (the playground's) has
- * no dialog, and none of this.
+ * an item's, a schedule's, a day's heating, the room lights' colours, the robot's drive, the keypad, the Energy
+ * period's): the whole screen under a scrim of the darkest neutral at 48 %, which fades in as the sheet (`.fv-sheet`,
+ * 392 at most) rises from its foot, and out as it goes down again (`is-leaving`). The scrim fades by its colour and
+ * the sheet by itself: a dialog that fades whole would cut a see-through sheet off from the page it blurs (#289). A
+ * finger on the scrim moves nothing under it; one on the sheet scrolls the sheet alone. On a phone held upright (a
+ * screen under 600 wide) a device that asks for it (`openSheet`) has the sheet across the whole screen: its top
+ * corners round, its sides flush with the screen's, its foot clear of the system's bar as ever; a wide screen's dialog
+ * (`wide`, a details sheet's) keeps its size. A sheet drawn in the flow (the playground's) has no dialog, and none of
+ * this.
  */
 export const sheetDialog = css`
   dialog {
@@ -92,6 +108,11 @@ export const sheetDialog = css`
   .fv-sheet {
     position: relative;
     width: 100%;
+  }
+  @media (max-width: 599px) {
+    :host([full-width]:not([wide])) dialog .fv-sheet {
+      max-width: none;
+    }
   }
 `;
 

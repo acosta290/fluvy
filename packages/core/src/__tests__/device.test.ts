@@ -16,7 +16,7 @@ import { HOUSE_DEFAULTS, PERSONAL_DEFAULTS, resolveSettings } from '../settings/
 
 /**
  * A device as it is from the factory: no wall, at 100 %, Auto, Home Assistant's own sidebar, a screensaver at 100 %,
- * the dashboards' own sidebars shown.
+ * the dashboards' own sidebars shown, a phone's sheets at their own width.
  */
 const FACTORY = {
   version: 1,
@@ -26,6 +26,7 @@ const FACTORY = {
   dock: false,
   screensaverZoom: false,
   hideSidebars: false,
+  sheets: 'standard',
 } as const;
 
 describe('what this device is', () => {
@@ -158,6 +159,22 @@ describe('how hard this device works (Lite, #165)', () => {
     // a word that is no switch reads as off
     expect(parseDevice({ hideSidebars: 'yes' }).hideSidebars).toBe(false);
     expect(writeDevice({ hideSidebars: false }).hideSidebars).toBe(false);
+  });
+
+  it('opens a phone’s sheets across the screen as its own choice (#304), at their own width where a 1.27 device stored none', () => {
+    localStorage.setItem(DEVICE_KEY, '{"version":1,"wall":false,"zoom":90,"hideSidebars":true}');
+    expect(readDevice()).toEqual({ ...FACTORY, zoom: 90, hideSidebars: true });
+    expect(writeDevice({ sheets: 'full' })).toEqual({
+      ...FACTORY,
+      zoom: 90,
+      hideSidebars: true,
+      sheets: 'full',
+    });
+    expect(readDevice().sheets).toBe('full');
+    // a word that is no width reads as the sheet's own
+    expect(parseDevice({ sheets: 'wide' }).sheets).toBe('standard');
+    expect(parseDevice({ sheets: true }).sheets).toBe('standard');
+    expect(writeDevice({ sheets: 'standard' }).sheets).toBe('standard');
   });
 
   it('draws Lite where the device chose it, never where it chose Full, and for Auto where the system asks for less motion or memory is short', () => {

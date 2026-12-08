@@ -2996,11 +2996,12 @@ describe('the settings panel', () => {
     )!;
     expect([...device.querySelectorAll('.pn-label')].map((p) => p.textContent?.trim())).toEqual([
       'Size',
+      'Sheets',
       'Performance',
     ]);
     const modes = () =>
       [...device.querySelectorAll<HTMLElement>('.fv-chip')]
-        .filter((c) => !/%/.test(c.textContent ?? ''))
+        .filter((c) => !/%|Standard|Full width/.test(c.textContent ?? ''))
         .map((c) => `${c.textContent?.trim()}${c.classList.contains('is-active') ? '*' : ''}`);
     expect(modes()).toEqual(['Auto*', 'Full', 'Lite']);
     expect(device.querySelector('.pn-hint:last-child')?.textContent?.trim()).toBe(
@@ -3020,6 +3021,36 @@ describe('the settings panel', () => {
       performance: 'lite',
     });
     expect(worn).toEqual(['lite']);
+    panel.remove();
+    localStorage.removeItem('fluvy:device');
+  });
+
+  it('opens a phone’s sheets across the screen as this device’s own choice, from Preferences: Standard from the factory, saved to the device alone (#304)', async () => {
+    localStorage.removeItem('fluvy:device');
+    const { panel, root, chip, button, written, settle } = await mount(false); // everyone's, not an administrator's
+    panel.tab = 'preferences';
+    await settle();
+    const device = [...root.querySelectorAll('.pn-card')].find(
+      (card) => card.querySelector('.fv-card__title')?.textContent?.trim() === 'This device',
+    )!;
+    const widths = () =>
+      [...device.querySelectorAll<HTMLElement>('.fv-chip')]
+        .filter((c) => /^(Standard|Full width)$/.test(c.textContent?.trim() ?? ''))
+        .map((c) => `${c.textContent?.trim()}${c.classList.contains('is-active') ? '*' : ''}`);
+    expect(widths()).toEqual(['Standard*', 'Full width']);
+    expect(
+      [...device.querySelectorAll('.pn-hint')].map((hint) => hint.textContent?.trim()),
+    ).toContain('Full width: on a phone, across the whole screen');
+    chip('Full width')!.click();
+    await settle();
+    expect(widths()).toEqual(['Standard', 'Full width*']);
+    expect(root.querySelector('.pn-bar__text')?.textContent?.trim()).toBe('Sheets · Full width');
+    button('Save')!.click();
+    await barGone(root);
+    await settle();
+    // nothing of it goes to Home Assistant: the device keeps it, and every sheet reads it as it opens
+    expect(written).toEqual([]);
+    expect(readDevice().sheets).toBe('full');
     panel.remove();
     localStorage.removeItem('fluvy:device');
   });

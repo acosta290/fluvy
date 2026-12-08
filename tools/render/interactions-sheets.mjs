@@ -9,7 +9,9 @@
  * bar's 44 of scrim above it, never less, and its body scrolls under a real finger (the browser's own touches,
  * `Input.dispatchTouchEvent`) to its foot; the foot keeps the system bar's 34 under its last control, in the screen's
  * pixels whatever the size; the details sheet reads at its card's size (and, on a tablet, is a dialog only where the
- * screen holds 600 of it); Escape closes it, and so does a tap on the scrim above it. Exit code 1 on any failure.
+ * screen holds 600 of it); Escape closes it, and so does a tap on the scrim above it. And each on a 430 phone (#304):
+ * at its own 392 in the middle, and from one side of the screen to the other where the device asks for full width.
+ * Exit code 1 on any failure.
  *   PLAYGROUND=http://127.0.0.1:5183/ node interactions-sheets.mjs            (ENGINE=webkit: the finger is a tap,
  *                                                                              the scroll the page's own)
  */
@@ -279,6 +281,46 @@ for (const spec of SHEETS)
     }
     await page.close();
   }
+
+/* ---------- every sheet on a 430 phone: its own 392, or the whole screen where the device asks (#304) ---------- */
+{
+  const WIDE_PHONE = { width: 430, height: 932 };
+  for (const spec of SHEETS) {
+    const page = await suite.page(`dashboard=${spec.sheet}&lang=en${spec.extra ?? ''}`, {
+      viewport: WIDE_PHONE,
+      touch: true,
+      reducedMotion: 'reduce',
+      wait: 1200,
+    });
+    const widths = [];
+    for (const sheets of ['standard', 'full']) {
+      // read as the sheet opens: nothing on the page draws again for it
+      await page.evaluate(
+        (value) =>
+          localStorage.setItem('fluvy:device', JSON.stringify({ version: 1, sheets: value })),
+        sheets,
+      );
+      await spec.open(page);
+      await settle(page, 700);
+      widths.push((await measure(page))?.sheet ?? null);
+      await page.keyboard.press('Escape');
+      await settle(page, 500);
+    }
+    const [standard, full] = widths;
+    check(
+      `${spec.name} on a 430 phone: 392 in the middle, and the whole screen where the device asks for full width`,
+      standard !== null &&
+        full !== null &&
+        near(standard.right - standard.left, 392) &&
+        near(standard.left, (WIDE_PHONE.width - 392) / 2) &&
+        near(full.left, 0) &&
+        near(full.right, WIDE_PHONE.width) &&
+        near(full.bottom, WIDE_PHONE.height),
+      JSON.stringify({ standard, full }),
+    );
+    await page.close();
+  }
+}
 
 /* ---------- the details sheet on a tablet: a dialog where the screen holds 600 × 600 of its card's size ---------- */
 for (const [size, wide] of [

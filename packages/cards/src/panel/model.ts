@@ -710,6 +710,7 @@ export function changeLines(ctx: PanelContext): string[] {
     lines.push(`${t('pref.size')} · ${t('wall.percent', { count: device.zoom })}`);
   if (device.performance)
     lines.push(`${t('pref.performance')} · ${t(`pref.performance_${device.performance}`)}`);
+  if (device.sheets) lines.push(`${t('pref.sheets')} · ${t(`pref.sheets_${device.sheets}`)}`);
   if (device.dock !== undefined) lines.push(`${t('pref.dock')} · ${onOff(device.dock)}`);
   if (device.screensaverZoom !== undefined)
     lines.push(`${t('tab.wall')} · ${t('wall.saver_size')} · ${onOff(device.screensaverZoom)}`);

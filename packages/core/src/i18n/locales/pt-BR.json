@@ -1762,6 +1762,10 @@
     "cards.dialogs_sub": "Caixas de diálogo do Home Assistant e detalhes do Fluvy, nunca abaixo de {opacity}",
     "cards.stretch": "Da altura da sua linha",
     "cards.stretch_sub": "Cartões lado a lado em uma seção",
+    "pref.sheets": "Detalhes",
+    "pref.sheets_standard": "Padrão",
+    "pref.sheets_full": "Largura total",
+    "pref.sheets_sub": "Largura total: em um celular, de ponta a ponta da tela",
     "cards.rest_icon": "Ícones em repouso"
   },
   "customise": {

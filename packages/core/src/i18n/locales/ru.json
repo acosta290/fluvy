@@ -3288,6 +3288,10 @@
     "cards.dialogs_sub": "Диалоги Home Assistant и подробности Fluvy, не ниже {opacity}",
     "cards.stretch": "По высоте ряда",
     "cards.stretch_sub": "Карточки рядом в разделе",
+    "pref.sheets": "Подробности",
+    "pref.sheets_standard": "Стандартные",
+    "pref.sheets_full": "Во всю ширину",
+    "pref.sheets_sub": "Во всю ширину: на телефоне от края до края экрана",
     "cards.rest_icon": "Значки в покое"
   },
   "customise": {

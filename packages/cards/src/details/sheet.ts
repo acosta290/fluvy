@@ -37,7 +37,7 @@ import { FontsSettled } from '../shared/fonts.js';
 import { LaidWidth } from '../shared/laid.js';
 import { rowEndStyles } from '../shared/row-end.js';
 import type { Ticks } from '../shared/scale.js';
-import { sheetDialog, sheetInsets } from '../shared/sheet-insets.js';
+import { openSheet, sheetDialog, sheetInsets } from '../shared/sheet-insets.js';
 import type { Reading } from '../shared/value-row.js';
 import { buttonsRow, sheetButtons, type SheetKey } from './buttons.js';
 import { DayStrip, type DaySpec } from './history.js';
@@ -432,7 +432,7 @@ export abstract class DetailsSheet extends Card<DetailsConfig> {
     super.updated(changed);
     this.mark();
     const dialog = this.renderRoot.querySelector('dialog');
-    if (dialog && !dialog.open && this.open_ && !this.leaving_) dialog.showModal();
+    if (dialog && !dialog.open && this.open_ && !this.leaving_) openSheet(this, dialog);
     if (changed.has('open_') && this.open_ && !this.docked)
       requestAnimationFrame(() => this.renderRoot.querySelector<HTMLElement>('.dt-close')?.focus());
   }

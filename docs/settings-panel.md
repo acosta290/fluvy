@@ -10,7 +10,7 @@ everyone else reads it, and changes their own (a palette of their own, their pre
 | **Scope** | dashboards only or everywhere; which dashboards when "only"; the frame, our icons in the sidebar and in Settings (a switch each — see [Our icons](#our-icons)), the Activity page (and who did each entry in it, see [Activity](pages.md#activity)), the History page, our chart in the details dialog (see [the details dialog](pages.md#the-details-dialog)) | the house |
 | **Dashboards** | the automatic dashboards: create any with one tap, open it, **Customise** it (its views and cards hidden, moved and tuned, its tabs named in your words and icons, its lists thinned out and added to, cards and views of your own: see [Customise](automatic-dashboard.md#customise)), its **Sidebar** (none, *Clock and pages* or your own, beside its views on every one: see [A dashboard's sidebar](sidebar.md#in-the-settings-panel); the dashboards of your own take one too, from *Other dashboards*), its options (its background among them: the house's, or its own), its sidebar entry, recreate it | the house |
 | **Wall** | what this device is (a wall panel or not, said for this browser, its size and, where the size is not 100 %, whether its screensaver follows it, and its address to open on the tablet), which dashboards are walls, the screensaver (with a preview of it), the way out (a × in the corner, or a long press), the way back from a subview (a button with its name, Home Assistant's header, or none), day and night, the background (plain, the wall mesh, or the dashboard's own: the house's page background or the wall dashboard's); the preview shows the wall as it would be now, in its night when it is night — see [wall mode](wall.md) | the house; *this device* is the tablet's own |
-| **Preferences** | language of the cards (a dropdown: *Automatic* follows Home Assistant, American English in a house in the United States, or one of Fluvy's, English (United Kingdom) and English (United States) first), motion, hold to slide (see [Sliders](#sliders)), haptics, a link to improving a translation; *This device · Size*: how large this screen reads its dashboards (90 to 150 %, the view alone — see [wall mode](wall.md)); *This device · Performance*: Auto, Full or Lite (see [Lite](#lite)); *This device · Sidebar beside the page* (see [below](#sidebar-beside-the-page)); *This device · Hide dashboard sidebars*: no dashboard draws [its own sidebar](sidebar.md) on this screen; *Fluvy*: the version, the shell's health, export and import of the settings, the house's reset | each person; *this device* is the screen's own; import and reset are an administrator's |
+| **Preferences** | language of the cards (a dropdown: *Automatic* follows Home Assistant, American English in a house in the United States, or one of Fluvy's, English (United Kingdom) and English (United States) first), motion, hold to slide (see [Sliders](#sliders)), haptics, a link to improving a translation; *This device · Size*: how large this screen reads its dashboards (90 to 150 %, the view alone — see [wall mode](wall.md)); *This device · Sheets*: Standard or Full width (see [Sheets on a phone](#sheets-on-a-phone)); *This device · Performance*: Auto, Full or Lite (see [Lite](#lite)); *This device · Sidebar beside the page* (see [below](#sidebar-beside-the-page)); *This device · Hide dashboard sidebars*: no dashboard draws [its own sidebar](sidebar.md) on this screen; *Fluvy*: the version, the shell's health, export and import of the settings, the house's reset | each person; *this device* is the screen's own; import and reset are an administrator's |
 
 ## House and person
 
@@ -18,7 +18,7 @@ The **house settings** are what an administrator sets: everyone sees them. The *
 on every device they sign in on: a palette, a shape and tabs of their own, or the house's; language; motion; hold to
 slide; haptics. The look a person sees is the house's, with their own choices on top. A **device setting** belongs to
 one browser alone — whether it is a wall panel, the size it reads at (and whether its screensaver follows it), how
-hard it works (Lite) and how its sidebar opens — and never follows a person.
+wide its sheets open, how hard it works (Lite) and how its sidebar opens — and never follows a person.
 
 ## Background
 
@@ -184,6 +184,15 @@ of chips, a YAML field) reads in one size and the secondary ink, a form's switch
 search boxes of tables and pickers keep their own white box. On a phone, the card editor's footer puts *Show code
 editor* on a line of its own and *Cancel* and *Save* in two equal halves under it, where the three were cut at the
 dialog's edge.
+
+## Sheets on a phone
+
+*Preferences › This device › Sheets* (1.28, #304): **Standard** (the factory's) or **Full width**, remembered by the
+screen alone. A sheet of Fluvy's (a light's details, the alerts', the keypad, the robot's drive and the rest) opens at
+the foot of a phone 392 wide at most, and reads at the size of the card that opened it: on a large phone, or one read
+zoomed out (the companion app at 85 %), it leaves the page showing on its sides. Full width opens it across the whole
+screen of a phone held upright (under 600 wide), its top corners round and its foot clear of the system's bar as
+ever; a tablet's or a desktop's dialog in the middle of the screen keeps its size.
 
 ## Lite
 
@@ -379,7 +388,7 @@ the wall, the Charts tab (the style, the gauge, every detail, motion, the time s
 own series colours, and which of Home Assistant's pages and its details dialog's history are Fluvy's. The panel's
 *Preferences › Fluvy › Export* writes the same to a file — the house, the person and the options of every automatic
 dashboard — and *Import* (an administrator's) reads it back on another house; a file from an earlier version brings
-what it holds and leaves the rest at its defaults. What a screen keeps for itself (*This device · Size*,
+what it holds and leaves the rest at its defaults. What a screen keeps for itself (*This device · Size*, *Sheets*,
 *Performance*, *Sidebar beside the page* and *Hide dashboard sidebars*, a device's wall and its *Screensaver too*)
 stays in that browser and travels with neither. A card's own choices (its `chart`, its colours) are part of the
 dashboard's configuration, which Home Assistant's backups keep as well; so is what *Customise* changed on an automatic

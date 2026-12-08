@@ -10,7 +10,7 @@ import {
   type TemplateResult,
 } from 'lit';
 import { HeadFit } from '../energy/head.js';
-import { sheetDialog, sheetInsets } from '../shared/sheet-insets.js';
+import { openSheet, sheetDialog, sheetInsets } from '../shared/sheet-insets.js';
 
 const k = strings('keypad');
 
@@ -273,7 +273,7 @@ export class FluvyKeypad extends LitElement {
 
   protected override updated(changed: PropertyValues): void {
     const dialog = this.renderRoot.querySelector('dialog');
-    if (dialog && !dialog.open && this.request_ && !this.leaving_) dialog.showModal();
+    if (dialog && !dialog.open && this.request_ && !this.leaving_) openSheet(this, dialog);
     if (changed.has('request_') || changed.has('hass')) this.fitPair();
     // the head's room is watched while the sheet is drawn (a new sheet each time it opens): its size, measured as it is
     // laid out and again when it changes, draws the line again before anything is painted

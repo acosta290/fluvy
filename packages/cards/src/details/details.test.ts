@@ -3,6 +3,7 @@ import {
   runAction,
   setDetailsSheets,
   setLightDefaults,
+  writeDevice,
   type HassEntity,
   type HomeAssistant,
   type SheetButtonConfig,
@@ -555,6 +556,8 @@ describe('a light’s sheet', () => {
     const sheet = await docked('fluvy-details-light', FLOOR, hass);
     const swatches = [...root(sheet).querySelectorAll<HTMLButtonElement>('button.lc-swatch')];
     expect(swatches).toHaveLength(6);
+    // the six hold one line: laid across it, never grouped at its start (#304)
+    expect(root(sheet).querySelector('.lc-swatches')?.classList).toContain('lc-swatches--across');
     swatches[2]!.click();
     expect(calls(hass)).toEqual([['light.turn_on', { rgb_color: [244, 67, 54] }, 'light.floor']]);
     swatches[0]!.click();
@@ -1463,6 +1466,20 @@ describe('the sheet as a dialog', () => {
     expect(dialog.getAttribute('aria-labelledby')).toBe('dt-title');
     expect(text(sheet, '#dt-title')).toBe('Floor lamp');
     expect(root(sheet).activeElement?.classList.contains('dt-close')).toBe(true);
+  });
+
+  it('opens across a phone’s screen where this device asks for it (#304), at its own width where it does not', async () => {
+    try {
+      writeDevice({ sheets: 'full' });
+      const full = await opened(FLOOR);
+      expect(full.sheet.hasAttribute('full-width')).toBe(true);
+      document.body.replaceChildren();
+      writeDevice({ sheets: 'standard' });
+      const standard = await opened(FLOOR);
+      expect(standard.sheet.hasAttribute('full-width')).toBe(false);
+    } finally {
+      writeDevice({ sheets: 'standard' });
+    }
   });
 
   it('reads at the size of the card that opened it, a dialog only where the screen holds 600 of that size', async () => {

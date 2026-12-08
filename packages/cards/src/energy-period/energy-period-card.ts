@@ -56,7 +56,7 @@ import {
 } from '../shared/form.js';
 import { LaidWidth } from '../shared/laid.js';
 import type { EditorChoices, EditorDefaults } from '../shared/rows-editor.js';
-import { sheetDialog, sheetInsets } from '../shared/sheet-insets.js';
+import { openSheet, sheetDialog, sheetInsets } from '../shared/sheet-insets.js';
 import {
   chosenDays,
   GRAIN_PRESET,
@@ -721,7 +721,7 @@ export class FluvyEnergyPeriodCard extends Card<EnergyPeriodCardConfig> {
     if (this.variant === 'stacked') this.settleGrains(grainOf(this.hass, this.span()));
     const dialog = this.renderRoot.querySelector('dialog');
     if (dialog && !dialog.open && this.sheetOpen_ && !this.leaving_) {
-      dialog.showModal();
+      openSheet(this, dialog);
       this.renderRoot.querySelector<HTMLElement>('.ep-sheet .is-active')?.focus();
     }
   }

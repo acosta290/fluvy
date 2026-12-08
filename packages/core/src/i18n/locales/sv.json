@@ -3296,6 +3296,10 @@
     "cards.dialogs_sub": "Home Assistants dialoger och Fluvys ark, aldrig under {opacity}",
     "cards.stretch": "Lika höga som raden",
     "cards.stretch_sub": "Kort sida vid sida i en sektion",
+    "pref.sheets": "Ark",
+    "pref.sheets_standard": "Standard",
+    "pref.sheets_full": "Full bredd",
+    "pref.sheets_sub": "Full bredd: på en telefon, över hela skärmen",
     "cards.rest_icon": "Ikoner i vila"
   },
   "remote": {

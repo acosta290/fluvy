@@ -38,7 +38,7 @@ import { FontsSettled } from '../../shared/fonts.js';
 import { LaidWidth } from '../../shared/laid.js';
 import { fitPair } from '../../shared/pair.js';
 import { optionCell, optionColumnsFor, optionsHold } from '../../shared/options.js';
-import { sheetDialog, sheetInsets } from '../../shared/sheet-insets.js';
+import { openSheet, sheetDialog, sheetInsets } from '../../shared/sheet-insets.js';
 import { daysShort, daysText, lastText, spanText, suggestAlias } from '../format.js';
 import {
   checkSchedule,
@@ -596,7 +596,7 @@ export class FluvyScheduleSheet extends LitElement {
 
   protected override updated(changed: PropertyValues): void {
     const dialog = this.renderRoot.querySelector('dialog');
-    if (dialog && !dialog.open && this.request_ && !this.leaving_) dialog.showModal();
+    if (dialog && !dialog.open && this.request_ && !this.leaving_) openSheet(this, dialog);
     if (changed.has('request_') && this.request_) requestAnimationFrame(() => this.focusFirst());
     // the pair shares one width (`pairWidth`): the design's 172, the row's equal share, else stacked
     fitPair(this.renderRoot.querySelector<HTMLElement>('.dv-actions'));

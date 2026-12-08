@@ -3121,6 +3121,10 @@
     "cards.dialogs_sub": "Home AssistantのダイアログとFluvyのシート（不透明度は{opacity}以上）",
     "cards.stretch": "行と同じ高さ",
     "cards.stretch_sub": "セクション内で横に並んだカード",
+    "pref.sheets": "シート",
+    "pref.sheets_standard": "標準",
+    "pref.sheets_full": "全幅",
+    "pref.sheets_sub": "全幅：スマートフォンでは画面の端から端まで",
     "cards.rest_icon": "非アクティブ時のアイコン"
   },
   "customise": {

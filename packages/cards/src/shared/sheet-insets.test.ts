@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
+import { writeDevice } from '@fluvy/core';
 import type { CSSResult, CSSResultGroup } from 'lit';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { FluvyKeypad } from '../alarm/keypad.js';
 import { FluvyAlertsSheet } from '../alerts/sheet/alerts-sheet.js';
 import { FluvyScheduleSheet } from '../automations/sheet/schedule-sheet.js';
@@ -10,8 +11,9 @@ import { FluvyEnergyPeriodCard } from '../energy-period/energy-period-card.js';
 import { FluvyItemsSheet } from '../items/sheet/items-sheet.js';
 import { FluvyLightsColourSheet } from '../lights/sheet/lights-colour-sheet.js';
 import { customiseStyles } from '../panel/customise/styles.js';
+import { FluvyHeatingSheet } from '../schedule/sheet/heating-sheet.js';
 import { FluvyDriveSheet } from '../vacuum/drive/drive-sheet.js';
-import { sheetDialog, sheetInsets } from './sheet-insets.js';
+import { FULL_WIDTH, openSheet, sheetDialog, sheetInsets } from './sheet-insets.js';
 
 /*
  * Where a modal sheet stands on a phone (#190): one rule that every sheet of ours shares — its foot over the system's
@@ -26,6 +28,7 @@ const SHEETS: ReadonlyArray<readonly [string, { readonly styles?: CSSResultGroup
   ['the cameras’ sheet', FluvyCamerasSheet],
   ['an item’s sheet', FluvyItemsSheet],
   ['a schedule’s sheet', FluvyScheduleSheet],
+  ['a day’s heating', FluvyHeatingSheet],
   ['the room lights’ colours', FluvyLightsColourSheet],
   ['the robot’s drive', FluvyDriveSheet],
   ['the keypad', FluvyKeypad],
@@ -78,6 +81,30 @@ describe('where a modal sheet stands on a phone', () => {
     const frame = line(sheetDialog.cssText);
     expect(frame).toMatch(/^ ?dialog \{[^}]*touch-action: none;[^}]*overscroll-behavior: contain;/);
     expect(frame).toMatch(/dialog \.fv-sheet \{[^}]*touch-action: pan-y;/);
+  });
+
+  it('spans a phone’s screen where the device asks for it (#304): its sides flush, a wide screen’s dialog at its size', () => {
+    const frame = line(sheetDialog.cssText);
+    expect(frame).toMatch(/dialog \.fv-sheet \{ max-width: 392px;/);
+    expect(frame).toContain(
+      `@media (max-width: 599px) { :host([${FULL_WIDTH}]:not([wide])) dialog .fv-sheet { max-width: none; } }`,
+    );
+  });
+
+  it('says how wide this device opens a phone’s sheets as each one opens, read again every time', () => {
+    const host = document.createElement('div');
+    const dialog = { showModal: vi.fn() } as unknown as HTMLDialogElement;
+    try {
+      writeDevice({ sheets: 'full' });
+      openSheet(host, dialog);
+      expect(host.hasAttribute(FULL_WIDTH)).toBe(true);
+      writeDevice({ sheets: 'standard' });
+      openSheet(host, dialog);
+      expect(host.hasAttribute(FULL_WIDTH)).toBe(false);
+      expect(dialog.showModal).toHaveBeenCalledTimes(2);
+    } finally {
+      writeDevice({ sheets: 'standard' });
+    }
   });
 
   it('is its colour whole, as before, unless the house makes the dialogs see-through, and then readable (#289)', () => {

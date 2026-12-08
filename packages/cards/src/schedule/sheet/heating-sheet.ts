@@ -42,7 +42,7 @@ import { TextRuler } from '../../shared/fit.js';
 import { FontsSettled } from '../../shared/fonts.js';
 import { LaidWidth } from '../../shared/laid.js';
 import { fitPair } from '../../shared/pair.js';
-import { sheetDialog, sheetInsets } from '../../shared/sheet-insets.js';
+import { openSheet, sheetDialog, sheetInsets } from '../../shared/sheet-insets.js';
 import { presetName, type Preset } from '../automation.js';
 import { dayWord, hours, lineStyles, spanOf, swatch, track } from '../lines.js';
 import { DAY_END, STEP, type Block, type DayProblem, type Week } from '../plan.js';
@@ -455,7 +455,7 @@ export class FluvyHeatingSheet extends LitElement {
 
   protected override updated(changed: PropertyValues): void {
     const dialog = this.renderRoot.querySelector('dialog');
-    if (dialog && !dialog.open && this.request_ && !this.leaving_) dialog.showModal();
+    if (dialog && !dialog.open && this.request_ && !this.leaving_) openSheet(this, dialog);
     if (changed.has('request_') && this.request_ && !this.docked)
       requestAnimationFrame(() =>
         this.renderRoot.querySelector<HTMLElement>('.hs-days .is-active')?.focus(),

@@ -32,7 +32,7 @@ import { chipRow } from '../../shared/chips.js';
 import { fitLine, TextRuler } from '../../shared/fit.js';
 import { FontsSettled } from '../../shared/fonts.js';
 import { LaidWidth } from '../../shared/laid.js';
-import { sheetDialog, sheetInsets } from '../../shared/sheet-insets.js';
+import { openSheet, sheetDialog, sheetInsets } from '../../shared/sheet-insets.js';
 import { bindAction, namesRow, offered } from '../actions.js';
 import type { AlertResult, AlertsState } from '../engine.js';
 import {
@@ -482,7 +482,7 @@ export class FluvyAlertsSheet extends LitElement {
 
   protected override updated(changed: PropertyValues): void {
     const dialog = this.renderRoot.querySelector('dialog');
-    if (dialog && !dialog.open && this.key_ !== null && !this.leaving_) dialog.showModal();
+    if (dialog && !dialog.open && this.key_ !== null && !this.leaving_) openSheet(this, dialog);
     if (changed.has('key_') && this.key_ !== null && !this.docked)
       requestAnimationFrame(() =>
         this.renderRoot.querySelector<HTMLElement>('.fv-sheet__head button')?.focus(),

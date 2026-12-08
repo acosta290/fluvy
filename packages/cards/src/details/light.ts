@@ -215,6 +215,7 @@ export class FluvyDetailsLight extends DetailsSheet {
       width: this.room,
       on,
       colors: undefined,
+      across: true,
       minK,
       maxK,
       format: (value) => this.percent(value),

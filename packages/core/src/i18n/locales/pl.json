@@ -2893,6 +2893,10 @@
     "cards.dialogs_sub": "Okna Home Assistant i szczegóły Fluvy, nigdy poniżej {opacity}",
     "cards.stretch": "Tak wysokie jak rząd",
     "cards.stretch_sub": "Karty obok siebie w sekcji",
+    "pref.sheets": "Szczegóły",
+    "pref.sheets_standard": "Standardowe",
+    "pref.sheets_full": "Na całą szerokość",
+    "pref.sheets_sub": "Na całą szerokość: na telefonie od krawędzi do krawędzi ekranu",
     "cards.rest_icon": "Ikony w spoczynku"
   },
   "customise": {

@@ -839,4 +839,84 @@ const knobOf = (page) => page.locator('body > fluvy-details-light fluvy-dial [da
   await page.close();
 }
 
+/* ---------- a phone's sheets across the whole screen, where the device asks for it (#304) ---------- */
+{
+  // an iPhone 17 Pro Max read at 85 %: its screen 517 wide, the sheet's own 392 leaving the scrim on its sides
+  const BIG = { width: 517, height: 1040 };
+  const page = await open(BIG);
+  const device = (sheets) =>
+    page.evaluate((value) => {
+      localStorage.setItem('fluvy:device', JSON.stringify({ version: 1, sheets: value }));
+    }, sheets);
+  const swatchesOf = () =>
+    page.evaluate(() => {
+      const row = document
+        .querySelector('body > fluvy-details-light')
+        ?.shadowRoot?.querySelector('.lc-swatches');
+      const box = row?.getBoundingClientRect();
+      const rounds = [...(row?.children ?? [])].map((round) => round.getBoundingClientRect());
+      return box && rounds.length
+        ? {
+            left: rounds[0].left - box.left,
+            right: box.right - rounds.at(-1).right,
+            count: rounds.length,
+          }
+        : null;
+    });
+  await tap(page, 'Floor lamp');
+  const standard = await sheetOf(page);
+  check(
+    'a 517 phone: the sheet at its own 392 in the middle, as before',
+    standard !== null &&
+      !standard.wide &&
+      Math.abs(standard.box.right - standard.box.left - 392) < 1 &&
+      Math.abs((standard.box.left + standard.box.right) / 2 - BIG.width / 2) < 1,
+    JSON.stringify(standard),
+  );
+  await page.keyboard.press('Escape');
+  await settle(page, 350);
+  await device('full');
+  await tap(page, 'Floor lamp');
+  const full = await sheetOf(page);
+  check(
+    'a 517 phone that asks for full width: the sheet from one side of the screen to the other, its top corners round',
+    full !== null &&
+      full.box.left === 0 &&
+      Math.abs(full.box.right - BIG.width) < 1 &&
+      Math.abs(full.box.bottom - BIG.height) < 1 &&
+      full.radius[0] !== '0px' &&
+      full.radius[1] === '0px' &&
+      !full.scrolls,
+    JSON.stringify(full),
+  );
+  // the quick colours hold one line across it: laid across, the same air at either end, never grouped at its start
+  const across = await swatchesOf();
+  check(
+    'its quick colours lie across their line, as much air at either end',
+    across !== null &&
+      across.count === 6 &&
+      Math.abs(across.left - across.right) < 1 &&
+      across.left > 8,
+    JSON.stringify(across),
+  );
+  await page.keyboard.press('Escape');
+  await settle(page, 350);
+  await page.close();
+
+  // a wide screen keeps its dialog at its size, whatever the device asks of a phone
+  const desk = await open(DESKTOP);
+  await desk.evaluate(() =>
+    localStorage.setItem('fluvy:device', JSON.stringify({ version: 1, sheets: 'full' })),
+  );
+  await tap(desk, 'Floor lamp');
+  const dialog = await sheetOf(desk);
+  check(
+    'a wide screen that asks for full width: the dialog in the middle, 392 wide as ever',
+    dialog?.wide === true && Math.abs(dialog.box.right - dialog.box.left - 392) < 1,
+    JSON.stringify(dialog),
+  );
+  await desk.evaluate(() => localStorage.removeItem('fluvy:device'));
+  await desk.close();
+}
+
 await suite.finish();

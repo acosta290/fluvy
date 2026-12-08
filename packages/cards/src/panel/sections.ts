@@ -11,6 +11,7 @@ import {
   clock12,
   dayPeriods,
   DEVICE_PERFORMANCES,
+  type DeviceSheets,
   DEVICE_ZOOMS,
   DIALOG_FLOOR,
   FIELD_STYLES,
@@ -2773,8 +2774,31 @@ export function preferences(ctx: PanelContext): TemplateResult {
       </div>
       ${deviceSize(ctx)}
       <p class="pn-hint pn-hint--after">${ctx.t('pref.size_sub')}</p>
-      ${devicePerformance(ctx)}
+      ${deviceSheets(ctx)} ${devicePerformance(ctx)}
     </section>`;
+}
+
+/** How wide a phone's sheets may open, in the order the choice lists them. */
+const DEVICE_SHEETS: readonly DeviceSheets[] = ['standard', 'full'];
+
+/**
+ * How wide this device opens a phone's sheets (#304): Standard · Full width, its own memory, saved from the apply bar
+ * like its size; read by every sheet as it opens (`openSheet`). A wide screen's dialog keeps its size either way.
+ */
+function deviceSheets(ctx: PanelContext): TemplateResult {
+  const sheets = ctx.deviceEdit.sheets ?? ctx.device.sheets;
+  return html`<p class="fv-label pn-label">${ctx.t('pref.sheets')}</p>
+    ${choice(
+      ctx,
+      DEVICE_SHEETS.map((key) => ({
+        key,
+        label: ctx.t(`pref.sheets_${key}`),
+        active: key === sheets,
+      })),
+      (key) => ctx.editDevice({ sheets: key as DeviceSheets }),
+      2,
+    )}
+    <p class="pn-hint pn-hint--after">${ctx.t('pref.sheets_sub')}</p>`;
 }
 
 /**

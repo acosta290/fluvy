@@ -292,6 +292,11 @@ export interface ColourOptions {
   /** The quick colours alone, one row of as many as the column holds (a colour bulb's compact layout by width). */
   readonly row?: boolean;
   /**
+   * The quick colours across their line where they hold one (a sheet's, #304): each in the middle of its share of it,
+   * as a line of rounds on its own is laid (`roundsAcross`), never grouped at its start.
+   */
+  readonly across?: boolean;
+  /**
    * One of the two alone, where a card draws them as parts of its own (#284): the slot (`slot`), or the quick colours
    * (`swatches`); both, the slot over them, where it names neither.
    */
@@ -402,8 +407,12 @@ export function colourControls(o: ColourOptions): TemplateResult {
         : o.temperature();
   // a list of none (`colors: []`) draws no row at all, not an empty one with its 16 above
   if (!swatches.length || o.only === 'slot') return html`${slot}`;
+  const across = o.across && swatches.length <= fit;
   return html`${slot}
-    <div class="lc-swatches">
+    <div
+      class="lc-swatches ${across ? 'lc-swatches--across' : ''}"
+      data-align=${across ? 'center' : nothing}
+    >
       ${swatches.map((swatch, i) => {
         const current = i === active;
         if (swatch.kind === 'picker') {
@@ -448,9 +457,10 @@ export function colourControls(o: ColourOptions): TemplateResult {
 
 /**
  * The quick colours' row: 16 above, 44 rounds 8 apart from the left, wrapping by count (six fill a phone's column:
- * three make one short row, twelve two full ones; a wider column holds more a row). The list has no cap and no
- * minimum. A round is its colour, its edge that colour a shade deeper (a grey ring stair-stepped round a saturated
- * round; a pale one still stands off the card by it), the check in black or white by luminance.
+ * three make one short row, twelve two full ones; a wider column holds more a row); a sheet's that holds one line
+ * lays it across (`across`). The list has no cap and no minimum. A round is its colour, its edge that colour a shade
+ * deeper (a grey ring stair-stepped round a saturated round; a pale one still stands off the card by it), the check in
+ * black or white by luminance.
  */
 export const styles = css`
   .lc-swatches {
@@ -458,6 +468,10 @@ export const styles = css`
     flex-wrap: wrap;
     gap: 8px;
     margin-top: 16px;
+  }
+  .lc-swatches--across {
+    justify-content: space-around;
+    gap: 0;
   }
   /* on a lit card a round's edge is the surface's own ink over it, whatever the round's colour: a round as pale as
      the fill, or of the fill's own colour, still stands off it */

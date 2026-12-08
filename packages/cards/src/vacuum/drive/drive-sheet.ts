@@ -8,7 +8,7 @@ import {
   type PropertyValues,
   type TemplateResult,
 } from 'lit';
-import { sheetDialog, sheetInsets } from '../../shared/sheet-insets.js';
+import { openSheet, sheetDialog, sheetInsets } from '../../shared/sheet-insets.js';
 import type { DriveProfile } from '../drive.js';
 import { DRIVE_END, type DriveEndDetail } from './drive-pad.js';
 
@@ -129,7 +129,7 @@ export class FluvyDriveSheet extends LitElement {
   protected override updated(): void {
     const dialog = this.renderRoot.querySelector('dialog');
     if (!dialog || dialog.open || this.over) return;
-    dialog.showModal();
+    openSheet(this, dialog);
     this.openedAt = performance.now();
   }
 

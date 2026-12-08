@@ -22,6 +22,12 @@ export type DeviceZoom = (typeof DEVICE_ZOOMS)[number];
 export const DEVICE_PERFORMANCES = ['auto', 'full', 'lite'] as const;
 export type DevicePerformance = (typeof DEVICE_PERFORMANCES)[number];
 
+/**
+ * How wide a phone's sheets open (1.28, #304): Standard, the sheet's own 392 in the middle; or Full width, across the
+ * whole screen, as a phone read zoomed out wants them. A wide screen's dialog keeps its size either way.
+ */
+export type DeviceSheets = 'standard' | 'full';
+
 export interface DeviceSettings {
   readonly version: typeof DEVICE_VERSION;
   /** This browser is a wall panel. */
@@ -45,6 +51,7 @@ export interface DeviceSettings {
    * keeps the whole screen for the views whatever the dashboard asks for.
    */
   readonly hideSidebars: boolean;
+  readonly sheets: DeviceSheets;
 }
 
 /** What a device may change about itself (the version is never written). */
@@ -58,6 +65,7 @@ export const DEVICE_DEFAULTS: DeviceSettings = {
   dock: false,
   screensaverZoom: false,
   hideSidebars: false,
+  sheets: 'standard',
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -80,6 +88,7 @@ export function parseDevice(raw: unknown): DeviceSettings {
     dock: value['dock'] === true,
     screensaverZoom: value['screensaverZoom'] === true,
     hideSidebars: value['hideSidebars'] === true,
+    sheets: value['sheets'] === 'full' ? 'full' : 'standard',
   };
 }
 

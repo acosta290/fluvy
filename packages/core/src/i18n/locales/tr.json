@@ -1762,6 +1762,10 @@
     "cards.dialogs_sub": "Home Assistant’ın pencereleri ve Fluvy ayrıntıları, en az {opacity}",
     "cards.stretch": "Satırları kadar yüksek",
     "cards.stretch_sub": "Bir bölümde yan yana kartlar",
+    "pref.sheets": "Ayrıntılar",
+    "pref.sheets_standard": "Standart",
+    "pref.sheets_full": "Tam genişlik",
+    "pref.sheets_sub": "Tam genişlik: telefonda ekranın bir ucundan diğerine",
     "cards.rest_icon": "Etkin değilken simgeler"
   },
   "customise": {

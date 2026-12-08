@@ -1762,6 +1762,10 @@
     "cards.dialogs_sub": "Le finestre di Home Assistant e i dettagli di Fluvy, mai sotto il {opacity}",
     "cards.stretch": "Alte quanto la loro riga",
     "cards.stretch_sub": "Schede affiancate in una sezione",
+    "pref.sheets": "Dettagli",
+    "pref.sheets_standard": "Standard",
+    "pref.sheets_full": "Larghezza piena",
+    "pref.sheets_sub": "Larghezza piena: su un telefono, da un bordo all’altro dello schermo",
     "cards.rest_icon": "Icone a riposo"
   },
   "customise": {

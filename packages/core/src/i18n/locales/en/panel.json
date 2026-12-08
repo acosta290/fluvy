@@ -533,6 +533,10 @@
     "cards.dialogs_sub": "Home Assistant’s dialogs and Fluvy’s sheets, never under {opacity}",
     "cards.stretch": "As tall as their row",
     "cards.stretch_sub": "Cards side by side in a section",
+    "pref.sheets": "Sheets",
+    "pref.sheets_standard": "Standard",
+    "pref.sheets_full": "Full width",
+    "pref.sheets_sub": "Full width: on a phone, across the whole screen",
     "cards.rest_icon": "Icons at rest"
   }
 }

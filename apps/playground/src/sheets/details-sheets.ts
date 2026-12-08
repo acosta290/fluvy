@@ -18,8 +18,9 @@ for (const [tag, card] of [
  * is off, one that only switches), a thermostat (heating with presets, an air conditioner with its fan and its swing,
  * a range, a water heater, a humidifier), a cover (a blind with its tilt, a garage door, a valve), a player (a
  * speaker playing, a television) and a fan (three speeds with its rows, a purifier, one that only switches); each
- * kind out of reach; and the tiles that open them (`?sheets=fluvy`), with one whose action keeps Home Assistant's
- * dialog and a sensor, which has no sheet.
+ * kind out of reach; a light and a thermostat across a phone's whole screen, a 430 one and one read at 85 % (1.28,
+ * #304: Full width, the device's choice); and the tiles that open them (`?sheets=fluvy`), with one whose action keeps
+ * Home Assistant's dialog and a sensor, which has no sheet.
  *
  * Then the same sheets without their dial (1.26, #258: the house's, an action's or a card's say), each one's control
  * on a ruler across the sheet: every kind beside its dial; a blind as its horizontal card draws it, with its tilt and
@@ -559,6 +560,18 @@ export const sheet: SheetSpec = {
     frame('Cover · a wide screen', 'cover', 'cover.dt_blind', true),
     frame('Media · a wide screen', 'media', 'media_player.dt_kitchen', true),
     frame('Fan · a wide screen', 'fan', 'fan.dt_ceiling', true),
+    // #304: a phone's sheet across its whole screen where the device asks for it (Preferences › This device), its
+    // quick colours laid across their line
+    {
+      title: 'Light · full width on a 430 phone (#304)',
+      width: 430,
+      cards: [sheetOf('light', 'light.dt_floor')],
+    },
+    {
+      title: 'Climate · full width on a phone read at 85 % (#304)',
+      width: 517,
+      cards: [sheetOf('climate', 'climate.dt_living')],
+    },
     {
       title: 'Tiles that open them',
       cards: [

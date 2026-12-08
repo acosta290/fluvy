@@ -3316,6 +3316,10 @@
     "cards.dialogs_sub": "Home Assistant 的對話框與 Fluvy 的彈出視窗，不低於 {opacity}",
     "cards.stretch": "與所在列等高",
     "cards.stretch_sub": "同一區段中並排的卡片",
+    "pref.sheets": "彈出視窗",
+    "pref.sheets_standard": "標準",
+    "pref.sheets_full": "全寬",
+    "pref.sheets_sub": "全寬：在手機上占滿整個螢幕寬度",
     "cards.rest_icon": "未運作時的圖示"
   },
   "remote": {

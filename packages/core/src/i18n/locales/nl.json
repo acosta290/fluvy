@@ -1762,6 +1762,10 @@
     "cards.dialogs_sub": "Dialoogvensters van Home Assistant en details van Fluvy, nooit onder {opacity}",
     "cards.stretch": "Even hoog als hun rij",
     "cards.stretch_sub": "Kaarten naast elkaar in een sectie",
+    "pref.sheets": "Details",
+    "pref.sheets_standard": "Standaard",
+    "pref.sheets_full": "Volledige breedte",
+    "pref.sheets_sub": "Volledige breedte: op een telefoon over het hele scherm",
     "cards.rest_icon": "Pictogrammen in rust"
   },
   "customise": {

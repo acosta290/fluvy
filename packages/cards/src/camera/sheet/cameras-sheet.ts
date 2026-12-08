@@ -12,7 +12,7 @@ import {
 import { TextRuler } from '../../shared/fit.js';
 import { FontsSettled } from '../../shared/fonts.js';
 import { LaidWidth } from '../../shared/laid.js';
-import { sheetDialog, sheetInsets } from '../../shared/sheet-insets.js';
+import { openSheet, sheetDialog, sheetInsets } from '../../shared/sheet-insets.js';
 import {
   cameraRowStyles,
   fitLines,
@@ -223,7 +223,7 @@ export class FluvyCamerasSheet extends LitElement {
 
   protected override updated(changed: PropertyValues): void {
     const dialog = this.renderRoot.querySelector('dialog');
-    if (dialog && !dialog.open && this.open_ && !this.leaving_) dialog.showModal();
+    if (dialog && !dialog.open && this.open_ && !this.leaving_) openSheet(this, dialog);
     if (changed.has('open_') && this.open_ && !this.docked)
       requestAnimationFrame(() =>
         this.renderRoot.querySelector<HTMLElement>('.fv-sheet [role="switch"]')?.focus(),
