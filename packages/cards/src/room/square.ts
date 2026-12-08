@@ -53,13 +53,20 @@ const NEAR = 8;
 /** What the second readout adds to its figure: the 12 before it, its glyph's 16 and the 4 after it. */
 const SECOND = 32;
 
-/** What the reading gives way through, in order, as a row of readouts does: its size (40, then 24), then its unit. */
+/**
+ * What the reading gives way through, in order, as a row of readouts does: its size (40, then 24), then its unit, then
+ * the smaller readouts' sizes (20, 16) in their short form; where not even the last holds, the reading leaves.
+ */
 const FIGURES = [
   { size: 'l', short: false },
   { size: 'm', short: false },
   { size: 'm', short: true },
+  { size: 's', short: true },
+  { size: 'xs', short: true },
 ] as const;
 type Figure = (typeof FIGURES)[number];
+/** Beside a circle the reading keeps to its own sizes (40, 24): the smaller ones are for a line it has alone. */
+const BESIDE = FIGURES.slice(0, 3);
 
 /** The square's sheet: its two tops, its reading, its corner, its hairline and its quick actions' line. */
 const SHEET = css`
@@ -283,21 +290,21 @@ export function drawn(host: SquareHost): TemplateResult {
 /**
  * The reporter's top (`square_style: picture`): the room's name at its start; its reading under it, large; at their
  * end its picture (shown whole, or filling its corner: `picture_fit`) or, without one, its icon's circle (`show_icon:
- * never`: nothing). The reading takes the largest form the card holds — 40, then 24, then its short unit ("21.4°") —
- * and never gives way to the corner. The name is never squeezed either: the corner is as large as the name and the
+ * never`: nothing). The reading takes the largest form the card holds — 40, then 24, then its short unit ("21.4°"),
+ * then 20 and 16, and where none holds it leaves (a quarter of a phone's section) — and never gives way to the corner. The name is never squeezed either: the corner is as large as the name and the
  * reading leave it beside them both, up to the top's 76; where that is less than a circle, a picture stands beside the
  * name alone, 32, over the reading's line; where even that would squeeze the name, the corner leaves.
  */
 function pictureTop(host: SquareHost, { first, second, wide }: Reading): TemplateResult {
   const { config, ruler, width, name } = host;
-  const figure = FIGURES.find((form) => wide(form) <= width) ?? FIGURES[2];
+  const figure = FIGURES.find((form) => wide(form) <= width);
   const shows = config?.show_icon !== 'never';
   const picture = shows ? host.picture() : nothing;
   const pictured = picture !== nothing;
   // the corner beside the name and the reading, as large as they leave it (the circle its 44); else a picture beside
   // the name alone; else none
   const named = ruler.width('fv-card__title', name);
-  const beside = onGrid(Math.min(width - wide(figure), width - named) - GAP);
+  const beside = onGrid(Math.min(width - (figure ? wide(figure) : 0), width - named) - GAP);
   const corner = !shows
     ? 0
     : beside >= CORNER
@@ -309,7 +316,7 @@ function pictureTop(host: SquareHost, { first, second, wide }: Reading): Templat
         : 0;
   // what the reading's line leaves it: the corner where it reaches into that line
   const room = width - (corner > NAMED ? corner + GAP : 0);
-  const left = room - (first ? figureWidth(ruler, first, figure.size, figure.short) : 0);
+  const left = room - (first && figure ? figureWidth(ruler, first, figure.size, figure.short) : 0);
   return html`<div class="rm-square__top">
     <h3
       class="fv-card__title"
@@ -340,8 +347,8 @@ function pictureTop(host: SquareHost, { first, second, wide }: Reading): Templat
  * sofa, a bed, a pot on the boil), its own `icon` first — lit while anything of it is on, and its reading at that
  * line's end, as what trails a head; its name under them, 12 lower, and its second readout at that line's end. The
  * reading takes the largest form that holds beside the circle — 40, then 24, then its short unit — then beside the
- * head's smaller circle (40), and where not even that holds the circle gives way and the reading has the line, as a
- * head's circle does. It is laid out for what its kind usually reads, 12 clear of the circle, what it reads now coming
+ * head's smaller circle (40), and where not even that holds the circle gives way and the reading has the line in the
+ * largest form it holds, down to 16, as a head's circle does; where none holds, it leaves. It is laid out for what its kind usually reads, 12 clear of the circle, what it reads now coming
  * as near as 8 (Inter's figures differ by a few pixels round their point), so every square of a width stands alike.
  * The name has its whole line, its ellipsis only where the card is narrower than it.
  */
@@ -352,13 +359,13 @@ function iconTop(host: SquareHost, { first, second, usual, now, wide }: Reading)
   let circle = 0;
   let figure: Figure | undefined;
   for (const size of config?.show_icon === 'never' ? [] : [CORNER, SMALL]) {
-    figure = FIGURES.find((form) => beside(form, width - size));
+    figure = BESIDE.find((form) => beside(form, width - size));
     if (figure) {
       circle = size;
       break;
     }
   }
-  figure ??= FIGURES.find((form) => wide(form) <= width) ?? FIGURES[2];
+  figure ??= FIGURES.find((form) => wide(form) <= width);
   const room = width - (circle ? circle + GAP : 0);
   return html`<div class="rm-square__top">
     <div class="rm-square__line">
@@ -372,12 +379,21 @@ function iconTop(host: SquareHost, { first, second, usual, now, wide }: Reading)
   </div>`;
 }
 
-/** The reading in its form (none: its place kept, as tall), its words read out; what stands after it on its baseline. */
+/**
+ * The reading in its form (none: its place kept, as tall), its words read out; what stands after it on its baseline.
+ * Where no form holds, its place is kept and the reading is read out whole, never drawn past the card.
+ */
 function reading(
-  figure: Figure,
+  figure: Figure | undefined,
   first: Stat | undefined,
   after: TemplateResult | typeof nothing = nothing,
 ): TemplateResult {
+  if (!figure)
+    return html`<div class="fv-readout rm-square__reading">
+      <p class="fv-readout__value">
+        ${first ? html`<span class="fv-sr">${first.label}, ${first.value} ${first.unit ?? ''}</span>` : nothing}
+      </p>
+    </div>`;
   const { value, unit = '', tight } = first ? written(first, figure.short) : { value: '' };
   return html`<div class="fv-readout fv-readout--${figure.size} rm-square__reading">
     <p class="fv-readout__value">

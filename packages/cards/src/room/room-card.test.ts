@@ -3218,6 +3218,29 @@ describe('a room as a square (#343)', () => {
     }
   });
 
+  it('draws nothing past its edge in a quarter of a phone’s section: the smaller sizes, then no reading, no round', async () => {
+    // 83 wide (43 inside): the reading at 20 in its short form; 70 (30 inside): none holds, read out whole
+    for (const [width, size] of [
+      [83, 's'],
+      [70, undefined],
+    ] as const) {
+      const picture = await drawn({ quick_actions: ['lights'] }, width);
+      expect(square(picture).size, `picture ${width}`).toBe(size);
+      const icon = await drawnIcon({ quick_actions: ['lights'] }, width);
+      expect(iconic(icon), `icon ${width}`).toMatchObject({ circle: 0, size });
+      // a line too narrow for a round holds none
+      for (const card of [picture, icon])
+        expect(root(card).querySelectorAll('.rm-square__quick .lt-bulb')).toHaveLength(0);
+    }
+    const gone = root(await drawn({}, 70));
+    expect(gone.querySelector('.rm-square__reading .fv-sr')?.textContent).toBe(
+      'Temperature, 21.4 °C',
+    );
+    // 84 (44 inside) holds its one round
+    const one = await drawn({ quick_actions: ['lights', 'covers'] }, 84);
+    expect(root(one).querySelectorAll('.rm-square__quick .lt-bulb')).toHaveLength(1);
+  });
+
   it('says its second readout at the end of its name’s line, where the name leaves it room', async () => {
     expect(iconic(await drawnIcon({ show_second_readout: true })).second).toBe('Humidity46%');
     // a name that takes the line keeps it: the second readout leaves first

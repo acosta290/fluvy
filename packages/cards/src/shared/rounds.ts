@@ -1018,8 +1018,9 @@ export function roundsAcross(
   under = host.look?.beside !== true,
   columns = false,
 ): TemplateResult | typeof nothing {
+  // a line too narrow for a round holds none, never one drawn past its end
   const held = (least: number): number => {
-    const fits = Math.max(1, Math.floor((width + ROUND_GAP) / (least + ROUND_GAP)));
+    const fits = Math.max(0, Math.floor((width + ROUND_GAP) / (least + ROUND_GAP)));
     return columns ? fits : Math.min(items.length, fits);
   };
   const first = items.findIndex((item) => item.show_state ?? host.look?.states ?? false);

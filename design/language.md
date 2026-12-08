@@ -1127,8 +1127,9 @@ sheet asked for no dial draws its control with it too (§ Details sheets).
   glyphs, 116 without quick actions: a room that reads nothing keeps its reading's place (the reporter's laundry),
   one out of reach writes "—" there, and every square of a grid stands level whatever it holds.
   - **What gives way, measured, never by a width**, so every square of one width stands alike: the reading takes the
-    largest form the card holds (40, then 24, then its short unit, "21.4°"), laid out for what its kind usually reads as
-    much as for what it reads, and never shrinks for the corner; the name is never squeezed by it. The corner is as
+    largest form the card holds (40, then 24, then its short unit, "21.4°", then 20 and 16; where none holds, as in a
+    quarter of a phone's section, it leaves, read out whole, never drawn past the card), laid out for what its kind
+    usually reads as much as for what it reads, and never shrinks for the corner; the name is never squeezed by it. The corner is as
     large as the name and the reading leave it beside them both, on the 4 grid, up to the top's 76; where that is less
     than a circle, a picture stands beside the name alone at 32 (the name's line and the 12 under it, over the reading's
     line) and the circle leaves; where even that would squeeze the name, the corner leaves. So a desktop's quarter of a
@@ -1137,7 +1138,8 @@ sheet asked for no dial draws its control with it too (§ Details sheets).
   - **The quick actions** stand in their line's columns (`quick_align: columns`, the default): the line holds as many
     44 cells, 8 apart at the least, as its width does, whatever the room lists, the rounds edge to edge on them on whole
     pixels, the first on the name's start and the last cell's on the corner's end, the few from the start, as the
-    reporter's screenshot stands them, so every room of a grid's width has its lights in one column. `across` stands
+    reporter's screenshot stands them, so every room of a grid's width has its lights in one column; a line narrower
+    than a round holds none. `across` stands
     them as a line of their own does elsewhere (`roundsAcross`: each in the middle of its share). Asked for their
     states, the columns are as many keys as the line holds (64 the least, a pill 96): keys that fill the line are its
     shares 8 apart, as a line of keys anywhere; fewer stand edge to edge on those columns, each its share on the 4
@@ -1158,7 +1160,8 @@ sheet asked for no dial draws its control with it too (§ Details sheets).
     accent, or the card's colour: its tone's fill, hairline and ink), its circle and its rounds discs of the card's
     fill in their own inks, its hairline the tone's; at rest the card's own surface and the neutral circle. The reading
     takes 40, 24, then its short unit beside the circle, then beside the head's smaller 40, and only then the circle
-    gives way (a head's rule), laid out for what its kind usually reads 12 clear of the circle, what it reads now
+    gives way (a head's rule) and the reading has its line, down to 16 and then none, as the picture's look; it is laid
+    out for what its kind usually reads 12 clear of the circle, what it reads now
     coming as near as 8 (Inter's figures differ by a few pixels round their point, so a grid never mixes circles). So a
     phone's half section draws the circle and the reading at 24 beside it, a desktop's quarter the reading at 40. By
     default a room with a picture takes the picture's look, and one without the house's, as the Room card takes its
