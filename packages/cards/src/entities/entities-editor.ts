@@ -8,6 +8,7 @@ import {
   colourFields,
   emptyFields,
   entitiesField,
+  entityPictureField,
   fieldRow,
   formLabels,
   holdsDevice,
@@ -19,6 +20,7 @@ import {
   namesField,
   numberField,
   onlyWhen,
+  pictures,
   readingItemFields,
   readingsField,
   rowItems,
@@ -56,6 +58,7 @@ export const base: readonly BaseKey[] = [
   ...TEMPERATURE_BASE,
   'show_icon',
   'name_lines',
+  'show_entity_picture',
   ...ACTIONS_BASE,
   ...ICON_ACTIONS_BASE,
 ];
@@ -155,6 +158,18 @@ const iconic = (
 /** Whether the card's rows hold one that ends in its state. */
 const holdsState = holdsDomain(STATE_DOMAINS, 'rows', 'entities');
 
+/** A row's own say on its entity's picture in its circle (#341), after its name and icon: one form a form. */
+const PICTURE_ROWS = new Map<readonly HaFormSchemaItem[], readonly HaFormSchemaItem[]>();
+const withPicture = (form: readonly HaFormSchemaItem[]): readonly HaFormSchemaItem[] => {
+  let pictured = PICTURE_ROWS.get(form);
+  if (!pictured)
+    PICTURE_ROWS.set(
+      form,
+      (pictured = [...form.slice(0, 2), itemToggleField('show_entity_picture'), ...form.slice(2)]),
+    );
+  return pictured;
+};
+
 /** The rows, with a section's label or a divider between them, each shown always or on a condition of its own. */
 export const lists: readonly RowsListSpec[] = [
   {
@@ -173,28 +188,35 @@ export const lists: readonly RowsListSpec[] = [
       'state_colors',
       'values',
       'show_names',
+      'show_entity_picture',
     ],
     schema: [
-      ...afterSince(ROWS.schema, [
-        { ...numberControlField(), ...ROW_OWN },
-        { ...stateDisplayField(), ...ROW_OWN },
-        ...STATE_ICON_FIELDS,
-      ]),
+      ...withPicture(
+        afterSince(ROWS.schema, [
+          { ...numberControlField(), ...ROW_OWN },
+          { ...stateDisplayField(), ...ROW_OWN },
+          ...STATE_ICON_FIELDS,
+        ]),
+      ),
       ...VALUES,
     ],
-    // a number's row says how it ends (#218), a row that ends in its state how it says it (#234); every row its values
-    // (#302)
-    schemaOf: (item, card) =>
-      withValues(
-        isNumberRow(item)
-          ? NUMBER_ROW
-          : isStateRow(item)
-            ? iconic(item, card)
-              ? STATE_ICON_ROW
-              : STATE_ROW
-            : (ROWS.schemaOf?.(item) ?? ROWS.schema),
+    // a number's row says how it ends (#218), a row that ends in its state how it says it (#234); a row whose entity
+    // has a picture whether its circle is it (#341); every row its values (#302)
+    schemaOf: (item, card, hass) => {
+      const form = isNumberRow(item)
+        ? NUMBER_ROW
+        : isStateRow(item)
+          ? iconic(item, card)
+            ? STATE_ICON_ROW
+            : STATE_ROW
+          : (ROWS.schemaOf?.(item) ?? ROWS.schema);
+      return withValues(
+        item['show_entity_picture'] !== undefined || pictures(item['entity'], hass)
+          ? withPicture(form)
+          : form,
         item,
-      ),
+      );
+    },
   },
 ];
 
@@ -208,6 +230,7 @@ export const defaults: EditorDefaults = () => ({
   number_control: 'value',
   state_display: 'text',
   show_names: false,
+  show_entity_picture: false,
 });
 
 export function getConfigForm(): LovelaceConfigForm {
@@ -253,8 +276,10 @@ export function getConfigForm(): LovelaceConfigForm {
         fieldRow(numberField('more', 1, 999), textField('more_path')),
         emptyFields(),
       ),
-      // a light's colours where the rows hold a light
+      // the rows' entities' pictures in their circles, where one has one (#341); a light's colours where the rows hold
+      // a light
       appearanceSection(
+        entityPictureField('rows', 'entities'),
         ...colourFields({ degrees: 'named' }),
         onlyWhen(holdsLight('rows', 'entities'), lightColourFields()),
       ),

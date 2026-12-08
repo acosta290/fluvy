@@ -47,6 +47,7 @@ name_lines: 1
 secondary: '{{ states(''sensor.tp_temperature'') }} °C here'
 # since:
 # quick_actions:
+# picture:
 # tone:
 # color:
 # card_color:
@@ -88,6 +89,8 @@ active: auto
 | `since` | none | Where the time of the last change is read from, in place of Home Assistant’s own. |
 | `slider` | `false` | Makes the compact tile its own slider: a drag along it sets its brightness, position, speed, volume or value, and a tap still switches it. |
 | **Appearance** |  |  |
+| `picture` |  | A picture in the circle’s place: an address, an entity that has one, or a template that gives either. |
+| `show_entity_picture` | `false` | Draws the entity’s own picture in its circle where it has one: a person’s face, a player’s artwork. |
 | `active` | `auto` | Decides when the card looks on: its colour and its switch follow it. `auto` · `always` · `never`, or your own. |
 | `tint` | `on` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `on` (When on) · `always`. |
 | `rest_icon` | `accent` | The colour of a tile’s icon while it is at rest: the accent, or grey so only what is on is coloured. Left out, the house’s. `accent` · `neutral`. |
@@ -207,6 +210,7 @@ hold_action: { action: none }
 | `icon_color` | `color` |
 | `layout` | `variant` (some of its values) |
 | `vertical` | `variant` (some of its values) |
+| `icon_type` | `show_entity_picture` (some of its values) |
 | `view` | `variant` |
 | `accent` | `color` |
 

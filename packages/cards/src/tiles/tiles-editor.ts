@@ -23,6 +23,7 @@ import {
   endsReadouts,
   entitiesField,
   entityField,
+  entityPictureField,
   fieldRow,
   formLabels,
   holdsActing,
@@ -41,6 +42,7 @@ import {
   nameLinesField,
   namesField,
   onlyWhen,
+  pictures,
   readoutsField,
   readoutsLayoutField,
   selectField,
@@ -97,6 +99,7 @@ export const base: readonly BaseKey[] = [
   'slider_style',
   'slider_words',
   'name_lines',
+  'show_entity_picture',
 ];
 
 export const keys = configKeys<TilesCardConfig>()([
@@ -202,6 +205,8 @@ const roundsField = (): HaFormSchemaItem => {
 const TILE_FIELDS = [
   entityField(),
   nameIconFields(),
+  // its entity's picture in its circle, where it has one (#341)
+  itemToggleField('show_entity_picture'),
   fieldRow(toneField(), accentField('color', { item: 'bulb' })),
   readoutsField(),
   // lit in a band's colour past one of its thresholds (1.22, #204)
@@ -243,6 +248,7 @@ const TILES: RowsListSpec = {
     'entity',
     'name',
     'icon',
+    'show_entity_picture',
     'tone',
     'color',
     'readouts',
@@ -266,8 +272,8 @@ const TILES: RowsListSpec = {
   schema: TILE_FIELDS,
   // a tile's own switch where it has one, of an entity that switches: a large tile's, with its style while it
   // shows; a compact tile's style, its rocker at its row's end; what it is doing, a climate's or a humidifier's; a
-  // compact tile's rounds, and its slider where its entity is set to a level and it has no rocker; and its − and +, a
-  // number's
+  // compact tile's rounds, and its slider where its entity is set to a level and it has no rocker; its − and +, a
+  // number's; and whether its circle is its entity's picture, where it has one (#341)
   schemaOf: (item, card, hass) => {
     const size = card?.['size'];
     const entity = item['entity'];
@@ -286,6 +292,9 @@ const TILES: RowsListSpec = {
       ...(compact && !rocker && slides(entity, hass) ? [] : ['slider']),
       ...(steps(entity) ? [] : ['show_stepper']),
       ...(compact ? [] : ['quick_actions']),
+      ...(item['show_entity_picture'] !== undefined || pictures(entity, hass)
+        ? []
+        : ['show_entity_picture']),
     ]);
   },
 };
@@ -354,6 +363,7 @@ export const defaults: EditorDefaults = (config) => ({
   readouts_layout: 'line',
   tint: 'on',
   rest_icon: restIcon(),
+  show_entity_picture: false,
   light_colors: lightDefaults().colors,
   light_whites: 'temperature',
   group_by: 'none',
@@ -407,8 +417,10 @@ export function getConfigForm(): LovelaceConfigForm {
         ),
         emptyFields(),
       ),
-      // a light's colours where the group holds a light; its large tiles' sliders in a style (the fill is theirs)
+      // its tiles' pictures in their circles where one has one (#341); a light's colours where the group holds a
+      // light; its large tiles' sliders in a style (the fill is theirs)
       appearanceSection(
+        entityPictureField('tiles', 'entities'),
         ...colourFields({ degrees: 'named' }),
         fieldRow(tintField(), restIconField()),
         onlyWhen(holdsLight('tiles', 'entities'), lightColourFields()),

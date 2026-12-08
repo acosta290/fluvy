@@ -179,6 +179,7 @@ An item is an entity id, or a map with `entity` and any of these fields.
 | `entity` | The entity the item shows. |
 | `name` | The item’s own name, in place of the one the card would give it. |
 | `icon` | The item’s own icon, in place of the one the card would give it. |
+| `show_entity_picture` | Draws its entity’s own picture in its circle, or not, whatever the card says. `true` (On) · `false` (Off). |
 | `tone` | The item’s colour from the palette’s tones. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` | The item’s colour, in place of the one the card gives it. |
 | `readouts` | Sensors shown as readouts on the tile. |

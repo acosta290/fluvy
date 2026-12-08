@@ -284,6 +284,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   show_due: 'Shows each item’s due date.',
   show_duration: 'Says how long each alert has held ("Front door · 6 min").',
   show_empty: 'Keeps a zone with nobody in it.',
+  show_entity_picture:
+    'Draws the entity’s own picture in its circle where it has one: a person’s face, a player’s artwork.',
   show_facts: 'Shows the strip of facts under the bars.',
   show_fan: 'Shows the fan speeds.',
   show_favorites: 'Shows the favourite positions.',
@@ -693,6 +695,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'stat-tiles.entity': 'An entity whose value stands large over the tiles.',
   'template.name_lines':
     'Lets the tile’s name take two lines where one would cut it, the tile a line taller.',
+  'template.picture':
+    'A picture in the circle’s place: an address, an entity that has one, or a template that gives either.',
   'swipe.auto_height':
     'Makes the card as tall as the page in view, following it as it turns and as it grows; off, as tall as its tallest page.',
   'swipe.autoplay':
@@ -1065,6 +1069,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   '[].severity': 'How grave the alert is: critical, a warning, or information.',
   '[].show': 'When the item is drawn.',
   '[].show_action': 'Says what a climate is doing on the tile’s line.',
+  '[].show_entity_picture':
+    'Draws its entity’s own picture in its circle, or not, whatever the card says.',
   '[].show_stepper': 'Gives the number its − and + on its tile, or not, whatever the card says.',
   '[].show_switch': 'Shows the tile’s switch, hides it, or shows its level in its place.',
   '[].show_when': 'A condition under which the row shows.',

@@ -321,6 +321,7 @@
     "rest_icon_helper": "Untouched: every card’s, from Fluvy’s settings",
     "item_rest_icon_helper": "Empty: the card’s",
     "temperature_unit": "Temperatures in",
-    "temperature_person": "The person’s"
+    "temperature_person": "The person’s",
+    "show_entity_picture": "Show the entity’s picture"
   }
 }

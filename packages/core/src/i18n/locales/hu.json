@@ -681,7 +681,8 @@
     "rest_icon_helper": "Érintetlenül: az összes kártyáé, a Fluvy beállításaiból",
     "item_rest_icon_helper": "Üresen: a kártyáé",
     "temperature_unit": "Hőmérséklet mértékegysége",
-    "temperature_person": "Személyes beállítás"
+    "temperature_person": "Személyes beállítás",
+    "show_entity_picture": "Az entitás képének megjelenítése"
   },
   "strategy": {
     "home": "Otthon",
@@ -3356,7 +3357,8 @@
     "editor.active": "Bekapcsoltként jelenik meg",
     "editor.active_helper": "Az automatikus az entitást követi. Egy sablon be van kapcsolva, kivéve ha off, false, no vagy 0 az eredménye",
     "editor.icon_helper": "Egy ikon, például mdi:lightbulb, vagy egy sablon, amely ilyet ad",
-    "editor.color_helper": "YAML-ban egy sablon színt vagy árnyalatot is adhat"
+    "editor.color_helper": "YAML-ban egy sablon színt vagy árnyalatot is adhat",
+    "editor.picture_helper": "Egy cím vagy egy képpel rendelkező entitás, vagy egy sablon, amely ilyet ad: az ikon helyére kerül"
   },
   "expander": {
     "card": "Összecsukható rész",

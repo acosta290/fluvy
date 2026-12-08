@@ -731,7 +731,8 @@
     "rest_icon_helper": "Dokunulmazsa, Fluvy ayarlarındaki tüm kartlarınki",
     "item_rest_icon_helper": "Boşsa, kartınki",
     "temperature_unit": "Sıcaklık birimi",
-    "temperature_person": "Kişinin seçimi"
+    "temperature_person": "Kişinin seçimi",
+    "show_entity_picture": "Varlığın resmini göster"
   },
   "strategy": {
     "home": "Ana sayfa",
@@ -3225,7 +3226,8 @@
     "editor.active": "Açık olarak göster",
     "editor.active_helper": "Otomatik, varlığı izler. Bir şablon off, false, no ya da 0 vermedikçe açıktır",
     "editor.icon_helper": "mdi:lightbulb gibi bir simge ya da simge veren bir şablon",
-    "editor.color_helper": "YAML’da bir şablon bir renk ya da ton verebilir"
+    "editor.color_helper": "YAML’da bir şablon bir renk ya da ton verebilir",
+    "editor.picture_helper": "Bir adres ya da resmi olan bir varlık veya bunlardan birini veren bir şablon: simgenin yerini alır"
   },
   "expander": {
     "card": "Genişletilebilir bölüm",

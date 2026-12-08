@@ -1507,7 +1507,8 @@
     "rest_icon_helper": "Bez zmeny: ako pri všetkých kartách v nastaveniach Fluvy",
     "item_rest_icon_helper": "Prázdne: ako karta",
     "temperature_unit": "Teploty v",
-    "temperature_person": "Podľa osoby"
+    "temperature_person": "Podľa osoby",
+    "show_entity_picture": "Zobraziť obrázok entity"
   },
   "page": {
     "menu": "Otvoriť ponuku",
@@ -3418,7 +3419,8 @@
     "editor.active": "Zobrazuje sa ako zapnuté",
     "editor.active_helper": "Automaticky sleduje entitu. Šablóna je zapnutá, ak nevráti off, false, no alebo 0",
     "editor.icon_helper": "Ikona, napr. mdi:lightbulb, alebo šablóna, ktorá ju vráti",
-    "editor.color_helper": "V YAML môže šablóna vrátiť farbu alebo farebný tón"
+    "editor.color_helper": "V YAML môže šablóna vrátiť farbu alebo farebný tón",
+    "editor.picture_helper": "Adresa alebo entita s obrázkom, prípadne šablóna, ktorá jednu z nich vráti: nahradí ikonu"
   },
   "vehicle": {
     "title": "Auto",

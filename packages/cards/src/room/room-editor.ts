@@ -45,6 +45,7 @@ import {
   numberField,
   numberFields,
   onlyWhen,
+  pictures,
   readoutsLayoutField,
   sectionField,
   selectField,
@@ -623,15 +624,17 @@ const ownField = (key: string): boolean =>
 const TILE_FIELDS = (tilesLists[0]?.schema ?? []).filter((field) => ownField(field.name));
 /**
  * A tile's fields by what its entity is: one that switches has its switch's style, a thermostat what it is doing, one
- * set to a level without a rocker its slider (1.27) — one form an answer.
+ * set to a level without a rocker its slider (1.27), one with a picture whether its circle is it (#341) — one form an
+ * answer.
  */
 const TILE_FORMS = new Map<string, readonly HaFormSchemaItem[]>();
 const tileForm = (
   styled: boolean,
   acting: boolean,
   sliding: boolean,
+  pictured: boolean,
 ): readonly HaFormSchemaItem[] => {
-  const key = `${styled}${acting}${sliding}`;
+  const key = `${styled}${acting}${sliding}${pictured}`;
   let form = TILE_FORMS.get(key);
   if (!form)
     TILE_FORMS.set(
@@ -640,7 +643,8 @@ const tileForm = (
         (field) =>
           (styled || field.name !== 'switch_style') &&
           (acting || field.name !== 'show_action') &&
-          (sliding || field.name !== 'slider'),
+          (sliding || field.name !== 'slider') &&
+          (pictured || field.name !== 'show_entity_picture'),
       )),
     );
   return form;
@@ -653,7 +657,7 @@ export const lists: readonly RowsListSpec[] = [
     keys: (tilesLists[0]?.keys ?? []).filter(ownField),
     schema: TILE_FIELDS,
     // a tile's own switch style, of an entity that switches; what it is doing, of a climate or a humidifier; its
-    // slider, of an entity set to a level, where it has no rocker
+    // slider, of an entity set to a level, where it has no rocker; its picture as its circle, of one that has one
     schemaOf: (item, card, hass) => {
       const entity = item['entity'];
       const styled = switches(entity);
@@ -662,6 +666,7 @@ export const lists: readonly RowsListSpec[] = [
         styled,
         acts(entity),
         !rocker && ruled(resolveEntity(hass, String(entity ?? ''))),
+        item['show_entity_picture'] !== undefined || pictures(entity, hass),
       );
     },
     when: drawsTiles,

@@ -731,7 +731,8 @@
     "rest_icon_helper": "Onaangeroerd: die van alle kaarten, uit de instellingen van Fluvy",
     "item_rest_icon_helper": "Leeg: die van de kaart",
     "temperature_unit": "Temperaturen in",
-    "temperature_person": "Per persoon"
+    "temperature_person": "Per persoon",
+    "show_entity_picture": "Afbeelding van de entiteit tonen"
   },
   "strategy": {
     "home": "Thuis",
@@ -3225,7 +3226,8 @@
     "editor.active": "Als aan tonen",
     "editor.active_helper": "Automatisch volgt de entiteit. Een sjabloon is aan, tenzij het off, false, no of 0 geeft",
     "editor.icon_helper": "Een icoon zoals mdi:lightbulb, of een sjabloon dat er een geeft",
-    "editor.color_helper": "In YAML kan een sjabloon een kleur of een toon geven"
+    "editor.color_helper": "In YAML kan een sjabloon een kleur of een toon geven",
+    "editor.picture_helper": "Een adres of een entiteit met een afbeelding, of een sjabloon dat er een geeft: die komt in de plaats van het pictogram"
   },
   "expander": {
     "card": "Uitklapgedeelte",

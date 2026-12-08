@@ -1,5 +1,5 @@
 import { restIcon, strings, type HaFormSchemaItem, type LovelaceConfigForm } from '@fluvy/core';
-import { HEAD_BASE, SLIDER_BASE } from '../shared/base.js';
+import { HEAD_BASE, SLIDER_BASE, type BaseKey } from '../shared/base.js';
 import { configKeys } from '../shared/config.js';
 import {
   actionFields,
@@ -9,6 +9,7 @@ import {
   editorLabels,
   editorLanguage,
   entityField,
+  entityPictureField,
   fieldRow,
   nameIconFields,
   onlyWhen,
@@ -45,7 +46,12 @@ const end = (name: string): HaFormSchemaItem => ({
   selector: { number: { mode: 'box', step: 'any' } },
 });
 
-export const base = [...HEAD_BASE, ...SLIDER_BASE, ...TEMPERATURE_BASE];
+export const base: readonly BaseKey[] = [
+  ...HEAD_BASE,
+  'show_entity_picture',
+  ...SLIDER_BASE,
+  ...TEMPERATURE_BASE,
+];
 
 export const keys = configKeys<SliderCardConfig>()([
   'variant',
@@ -63,6 +69,7 @@ export const keys = configKeys<SliderCardConfig>()([
 /** What the editor shows where the config says nothing: what the card does then (a tile shows its colour when on). */
 export const defaults: EditorDefaults = (config) => ({
   variant: 'full',
+  show_entity_picture: false,
   control: 'auto',
   show_stepper: true,
   live_update: false,
@@ -101,7 +108,9 @@ export function getConfigForm(): LovelaceConfigForm {
         onlyWhen(ranged, fieldRow(end('min'), end('max'))),
         textField('label'),
       ),
+      // its entity's picture in its circle, where it has one (#341)
       appearanceSection(
+        entityPictureField(),
         ...colourFields({ degrees: 'named' }),
         // the tile's icon at rest (#321)
         fieldRow(tintField(['off', 'on', 'always']), onlyWhen(tile, restIconField())),

@@ -7,6 +7,7 @@ import {
   type LovelaceCardConfig,
   type RestIcon,
 } from '@fluvy/core';
+import { pictured } from '@fluvy/ui';
 import { css, type CSSResultGroup, type PropertyValues, type TemplateResult } from 'lit';
 
 import {
@@ -25,6 +26,8 @@ import type { Tint } from '../shared/colour.js';
 import { colourOf, type WordColour } from '../shared/colour-word.js';
 import type { AliasSpec, Secondary } from '../shared/config.js';
 import type { OptionWord } from '../shared/form.js';
+import { iconOf } from '../shared/domain.js';
+import { imageEntity, imageOf } from '../shared/picture.js';
 import { changedAt } from '../shared/since.js';
 import { iconRefOf, isTemplate, PENDING_LINE, TemplateTexts } from '../shared/templates.js';
 import { templateHeight } from '../template-family.js';
@@ -66,6 +69,11 @@ export interface TemplateCardConfig extends FluvyCardConfig {
   readouts?: NonNullable<TileItem['readouts']>;
   /** A compact tile its own slider (1.27, Discussion #262), as a tile is: a light's brightness, a blind's position. */
   slider?: boolean;
+  /**
+   * A picture in its circle's place (#341, Mushroom's `picture`): an address, an entity that has one (a person's face),
+   * or a template that gives either; its icon where it gives none or the picture will not load.
+   */
+  picture?: string;
   /** Rounds at a compact tile's end (1.27, Discussion #262), as a tile's: entities' rounds, or its entity's `controls`. */
   quick_actions?: NonNullable<TileItem['quick_actions']>;
 }
@@ -94,7 +102,7 @@ const LET_GO: readonly string[] = [
 ];
 
 /** The fields a template may fill: each keeps its last answer while Home Assistant works out the next. */
-type Field = 'name' | 'icon' | 'secondary' | 'active' | 'color';
+type Field = 'name' | 'icon' | 'picture' | 'secondary' | 'active' | 'color';
 
 /**
  * The template card (#59): a tile whose name, line, icon, colour and fill are Home Assistant templates — or words of
@@ -105,8 +113,8 @@ type Field = 'name' | 'icon' | 'secondary' | 'active' | 'color';
  * line where the words will land, so nothing moves when they do; a template that fails shows nothing of itself. A
  * tile of nothing (no entity) wears the live skin, toggles nothing, and is a button only for an action that runs
  * without an entity (navigate, a URL, an action, Assist). Mushroom's template card pastes in: `primary` is the name,
- * `icon_color` the colour, `layout: vertical` (or `vertical: true`) the mini tile; its `picture` and badge are not
- * drawn.
+ * `icon_color` the colour, `layout: vertical` (or `vertical: true`) the mini tile, its `picture` the circle's (#341);
+ * its badge is not drawn.
  */
 export class FluvyTemplateCard extends FluvyTileCard {
   /**
@@ -158,9 +166,9 @@ export class FluvyTemplateCard extends FluvyTileCard {
   }
   /**
    * Mushroom's template card, as it is pasted: its words and its colour by their names here, its layout as a variant
-   * (`layout: vertical`, or its later `vertical: true`, the mini tile), and what Fluvy has no part for let go
-   * (`LET_GO`); its picture and its badge stay in the config, not drawn. `active: true` is always and `false` never, as
-   * YAML may say.
+   * (`layout: vertical`, or its later `vertical: true`, the mini tile), its entity's picture as the circle
+   * (`icon_type: entity-picture`, #341), and what Fluvy has no part for let go (`LET_GO`); its badge stays in the
+   * config, not drawn. `active: true` is always and `false` never, as YAML may say.
    */
   static override aliases: AliasSpec = {
     keys: [
@@ -173,6 +181,12 @@ export class FluvyTemplateCard extends FluvyTileCard {
         map: (value) => (value === 'vertical' ? 'mini' : 'compact'),
       },
       { from: 'vertical', to: 'variant', when: (value) => value === true, map: () => 'mini' },
+      {
+        from: 'icon_type',
+        to: 'show_entity_picture',
+        when: (value) => value === 'entity-picture',
+        map: () => true,
+      },
     ],
     upgrade: (config) => {
       let next = config;
@@ -201,6 +215,12 @@ export class FluvyTemplateCard extends FluvyTileCard {
 
   private get own(): TemplateCardConfig {
     return this.config as TemplateCardConfig;
+  }
+
+  /** What the tile watches, and the entity its picture is read from where it names one (#341). */
+  protected override watched(): readonly string[] {
+    const entity = imageEntity(this.own.picture);
+    return entity ? [...super.watched(), entity] : super.watched();
   }
 
   /** A card of nothing is a card too: no entity is required. */
@@ -257,7 +277,8 @@ export class FluvyTemplateCard extends FluvyTileCard {
 
   /**
    * The config as the tile it draws: its templates answered; a name still to come, or one its template could not give,
-   * a blank line of its height, so a tile's anatomy holds (a large tile's line never climbs into the name's place).
+   * a blank line of its height, so a tile's anatomy holds (a large tile's line never climbs into the name's place). Its
+   * own picture (#341) is its circle, before its entity's, its icon drawn where it will not load.
    */
   private item(): TileItem {
     const config = this.own;
@@ -265,11 +286,22 @@ export class FluvyTemplateCard extends FluvyTileCard {
     const name = typeof config.name === 'object' ? config.name : this.answer('name', config.name);
     const icon = this.answer('icon', config.icon);
     const glyph = icon && isTemplate(config.icon ?? '') ? iconRefOf(icon) : icon;
+    const picture = imageOf(this.hass, this.answer('picture', config.picture));
     const { tone = config.tone, color } = this.colour();
     return {
       entity: config.entity ?? '',
       ...(config.name === undefined ? {} : { name: name || PENDING_LINE }),
-      ...(glyph ? { icon: glyph } : {}),
+      ...(picture
+        ? {
+            icon: pictured(
+              picture,
+              glyph || (config.entity ? iconOf(this.entity(config.entity)) : 'code'),
+            ),
+            show_entity_picture: false,
+          }
+        : glyph
+          ? { icon: glyph }
+          : {}),
       ...(tone ? { tone } : {}),
       ...(color ? { color } : {}),
       ...(this.size() === 'large' && config.readouts ? { readouts: config.readouts } : {}),

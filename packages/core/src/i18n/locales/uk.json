@@ -2204,7 +2204,8 @@
     "rest_icon_helper": "Не задано: як у всіх карток у налаштуваннях Fluvy",
     "item_rest_icon_helper": "Порожньо: як у картки",
     "temperature_unit": "Одиниці температури",
-    "temperature_person": "Особисте налаштування"
+    "temperature_person": "Особисте налаштування",
+    "show_entity_picture": "Показувати зображення сутності"
   },
   "energy-period-card": {
     "name": "Період енергії",
@@ -3585,7 +3586,8 @@
     "editor.active": "Показувати увімкненим",
     "editor.active_helper": "Автоматично: за станом сутності. Шаблон вважається увімкненим, якщо не повертає off, false, no або 0",
     "editor.icon_helper": "Значок, наприклад mdi:lightbulb, або шаблон, що його повертає",
-    "editor.color_helper": "У YAML шаблон може повертати колір або тон"
+    "editor.color_helper": "У YAML шаблон може повертати колір або тон",
+    "editor.picture_helper": "Адреса або сутність із зображенням чи шаблон, що дає одне з них: замінює значок"
   },
   "vehicle": {
     "title": "Автомобіль",

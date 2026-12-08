@@ -63,6 +63,8 @@ export interface FluvyCardConfig extends LovelaceCardConfig {
    */
   names?: ItemNames;
   icon?: string;
+  /** Its entity's own picture in its icon's place where it has one (#341: a person's face), Home Assistant's Tile key. */
+  show_entity_picture?: boolean;
   tone?: Tone;
   color?: string;
   /** The card's own surface: a quiet wash of this colour as its fill, its edge and dividers in the colour (1.7). */

@@ -2228,7 +2228,8 @@
     "rest_icon_helper": "未設定：沿用 Fluvy 設定中所有卡片的值",
     "item_rest_icon_helper": "留空：沿用卡片設定",
     "temperature_unit": "溫度單位",
-    "temperature_person": "依個人設定"
+    "temperature_person": "依個人設定",
+    "show_entity_picture": "顯示實體圖片"
   },
   "energy-period-card": {
     "name": "能源期間",
@@ -3709,7 +3710,8 @@
     "editor.active": "顯示為開啟",
     "editor.active_helper": "「自動」會跟隨實體。範本只要不回傳 off、false、no 或 0，即視為開啟",
     "editor.icon_helper": "圖示，例如 mdi:lightbulb，或回傳圖示的範本",
-    "editor.color_helper": "在 YAML 中，範本可以回傳顏色或色調"
+    "editor.color_helper": "在 YAML 中，範本可以回傳顏色或色調",
+    "editor.picture_helper": "圖片網址、帶圖片的實體，或回傳其一的範本：取代圖示顯示"
   },
   "thermostat": {
     "room": "室內"

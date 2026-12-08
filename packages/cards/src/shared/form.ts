@@ -603,6 +603,22 @@ export const holdsActing =
 export const steps = (entity: unknown): boolean =>
   typeof entity === 'string' && /^(input_)?number\./.test(entity);
 
+/** Whether an entity has a picture of its own (#341: a person's face, a player's artwork). */
+export const pictures = (entity: unknown, hass: HomeAssistant | undefined): boolean =>
+  typeof entity === 'string' && Boolean(hass?.states[entity]?.attributes['entity_picture']);
+
+/**
+ * Whether a card's circle is its entity's own picture (`show_entity_picture`, #341, Home Assistant's Tile key): shown
+ * while its entity has one (a card of a list: one of its list, `key`), or the card asks already.
+ */
+export const entityPictureField = (key?: string, alias?: string): HaFormSchemaItem =>
+  onlyWhen(
+    (data, hass) =>
+      data['show_entity_picture'] === true ||
+      (key ? idsOf(listed(data, key, alias)) : [data['entity']]).some((id) => pictures(id, hass)),
+    boolField('show_entity_picture'),
+  );
+
 /**
  * A field (or a row) shown only while `when` says it can act, and its own `when` with it where it has one: one that
  * acts only in a style is shown in that style.

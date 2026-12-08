@@ -2208,7 +2208,8 @@
     "rest_icon_helper": "Непроменено: като на всички карти, от настройките на Fluvy",
     "item_rest_icon_helper": "Празно: като на картата",
     "temperature_unit": "Температури в",
-    "temperature_person": "Личният избор"
+    "temperature_person": "Личният избор",
+    "show_entity_picture": "Показване на снимката на обекта"
   },
   "energy-period-card": {
     "name": "Енергиен период",
@@ -3597,7 +3598,8 @@
     "editor.active": "Показва се като включено",
     "editor.active_helper": "Автоматично: следва обекта. Шаблонът е включен, освен ако не върне off, false, no или 0",
     "editor.icon_helper": "Икона като mdi:lightbulb или шаблон, който връща такава",
-    "editor.color_helper": "В YAML шаблон може да върне цвят или тон"
+    "editor.color_helper": "В YAML шаблон може да върне цвят или тон",
+    "editor.picture_helper": "Адрес или обект със снимка, или шаблон, който дава такъв: заема мястото на иконата"
   },
   "drive": {
     "start": "Управление",

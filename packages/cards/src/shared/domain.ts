@@ -8,7 +8,7 @@ import {
   type HomeAssistant,
   type MessageKey,
 } from '@fluvy/core';
-import { stateIcon, type GlyphName, type IconRef, type Tone } from '@fluvy/ui';
+import { isPicture, pictured, stateIcon, type GlyphName, type IconRef, type Tone } from '@fluvy/ui';
 
 /**
  * What opens and shuts, shut and open, by its device class: a cover's (`door`, `gate`, `garage`, `window`) or an
@@ -152,18 +152,27 @@ export function glyphKnown(view: EntityView): boolean {
   return !view.deviceClass && !view.ownIcon && !view.translationKey;
 }
 
+/** An address Home Assistant serves (`/local/tv.png`, `/api/…`) made whole by it (`hassUrl`); any other as it is. */
+export const servedBy = (hass: HomeAssistant | undefined, url: string): string =>
+  /^\/(?!\/)/.test(url) && hass?.hassUrl ? hass.hassUrl(url) : url;
+
 /**
  * The icon an entity's circle draws (1.10): the card's own `icon`; the one the person set in Home Assistant; Fluvy's
  * glyph for its kind, open or shut as it stands (`glyphKnown`); its integration's; Home Assistant's own for its state
  * (its device class, its state, its integration's icon translations); `dots`. An entity that is not there has no icon
- * of its own and no kind: the `ban` glyph, unless the card names one.
+ * of its own and no kind: the `ban` glyph, unless the card names one. Where the card asks for the entity's own picture
+ * (`show_entity_picture`, #341: `picture`, the house it is read in), the picture of a person, a pet or a device that
+ * has one — its local copy first, as Home Assistant's tile reads it — that icon drawn where it will not load (a
+ * picture is loaded only from the web, a path or `data:image/`: `icon`).
  */
-export function iconOf(view: EntityView, own?: string): IconRef | string {
-  if (own) return own;
-  if (view.registryIcon) return view.registryIcon;
-  if (glyphKnown(view)) return glyphFor(view);
-  if (view.ownIcon) return view.ownIcon;
-  return view.stateObj ? stateIcon(view.id, view.state) : 'dots';
+export function iconOf(view: EntityView, own?: string, picture?: HomeAssistant): IconRef | string {
+  const url = picture && (view.attr('entity_picture_local') || view.attr('entity_picture'));
+  const icon =
+    own ||
+    view.registryIcon ||
+    (glyphKnown(view) ? glyphFor(view) : view.ownIcon) ||
+    (view.stateObj ? stateIcon(view.id, view.state) : 'dots');
+  return typeof url === 'string' && isPicture(url) ? pictured(servedBy(picture, url), icon) : icon;
 }
 
 /**

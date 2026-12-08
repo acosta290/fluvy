@@ -115,6 +115,7 @@ hide_empty: false
 | `empty_text` |  | What the card says while it has nothing to show. |
 | `hide_empty` | `false` | Hides the whole card while it has nothing to show. |
 | **Appearance** |  |  |
+| `show_entity_picture` | `false` | Draws the entity’s own picture in its circle where it has one: a person’s face, a player’s artwork. |
 | `temperature_unit` | `person` | The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s. `person` (The person’s) · `c` (°C) · `f` (°F). |
 | `light_colors` | `false` | Shows each light that is on in its bulb’s own colour. |
 | `light_whites` | `temperature` | Draws a lit white by its colour temperature, or as the palette’s light. `palette` (The theme’s light) · `temperature` (The bulb’s white). |
@@ -160,6 +161,7 @@ An item is an entity id, or a map with `entity` and any of these fields. Between
 | `entity` | The entity the item shows. |
 | `name` | The item’s own name, in place of the one the card would give it. |
 | `icon` | The item’s own icon, in place of the one the card would give it. |
+| `show_entity_picture` | Draws its entity’s own picture in its circle, or not, whatever the card says. `true` (On) · `false` (Off). |
 | `secondary` | The line under the item’s name. `area` · `last-changed` · `state` · `none`, or your own. |
 | `since` | Where the time of the last change is read from. |
 | `number_control` | How this number’s row ends, whatever the card says. `value` (As a value) · `stepper` (With − and +) · `entry` (Typed). |

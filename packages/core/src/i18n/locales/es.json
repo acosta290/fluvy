@@ -731,7 +731,8 @@
     "rest_icon_helper": "Sin tocar, el de todas las tarjetas en los ajustes de Fluvy",
     "item_rest_icon_helper": "Vacío, el de la tarjeta",
     "temperature_unit": "Temperaturas en",
-    "temperature_person": "La de cada persona"
+    "temperature_person": "La de cada persona",
+    "show_entity_picture": "Mostrar la imagen de la entidad"
   },
   "strategy": {
     "home": "Inicio",
@@ -3225,7 +3226,8 @@
     "editor.active": "Mostrar como encendido",
     "editor.active_helper": "Automático sigue a la entidad. Una plantilla está encendida salvo que dé off, false, no o 0",
     "editor.icon_helper": "Un icono como mdi:lightbulb, o una plantilla que dé uno",
-    "editor.color_helper": "En YAML, una plantilla puede dar un color o un tono"
+    "editor.color_helper": "En YAML, una plantilla puede dar un color o un tono",
+    "editor.picture_helper": "Una dirección o una entidad con imagen, o una plantilla que dé una: ocupa el lugar del icono"
   },
   "expander": {
     "card": "Desplegable",

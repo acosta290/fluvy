@@ -681,7 +681,8 @@
     "rest_icon_helper": "変更しないときは Fluvy の設定のすべてのカードの値",
     "item_rest_icon_helper": "空のときはカードと同じ",
     "temperature_unit": "温度の単位",
-    "temperature_person": "各ユーザーの設定"
+    "temperature_person": "各ユーザーの設定",
+    "show_entity_picture": "エンティティの画像を表示"
   },
   "strategy": {
     "home": "ホーム",
@@ -3225,7 +3226,8 @@
     "editor.active": "オンとして表示",
     "editor.active_helper": "自動ではエンティティに従います。テンプレートはoff、false、no、0以外を返すとオンになります",
     "editor.icon_helper": "mdi:lightbulbのようなアイコン、またはアイコンを返すテンプレート",
-    "editor.color_helper": "YAMLでは、テンプレートで色またはトーンを指定できます"
+    "editor.color_helper": "YAMLでは、テンプレートで色またはトーンを指定できます",
+    "editor.picture_helper": "画像のアドレスかエンティティ、またはそれを返すテンプレート：アイコンの代わりに表示されます"
   },
   "expander": {
     "card": "折りたたみ",

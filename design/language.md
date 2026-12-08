@@ -396,7 +396,7 @@ key hold.
   `ban`. Where the house's icons show their level (1.23, #226, *Appearance › Cards*, off by default), Fluvy's glyph
   for a battery is its charge (and a battery binary sensor's low or charging), for a signal its bars, for a valve
   open or shut (`levelGlyph`, fetched with the setting: `core/src/icons/levels.ts`); a reading that says no level
-  keeps the kind's one glyph. One function, `iconOf(view, own)` (`cards/src/shared/domain.ts`); an Activity entry draws the entity as it
+  keeps the kind's one glyph. One function, `iconOf(view, own, picture)` (`cards/src/shared/domain.ts`); an Activity entry draws the entity as it
   stood (Home Assistant's icon too, for the state it had); a group there looks like what it holds unless it has an
   icon of its own.
 - **What draws a kind keeps its own glyph** (a role, a place, a set — not an entity): a room's and a room's
@@ -441,6 +441,16 @@ key hold.
 - **Home Assistant's icon in a circle** takes the glyph's box: 20 in the 44, 16 in the smaller 40 and a compact
   row's circle, 32 in the hero. A glyph of ours it draws for a card (a `fluvy:` name no chunk has added as strokes)
   comes from the set on the glyph's own ink (`fluvy-card:`), so it sits beside the strokes as one of them.
+- **A picture in an icon's place (1.28, #341):** an address written as the icon, an entity's own picture where the
+  card asks for it (`show_entity_picture`, Home Assistant's Tile key: a person's face, a pet's, a player's artwork,
+  on the Tile, Tiles, Template, Slider and Entities cards and their items) and the Template card's `picture`
+  (Mushroom's) fill the circle edge to edge, round and cropped to it (`cover`: a face is never letterboxed), at the
+  circle's size whatever theirs (44, the smaller 40, the hero 64); outside a circle (a chip, a readout's label) they
+  take the glyph's box, round. The circle's fill and ring sit under it and show only through a picture's clear parts
+  (a brand's mark on no ground). While one loads nothing else is drawn; where it will not, the icon it stands for
+  (the card's `icon`, else the entity's, as `iconOf` chooses) is drawn in its place, the circle as it was, and it
+  comes back once it loads again. Only an address of the web, a path or `data:image/` is loaded (`safePicture`). An
+  entity with no picture keeps its icon: a row of people where one has set none stays a row of circles.
 
 ## Controls (one idiom per job)
 

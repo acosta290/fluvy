@@ -104,6 +104,8 @@ export type EntityRowConfig = RowConfig &
      * `entities` as them, `show_state: false` as `state_display: none` (`pasted`).
      */
     values?: ReadonlyArray<string | ReadingConfig>;
+    /** Its entity's own picture in its circle (#341), where it has one; else the card's. */
+    show_entity_picture?: boolean;
   };
 
 /** A row as a multiple-entity-row writes it (#340): what it is, its values, whether it says its own state. */
@@ -679,8 +681,9 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
           const menu = trailing === 'menu';
           // a row whose end sets its entity (a dropdown, a number's control) is no button of its own: its end is
           const control = menu || number !== null;
+          const pictured = row.show_entity_picture ?? this.config?.show_entity_picture;
           return listRow({
-            icon: keep ? iconOf(view, row.icon) : null,
+            icon: keep ? iconOf(view, row.icon, pictured ? this.hass : undefined) : null,
             tone: currentTone(view, on ? rowTone : 'neutral'),
             title,
             name: true,

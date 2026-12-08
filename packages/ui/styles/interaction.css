@@ -772,6 +772,23 @@
   --fv-haicon-box: 16px;
 }
 
+/* a picture in a glyph's place (an address as the icon, an entity's own, #341): the glyph's box, round and cropped to
+   it, a circle's whole in one; the icon after it is drawn only where it would not load */
+.fv-pic {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.fv-ico > .fv-pic {
+  width: 100%;
+  height: 100%;
+}
+
+.fv-pic[hidden],
+.fv-pic:not([hidden]) + * {
+  display: none;
+}
+
 /* a glyph of ours Home Assistant draws for a card (`fluvy-card:router`): what it draws faint as faint as the glyph
    draws it, a signal's bars it does not reach (Home Assistant's own property, as it spells it) */
 /* a glyph of the set Home Assistant draws (`fluvy-card:`) is already at its own ink: the whole box */

@@ -1,5 +1,6 @@
 import { isEntityId, type HomeAssistant } from '@fluvy/core';
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
+import { servedBy } from './domain.js';
 
 /** A control character: a line break, a tab, a NUL, a delete. */
 export const isControl = (char: string): boolean => {
@@ -39,8 +40,7 @@ export function imageOf(hass: HomeAssistant | undefined, image: unknown): string
   const asked = typeof image === 'string' ? image.trim() : '';
   const entity = imageEntity(asked);
   const own = entity ? hass?.states[entity]?.attributes['entity_picture'] : asked;
-  const safe = typeof own === 'string' ? safePicture(own) : '';
-  return /^\/(?!\/)/.test(safe) && hass?.hassUrl ? hass.hassUrl(safe) : safe;
+  return servedBy(hass, typeof own === 'string' ? safePicture(own) : '');
 }
 
 /** How long a picture that would not load waits before it is tried again, doubling each time it still will not. */

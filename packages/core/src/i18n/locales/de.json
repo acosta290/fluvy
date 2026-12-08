@@ -731,7 +731,8 @@
     "rest_icon_helper": "Unverändert: wie in den Fluvy-Einstellungen für alle Karten",
     "item_rest_icon_helper": "Leer: wie bei der Karte",
     "temperature_unit": "Temperaturen in",
-    "temperature_person": "Persönliche Einstellung"
+    "temperature_person": "Persönliche Einstellung",
+    "show_entity_picture": "Entitätsbild anzeigen"
   },
   "strategy": {
     "home": "Zuhause",
@@ -3225,7 +3226,8 @@
     "editor.active": "Als eingeschaltet anzeigen",
     "editor.active_helper": "Automatisch: folgt der Entität. Ein Template gilt als an, außer es ergibt off, false, no oder 0",
     "editor.icon_helper": "Ein Symbol wie mdi:lightbulb oder ein Template, das eines ergibt",
-    "editor.color_helper": "In YAML kann ein Template eine Farbe oder einen Farbton ergeben"
+    "editor.color_helper": "In YAML kann ein Template eine Farbe oder einen Farbton ergeben",
+    "editor.picture_helper": "Eine Adresse oder eine Entität mit Bild oder ein Template, das eines ergibt: Es ersetzt das Symbol"
   },
   "expander": {
     "card": "Aufklappbereich",

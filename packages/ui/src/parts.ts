@@ -38,6 +38,21 @@ export const CARD_ICONS = 'fluvy-card';
 const APP = 'app:';
 /** A picture of the person's own where a glyph stands: a path of Home Assistant's, a web address or a data image. */
 const IMAGE = /^(?:\/|https?:\/\/|data:image\/)/;
+export const isPicture = (ref: string): boolean => IMAGE.test(ref);
+/** Between a picture's address and the icon drawn where it will not load (`pictured`): never in a safe address. */
+const INSTEAD = '\u001f';
+
+/**
+ * A picture in an icon's place (#341: an entity's own, `show_entity_picture`), and the icon drawn where it will not
+ * load: its address, made safe (`safePicture`, which refuses a control character), then the icon.
+ */
+export const pictured = (url: string, instead: IconRef | string): string =>
+  `${url}${INSTEAD}${instead}`;
+
+/** A picture that would not load gives way to the icon after it (`.fv-pic[hidden]`); loaded again, it shows. */
+const pictureShown = (event: Event): void => {
+  (event.currentTarget as HTMLElement).hidden = event.type === 'error';
+};
 
 /**
  * Home Assistant's own icon for an entity in a state — its device class, the state, its integration's icons — drawn
@@ -96,7 +111,18 @@ export function icon(
       class="fv-haicon"
       ${stateOf(ref.slice(HA_STATE.length))}
     ></ha-state-icon>`;
-  if (ref && IMAGE.test(ref)) return html`<img src=${ref} alt="" decoding="async" />`;
+  // a picture: the glyph's box, a circle's whole (#341), the icon it stands for after it where it will not load
+  if (ref && isPicture(ref)) {
+    const [url, instead] = ref.split(INSTEAD);
+    return html`<img
+        class="fv-haicon fv-pic"
+        src=${url}
+        alt=""
+        decoding="async"
+        @load=${pictureShown}
+        @error=${pictureShown}
+      />${instead ? icon(instead, fallback) : glyph(fallback)}`;
+  }
   if (ref && ref.includes(':')) return html`<ha-icon class="fv-haicon" .icon=${ref}></ha-icon>`;
   return glyph(isGlyph(ref) ? ref : fallback);
 }

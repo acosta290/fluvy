@@ -2208,7 +2208,8 @@
     "rest_icon_helper": "Orört: som alla kort, från Fluvys inställningar",
     "item_rest_icon_helper": "Tomt: kortets",
     "temperature_unit": "Temperaturer i",
-    "temperature_person": "Personens eget val"
+    "temperature_person": "Personens eget val",
+    "show_entity_picture": "Visa entitetens bild"
   },
   "energy-period-card": {
     "name": "Energiperiod",
@@ -3597,7 +3598,8 @@
     "editor.active": "Visas som på",
     "editor.active_helper": "Automatisk följer entiteten. En mall är på om den inte ger off, false, no eller 0",
     "editor.icon_helper": "En ikon som mdi:lightbulb, eller en mall som ger en",
-    "editor.color_helper": "I YAML kan en mall ge en färg eller en ton"
+    "editor.color_helper": "I YAML kan en mall ge en färg eller en ton",
+    "editor.picture_helper": "En adress eller en entitet med en bild, eller en mall som ger en: den tar ikonens plats"
   },
   "drive": {
     "start": "Styr",

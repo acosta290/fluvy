@@ -84,6 +84,7 @@ hide_empty: false
 | `empty_text` |  | What the card says while it has nothing to show. |
 | `hide_empty` | `false` | Hides the whole card while it has nothing to show. |
 | **Appearance** |  |  |
+| `show_entity_picture` | `false` | Draws the entity’s own picture in its circle where it has one: a person’s face, a player’s artwork. |
 | `temperature_unit` | `person` | The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s. `person` (The person’s) · `c` (°C) · `f` (°F). |
 | `tint` | `on` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `on` (When on) · `always`. |
 | `rest_icon` | `accent` | The colour of a tile’s icon while it is at rest: the accent, or grey so only what is on is coloured. Left out, the house’s. `accent` · `neutral`. |
@@ -125,6 +126,7 @@ An item is an entity id, or a map with `entity` and any of these fields. Between
 | `entity` | The entity the item shows. |
 | `name` | The item’s own name, in place of the one the card would give it. |
 | `icon` | The item’s own icon, in place of the one the card would give it. |
+| `show_entity_picture` | Draws its entity’s own picture in its circle, or not, whatever the card says. `true` (On) · `false` (Off). |
 | `tone` | The item’s colour from the palette’s tones. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` | The item’s colour, in place of the one the card gives it. |
 | `readouts` | Sensors shown as readouts on the tile. |

@@ -2208,7 +2208,8 @@
     "rest_icon_helper": "Uberørt: alle korts, fra Fluvys indstillinger",
     "item_rest_icon_helper": "Tom: kortets",
     "temperature_unit": "Temperaturer i",
-    "temperature_person": "Personens eget valg"
+    "temperature_person": "Personens eget valg",
+    "show_entity_picture": "Vis entitetens billede"
   },
   "energy-period-card": {
     "name": "Energiperiode",
@@ -3597,7 +3598,8 @@
     "editor.active": "Vises som tændt",
     "editor.active_helper": "Automatisk følger entiteten. En skabelon er tændt, medmindre den giver off, false, no eller 0",
     "editor.icon_helper": "Et ikon som mdi:lightbulb eller en skabelon, der giver et",
-    "editor.color_helper": "I YAML kan en skabelon give en farve eller en tone"
+    "editor.color_helper": "I YAML kan en skabelon give en farve eller en tone",
+    "editor.picture_helper": "En adresse eller en entitet med et billede, eller en skabelon, der giver en: den træder i ikonets sted"
   },
   "drive": {
     "start": "Styr",

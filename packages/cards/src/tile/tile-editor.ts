@@ -17,6 +17,7 @@ import {
   endsReadouts,
   entitiesField,
   entityField,
+  entityPictureField,
   fieldRow,
   formLabels,
   headSection,
@@ -54,6 +55,7 @@ import { ruled, TILE_SIZES, tintsAtRest, type TileCardConfig } from './tile-card
 
 export const base: readonly BaseKey[] = [
   ...ENTITY_BASE,
+  'show_entity_picture',
   'name_lines',
   ...SLIDER_BASE,
   ...ICON_ACTIONS_BASE,
@@ -81,6 +83,7 @@ export const keys = configKeys<TileCardConfig>()([
 
 export const defaults: EditorDefaults = () => ({
   size: 'large',
+  show_entity_picture: false,
   name_lines: '1',
   show_switch: true,
   switch_style: 'toggle',
@@ -215,9 +218,10 @@ export function getConfigForm(): LovelaceConfigForm {
           lineReadoutsField(),
         ),
       ),
-      // its colour at rest and its icon's (#321); a light's colours, for a light; the slider's style where a large
-      // tile's foot is one
+      // its entity's picture in its circle, where it has one (#341); its colour at rest and its icon's (#321); a
+      // light's colours, for a light; the slider's style where a large tile's foot is one
       appearanceSection(
+        entityPictureField(),
         ...colourFields({ degrees: 'named' }),
         fieldRow(onlyWhen(tintsAtRest, tintField()), restIconField()),
         onlyWhen(({ entity }) => String(entity).startsWith('light.'), lightColourFields()),

@@ -785,6 +785,20 @@ image: /local/lounge-tv.png # or image.lounge_tv
 image_mode: fallback        # only while there is no artwork; always for always
 ```
 
+**An entity's own picture in the circle (1.28).** The Tile, Tiles, Template, Slider and Entities cards take
+`show_entity_picture: true`, Home Assistant's Tile key: a person's face, a pet's, a player's artwork, filling the circle
+where the entity has a picture, its icon where it has none or the picture will not load. A tile of a group, a room's
+tile and a row may say it for themselves. An address written as the `icon` fills the circle too, and the Template card
+draws Mushroom's `picture` (an address, an entity or a template that gives one) in its place:
+
+```yaml
+type: custom:fluvy-tiles-card
+show_entity_picture: true
+tiles:
+  - person.amelia
+  - person.oliver
+```
+
 ## A device's state in colour
 
 The lock, cover, alarm, vacuum, fan and thermostat cards can show their state's colour beyond the circle.

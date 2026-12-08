@@ -2204,7 +2204,8 @@
     "rest_icon_helper": "Не задано: как у всех карточек в настройках Fluvy",
     "item_rest_icon_helper": "Пусто: как у карточки",
     "temperature_unit": "Единицы температуры",
-    "temperature_person": "Личная настройка"
+    "temperature_person": "Личная настройка",
+    "show_entity_picture": "Показывать изображение объекта"
   },
   "energy-period-card": {
     "name": "Период энергии",
@@ -3585,7 +3586,8 @@
     "editor.active": "Показывать как включённое",
     "editor.active_helper": "Автоматически — по объекту. Шаблон считается включённым, если не возвращает off, false, no или 0",
     "editor.icon_helper": "Иконка, например mdi:lightbulb, или шаблон, который её возвращает",
-    "editor.color_helper": "В YAML шаблон может возвращать цвет или тон"
+    "editor.color_helper": "В YAML шаблон может возвращать цвет или тон",
+    "editor.picture_helper": "Адрес или объект с изображением либо шаблон, который даёт одно из них: заменяет иконку"
   },
   "vehicle": {
     "title": "Автомобиль",

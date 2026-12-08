@@ -15,6 +15,7 @@ import {
   editorWord,
   entitiesField,
   entityField,
+  entityPictureField,
   fieldRow,
   headSection,
   iconField,
@@ -40,11 +41,17 @@ const HELPERS: Readonly<Record<string, () => string>> = {
   name: () => editorWord('editor.template_helper'),
   secondary: () => editorWord('editor.secondary_helper'),
   icon: () => s(editorLanguage(), 'editor.icon_helper'),
+  picture: () => s(editorLanguage(), 'editor.picture_helper'),
   active: () => s(editorLanguage(), 'editor.active_helper'),
   color: () => s(editorLanguage(), 'editor.color_helper'),
 };
 
-export const base: readonly BaseKey[] = [...ENTITY_BASE, 'name_lines', ...ICON_ACTIONS_BASE];
+export const base: readonly BaseKey[] = [
+  ...ENTITY_BASE,
+  'show_entity_picture',
+  'name_lines',
+  ...ICON_ACTIONS_BASE,
+];
 
 export const keys = configKeys<TemplateCardConfig>()([
   'secondary',
@@ -58,10 +65,12 @@ export const keys = configKeys<TemplateCardConfig>()([
   'readouts',
   'slider',
   'quick_actions',
+  'picture',
 ]);
 
 export const defaults: EditorDefaults = (config) => ({
   variant: 'compact',
+  show_entity_picture: false,
   name_lines: '1',
   show_switch: true,
   switch_style: 'toggle',
@@ -120,9 +129,12 @@ export function getConfigForm(): LovelaceConfigForm {
         { name: 'quick_actions', selector: { object: {} } },
         entitiesField('readouts', ['sensor']),
       ),
-      // what lights it, and a colour at rest, which needs a rest and something to show then (a colour, or a tone
-      // that washes); its icon at rest (#321), where it rests
+      // a picture in its circle's place (#341): its own, else its entity's where it has one; what lights it, and a
+      // colour at rest, which needs a rest and something to show then (a colour, or a tone that washes); its icon at
+      // rest (#321), where it rests
       appearanceSection(
+        textField('picture'),
+        onlyWhen((data) => !data['picture'], entityPictureField()),
         ...colourFields(),
         fieldRow(
           selectField('active', ['auto', 'always', 'never'], { custom: true }),

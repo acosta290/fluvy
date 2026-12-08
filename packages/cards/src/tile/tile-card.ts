@@ -109,6 +109,8 @@ export interface TileItem extends ThresholdsConfig {
   entity: string;
   name?: EntityName;
   icon?: string;
+  /** Its entity's own picture in its circle (#341: a person's face), where it has one; else the group's. */
+  show_entity_picture?: boolean;
   tone?: Tone;
   /** The tile's own colour (a Home Assistant colour name or `#rrggbb`): the accent inside it. */
   color?: string;
@@ -867,15 +869,17 @@ export class FluvyTileCard extends Card<TileCardConfig> {
 
   /**
    * What the tile shows of its entity: its name, its icon, its skin; `lit`, whether the entity is on. A reading past a
-   * threshold lights it in the band's colour, the band's icon in its circle.
+   * threshold lights it in the band's colour, the band's icon in its circle. Asked (`show_entity_picture`, #341), its
+   * circle is its entity's own picture where it has one.
    */
   protected look(item: TileItem, view: EntityView, lit: boolean): TileLook {
     const name = this.nameFor(view, item.name);
     const band = isUsable(view) ? this.band(item, view) : undefined;
+    const picture = item.show_entity_picture ?? this.config?.show_entity_picture;
     return {
       name,
       label: name,
-      glyph: iconOf(view, band?.icon ?? item.icon),
+      glyph: iconOf(view, band?.icon ?? item.icon, picture ? this.hass : undefined),
       usable: isUsable(view),
       on: lit || band !== undefined,
       tone: band?.tone ?? statusToneOf(item, toneFor(view)),

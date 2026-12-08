@@ -411,15 +411,15 @@ export class FluvyRemoteCard extends Card<RemoteCardConfig> {
         );
         box-shadow: inset 0 0 0 1px var(--fluvy-accent-fill-border);
       }
-      .rm-app__circle img,
+      .rm-app__circle > .fv-pic,
       .fv-chip__pill img {
-        display: block;
         width: 24px;
         height: 24px;
         object-fit: contain;
         border-radius: 4px;
       }
       .fv-chip__pill img {
+        display: block;
         width: 16px;
         height: 16px;
       }

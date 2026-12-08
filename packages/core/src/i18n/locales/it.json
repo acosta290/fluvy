@@ -731,7 +731,8 @@
     "rest_icon_helper": "Invariata, quella di tutte le schede nelle impostazioni di Fluvy",
     "item_rest_icon_helper": "Vuoto, quella della scheda",
     "temperature_unit": "Temperature in",
-    "temperature_person": "Quella di ciascuno"
+    "temperature_person": "Quella di ciascuno",
+    "show_entity_picture": "Mostra l’immagine dell’entità"
   },
   "strategy": {
     "home": "Casa",
@@ -3225,7 +3226,8 @@
     "editor.active": "Mostra come acceso",
     "editor.active_helper": "Automatico segue l’entità. Un template è acceso a meno che non dia off, false, no o 0",
     "editor.icon_helper": "Un’icona come mdi:lightbulb, o un template che ne dia una",
-    "editor.color_helper": "In YAML, un template può dare un colore o un tono"
+    "editor.color_helper": "In YAML, un template può dare un colore o un tono",
+    "editor.picture_helper": "Un indirizzo o un’entità con un’immagine, o un template che ne dia uno: prende il posto dell’icona"
   },
   "expander": {
     "card": "Sezione espandibile",

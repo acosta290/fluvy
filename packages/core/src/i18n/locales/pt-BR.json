@@ -731,7 +731,8 @@
     "rest_icon_helper": "Sem mexer, o de todos os cartões nas configurações do Fluvy",
     "item_rest_icon_helper": "Vazio, o do cartão",
     "temperature_unit": "Temperaturas em",
-    "temperature_person": "A de cada pessoa"
+    "temperature_person": "A de cada pessoa",
+    "show_entity_picture": "Mostrar a imagem da entidade"
   },
   "strategy": {
     "home": "Início",
@@ -3225,7 +3226,8 @@
     "editor.active": "Mostrar como ligado",
     "editor.active_helper": "Automático segue a entidade. Um modelo fica ligado, a menos que dê off, false, no ou 0",
     "editor.icon_helper": "Um ícone como mdi:lightbulb, ou um modelo que dê um",
-    "editor.color_helper": "Em YAML, um modelo pode dar uma cor ou um tom"
+    "editor.color_helper": "Em YAML, um modelo pode dar uma cor ou um tom",
+    "editor.picture_helper": "Um endereço ou uma entidade com imagem, ou um modelo que dê um deles: ocupa o lugar do ícone"
   },
   "expander": {
     "card": "Seção expansível",
