@@ -8,6 +8,7 @@ import {
   preloadLanguages,
   type HomeAssistant,
 } from '@fluvy/core';
+import { loadDoing } from '../climate-family.js';
 import { familiesDefined } from '../index.js';
 import {
   cardForm,
@@ -2346,5 +2347,105 @@ describe('a room’s readouts alone (#292)', () => {
       'decimals',
     ]);
     expect(shownNames(list.schemaOf!({ readout: 'temperature' }))).toEqual(['readout']);
+  });
+});
+
+/*
+ * #318: a room's rows wear their tone only while what each stands for is on — a lamp lit, the thermostat at work as
+ * what it is doing says (by its mode where it says nothing; by its action before that reading has landed, or where it
+ * is not asked), the player on (#320) — the dashed ring where its one device is out of reach; every device's row is an
+ * index, quiet.
+ */
+describe('a room’s rows by what is on (#318)', () => {
+  afterEach(() => document.body.replaceChildren());
+
+  const bathroom = (
+    lamp: string,
+    climate: string,
+    action: string,
+    player: string,
+    more: Record<string, unknown> = {},
+  ): HomeAssistant => {
+    const seeds: Seed[] = [
+      ['light.bath_mirror', lamp, { supported_color_modes: ['onoff'] }],
+      ['light.bath_ceiling', 'off', { supported_color_modes: ['brightness'] }],
+      ['light.bath_shower', 'off', { supported_color_modes: ['onoff'] }],
+      [
+        'climate.bath',
+        climate,
+        {
+          ...(action ? { hvac_action: action } : {}),
+          current_temperature: 15.6,
+          temperature: 15,
+          ...more,
+        },
+      ],
+      ['media_player.bath', player, {}],
+    ];
+    const hass = house([...SEEDS, ...seeds]);
+    return {
+      ...hass,
+      entities: {
+        ...hass.entities,
+        ...Object.fromEntries(
+          seeds.map(([entity_id]) => [entity_id, { entity_id, area_id: 'bath' }]),
+        ),
+      },
+      areas: { ...hass.areas, bath: area('bath', 'Bathroom') },
+    } as unknown as HomeAssistant;
+  };
+  /** Each row's title and the tone its circle wears. */
+  const tones = (card: RoomElement): string[] =>
+    [...root(card).querySelectorAll('.am-rows .fv-row')].map((row) => {
+      const tone = [...(row.querySelector('.fv-ico')?.classList ?? [])].find((name) =>
+        name.startsWith('fv-ico--'),
+      );
+      return `${row.querySelector('.fv-row__title')?.textContent?.trim()} ${tone?.slice(8)}`;
+    });
+  const drawn = async (hass: HomeAssistant, show_action = true): Promise<RoomElement> => {
+    const card = await room({ area: 'bath', variant: 'photo', show_action }, hass);
+    // what the thermostat is doing lands with the Thermostat card's chunk, and the card draws again
+    await loadDoing();
+    await card.updateComplete;
+    return card;
+  };
+
+  it('is quiet where nothing is on: the lamps off, the thermostat idle in its mode, the speaker idle', async () => {
+    const card = await drawn(bathroom('off', 'heat', 'idle', 'idle'));
+    expect(tones(card)).toEqual([
+      'Lights neutral',
+      'Climate neutral',
+      'Media neutral',
+      'All devices neutral',
+    ]);
+    expect(root(card).querySelectorAll('.am-rows .fv-row__sub')[1]?.textContent).toMatch(/^Idle/);
+  });
+
+  it('wears each tone while it is on: a lamp lit, the thermostat heating, the speaker playing', async () => {
+    const card = await drawn(bathroom('on', 'heat', 'heating', 'playing'));
+    expect(tones(card)).toEqual([
+      'Lights light',
+      'Climate heat',
+      'Media media',
+      'All devices neutral',
+    ]);
+  });
+
+  it('reads the thermostat by its mode where it says nothing, by its action where it is not asked to say it', async () => {
+    expect(tones(await drawn(bathroom('off', 'heat', '', 'off')))[1]).toBe('Climate heat');
+    expect(tones(await drawn(bathroom('off', 'heat', 'idle', 'off'), false))[1]).toBe(
+      'Climate neutral',
+    );
+    expect(tones(await drawn(bathroom('off', 'heat', 'heating', 'off'), false))[1]).toBe(
+      'Climate heat',
+    );
+    // a window open holds it back: the warning its line says
+    const open = await drawn(bathroom('off', 'heat', 'idle', 'off', { window_open: true }));
+    expect(tones(open)[1]).toBe('Climate warning');
+  });
+
+  it('wears the dashed ring where the thermostat or the player is out of reach', async () => {
+    const card = await drawn(bathroom('off', 'unavailable', '', 'unavailable'));
+    expect(tones(card).slice(1, 3)).toEqual(['Climate off', 'Media off']);
   });
 });

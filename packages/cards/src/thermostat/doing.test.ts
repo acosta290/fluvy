@@ -213,12 +213,27 @@ describe('what a thermostat is set to, beside the word', () => {
     expect(line(trv('heat', { hvac_action: 'heating' }))).toEqual({
       line: 'Heating · 21.5°',
       forms: ['Heat'],
+      tone: 'heat',
     });
     expect(line(trv('heat', { hvac_action: 'idle' })).line).toBe('Idle · 21.5°');
     expect(line(trv('heat', { hvac_action: 'idle', window_open: true })).line).toBe('Window open');
     expect(line(trv('off', { hvac_action: 'off' })).line).toBe('Off');
     expect(
       line(entity('humidifier.nursery', 'on', { humidity: 50, action: 'humidifying' })),
-    ).toEqual({ line: 'Humidifying · 50 %', forms: ['On'] });
+    ).toEqual({ line: 'Humidifying · 50 %', forms: ['On'], tone: 'water' });
+  });
+
+  it('wears its action’s tone, its mode’s where it says none, a warning while a window holds it back (#318)', () => {
+    const tone = (state: HassEntity) => {
+      const hass = house([state]);
+      return doingLine({ hass, rawHass: hass }, resolveEntity(hass, state.entity_id), state.state)
+        .tone;
+    };
+    expect(tone(trv('heat', { hvac_action: 'idle' }))).toBe('neutral');
+    expect(tone(trv('heat', { hvac_action: 'idle', window_open: true }))).toBe('warning');
+    expect(tone(trv('off', { hvac_action: 'off' }))).toBe('neutral');
+    expect(tone(trv('heat'))).toBe('heat');
+    expect(tone(trv('off'))).toBe('neutral');
+    expect(tone(entity(TRV, 'cool', { hvac_action: 'cooling' }))).toBe('cool');
   });
 });

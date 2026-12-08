@@ -12,6 +12,7 @@ import {
   listOf,
   navigate,
   numberAttr,
+  playerOn,
   plural,
   stateText,
   strings,
@@ -45,6 +46,7 @@ import { css, html, nothing, type CSSResultGroup, type TemplateResult } from 'li
 import { HeadFit, ROW_NAME_MIN } from '../energy/head.js';
 import { Crossfade } from '../shared/crossfade.js';
 import { counted, isWorking, setTone } from '../shared/counted.js';
+import { toneFor } from '../shared/domain.js';
 import { doingReading } from '../climate-family.js';
 import { ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
 import {
@@ -854,9 +856,13 @@ export class FluvyRoomCard extends FluvyTileCard {
     const doing =
       thermostat?.status === 'ok' && this.room?.show_action ? doingReading(this) : undefined;
     if (doing && thermostat) this.follows(doing.windowSensor(this.hass, thermostat.id));
+    const said = doing && thermostat && doing.doingLine(this, thermostat, this.stateOf(thermostat));
     const player = ids.find((id) => id.startsWith('media_player.'));
+    const media = player ? this.entity(player) : undefined;
     const unavailable = ids.filter((id) => !isUsable(this.entity(id))).length;
-    // every device's row where the room has one: a room of sensors alone has its readings and no rows
+    // every device's row where the room has one: a room of sensors alone has its readings and no rows. Each wears its
+    // tone only while what it stands for is on (#318): a lamp lit, the thermostat at work (as what it is doing says,
+    // once that has landed), the player on; one device out of reach, the dashed ring
     const rows: (readonly [glyph: string, title: string, sub: string, tone: Tone])[] = [
       ...(lights.length
         ? [
@@ -864,7 +870,10 @@ export class FluvyRoomCard extends FluvyTileCard {
               'bulb',
               this.t('room.lights'),
               counted(this.hass, lights, (id) => this.entity(id)),
-              'light',
+              setTone(
+                lights.some((id) => isWorking(this.entity(id))),
+                'light',
+              ),
             ] as const,
           ]
         : []),
@@ -873,20 +882,20 @@ export class FluvyRoomCard extends FluvyTileCard {
             [
               'thermo',
               this.t('room.climate'),
-              doing
-                ? doing.doingLine(this, thermostat, this.stateOf(thermostat)).line
-                : stateText(this.hass, thermostat),
-              'heat',
+              said ? said.line : stateText(this.hass, thermostat),
+              !isUsable(thermostat)
+                ? 'off'
+                : (said?.tone ?? setTone(isWorking(thermostat), toneFor(thermostat))),
             ] as const,
           ]
         : []),
-      ...(player
+      ...(media
         ? [
             [
               'speaker',
               this.t('room.media'),
-              stateText(this.hass, this.entity(player)),
-              'neutral',
+              stateText(this.hass, media),
+              !isUsable(media) ? 'off' : setTone(playerOn(media), 'media'),
             ] as const,
           ]
         : []),

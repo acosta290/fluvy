@@ -11,7 +11,7 @@ import {
 import type { Tone } from '@fluvy/ui';
 import { onItsDevice } from '../shared/battery.js';
 import { haWord, pretty } from '../shared/mode-words.js';
-import { ACTION_TONE } from './tones.js';
+import { ACTION_TONE, MODE_TONE } from './tones.js';
 
 /*
  * What a thermostat is doing (1.21, #185), read once for everything that says it: the Thermostat card's head, its
@@ -197,18 +197,20 @@ export function setpoint(hass: HomeAssistant | undefined, view: EntityView, stat
 
 /**
  * What a line says of a thermostat beside its name (a climate's tile, a room's climate row, where asked): the word and
- * what it is set to ("Heating · 21.5°", "Idle · 21.5°"), the word alone while a window is open or it is off; and the
- * words it gives way to, in order, where a line holds not even its first — Fluvy's own, then the mode.
+ * what it is set to ("Heating · 21.5°", "Idle · 21.5°"), the word alone while a window is open or it is off; the
+ * words it gives way to, in order, where a line holds not even its first — Fluvy's own, then the mode; and the tone
+ * the word wears, its action's (one that sends none, its mode's), what a room's row is drawn in (#318).
  */
 export function doingLine(
   host: DoingHost,
   view: EntityView,
   state: string,
-): { readonly line: string; readonly forms: readonly string[] } {
-  const said = doing(host, view, state, 'neutral', { show_window: true });
+): { readonly line: string; readonly forms: readonly string[]; readonly tone: Tone } {
+  const said = doing(host, view, state, MODE_TONE[state] ?? 'accent', { show_window: true });
   const set = said.tone === 'warning' || state === 'off' ? '' : setpoint(host.hass, view, state);
   return {
     line: set ? `${said.text} · ${set}` : said.text,
     forms: [...(said.short ? [said.short] : []), stateText(host.hass, view)],
+    tone: said.tone,
   };
 }
