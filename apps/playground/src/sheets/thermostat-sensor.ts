@@ -101,6 +101,7 @@ export const sheet: SheetSpec = {
     },
     {
       title: 'Room sensor · half a section',
+      heights: [152, 172, 211, 266],
       cards: [
         {
           type: 'custom:fluvy-thermostat-card',
@@ -110,6 +111,7 @@ export const sheet: SheetSpec = {
           current_entity: 'sensor.tz_lounge_temperature',
           show_modes: false,
           cols: 6,
+          grid_options: { columns: 6 },
         },
         {
           type: 'custom:fluvy-thermostat-card',
@@ -119,6 +121,7 @@ export const sheet: SheetSpec = {
           current_entity: 'sensor.tz_snug_temperature',
           show_modes: false,
           cols: 6,
+          grid_options: { columns: 6 },
         },
       ],
     },

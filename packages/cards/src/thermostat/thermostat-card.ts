@@ -63,7 +63,7 @@ import type { AliasSpec, WhenOff } from '../shared/config.js';
 import { chipRow, inForce, type Choice } from '../shared/chips.js';
 import { haWord, modeWord, pretty } from '../shared/mode-words.js';
 import { stateLook, tintOf, type StateTintConfig } from '../shared/state-tint.js';
-import { ICON_GAP, iconColumns, listedRows } from '../shared/heights.js';
+import { HALF_COLUMN, ICON_GAP, iconColumns, listedRows } from '../shared/heights.js';
 import { readoutName, readoutsRow } from '../shared/readouts.js';
 import { askedParts } from '../shared/units.js';
 import {
@@ -1002,7 +1002,10 @@ export class FluvyThermostatCard extends Card<ThermostatCardConfig> {
 
   /**
    * The target as its large readout ("Target · Now 20.8°" over it) and its stepper beside it, else under it, else its
-   * halves at 44; without a stepper (or in a column too narrow for even its halves) the readout is the card's tap.
+   * halves at 44; without a stepper (or in a column too narrow for even its halves) the readout is the card's tap. The
+   * compact card in a column under `HALF_COLUMN` (half a section, however wide) stands its stepper under the figure in
+   * every language, as it declares (`thermostatHeight`): beside it at 226 in one language and under it in another, the
+   * card was a row taller or shorter than its neighbours.
    */
   private targetRow(view: EntityView, name: string, now: string, read: TargetRead): TemplateResult {
     const target = this.t('climate.target');
@@ -1012,6 +1015,7 @@ export class FluvyThermostatCard extends Card<ThermostatCardConfig> {
       narrow: STEPPER_HALVES,
       labels: now ? [`${target} · ${now}`, target] : [target],
       figures: read.figures,
+      beside: this.variant() !== 'compact' || this.contentWidth >= HALF_COLUMN,
     });
     const stepped = fit.layout !== 'alone';
     return html`<div class="cl-value ${valueRowClass(fit.layout)}">
@@ -1033,7 +1037,8 @@ export class FluvyThermostatCard extends Card<ThermostatCardConfig> {
    * and the target beside it as the control that sets it — the stepper with the target between its halves, in the
    * accent, under its own caption ("− 21.5° +"); without a stepper the target alone, the readout then the card's tap.
    * Laid out as the target's row is, from every figure either can show: beside, else the target centred under the
-   * room; none where the column cannot hold the control (half a section), which gives the row back to the target
+   * room; none where the column cannot hold the control (half a section), nor in the compact card's column under
+   * `HALF_COLUMN` (half a section however wide, one height at every width), which gives the row back to the target
    * (`targetRow`), the room in its label.
    */
   private roomRow(
@@ -1068,7 +1073,8 @@ export class FluvyThermostatCard extends Card<ThermostatCardConfig> {
       labels: [word],
       figures: [m.min, m.max].map((v) => ({ value: reading(v), unit: m.unit })),
     });
-    if (fit.layout === 'alone') return undefined;
+    if (fit.layout === 'alone' || (this.variant() === 'compact' && this.contentWidth < HALF_COLUMN))
+      return undefined;
     const current = unusable || m.current === undefined ? '—' : reading(m.current);
     const unit = current === '—' ? '' : m.unit;
     const value = html`${read.drawn(stepped)}${read.unit ? mark : ''}`;

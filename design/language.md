@@ -5614,7 +5614,11 @@ What a card does at those widths, beyond the rules above — never a word cut, n
   8, 112–206 of content across sections of 320–500): the compact thermostat holds it like the compact light, fan, lock
   and gauge (`min_columns: 6`, as Home Assistant's own thermostat; a card stored at four columns draws at six). A value
   row there stacks (the readout at l, the stepper centred 12 under it), the figure keeping its size from its
-  neighbour's; at 150 % on a phone (about 66 of content) the readout stands alone and is the tap. A forced full light
+  neighbour's; at 150 % on a phone (about 66 of content) the readout stands alone and is the tap. The compact
+  thermostat's row stacks in every column under 260 (`HALF_COLUMN`, 1.28), whatever its words: at 226 it stood beside
+  its stepper in one language and under it in another, a row taller or shorter than its neighbours; under the same
+  260 a light set to `auto` takes its compact layout. Both declare what they draw there from the columns their grid
+  options give them (`columnOf`), as the remote and the compass do. A forced full light
   in half a section says "Temperature" over its warm-to-cool ruler where "Colour temperature" would wrap, and labels
   its level 0 · 50 · 100; a humidity reading says "Humidity" (de "Luftfeuchte") where "Relative humidity" would run
   onto its figure, beside its dew point or alone.

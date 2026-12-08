@@ -6,7 +6,9 @@ import {
   chipBlock,
   chipRows,
   COLUMN,
+  columnOf,
   entryCount,
+  HALF_COLUMN,
   iconBlock,
   iconColumns,
   optionBlock,
@@ -99,9 +101,11 @@ export const thermostatSections = (config: LovelaceCardConfig): ThermostatSectio
   });
 
 /**
- * The card's height at a 360 column, for the automatic dashboard's columns: its parts (`thermostatSections`) in their
- * order (#284) — the head; the dial (200, 256 with its stepper), or the readout over its ruler (168; two rulers for a
- * range, 96 more), the compact card's readout alone (64) — the same row whichever figure it makes large (`focus`); the
+ * The card's height at a 360 column, or the part of one `grid_options.columns` asks, for the automatic dashboard's
+ * columns: its parts (`thermostatSections`) in their order (#284) — the head; the dial (200, 256 with its stepper), or
+ * the readout over its ruler (168; two rulers for a range, 96 more), the compact card's readout alone (64; its stepper
+ * 12 under it, 120, in a column under `HALF_COLUMN`: half a section) — the same row whichever figure it makes large
+ * (`focus`); the
  * readings (`readouts`: one row of up to four, 44); the modes under their label — tiles in rows of 84 (three a row,
  * two where a word is long: `optionRows`), icons in rows of 44 by their count alone (`iconColumns`), chips in rows of
  * 44 — and the presets and the fan speeds as rows of chips, each under its label; the keys, the rows it lists (#262),
@@ -119,7 +123,7 @@ export function thermostatHeight(
   // a range (its low and its high) draws the ruler twice: 96 more (the bubble row goes, each ruler keeps its label)
   const target =
     variant === 'compact'
-      ? 64
+      ? 64 + (config['show_stepper'] !== false && columnOf(config) < HALF_COLUMN ? 12 + 44 : 0)
       : variant === 'ruler'
         ? 168 + (offers.range ? 96 : 0)
         : config['show_stepper'] === false

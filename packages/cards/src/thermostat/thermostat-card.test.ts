@@ -832,6 +832,37 @@ describe('a mode chip (#215)', () => {
   });
 });
 
+describe('the compact card in half a section', () => {
+  const none = { modes: [], presets: [], fans: [], range: false };
+  const stacked = (card: FluvyThermostatCard): boolean =>
+    card.renderRoot.querySelector('.cl-value')?.classList.contains('fv-value-row--stack') ?? false;
+
+  it('stands its stepper under its figure at every width half a section gives it, beside it in a section', async () => {
+    // 226 of content (266, half a 548 section) holds the row beside the stepper in one language and not in another:
+    // under it in every one, so the card is one height wherever it stands
+    for (const width of [152, 172, 211, 266]) {
+      const card = await draw(homematic, width, { variant: 'compact' });
+      expect(stacked(card)).toBe(true);
+      card.remove();
+    }
+    const card = await draw(homematic, 360, { variant: 'compact' });
+    expect(stacked(card)).toBe(false);
+    card.remove();
+  });
+
+  it('declares the stepper under its figure where its grid options give it half a section', () => {
+    const compact = { variant: 'compact' as const, show_modes: false };
+    const half = { ...compact, grid_options: { columns: 6 } } as Partial<ThermostatCardConfig>;
+    expect(thermostatHeight(config(half), none)).toBe(
+      thermostatHeight(config(compact), none) + 12 + 44,
+    );
+    // without a stepper the readout stands alone, as it does in a section
+    expect(thermostatHeight(config({ ...half, show_stepper: false }), none)).toBe(
+      thermostatHeight(config({ ...compact, show_stepper: false }), none),
+    );
+  });
+});
+
 /** The card's height from its config alone, at a 360 column. */
 const declared = (more: Partial<ThermostatCardConfig>): number =>
   FluvyThermostatCard.layoutHeight(config(more));

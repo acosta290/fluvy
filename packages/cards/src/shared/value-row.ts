@@ -60,6 +60,11 @@ export interface ValueRowSpec {
   readonly figures: readonly Reading[];
   /** The sizes the readout may take, largest first: all four by default; a side column's readouts are m and under. */
   readonly sizes?: readonly RowSize[];
+  /**
+   * The readout may stand beside its control (default): `false` stacks the row whatever its words, so it is one height
+   * at every width the card is given (a compact thermostat in half a section).
+   */
+  readonly beside?: boolean;
 }
 
 /** The stepper (`.fv-stepper`), and its two halves at 44 where a column cannot hold it. */
@@ -87,13 +92,13 @@ const figureWidth = (ruler: TextRuler, size: RowSize, reading: Reading): number 
  * readout alone at the largest size that fits.
  */
 export function fitValueRow(ruler: TextRuler, spec: ValueRowSpec): ValueRowFit {
-  const { width, control, narrow = control, labels, figures, sizes = SIZES } = spec;
+  const { width, control, narrow = control, labels, figures, sizes = SIZES, beside = true } = spec;
   const shortest = labels.length ? labelWidth(ruler, labels[labels.length - 1] as string) : 0;
   const widest = (size: RowSize): number =>
     Math.max(shortest, ...figures.map((reading) => figureWidth(ruler, size, reading)));
   const label = (room: number): string =>
     labels.find((text) => labelWidth(ruler, text) <= room) ?? labels[labels.length - 1] ?? '';
-  if (control > 0) {
+  if (control > 0 && beside) {
     const room = width - GAP - control;
     for (const size of sizes.filter((size) => size === 'l' || size === 'm'))
       if (widest(size) <= room) return { size, layout: 'beside', label: label(room) };

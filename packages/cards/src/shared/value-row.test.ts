@@ -64,6 +64,14 @@ describe('fitValueRow', () => {
     });
   });
 
+  it('stacks a row held under its control (`beside: false`) where it would stand beside it', () => {
+    expect(fitValueRow(ruler, thermostat(320, { beside: false }))).toEqual({
+      size: 'l',
+      layout: 'stack',
+      label: 'Ziel · Jetzt 20,6°',
+    });
+  });
+
   it('takes the stepper’s halves under its width, and lets the stepper go under theirs', () => {
     expect(fitValueRow(ruler, thermostat(90)).layout).toBe('halves');
     expect(fitValueRow(ruler, thermostat(80))).toEqual({
