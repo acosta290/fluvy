@@ -4,14 +4,22 @@ import { FluvyCard } from '@fluvy/core';
  * The widths the cards of a tag measured, by tag: every card of a tag lays its classes out in the same sheets, so what
  * one measured ("On", a room's name, a unit) the next reads back without laying the page out again (#338). Kept apart
  * within a tag by the face the card's words inherit (`FluvyCard.family`: a view of a theme of its own may draw in
- * another) and by how many sheets its root wears (a lazy part's, adopted where the part is drawn).
+ * another) and by how many sheets its root wears (a lazy part's, adopted where the part is drawn: lazy sheets as many
+ * are taken for the same ones, as none of them restyles a class a ruler measures). At most `SHARED` widths in all, as
+ * `textWidth` keeps its own: the words of the cards on the page, never every word since it opened.
  */
 const byTag = new Map<string, Map<string, number>>();
+const SHARED = 2048;
+/** How many widths `byTag` holds. */
+let shared = 0;
 
-/** The card whose shadow `root` is, where it is a card's: its widths are its tag's. */
+/**
+ * The card whose shadow `root` is, where its widths are its tag's: not one restyled on its own (card-mod's `card_mod`,
+ * whose `<style>` in the card's root no other card of the tag wears), whose ruler keeps its widths to itself.
+ */
 const cardOf = (root: ParentNode | undefined): FluvyCard | undefined => {
   const host = (root as Partial<ShadowRoot> | undefined)?.host;
-  return host instanceof FluvyCard ? host : undefined;
+  return host instanceof FluvyCard && !host.config?.['card_mod'] ? host : undefined;
 };
 
 /** The frames rulers measure in now (`TextRuler.line`), each in the root of a render under way. */
@@ -86,7 +94,13 @@ export class TextRuler {
     }
     const width = line.offsetWidth; // layout metric: whole pixels, blind to a card that is still scaling in
     span?.remove();
-    if (width > 0) cache.set(key, width);
+    if (!(width > 0)) return width;
+    // the widths of the page's cards all forgotten where they come to more than `SHARED`: measured again as asked
+    if (card && ++shared > SHARED) {
+      for (const widths of byTag.values()) widths.clear();
+      shared = 1;
+    }
+    cache.set(key, width);
     return width;
   }
 
@@ -116,8 +130,9 @@ export class TextRuler {
   /** A web font arrived, or a minute passed: measure afresh, and every card of the tag with it. */
   clear(): void {
     this.own.clear();
-    const card = cardOf(this.root());
-    if (card) byTag.get(card.localName)?.clear();
+    const widths = byTag.get(cardOf(this.root())?.localName ?? '');
+    shared -= widths?.size ?? 0;
+    widths?.clear();
   }
 }
 

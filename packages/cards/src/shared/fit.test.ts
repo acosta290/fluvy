@@ -39,9 +39,12 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-async function card(tag = 'fluvy-ruler-test-card'): Promise<RulerCard> {
+async function card(
+  tag = 'fluvy-ruler-test-card',
+  more: Record<string, unknown> = {},
+): Promise<RulerCard> {
   const made = document.createElement(tag) as RulerCard;
-  made.setConfig({ type: `custom:${tag}` });
+  made.setConfig({ type: `custom:${tag}`, ...more });
   document.body.append(made);
   await made.updateComplete;
   return made;
@@ -68,6 +71,31 @@ describe('a ruler in a card', () => {
     root.adoptedStyleSheets = [...root.adoptedStyleSheets, new CSSStyleSheet()];
     worn.ruler.width('fv-row__title', 'Pantry');
     expect(reads).toBe(4);
+  });
+
+  it('keeps the widths of a card restyled on its own (card-mod) to itself', async () => {
+    (await card()).ruler.width('fv-row__title', 'Study');
+    const styled = await card('fluvy-ruler-test-card', {
+      card_mod: { style: '.fv-row__title { font-size: 20px }' },
+    });
+    styled.ruler.width('fv-row__title', 'Study');
+    styled.ruler.width('fv-row__title', 'Study');
+    expect(reads).toBe(2);
+    // and what it measured is none of the others'
+    (await card()).ruler.width('fv-row__title', 'Garage');
+    styled.ruler.width('fv-row__title', 'Garage');
+    expect(reads).toBe(4);
+  });
+
+  it('keeps no more than 2048 widths for the page’s cards, measuring again what it let go', async () => {
+    const one = await card();
+    one.ruler.width('fv-row__title', 'Word 0');
+    for (let n = 1; n <= 2048; n++) one.ruler.width('fv-row__title', `Word ${n}`);
+    expect(reads).toBe(2049);
+    one.ruler.width('fv-row__title', 'Word 2048');
+    expect(reads).toBe(2049);
+    one.ruler.width('fv-row__title', 'Word 0');
+    expect(reads).toBe(2050);
   });
 
   it('measures every card of its tag afresh once one of them is told a face landed', async () => {
