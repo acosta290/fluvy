@@ -138,7 +138,9 @@ for (const name of initial) {
 // fields' faces: Home Assistant 2026.11.3 drew every picker as two boxes and a line, and the shell now draws its fields
 // in the face the house chose, written once over the face, with the labels over a box, the hints, the switch rows and
 // the phone editor's footer, 1.0 KB: measured at 247.2 KB)
-const BUDGET = 248 * 1024;
+// 251 KB since 2026-12-09 (1.28: every page's share of the round's fixes and the hooks of its new options, the person's
+// unit of temperatures and words measured once for a page: measured at 250.6 KB)
+const BUDGET = 251 * 1024;
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
 console.log(
   `Fluvy v${version} · build ${build} · every page ${kb(gzip(initial))} gzip (budget ${BUDGET / 1024} KB: ${[...initial].join(' + ')})`,

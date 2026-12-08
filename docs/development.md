@@ -79,13 +79,13 @@ names its English part, or core keeps it, and every module no group names lands 
 (`vite.config.ts`) where core holds one that only the chunks fetched later reach. Lit is bundled, pinned to Home
 Assistant's version. `finish.mjs` writes
 `manifest.json` with every file's size and hash and a **build stamp**, and fails the build when the initial set goes
-over **248 KB gzip** or carries a family's English; `tools/release/check.mjs --release` holds every chunk to its own
+over **251 KB gzip** or carries a family's English; `tools/release/check.mjs --release` holds every chunk to its own
 budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 
 | Script | Budget (gzip) | What it is |
 | --- | --- | --- |
 | `fluvy.js` | 2 KB | the entry |
-| `core` | 248 KB | what every page loads (248 KB since 2026-11-30: the shell draws Home Assistant's fields in the face the house chose, where 2026.11.3 drew two boxes and a line, measured at 247.2 KB) |
+| `core` | 251 KB | what every page loads (248 KB since 2026-11-30: the shell draws Home Assistant's fields in the face the house chose, where 2026.11.3 drew two boxes and a line, measured at 247.2 KB; 251 KB since 2026-12-09: the round 1.28's fixes and the hooks of its options, each person's unit of temperatures and words measured once for a page, measured at 250.6 KB) |
 | `panel` | 46 KB | the settings panel and its English (46 KB since 2026-11-30: the Fields card, measured at 45.0 KB) |
 | `customise` | 14 KB | Customise, the Dashboards tab's section that edits an automatic dashboard's views and cards, and its English: fetched the first time a dashboard is customised |
 | `sidebar-editor` | 6 KB | a dashboard's sidebar in the panel (1.21, #187), the Dashboards tab's section that writes `fluvy_sidebar:` without YAML, and its English: fetched the first time a dashboard's sidebar is opened |
@@ -94,9 +94,9 @@ budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 | `house-heights` | 4 KB | the cards' heights counted with the house, for the automatic dashboards |
 | `wall` | 16 KB | wall mode |
 | `chart` | 26 KB | the chart engine: the scales, paths, bars, axes, rings and gauges every chart is drawn with, the gauges that move, the styles, their sheet, a house's series colours fitted to each mode |
-| `chart-card` | 22 KB | the Chart card: the readers of its series (history, statistics, a list, a forecast), its editor, its English |
+| `chart-card` | 23 KB | the Chart card: the readers of its series (history, statistics, a list, a forecast), its editor, its English |
 | `energy-period` | 17 KB | the Energy period card (the strip, its picker and its sheet) and the Energy usage card, their English |
-| `energy` | 88 KB | the energy family and its sheet, the history bars with it |
+| `energy` | 90 KB | the energy family and its sheet, the history bars with it |
 | `history-bars-readings` | 8 KB | a counter read by its readings, the recorder's history |
 | `media` | 16 KB | the player and the now-playing strip |
 | `devices` | 36 KB | the lock, the alarm and its keypad, the camera and the cameras, the printer, the job's times, the rows the lock, the alarm and the camera are built on |
@@ -125,7 +125,7 @@ budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 | `vacuum-drive` | 8 KB | the drive pad (1.20, #178): the ring with Stop in its middle, a robot's remote control from its start to its stop, its sheet; fetched by the first Vacuum card that draws a Drive command |
 | `vacuum-map` | 14 KB | the robot's map and the Vacuum card's presets (1.26, #265): the map's element with its picture moved and enlarged, what reads a map's calibration and rooms, each integration's calls for a room, a zone and a point, the presets' chips and their runs, the map's English; fetched by the first Vacuum card whose configuration names a map or presets |
 | `ring` | 4 KB | the ring (1.20): the disc of four arrows round a middle key the TV remote's D-pad and the drive pad both draw |
-| `climate` | 9 KB | the Thermostat card: the climate's, the water heater's and the humidifier's (1.21: it left core), its rules, and what says what a thermostat is doing (#185: its action, its valve, its window, its battery), which a tile and a room's climate row asked to say it reach here |
+| `climate` | 10 KB | the Thermostat card: the climate's, the water heater's and the humidifier's (1.21: it left core), its rules, and what says what a thermostat is doing (#185: its action, its valve, its window, its battery), which a tile and a room's climate row asked to say it reach here |
 | `remote` | 16 KB | the TV remote card: its keys and the integrations' commands for them, the platforms it knows by name, its English |
 | `app-logos` | 24 KB | the platforms' logos (Simple Icons, Material Design Icons, Fluvy's monograms), fetched by the first remote card that draws an app |
 | `vehicle` | 26 KB | the Vehicle card: what finds a car's entities and folds its integration's words, its glyphs, its English |
@@ -141,8 +141,8 @@ budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 | `weather` | 14 KB | the weather card |
 | `calendar` | 16 KB | the calendar card: its views, what reads its events, its sheet |
 | `editor` | 8 KB | the cards' visual editor |
-| `fields` | 10 KB | the fields every card's editor is built of: the schema's helpers, a list's row form, the editors' English |
-| `forms` | 32 KB | the editors of the cards every page carries and of the template, Slider, Cover, Vacuum, Thermostat, remote and Heating schedule cards: their forms, lists and defaults |
+| `fields` | 11 KB | the fields every card's editor is built of: the schema's helpers, a list's row form, the editors' English |
+| `forms` | 34 KB | the editors of the cards every page carries and of the template, Slider, Cover, Vacuum, Thermostat, remote and Heating schedule cards: their forms, lists and defaults |
 | `view-icons` | 6 KB | a view's icon from its name |
 | `glass` | 4 KB | what a see-through card wears: its sheet's writer (every fill at its opacity) and its rules (its solid overlays, its blur); and what draws Home Assistant's dialogs see-through (1.27, #289), fetched by the look where the house asks for them |
 | `quiet` | 4 KB | what a card quiet out of reach wears: the rules that give the unavailable skin's paint back, one sheet every such card adopts |
@@ -150,7 +150,7 @@ budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 | `thresholds` | 2 KB | what reads a card's thresholds (1.22, #204): their values (a figure, an entity's reading, a template's answer), the band a reading is in and the stretches a chart colours; fetched by the first card that names one, its first frame waiting for it |
 | `lights-rows` | 2 KB | what 1.26 gave the Room lights card (#261): each light a list's row, and what ends its head as it says (a badge of how many are on, or nothing); fetched by the first card asked for either, its first frame waiting for it |
 | `room-strip` | 2 KB | what 1.27 gave the Room card (#292): its readouts alone (`variant: readouts`), the room's name over them, the readouts a person lists (under the photo too) and their sheet; fetched by the first room asked for any of it, its first frame waiting for it |
-| `room-square` | 2 KB | what 1.28 gave the Room card (#343): its square (`variant: square`), its corner's and its reading's fit and its sheet; fetched with the quick actions by the first room asked for it, its first frame waiting for both |
+| `room-square` | 3 KB | what 1.28 gave the Room card (#343): its square (`variant: square`), its corner's and its reading's fit and its sheet; fetched with the quick actions by the first room asked for it, its first frame waiting for both |
 | `room-rows` | 2 KB | what 1.28 gave the Room card (#319): the rows a person lists, in their order, its blinds' and its fans' among them, each with its own name, icon and actions; fetched by the first room that lists its rows, its first frame waiting for it, and with the strategy, whose heights count them |
 | `hello-more` | 2 KB | what the greeting draws beyond its words (1.26, #260): its date and its weather as buttons of their own, a line of quick actions under it, and their sheet; fetched by the first greeting whose config asks for any of it, the greeting itself never waiting |
 | `fold` | 1 KB | a list folded behind its "N more" row (1.27, #290): what cuts it and draws the row that opens the rest in place; fetched by the first card whose config asks for a fold, its first frame waiting for it, and with the chunks of the rows that fold (a device's, the Room lights card's) |
@@ -180,12 +180,12 @@ budget (`BUDGETS`; the facts guard in `tools/docs` holds this table to it):
 | `glyphs-rooms` | 4 KB | the rooms' glyphs as strokes (1.23, #226), which the Rooms and Thermostats cards draw (#225, #230) |
 | `glyphs-climate` | 4 KB | the air conditioner's and the heater's glyphs as strokes (1.27, #278), which an Appliance card of those kinds draws |
 | `levels` | 2 KB | the levels in Fluvy's icons (1.23, #226): what picks a battery's charge, a signal's bars, a valve open or shut, and their glyphs; fetched as the house turns them on |
-| `shared` | 5 KB | what only the chunks fetched later share (1.20: it left core): the local dates and the month grid, the ticker, a sheet's laid width, where a modal sheet stands on a phone (1.21, #190), a name's plain letters, a person's own picture in a head's circle |
+| `shared` | 6 KB | what only the chunks fetched later share (1.20: it left core): the local dates and the month grid, the ticker, a sheet's laid width, where a modal sheet stands on a phone (1.21, #190), a name's plain letters, a person's own picture in a head's circle |
 | `pages` | 12 KB | what the pages share: the date picker, the time field, the dropdown, the period, the sources, the layers, the CSV, their chrome's sheet, where their menu button shows |
 | `activity` | 32 KB | the Activity page |
 | `history` | 16 KB | the History page |
 | `details-history` | 10 KB | our history in Home Assistant's details dialog (1.20, #162): the block, its readers of the recorder and its English; fetched the first time a dialog shows it |
-| `lang` | 55 KB | a language's catalogue (`lang-de`, `lang-fr`, …) |
+| `lang` | 56 KB | a language's catalogue (`lang-de`, `lang-fr`, …) |
 | `rolldown-runtime` | 2 KB | the bundler's runtime |
 | `loader.js` | 4 KB | the loader the integration puts on every page |
 

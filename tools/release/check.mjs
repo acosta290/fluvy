@@ -46,7 +46,13 @@ const BUDGETS = {
   // 2026-11-30 (the fields' faces: Home Assistant 2026.11.3 drew every picker as two boxes and a line, and the shell
   // now draws its fields in the face the house chose, its sheets written once over the face, with the labels over a
   // box, the hints, the switch rows and the phone editor's footer, 1.0 KB: measured at 247.2 KB)
-  core: 253_952,
+  // 251 KB since 2026-12-09 (1.28: one rule of on for every count, head and room row, #308 #317 #318 #320; a tile's
+  // icon at rest, #321; the floating frame stepping aside on another app's page, #310; sheets across a phone, #304;
+  // Home Assistant's cards wearing the house's surface, #333; the hooks of a row's values, a heading's badges and a
+  // person's line, #302 #314 #303; a picture in an icon's place, #341, a tile's switch asking first, #342, a sensor's
+  // outside temperature, #325, quick whites, #312; each person's unit of temperatures, #316; a room's square and rows
+  // counted in its height, #343 #319; words measured once for a page, #338, 3.0 KB): measured at 250.0 KB
+  core: 257_024,
   // the settings panel and its English. 44 KB since 2026-11-14 (1.21, 3.3 KB: the form Home Assistant's pencil opens on
   // an automatic dashboard, #188, 1.2 KB; the house's order of its rooms and the dashboards' groups by room and chips,
   // #189, 1.0 KB; a dashboard's Sidebar row, its route and its saves beside the strategy, #187, 0.9 KB; what a
@@ -97,7 +103,10 @@ const BUDGETS = {
   // 21 KB since 2026-11-25 (1.26, #264: a series' own thresholds, its lowest and highest points, a readout a series
   // over the chart): measured at 20.6 KB. 22 KB since 2026-11-26 (#285: `plot_height`, and a cell of fixed rows
   // filled): measured at 21.1 KB
-  'chart-card': 22_528,
+  // 23 KB since 2026-12-09 (1.28: a statistic's month and week said as such and a rolling window of up to two years
+  // where the chart reads statistics by the day, week or month, #305; temperatures in each person's unit, #316):
+  // measured at 22.1 KB
+  'chart-card': 23_552,
   // the energy family: every energy card, the flow's drawing and motion, the model they share, its sheet. 88 KB since
   // 2026-11-15 (1.22, #202, 0.6 KB: the flow's names on three lines and its last-resort lane, Production's badge by the
   // hour, Where it went's words said to a screen reader): measured at 87.0 KB; 87 KB since 2026-11-14 (1.21, #190,
@@ -109,7 +118,10 @@ const BUDGETS = {
   // before its list, the house's words clear of its lanes, two sources of a kind told apart by their devices); 80 KB
   // since 1.10 (its sheet left core, 2.4 KB); 76 since 1.9 (the family's English, the history bars' live day and
   // resets, the power chart's axes); 64 before
-  energy: 90_112,
+  // 90 KB since 2026-12-09 (1.28: a flow's consumers and the devices' rows over a day, week or month, #330 #324, the
+  // period chips on one row and the balance, score, sankey and usage cards held to their height in half a section):
+  // measured at 89.5 KB
+  energy: 92_160,
   // the Energy period card: the strip, its picker and its sheet (1.11, #62); the Energy usage card joins it. 17 KB
   // since 2026-11-13 (1.20: water and gas over the range, #181, and the period's bar, #182): measured at 16.7 KB; 16
   // before
@@ -222,7 +234,9 @@ const BUDGETS = {
   // reads of its valve, its window and its battery (#185), which a tile and a room's row reach here; measured at
   // 7.3 KB. 9 KB since 2026-11-19 (1.23: the room as the large figure with the target's stepper, the modes as icons
   // and the readouts under the value, #215): measured at 8.7 KB
-  climate: 9216,
+  // 10 KB since 2026-12-09 (1.28: a room's temperature from another sensor, #306, the compact card's value row stacked
+  // under half a column, and temperatures in each person's unit, #316): measured at 9.1 KB
+  climate: 10_240,
   // the TV remote card (1.18, #143): the card, its keys and the integrations' commands for them, the platforms it
   // knows by name, its English; its editor goes with the forms. Measured at 11.2 KB
   remote: 16_384,
@@ -279,7 +293,9 @@ const BUDGETS = {
   // and a list's names, #200: measured at 8.3 KB)
   // 10 KB since 2026-11-23 (1.25: exact colours in every editor, #250, the horizontal cover's word, #244: measured at
   // 9.0 KB)
-  fields: 10_240,
+  // 11 KB since 2026-12-09 (1.28: the editors' words and helpers of the round: a row's values, a tile's icon at rest, a
+  // unit of temperatures, an entity's picture, a room's sensor, the outside's): measured at 10.9 KB
+  fields: 11_264,
   // the editors of the cards every page carries: their forms, lists and defaults, fetched with the visual editor
   // (1.11: they left core, 6.3 KB). 14 KB since 1.18 (the TV remote's editor, #143, and the room's colour round, #137,
   // with the sliders' style on every editor that draws one): measured at 12.7 KB; 12 before. 15 KB since 2026-11-13
@@ -299,7 +315,9 @@ const BUDGETS = {
   // every device card's parts, keys and rounds and the Lock, Alarm and Media editors moved in, #284, 2.5 KB; the
   // fold, the head taken away, the reading's style, the tile's line, the stretch switch, the Waste and Room editors:
   // measured at 31.3 KB)
-  forms: 32_768,
+  // 34 KB since 2026-12-09 (1.28: the new fields of the Tile, Tiles, Entities, Template, Slider, Room, Rooms, Heading,
+  // People, Items, Weather, Thermostat and Light editors): measured at 33.8 KB
+  forms: 34_816,
   // 6 KB since 2026-11-13 (1.20: Ukrainian's words for a view's icon, #176, about 400 B; measured at 5.0 KB); 5 since
   // 2026-11-11 (1.19: Russian's, #167, about 800 B); 4 before
   'view-icons': 6144,
@@ -322,7 +340,8 @@ const BUDGETS = {
   'room-strip': 2048,
   // the Room card's square (1.28, #343): its anatomy, its corner's and its reading's fit, and its sheet; fetched with
   // the quick actions by the first room asked for it
-  'room-square': 2048,
+  // 3 KB since 2026-12-09 (1.28: both looks of the square, its picture's and its icon's, #343): measured at 2.4 KB
+  'room-square': 3072,
   // what 1.28 gave the Room card (#319): the rows a person lists, in their order, its blinds' and its fans' among them;
   // fetched by the first room that lists its rows
   'room-rows': 2048,
@@ -398,7 +417,9 @@ const BUDGETS = {
   // picture in a head's circle (the Thermostat card left core, and nothing every page runs reads one); measured at
   // 2.9 KB. 5 KB since 2026-11-25 (1.26: the row across that the Cover card and the details sheets share, #258, and
   // a config's own icon checked once, #255): measured at 4.6 KB
-  shared: 5120,
+  // 6 KB since 2026-12-09 (1.28: a sheet opened across a phone, #304, and the inks of a value's words): measured at 5.0
+  // KB
+  shared: 6144,
   // what the pages share: the date picker, the time field, the dropdown; the Activity and History pages' period,
   // sources, layers, CSV and chrome's sheet. 12 KB since 1.10 (those left core, 2.3 KB; the sources in 1.13): 8 before
   pages: 12_288,
@@ -427,7 +448,9 @@ const BUDGETS = {
   // 55 KB since 2026-11-28 (1.27: the words of the Waste collection and Stack cards, the reading's style, the fold,
   // the dialogs and the devices' sheets, a card as tall as its row, the History bars' ranges, a tyre's warning, about
   // 1.2 KB a language: Russian, the longest, measured at 54.4 KB, Ukrainian at 54.2 KB)
-  lang: 56_320,
+  // 56 KB since 2026-12-09 (1.28: the round's words, about 0.4 KB a language: Russian, the longest, went 462 B over 55,
+  // and Ukrainian 124): measured at 55.5 KB
+  lang: 57_344,
   'rolldown-runtime': 2048,
   'loader.js': 4096,
 };
