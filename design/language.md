@@ -3040,8 +3040,11 @@ temperature on its way, a hob's plates, a fridge's compartments, a state and its
   "Nothing running", `empty_text`) and `hide_empty`. A row's line keeps its first words whole: the circles give way
   together where one would not hold beside them, then its shorter forms ("Rinse aid", then "Refill", for "Add rinse
   aid"; "Empty" for "Waiting to be unloaded"; "42 min" for "42 min running"), then the segments after it. Tiles go one a
-  row where two would not hold a tile's state whole. The head counts each in its number ("1 läuft · 2 fertig", "1
-  terminado").
+  row where half a row would not hold whatever a tile may say — every state's word, the longest time left, its figures
+  at their widest — in two lines at most (1.28): by what they may say, never by what they say now, so the card keeps
+  its size whatever its appliances do, out of reach too. A state too long for one line takes a second, broken between
+  its words; a word of the house's own too long for two says the state in Fluvy's. The head counts each in its number
+  ("1 läuft · 2 fertig", "1 terminado").
 - **The house's appliances as whole cards** (`variant: cards`): each listed appliance its whole card — its item is
   the appliance card's config, so it takes any of its keys, the list's `picture` and `picture_min` where it names none
   (its `roles` and `scan` the rows and tiles read too) — side by side

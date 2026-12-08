@@ -23,6 +23,7 @@ import {
 import '../editor-card.js';
 import type { StateSeed } from '../hass.js';
 import { NOW } from '../now.js';
+import { outOfReachView } from '../out-of-reach.js';
 import type { FrameSpec, SheetSpec } from '../scenes.js';
 
 if (!customElements.get('fluvy-appliance-card'))
@@ -1118,6 +1119,23 @@ export const sheet: SheetSpec = {
     frame({
       title: 'Appliances · tiles, pictures kept',
       cards: [list({ variant: 'tiles', max_rows: 6, picture_min: 32 })],
+    }),
+    // a narrow column: the tiles stand two a row or one by what they may say, never by what they say now, so with every
+    // entity of the house unknown the card keeps its size (#338's review); a state too long for a line takes a second
+    frame({
+      title: 'Appliances · tiles, a narrow column',
+      width: 266,
+      cards: [list({ variant: 'tiles', max_rows: 6 })],
+    }),
+    frame({
+      title: 'Appliances · tiles, a narrow column, out of reach',
+      width: 266,
+      cards: [list({ variant: 'tiles', max_rows: 6 })],
+      hass: (hass) =>
+        outOfReachView(
+          SEEDS.map(([id]) => id),
+          'unknown',
+        )(speaking(hass)),
     }),
     // three hours on, the dryer switched off long after its cycle: its state said once, at its row's end
     frame({

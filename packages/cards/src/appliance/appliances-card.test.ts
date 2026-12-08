@@ -117,6 +117,64 @@ describe('the rows in half a section: what each needs whole, the fold as bare as
   });
 });
 
+describe('tiles two a row or one, by what they may say (#338’s review)', () => {
+  /**
+   * The tiles at `width` (the house's, else `appliances`), a glyph 8 wide (99 for the `long` words): whether they stand
+   * one a row, and what each says.
+   */
+  const drawn = async (
+    width: number,
+    {
+      hass = HOUSE,
+      long = '',
+      appliances,
+    }: { hass?: HomeAssistant; long?: string; appliances?: string[] } = {},
+  ): Promise<{ one: boolean; says: string[] }> => {
+    const card = await mount({ variant: 'tiles', ...(appliances ? { appliances } : {}) }, hass);
+    (card as unknown as { width: number }).width = width;
+    const measure = (words: string): number => (words === long ? 99 : words.length) * 8;
+    Object.assign((card as unknown as { head: object }).head, {
+      ruler: {
+        width: (_cls: string, words: string) => measure(words),
+        pill: (_cls: string, words: string, sides: number) => measure(words) + sides,
+        clear() {},
+      },
+    });
+    card.requestUpdate();
+    await card.updateComplete;
+    const tiles = root(card).querySelector('.al-tiles');
+    const says = [...root(card).querySelectorAll('.al-tile .fv-row__sub')].map(text);
+    card.remove();
+    return { one: Boolean(tiles?.classList.contains('al-tiles--one')), says };
+  };
+
+  it('stand as their card’s width and words ask, the same whatever the appliances do, out of reach too', async () => {
+    const live = await mount({ variant: 'tiles' });
+    const ids = (live as unknown as { watched(): readonly string[] }).watched();
+    live.remove();
+    // 211: "Preheating" (80) is over half a row's 57, whatever is said now; 266 and 360: every word holds in two lines
+    for (const [width, one] of [
+      [211, true],
+      [266, false],
+      [360, false],
+    ] as const)
+      for (const hass of [
+        HOUSE,
+        ...OUT_OF_REACH.map((kind) => ({
+          ...HOUSE,
+          states: outOfReachStates(HOUSE.states, ids, kind),
+        })),
+      ])
+        expect((await drawn(width, { hass })).one).toBe(one);
+  });
+
+  it('say the state in Fluvy’s word where what they say would not hold in two lines', async () => {
+    const washer = { appliances: ['wp-washer'] };
+    expect((await drawn(360, washer)).says[0]?.split(' · ')[0]).toBe('25 min');
+    expect((await drawn(360, { ...washer, long: '25' })).says[0]?.split(' · ')[0]).toBe('Running');
+  });
+});
+
 describe('what a running appliance is doing, whole or not at all (1.22)', () => {
   it('says it under the name where it holds, and gives way where it would be cut, the circle and the time left kept', async () => {
     // a glyph of 12 px: "Cycle rinsing" holds beside the time left; of 16, it would be cut ("Centrifugando" at 211)

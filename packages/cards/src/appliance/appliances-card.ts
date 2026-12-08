@@ -32,7 +32,8 @@ import {
   type BaseKey,
   type HeadConfig,
 } from '../shared/base.js';
-import { fitLine, type Segment } from '../shared/fit.js';
+import { fitLine, lineCount, type Segment } from '../shared/fit.js';
+import { widestDuration } from '../shared/duration.js';
 import { configKeys, type AliasSpec } from '../shared/config.js';
 import {
   accentField,
@@ -103,7 +104,7 @@ import {
   type ApplianceFound,
   type ApplianceReading,
 } from './reading.js';
-import { busy, type ApplianceStatus } from './status.js';
+import { APPLIANCE_STATUSES, busy, type ApplianceStatus } from './status.js';
 import {
   attentionText,
   durationText,
@@ -330,6 +331,11 @@ export class FluvyAppliancesCard extends Card<AppliancesCardConfig> {
       .al-tile .fv-row__text {
         flex: 1 1 auto;
         min-width: 0;
+      }
+      /* what a tile says breaks between its words onto a second line where one would not hold it (two at most: the
+         tiles stand one a row where what they may say would need more) */
+      .al-tile .fv-row__sub {
+        white-space: normal;
       }
       /* with its picture: 88 (12 · 64 · 12), the name bold over what it does, as the appliance card's row */
       .al-tile--picture {
@@ -778,6 +784,25 @@ export class FluvyAppliancesCard extends Card<AppliancesCardConfig> {
     return shown.word;
   }
 
+  /**
+   * Whatever a tile may say at its end (`value`), each at its widest, the appliances doing anything or out of reach:
+   * every state's word, the longest time left, and each appliance's figures with every digit its widest.
+   */
+  private sayable(): string[] {
+    const left = widestDuration(this.hass);
+    return [
+      ...APPLIANCE_STATUSES.map((status) => s(this.hass, `status_${status}`)),
+      `${left.value} ${left.unit}`,
+      ...this.lines.flatMap(({ r }) => [
+        ...(r.roles.climate ? [`${formatNumber(this.hass, 88.8, { digits: 1 })}°`] : []),
+        ...(KIND_DEFAULTS[r.kind].hero === 'cold' && r.zones.length
+          ? [r.zones.map(() => '-88°').join(' · ')]
+          : []),
+        ...(KIND_TILES[r.kind]?.length ? [`${formatNumber(this.hass, 100)} %`] : []),
+      ]),
+    ];
+  }
+
   /** What a row says under its name: what needs a hand, else what it does and when. */
   private sub(line: Line, now: number): string {
     return this.segments(line, now)
@@ -1007,7 +1032,9 @@ export class FluvyAppliancesCard extends Card<AppliancesCardConfig> {
    * what matters most — what needs a hand, else the time left or its state — whole: the pictures step down (64, 44, 32)
    * and give way, every tile's together, before a word would be cut (a long name keeping its 96, or what the least
    * the card keeps leaves it: `picture_min`), and a need too long for a tile says its short state instead, in the
-   * warning's ink.
+   * warning's ink. One a row where half a row would not hold whatever a tile may say (`sayable`), in two lines at most:
+   * by what the tiles may say, never by what they say now, so the card keeps its size whatever its appliances are
+   * doing, out of reach too; a word of the house's own too long for its tile says the state in Fluvy's.
    */
   private renderTiles(lines: readonly Line[], now: number): TemplateResult {
     const radius = 24.5;
@@ -1024,15 +1051,21 @@ export class FluvyAppliancesCard extends Card<AppliancesCardConfig> {
     const whole = (title: string): number => this.head.ruler.width(`${drawn}fv-row__title`, title);
     const name = (title: string): number =>
       art ? Math.min(96, whole(title)) : this.head.rowNameRoom(title);
-    // two a row where each tile holds its state whole without its picture, else one a row
-    const one = lines.some((line) => width(this.value(line)) > (this.contentWidth - 8) / 2 - 24);
-    const words = one ? this.contentWidth - 24 : (this.contentWidth - 8) / 2 - 24;
+    // two a row where whatever a tile may say holds without its picture, in two lines at most, else one a row
+    const half = (this.contentWidth - 8) / 2 - 24;
+    const one = this.sayable().some((said) => lineCount(said, half, width) > 2);
+    const words = one ? this.contentWidth - 24 : half;
+    // what a tile says at its end; a word of the house's own too long for its two lines, its state in Fluvy's
+    const ending = (line: Line): string => {
+      const said = this.value(line);
+      return lineCount(said, words, width) > 2 ? s(this.hass, `status_${line.shown.status}`) : said;
+    };
     // every tile together (`pictureStep`): what it says whole beside the picture, its need (kept, its short state will
     // do), and as much of its name as the step asks
     const picture = pictureStep(sizes, ladder.keep, (size, room) =>
       lines.every((line) => {
         const left = words - lead(size);
-        const says = room === 'none' ? this.value(line) : line.need || this.value(line);
+        const says = room === 'none' ? ending(line) : line.need || ending(line);
         const title =
           room === 'whole' ? whole(line.title) : room === 'least' ? name(line.title) : 0;
         return width(says) <= left && title <= left;
@@ -1043,7 +1076,7 @@ export class FluvyAppliancesCard extends Card<AppliancesCardConfig> {
       ${lines.map((line) => {
         const { tap, hold } = this.actions(line);
         const fraction = this.fraction(line);
-        const first = line.need && width(line.need) <= room ? line.need : this.value(line);
+        const first = line.need && width(line.need) <= room ? line.need : ending(line);
         const rest = line.need ? '' : this.sub(line, now);
         const sub = fitLine(
           rest && rest !== first
