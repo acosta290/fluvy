@@ -212,10 +212,18 @@ export interface AlertConfig extends MatchConfig {
   readonly phones?: boolean;
   /** Home Assistant's alerts: the acknowledged ones too. */
   readonly acknowledged?: boolean;
+  /**
+   * Home Assistant's notifications (#344): only those of these ids, or of these patterns (`*` and `?`, or a regular
+   * expression between slashes); a number is its digits, as Home Assistant reads it.
+   */
+  readonly notification_id?: OneOrMany<string | number>;
 }
 
-/** Where an alert's rows come from: the house's states, or a source the card reads for it (Home Assistant's repairs). */
-export type AlertSource = 'states' | 'repairs';
+/**
+ * Where an alert's rows come from: the house's states, or a source the card reads for it (Home Assistant's repairs,
+ * its notifications).
+ */
+export type AlertSource = 'states' | 'repairs' | 'notifications';
 
 /** One clause, resolved: all of its parts must hold (the alert's own keys narrowing a preset's or a `match`'s). */
 export interface ClauseSpec {
@@ -248,6 +256,8 @@ export interface AlertDefinition {
   readonly config: AlertConfig;
   readonly preset: PresetName | undefined;
   readonly source: AlertSource;
+  /** The items of its source it lists, by their ids or patterns (`notification_id`); none: every one. */
+  readonly itemIds: readonly string[];
   /** The person's name for it; without one, `title` is said. */
   readonly name: string | undefined;
   readonly title: MessageKey | undefined;
@@ -410,14 +420,14 @@ const numeric = (value: unknown): number | undefined =>
         ? Number(value)
         : Number.NaN;
 
-/** The checks every clause's own values pass: numbers that are numbers, patterns that compile. */
-function checkClause(clause: MatchConfig, problem: (text: string) => AlertProblem): void {
-  for (const key of ['above', 'below'] as const) {
-    const value = numeric(clause[key]);
-    if (value !== undefined && !Number.isFinite(value)) throw problem(`"${key}" must be a number`);
-  }
-  for (const pattern of many(clause.entity_id))
-    if (typeof pattern !== 'string') throw problem('"entity_id" takes ids or patterns');
+/** Ids or their patterns as written (`entity_id`, `notification_id`): each a text, a regular expression that compiles. */
+function patternsOf(
+  list: readonly unknown[],
+  key: string,
+  problem: (text: string) => AlertProblem,
+): readonly string[] {
+  for (const pattern of list)
+    if (typeof pattern !== 'string') throw problem(`"${key}" takes ids or patterns`);
     else if (/^\/.*\/[a-z]*$/.test(pattern))
       try {
         const end = pattern.lastIndexOf('/');
@@ -425,6 +435,16 @@ function checkClause(clause: MatchConfig, problem: (text: string) => AlertProble
       } catch {
         throw problem(`"${pattern}" is not a regular expression`);
       }
+  return list as readonly string[];
+}
+
+/** The checks every clause's own values pass: numbers that are numbers, patterns that compile. */
+function checkClause(clause: MatchConfig, problem: (text: string) => AlertProblem): void {
+  for (const key of ['above', 'below'] as const) {
+    const value = numeric(clause[key]);
+    if (value !== undefined && !Number.isFinite(value)) throw problem(`"${key}" must be a number`);
+  }
+  patternsOf(many(clause.entity_id), 'entity_id', problem);
   if (clause.entities !== undefined && !Array.isArray(clause.entities))
     throw problem('"entities" must be a list');
   if (clause.attributes !== undefined && !isRecord(clause.attributes))
@@ -497,6 +517,7 @@ const ALERT_KEYS: Readonly<Record<Exclude<keyof AlertConfig, keyof MatchConfig>,
   snooze: 1,
   phones: 1,
   acknowledged: 1,
+  notification_id: 1,
 };
 const CLAUSE_KEYS: ReadonlySet<string> = new Set([...MATCH_KEYS, ...MODIFIER_KEYS, 'exclude']);
 
@@ -593,6 +614,11 @@ export function definitionOf(raw: unknown, index: number, card: string): AlertDe
     config,
     preset: named,
     source: preset?.source ?? 'states',
+    itemIds: patternsOf(
+      many(config.notification_id).map((id) => (typeof id === 'number' ? String(id) : id)),
+      'notification_id',
+      problem,
+    ),
     name: said(config.name) && !fromEntity(config.name) ? config.name : undefined,
     title: preset?.title,
     icon: (fromEntity(config.icon) ? undefined : config.icon) ?? preset?.icon ?? 'warn',

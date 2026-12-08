@@ -1452,7 +1452,13 @@
     "editor.snooze_scope": "A halasztások megőrzési ideje",
     "editor.max_alerts": "Legfeljebb",
     "title_short": "Figyelem",
-    "problem": "Konfigurációs hiba"
+    "problem": "Konfigurációs hiba",
+    "preset.notifications": "Értesítések",
+    "notifications_one": "{n} értesítés",
+    "notifications": "{n} értesítés",
+    "dismiss": "Elvetés",
+    "dismiss_all": "Összes elvetése",
+    "editor.notification_id": "Értesítésazonosítók (backup_*)"
   },
   "appliance": {
     "kind_washer": "Mosógép",

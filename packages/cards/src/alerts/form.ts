@@ -92,6 +92,7 @@ const FIELDS: readonly HaFormSchemaItem[] = [
   { ...objectField('attributes'), helper: 'alerts.editor.attributes_help' },
   // a preset's parameters
   fieldRow(boolField('phones'), boolField('acknowledged')),
+  valuesField('notification_id'),
   // the scope that narrows it
   fieldRow(pickerField('area', 'area'), pickerField('floor', 'floor')),
   fieldRow(pickerField('label', 'label'), pickerField('device', 'device')),
@@ -182,6 +183,8 @@ const STATES = [
   'sort_rows',
   'split',
 ];
+/** What an alert of a source (Home Assistant's repairs, its notifications) shows besides: a tile for each of its items. */
+const SOURCE = ['split'];
 /** What a custom alert shows besides: the whole matcher and its modifiers. */
 const MATCHER = [...MATCH_KEYS, 'unchanged_for', 'include_unavailable', 'diagnostic', 'match'];
 
@@ -196,7 +199,7 @@ export function alertFields(item: Readonly<Record<string, unknown>>): readonly H
     const spec = preset ? PRESETS[preset] : undefined;
     const shown = new Set<string>([
       ...EVERY,
-      ...(spec?.source ? [] : STATES),
+      ...(spec?.source ? SOURCE : STATES),
       ...(spec ? (spec.params ?? []) : MATCHER),
     ]);
     form = pickFields(
@@ -258,6 +261,7 @@ const ITEM_WORDS: Readonly<Record<string, MessageKey>> = {
   attributes: 'alerts.editor.attributes',
   phones: 'alerts.editor.phones',
   acknowledged: 'alerts.editor.acknowledged',
+  notification_id: 'alerts.editor.notification_id',
   floor: 'alerts.editor.floor',
   device: 'alerts.editor.device',
   exclude: 'alerts.editor.exclude',

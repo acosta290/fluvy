@@ -1142,7 +1142,15 @@
     "editor.snooze_scope": "Відкладення діє",
     "editor.max_alerts": "Не більше",
     "title_short": "Увага",
-    "problem": "Помилка конфігурації"
+    "problem": "Помилка конфігурації",
+    "preset.notifications": "Повідомлення",
+    "notifications_one": "{n} повідомлення",
+    "notifications": "{n} повідомлень",
+    "notifications_few": "{n} повідомлення",
+    "notifications_many": "{n} повідомлень",
+    "dismiss": "Відхилити",
+    "dismiss_all": "Відхилити всі",
+    "editor.notification_id": "ID повідомлень (backup_*)"
   },
   "appliance": {
     "kind_washer": "Пральна машина",

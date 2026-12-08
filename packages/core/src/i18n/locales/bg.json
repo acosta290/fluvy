@@ -1134,7 +1134,13 @@
     "editor.snooze_scope": "Отлагането важи",
     "editor.max_alerts": "Най-много",
     "title_short": "Внимание",
-    "problem": "Грешка в конфигурацията"
+    "problem": "Грешка в конфигурацията",
+    "preset.notifications": "Известия",
+    "notifications_one": "{n} известие",
+    "notifications": "{n} известия",
+    "dismiss": "Отхвърли",
+    "dismiss_all": "Отхвърли всички",
+    "editor.notification_id": "ID на известия (backup_*)"
   },
   "appliance": {
     "kind_washer": "Пералня",

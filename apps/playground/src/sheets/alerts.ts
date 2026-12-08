@@ -19,7 +19,9 @@ if (!customElements.get('fluvy-alerts-card'))
  * overview with a snoozed alert. The cards' clock is the sheets' (`_now`), but for the live frames (a `for` reached, a
  * banner turning). Then a kiosk's notices (#184): template binary sensors on while they have something to say, their
  * title, message, glyph, severity and start in their attributes, said in their own words. Then an alert written wrong
- * (#327), saying why in its place beside the others.
+ * (#327), saying why in its place beside the others; and Home Assistant's notifications (#344): an automation's two
+ * about the washer, a backup's that failed in the night (no title: its first line names it), a login refused, devices
+ * found, each dismissed as Home Assistant's bell dismisses it.
  */
 
 const at = (seconds: number): string => new Date(NOW.getTime() - seconds * 1000).toISOString();
@@ -356,6 +358,52 @@ const SLIP: readonly unknown[] = [
   { preset: 'doors', name: 'Doors' },
 ];
 
+/** Home Assistant's notifications (#344), as an automation, a backup and Home Assistant itself raised them. */
+const NOTIFICATIONS: NonNullable<SheetSpec['notifications']> = [
+  {
+    notification_id: 'washer_done',
+    title: 'Washing machine',
+    message: 'The **cotton 40°** cycle finished at 21:21. Time to hang it out.',
+    created_at: at(26 * 60),
+  },
+  {
+    notification_id: 'washer_clean',
+    title: 'Drum clean due',
+    message: 'Thirty cycles since the last one: run **Drum clean** this week.',
+    created_at: at(26 * 3600),
+  },
+  {
+    notification_id: 'backup_nas',
+    title: null,
+    message:
+      '**Nightly backup** to the NAS failed: [open the backups](/config/backup)\nThe share was not reachable at 03:00, so nothing was copied.',
+    created_at: at(18 * 3600 + 47 * 60),
+  },
+  {
+    notification_id: 'http-login',
+    title: 'Login attempt failed',
+    message:
+      'Login attempt or request with invalid authentication from 10.0.0.5 (10.0.0.5). See the log for details.',
+    created_at: at(2 * 3600 + 5 * 60),
+  },
+  {
+    notification_id: 'config_entry_discovery',
+    title: 'New devices discovered',
+    message:
+      'We have discovered new devices on your network. [Check it out](/config/integrations/dashboard).',
+    created_at: at(3 * 86400),
+  },
+];
+
+/** The washer's notifications alone, in its own words and glyph. */
+const WASHER: AlertConfig = {
+  preset: 'notifications',
+  notification_id: 'washer_*',
+  name: 'Washer',
+  icon: 'mdi:washing-machine',
+  id: 'washer',
+};
+
 const sheetFrame = (title: string, alerts: readonly AlertConfig[], open: string): FrameSpec => ({
   title,
   width: 392,
@@ -569,6 +617,62 @@ const FRAMES: readonly FrameSpec[] = [
     width: 392,
     cards: [card({ alerts: SLIP, _sheet: 'unread:3' })],
   },
+  // Home Assistant's notifications (#344): one alert of them beside the house's, a row each under a head, one
+  // automation's alone, a tile each, then the sheet's rows with Dismiss and a message whole
+  {
+    title: 'Notifications',
+    cards: [
+      card({
+        alerts: [
+          { preset: 'hazards', id: 'hazards' },
+          { preset: 'open', for: { minutes: 5 }, id: 'open' },
+          { preset: 'notifications', id: 'notes' },
+        ],
+      }),
+    ],
+  },
+  {
+    title: 'Notifications · rows',
+    cards: [
+      card({
+        variant: 'rows',
+        title: 'Home',
+        alerts: [
+          { preset: 'notifications', id: 'notes' },
+          { preset: 'updates', id: 'updates' },
+        ],
+      }),
+    ],
+  },
+  {
+    title: 'Notifications · chips',
+    cards: [
+      card({
+        variant: 'chips',
+        alerts: [
+          { preset: 'hazards', id: 'hazards' },
+          { preset: 'notifications', id: 'notes' },
+        ],
+      }),
+    ],
+  },
+  { title: 'Notifications · one automation', cards: [card({ alerts: [WASHER], columns: 1 })] },
+  {
+    title: 'Notifications · a tile each',
+    cards: [card({ alerts: [{ preset: 'notifications', id: 'each', split: true }], columns: 1 })],
+  },
+  {
+    title: 'Notifications · 211',
+    width: 211,
+    cards: [card({ alerts: [{ preset: 'notifications', id: 'notes' }, WASHER] })],
+  },
+  sheetFrame('Sheet · notifications', [{ preset: 'notifications', id: 'notes' }], 'notes'),
+  sheetFrame(
+    'Sheet · a notification',
+    [{ preset: 'notifications', id: 'notes' }],
+    'notes:note:backup_nas',
+  ),
+  sheetFrame('Sheet · the washer', [WASHER], 'washer'),
 ];
 
 export const sheet: SheetSpec = {
@@ -600,6 +704,7 @@ export const sheet: SheetSpec = {
       Object.entries(AREAS).map(([id, name]) => [id, { area_id: id, name, picture: null }]),
     ),
   },
+  notifications: NOTIFICATIONS,
   issues: [
     {
       domain: 'homeassistant',

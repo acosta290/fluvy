@@ -20563,6 +20563,7 @@
                 "lights_on": "Lights on",
                 "ha_alerts": "Home Assistant alerts",
                 "repairs": "Repairs",
+                "notifications": "Notifications",
                 "custom": "Custom"
               }
             },
@@ -20713,6 +20714,12 @@
               "label": "Acknowledged ones too",
               "does": "Counts Home Assistant’s alerts that were acknowledged too.",
               "type": "boolean"
+            },
+            {
+              "key": "notification_id",
+              "label": "Notification ids (backup_*)",
+              "does": "Lists only Home Assistant’s notifications of these ids: one, a list, or patterns with `*` and `?`.",
+              "type": "choices or text"
             },
             {
               "key": "area",

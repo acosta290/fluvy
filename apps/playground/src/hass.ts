@@ -9,6 +9,7 @@ import {
   mergeWs,
   storedData,
   type Layer,
+  type PersistentNotification,
   type RepairIssue,
   type StatisticSeed,
   type WsTable,
@@ -276,6 +277,8 @@ export interface MockOptions {
   readonly statistics?: Record<string, StatisticSeed>;
   /** The repairs Home Assistant lists (`repairs/list_issues`). */
   readonly issues?: readonly RepairIssue[];
+  /** Home Assistant's notifications (`persistent_notification/subscribe`), dismissed by its services. */
+  readonly notifications?: readonly PersistentNotification[];
   /** What is stored by key, for the person (`frontend/*_user_data`) and the house (`frontend/*_system_data`). */
   readonly data?: Partial<Record<Layer, Record<string, unknown>>>;
   /** The sheet's own answers by message type, asked before the house's (see `mergeWs`). */
@@ -375,6 +378,19 @@ export function createHass(seeds: readonly StateSeed[], options: MockOptions = {
 
   const wsCalls: Array<{ type: string; message: Record<string, unknown> }> = [];
   const issues: RepairIssue[] = [...(options.issues ?? [])];
+  /** The notifications and who hears them: all of them at first, then each one dismissed, as Home Assistant says it. */
+  const notes = new Map(options.notifications?.map((note) => [note.notification_id, note]));
+  const hearing = new Set<(event: unknown) => void>();
+  const dismiss = (ids: readonly string[]): void => {
+    const gone = ids.flatMap((id) => {
+      const note = notes.get(id);
+      notes.delete(id);
+      return note ? [[id, note] as const] : [];
+    });
+    if (gone.length)
+      for (const hear of hearing)
+        hear({ type: 'removed', notifications: Object.fromEntries(gone) });
+  };
   const data = storedData(options.data);
   /** The WebSocket's answers: the sheet's first, then the house's own. */
   const answers = mergeWs([
@@ -398,6 +414,13 @@ export function createHass(seeds: readonly StateSeed[], options: MockOptions = {
       const send = callback as (event: unknown) => void;
       if (message.type === 'render_template') return watch(message, send);
       if (message.type === 'subscribe_events') return listen(message, send);
+      if (message.type === 'persistent_notification/subscribe') {
+        hearing.add(send);
+        setTimeout(() => send({ type: 'current', notifications: Object.fromEntries(notes) }), 30);
+        return () => {
+          hearing.delete(send);
+        };
+      }
       // stored data: what is there now, then every write to that key
       if (/^frontend\/subscribe_(user|system)_data$/.test(message.type)) {
         const layer = layerOf(message.type);
@@ -520,6 +543,10 @@ export function createHass(seeds: readonly StateSeed[], options: MockOptions = {
             [],
         );
         setTimeout(() => {
+          if (domain === 'persistent_notification')
+            dismiss(
+              service === 'dismiss_all' ? [...notes.keys()] : [String(data['notification_id'])],
+            );
           Object.assign(
             states,
             simulate(states, { domain, service, data, target: { entity_id: ids } }, new Date()),

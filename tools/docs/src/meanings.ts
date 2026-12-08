@@ -1006,6 +1006,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   '[].name': 'The item’s own name, in place of the one the card would give it.',
   '[].name_by': 'What each row is named by: the entity, its device, its area, or an attribute.',
   '[].not_state': 'Counts an entity whose state is none of these.',
+  '[].notification_id':
+    'Lists only Home Assistant’s notifications of these ids: one, a list, or patterns with `*` and `?`.',
   '[].of': 'The sensor the share is of.',
   '[].options': 'The select’s options offered, in this order.',
   '[].parent': 'Another row’s sensor this one is part of: it is drawn under it.',

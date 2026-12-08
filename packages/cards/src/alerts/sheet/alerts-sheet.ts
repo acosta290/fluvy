@@ -3,6 +3,7 @@ import {
   formatTime,
   localize,
   plural,
+  relativeTime,
   strings,
   type ActionConfig,
   type HomeAssistant,
@@ -32,7 +33,7 @@ import { fitLine, TextRuler } from '../../shared/fit.js';
 import { FontsSettled } from '../../shared/fonts.js';
 import { LaidWidth } from '../../shared/laid.js';
 import { sheetDialog, sheetInsets } from '../../shared/sheet-insets.js';
-import { bindAction, offered } from '../actions.js';
+import { bindAction, namesRow, offered } from '../actions.js';
 import type { AlertResult, AlertsState } from '../engine.js';
 import {
   countWords,
@@ -56,6 +57,7 @@ import {
   type SnoozeChoice,
 } from '../memory.js';
 import type { AlertAction, AlertButton } from '../model.js';
+import { plain, type NotificationItem } from '../notifications.js';
 import { SEVERITY_TONE } from '../severity.js';
 import type { CulpritWords } from '../words.js';
 
@@ -106,6 +108,8 @@ interface RowView {
   readonly group: RowGroup;
   readonly name: string;
   readonly state: string;
+  /** What the alert says of the row's entity, or of its source's item, whole under its name (#184, #344). */
+  readonly message: string;
   readonly button: AlertButton | undefined;
   readonly id: string;
   readonly armed: boolean;
@@ -131,6 +135,32 @@ const keepTouch = { handleEvent: (event: Event): void => event.stopPropagation()
 const opensDialog = (action: ActionConfig): boolean =>
   ['more-info', 'navigate', 'url', 'assist', 'fire-dom-event'].includes(action.action) ||
   Boolean(action.confirmation);
+
+/** How long Home Assistant's Markdown may take to be defined once its card is asked for: past it, a message says its words. */
+const MARKDOWN_WAIT = 4000;
+
+/**
+ * Home Assistant's `ha-markdown`, which it defines with its Markdown card (#344): asked for once a page through the card
+ * helpers (making a Markdown card loads it), true once defined. False where there are no helpers, or when it is not
+ * defined within `MARKDOWN_WAIT`; then the next ask tries again.
+ */
+let markdownDefined: Promise<boolean> | undefined;
+function haMarkdown(): Promise<boolean> {
+  if (customElements.get('ha-markdown')) return Promise.resolve(true);
+  if (typeof window.loadCardHelpers !== 'function') return Promise.resolve(false);
+  markdownDefined ??= (async () => {
+    const helpers = (await window.loadCardHelpers?.().catch(() => undefined)) as
+      { createCardElement?: (config: Record<string, unknown>) => unknown } | undefined;
+    helpers?.createCardElement?.({ type: 'markdown', content: '' });
+    const defined = await Promise.race([
+      customElements.whenDefined('ha-markdown').then(() => true),
+      new Promise<boolean>((resolve) => setTimeout(() => resolve(false), MARKDOWN_WAIT)),
+    ]);
+    if (!defined) markdownDefined = undefined;
+    return defined;
+  })();
+  return markdownDefined;
+}
 
 /** Whether this person must be asked before the action runs: it asks, and they are not exempted. */
 function asks(action: AlertAction, hass: HomeAssistant | undefined): boolean {
@@ -159,7 +189,9 @@ const confirmText = (action: AlertAction): string => {
  *   then the alert's own buttons ("Lock all", asked first in the sheet itself) and Snooze — an hour, eight, until
  *   tomorrow morning, until it changes. A button that clears the last match leaves the sheet saying "All clear" (the
  *   card steps aside once it closes);
- * - the overview (the card's hold): every alert, those that need a look, the snoozed ones (Wake) and the clear ones.
+ * - the overview (the card's hold): every alert, those that need a look, the snoozed ones (Wake) and the clear ones;
+ * - a notification's message whole (#344), opened from its row (a split alert's tile opens it at once), with its row's
+ *   button beside Close.
  *
  * Escape, the scrim and the close round close it, the focus going back where it came from; while it is open, the
  * times it says move on with the minute. `docked` draws it in the flow (the playground).
@@ -243,6 +275,21 @@ export class FluvyAlertsSheet extends LitElement {
       .as-snooze > .fv-chips {
         margin-top: 0;
       }
+      /* a notification's message whole (#344), in the text's ink: Home Assistant's Markdown, or its words line by line */
+      .as-message-text {
+        display: block;
+        margin: 16px 0 0;
+        font-size: 15px;
+        line-height: 24px;
+        color: var(--fluvy-text);
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+        user-select: text;
+        --markdown-link-color: var(--fluvy-accent-text);
+      }
+      ha-markdown.as-message-text {
+        white-space: normal;
+      }
       .as-note {
         margin: 16px 0 0;
         font-size: 13px;
@@ -287,6 +334,8 @@ export class FluvyAlertsSheet extends LitElement {
     leaving_: { state: true },
     error_: { state: true },
     tick_: { state: true },
+    note_: { state: true },
+    markdown_: { state: true },
   };
 
   declare hass?: HomeAssistant;
@@ -308,6 +357,10 @@ export class FluvyAlertsSheet extends LitElement {
   declare error_: string;
   /** The minute, while the sheet is open: what says how long moves on. */
   declare tick_: number;
+  /** The notification whose message is shown in its alert's sheet, by its id (#344); '' none. */
+  declare note_: string;
+  /** Home Assistant's Markdown is defined on the page: a message is drawn as its drawer draws it. */
+  declare markdown_: boolean;
 
   /** Widths laid out by the browser in the sheet's own classes. */
   private readonly ruler = new TextRuler(() => this.renderRoot as ParentNode | undefined);
@@ -316,6 +369,8 @@ export class FluvyAlertsSheet extends LitElement {
   private leaveTimer = 0;
   private armTimer = 0;
   private clock = 0;
+  /** The notification whose message was shown last: Home Assistant's Markdown is asked for as one opens. */
+  private noted = '';
 
   constructor() {
     super();
@@ -327,6 +382,8 @@ export class FluvyAlertsSheet extends LitElement {
     this.leaving_ = false;
     this.error_ = '';
     this.tick_ = 0;
+    this.note_ = '';
+    this.markdown_ = false;
     new FontsSettled(this, () => {
       this.ruler.clear();
       fitPills(this.renderRoot, true);
@@ -353,6 +410,7 @@ export class FluvyAlertsSheet extends LitElement {
     this.key_ = key ?? '';
     this.from_ = false;
     this.snoozing_ = false;
+    this.note_ = '';
     this.error_ = '';
     this.disarm();
     this.leaving_ = false;
@@ -397,6 +455,7 @@ export class FluvyAlertsSheet extends LitElement {
     this.openedBy = undefined;
     this.leaving_ = false;
     this.snoozing_ = false;
+    this.note_ = '';
     this.key_ = null;
     const dialog = this.renderRoot.querySelector('dialog');
     if (dialog?.open) dialog.close();
@@ -409,6 +468,16 @@ export class FluvyAlertsSheet extends LitElement {
   protected override willUpdate(changed: PropertyValues): void {
     if (changed.has('card') && this.renderRoot instanceof ShadowRoot)
       this.card?.adopt(this.renderRoot);
+    // a notification dismissed, here or elsewhere, takes its message with it (#344)
+    const alert = this.state?.alerts.find((one) => one.key === this.key_);
+    if (this.note_ && !alert?.rows.some((row) => row.id === this.note_)) this.note_ = '';
+    // Home Assistant's Markdown, asked for as a message opens
+    const note = alert ? this.noteOf(alert)?.id : undefined;
+    if (note && note !== this.noted && !this.markdown_)
+      void haMarkdown().then((defined) => {
+        this.markdown_ = defined;
+      });
+    this.noted = note ?? '';
   }
 
   protected override updated(changed: PropertyValues): void {
@@ -443,13 +512,29 @@ export class FluvyAlertsSheet extends LitElement {
     const context = this.card?.context();
     return {
       hass: this.hass,
-      repairs: context?.repairs,
+      sources: context?.sources,
       now: context?.now ?? Date.now(),
       words: this.words,
     };
   }
 
   /* ---------- what a tap does ---------- */
+
+  /** A notification an alert lists, by its id (#344). */
+  private notification(result: AlertResult, id: string): NotificationItem | undefined {
+    return result.definition.source === 'notifications' && result.rows.some((row) => row.id === id)
+      ? this.context().sources?.notifications?.item(id)
+      : undefined;
+  }
+
+  /**
+   * The notification whose message an alert's sheet shows: the one opened from its row, else a split alert's own (its
+   * tile opens it at once, unless the alert's row tap is its own).
+   */
+  private noteOf(result: AlertResult): NotificationItem | undefined {
+    const id = this.note_ || (result.definition.rowAction ? '' : (result.entity ?? ''));
+    return id ? this.notification(result, id) : undefined;
+  }
 
   /** Runs an action as the card would; one Home Assistant answers in a dialog of its own closes the sheet first. */
   private run(action: ActionConfig, entity?: string): void {
@@ -460,7 +545,7 @@ export class FluvyAlertsSheet extends LitElement {
   /**
    * A button of the alert's: tapped once, one that asks first arms (it says to tap again, and the action's own words
    * where it has them); tapped again, or one that never asks, it runs on what the alert matches now — `row` being the
-   * row's own.
+   * row's own; the alert's own button that names the row, once for each of its rows (Dismiss all, #344).
    */
   private press(id: string, button: AlertButton, result: AlertResult, row?: string): void {
     const action = button.tap_action;
@@ -471,17 +556,21 @@ export class FluvyAlertsSheet extends LitElement {
       return;
     }
     this.disarm();
-    const hass = this.hass;
-    const matched = result.rows.map((one) => one.id).filter((one) => one in (hass?.states ?? {}));
-    const bound = bindAction(action, { matched, ...(row ? { row } : {}) });
-    if (!bound) return;
-    // asked here already: Home Assistant does not ask again
-    this.run({ ...bound, confirmation: false }, row ?? matched[0]);
+    const ids = result.rows.map((one) => one.id);
+    const matched = ids.filter((one) => one in (this.hass?.states ?? {}));
+    const states = result.definition.source === 'states';
+    for (const one of row === undefined && namesRow(action) ? ids : [row]) {
+      const bound = bindAction(action, { matched, ...(one ? { row: one } : {}) });
+      // asked here already: Home Assistant does not ask again
+      if (bound)
+        this.run({ ...bound, confirmation: false }, states ? (one ?? matched[0]) : undefined);
+    }
   }
 
   /**
-   * A row's tap and hold: its alert's row actions (`own`: its double tap), else — for an administrator — the device's
-   * page on a hold, or on a tap where the row is a device of several entities; else the entity's details.
+   * A row's tap and hold: its alert's row actions (`own`: its double tap), else a notification's message on a tap
+   * (#344); else — for an administrator — the device's page on a hold, or on a tap where the row is a device of several
+   * entities; else the entity's details.
    */
   private rowTap(
     result: AlertResult,
@@ -489,6 +578,11 @@ export class FluvyAlertsSheet extends LitElement {
     hold: boolean,
     own = hold ? result.definition.rowHoldAction : result.definition.rowAction,
   ): void {
+    if (!own && !hold && this.notification(result, group.lead.id)) {
+      this.disarm();
+      this.note_ = group.lead.id;
+      return;
+    }
     const page: AlertAction | undefined =
       this.hass?.user?.is_admin === true && group.device && (hold || group.rows.length > 1)
         ? { action: 'navigate', navigation_path: `/config/devices/device/${group.device}` }
@@ -629,15 +723,19 @@ export class FluvyAlertsSheet extends LitElement {
     );
     const value = button || under ? '' : state;
     const pill = button ? 12 + this.ruler.pill('fv-btn', words, BUTTON_SIDES) : 0;
-    // the state under the name is never cut: where it would not hold beside the button's words, they give way to the
-    // button's glyph (a 44 round, its words its label)
+    // a device of several has no one message
+    const message = messageOf(context, result, group.rows.length > 1 ? undefined : lead.id);
+    // the state under the name is never cut, nor a word of the message: where either would not hold beside the
+    // button's words, they give way to the button's glyph (a 44 round, its words its label)
+    const sub = (text: string): number => this.ruler.width('fv-row__sub', text);
     const glyph = Boolean(
-      button?.icon && state && this.ruler.width('fv-row__sub', state) > this.room - pill,
+      button?.icon && Math.max(sub(state), widestWord(message, sub)) > this.room - pill,
     );
     return {
       group,
       name: rowName(context, result, group),
       state,
+      message,
       button,
       id,
       armed,
@@ -652,13 +750,12 @@ export class FluvyAlertsSheet extends LitElement {
   private renderRow(result: AlertResult, view: RowView, tone: Tone, keep: boolean): TemplateResult {
     const context = this.context();
     const hass = this.hass;
-    const { group, name, state, button, id, armed, words, glyph, under, value, end } = view;
+    const { group, name, state, message, button, id, armed, words, glyph, under, value, end } =
+      view;
     const lead = group.lead;
     const dead = lead.state?.state === 'unavailable' || lead.state?.state === 'unknown';
     const area = rowArea(context, lead);
     const time = lasted(context, lead.since);
-    // what the alert says of the row's entity (#184): a device of several has no one message
-    const message = messageOf(context, result, group.rows.length > 1 ? undefined : lead.id);
     // a row's own severity — a repair's, an entity's attribute's — is said in that severity's ink ("Warning" beside a
     // critical repair), one that went well in the ok tone's; an entity's (#184) draws its circle too, but under a tone
     // asked for by name
@@ -815,10 +912,23 @@ export class FluvyAlertsSheet extends LitElement {
     </div>`;
   }
 
+  /** The round back to the overview, in the head of an alert opened from it. */
+  private toOverview(): TemplateResult {
+    return round('chevronLeft', 'quiet', s(this.hass, 'all_alerts'), () => {
+      this.key_ = '';
+      this.from_ = false;
+      this.snoozing_ = false;
+      this.note_ = '';
+      this.disarm();
+    });
+  }
+
   private renderAlert(key: string): TemplateResult {
     const hass = this.hass;
     const context = this.context();
     const result = this.state?.alerts.find((alert) => alert.key === key);
+    const note = result && this.noteOf(result);
+    if (result && note) return this.renderNote(result, note);
     const look = result ? this.card?.look(result) : undefined;
     // an alert that could not be read (#327) has no rows: its head says why, whole, over its Close
     const problem = result?.definition.problem;
@@ -834,11 +944,18 @@ export class FluvyAlertsSheet extends LitElement {
       !this.from_ &&
       (problem === undefined ? subWidth(count) : widestWord(problem, subWidth)) >
         this.room - CIRCLE - CIRCLE;
+    const room = this.room - CIRCLE - (bare ? 0 : CIRCLE);
+    // a count whose word would not hold even on a line of its own ("5 Benachrichtigungen" in a narrow column) says its
+    // figure alone, under the name of what it counts
+    const counted =
+      result && problem === undefined && widestWord(count, subWidth) > room
+        ? String(result.count)
+        : count;
     const sub = clear
       ? s(hass, 'all_clear')
       : fitLine(
           [
-            { text: count },
+            { text: counted },
             ...(oldest
               ? [
                   {
@@ -848,17 +965,12 @@ export class FluvyAlertsSheet extends LitElement {
                 ]
               : []),
           ],
-          this.room - CIRCLE - (bare ? 0 : CIRCLE),
-          (text) => this.ruler.width('fv-card__sub', text),
+          room,
+          subWidth,
         );
     // opened from the overview, the head goes back to it; else it opens with the alert's circle
     const back = this.from_
-      ? round('chevronLeft', 'quiet', s(hass, 'all_alerts'), () => {
-          this.key_ = '';
-          this.from_ = false;
-          this.snoozing_ = false;
-          this.disarm();
-        })
+      ? this.toOverview()
       : clear
         ? this.circle('check', 'neutral')
         : bare
@@ -879,15 +991,93 @@ export class FluvyAlertsSheet extends LitElement {
     ${this.snoozing_ ? nothing : this.renderFooter(result)}`;
   }
 
-  /** When a snooze ends: "18:00", or the day and time when it is not today ("Fri 08:00"). */
-  private until(at: number): string {
+  /**
+   * A notification's message whole (#344): its title over when it came, its Markdown as Home Assistant's drawer draws
+   * it (its words, where the page has no Markdown of Home Assistant's), then its row's button for it beside Close. The
+   * head goes back to the alert's rows, or to the overview it was opened from; a split alert is this one notification,
+   * its circle in the head.
+   */
+  private renderNote(result: AlertResult, item: NotificationItem): TemplateResult {
+    const hass = this.hass;
+    const look = this.card?.look(result);
+    const lead = this.from_
+      ? this.toOverview()
+      : result.entity
+        ? this.circle(look?.glyph ?? 'bell', look?.tone ?? 'neutral', look?.accent)
+        : round('chevronLeft', 'quiet', look?.name ?? '', () => {
+            this.note_ = '';
+            this.disarm();
+          });
+    const sub = fitLine(
+      [
+        { text: this.moment(item.since) },
+        {
+          text: relativeTime(hass, new Date(item.since), new Date(this.context().now)),
+          optional: true,
+        },
+      ],
+      this.room - CIRCLE - CIRCLE,
+      (text) => this.ruler.width('fv-card__sub', text),
+    );
+    const button = result.definition.rowButton;
+    const offers = button && hass && offered(button, hass, item.id) ? button : undefined;
+    const armed = this.armed_ === 'note';
+    const words = offers?.name ?? (offers?.words ? localize(hass, offers.words) : '');
+    const close = localize(hass, 'keypad.close');
+    // one width shared, two a row where every label it can say holds half (its armed words too), as the footer's
+    const half = (this.room - 16) / 2 - 16;
+    const one =
+      !offers ||
+      [words, close, ...(asks(offers.tap_action, hass) ? [s(hass, 'confirm')] : [])].some(
+        (text) => this.ruler.width('fv-btn', text) > half,
+      );
+    return html`${this.head(item.title, sub, lead)}
+      ${
+        this.markdown_
+          ? html`<ha-markdown
+              class="as-message-text"
+              breaks
+              .content=${item.message}
+            ></ha-markdown>`
+          : html`<p class="as-message-text">${item.message.split('\n').map(plain).join('\n')}</p>`
+      }
+      <div class="as-actions ${one ? 'as-actions--one' : ''}">
+        ${
+          offers
+            ? html`<button
+                class="fv-btn fv-btn--wraps ${armed ? 'fv-btn--armed' : 'fv-btn--accent'}"
+                data-control
+                data-target
+                aria-live=${armed ? 'polite' : nothing}
+                @click=${() => this.press('note', offers, result, item.id)}
+              >
+                ${armed ? s(hass, 'confirm') : words}
+              </button>`
+            : nothing
+        }
+        <button
+          class="fv-btn fv-btn--quiet fv-btn--wraps"
+          data-control
+          data-target
+          @click=${() => this.close()}
+        >
+          ${close}
+        </button>
+      </div>`;
+  }
+
+  /**
+   * A moment near now, as a snooze's end or a notification's arrival says it: "18:00" today, "Fri 08:00" within the
+   * week either side of it, else its date and time ("Fri 12 Nov 08:00").
+   */
+  private moment(at: number): string {
     const hass = this.hass;
     const date = new Date(at);
-    const now = new Date(this.context().now);
+    const now = this.context().now;
     const day = (d: Date): string => formatDate(hass, d, 'short');
-    return day(date) === day(now)
-      ? formatTime(hass, date)
-      : `${formatDate(hass, date, 'weekday')} ${formatTime(hass, date)}`;
+    if (day(date) === day(new Date(now))) return formatTime(hass, date);
+    const near = Math.abs(at - now) < 6 * 86_400_000;
+    return `${formatDate(hass, date, near ? 'weekday' : 'short')} ${formatTime(hass, date)}`;
   }
 
   /**
@@ -917,7 +1107,7 @@ export class FluvyAlertsSheet extends LitElement {
         kind !== 'snoozed'
           ? ''
           : result.snoozedUntil !== undefined
-            ? s(hass, 'snoozed_until', { time: this.until(result.snoozedUntil) })
+            ? s(hass, 'snoozed_until', { time: this.moment(result.snoozedUntil) })
             : s(hass, 'snoozed_changes');
       // a snoozed line that would take more than two lines beside Wake's words has them give way to its glyph
       const pill = 12 + this.ruler.pill('fv-btn', s(hass, 'wake'), BUTTON_SIDES);

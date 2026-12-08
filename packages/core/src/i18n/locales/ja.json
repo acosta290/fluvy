@@ -1452,7 +1452,13 @@
     "editor.snooze_scope": "スヌーズの保存先",
     "editor.max_alerts": "最大件数",
     "title_short": "要確認",
-    "problem": "設定エラー"
+    "problem": "設定エラー",
+    "preset.notifications": "通知",
+    "notifications_one": "{n}件の通知",
+    "notifications": "{n}件の通知",
+    "dismiss": "消去",
+    "dismiss_all": "すべて消去",
+    "editor.notification_id": "通知ID（例：backup_*）"
   },
   "appliance": {
     "kind_washer": "洗濯機",

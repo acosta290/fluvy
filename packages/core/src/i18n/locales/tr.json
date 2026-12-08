@@ -3170,7 +3170,13 @@
     "editor.snooze_scope": "Ertelemeler kimin için",
     "editor.max_alerts": "En fazla",
     "title_short": "Dikkat",
-    "problem": "Yapılandırma hatası"
+    "problem": "Yapılandırma hatası",
+    "preset.notifications": "Bildirimler",
+    "notifications_one": "{n} bildirim",
+    "notifications": "{n} bildirim",
+    "dismiss": "Yoksay",
+    "dismiss_all": "Tümünü yoksay",
+    "editor.notification_id": "Bildirim kimlikleri (backup_*)"
   },
   "job": {
     "progress": "İlerleme",

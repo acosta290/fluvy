@@ -20,6 +20,13 @@
       "reason": "the chips are sized by the alerts' words and counts (live): three a row are declared"
     },
     {
+      "frame": "alerts/Notifications · a tile each",
+      "tag": "fluvy-alerts-card",
+      "declared": 76,
+      "drawn": 412,
+      "reason": "a split alert is a tile for each notification it lists (live): one alert is declared"
+    },
+    {
       "frame": "alerts/Plants and fish",
       "tag": "fluvy-alerts-card",
       "declared": 148,

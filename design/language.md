@@ -3423,8 +3423,8 @@ hours (24) + the legend (44, `show_presets`): 384 by default, 200 for today; the
 
 **One definition drives an alert: its count, its list and what can be done about it.** `fluvy-alerts-card` takes
 `alerts`, a list where each alert is one line for what a house usually wants — `preset: low_battery`, `unavailable`,
-`open`, `unlocked`, `hazards`, `errors`, `updates`, `lights_on`, `ha_alerts`, `repairs` — or the person's own
-matcher (`custom`, the editor's word, or no preset: 1.28, #327), and anything over it: a name, an icon, a severity, a tone, a colour, more scope (`area: kitchen`), `for`.
+`open`, `unlocked`, `hazards`, `errors`, `updates`, `lights_on`, `ha_alerts`, `repairs`, `notifications` (1.28) — or
+the person's own matcher (`custom`, the editor's word, or no preset: 1.28, #327), and anything over it: a name, an icon, a severity, a tone, a colour, more scope (`area: kitchen`), `for`.
 The count, the list in the sheet and the buttons all read that one definition, so they never drift apart.
 
 - **The grammar.** A clause is the AND of its keys; `match` is a clause or a list of them (any matching). Scope:
@@ -3548,6 +3548,17 @@ The count, the list in the sheet and the buttons all read that one definition, s
   left out, read again half a second after the registry last spoke, one read per connection however many cards; each
   titled in its integration's words (`loadBackendTranslation('issues')`, `component.<domain>.issues.<key>.title`, its
   placeholders filled), else its id made readable; error and critical are critical. A row opens the repairs page.
+- **Notifications (1.28, #344)** are Home Assistant's own (`persistent_notification`), heard as its bell hears them
+  (`persistent_notification/subscribe`: one subscription per connection however many cards, every person's), an
+  information alert of a row each, the oldest first: its title (else its message's first line, in plain words), the
+  next words of its message whole under it, how long, and Dismiss. A row's tap opens its message whole in the sheet:
+  its title over when it came ("03:00 · 19 h ago"), Home Assistant's own Markdown where the page has it (asked for once
+  through its card helpers), else its words line by line in the text's ink, then its Dismiss (the accent) beside Close;
+  the head's round goes back to the rows (to the overview, opened from it). `split` makes a tile of each, its message
+  after its title ending in its ellipsis before how long; its tap opens its message at once, its circle in the head.
+  Dismiss all asks first and dismisses what the alert lists, one by one, never one it leaves out
+  (`notification_id`: ids or patterns). A source (the repairs, the notifications) is read only while an alert this
+  person can see lists it.
 - **An alert written wrong (1.28, #327)** stands in its place as "Configuration error" (Home Assistant's error card's
   words), in the warning tone with the warning glyph, its line saying why ("alerts[3]: unknown preset …", ending in its
   ellipsis), counting nothing and never snoozed; its sheet says why whole under its title, over Close. The card and its

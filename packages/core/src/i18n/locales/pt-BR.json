@@ -3170,7 +3170,13 @@
     "editor.snooze_scope": "Adiamentos valem para",
     "editor.max_alerts": "No máximo",
     "title_short": "Atenção",
-    "problem": "Erro de configuração"
+    "problem": "Erro de configuração",
+    "preset.notifications": "Notificações",
+    "notifications_one": "{n} notificação",
+    "notifications": "{n} notificações",
+    "dismiss": "Dispensar",
+    "dismiss_all": "Dispensar todas",
+    "editor.notification_id": "IDs de notificação (backup_*)"
   },
   "job": {
     "progress": "Progresso",

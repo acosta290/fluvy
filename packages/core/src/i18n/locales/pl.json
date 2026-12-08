@@ -251,7 +251,15 @@
     "editor.snooze_scope": "Odłożenia pamiętane dla",
     "editor.max_alerts": "Najwyżej",
     "title_short": "Uwaga",
-    "problem": "Błąd konfiguracji"
+    "problem": "Błąd konfiguracji",
+    "preset.notifications": "Powiadomienia",
+    "notifications_few": "{n} powiadomienia",
+    "notifications_many": "{n} powiadomień",
+    "notifications_one": "{n} powiadomienie",
+    "notifications": "{n} powiadomień",
+    "dismiss": "Odrzuć",
+    "dismiss_all": "Odrzuć wszystkie",
+    "editor.notification_id": "Identyfikatory powiadomień (np. backup_*)"
   },
   "appliance": {
     "kind_washer": "Pralka",

@@ -203,7 +203,14 @@
     "editor.snooze_scope": "Odložení platí pro",
     "editor.max_alerts": "Nejvýše",
     "title_short": "Pozornost",
-    "problem": "Chyba nastavení"
+    "problem": "Chyba nastavení",
+    "preset.notifications": "Oznámení",
+    "notifications_few": "{n} oznámení",
+    "notifications_one": "{n} oznámení",
+    "notifications": "{n} oznámení",
+    "dismiss": "Odstranit",
+    "dismiss_all": "Odstranit vše",
+    "editor.notification_id": "ID oznámení (backup_*)"
   },
   "appliance": {
     "kind_washer": "Pračka",

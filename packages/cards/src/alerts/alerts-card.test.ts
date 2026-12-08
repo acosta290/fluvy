@@ -3,8 +3,9 @@ import type { HomeAssistant, LovelaceCardConfig } from '@fluvy/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { alertsHeight } from '../alerts-family.js';
 import { FluvyAlertsCard } from './alerts-card.js';
-import { change, house, KIOSK, MINUTE, NOW, type HouseOptions, type Seed } from './fixture.js';
+import { change, house, iso, KIOSK, MINUTE, NOW, type HouseOptions, type Seed } from './fixture.js';
 import { alertFields, ALERTS_LIST } from './form.js';
+import type { PersistentNotification } from './notifications.js';
 import type { FluvyAlertsSheet } from './sheet/alerts-sheet.js';
 
 if (!customElements.get('fluvy-alerts-card'))
@@ -22,6 +23,35 @@ const door = (state: string, minutes = 6): Seed => ({
   attributes: { device_class: 'door' },
   changed: NOW - minutes * MINUTE,
 });
+
+/** Home Assistant's notifications (#344): an automation's two about the washer, a failed backup's, a login's. */
+const NOTIFICATIONS: readonly PersistentNotification[] = [
+  {
+    notification_id: 'washer_done',
+    title: 'Washing machine',
+    message: 'The **cotton 40°** cycle finished at 11:35.',
+    created_at: iso(NOW - 25 * MINUTE),
+  },
+  {
+    notification_id: 'washer_clean',
+    title: 'Drum clean due',
+    message: 'Thirty cycles since the last one.',
+    created_at: iso(NOW - 26 * 60 * MINUTE),
+  },
+  {
+    notification_id: 'backup_nas',
+    title: null,
+    message:
+      '**Backup** to the NAS failed: [open the backups](/config/backup)\nThe share was not reachable.',
+    created_at: iso(NOW - 3 * 60 * MINUTE),
+  },
+  {
+    notification_id: 'http-login',
+    title: 'Login attempt failed',
+    message: 'Login attempt or request with invalid authentication from 10.0.0.5.',
+    created_at: iso(NOW - 5 * 60 * MINUTE),
+  },
+];
 
 const SEEDS: Record<string, Seed> = {
   'sensor.hall_battery': battery('12', 'hall'),
@@ -43,14 +73,33 @@ interface Socket {
   readonly ws: Array<Record<string, unknown>>;
   /** Who listens to the repairs' changes. */
   readonly heard: Array<() => void>;
+  /** The notifications dismissed through Home Assistant, by id, in order (#344). */
+  readonly dismissed: string[];
 }
 
-/** A house and the socket a card talks to. */
+/**
+ * A house and the socket a card talks to: its notifications told to whoever subscribes, and taken away as Home
+ * Assistant dismisses them.
+ */
 function home(
   seeds: Record<string, Seed> = SEEDS,
-  options: { admin?: boolean; issues?: unknown[]; areas?: HouseOptions['areas'] } = {},
+  options: {
+    admin?: boolean;
+    issues?: unknown[];
+    areas?: HouseOptions['areas'];
+    notifications?: readonly PersistentNotification[];
+  } = {},
 ): { hass: HomeAssistant; socket: Socket } {
-  const socket: Socket = { calls: [], ws: [], heard: [] };
+  const socket: Socket = { calls: [], ws: [], heard: [], dismissed: [] };
+  const notes = new Map(options.notifications?.map((note) => [note.notification_id, note]));
+  const hearing: Array<(message: unknown) => void> = [];
+  const dismiss = (id: string): void => {
+    const note = notes.get(id);
+    if (!note) return;
+    notes.delete(id);
+    socket.dismissed.push(id);
+    for (const hear of hearing) hear({ type: 'removed', notifications: { [id]: note } });
+  };
   const base = house(seeds, { admin: options.admin ?? true, areas: options.areas ?? {} });
   const hass = {
     ...base,
@@ -60,8 +109,16 @@ function home(
         ? `Zigbee ${String(values?.['what'] ?? '')} changed`
         : key,
     loadBackendTranslation: vi.fn(async () => hass.localize),
-    callService: async (domain: string, service: string, _data: unknown, target: unknown) => {
+    callService: async (
+      domain: string,
+      service: string,
+      data: Record<string, unknown> | undefined,
+      target: unknown,
+    ) => {
       socket.calls.push({ domain, service, target });
+      if (domain !== 'persistent_notification') return;
+      if (service === 'dismiss_all') [...notes.keys()].forEach(dismiss);
+      else dismiss(String(data?.['notification_id']));
     },
     callWS: async (message: Record<string, unknown>) => {
       socket.ws.push(message);
@@ -69,9 +126,17 @@ function home(
       return { value: null };
     },
     connection: {
-      subscribeMessage: async (callback: () => void, message: Record<string, unknown>) => {
+      subscribeMessage: async (
+        callback: (message: unknown) => void,
+        message: Record<string, unknown>,
+      ) => {
         socket.ws.push(message);
-        if (message['event_type'] === 'repairs_issue_registry_updated') socket.heard.push(callback);
+        if (message['event_type'] === 'repairs_issue_registry_updated')
+          socket.heard.push(() => callback(undefined));
+        if (message['type'] === 'persistent_notification/subscribe') {
+          hearing.push(callback);
+          callback({ type: 'current', notifications: Object.fromEntries(notes) });
+        }
         return () => undefined;
       },
     },
@@ -398,6 +463,145 @@ describe('the alerts card', () => {
     expect(hidden.hidden).toBe(true);
   });
 
+  it('reads Home Assistant’s notifications for everyone: one tile, titled by each one’s title or first line (#344)', async () => {
+    const guest = home({}, { admin: false, notifications: NOTIFICATIONS });
+    const card = await mount({ alerts: [{ preset: 'notifications' }], columns: 1 }, guest.hass);
+    const subscribed = (socket: Socket): number =>
+      socket.ws.filter((message) => message['type'] === 'persistent_notification/subscribe').length;
+    await vi.waitFor(() => expect(tiles(card)).toHaveLength(1));
+    const tile = (): HTMLElement | undefined => tiles(card)[0];
+    expect(text(tile()?.querySelector('.fv-tile__name'))).toBe('Notifications');
+    // the oldest first; one without a title by its message's first line, in plain words
+    expect(text(tile()?.querySelector('.al-who'))).toBe(
+      'Drum clean due, Login attempt failed, Backup to the NAS failed: open the backups, Washing machine',
+    );
+    expect(text(tile()?.querySelector('.al-count'))).toBe('4');
+    expect(tile()?.classList.contains('fv-tile--notice')).toBe(true);
+    expect(subscribed(guest.socket)).toBe(1);
+    // dismissed elsewhere: the tile follows
+    await guest.hass.callService('persistent_notification', 'dismiss', {
+      notification_id: 'http-login',
+    });
+    await guest.hass.callService('persistent_notification', 'dismiss', {
+      notification_id: 'backup_nas',
+    });
+    await guest.hass.callService('persistent_notification', 'dismiss', {
+      notification_id: 'washer_clean',
+    });
+    await card.updateComplete;
+    await card.updateComplete;
+    expect(text(tile()?.querySelector('.fv-tile__state'))).toBe('Washing machine · 25 min');
+    // a tile each (`split`): its title, its next words ending in their ellipsis where they must, how long
+    const each = await mount(
+      { alerts: [{ preset: 'notifications', split: true }], columns: 1 },
+      home({}, { notifications: NOTIFICATIONS }).hass,
+    );
+    await vi.waitFor(() => expect(tiles(each)).toHaveLength(4));
+    expect(
+      tiles(each).map((one) => [
+        text(one.querySelector('.fv-tile__name')),
+        text(one.querySelector('.al-who')),
+        text(one.querySelector('.al-what')),
+      ]),
+    ).toEqual([
+      ['Drum clean due', 'Thirty cycles since the last one.', '· 1 d'],
+      [
+        'Login attempt failed',
+        'Login attempt or request with invalid authentication from 10.0.0.5.',
+        '· 5 h',
+      ],
+      ['Backup to the NAS failed: open the backups', 'The share was not reachable.', '· 3 h'],
+      ['Washing machine', 'The cotton 40° cycle finished at 11:35.', '· 25 min'],
+    ]);
+    // a card that lists no notifications never asks for them
+    const other = home({}, { notifications: NOTIFICATIONS });
+    await mount({ alerts: [{ preset: 'hazards' }] }, other.hass);
+    expect(subscribed(other.socket)).toBe(0);
+  });
+
+  it('lists the notifications its ids name, Dismiss on each, Dismiss all asked first and only those it lists (#344)', async () => {
+    const { hass, socket } = home({}, { notifications: NOTIFICATIONS });
+    const card = await mount(
+      {
+        alerts: [{ preset: 'notifications', notification_id: ['washer_*'], id: 'washer' }],
+        _sheet: 'washer',
+      },
+      hass,
+    );
+    const sheet = root(card).querySelector('fluvy-alerts-sheet') as FluvyAlertsSheet;
+    const own = (): ShadowRoot => sheet.shadowRoot as ShadowRoot;
+    const rows = (): string[] =>
+      [...own().querySelectorAll('.as-rows .fv-row__title')].map((title) => text(title));
+    await vi.waitFor(() => expect(rows()).toEqual(['Drum clean due', 'Washing machine']));
+    // each row's Dismiss dismisses that one, as Home Assistant's drawer does
+    (own().querySelector('.as-rows .fv-row .as-hit') as HTMLElement).click();
+    await card.updateComplete;
+    await sheet.updateComplete;
+    expect(socket.dismissed).toEqual(['washer_clean']);
+    expect(rows()).toEqual(['Washing machine']);
+    // Dismiss all asks first, then dismisses what the alert lists, one by one: never a notification it leaves out
+    const all = (): HTMLElement | undefined =>
+      [...own().querySelectorAll<HTMLElement>('.as-actions .fv-btn')].find((button) =>
+        /Dismiss all|Tap again/.test(text(button)),
+      );
+    all()?.click();
+    await sheet.updateComplete;
+    expect(text(all())).toBe('Tap again to confirm');
+    expect(socket.dismissed).toEqual(['washer_clean']);
+    all()?.click();
+    await card.updateComplete;
+    await sheet.updateComplete;
+    expect(socket.dismissed).toEqual(['washer_clean', 'washer_done']);
+    expect(socket.calls.map(({ service }) => service)).toEqual(['dismiss', 'dismiss']);
+    expect(text(own().querySelector('.fv-empty-state'))).toMatch(/^All clear/);
+  });
+
+  it('opens a notification’s message from its row, and a split tile’s at once (#344)', async () => {
+    const { hass, socket } = home({}, { notifications: NOTIFICATIONS });
+    const card = await mount(
+      { alerts: [{ preset: 'notifications', id: 'notes' }], _sheet: 'notes' },
+      hass,
+    );
+    const sheet = root(card).querySelector('fluvy-alerts-sheet') as FluvyAlertsSheet;
+    const own = (): ShadowRoot => sheet.shadowRoot as ShadowRoot;
+    await vi.waitFor(() => expect(own().querySelectorAll('.as-rows .fv-row')).toHaveLength(4));
+    const backup = [...own().querySelectorAll('.as-rows .fv-row')].find((row) =>
+      text(row).startsWith('Backup'),
+    );
+    (
+      backup?.querySelector('.fv-tile__tap') as (HTMLElement & { fvTap?: () => void }) | null
+    )?.fvTap?.();
+    await sheet.updateComplete;
+    expect(text(own().querySelector('.fv-sheet__title'))).toBe(
+      'Backup to the NAS failed: open the backups',
+    );
+    // where the page has no Markdown of Home Assistant's, its words line by line
+    expect(own().querySelector('.as-message-text')?.textContent).toBe(
+      'Backup to the NAS failed: open the backups\nThe share was not reachable.',
+    );
+    expect(text(own().querySelector('.fv-sheet__head .fv-card__sub'))).toMatch(/^\d{1,2}:00 · /);
+    const buttons = [...own().querySelectorAll<HTMLElement>('.as-actions .fv-btn')];
+    expect(buttons.map((button) => text(button))).toEqual(['Dismiss', 'Close']);
+    // its Dismiss: that one, and back to the alert's rows
+    buttons[0]?.click();
+    await card.updateComplete;
+    await sheet.updateComplete;
+    expect(socket.dismissed).toEqual(['backup_nas']);
+    expect(own().querySelectorAll('.as-rows .fv-row')).toHaveLength(3);
+    // one tile each (`split`): its sheet is its message
+    const split = await mount(
+      { alerts: [{ preset: 'notifications', id: 'one', split: true }], _sheet: 'one/washer_done' },
+      hass,
+    );
+    const alone = root(split).querySelector('fluvy-alerts-sheet') as FluvyAlertsSheet;
+    await vi.waitFor(() =>
+      expect(text(alone.shadowRoot?.querySelector('.fv-sheet__title'))).toBe('Washing machine'),
+    );
+    expect(text(alone.shadowRoot?.querySelector('.as-message-text'))).toBe(
+      'The cotton 40° cycle finished at 11:35.',
+    );
+  });
+
   it('says each repair’s own severity in its own ink in the sheet, a warning beside a critical one', async () => {
     const issues = [
       { domain: 'zha', issue_id: 'network_1', severity: 'error', created: AT },
@@ -606,6 +810,12 @@ describe('the alerts card’s editor', () => {
     expect(names({ preset: 'low_battery' })).toEqual(expect.arrayContaining(['below', 'phones']));
     expect(names({ preset: 'low_battery' })).not.toContain('domain');
     expect(names({ preset: 'repairs' })).not.toContain('area');
+    // Home Assistant's notifications: which ones, and a tile each (#344)
+    expect(names({ preset: 'notifications' })).toEqual(
+      expect.arrayContaining(['notification_id', 'split', 'row_button', 'actions']),
+    );
+    expect(names({ preset: 'notifications' })).not.toContain('area');
+    expect(names({ preset: 'open' })).not.toContain('notification_id');
     expect(names({ preset: 'custom' })).toEqual(
       expect.arrayContaining(['domain', 'state', 'above', 'unchanged_for', 'match']),
     );

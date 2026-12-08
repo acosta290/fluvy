@@ -3170,7 +3170,13 @@
     "editor.snooze_scope": "Reports gardés pour",
     "editor.max_alerts": "Au plus",
     "title_short": "À vérifier",
-    "problem": "Erreur de configuration"
+    "problem": "Erreur de configuration",
+    "preset.notifications": "Notifications",
+    "notifications_one": "{n} notification",
+    "notifications": "{n} notifications",
+    "dismiss": "Ignorer",
+    "dismiss_all": "Tout ignorer",
+    "editor.notification_id": "Identifiants de notification (backup_*)"
   },
   "job": {
     "progress": "Progression",

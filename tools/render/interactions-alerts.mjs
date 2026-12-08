@@ -10,8 +10,9 @@
  * Home Assistant; "Lock all" asks in the sheet first and then locks every match in one call; a snooze is one write of
  * the person's data and the alert goes; a `for` reached on the page's clock shows the card, its match gone hides it
  * again (said to the dashboard both ways); the banner turns, holds under a pointer and holds still without motion
- * (saying how many more); a tile's hold opens the overview, its snoozed alert with Wake; and the cards leave no
- * interval behind.
+ * (saying how many more); a tile's hold opens the overview, its snoozed alert with Wake; an alert written wrong says
+ * why in its place beside the others (#327); a notification's row opens its message, Dismiss dismisses that one, and
+ * Dismiss all asks first and dismisses only those its alert lists (#344); and the cards leave no interval behind.
  */
 import { contrastRatio, toHex } from './lib/colour.mjs';
 import {
@@ -276,6 +277,82 @@ const seconds = (text) => Number.parseFloat(text) / (text.endsWith('ms') ? 1000 
     'the banner turns to the next alert by itself, and holds while a pointer is on it',
     first !== next && held === still,
     JSON.stringify({ first, next, held, still }),
+  );
+}
+
+/* ---------- an alert written wrong (#327): it says why in its place, the others working on ---------- */
+{
+  const slip = card(page, 'A slip in YAML');
+  const names = await slip.locator('.al-tile .fv-tile__name').allTextContents();
+  const why = (await tile(slip, 'Configuration error').locator('.al-who').textContent()).trim();
+  check(
+    'an alert written wrong stands in its place as a Configuration error saying why, the house’s other alerts beside it',
+    JSON.stringify(names) ===
+      JSON.stringify(['Hazards', 'Left open', 'Low batteries', 'Configuration error']) &&
+      /^alerts\[3\]: unknown preset "doors"/.test(why),
+    JSON.stringify({ names, why }),
+  );
+}
+
+/* ---------- Home Assistant's notifications (#344): a row opens its message, Dismiss dismisses that one ---------- */
+{
+  await reset(page);
+  const sheet = card(page, 'Sheet · notifications').locator('fluvy-alerts-sheet');
+  const before = await sheet.locator('.as-rows .fv-row').count();
+  await sheet
+    .locator('.as-rows .fv-row', { hasText: 'Login attempt failed' })
+    .locator('.fv-tile__tap')
+    .click();
+  await settle(page, 300);
+  const title = (await sheet.locator('.fv-sheet__title').textContent()).trim();
+  const message = (await sheet.locator('.as-message-text').textContent()).trim();
+  await sheet.locator('.as-actions .fv-btn', { hasText: 'Dismiss' }).click();
+  await settle(page, 500);
+  const done = await calls(page);
+  const after = await sheet.locator('.as-rows .fv-row').count();
+  check(
+    'a notification’s row opens its message whole, and Dismiss there dismisses that one through Home Assistant, the sheet back on the rows',
+    before === 5 &&
+      title === 'Login attempt failed' &&
+      /^Login attempt or request with invalid authentication/.test(message) &&
+      done.length === 1 &&
+      done[0].s === 'persistent_notification.dismiss' &&
+      done[0].d?.notification_id === 'http-login' &&
+      after === 4,
+    JSON.stringify({ before, title, message, done, after }),
+  );
+}
+
+/* ---------- Dismiss all: asked first, then the notifications the alert lists, never one it leaves out ---------- */
+{
+  await reset(page);
+  const sheet = card(page, 'Sheet · the washer').locator('fluvy-alerts-sheet');
+  const all = sheet.locator('.as-actions .fv-btn:not(.fv-btn--quiet)');
+  await all.click();
+  await settle(page, 200);
+  const asked = (await all.textContent()).trim();
+  const before = await calls(page);
+  await all.click();
+  await settle(page, 500);
+  const done = (await calls(page)).map((call) => `${call.s} ${call.d?.notification_id}`);
+  const left = await card(page, 'Sheet · notifications')
+    .locator('fluvy-alerts-sheet .as-rows .fv-row__title')
+    .allTextContents();
+  check(
+    '"Dismiss all" asks first, then dismisses the washer’s two notifications one by one, the others kept',
+    asked === 'Tap again to confirm' &&
+      before.length === 0 &&
+      JSON.stringify(done.sort()) ===
+        JSON.stringify([
+          'persistent_notification.dismiss washer_clean',
+          'persistent_notification.dismiss washer_done',
+        ]) &&
+      JSON.stringify(left) ===
+        JSON.stringify([
+          'New devices discovered',
+          'Nightly backup to the NAS failed: open the backups',
+        ]),
+    JSON.stringify({ asked, before, done, left }),
   );
 }
 

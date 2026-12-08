@@ -114,6 +114,12 @@
     "editor.snooze_scope": "Snoozes kept for",
     "editor.max_alerts": "At most",
     "title_short": "Attention",
-    "problem": "Configuration error"
+    "problem": "Configuration error",
+    "preset.notifications": "Notifications",
+    "notifications_one": "{n} notification",
+    "notifications": "{n} notifications",
+    "dismiss": "Dismiss",
+    "dismiss_all": "Dismiss all",
+    "editor.notification_id": "Notification ids (backup_*)"
   }
 }

@@ -3170,7 +3170,13 @@
     "editor.snooze_scope": "Pausen gelten für",
     "editor.max_alerts": "Höchstens",
     "title_short": "Achtung",
-    "problem": "Konfigurationsfehler"
+    "problem": "Konfigurationsfehler",
+    "preset.notifications": "Benachrichtigungen",
+    "notifications_one": "{n} Benachrichtigung",
+    "notifications": "{n} Benachrichtigungen",
+    "dismiss": "Löschen",
+    "dismiss_all": "Alle löschen",
+    "editor.notification_id": "Benachrichtigungs-IDs (backup_*)"
   },
   "job": {
     "progress": "Fortschritt",

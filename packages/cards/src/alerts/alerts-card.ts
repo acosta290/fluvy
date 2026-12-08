@@ -62,7 +62,7 @@ import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import { isTemplate, TemplateTexts } from '../shared/templates.js';
 import { Ticker } from '../shared/ticker.js';
 import { bindAction } from './actions.js';
-import { AlertEngine, type AlertResult, type AlertsState } from './engine.js';
+import { AlertEngine, type AlertResult, type AlertsState, type SourceStore } from './engine.js';
 import { ALERTS_LIST, cardLabels } from './form.js';
 import {
   alertIcon,
@@ -75,6 +75,7 @@ import {
   mostNames,
   rowState,
   type LookContext,
+  type Sources,
 } from './look.js';
 import { memoryFor, MEMORY_SCOPES, OFF, type AlertMemory, type MemoryScope } from './memory.js';
 import {
@@ -83,12 +84,16 @@ import {
   type AlertConfig,
   type AlertDefinition,
 } from './model.js';
-import { repairsFor, type RepairsStore } from './repairs.js';
+import { notificationsFor } from './notifications.js';
+import { repairsFor } from './repairs.js';
 import type { FluvyAlertsSheet, SheetHost } from './sheet/alerts-sheet.js';
 import { CulpritWords } from './words.js';
 import type { ShowsHead } from '../shared/head-lines.js';
 
 const s = strings('alerts');
+
+/** The sources the card reads for its alerts besides the house's states. */
+const FED = ['repairs', 'notifications'] as const;
 
 export interface AlertsCardConfig extends FluvyCardConfig, HeadConfig, EmptyList, ShowsHead {
   /** The head's title (rows), and the overview's: "Needs attention" unless said. */
@@ -120,7 +125,8 @@ export interface AlertsCardConfig extends FluvyCardConfig, HeadConfig, EmptyList
   _now?: string;
   /**
    * Test hook: the sheet in the card's place, docked and open — an alert's (its `id`), the same choosing how long to
-   * snooze (`<id>:snooze`), or the overview (`overview`). Undocumented.
+   * snooze (`<id>:snooze`) or showing a notification's message (`<id>:note:<notification id>`), or the overview
+   * (`overview`). Undocumented.
    */
   _sheet?: string;
 }
@@ -181,7 +187,7 @@ interface Drawn {
 /**
  * What needs a look, from one definition per alert: the count, the list and the actions all read it, so they never
  * drift apart (#48). Each alert is a preset (`low_battery`, `unavailable`, `open`, `unlocked`, `hazards`, `errors`,
- * `updates`, `lights_on`, Home Assistant's own alerts and repairs) or the person's own matcher; it shows while it
+ * `updates`, `lights_on`, Home Assistant's own alerts, repairs and notifications) or the person's own matcher; it shows while it
  * matches — ordered and toned by its severity — as a compact or mini tile, a chip, a row under a head, or one at a time
  * in a banner, and the card steps aside while all is clear. A tap opens the alert's sheet (its rows with their state
  * and how long, a row's button, the alert's actions, snooze and acknowledge); a hold, the overview of every alert,
@@ -276,8 +282,9 @@ export class FluvyAlertsCard extends Card<AlertsCardConfig> {
   private engine: AlertEngine | undefined;
   private alerts: AlertsState = { alerts: [], shown: [] };
   private memory: AlertMemory = OFF;
-  private repairs: RepairsStore | undefined;
-  /** What the card listens to (the memory's scope, the repairs) on which connection, and how it stops. */
+  /** What the alerts read besides the house (Home Assistant's repairs, its notifications), each while one is seen. */
+  private sources: Sources = {};
+  /** What the card listens to (the memory's scope, the sources) on which connection, and how it stops. */
   private wired: { readonly key: string; readonly stop: () => void } | undefined;
   private wiredTo: unknown;
   /** The screen's media queries the alerts' conditions ask, each listened to. */
@@ -446,7 +453,7 @@ export class FluvyAlertsCard extends Card<AlertsCardConfig> {
 
   /** What an alert's words read besides the house. */
   private context(): LookContext {
-    return { hass: this.hass, repairs: this.repairs, now: this.now(), words: this.words };
+    return { hass: this.hass, sources: this.sources, now: this.now(), words: this.words };
   }
 
   /* ---------- watching ---------- */
@@ -467,31 +474,36 @@ export class FluvyAlertsCard extends Card<AlertsCardConfig> {
   }
 
   /**
-   * The engine for the alerts as configured, the memory of the scope asked for and the repairs while an alert reads
-   * them, listened to while the card is on the page.
+   * The engine for the alerts as configured, the memory of the scope asked for and each source while an alert this
+   * person sees reads it (the repairs, the notifications), listened to while the card is on the page.
    */
   private wire(): void {
     const hass = this.hass;
     if (!hass || !this.isConnected) return;
-    const repairs = this.definitions.some(
-      (definition) =>
-        definition.source === 'repairs' && (!definition.adminOnly || hass.user?.is_admin === true),
-    );
+    const admin = hass.user?.is_admin === true;
+    const reads = (source: (typeof FED)[number]): boolean =>
+      this.definitions.some(
+        (definition) => definition.source === source && (!definition.adminOnly || admin),
+      );
     this.memory = memoryFor(hass, this.scope);
-    this.repairs = repairs ? repairsFor(hass) : undefined;
-    const key = `${this.scope}|${repairs}`;
+    this.sources = {
+      repairs: reads('repairs') ? repairsFor(hass) : undefined,
+      notifications: reads('notifications') ? notificationsFor(hass) : undefined,
+    };
+    const key = `${this.scope}|${FED.filter((source) => this.sources[source]).join()}`;
     if (this.wired?.key === key && this.wiredTo === hass.connection) return;
     this.unwire();
     this.wiredTo = hass.connection;
     const stops = [this.memory.subscribe(() => this.requestUpdate())];
-    const store = this.repairs;
-    if (store) {
+    for (const source of FED) {
+      const store: SourceStore | undefined = this.sources[source];
+      if (!store) continue;
       const feed = (): void => {
-        this.engine?.feed('repairs', store.rows());
+        this.engine?.feed(source, store.rows());
         this.requestUpdate();
       };
       stops.push(store.subscribe(feed));
-      this.engine?.feed('repairs', store.rows());
+      this.engine?.feed(source, store.rows());
     }
     this.wired = { key, stop: () => stops.forEach((stop) => stop()) };
   }
@@ -516,7 +528,10 @@ export class FluvyAlertsCard extends Card<AlertsCardConfig> {
       now: () => this.now(),
       due: () => this.requestUpdate(),
     });
-    if (this.repairs) engine.feed('repairs', this.repairs.rows());
+    for (const source of FED) {
+      const store: SourceStore | undefined = this.sources[source];
+      if (store) engine.feed(source, store.rows());
+    }
     if (typeof matchMedia === 'function')
       for (const text of engine.queries) {
         const query = matchMedia(text);
@@ -785,12 +800,13 @@ export class FluvyAlertsCard extends Card<AlertsCardConfig> {
         await this.updateComplete;
         const sheet = this.renderRoot.querySelector<FluvyAlertsSheet>('fluvy-alerts-sheet');
         if (!sheet) return;
-        // a key may hold a colon of its own (`unread:1`): the mode is the last part, where it is one
-        const snoozing = demo.endsWith(':snooze');
-        const key = snoozing ? demo.slice(0, -':snooze'.length) : demo;
+        // a key may hold a colon of its own (`unread:1`): what follows it is the snooze (`:snooze`) or a
+        // notification's message (`:note:<id>`)
+        const [, key = '', snooze, note] = /^(.*?)(?::(snooze)|:note:(.*))?$/.exec(demo) ?? [];
         this.sheetOpen_ = true;
         sheet.open(key === 'overview' ? undefined : key);
-        sheet.snoozing_ = snoozing;
+        sheet.snoozing_ = snooze !== undefined;
+        if (note) sheet.note_ = note;
       });
     }
   }

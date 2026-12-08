@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bindAction } from './actions.js';
+import { bindAction, namesRow } from './actions.js';
 
 const matched = ['lock.front', 'lock.back'];
 
@@ -62,5 +62,38 @@ describe('an alert’s action, bound', () => {
       ),
     ).toBeUndefined();
     expect(bindAction({ action: 'more-info', entity: 'row' }, { matched })).toBeUndefined();
+  });
+
+  it('puts the row’s id in its data, where a value says `row` (a notification’s, #344)', () => {
+    const dismiss = {
+      action: 'perform-action' as const,
+      perform_action: 'persistent_notification.dismiss',
+      data: { notification_id: 'row' },
+    };
+    expect(bindAction(dismiss, { matched: [], row: 'washer_done' })).toEqual({
+      ...dismiss,
+      data: { notification_id: 'washer_done' },
+    });
+    expect(bindAction(dismiss, { matched: [] })).toBeUndefined();
+    // Home Assistant's older key too, the data's other values as they are
+    expect(
+      bindAction(
+        {
+          action: 'call-service',
+          service: 'notify.phone',
+          service_data: { message: 'row', title: 'x' },
+        },
+        { matched: [], row: 'a' },
+      ),
+    ).toMatchObject({ service_data: { message: 'a', title: 'x' } });
+  });
+
+  it('knows an action that names the row: in its target, its entity or its data', () => {
+    expect(namesRow({ action: 'perform-action', target: 'row' })).toBe(true);
+    expect(namesRow({ action: 'perform-action', target: { entity_id: ['row'] } })).toBe(true);
+    expect(namesRow({ action: 'more-info', entity: 'row' })).toBe(true);
+    expect(namesRow({ action: 'perform-action', data: { notification_id: 'row' } })).toBe(true);
+    expect(namesRow({ action: 'perform-action', target: 'matched' })).toBe(false);
+    expect(namesRow({ action: 'perform-action', data: { message: 'rows' } })).toBe(false);
   });
 });

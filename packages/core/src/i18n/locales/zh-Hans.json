@@ -191,7 +191,13 @@
     "editor.snooze_scope": "延后保留范围",
     "editor.max_alerts": "最多",
     "title_short": "关注",
-    "problem": "配置错误"
+    "problem": "配置错误",
+    "preset.notifications": "通知",
+    "notifications_one": "{n} 条通知",
+    "notifications": "{n} 条通知",
+    "dismiss": "忽略",
+    "dismiss_all": "全部忽略",
+    "editor.notification_id": "通知 ID（形如 backup_*）"
   },
   "appliance": {
     "kind_washer": "洗衣机",

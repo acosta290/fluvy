@@ -6,13 +6,15 @@ import {
   registryText,
   resolveEntity,
   stateText,
+  type CountKey,
   type HomeAssistant,
 } from '@fluvy/core';
 import { durationShort } from '../helpers/datetime.js';
 import { iconOf } from '../shared/domain.js';
 import { iconRefOf } from '../shared/templates.js';
-import { nameOf, type AlertResult, type AlertRow } from './engine.js';
-import type { NameBy } from './model.js';
+import { nameOf, type AlertResult, type AlertRow, type SourceStore } from './engine.js';
+import type { AlertSource, NameBy } from './model.js';
+import type { NotificationsStore } from './notifications.js';
 import type { RepairsStore } from './repairs.js';
 import { fromEntity, type CulpritWords } from './words.js';
 
@@ -23,22 +25,46 @@ import { fromEntity, type CulpritWords } from './words.js';
  * glyph, read off the entity).
  */
 
-/** What a card and its sheet read an alert's words from besides `hass`: the repairs' titles, the clock, its entities' words. */
+/** The sources a card reads besides the house's states, as it reads them now: each while an alert of it is seen. */
+export interface Sources {
+  readonly repairs?: RepairsStore | undefined;
+  readonly notifications?: NotificationsStore | undefined;
+}
+
+/** What a card and its sheet read an alert's words from besides `hass`: its sources' titles, the clock, its entities' words. */
 export interface LookContext {
   readonly hass: HomeAssistant | undefined;
-  readonly repairs?: RepairsStore | undefined;
+  readonly sources?: Sources | undefined;
   readonly now: number;
   readonly words?: CulpritWords | undefined;
 }
 
-/** An alert's name: the person's, a split alert's entity's (its word, else its own name), else its preset's title. */
+/** A source's item (a repair, a notification) as the card reads it now. */
+function sourceItem(
+  context: LookContext,
+  source: AlertSource,
+  id: string,
+): ReturnType<SourceStore['item']> {
+  const store: SourceStore | undefined =
+    source === 'states' ? undefined : context.sources?.[source];
+  return store?.item(id);
+}
+
+/** A source's item by its title (a repair's, a notification's); its id while the source has not said it. */
+const itemTitle = (context: LookContext, source: AlertSource, id: string): string =>
+  sourceItem(context, source, id)?.title ?? id;
+
+/**
+ * An alert's name: the person's, a split alert's entity's (its word, else its own name) or source item's, else its
+ * preset's title.
+ */
 export function alertName(context: LookContext, result: AlertResult): string {
   const { definition, entity } = result;
   if (definition.name) return definition.name;
   if (entity)
-    return (
-      context.words?.of(result, entity, 'name') ?? nameOf(context.hass as HomeAssistant, entity)
-    );
+    return definition.source === 'states'
+      ? (context.words?.of(result, entity, 'name') ?? nameOf(context.hass as HomeAssistant, entity))
+      : itemTitle(context, definition.source, entity);
   return definition.title ? localize(context.hass, definition.title) : definition.key;
 }
 
@@ -56,12 +82,21 @@ export function alertIcon(context: LookContext, result: AlertResult): string {
   return word ?? (typeof stated === 'string' ? stated : definition.icon);
 }
 
-/** What an alert says of an entity under its name (#184): its message, while there is one (a template's answer is held). */
+/**
+ * What an alert says of an entity under its name (#184): its message, while there is one (a template's answer is held);
+ * of a source's item, its line (a notification's next words, #344).
+ */
 export const messageOf = (
   context: LookContext,
   result: AlertResult,
   id: string | undefined,
-): string => (id ? (context.words?.of(result, id, 'secondary')?.trim() ?? '') : '');
+): string => {
+  const { source } = result.definition;
+  if (!id) return '';
+  return source === 'states'
+    ? (context.words?.of(result, id, 'secondary')?.trim() ?? '')
+    : (sourceItem(context, source, id)?.line ?? '');
+};
 
 /** One of an alert's rows as a sheet lists it: an entity, a device and its entities, or a source's item. */
 export interface RowGroup {
@@ -97,12 +132,12 @@ const namedBy = ({ definition }: AlertResult, group: RowGroup): NameBy =>
   definition.countBy === 'device' && group.device ? 'device' : definition.nameBy;
 
 /**
- * A row's name: a repair's title, a device's when the alert counts devices, else what the alert says of its entity
- * (#184), else by the alert's `name_by`.
+ * A row's name: a source item's title (a repair's, a notification's), a device's when the alert counts devices, else
+ * what the alert says of its entity (#184), else by the alert's `name_by`.
  */
 export function rowName(context: LookContext, result: AlertResult, group: RowGroup): string {
-  if (result.definition.source === 'repairs')
-    return context.repairs?.item(group.id)?.title ?? group.id;
+  if (result.definition.source !== 'states')
+    return itemTitle(context, result.definition.source, group.id);
   // a device the alert counts is named by its device; an entity, by what the alert says of it first
   const device = result.definition.countBy === 'device' && group.device;
   const word = device ? undefined : context.words?.of(result, group.lead.id, 'name');
@@ -117,8 +152,8 @@ export interface Culprit {
 
 /**
  * Who is at fault, in the alert's order. Rows that share a name are named by what tells them apart: their areas, else
- * (each named by its entity) their devices; an alert named by area keeps the person's areas, a repair its title. Those
- * that still share a name are one culprit, counted ("Window ×4").
+ * (each named by its entity) their devices; an alert named by area keeps the person's areas, a source's item (a repair,
+ * a notification) its title. Those that still share a name are one culprit, counted ("Window ×4").
  */
 export function culprits(context: LookContext, result: AlertResult): Culprit[] {
   const named = groupsOf(result).map((group) => [group, rowName(context, result, group)] as const);
@@ -132,7 +167,7 @@ export function culprits(context: LookContext, result: AlertResult): Culprit[] {
   const tellers = new Map<string, (group: RowGroup) => string>();
   for (const [name, same] of sharing) {
     const by = namedBy(result, same[0] as RowGroup);
-    if (same.length < 2 || by === 'area' || result.definition.source === 'repairs') continue;
+    if (same.length < 2 || by === 'area' || result.definition.source !== 'states') continue;
     const area = (group: RowGroup): string => rowArea(context, group.lead) || name;
     const device = (group: RowGroup): string =>
       nameOf(context.hass as HomeAssistant, group.lead.id, 'device');
@@ -206,13 +241,19 @@ export function rowArea({ hass }: LookContext, row: AlertRow): string {
   return (area && registryText(hass?.areas?.[area]?.name)) || '';
 }
 
+/** What a source's alert counts, in its words. */
+const COUNTED: Readonly<Record<Exclude<AlertSource, 'states'>, CountKey>> = {
+  repairs: 'alerts.repairs',
+  notifications: 'alerts.notifications',
+};
+
 /** "3 devices" / "1 entity" / "2 repairs": what an alert counts; or why it could not be read (#327). */
 export const countWords = ({ hass }: LookContext, result: AlertResult): string =>
   result.definition.problem ??
   plural(
     hass,
-    result.definition.source === 'repairs'
-      ? 'alerts.repairs'
+    result.definition.source !== 'states'
+      ? COUNTED[result.definition.source]
       : result.definition.countBy === 'device'
         ? 'alerts.devices'
         : 'alerts.entities',

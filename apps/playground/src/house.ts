@@ -76,6 +76,7 @@ export function createHouse(drawn: readonly SheetSpec[], options: HouseOptions):
     history: merged(sheets, (sheet) => sheet.history),
     statistics: merged(sheets, (sheet) => sheet.statistics),
     issues: sheets.flatMap((sheet) => sheet.issues ?? []),
+    notifications: sheets.flatMap((sheet) => sheet.notifications ?? []),
     translations: merged(sheets, (sheet) => sheet.translations),
     data: {
       user: merged(sheets, (sheet) => sheet.data?.user),

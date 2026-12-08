@@ -1052,7 +1052,13 @@
     "editor.snooze_scope": "Udsættelser gælder for",
     "editor.max_alerts": "Højst",
     "title_short": "Bemærk",
-    "problem": "Konfigurationsfejl"
+    "problem": "Konfigurationsfejl",
+    "preset.notifications": "Notifikationer",
+    "notifications_one": "{n} notifikation",
+    "notifications": "{n} notifikationer",
+    "dismiss": "Afvis",
+    "dismiss_all": "Afvis alle",
+    "editor.notification_id": "Notifikations-id'er (backup_*)"
   },
   "appliance": {
     "kind_washer": "Vaskemaskine",

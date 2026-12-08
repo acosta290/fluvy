@@ -3,7 +3,7 @@ import type { HomeAssistant } from '@fluvy/core';
 import { bindAction, installable, offered } from './actions.js';
 import { AlertEngine, type AlertResult } from './engine.js';
 import { change, house, MINUTE, NOW } from './fixture.js';
-import { definitionOf, type AlertConfig } from './model.js';
+import { alertKey, definitionOf, type AlertConfig } from './model.js';
 import { PRESET_NAMES, PRESETS } from './presets.js';
 
 /** What a preset shows in this house now: its results (a split preset has several). */
@@ -304,5 +304,72 @@ describe('repairs', () => {
     });
     const guest = { ...HOUSE, user: { id: 'u2', name: 'Guest', is_admin: false } };
     expect(engine.evaluate(guest).alerts).toEqual([]);
+  });
+});
+
+describe('notifications (#344)', () => {
+  const FED = [
+    { id: 'washer_done', since: NOW - 25 * MINUTE },
+    { id: 'washer_clean', since: NOW - 26 * 60 * MINUTE },
+    { id: 'http-login', since: NOW - 5 * 60 * MINUTE },
+    { id: '1234', since: NOW - MINUTE },
+  ];
+  const listed = (alert: AlertConfig, admin = true): string[] => {
+    const engine = new AlertEngine([definitionOf(alert, 0, 'card')], { now: () => NOW });
+    engine.feed('notifications', FED);
+    const hass = house({}, { admin });
+    return engine.evaluate(hass).alerts.flatMap((result) => result.rows.map((row) => row.id));
+  };
+
+  it('lists every notification, the oldest first, for every person, as information', () => {
+    expect(listed({ preset: 'notifications' })).toEqual([
+      'washer_clean',
+      'http-login',
+      'washer_done',
+      '1234',
+    ]);
+    expect(listed({ preset: 'notifications' }, false)).toHaveLength(4);
+    expect(definitionOf({ preset: 'notifications' }, 0, 'card')).toMatchObject({
+      source: 'notifications',
+      severity: 'info',
+      icon: 'bell',
+      adminOnly: false,
+      clauses: [],
+      rowButton: { words: 'alerts.dismiss', tap_action: { data: { notification_id: 'row' } } },
+      actions: [{ words: 'alerts.dismiss_all', tap_action: { confirmation: true } }],
+    });
+  });
+
+  it('lists only those of its ids: one, a list, a pattern, a number as its digits', () => {
+    expect(listed({ preset: 'notifications', notification_id: 'http-login' })).toEqual([
+      'http-login',
+    ]);
+    expect(listed({ preset: 'notifications', notification_id: ['washer_*', 1234] })).toEqual([
+      'washer_clean',
+      'washer_done',
+      '1234',
+    ]);
+    expect(listed({ preset: 'notifications', notification_id: '/^washer_d/' })).toEqual([
+      'washer_done',
+    ]);
+    // what it lists is what it is remembered by: another filter, other snoozes
+    expect(alertKey({ preset: 'notifications', notification_id: 'washer_*' })).not.toBe(
+      alertKey({ preset: 'notifications' }),
+    );
+    expect(() =>
+      definitionOf({ preset: 'notifications', notification_id: '/[a-/' }, 0, 'card'),
+    ).toThrow('"/[a-/" is not a regular expression');
+  });
+
+  it('splits into a tile each where asked, each its own key', () => {
+    const engine = new AlertEngine(
+      [definitionOf({ preset: 'notifications', id: 'notes', split: true }, 0, 'card')],
+      { now: () => NOW },
+    );
+    engine.feed('notifications', FED.slice(0, 2));
+    expect(engine.evaluate(house({})).alerts.map((result) => [result.key, result.entity])).toEqual([
+      ['notes/washer_clean', 'washer_clean'],
+      ['notes/washer_done', 'washer_done'],
+    ]);
   });
 });

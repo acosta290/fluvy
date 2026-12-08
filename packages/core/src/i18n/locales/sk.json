@@ -203,7 +203,14 @@
     "editor.snooze_scope": "Ukladanie odložení pre",
     "editor.max_alerts": "Najviac",
     "title_short": "Upozornenia",
-    "problem": "Chyba konfigurácie"
+    "problem": "Chyba konfigurácie",
+    "preset.notifications": "Oznámenia",
+    "notifications_few": "{n} oznámenia",
+    "notifications_one": "{n} oznámenie",
+    "notifications": "{n} oznámení",
+    "dismiss": "Zrušiť",
+    "dismiss_all": "Zrušiť všetko",
+    "editor.notification_id": "ID oznámení (backup_*)"
   },
   "appliance": {
     "kind_washer": "Práčka",

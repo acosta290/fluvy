@@ -168,7 +168,7 @@ An item is a map with `preset` and any of these fields.
 
 | Field | What it does |
 | --- | --- |
-| `preset` | A ready-made alert, or one of your own. `low_battery` (Low batteries) · `unavailable` · `open` (Left open) · `unlocked` · `hazards` · `errors` · `updates` · `lights_on` · `ha_alerts` (Home Assistant alerts) · `repairs` · `custom`. |
+| `preset` | A ready-made alert, or one of your own. `low_battery` (Low batteries) · `unavailable` · `open` (Left open) · `unlocked` · `hazards` · `errors` · `updates` · `lights_on` · `ha_alerts` (Home Assistant alerts) · `repairs` · `notifications` · `custom`. |
 | `name` | The alert’s name. |
 | `icon` | The item’s own icon, in place of the one the card would give it. |
 | `secondary` | The message under the alert’s name. |
@@ -188,6 +188,7 @@ An item is a map with `preset` and any of these fields.
 | `attributes` | Attributes each entity must have, with the values they may hold. |
 | `phones` | Counts phones’ batteries too. `true` or `false`. |
 | `acknowledged` | Counts Home Assistant’s alerts that were acknowledged too. `true` or `false`. |
+| `notification_id` | Lists only Home Assistant’s notifications of these ids: one, a list, or patterns with `*` and `?`. A list. |
 | `area` | Counts only the entities of this area. |
 | `floor` | Counts only the entities of these floors. |
 | `label` | Counts only the entities with this label. |
@@ -241,7 +242,10 @@ alerts:
 ```
 
 - **Presets**: `low_battery`, `unavailable`, `open`, `unlocked`, `hazards`, `errors`, `updates`, `lights_on`,
-  `ha_alerts` (Home Assistant's `alert` entities), `repairs` (for administrators).
+  `ha_alerts` (Home Assistant's `alert` entities), `repairs` (for administrators), `notifications` (Home Assistant's
+  notifications, as its bell lists them).
+- **Notifications**: a row each, with Dismiss; a tap opens the whole message, and Dismiss all clears the ones the alert
+  lists. `notification_id: washer_*` keeps one automation's; `split: true` gives each its own tile.
 - **Waiting**: `unavailable` and `open` show after five minutes, `unlocked` after ten. `for` sets your own; `for: 0`
   shows at once.
 - **Your own matcher** (`preset: custom`, or no `preset`): ids, `entity_id` patterns, `domain`, `device_class`,

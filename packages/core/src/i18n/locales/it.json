@@ -3170,7 +3170,13 @@
     "editor.snooze_scope": "Posticipi validi per",
     "editor.max_alerts": "Al massimo",
     "title_short": "Attenzione",
-    "problem": "Errore di configurazione"
+    "problem": "Errore di configurazione",
+    "preset.notifications": "Notifiche",
+    "notifications_one": "{n} notifica",
+    "notifications": "{n} notifiche",
+    "dismiss": "Rimuovi",
+    "dismiss_all": "Rimuovi tutto",
+    "editor.notification_id": "ID delle notifiche (backup_*)"
   },
   "job": {
     "progress": "Avanzamento",

@@ -1052,7 +1052,13 @@
     "editor.snooze_scope": "延後的適用範圍",
     "editor.max_alerts": "最多",
     "title_short": "注意",
-    "problem": "設定錯誤"
+    "problem": "設定錯誤",
+    "preset.notifications": "通知",
+    "notifications_one": "{n} 則通知",
+    "notifications": "{n} 則通知",
+    "dismiss": "忽略",
+    "dismiss_all": "全部忽略",
+    "editor.notification_id": "通知 ID（格式如 backup_*）"
   },
   "appliance": {
     "kind_washer": "洗衣機",

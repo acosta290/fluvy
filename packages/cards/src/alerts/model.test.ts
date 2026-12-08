@@ -150,7 +150,7 @@ describe('an alert definition', () => {
     wrong({ preset: 'batery' }, 'unknown preset "batery" (low_battery, unavailable,');
     // the list names `custom` too, as the docs and the editor say it (#327)
     expect(() => read({ preset: 'batery' } as unknown as AlertConfig)).toThrow(
-      /, repairs, custom\)$/,
+      /, repairs, notifications, custom\)$/,
     );
     wrong({ name: 'Nothing' }, 'give it a preset, or what it matches');
     wrong(
@@ -240,6 +240,7 @@ describe('an alert definition', () => {
       color: 'orange',
       phones: true,
       acknowledged: true,
+      notification_id: ['backup_*', 1234],
       since: 'attribute:start',
       count_by: 'device',
       min_count: 2,

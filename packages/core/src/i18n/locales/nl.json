@@ -3170,7 +3170,13 @@
     "editor.snooze_scope": "Sluimeren geldt voor",
     "editor.max_alerts": "Hoogstens",
     "title_short": "Aandacht",
-    "problem": "Configuratiefout"
+    "problem": "Configuratiefout",
+    "preset.notifications": "Notificaties",
+    "notifications_one": "{n} notificatie",
+    "notifications": "{n} notificaties",
+    "dismiss": "Verwijderen",
+    "dismiss_all": "Alles verwijderen",
+    "editor.notification_id": "Notificatie-ID’s (backup_*)"
   },
   "job": {
     "progress": "Voortgang",

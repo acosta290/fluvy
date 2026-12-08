@@ -89,6 +89,14 @@ export interface RepairIssue {
   readonly learn_more_url?: string | null;
 }
 
+/** A notification Home Assistant keeps (`persistent_notification/subscribe`), as its frontend hears it. */
+export interface PersistentNotification {
+  readonly notification_id: string;
+  readonly title?: string | null;
+  readonly message: string;
+  readonly created_at: string;
+}
+
 /** What the house's answers read: the house as the cards see it and what it keeps. */
 export interface House {
   readonly hass: () => HomeAssistant;

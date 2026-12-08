@@ -52,11 +52,22 @@ export const NO_MEMORY: MemoryView = {
   acknowledged: () => undefined,
 };
 
-/** An item a source hands over (a repair): its id, since when, and how grave it is. */
+/** An item a source hands over (a repair, a notification): its id, since when, and how grave it is. */
 export interface SourceRow {
   readonly id: string;
   readonly since: number;
   readonly severity?: Severity;
+}
+
+/**
+ * What a card reads a source's items from (Home Assistant's repairs, its notifications): one store per connection,
+ * heard while a card listens.
+ */
+export interface SourceStore {
+  rows(): SourceRow[];
+  /** An item by its id: its title, and what a line under it says (a notification's). */
+  item(id: string): { readonly title: string; readonly line?: string } | undefined;
+  subscribe(listener: () => void): () => void;
 }
 
 /** One match of an alert. */
@@ -251,7 +262,7 @@ export class AlertEngine {
     return [...new Set(this.watches.flatMap((watch) => watch.conditions.queries))];
   }
 
-  /** A source's items as they are now (the repairs the card read): its alerts are made again. */
+  /** A source's items as they are now (the repairs, the notifications the card read): its alerts are made again. */
   feed(source: AlertSource, rows: readonly SourceRow[]): void {
     this.sources.set(source, rows);
     for (const watch of this.watches) if (watch.definition.source === source) watch.dirty = true;
@@ -502,15 +513,16 @@ export class AlertEngine {
       }
     else
       for (const item of this.sources.get(definition.source) ?? [])
-        rows.push({
-          id: item.id,
-          state: undefined,
-          since: item.since,
-          device: undefined,
-          value: undefined,
-          severity: item.severity,
-          ok: false,
-        });
+        if (watch.matcher.item(item.id))
+          rows.push({
+            id: item.id,
+            state: undefined,
+            since: item.since,
+            device: undefined,
+            value: undefined,
+            severity: item.severity,
+            ok: false,
+          });
     this.sort(rows, definition, hass);
 
     const groups: [key: string, entity: string | undefined, rows: AlertRow[]][] = definition.split

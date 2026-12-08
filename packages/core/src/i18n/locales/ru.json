@@ -1142,7 +1142,15 @@
     "editor.snooze_scope": "Отсрочка действует",
     "editor.max_alerts": "Не более",
     "title_short": "Внимание",
-    "problem": "Ошибка конфигурации"
+    "problem": "Ошибка конфигурации",
+    "preset.notifications": "Уведомления",
+    "notifications_few": "{n} уведомления",
+    "notifications_many": "{n} уведомлений",
+    "notifications_one": "{n} уведомление",
+    "notifications": "{n} уведомлений",
+    "dismiss": "Отклонить",
+    "dismiss_all": "Отклонить все",
+    "editor.notification_id": "ID уведомлений (backup_*)"
   },
   "appliance": {
     "kind_washer": "Стиральная машина",

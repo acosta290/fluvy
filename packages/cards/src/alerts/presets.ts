@@ -15,7 +15,7 @@ import type { Severity } from './severity.js';
  * The alerts a house usually wants, one line each (`preset: low_battery`): each is its clauses, what it never
  * matches, its words, glyph and severity, and its defaults (how it counts, how its rows read, its buttons). The
  * person may say anything over it — a name, an icon, a severity, a tone, a colour, `for`, more scope (`area:
- * kitchen`) — and its parameters (`below` for batteries, `phones`, `acknowledged`).
+ * kitchen`) — and its parameters (`below` for batteries, `phones`, `acknowledged`, `notification_id`).
  */
 
 export const PRESET_NAMES = [
@@ -29,6 +29,7 @@ export const PRESET_NAMES = [
   'lights_on',
   'ha_alerts',
   'repairs',
+  'notifications',
 ] as const;
 export type PresetName = (typeof PRESET_NAMES)[number];
 
@@ -108,6 +109,17 @@ const ACKNOWLEDGE: AlertButton = {
   words: 'alerts.acknowledge',
   icon: 'check',
   tap_action: perform('alert.turn_off', 'row'),
+};
+
+/** A notification dismissed, as Home Assistant's drawer dismisses it: `row` is the row's own id. */
+const DISMISS: AlertButton = {
+  words: 'alerts.dismiss',
+  icon: 'close',
+  tap_action: {
+    action: 'perform-action',
+    perform_action: 'persistent_notification.dismiss',
+    data: { notification_id: 'row' },
+  },
 };
 
 export const PRESETS: Readonly<Record<PresetName, PresetSpec>> = {
@@ -275,6 +287,30 @@ export const PRESETS: Readonly<Record<PresetName, PresetSpec>> = {
     defaults: {
       admin_only: true,
       row_action: { action: 'navigate', navigation_path: '/config/repairs' },
+    },
+  },
+  /**
+   * Home Assistant's notifications (#344), heard by the card as its drawer hears them (`persistent_notification`),
+   * every person's: a row each, titled by its title (else its message's first line), which opens its message whole;
+   * Dismiss on each, and Dismiss all (asked first) for those it lists — one by one, so a notification it leaves out
+   * (`notification_id`: only those of these ids or patterns) is never dismissed with them.
+   */
+  notifications: {
+    title: 'alerts.preset.notifications',
+    icon: 'bell',
+    severity: 'info',
+    source: 'notifications',
+    params: ['notification_id'],
+    clauses: () => [],
+    defaults: {
+      row_button: DISMISS,
+      actions: [
+        {
+          ...DISMISS,
+          words: 'alerts.dismiss_all',
+          tap_action: { ...DISMISS.tap_action, confirmation: true },
+        },
+      ],
     },
   },
 };

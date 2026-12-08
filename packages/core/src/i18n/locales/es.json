@@ -3170,7 +3170,13 @@
     "editor.snooze_scope": "Pospuestas guardadas para",
     "editor.max_alerts": "Como máximo",
     "title_short": "Atención",
-    "problem": "Error de configuración"
+    "problem": "Error de configuración",
+    "preset.notifications": "Notificaciones",
+    "notifications_one": "{n} notificación",
+    "notifications": "{n} notificaciones",
+    "dismiss": "Descartar",
+    "dismiss_all": "Descartar todo",
+    "editor.notification_id": "ID de notificaciones (backup_*)"
   },
   "job": {
     "progress": "Progreso",

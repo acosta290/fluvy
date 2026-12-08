@@ -51,6 +51,8 @@ export interface Matcher {
   readonly clauses: readonly CompiledClause[];
   /** Whether the alert never matches the entity, whatever it does. */
   readonly excluded: Test;
+  /** Whether it lists an item of its source by that id (a notification by its `notification_id`, #344). */
+  readonly item: (id: string) => boolean;
   /** The domains the alert can match at all (its clauses' together); undefined: any. */
   readonly domains: ReadonlySet<string> | undefined;
 }
@@ -109,6 +111,13 @@ function pattern(text: string): Pattern {
 }
 
 const wild = (text: string): boolean => /[*?]/.test(text) || /^\/.*\/[a-z]*$/.test(text);
+
+/** Whether an id is one of these: ids as written, or patterns (`*` and `?`, a regular expression between slashes). */
+function idTest(written: readonly string[]): (id: string) => boolean {
+  const plain = set(written.filter((text) => !wild(text)));
+  const patterns = written.filter(wild).map(pattern);
+  return (id) => plain.has(id) || patterns.some((matcher) => matcher.test(id));
+}
 
 /** The domain a pattern can only match (`sensor.*_battery`), if its text says one before any wildcard. */
 const patternDomain = (text: string): string | undefined =>
@@ -190,11 +199,9 @@ function partTests(part: MatchConfig): { tests: Test[]; domains: ReadonlySet<str
     tests.push((id) => ids.has(id));
   }
   if (patterns.length) {
-    const plain = set(patterns.filter((text) => !wild(text)));
-    const matchers = patterns.filter(wild).map(pattern);
     const owned = patterns.map((text) => (wild(text) ? patternDomain(text) : domainOf(text)));
     if (owned.every((domain): domain is string => domain !== undefined)) allowed.push(set(owned));
-    tests.push((id) => plain.has(id) || matchers.some((matcher) => matcher.test(id)));
+    tests.push(idTest(patterns));
   }
   const classes = many(part.device_class);
   if (classes.length) {
@@ -328,17 +335,12 @@ function within(sets: readonly ReadonlySet<string>[]): ReadonlySet<string> | und
 
 /** Whether an entity is one of these: ids, patterns, or clauses (any of them). */
 function exclusionOf(list: readonly (string | MatchConfig)[]): Test {
-  const ids = set(list.filter((item): item is string => typeof item === 'string' && !wild(item)));
-  const matchers = list
-    .filter((item): item is string => typeof item === 'string' && wild(item))
-    .map(pattern);
+  const ids = idTest(list.filter((item): item is string => typeof item === 'string'));
   const clauses = list
     .filter((item): item is MatchConfig => typeof item === 'object' && item !== null)
     .map((item) => partTests(item).tests);
   return (id, state, hass) =>
-    ids.has(id) ||
-    matchers.some((matcher) => matcher.test(id)) ||
-    clauses.some((tests) => tests.every((test) => test(id, state, hass)));
+    ids(id) || clauses.some((tests) => tests.every((test) => test(id, state, hass)));
 }
 
 /** A clause, compiled: its parts' tests, the registry's word on hidden, config and diagnostic entities, availability. */
@@ -389,6 +391,7 @@ export function compileMatcher(definition: AlertDefinition): Matcher {
   return {
     clauses,
     excluded: definition.exclude.length ? exclusionOf(definition.exclude) : () => false,
+    item: definition.itemIds.length ? idTest(definition.itemIds) : () => true,
     domains,
   };
 }

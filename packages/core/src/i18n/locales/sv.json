@@ -1052,7 +1052,13 @@
     "editor.snooze_scope": "Snoozningar sparas för",
     "editor.max_alerts": "Högst",
     "title_short": "Viktigt",
-    "problem": "Konfigurationsfel"
+    "problem": "Konfigurationsfel",
+    "preset.notifications": "Aviseringar",
+    "notifications_one": "{n} avisering",
+    "notifications": "{n} aviseringar",
+    "dismiss": "Avfärda",
+    "dismiss_all": "Avfärda alla",
+    "editor.notification_id": "Aviserings-id:n (backup_*)"
   },
   "appliance": {
     "kind_washer": "Tvättmaskin",

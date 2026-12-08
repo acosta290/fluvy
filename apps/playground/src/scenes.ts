@@ -98,6 +98,8 @@ export interface SheetSpec {
   readonly statistics?: MockOptions['statistics'];
   /** The repairs Home Assistant lists. */
   readonly issues?: MockOptions['issues'];
+  /** Home Assistant's notifications. */
+  readonly notifications?: MockOptions['notifications'];
   /** What is stored for the person and the house (`frontend/*_data`), by key. */
   readonly data?: MockOptions['data'];
   /**
