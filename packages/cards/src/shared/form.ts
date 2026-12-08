@@ -438,9 +438,15 @@ export const toneSelector = (language: Pick<HomeAssistant, 'language'> = editorL
 const labelAbove = (item: HaFormSchemaItem): boolean =>
   Boolean(item.selector && ('entity' in item.selector || 'statistic' in item.selector));
 
+/** Whether a field is a switch: Home Assistant's form draws its label at the row's start and the switch at its end. */
+const isSwitch = (item: HaFormSchemaItem): boolean =>
+  Boolean(item.selector && 'boolean' in item.selector);
+
 /**
  * Fields side by side: one row of the editor (Home Assistant's form grid), on their boxes' tops whatever hint is under
- * each. A label above its box beside one inside its own would leave the boxes 24 apart: such a row stacks.
+ * each. A label above its box beside one inside its own would leave the boxes 24 apart: such a row stacks. So does a
+ * row that holds a switch (#313): beside another field, a switch at its cell's end stood against the next one's label,
+ * and read as that one's; one a line, each stands at the end of its own label's row, as in Fluvy's settings.
  */
 export const fieldRow = (...schema: HaFormSchemaItem[]): HaFormSchemaItem => {
   const above = schema.filter(labelAbove).length;
@@ -448,7 +454,9 @@ export const fieldRow = (...schema: HaFormSchemaItem[]): HaFormSchemaItem => {
     type: 'grid',
     name: '',
     flatten: true,
-    ...(above && above < schema.length ? { column_min_width: '100%' } : {}),
+    ...((above && above < schema.length) || schema.some(isSwitch)
+      ? { column_min_width: '100%' }
+      : {}),
     schema,
   };
 };

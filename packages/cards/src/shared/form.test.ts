@@ -464,6 +464,19 @@ describe('fieldRow', () => {
     expect(fieldRow(text, text)).not.toHaveProperty('column_min_width');
     expect(fieldRow(entity, statistic)).not.toHaveProperty('column_min_width');
   });
+
+  it('stands a switch on a line of its own, at the end of its own label’s row, never beside another field (#313)', () => {
+    const shown = boolField('show_next');
+    expect(fieldRow(shown, boolField('show_timeline')).column_min_width).toBe('100%');
+    expect(fieldRow(text, shown).column_min_width).toBe('100%');
+    // shown only when it can act, it is still a switch
+    expect(
+      fieldRow(
+        text,
+        onlyWhen(() => true, shown),
+      ).column_min_width,
+    ).toBe('100%');
+  });
 });
 
 describe('the names of a list (#200)', () => {

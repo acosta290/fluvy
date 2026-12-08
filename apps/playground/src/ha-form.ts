@@ -13,7 +13,8 @@ const labelOf = (option: Option): string =>
 /**
  * Home Assistant's form as the playground stands it in, for a card's editor drawn outside Home Assistant (Customise's
  * options sheet, a card's editor in a frame): each field of the schema as a box under its label, holding what the form
- * was handed — a choice its option's word, a switch its state, a row of a grid side by side, a folded group its title,
+ * was handed — a choice its option's word, a switch its state, a row of a grid side by side (one a line where the row
+ * asks each a line of its own, `column_min_width: 100%`), a folded group its title,
  * its fields under it once a tap opens it (or all of them, `open`: as a person who opened each sees the form). A tap
  * answers as the form would, with the whole of its data: a choice moves on to its next option, a switch turns. The
  * picking and the typing themselves are Home Assistant's.
@@ -58,6 +59,9 @@ class MockForm extends LitElement {
     .grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       align-items: start;
+    }
+    .grid.is-stacked {
+      grid-template-columns: minmax(0, 1fr);
     }
     .field,
     .group {
@@ -177,7 +181,9 @@ class MockForm extends LitElement {
     const helper = this.computeHelper?.(item, (key) => key);
     const value = this.data?.[item.name];
     if (item.type === 'grid')
-      return html`<div class="grid">${(item.schema ?? []).map((inner) => this.field(inner))}</div>`;
+      return html`<div class="grid ${item.column_min_width === '100%' ? 'is-stacked' : ''}">
+        ${(item.schema ?? []).map((inner) => this.field(inner))}
+      </div>`;
     if (item.type === 'expandable') {
       const title = String(item.title ?? label);
       const open = this.open || this.opened.has(title);
