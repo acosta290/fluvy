@@ -81,17 +81,16 @@ ${part} { background: rgb(${rgb} / ${glass}%); -webkit-backdrop-filter: ${filter
 
 /**
  * Home Assistant's cards on a dashboard as the house's own (#333: `cards.native`), in Home Assistant's own variables,
- * which cards built on its `ha-card` read too: the look's card colour at the cards' opacity, what shows through blurred
- * as behind a see-through card (none where the house blurs nothing, or the device draws Lite: `wornLite`), no hairline
- * where the house draws none; while they are see-through, their secondary words go towards the main ink as a
- * see-through card's quiet inks do (`ui/styles/glass.css`: all of it solid, none from half see-through), a tile's line
- * under its name with them. Over the look's own variables, so it follows the mode: one that did not resolve leaves
- * Home Assistant's own colour (`ha-card` falls back to `--card-background-color`). Nothing where the house does not
- * ask, or where nothing would change (solid, with its hairline).
+ * which cards built on its `ha-card` read too, and its view badges: the look's card colour at the cards' opacity, what
+ * shows through blurred as behind a see-through card (none where the house blurs nothing, or the device draws Lite:
+ * `wornLite`), no hairline where the house draws none; and while they are see-through, how much of their own ink
+ * their quiet words keep (`--fv-native-quiet`, as a see-through card's: all of it solid, none from half see-through),
+ * which the cards alone take (`INSIDE`). Over the look's own variables, so it follows the mode: one that did not
+ * resolve leaves Home Assistant's own colour (`ha-card` falls back to `--card-background-color`). Nothing where the
+ * house does not ask, or where nothing would change (solid, with its hairline).
  */
 export function nativeCards({ native, opacity, blur, border }: CardSurface): string {
   if (!native) return '';
-  const quiet = Math.max(0, opacity * 2 - 100);
   return declarationsCss([
     ...(opacity < 100
       ? ([
@@ -100,16 +99,34 @@ export function nativeCards({ native, opacity, blur, border }: CardSurface): str
             `color-mix(in srgb, var(--fluvy-card) ${opacity}%, transparent)`,
           ],
           ['--ha-card-backdrop-filter', blur ? 'blur(16px)' : 'none'],
-          [
-            '--secondary-text-color',
-            `color-mix(in srgb, var(--fluvy-text-secondary) ${quiet}%, var(--fluvy-text))`,
-          ],
-          ['--ha-tile-info-secondary-color', 'var(--secondary-text-color)'],
+          ['--fv-native-quiet', `${Math.max(0, opacity * 2 - 100)}%`],
         ] as const)
       : []),
     ...(border ? [] : ([['--ha-card-border-width', '0px']] as const)),
   ]);
 }
+
+/**
+ * Inside Home Assistant's cards while they are see-through (a style query on `--fv-native-quiet`, said on the
+ * dashboard): a card's secondary words, a tile's line under its name with them, go towards the main ink; the Energy
+ * sankey's surface and the calendar's, which paint the card's colour again over the card's own (a block twice as
+ * dense), are clear; and a heading, a card with no surface whose words lie on the page, keeps the page's inks. Each on
+ * its element of Home Assistant's; text on the page (a section's title, the edit bar) is never touched, and a browser
+ * that answers no style query draws them as Home Assistant does.
+ */
+/** Inside a card of Home Assistant's while it is see-through: its quiet words towards the main ink (`INSIDE`). */
+export const CARD_INSIDE =
+  '@container style(--fv-native-quiet) { :host { --secondary-text-color: color-mix(in srgb, var(--fluvy-text-secondary) var(--fv-native-quiet), var(--fluvy-text)); --ha-tile-info-secondary-color: var(--secondary-text-color); } }';
+
+const INSIDE: readonly (readonly [tag: string, css: string])[] = [
+  ['ha-card', CARD_INSIDE],
+  ['ha-sankey-chart', '@container style(--fv-native-quiet) { :host { background: transparent; } }'],
+  [
+    'ha-full-calendar',
+    '@container style(--fv-native-quiet) { #calendar { background-color: transparent; } }',
+  ],
+  ['hui-heading-card', ':host { --fv-native-quiet: initial; }'],
+];
 
 /** What every dashboard's panel adopts of Home Assistant's cards as the house's: made the first time the house asks. */
 let native: CSSStyleSheet | undefined;
@@ -117,11 +134,18 @@ let native: CSSStyleSheet | undefined;
 /**
  * Home Assistant's cards on the dashboards as the house says now (`nativeCards`): on every dashboard while the look
  * covers the app, on those that wear it (`PANEL_ATTRIBUTE`) while it covers the dashboards alone; never on Settings.
+ * The first time, what the cards take inside them (`INSIDE`) goes on their elements too, for good: it acts only under
+ * a dashboard that says it.
  */
 export function wearNative(cards: CardSurface, scope: Scope): void {
   if (!native) {
     native = new CSSStyleSheet();
     void attachToElementClass('ha-panel-lovelace', native);
+    for (const [tag, css] of INSIDE) {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(css);
+      void attachToElementClass(tag, sheet);
+    }
   }
   const css = nativeCards(cards);
   native.replaceSync(

@@ -5,6 +5,7 @@ import {
   type LovelaceCard,
   type LovelaceCardConfig,
 } from '@fluvy/core';
+import { CARD_INSIDE } from '../../../packages/core/src/look/glass.js';
 
 /*
  * Home Assistant's card wrapper (`hui-card`) is not here: a stand-in builds the card of a config as Home Assistant's
@@ -34,7 +35,11 @@ const shows = (config: LovelaceCardConfig | undefined, hass: HomeAssistant | und
     },
   );
 
-/** `ha-card` as Fluvy's theme dresses it: the card's fill, hairline and corners, each through its `--ha-card-*`. */
+/**
+ * `ha-card` as Fluvy's theme dresses it: the card's fill, hairline and corners, each through its `--ha-card-*`; and,
+ * under a frame that wears the house's surface on Home Assistant's cards, its quiet words as the look takes them
+ * (`CARD_INSIDE`).
+ */
 const PLATE = `
   :host { display: block; }
   .card {
@@ -368,7 +373,7 @@ class MockOwnCard extends HTMLElement implements LovelaceCard {
     if (!config || !parts) return;
     const root = this.shadowRoot ?? this.attachShadow({ mode: 'open' });
     const style = document.createElement('style');
-    style.textContent = PLATE;
+    style.textContent = PLATE + CARD_INSIDE;
     const card = document.createElement('div');
     card.className = 'card';
     if (typeof config['title'] === 'string') {
