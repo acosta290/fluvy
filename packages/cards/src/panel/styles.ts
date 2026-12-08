@@ -222,6 +222,11 @@ export const panelStyles = css`
     flex-direction: column;
     gap: 12px;
   }
+  /* a card a way from another tab leads to (openTab): it stops 24 under the page's top, clear of the frame and the
+     status bar, as the preview's column stands */
+  .pn-card[id] {
+    scroll-margin-top: calc(24px + var(--pn-inset-top));
+  }
   /* a card of rows only: its first icon circle 20 from the top, as under a head */
   .pn-card.pn-rows {
     padding-block: 12px;
