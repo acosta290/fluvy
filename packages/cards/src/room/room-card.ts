@@ -6,7 +6,6 @@ import {
   formatNumber,
   holdsSomething,
   idsOf,
-  isActive,
   isEntityId,
   isUsable,
   lightDefaults,
@@ -770,7 +769,7 @@ export class FluvyRoomCard extends FluvyTileCard {
     return {
       label: s(this.hass, kind),
       glyph: kind === 'lights' ? 'bulb' : 'power',
-      ...tally(kind === 'lights' ? ids.filter((id) => isActive(this.entity(id))).length : on),
+      ...tally(kind === 'lights' ? ids.filter((id) => isWorking(this.entity(id))).length : on),
       usual: tally(ids.length),
     };
   }

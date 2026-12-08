@@ -31,7 +31,7 @@ import { currentTone, iconOf, toneFor } from '../shared/domain.js';
 import { chosenLabel, dropdown, dropdownEnd, SELECTS } from '../shared/dropdown.js';
 import type { RowConfig } from '../lock/rows.js';
 import { ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
-import { onBadge } from '../shared/counted.js';
+import { isWorking, onBadge } from '../shared/counted.js';
 import { statusToneOf, toneOf, type LightColours } from '../shared/colour.js';
 import { headless, noBadge, noLine, type ShowsHead } from '../shared/head-lines.js';
 import { lightLook, litColour, withMembers } from '../shared/light.js';
@@ -411,7 +411,7 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
     );
     const rows = drawn.filter(isRow<EntityRowConfig>);
     const views = rows.map((row) => this.entity(row.entity));
-    const active = views.filter((v) => isActive(v)).length;
+    const active = views.filter(isWorking).length;
     const tone = toneOf(this.config, 'accent');
     const compact = this.config?.variant === 'compact';
     const title = this.config?.title;

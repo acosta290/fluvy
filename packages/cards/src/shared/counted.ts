@@ -5,12 +5,30 @@ import type { Tone } from '@fluvy/ui';
 const RESTING = new Set(['idle', 'off']);
 
 /**
- * Whether an entity counts as on in a set's count and lights a room: as it reads on (`isActive`), but a thermostat
- * whose own action says it is idle or off counts as not, its mode heat or cool notwithstanding (#300); one that sends
- * no action counts by its mode, as before.
+ * The domains whose state is a value it holds, never on (beside the measures and moments `isActive` never counts): a
+ * choice ("Comfort"), a count, a list's open items, words, a date or a time.
+ */
+const VALUES: ReadonlySet<string> = new Set([
+  'select',
+  'input_select',
+  'counter',
+  'todo',
+  'text',
+  'input_text',
+  'date',
+  'time',
+  'datetime',
+  'input_datetime',
+]);
+
+/**
+ * Whether an entity counts as on in a set's count, a head's badge and its tone, and lights a room: as it reads on
+ * (`isActive`), but a value never does, and a thermostat whose own action says it is idle or off counts as not, its
+ * mode heat or cool notwithstanding (#300, #308); one that sends no action counts by its mode, as before.
  */
 export const isWorking = (view: EntityView): boolean =>
   isActive(view) &&
+  !VALUES.has(view.domain) &&
   !(view.domain === 'climate' && RESTING.has(String(view.stateObj?.attributes['hvac_action'])));
 
 /** What a set of entities says of itself: "2 of 4 on" while something is on, "4 devices" ("1 device") when nothing is. */

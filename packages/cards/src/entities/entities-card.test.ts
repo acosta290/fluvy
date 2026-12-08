@@ -1023,3 +1023,44 @@ describe('a row’s state as an icon (#234)', () => {
     );
   });
 });
+
+/*
+ * #317, #308: the head counts what is on as every count does (`isWorking`): a thermostat by what it is doing, never a
+ * value (a select's choice, a counter's count, a date).
+ */
+describe('what the head counts as on', () => {
+  afterEach(() => document.body.replaceChildren());
+
+  const one = (id: string, value: string, attributes: Record<string, unknown> = {}) => ({
+    [id]: { entity_id: id, state: value, attributes, last_changed: '', last_updated: '' },
+  });
+  const office = (desk: string, action: string) =>
+    ({
+      ...hass,
+      states: {
+        ...one('switch.monitor', 'off', { friendly_name: 'Monitor' }),
+        ...one('switch.desk', desk, { friendly_name: 'Desk lamp' }),
+        ...one('climate.office', 'heat', { friendly_name: 'Radiator', hvac_action: action }),
+        ...one('input_select.mode', 'Comfort', { friendly_name: 'Mode', options: ['Comfort'] }),
+        ...one('counter.visits', '3', { friendly_name: 'Visits' }),
+        ...one('sensor.temperature', '21.4', { unit_of_measurement: '°C' }),
+      },
+    }) as unknown as HomeAssistant;
+  const rows = [
+    'switch.monitor',
+    'switch.desk',
+    'climate.office',
+    'input_select.mode',
+    'counter.visits',
+    'sensor.temperature',
+  ];
+  const badge = (root: ShadowRoot): string =>
+    root.querySelector('.fv-badge')?.textContent?.trim() ?? '';
+
+  it('counts a thermostat idle in its mode and the values as off, one at work and a lamp lit as on', async () => {
+    const off = await mount({ title: 'Office', show_count: true, rows }, office('off', 'idle'));
+    expect(badge(off)).toBe('Off');
+    const on = await mount({ title: 'Office', show_count: true, rows }, office('on', 'heating'));
+    expect(badge(on)).toBe('2 on');
+  });
+});

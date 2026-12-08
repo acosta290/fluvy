@@ -347,9 +347,37 @@ describe('the Thermostats card (#230, #219)', () => {
         'climate.living': state('climate.living', 'heat', { ...PUMP, hvac_action: 'idle' }),
       },
     } as HomeAssistant;
-    expect(text(root(await drawn({ show_count: true }, idle)).querySelector('.fv-card__sub'))).toBe(
-      '3 of 4 on',
+    // each idle in its mode, as its row says: none is on (#308)
+    const quiet = await drawn({ show_count: true }, idle);
+    expect(text(root(quiet).querySelector('.fv-card__sub'))).toBe('4 thermostats');
+    expect(
+      rows(quiet).map((row) => text(row.querySelector('.fv-row__sub')).split(' · ')[0]),
+    ).toEqual(['Idle', 'Idle', 'Idle', 'Off', 'Unavailable']);
+    expect(root(quiet).querySelector('.fv-card__head .fv-ico--neutral')).not.toBeNull();
+    // a fan that runs is on; a valve its open window holds back is not, nor one that says nothing in its mode off
+    const fan = {
+      ...idle,
+      states: {
+        ...idle.states,
+        'climate.living': state('climate.living', 'fan_only', { ...PUMP, hvac_action: 'fan' }),
+        'climate.kids': state('climate.kids', 'heat', {
+          ...VALVE,
+          hvac_action: 'heating',
+          window_open: true,
+        }),
+      },
+    } as HomeAssistant;
+    expect(text(root(await drawn({ show_count: true }, fan)).querySelector('.fv-card__sub'))).toBe(
+      '1 of 4 on',
     );
+    // one that sends no action counts by its mode, as its row says it
+    const silent = {
+      ...idle,
+      states: { ...idle.states, 'climate.living': state('climate.living', 'heat', PUMP) },
+    } as HomeAssistant;
+    expect(
+      text(root(await drawn({ show_count: true }, silent)).querySelector('.fv-card__sub')),
+    ).toBe('1 of 4 heating');
     const off = await drawn({ show_count: true, thermostats: ['climate.office'] });
     expect(text(root(off).querySelector('.fv-card__sub'))).toBe('1 thermostat');
   });

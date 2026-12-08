@@ -2,7 +2,6 @@ import {
   actionRuns,
   haptic,
   idsOf,
-  isActive,
   localize,
   selfHide,
   strings,
@@ -41,7 +40,7 @@ import {
 } from '../expander-family.js';
 import { Card, type CardEditor } from '../shared/base.js';
 import { toneOf } from '../shared/colour.js';
-import { counted, onOfShort } from '../shared/counted.js';
+import { counted, isWorking, onOfShort } from '../shared/counted.js';
 import { holds, statesOf, type ShowWhen } from '../shared/lists.js';
 import { heldStyles, hold, type Held } from './held.js';
 import { expanderKey, keep, recall, REMEMBER, type Remember } from './memory.js';
@@ -1004,7 +1003,7 @@ export class FluvyExpanderCard extends Card<ExpanderCardConfig> {
 
     // the line: the person's own words, then the count; a column too narrow lets the count go first, then shortens it
     const ids = config.show_summary === false ? [] : idsOf(config.entities);
-    const on = ids.filter((id) => isActive(this.entity(id))).length;
+    const on = ids.filter((id) => isWorking(this.entity(id))).length;
     const count = counted(hass, ids, (id) => this.entity(id));
     const own = this.ownText(config.subtitle);
     const words = own?.text.trim() ? own.text : '';

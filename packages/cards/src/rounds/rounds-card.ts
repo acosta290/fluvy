@@ -1,5 +1,4 @@
 import {
-  isActive,
   itemsOf,
   localize,
   type EntityName,
@@ -14,7 +13,7 @@ import { roundsGrid, roundsHeaded, roundsHeight } from '../rounds-family.js';
 import { Card, type CardEditor } from '../shared/base.js';
 import { toneOf, type LightColours } from '../shared/colour.js';
 import type { AliasSpec } from '../shared/config.js';
-import { counted, onOfShort } from '../shared/counted.js';
+import { counted, isWorking, onOfShort } from '../shared/counted.js';
 import { withMembers } from '../shared/light.js';
 import { roundsRows, type RoundsRowSpec } from '../shared/rounds-row.js';
 import {
@@ -197,7 +196,7 @@ export class FluvyRoundsCard extends Card<RoundsCardConfig> {
     // a head left with nothing in it is none, its title read aloud alone (#259)
     const titled = roundsHeaded(this.config);
     const ids = items.map((item) => item.entity ?? '');
-    const on = ids.filter((id) => isActive(this.entity(id))).length;
+    const on = ids.filter((id) => isWorking(this.entity(id))).length;
     const count = this.config?.show_count !== false;
     // "2 of 6 on", and where its words would be cut its figures ("2/6 on", "2/6")
     const fitted = title

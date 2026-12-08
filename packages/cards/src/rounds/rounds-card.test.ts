@@ -220,6 +220,21 @@ describe('the Rounds card (#224)', () => {
     expect(root(quiet).querySelector('.fv-card__sub')).toBeNull();
   });
 
+  it('counts as every count does: a thermostat idle in its mode and a select’s choice are not on, its circle quiet', async () => {
+    const { hass } = house({
+      ...STATES,
+      'climate.hall': state('climate.hall', 'heat', { hvac_action: 'idle' }),
+      'input_select.mode': state('input_select.mode', 'Comfort', { options: ['Comfort'] }),
+    });
+    const items = ['climate.hall', 'input_select.mode', 'switch.washer'];
+    // as wide as a section, and at half of one: the same words, never "2/3 on" where the line is short
+    for (const width of [360, 152]) {
+      const card = await drawn({ title: 'Hall', items }, hass, width);
+      expect(root(card).querySelector('.fv-card__sub')?.textContent?.trim()).toBe('3 devices');
+      expect(root(card).querySelector('.fv-card__head .fv-ico--neutral')).not.toBeNull();
+    }
+  });
+
   it('its names under the rounds where asked, each in its cell; a light’s ring its level', async () => {
     const card = await drawn({ items: ['light.desk', ...QUICK_PICKS], show_names: true });
     const names = [...root(card).querySelectorAll('.rd-name')].map((name) => name.textContent);

@@ -423,7 +423,8 @@ export class FluvyThermostatsCard extends Card<ThermostatsCardConfig> {
     const count = usable.length;
     const tone = (one: Tone): number => usable.filter((unit) => unit.said.tone === one).length;
     const [heating, cooling] = [tone('heat'), tone('cool')];
-    const on = usable.filter((unit) => !unit.m.off).length;
+    // on as its row says (#308): doing something, an open window holding it back being no work
+    const on = usable.filter((unit) => unit.running && unit.said.tone !== 'warning').length;
     const [said, short] = !count
       ? ['', '']
       : heating && !cooling

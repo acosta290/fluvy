@@ -23,6 +23,14 @@ describe('what a set counts as on (#300)', () => {
     'climate.heating': ['heat', { hvac_action: 'heating' }],
     'climate.silent': ['heat'],
     'climate.off': ['off'],
+    'input_select.mode': ['Comfort'],
+    'select.program': ['Eco'],
+    'counter.visits': ['3'],
+    'todo.shopping': ['2'],
+    'input_text.note': ['Back at six'],
+    'input_datetime.alarm': ['07:00:00'],
+    'date.holiday': ['2026-12-24'],
+    'sensor.power': ['120'],
   });
   const view = (id: string) => resolveEntity(hass, id);
 
@@ -33,6 +41,20 @@ describe('what a set counts as on (#300)', () => {
     expect(isWorking(view('climate.silent'))).toBe(true);
     expect(isWorking(view('climate.off'))).toBe(false);
     expect(isWorking(view('light.ceiling'))).toBe(true);
+  });
+
+  it('counts a value as never on: a choice, a count, words, a date or a time (#317)', () => {
+    for (const id of [
+      'input_select.mode',
+      'select.program',
+      'counter.visits',
+      'todo.shopping',
+      'input_text.note',
+      'input_datetime.alarm',
+      'date.holiday',
+      'sensor.power',
+    ])
+      expect(isWorking(view(id))).toBe(false);
   });
 
   it('says a room with its light on and its thermostat idle "1 of 3 on"', () => {
