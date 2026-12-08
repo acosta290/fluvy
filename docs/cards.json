@@ -12904,7 +12904,8 @@
         {
           "key": "mode_names",
           "label": "Names of the modes",
-          "does": "The modes in your own words, on their tiles, their chips and the badge while one is in force, held under this key: a name for each mode, empty while it keeps the card’s.",
+          "does": "The modes in your own words, on their tiles, their chips and the badge while one is in force, held under this key: a name for each mode, empty while it keeps the card’s. A name too long for its tile ends in its ellipsis.",
+          "helper": "Empty: Fluvy’s word for the mode",
           "type": "map",
           "values": {
             "disarm": "disarm",
@@ -12919,7 +12920,6 @@
           "key": "show_mode_descriptions",
           "label": "What the modes cover",
           "does": "Shows under each mode’s name what it covers.",
-          "helper": "Empty: Fluvy’s line under the mode",
           "type": "boolean",
           "default": true
         },
@@ -12927,6 +12927,7 @@
           "key": "mode_descriptions",
           "label": "What the modes cover",
           "does": "What each mode covers in your own words, under its name on its tile, held under this key: a line for each mode, empty while it keeps the card’s. A line too long for its tile leaves every tile with its name alone.",
+          "helper": "Empty: Fluvy’s line under the mode",
           "type": "map",
           "values": {
             "disarm": "disarm",

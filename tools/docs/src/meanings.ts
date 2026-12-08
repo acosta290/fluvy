@@ -189,7 +189,7 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   mode_descriptions:
     'What each mode covers in your own words, under its name on its tile, held under this key: a line for each mode, empty while it keeps the card’s. A line too long for its tile leaves every tile with its name alone.',
   mode_names:
-    'The modes in your own words, on their tiles, their chips and the badge while one is in force, held under this key: a name for each mode, empty while it keeps the card’s.',
+    'The modes in your own words, on their tiles, their chips and the badge while one is in force, held under this key: a name for each mode, empty while it keeps the card’s. A name too long for its tile ends in its ellipsis.',
   modes_style: 'How the modes are drawn.',
   more: 'How many more entities the "More" row says there are.',
   more_path: 'Where the "More" row goes.',

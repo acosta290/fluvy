@@ -416,8 +416,9 @@ export const sheet: SheetSpec = {
       ],
     },
     // the modes in the owner's words (`mode_names`, `mode_descriptions`), the badge saying the one in force by its name:
-    // a mode left out keeps Fluvy's; a name too long for its tile turns the row into chips, as a long word of Fluvy's
-    // does, and a line that would take a second line leaves every tile with its name alone
+    // a mode left out keeps Fluvy's; the tiles, their columns and the chips are laid out by Fluvy's words, a name too
+    // long for its tile ending in its ellipsis, and a line that would take a second line leaves every tile with its
+    // name alone
     {
       title: 'Alarm · modes named',
       cards: [

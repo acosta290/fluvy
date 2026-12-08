@@ -517,8 +517,12 @@ export class FluvyAlarmCard extends RowsCard<AlarmCardConfig> {
       ? MODES.find((mode) => mode.key === this.pending_)?.state
       : this.activeState(view);
 
+    // the columns, their gap and tiles or chips are chosen by Fluvy's words for the modes, whatever the owner names
+    // them (#336): the card is as tall as it declares, and an owner's name too long for its tile ends in its ellipsis
+    const words = modes.map((mode) => s(this.hass, mode.tile));
+    const names = modes.map((mode) => ownWords(this.config?.mode_names, mode));
     const columns = optionColumnsFor(
-      modes.map((mode) => modeName(this.hass, this.config, mode)),
+      words,
       this.contentWidth,
       (n) => this.tileGap(this.contentWidth, n),
       (text) => this.ruler.width('fv-option__label', text),
@@ -528,7 +532,7 @@ export class FluvyAlarmCard extends RowsCard<AlarmCardConfig> {
     // tiles only while every mode's word holds its cell (fr's "Personnalisé" in a 211 column does not): else the
     // compact layout's chips, which give way in their order and never cut a word
     const tiled = optionsHold(
-      modes.map((mode) => modeName(this.hass, this.config, mode)),
+      words,
       this.contentWidth,
       (n) => this.tileGap(this.contentWidth, n),
       (text) => this.ruler.width('fv-option__label', text),
@@ -547,7 +551,8 @@ export class FluvyAlarmCard extends RowsCard<AlarmCardConfig> {
       own.every((line) => line === undefined || measure(line) <= cell);
     const tiles: OptionItem[] = modes.map((mode, i) => ({
       key: mode.key,
-      label: modeName(this.hass, this.config, mode),
+      label: names[i] ?? words[i] ?? '',
+      name: names[i] !== undefined,
       value: described ? (values[i] ?? '') : '',
       glyph: mode.glyph,
       // the lit tile wears the state's tone (the mode in force, a warning while the panel alerts); the one just

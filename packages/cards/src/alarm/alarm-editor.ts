@@ -46,10 +46,13 @@ import { MODES, modeName, panelModes, type AlarmCardConfig, type ModeKey } from 
 
 /** The Alarm card's editor: fetched by its `editor()` the first time the card is edited, never by a dashboard. */
 
-/** A mode's word, by its key: what its fields under `mode_names` and `mode_descriptions` are labelled with. */
+/** A mode's word, by its key: what its field under `mode_names` is labelled with. */
 const MODE_WORDS: ReadonlyMap<string, MessageKey> = new Map(
   MODES.map((mode) => [mode.key, `alarm.${mode.tile}` as MessageKey]),
 );
+
+/** One of the Alarm card's words, in the editor's language. */
+const alarmWord = (key: string): string => editorWord(`alarm.${key}` as MessageKey);
 
 /**
  * Whether the card draws a mode: its panel has it (every mode while the panel is unknown) and its `modes`, the card's
@@ -67,11 +70,24 @@ const draws =
     );
   };
 
-/** A text for each mode the card draws, held under `name`: empty while it keeps Fluvy's word. */
+/**
+ * A text for each mode the card draws, held under `name`, empty while it keeps Fluvy's word (its `helper` says so in
+ * the card's docs; the section says it in the editor). A name's field is named by its mode's word; a line's by the mode
+ * and Fluvy's line it stands for, as the tile reads them ("Home · Perimeter"), so no two fields of the section read
+ * alike.
+ */
 const modeTexts = (name: 'mode_names' | 'mode_descriptions'): HaFormSchemaItem => ({
   type: 'grid',
   name,
-  schema: MODES.map((mode) => onlyWhen(draws(mode.key), textField(mode.key))),
+  helper: `editor.${name}_helper`,
+  schema: MODES.map((mode) =>
+    onlyWhen(draws(mode.key), {
+      ...textField(mode.key),
+      ...(name === 'mode_descriptions'
+        ? { title: `${alarmWord(mode.tile)} · ${alarmWord(mode.value)}` }
+        : {}),
+    }),
+  ),
 });
 
 /**
@@ -81,7 +97,7 @@ const modeTexts = (name: 'mode_names' | 'mode_descriptions'): HaFormSchemaItem =
 const modeWordsSection = (): HaFormSchemaItem => ({
   ...sectionField('editor.mode_names', [
     modeTexts('mode_names'),
-    { ...boolField('show_mode_descriptions'), helper: 'editor.mode_descriptions_helper' },
+    boolField('show_mode_descriptions'),
     onlyWhen(
       ({ show_mode_descriptions }) => show_mode_descriptions !== false,
       modeTexts('mode_descriptions'),
@@ -192,11 +208,15 @@ export function getConfigForm(): LovelaceConfigForm {
   };
 }
 
-/** A form's labels with the modes' fields (`mode_names`, `mode_descriptions`) named by their modes' words. */
+/**
+ * A form's labels with the modes' fields named by their modes' words (`mode_names`), and a line's by its own title
+ * (`mode_descriptions`: the mode and Fluvy's line).
+ */
 const modeLabels = (labels: {
   readonly computeLabel: FormLabeler;
 }): { readonly computeLabel: FormLabeler } => ({
   computeLabel: (schema, localize) => {
+    if (schema.title && !schema.schema) return schema.title;
     const word = MODE_WORDS.get(schema.name);
     return word ? editorWord(word) : labels.computeLabel(schema, localize);
   },

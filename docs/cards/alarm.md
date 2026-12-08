@@ -103,7 +103,7 @@ rows:
 | `show_quick_states` | `false` | Shows every quick action’s state in its round, unless the action says otherwise. |
 | `quick_state_position` | `under` | Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider. `under` · `beside`. |
 | **Names of the modes** |  |  |
-| `mode_names` |  | The modes in your own words, on their tiles, their chips and the badge while one is in force, held under this key: a name for each mode, empty while it keeps the card’s. Its keys: `disarm` · `arm_home` · `arm_away` · `arm_night` · `arm_vacation` · `arm_custom_bypass`. |
+| `mode_names` |  | The modes in your own words, on their tiles, their chips and the badge while one is in force, held under this key: a name for each mode, empty while it keeps the card’s. A name too long for its tile ends in its ellipsis. Its keys: `disarm` · `arm_home` · `arm_away` · `arm_night` · `arm_vacation` · `arm_custom_bypass`. |
 | `show_mode_descriptions` | `true` | Shows under each mode’s name what it covers. |
 | `mode_descriptions` |  | What each mode covers in your own words, under its name on its tile, held under this key: a line for each mode, empty while it keeps the card’s. A line too long for its tile leaves every tile with its name alone. Its keys: `disarm` · `arm_home` · `arm_away` · `arm_night` · `arm_vacation` · `arm_custom_bypass`. |
 | **Appearance** |  |  |

@@ -103,8 +103,9 @@ and the versions follow [Semantic Versioning](https://semver.org/).
   badge while it is in force (`disarm: Disarmed`, `arm_home: Partial`, `arm_away: Armed`), `mode_descriptions` the line
   under it (`arm_home: Doors`), and `show_mode_descriptions: false` leaves every tile with its name alone. The editor
   holds them under What it shows › Names of the modes, a field for each mode the card draws. A mode left empty keeps
-  Fluvy's words, a line too long for its tile leaves every tile with its name alone, and the keypad's sheet still says
-  what its button does (#336, #337, by @davidmonnom).
+  Fluvy's words; the tiles keep the columns Fluvy's words give them, a name too long for its tile ending in its
+  ellipsis; a line too long for its tile leaves every tile with its name alone; and the keypad's sheet still says what
+  its button does (#336, #337, by @davidmonnom).
 - Tile, Tiles, Template, Slider: a tile's icon at rest can be grey, so only what is on is coloured (`rest_icon:
   neutral`; `accent`, the default, as before), on the card, on each tile of the Tiles card and of a Room card's tiles,
   and for the whole house under Settings › Appearance › Cards › Icons at rest; a tile that is on, past a threshold or
