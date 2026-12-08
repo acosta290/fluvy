@@ -5,6 +5,8 @@ import {
   actionFields,
   appearanceSection,
   cardSurfaceFields,
+  degreesField,
+  TEMPERATURE_BASE,
   unavailableField,
   emptyFields,
   entitiesField,
@@ -43,6 +45,7 @@ export const base: readonly BaseKey[] = [
   'stretch',
   'exact_colors',
   'unavailable',
+  ...TEMPERATURE_BASE,
 ];
 
 export const keys = configKeys<ReadoutsCardConfig>()([
@@ -97,7 +100,7 @@ export function getConfigForm(): LovelaceConfigForm {
       appearanceSection(
         fieldRow(accentField(), accentField('card_color', { none: true })),
         ...cardSurfaceFields(),
-        unavailableField(),
+        fieldRow(unavailableField(), degreesField('named')),
       ),
     ],
     ...formLabels({}),

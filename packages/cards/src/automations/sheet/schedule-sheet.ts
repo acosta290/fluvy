@@ -5,6 +5,7 @@ import {
   localize,
   navigate,
   resolveEntity,
+  shownIn,
   strings,
   type HomeAssistant,
 } from '@fluvy/core';
@@ -232,6 +233,10 @@ function freshDraft(now: Date, only: readonly TargetChoice[] | undefined): Draft
     temperature: verb === 'on' ? choice.temperature : undefined,
   };
 }
+
+/** The first thermostat a schedule sets: the one its target is read and written for (#316). */
+const thermostatOf = (targets: readonly string[]): string | undefined =>
+  targets.find((id) => id.startsWith('climate.'));
 
 /** An existing schedule as a draft: its end, when it has one, is its own. */
 function draftOf(schedule: Schedule): Draft {
@@ -541,11 +546,17 @@ export class FluvyScheduleSheet extends LitElement {
     this.openedBy = openedBy;
     this.newId = undefined;
     this.request_ = request;
-    this.draft_ = isDetails(request)
+    const draft = isDetails(request)
       ? EMPTY
       : request.schedule
         ? draftOf(request.schedule)
         : freshDraft(this.now(), request.only);
+    // its thermostat's target, written in the house's unit, in the one the card shows (#316)
+    const shown = shownIn(this.hass);
+    this.draft_ =
+      shown && draft.temperature !== undefined
+        ? { ...draft, temperature: shown.shown(thermostatOf(draft.targets), draft.temperature) }
+        : draft;
     this.busy_ = false;
     this.error_ = '';
     this.disarm();
@@ -747,7 +758,7 @@ export class FluvyScheduleSheet extends LitElement {
     if (draft.verb === 'on' && domains.includes('light') && draft.level !== undefined)
       then.level = draft.level;
     if (draft.verb === 'on' && domains.includes('climate') && draft.temperature !== undefined)
-      then.temperature = draft.temperature;
+      then.temperature = this.ownTemperature(draft.targets, draft.temperature);
     const windowed = draft.hasEnd && draft.verb !== 'run';
     const after = draft.after && draft.after !== OPPOSITE[draft.verb] ? draft.after : undefined;
     const typed = sanitiseAlias(draft.alias);
@@ -805,6 +816,20 @@ export class FluvyScheduleSheet extends LitElement {
   private stepLevel(direction: 1 | -1): void {
     const level = Math.min(100, Math.max(0, (this.draft_.level ?? 0) + direction * LEVEL_STEP));
     this.patch({ level: level === 0 ? undefined : level });
+  }
+
+  /**
+   * A target set in the unit the card shows, back in its thermostat's on its step (#316): one left as it was shown keeps
+   * the one the schedule was read with, so a schedule nobody changed is never written again.
+   */
+  private ownTemperature(targets: readonly string[], value: number): number {
+    const shown = shownIn(this.hass);
+    const climate = thermostatOf(targets);
+    const read = this.request?.schedule?.then.temperature;
+    if (!shown) return value;
+    return read !== undefined && shown.shown(climate, read) === value
+      ? read
+      : shown.own(climate, value);
   }
 
   private get fahrenheit(): boolean {

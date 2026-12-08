@@ -7,6 +7,8 @@ import {
   boolField,
   cardSurfaceFields,
   onlyWhen,
+  TEMPERATURE_BASE,
+  temperatureField,
   unavailableField,
   entityField,
   fieldRow,
@@ -49,6 +51,7 @@ export const base: readonly BaseKey[] = [
   'stretch',
   'exact_colors',
   'unavailable',
+  ...TEMPERATURE_BASE,
 ];
 
 export const keys = configKeys<ClockCardConfig>()([
@@ -102,8 +105,11 @@ export function getConfigForm(): LovelaceConfigForm {
         accentField(),
         accentField('card_color', { none: true }),
         ...cardSurfaceFields(),
-        // what is out of reach on a clock is its weather
-        onlyWhen(({ weather }) => Boolean(weather), unavailableField()),
+        // what is out of reach on a clock is its weather, and its temperatures are the weather's
+        onlyWhen(
+          ({ weather }) => Boolean(weather),
+          fieldRow(unavailableField(), temperatureField()),
+        ),
       ),
       // a weather clock's tap opens its weather; a hold nothing until set
       actionFields({ tap: null, hold: 'none' }),

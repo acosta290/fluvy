@@ -3,6 +3,7 @@ import {
   failedToLoad,
   FluvyCard,
   isEntityId,
+  shownIn,
   wornFrom,
   type ActionConfig,
   type EntityName,
@@ -513,13 +514,15 @@ export abstract class Card<C extends FluvyCardConfig = FluvyCardConfig> extends 
 
   /**
    * `own`'s thresholds (the card's config, an item's) as the card reads them now, for a reading in `unit` — a template
-   * among their values asked with `entityId` as `entity`, an entity watched while it is read: none where it names
-   * none, or while their reader is on its way (the card draws again as it lands).
+   * among their values asked with `entityId` as `entity`, an entity watched while it is read, a figure written in the
+   * own unit of `reading`'s entity (`figureIn`, `entityId`'s unless said): none where it names none, or while their
+   * reader is on its way (the card draws again as it lands).
    */
   protected thresholds(
     own: object | undefined,
     unit: string,
     entityId?: string,
+    reading = entityId,
   ): Thresholds | undefined {
     if (!namesThresholds(own)) return undefined;
     if (!reader) {
@@ -528,7 +531,7 @@ export abstract class Card<C extends FluvyCardConfig = FluvyCardConfig> extends 
     }
     return reader.thresholdsOf(own.thresholds, unit, {
       accents: this.accents,
-      ...this.ownHost(entityId),
+      ...this.ownHost(entityId, reading),
     });
   }
 
@@ -589,19 +592,31 @@ export abstract class Card<C extends FluvyCardConfig = FluvyCardConfig> extends 
     return readFigure(raw, unit, this.ownHost(entityId));
   }
 
+  /**
+   * A figure the config writes for `entityId`'s reading (a threshold, a range's end), in the reading's own unit as Home
+   * Assistant reports it, in the unit the card shows it in (#316: converted where it is compared).
+   */
+  protected figureIn(value: number, entityId: string | undefined): number {
+    return shownIn(this.hass)?.shown(entityId, value) ?? value;
+  }
+
   /** The card's one `TemplateTexts`: its own texts', its figures' and its rows' templates. */
   protected get templates(): TemplateTexts {
     return (this.ownTexts ??= new TemplateTexts(this));
   }
 
-  /** What the card's own values are read with: an entity watched while it is read, a template asked with `entityId`. */
-  private ownHost(entityId: string | undefined): OwnHost {
+  /**
+   * What the card's own values are read with: an entity watched while it is read, a template asked with `entityId`, a
+   * figure written for `reading`'s entity (`figureIn`).
+   */
+  private ownHost(entityId: string | undefined, reading = entityId): OwnHost {
     return {
       entity: (id) => {
         this.follows(id);
         return this.entity(id);
       },
       template: (text) => this.templates.answer(text, entityId),
+      figure: (value) => this.figureIn(value, reading),
     };
   }
 

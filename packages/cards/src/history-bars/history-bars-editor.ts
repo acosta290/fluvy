@@ -39,6 +39,7 @@ import {
   pickFields,
   selectField,
   showsSection,
+  TEMPERATURE_BASE,
   textField,
   unitChoicesOf,
   type FormLabeler,
@@ -350,7 +351,7 @@ const formHelpers: FormHelper = (schema, _localize, data, hass) => {
 /* ---------- the editor's contract ---------- */
 
 /** Its sensor's, and the sensors its bars sum. */
-export const base: readonly BaseKey[] = [...HEAD_BASE, 'entities'];
+export const base: readonly BaseKey[] = [...HEAD_BASE, 'entities', ...TEMPERATURE_BASE];
 
 export const keys = configKeys<HistoryBarsCardConfig>()([
   'subtitle',
@@ -492,7 +493,7 @@ export function getConfigForm(): LovelaceConfigForm {
       ),
       chartFields(),
       appearanceSection(
-        ...colourFields(),
+        ...colourFields({ degrees: 'named' }),
         fieldRow(
           accentField('negative_color', { item: 'card' }),
           accentField('current_color', { item: 'card' }),

@@ -2206,7 +2206,9 @@
     "state_content": "Hvad den viser",
     "rest_icon": "Ikon i hvile",
     "rest_icon_helper": "Uberørt: alle korts, fra Fluvys indstillinger",
-    "item_rest_icon_helper": "Tom: kortets"
+    "item_rest_icon_helper": "Tom: kortets",
+    "temperature_unit": "Temperaturer i",
+    "temperature_person": "Personens eget valg"
   },
   "energy-period-card": {
     "name": "Energiperiode",
@@ -3306,7 +3308,8 @@
     "cards.native_sub": "Gennemsigtighed og kant som ovenfor, på betjeningspanelerne; de fleste kort fra HACS følger med",
     "sheets.title": "Detaljeark",
     "sheets.sub": "Hvad et tryk på et kort åbner",
-    "cards.rest_icon": "Ikoner i hvile"
+    "cards.rest_icon": "Ikoner i hvile",
+    "pref.temperatures": "Temperaturer i"
   },
   "remote": {
     "key.power": "Tænd/sluk",

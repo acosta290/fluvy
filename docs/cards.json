@@ -272,6 +272,18 @@
           }
         },
         {
+          "key": "temperature_unit",
+          "label": "Temperatures in",
+          "does": "The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.",
+          "type": "choice",
+          "default": "person",
+          "values": {
+            "person": "The person’s",
+            "c": "°C",
+            "f": "°F"
+          }
+        },
+        {
           "key": "tint",
           "label": "Show its colour",
           "does": "When the card shows its colour beyond its circle: never, while it is on or active, or at rest too.",
@@ -1017,6 +1029,18 @@
           "values": {
             "dashed": "Dashed",
             "quiet": "As when off"
+          }
+        },
+        {
+          "key": "temperature_unit",
+          "label": "Temperatures in",
+          "does": "The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.",
+          "type": "choice",
+          "default": "person",
+          "values": {
+            "person": "The person’s",
+            "c": "°C",
+            "f": "°F"
           }
         },
         {
@@ -2994,6 +3018,18 @@
           }
         },
         {
+          "key": "temperature_unit",
+          "label": "Temperatures in",
+          "does": "The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.",
+          "type": "choice",
+          "default": "person",
+          "values": {
+            "person": "The person’s",
+            "c": "°C",
+            "f": "°F"
+          }
+        },
+        {
           "key": "tint",
           "label": "Show its colour",
           "does": "When the card shows its colour on its surface.",
@@ -4125,6 +4161,18 @@
           }
         },
         {
+          "key": "temperature_unit",
+          "label": "Temperatures in",
+          "does": "The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.",
+          "type": "choice",
+          "default": "person",
+          "values": {
+            "person": "The person’s",
+            "c": "°C",
+            "f": "°F"
+          }
+        },
+        {
           "key": "tint",
           "label": "Show its colour",
           "does": "When the card shows its colour beyond its circle: never, while it is on or active, or at rest too.",
@@ -4933,6 +4981,18 @@
           }
         },
         {
+          "key": "temperature_unit",
+          "label": "Temperatures in",
+          "does": "The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.",
+          "type": "choice",
+          "default": "person",
+          "values": {
+            "person": "The person’s",
+            "c": "°C",
+            "f": "°F"
+          }
+        },
+        {
           "key": "tap_action",
           "label": "Tap action",
           "does": "What a tap on the card does.",
@@ -5384,6 +5444,18 @@
           "values": {
             "dashed": "Dashed",
             "quiet": "As when off"
+          }
+        },
+        {
+          "key": "temperature_unit",
+          "label": "Temperatures in",
+          "does": "The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.",
+          "type": "choice",
+          "default": "person",
+          "values": {
+            "person": "The person’s",
+            "c": "°C",
+            "f": "°F"
           }
         },
         {
@@ -5988,6 +6060,18 @@
           }
         },
         {
+          "key": "temperature_unit",
+          "label": "Temperatures in",
+          "does": "The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.",
+          "type": "choice",
+          "default": "person",
+          "values": {
+            "person": "The person’s",
+            "c": "°C",
+            "f": "°F"
+          }
+        },
+        {
           "key": "light_colors",
           "label": "Each light on in its bulb’s colour",
           "does": "Shows each light that is on in its bulb’s own colour.",
@@ -6532,6 +6616,18 @@
           "values": {
             "dashed": "Dashed",
             "quiet": "As when off"
+          }
+        },
+        {
+          "key": "temperature_unit",
+          "label": "Temperatures in",
+          "does": "The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.",
+          "type": "choice",
+          "default": "person",
+          "values": {
+            "person": "The person’s",
+            "c": "°C",
+            "f": "°F"
           }
         },
         {
@@ -14595,6 +14691,18 @@
           }
         },
         {
+          "key": "temperature_unit",
+          "label": "Temperatures in",
+          "does": "The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.",
+          "type": "choice",
+          "default": "person",
+          "values": {
+            "person": "The person’s",
+            "c": "°C",
+            "f": "°F"
+          }
+        },
+        {
           "key": "tap_action",
           "label": "Tap action",
           "does": "What a tap on the card does.",
@@ -15348,6 +15456,18 @@
           "values": {
             "dashed": "Dashed",
             "quiet": "As when off"
+          }
+        },
+        {
+          "key": "temperature_unit",
+          "label": "Temperatures in",
+          "does": "The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.",
+          "type": "choice",
+          "default": "person",
+          "values": {
+            "person": "The person’s",
+            "c": "°C",
+            "f": "°F"
           }
         },
         {
@@ -16246,6 +16366,18 @@
           }
         },
         {
+          "key": "temperature_unit",
+          "label": "Temperatures in",
+          "does": "The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.",
+          "type": "choice",
+          "default": "person",
+          "values": {
+            "person": "The person’s",
+            "c": "°C",
+            "f": "°F"
+          }
+        },
+        {
           "key": "tap_action",
           "label": "Tap action",
           "does": "What a tap on the card does.",
@@ -16921,6 +17053,18 @@
           "values": {
             "dashed": "Dashed",
             "quiet": "As when off"
+          }
+        },
+        {
+          "key": "temperature_unit",
+          "label": "Temperatures in",
+          "does": "The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.",
+          "type": "choice",
+          "default": "person",
+          "values": {
+            "person": "The person’s",
+            "c": "°C",
+            "f": "°F"
           }
         },
         {
@@ -17650,6 +17794,18 @@
           "values": {
             "dashed": "Dashed",
             "quiet": "As when off"
+          }
+        },
+        {
+          "key": "temperature_unit",
+          "label": "Temperatures in",
+          "does": "The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.",
+          "type": "choice",
+          "default": "person",
+          "values": {
+            "person": "The person’s",
+            "c": "°C",
+            "f": "°F"
           }
         },
         {
@@ -18744,6 +18900,18 @@
           }
         },
         {
+          "key": "temperature_unit",
+          "label": "Temperatures in",
+          "does": "The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.",
+          "type": "choice",
+          "default": "person",
+          "values": {
+            "person": "The person’s",
+            "c": "°C",
+            "f": "°F"
+          }
+        },
+        {
           "key": "tint",
           "label": "Show its colour",
           "does": "Whether the card itself takes the colour of the threshold its reading is past: never, or while it is past one.",
@@ -19154,6 +19322,18 @@
           "values": {
             "dashed": "Dashed",
             "quiet": "As when off"
+          }
+        },
+        {
+          "key": "temperature_unit",
+          "label": "Temperatures in",
+          "does": "The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.",
+          "type": "choice",
+          "default": "person",
+          "values": {
+            "person": "The person’s",
+            "c": "°C",
+            "f": "°F"
           }
         }
       ],
@@ -21588,6 +21768,18 @@
           }
         },
         {
+          "key": "temperature_unit",
+          "label": "Temperatures in",
+          "does": "The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.",
+          "type": "choice",
+          "default": "person",
+          "values": {
+            "person": "The person’s",
+            "c": "°C",
+            "f": "°F"
+          }
+        },
+        {
           "key": "tint",
           "label": "Show its colour",
           "does": "When the card shows its colour beyond its circle: never, while it is on or active, or at rest too.",
@@ -22447,6 +22639,18 @@
           }
         },
         {
+          "key": "temperature_unit",
+          "label": "Temperatures in",
+          "does": "The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.",
+          "type": "choice",
+          "default": "person",
+          "values": {
+            "person": "The person’s",
+            "c": "°C",
+            "f": "°F"
+          }
+        },
+        {
           "key": "light_colors",
           "label": "Each light on in its bulb’s colour",
           "does": "Shows each light that is on in its bulb’s own colour.",
@@ -23127,6 +23331,18 @@
           "helper": "Names as Home Assistant draws them, a hex as typed. Untouched: every card’s, from Fluvy’s settings",
           "type": "boolean",
           "default": false
+        },
+        {
+          "key": "temperature_unit",
+          "label": "Temperatures in",
+          "does": "The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.",
+          "type": "choice",
+          "default": "person",
+          "values": {
+            "person": "The person’s",
+            "c": "°C",
+            "f": "°F"
+          }
         },
         {
           "key": "tap_action",
@@ -26373,6 +26589,18 @@
           "values": {
             "dashed": "Dashed",
             "quiet": "As when off"
+          }
+        },
+        {
+          "key": "temperature_unit",
+          "label": "Temperatures in",
+          "does": "The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.",
+          "type": "choice",
+          "default": "person",
+          "values": {
+            "person": "The person’s",
+            "c": "°C",
+            "f": "°F"
           }
         },
         {
@@ -33369,6 +33597,18 @@
           }
         },
         {
+          "key": "temperature_unit",
+          "label": "Temperatures in",
+          "does": "The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.",
+          "type": "choice",
+          "default": "person",
+          "values": {
+            "person": "The person’s",
+            "c": "°C",
+            "f": "°F"
+          }
+        },
+        {
           "key": "animate",
           "label": "Animate",
           "does": "Lets the chart or the gauge move as it draws; off, it shows its resting frame at once.",
@@ -33908,6 +34148,18 @@
           "values": {
             "dashed": "Dashed",
             "quiet": "As when off"
+          }
+        },
+        {
+          "key": "temperature_unit",
+          "label": "Temperatures in",
+          "does": "The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.",
+          "type": "choice",
+          "default": "person",
+          "values": {
+            "person": "The person’s",
+            "c": "°C",
+            "f": "°F"
           }
         },
         {
@@ -35140,6 +35392,18 @@
           }
         },
         {
+          "key": "temperature_unit",
+          "label": "Temperatures in",
+          "does": "The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.",
+          "type": "choice",
+          "default": "person",
+          "values": {
+            "person": "The person’s",
+            "c": "°C",
+            "f": "°F"
+          }
+        },
+        {
           "key": "negative_color",
           "label": "Bars below zero",
           "does": "Paints the bars below zero in a colour of their own.",
@@ -35924,6 +36188,18 @@
           }
         },
         {
+          "key": "temperature_unit",
+          "label": "Temperatures in",
+          "does": "The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.",
+          "type": "choice",
+          "default": "person",
+          "values": {
+            "person": "The person’s",
+            "c": "°C",
+            "f": "°F"
+          }
+        },
+        {
           "key": "tap_action",
           "label": "Tap action",
           "does": "What a tap on the card does.",
@@ -36654,6 +36930,18 @@
           "values": {
             "dashed": "Dashed",
             "quiet": "As when off"
+          }
+        },
+        {
+          "key": "temperature_unit",
+          "label": "Temperatures in",
+          "does": "The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.",
+          "type": "choice",
+          "default": "person",
+          "values": {
+            "person": "The person’s",
+            "c": "°C",
+            "f": "°F"
           }
         },
         {
@@ -37588,6 +37876,18 @@
           }
         },
         {
+          "key": "temperature_unit",
+          "label": "Temperatures in",
+          "does": "The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.",
+          "type": "choice",
+          "default": "person",
+          "values": {
+            "person": "The person’s",
+            "c": "°C",
+            "f": "°F"
+          }
+        },
+        {
           "key": "gauge",
           "label": "Gauge",
           "does": "The gauge’s style.",
@@ -38221,6 +38521,18 @@
           "values": {
             "dashed": "Dashed",
             "quiet": "As when off"
+          }
+        },
+        {
+          "key": "temperature_unit",
+          "label": "Temperatures in",
+          "does": "The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.",
+          "type": "choice",
+          "default": "person",
+          "values": {
+            "person": "The person’s",
+            "c": "°C",
+            "f": "°F"
           }
         },
         {

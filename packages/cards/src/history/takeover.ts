@@ -1,5 +1,5 @@
 import { html, nothing, type TemplateResult } from 'lit';
-import { ORIGINAL_HISTORY } from '@fluvy/core';
+import { inUnit, ORIGINAL_HISTORY } from '@fluvy/core';
 
 import { pageIsOurs, takeOverPage, waitingBar, type HaPanel } from '../shared/takeover.js';
 
@@ -26,8 +26,9 @@ export const takeOverHistory = (
 ): Promise<boolean> =>
   takeOverPage({ tag: TAG, ours: OURS, kept: ORIGINAL_HISTORY, load, view }, registry, doc);
 
+/** The page reads the house in the person's unit of temperatures (#316). */
 const view = (panel: HaPanel): TemplateResult =>
-  html`<fluvy-history .hass=${panel.hass} .narrow=${panel.narrow ?? false}
+  html`<fluvy-history .hass=${inUnit(panel.hass)} .narrow=${panel.narrow ?? false}
     >${
       customElements.get(OURS)
         ? nothing

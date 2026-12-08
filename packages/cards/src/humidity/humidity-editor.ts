@@ -20,6 +20,7 @@ import {
   rowsList,
   selectField,
   showsSection,
+  TEMPERATURE_BASE,
 } from '../shared/form.js';
 import { configKeys } from '../shared/config.js';
 import {
@@ -54,7 +55,7 @@ const parts = partsEditor(HUMIDITY_SECTIONS, humiditySections, {
   quick_actions: PART_WORDS.quick_actions,
 });
 
-export const base = [...BADGE_BASE, ...READING_BASE];
+export const base = [...BADGE_BASE, ...READING_BASE, ...TEMPERATURE_BASE];
 
 export const keys = configKeys<HumidityCardConfig>()([
   'subtitle',
@@ -118,7 +119,7 @@ export function getConfigForm(): LovelaceConfigForm {
         ...quickFields(),
       ),
       appearanceSection(
-        ...colourFields(),
+        ...colourFields({ degrees: 'named' }),
         // the band's two looks: the ruler with the reading's marker, or the liquid; the liquid moves, or rests on its
         // first frame; on the ruler the reading is its needle or a thin bar, its scale under it (#271)
         fieldRow(

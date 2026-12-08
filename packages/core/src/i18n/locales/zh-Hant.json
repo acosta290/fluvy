@@ -2226,7 +2226,9 @@
     "state_content": "顯示內容",
     "rest_icon": "未運作時的圖示",
     "rest_icon_helper": "未設定：沿用 Fluvy 設定中所有卡片的值",
-    "item_rest_icon_helper": "留空：沿用卡片設定"
+    "item_rest_icon_helper": "留空：沿用卡片設定",
+    "temperature_unit": "溫度單位",
+    "temperature_person": "依個人設定"
   },
   "energy-period-card": {
     "name": "能源期間",
@@ -3326,7 +3328,8 @@
     "cards.native_sub": "在儀表板上套用與上方相同的透明度與邊框；多數 HACS 卡片也會跟著套用",
     "sheets.title": "彈出視窗",
     "sheets.sub": "點一下卡片時開啟的內容",
-    "cards.rest_icon": "未運作時的圖示"
+    "cards.rest_icon": "未運作時的圖示",
+    "pref.temperatures": "溫度單位"
   },
   "remote": {
     "key.power": "電源",

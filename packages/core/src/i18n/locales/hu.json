@@ -679,7 +679,9 @@
     "state_content": "Mit mutat",
     "rest_icon": "Ikon nyugalmi állapotban",
     "rest_icon_helper": "Érintetlenül: az összes kártyáé, a Fluvy beállításaiból",
-    "item_rest_icon_helper": "Üresen: a kártyáé"
+    "item_rest_icon_helper": "Üresen: a kártyáé",
+    "temperature_unit": "Hőmérséklet mértékegysége",
+    "temperature_person": "Személyes beállítás"
   },
   "strategy": {
     "home": "Otthon",
@@ -3254,7 +3256,8 @@
     "cards.native_sub": "Áttetszőség és keret, mint fent, a vezérlőpultokon; a legtöbb HACS-kártya is követi",
     "sheets.title": "Részletek",
     "sheets.sub": "Amit egy kártya érintése megnyit",
-    "cards.rest_icon": "Ikonok nyugalmi állapotban"
+    "cards.rest_icon": "Ikonok nyugalmi állapotban",
+    "pref.temperatures": "Hőmérséklet mértékegysége"
   },
   "customise": {
     "title": "Testreszabás",

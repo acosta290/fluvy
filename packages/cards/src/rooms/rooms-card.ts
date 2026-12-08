@@ -2,6 +2,7 @@ import {
   areaContents,
   areaIndex,
   climateAttribute,
+  degree,
   formatNumber,
   holdsSomething,
   idsOf,
@@ -130,9 +131,12 @@ const TILES_TWO = 320;
 const glyphOf = (own: RoomEntry, area: AreaRegistryEntry | undefined): string =>
   own.icon ?? (area?.icon ? (ROOM_ICONS[area.icon] ?? area.icon) : 'home');
 
-/** A reading as a compact surface writes it: degrees with their sign alone ("21.4°"), a percent with its space. */
-const short = ({ value, unit }: { value: string; unit: string }): string =>
-  unit.startsWith('°') ? `${value}°` : `${value} ${unit}`.trim();
+/**
+ * A reading as a compact surface writes it: degrees with their sign (`mark`: "21.4°", "70.5°F" in another unit than the
+ * house's), a percent with its space.
+ */
+const short = ({ value, unit }: { value: string; unit: string }, mark: string): string =>
+  unit.startsWith('°') ? `${value}${mark}` : `${value} ${unit}`.trim();
 
 /**
  * Every room in one card (#225, requested by @xoatrash): a row each — the room's glyph, its name, its temperature and
@@ -399,7 +403,7 @@ export class FluvyRoomsCard extends Card<RoomsCardConfig> {
   /** A reading as a compact surface writes it ("21.4°", "48 %"), "—" where it cannot be read. */
   private said(id: string, kind: 'temperature' | 'humidity'): string {
     const reading = roomReading(this.hass, this.entity(id), kind);
-    return reading ? short(reading) : '—';
+    return reading ? short(reading, degree(this.hass)) : '—';
   }
 
   /** A room's temperature and humidity where it has them and the card shows them (`show_climate`), "—" out of reach. */
@@ -472,7 +476,7 @@ export class FluvyRoomsCard extends Card<RoomsCardConfig> {
     });
     if (!degrees.length) return undefined;
     const mean = degrees.reduce((sum, value) => sum + value, 0) / degrees.length;
-    return `${formatNumber(this.hass, mean, { digits: 1 })}°`;
+    return `${formatNumber(this.hass, mean, { digits: 1 })}${degree(this.hass)}`;
   }
 
   protected override renderCard(): TemplateResult {

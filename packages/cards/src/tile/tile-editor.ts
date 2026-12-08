@@ -37,6 +37,7 @@ import {
   sliderFields,
   steps,
   switches,
+  TEMPERATURE_BASE,
   thresholdsList,
   tintField,
   unitChoices,
@@ -56,6 +57,7 @@ export const base: readonly BaseKey[] = [
   'name_lines',
   ...SLIDER_BASE,
   ...ICON_ACTIONS_BASE,
+  ...TEMPERATURE_BASE,
 ];
 
 export const keys = configKeys<TileCardConfig>()([
@@ -216,7 +218,7 @@ export function getConfigForm(): LovelaceConfigForm {
       // its colour at rest and its icon's (#321); a light's colours, for a light; the slider's style where a large
       // tile's foot is one
       appearanceSection(
-        ...colourFields(),
+        ...colourFields({ degrees: 'named' }),
         fieldRow(onlyWhen(tintsAtRest, tintField()), restIconField()),
         onlyWhen(({ entity }) => String(entity).startsWith('light.'), lightColourFields()),
         ...sliderFields(true).map((row) => onlyWhen(largeRuled, row)),

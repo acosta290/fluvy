@@ -357,6 +357,9 @@ const BUDGETS = {
   // a tile's level as its card holds it (1.27, #297): the one `Level` an entity that a compact tile's own slider and a
   // number's − and + on its tile both set; fetched with the first of the two
   'tile-level': 1024,
+  // temperatures in a unit a person or a card chose (1.28, #316): `hass` as a view with every temperature in it, the
+  // recorder asked and answered in it, a thermostat's steps in it; fetched as one is first chosen
+  temperatures: 4096,
   // the page's background: the layer under a dashboard's view, its marks and its sheet. 4 KB since 2026-11-11 (1.19,
   // #155)
   background: 4096,

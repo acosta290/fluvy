@@ -1052,6 +1052,68 @@ describe('the scale’s ends (#298)', () => {
   });
 });
 
+describe('a chart in another unit than the house’s (#316)', () => {
+  const ticksOf = (card: Inner): number[] =>
+    texts(card, 'svg.fc-chart .fc-tick').map((t) => Number(t.replace(/[^\d.-]/g, '')));
+  /** A room's temperature (20 °C, then 21) on a style that writes its scale, its ends written for the sensor. */
+  const room = (more: Record<string, unknown>, hass?: HomeAssistant) =>
+    draw(
+      {
+        series: ['sensor.temperature'],
+        chart: 'soft',
+        show_grid: 'y',
+        y_min: 15,
+        y_max: 30,
+        ...more,
+      },
+      hass,
+    );
+
+  it('reads a Celsius history in Fahrenheit, its ends as the person wrote them for the sensor', async () => {
+    // 20 °C then 21 °C is 68 °F then 69.8 °F; the ends, 15 and 30 °C, are 59 and 86 °F
+    const card = await room({ temperature_unit: 'f' });
+    const ticks = ticksOf(card);
+    expect(Math.min(...ticks)).toBeGreaterThanOrEqual(50);
+    expect(Math.min(...ticks)).toBeLessThanOrEqual(59);
+    expect(Math.max(...ticks)).toBeGreaterThanOrEqual(86);
+    expect(Math.max(...ticks)).toBeLessThan(100);
+    expect(root(card).textContent).toContain('°F');
+    expect(root(card).textContent).not.toContain('°C');
+  });
+
+  it('asks the recorder for statistics in the unit, and draws a forecast in it', async () => {
+    const asked: Asked = { messages: [], subscriptions: [] };
+    const card = await draw(
+      {
+        series: [{ entity: 'sensor.temperature', source: 'statistics' }, 'weather.home'],
+        span: '5h',
+        temperature_unit: 'f',
+      },
+      house(asked),
+    );
+    const statistics = asked.messages.find(
+      (message) => message['type'] === 'recorder/statistics_during_period',
+    );
+    expect(statistics?.['units']).toEqual({ temperature: '°F' });
+    expect(root(card).textContent).not.toContain('°C');
+  });
+
+  it('asks and draws as it always did where nobody chose a unit', async () => {
+    const asked: Asked = { messages: [], subscriptions: [] };
+    // a window of its own, so the recorder is asked whatever another test kept
+    await draw(
+      { series: [{ entity: 'sensor.temperature', source: 'statistics' }], span: '5h' },
+      house(asked),
+    );
+    const statistics = asked.messages.find(
+      (message) => message['type'] === 'recorder/statistics_during_period',
+    );
+    expect(statistics).toBeDefined();
+    expect(statistics).not.toHaveProperty('units');
+    expect(ticksOf(await room({}))).toEqual([15, 20, 25, 30]);
+  });
+});
+
 describe('bars, a band and a step on the house’s round times (1.18)', () => {
   /** The sheets' clock: its hour's statistic is not compiled yet, its moment not on a round time. */
   const AT = '2026-09-17T14:37:00Z';

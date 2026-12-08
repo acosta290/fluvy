@@ -2972,6 +2972,20 @@ describe('a room as a square (#343)', () => {
     });
   });
 
+  it('reads in a unit of its own (#316): its short form says the unit where it is not the house’s', async () => {
+    const cold = den([temperature('sensor.den_t', '-12.5')]);
+    // −12.5 °C is 9.5 °F: whole at 266, the degree with its unit where the short form stands in
+    expect(square(await drawn({ temperature_unit: 'f' }, 266, cold))).toMatchObject({
+      figure: 'Temperature9.5°F',
+    });
+    expect(square(await drawn({ temperature_unit: 'f' }, 112, cold)).figure).toBe(
+      'Temperature9.5°F',
+    );
+    expect(square(await drawn({ temperature_unit: 'c' }, 112, cold)).figure).toBe(
+      'Temperature−12.5°',
+    );
+  });
+
   it('keeps its layout out of reach and where it reads nothing: a dash, or the reading’s place kept', async () => {
     const away = den([temperature('sensor.den_t', 'unavailable')]);
     for (const width of [266, 211, 172, 152]) {

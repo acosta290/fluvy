@@ -386,6 +386,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   tap_action: 'What a tap on the card does.',
   target: 'Where the charge should stop: a percentage, or an entity that holds one.',
   temperature_tint: 'Tints the colour temperature ruler from warm to cool.',
+  temperature_unit:
+    'The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s.',
   tile: 'What the tile shows: the date, or the next event.',
   tilt_presets: 'Tilts offered as chips under the tilt control, each a tap away.',
   tilt_angle: 'The slats’ angle at 100 % tilt: the tilt then reads in degrees.',

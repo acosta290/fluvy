@@ -283,6 +283,20 @@ describe('parsing stored settings', () => {
     );
   });
 
+  it('reads the unit a person reads temperatures in: the house’s until they choose (1.28, #316: nothing changes on upgrade)', () => {
+    // a 1.27 person stored none: every temperature in the house's unit, as before
+    expect(parsePersonal({ version: 11, language: 'es' }).temperatureUnit).toBe('house');
+    expect(PERSONAL_DEFAULTS.temperatureUnit).toBe('house');
+    expect(parsePersonal({ temperatureUnit: 'F' }).temperatureUnit).toBe('F');
+    expect(parsePersonal({ temperatureUnit: 'C' }).temperatureUnit).toBe('C');
+    for (const broken of ['f', '°F', 'kelvin', 1, null])
+      expect(parsePersonal({ temperatureUnit: broken }).temperatureUnit).toBe('house');
+    // the person's own, whatever the house's look
+    expect(
+      resolveSettings(HOUSE_DEFAULTS, parsePersonal({ temperatureUnit: 'F' })).temperatureUnit,
+    ).toBe('F');
+  });
+
   it('reads the house’s status colours, each broken one as the palette’s (1.9: nothing changes on upgrade)', () => {
     expect(parseHouse({}).statuses).toEqual({});
     expect(HOUSE_DEFAULTS.statuses).toEqual({});

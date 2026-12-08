@@ -23,6 +23,7 @@ import {
   onlyWhen,
   orderedField,
   showsSection,
+  TEMPERATURE_BASE,
   textField,
   toneField,
 } from '../shared/form.js';
@@ -62,6 +63,7 @@ export const base: readonly BaseKey[] = [
   'stretch',
   'exact_colors',
   'unavailable',
+  ...TEMPERATURE_BASE,
   'show_icon',
   'name_lines',
   ...ACTIONS_BASE,
@@ -186,7 +188,7 @@ export function getConfigForm(): LovelaceConfigForm {
           helper: 'editor.names_helper',
         },
       ),
-      appearanceSection(...colourFields()),
+      appearanceSection(...colourFields({ degrees: 'always' })),
       // the head's taps, where there is one: each row answers its own
       onlyWhen(headed, actionFields({ icon: true, many: true })),
     ],

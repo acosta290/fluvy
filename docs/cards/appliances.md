@@ -109,6 +109,8 @@ appliances:
 | `confirm` | each appliance’s own | The actions every appliance asks about before it runs them. Any of `start` · `resume` · `pause` · `stop` · `off` (Switch off) · `feed` · `clean` · `level`. |
 | `empty_text` |  | What the card says while it has nothing to show. |
 | `hide_empty` | `false` | Hides the whole card while it has nothing to show. |
+| **Appearance** |  |  |
+| `temperature_unit` | `person` | The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s. `person` (The person’s) · `c` (°C) · `f` (°F). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>

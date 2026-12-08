@@ -729,7 +729,9 @@
     "state_content": "Cosa dice",
     "rest_icon": "Icona a riposo",
     "rest_icon_helper": "Invariata, quella di tutte le schede nelle impostazioni di Fluvy",
-    "item_rest_icon_helper": "Vuoto, quella della scheda"
+    "item_rest_icon_helper": "Vuoto, quella della scheda",
+    "temperature_unit": "Temperature in",
+    "temperature_person": "Quella di ciascuno"
   },
   "strategy": {
     "home": "Casa",
@@ -1772,7 +1774,8 @@
     "cards.native_sub": "Trasparenza e bordo come sopra, nelle dashboard; anche la maggior parte delle schede di HACS",
     "sheets.title": "Dettagli",
     "sheets.sub": "Cosa apre un tocco su una scheda",
-    "cards.rest_icon": "Icone a riposo"
+    "cards.rest_icon": "Icone a riposo",
+    "pref.temperatures": "Temperature in"
   },
   "customise": {
     "title": "Personalizzazione",

@@ -17,6 +17,7 @@ import {
   headSection,
   showsSection,
   sliderFields,
+  TEMPERATURE_BASE,
   textField,
   tintField,
 } from '../shared/form.js';
@@ -44,7 +45,7 @@ const end = (name: string): HaFormSchemaItem => ({
   selector: { number: { mode: 'box', step: 'any' } },
 });
 
-export const base = [...HEAD_BASE, ...SLIDER_BASE];
+export const base = [...HEAD_BASE, ...SLIDER_BASE, ...TEMPERATURE_BASE];
 
 export const keys = configKeys<SliderCardConfig>()([
   'variant',
@@ -101,7 +102,7 @@ export function getConfigForm(): LovelaceConfigForm {
         textField('label'),
       ),
       appearanceSection(
-        ...colourFields(),
+        ...colourFields({ degrees: 'named' }),
         // the tile's icon at rest (#321)
         fieldRow(tintField(['off', 'on', 'always']), onlyWhen(tile, restIconField())),
         // the slider's style: the fill is the tile's

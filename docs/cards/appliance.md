@@ -168,6 +168,8 @@ scan: true
 | **On a smart plug** |  |  |
 | `running_power` | `5` | The power in watts from which a plug’s appliance counts as running. 1 to 3000. |
 | `finished_after` | `3` | How many minutes under its running power a plug’s appliance waits before its cycle is done. 1 to 120. |
+| **Appearance** |  |  |
+| `temperature_unit` | `person` | The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s. `person` (The person’s) · `c` (°C) · `f` (°F). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>

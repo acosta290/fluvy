@@ -5,6 +5,7 @@ import {
   isEntityId,
   localize,
   relativeTime,
+  shownIn,
   stateText,
   valueParts,
   type ActionConfig,
@@ -193,6 +194,24 @@ function attributeText(
 }
 
 /**
+ * A unit of the reading's own as it is said beside a temperature shown in another unit than the house's (#316: a
+ * sensor's, or a thermostat's, a water heater's or a weather's temperature attribute): a degree it writes ("°", "°C")
+ * says the unit shown; any other as written (an angle's degree too).
+ */
+function ownUnit(
+  hass: HomeAssistant | undefined,
+  view: EntityView,
+  unit: string,
+  attribute?: string,
+): string {
+  const shown = shownIn(hass);
+  const degrees = attribute
+    ? /^(climate|water_heater|weather)$/.test(view.domain) && /temp|dew_point/.test(attribute)
+    : /^°[CF]$/.test(view.unit);
+  return shown?.other && degrees && /^°[CF]?$/.test(unit.trim()) ? shown.unit : unit;
+}
+
+/**
  * A reading as it is now, from its entity (`entity`: the row's, the person's, where it names none) — none while its
  * condition does not hold. An entity it reads, and the one its condition reads, are followed: a change draws the card
  * again. `title` is what the reading stands beside (its row's name), which its sensor's name is said beyond. A badge's
@@ -246,7 +265,10 @@ function read(
       state === ''
         ? DASH
         : reading !== null && (digits !== undefined || spec.unit !== undefined)
-          ? withUnit(formatNumber(hass, reading, figure), spec.unit ?? '')
+          ? withUnit(
+              formatNumber(hass, reading, figure),
+              ownUnit(hass, view, spec.unit ?? '', spec.attribute),
+            )
           : attributeText(hass, view, spec.attribute, value);
   } else {
     state = view.state;
@@ -258,7 +280,7 @@ function read(
         ? stateText(hass, view)
         : spec.unit === undefined
           ? withUnit(parts.value, parts.unit)
-          : withUnit(formatNumber(hass, reading, figure), spec.unit);
+          : withUnit(formatNumber(hass, reading, figure), ownUnit(hass, view, spec.unit));
   }
   const dash = text === DASH;
   const display = spec.state_display ?? 'auto';
@@ -274,6 +296,8 @@ function read(
             return host.entity(other);
           },
           template: (text) => texts.answer(text, id),
+          // a figure written in its entity's own unit, in the one it is shown in (#316)
+          figure: (value) => shownIn(hass)?.shown(view.id, value) ?? value,
         }).band(reading)
       : undefined;
   // its icon: its state's, its band's, its own, its entity's; said with one where it asks (`auto`: where its state

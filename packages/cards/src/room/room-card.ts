@@ -3,6 +3,7 @@ import {
   areaIndex,
   areasInOrder,
   climateAttribute,
+  degree,
   formatNumber,
   holdsSomething,
   idsOf,
@@ -833,11 +834,12 @@ export class FluvyRoomCard extends FluvyTileCard {
       this.room?.show_climate !== false && readings.temperature
         ? this.reading(readings.temperature, 'temperature')
         : undefined;
-    // a compact surface writes degrees without the unit: "21.4°" (the readouts keep "°C")
+    // a compact surface writes degrees without the unit: "21.4°" (the readouts keep "°C"), but in another unit than the
+    // house's ("70.5°F")
     if (value)
       climate.push({
         text: value.unit.startsWith('°')
-          ? `${value.value}°`
+          ? `${value.value}${degree(this.hass)}`
           : `${value.value} ${value.unit}`.trim(),
         optional: true,
       });
@@ -872,9 +874,9 @@ export class FluvyRoomCard extends FluvyTileCard {
       return {
         label: s(this.hass, kind),
         glyph: kind === 'temperature' ? 'thermo' : 'drop',
-        ...giving(parts),
+        ...giving(parts, degree(this.hass)),
         // in the reading's own unit, where it says one
-        usual: giving({ ...usual, unit: parts.unit || usual.unit }),
+        usual: giving({ ...usual, unit: parts.unit || usual.unit }, degree(this.hass)),
       };
     }
     // how many of its lights or of its devices are on: "3 of 7", "3/7" short; its room is the room's with every one on

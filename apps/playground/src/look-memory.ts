@@ -6,6 +6,7 @@ import {
   setChartDefaults,
   setLanguageOverride,
   setSliderDefaults,
+  setTemperatureDefault,
   SettingsStore,
   wornLite,
   type EffectiveSettings,
@@ -59,8 +60,8 @@ export function createMemoryLook(doc: Document, dark: boolean): MemoryLook {
   let previewed: Parameters<LookHandle['preview']>[0] = null;
   let mode = dark;
   let wallDark: boolean | undefined;
-  // as at home: the look on the page, and the language, motion, hold to slide, charts, surface and sliders the cards
-  // use, turned down where this device draws Lite
+  // as at home: the look on the page, and the language, motion, hold to slide, unit of temperatures, charts, surface
+  // and sliders the cards use, turned down where this device draws Lite
   const apply = (): void => {
     const shown = previewed ? { ...store.effective, ...previewed } : store.effective;
     const lite = isLite();
@@ -69,6 +70,7 @@ export function createMemoryLook(doc: Document, dark: boolean): MemoryLook {
     setLanguageOverride(now.language === 'auto' ? undefined : now.language);
     setMotionPreference(now.motion);
     setHoldToSlide(now.holdToSlide);
+    setTemperatureDefault(now.temperatureUnit);
     setChartDefaults({ settings: now.charts, sets: now.chartSets });
     setCardDefaults(now.cards, lite);
     setSliderDefaults(now.sliders);

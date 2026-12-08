@@ -132,13 +132,16 @@ export function seriesOf(
 }
 
 /**
- * The ends a card gives its scale (#298): `y_min` and `y_max`, either alone, in its first series' unit; what is not a
- * number is left to the readings.
+ * The ends a card gives its scale (#298): `y_min` and `y_max`, either alone, in its first series' unit (`shown` takes
+ * them to the one it is shown in, #316); what is not a number is left to the readings.
  */
-export function boundsOf(config: Readonly<Record<string, unknown>> | undefined): Bounds {
+export function boundsOf(
+  config: Readonly<Record<string, unknown>> | undefined,
+  shown: (value: number) => number = (value) => value,
+): Bounds {
   const end = (key: string): number | undefined => {
     const value = config?.[key];
-    return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+    return typeof value === 'number' && Number.isFinite(value) ? shown(value) : undefined;
   };
   const min = end('y_min');
   const max = end('y_max');

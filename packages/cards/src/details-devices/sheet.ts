@@ -321,7 +321,9 @@ export class FluvyDetailsDevice extends DetailsSheet {
       return undefined;
     }
     const element = document.createElement(tag) as Held;
-    element.setConfig(card);
+    // in the unit of temperatures the sheet was asked for, where the card that opened it has one of its own (#316)
+    const unit = this.config?.temperature_unit;
+    element.setConfig(unit ? { ...card, temperature_unit: unit } : card);
     element.hass = this.rawHass;
     if (element.sheetHead)
       element.addController({

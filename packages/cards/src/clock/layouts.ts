@@ -1,4 +1,4 @@
-import { formatNumber, localize, strings, type HomeAssistant } from '@fluvy/core';
+import { degree, formatNumber, localize, strings, type HomeAssistant } from '@fluvy/core';
 import { clockFace, ico, readout, type Tone } from '@fluvy/ui';
 import { html, nothing, type TemplateResult } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
@@ -162,10 +162,10 @@ function skySegments(m: ClockModel, lead: boolean, detail: boolean): Segment[] {
     },
   ];
   if (m.forecast.status === 'none' && sky.temperature !== null)
-    segments.push({ text: `${degrees(m, sky.temperature)}°`, optional: true });
+    segments.push({ text: `${degrees(m, sky.temperature)}${degree(m.hass)}`, optional: true });
   if (detail && sky.feels !== null)
     segments.push({
-      text: s(m.hass, 'feels', { value: `${degrees(m, sky.feels)}°` }),
+      text: s(m.hass, 'feels', { value: `${degrees(m, sky.feels)}${degree(m.hass)}` }),
       optional: true,
     });
   if (detail && sky.wind)

@@ -2101,7 +2101,9 @@
     "state_content": "显示内容",
     "rest_icon": "未激活时的图标",
     "rest_icon_helper": "未设置：沿用 Fluvy 设置中所有卡片的值",
-    "item_rest_icon_helper": "留空：沿用卡片的设置"
+    "item_rest_icon_helper": "留空：沿用卡片的设置",
+    "temperature_unit": "温度单位",
+    "temperature_person": "按个人设置"
   },
   "energy-period-card": {
     "name": "能源周期",
@@ -3168,7 +3170,8 @@
     "cards.native_sub": "在仪表盘上采用与上方相同的透明度和边框；多数 HACS 卡片也会跟随",
     "sheets.title": "详情面板",
     "sheets.sub": "点按卡片时打开的内容",
-    "cards.rest_icon": "未激活时的图标"
+    "cards.rest_icon": "未激活时的图标",
+    "pref.temperatures": "温度单位"
   },
   "customise": {
     "title": "自定义",

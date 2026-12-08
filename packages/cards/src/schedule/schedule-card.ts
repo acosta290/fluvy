@@ -3,6 +3,7 @@ import {
   isTimeZone,
   isUsable,
   numberAttr,
+  shownIn,
   strings,
   wallClock,
   type EntityView,
@@ -113,6 +114,14 @@ function heatingOf(config: object | undefined): Heating | undefined {
 /** Whether two plans write one automation. */
 const samePlan = (a: Heating, b: Heating): boolean =>
   JSON.stringify(buildHeating(a)) === JSON.stringify(buildHeating(b));
+
+/** Presets with their targets (a target, a range's high end) taken to another unit by `to` (#316). */
+const presetsIn = (presets: readonly Preset[], to: (value: number) => number): Preset[] =>
+  presets.map((preset) => ({
+    ...preset,
+    ...(preset.temperature === undefined ? {} : { temperature: to(preset.temperature) }),
+    ...(preset.high === undefined ? {} : { high: to(preset.high) }),
+  }));
 
 /** The presets a week's blocks name, in the order they first come: what a guest knows of the plan. */
 const presetsNamed = (week: Week): Preset[] => {
@@ -622,7 +631,7 @@ export class FluvyScheduleCard extends Card<ScheduleCardConfig> {
           s(this.hass, 'description', { climate: view.name, schedule: item.name }),
         schedule,
         climate: config.entity,
-        presets: draft.presets,
+        presets: this.presetsOwn(draft.presets, tie.heating?.presets),
         base: draft.base,
       };
       const built = buildHeating(heating);
@@ -652,6 +661,43 @@ export class FluvyScheduleCard extends Card<ScheduleCardConfig> {
     }
     await this.updateComplete;
     return this.renderRoot.querySelector<FluvyHeatingSheet>('fluvy-heating-sheet') ?? undefined;
+  }
+
+  /**
+   * The plan's presets as the card shows them and its sheet sets them (#316): their targets, written in the thermostat's
+   * unit, in the card's.
+   */
+  private presetsShown(presets: readonly Preset[]): readonly Preset[] {
+    const shown = shownIn(this.hass);
+    const climate = this.config?.entity;
+    return shown ? presetsIn(presets, (value) => shown.shown(climate, value)) : presets;
+  }
+
+  /**
+   * The presets its sheet wrote, their targets back in the thermostat's unit on its step (#316): a target left as it
+   * was shown keeps the one it was read as, so a plan nobody changed is never written again.
+   */
+  private presetsOwn(drafted: readonly Preset[], read: readonly Preset[] = []): readonly Preset[] {
+    const shown = shownIn(this.hass);
+    const climate = this.config?.entity;
+    if (!shown) return drafted;
+    const before = new Map(read.map((preset) => [preset.key, preset]));
+    const back = (value: number | undefined, kept: number | undefined): number | undefined =>
+      value === undefined
+        ? undefined
+        : kept !== undefined && shown.shown(climate, kept) === value
+          ? kept
+          : shown.own(climate, value);
+    return drafted.map((preset) => {
+      const was = before.get(preset.key);
+      const temperature = back(preset.temperature, was?.temperature);
+      const high = back(preset.high, was?.high);
+      return {
+        ...preset,
+        ...(temperature === undefined ? {} : { temperature }),
+        ...(high === undefined ? {} : { high }),
+      };
+    });
   }
 
   /** The thermostat's range as its sheet sets it: its bounds, its step, whether it keeps only a range, its own presets. */
@@ -706,7 +752,7 @@ export class FluvyScheduleCard extends Card<ScheduleCardConfig> {
         climate: view.id,
         ...(week ? { week } : {}),
         ...(tie.heating
-          ? { presets: tie.heating.presets, base: tie.heating.base }
+          ? { presets: this.presetsShown(tie.heating.presets), base: tie.heating.base }
           : week
             ? { presets: presetsNamed(week) }
             : {}),
@@ -727,7 +773,7 @@ export class FluvyScheduleCard extends Card<ScheduleCardConfig> {
 
   /** Whether a preset's temperature has a tenth: the legend and the head then write every one with its tenth. */
   private get tenths(): boolean {
-    return (this.lastTie?.heating?.presets ?? []).some(
+    return this.presetsShown(this.lastTie?.heating?.presets ?? []).some(
       (preset) => preset.temperature !== undefined && preset.temperature % 1 !== 0,
     );
   }
@@ -1136,7 +1182,11 @@ export class FluvyScheduleCard extends Card<ScheduleCardConfig> {
       (tie.schedule !== undefined && !week && !(plans?.settled(tie.schedule) ?? false));
     const automation = tie.automation ? this.entity(tie.automation) : undefined;
     const on = automation ? this.stateOf(automation) === 'on' : false;
-    const presets = tie.heating?.presets ?? (week ? presetsNamed(week) : []);
+    const presets = tie.heating
+      ? this.presetsShown(tie.heating.presets)
+      : week
+        ? presetsNamed(week)
+        : [];
     const looks = presetLooks(hass, config.presets, presets);
     const byKey = new Map(looks.map((look) => [look.key, look]));
     const activeKey = this.active(tie, on);

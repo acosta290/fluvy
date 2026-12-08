@@ -1,4 +1,4 @@
-import { formatNumber, type EntityView, type MessageKey } from '@fluvy/core';
+import { degree, formatNumber, type EntityView, type MessageKey } from '@fluvy/core';
 import {
   clamp,
   label,
@@ -332,7 +332,7 @@ export class FluvyDetailsClimate extends DetailsSheet {
     now: string,
   ): TemplateResult {
     const off = this.t('climate.mode.off');
-    const sign = m.unit === '%' ? ' %' : '°';
+    const sign = m.unit === '%' ? ' %' : degree(this.hass);
     const row = {
       name,
       glyph: 'thermo',
@@ -427,14 +427,14 @@ export class FluvyDetailsClimate extends DetailsSheet {
     const figure = (value: number): string =>
       formatNumber(this.hass, value, { digits, minDigits: digits });
     const edge = (value: number): string =>
-      `${formatNumber(this.hass, value, { digits: 0 })}${percent ? ' %' : '°'}`;
+      `${formatNumber(this.hass, value, { digits: 0 })}${percent ? ' %' : degree(this.hass)}`;
     const now =
       m.current === undefined
         ? ''
         : this.t('climate.current', {
             value: percent
               ? `${formatNumber(this.hass, m.current, { digits: 0 })} %`
-              : `${formatNumber(this.hass, m.current, { digits: 1 })}°`,
+              : `${formatNumber(this.hass, m.current, { digits: 1 })}${degree(this.hass)}`,
           });
     const shown = this.target(m);
     const idle = unusable || m.off || !shown;

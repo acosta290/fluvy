@@ -33,6 +33,7 @@ import {
   selectField,
   headFields,
   showsSection,
+  TEMPERATURE_BASE,
   textField,
   thresholdsList,
   unitChoicesOf,
@@ -46,7 +47,7 @@ import { dialOf, GAUGE_STATS, GAUGE_VARIANTS, type GaugeCardConfig } from './gau
 
 const strings = words('gauge');
 
-export const base = BADGE_BASE;
+export const base = [...BADGE_BASE, ...TEMPERATURE_BASE];
 
 export const keys = configKeys<GaugeCardConfig>()([
   'subtitle',
@@ -151,7 +152,7 @@ export function getConfigForm(): LovelaceConfigForm {
         numberFields({ when: hasLadder }),
       ),
       appearanceSection(
-        ...colourFields(),
+        ...colourFields({ degrees: 'named' }),
         // a moving gauge moves, or rests on its first frame
         onlyWhen(moving, boolField('animate')),
         // the colours its reading takes past a threshold, and the card's own in them (the rows editor draws the list)

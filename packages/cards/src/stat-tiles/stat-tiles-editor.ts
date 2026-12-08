@@ -26,6 +26,7 @@ import {
   headFields,
   headSection,
   showsSection,
+  TEMPERATURE_BASE,
   textField,
   thresholdsField,
   toneField,
@@ -44,7 +45,7 @@ const VARIANTS: readonly StatTilesVariant[] = ['full', 'compact'];
 const COLUMNS = ['auto', '2', '3'] as const;
 
 /** A card with a headline value of its own: the base of a card of one entity, and how its tiles and rows are named. */
-export const base: readonly BaseKey[] = [...HEAD_BASE, 'names'];
+export const base: readonly BaseKey[] = [...HEAD_BASE, 'names', ...TEMPERATURE_BASE];
 
 export const keys = configKeys<StatTilesCardConfig>()([
   'title',
@@ -147,7 +148,7 @@ export function getConfigForm(): LovelaceConfigForm {
         emptyFields(),
       ),
       appearanceSection(
-        ...colourFields(),
+        ...colourFields({ degrees: 'named' }),
         // a tile past a threshold fills in its colour, where a tile names one
         bandTintField(listsHoldThresholds('tiles')),
       ),

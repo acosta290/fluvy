@@ -1,6 +1,7 @@
 import {
   isTimeZone,
   reducedMotion,
+  shownIn,
   wallClock,
   type FluvyCardConfig,
   type LovelaceGridOptions,
@@ -304,13 +305,23 @@ export class FluvyClockCard extends Card<ClockCardConfig> {
   /* ---------- render ---------- */
 
   /**
-   * The Outside · Tonight · Tomorrow row: the feed's answer while the weather can be read; while it cannot, the row
-   * keeps its place where it was asked for and the weather offers it, its figures a dash (1.9: a card keeps its size).
+   * The Outside · Tonight · Tomorrow row: the feed's answer while the weather can be read, in the unit the card shows
+   * (#316); while it cannot, the row keeps its place where it was asked for and the weather offers it, its figures a
+   * dash (1.9: a card keeps its size).
    */
   private forecast(sky: Sky | null): Forecast {
     const id = this.forecastEntity;
     if (!sky || !id) return { status: 'none' };
-    if (sky.ok) return this.feed.forecast;
+    const shown = shownIn(this.hass);
+    const read = this.feed.forecast;
+    if (sky.ok)
+      return read.status === 'ready' && shown
+        ? {
+            ...read,
+            tonight: shown.shown(id, read.tonight),
+            tomorrow: shown.shown(id, read.tomorrow),
+          }
+        : read;
     return offersDaily(this.hass?.states[id]) ? { status: 'pending' } : { status: 'none' };
   }
 

@@ -51,6 +51,7 @@ days: 3
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
+# temperature_unit: person
 # tap_action:
 #   action: more-info
 # hold_action:
@@ -80,6 +81,8 @@ days: 3
 | `forecast` | `daily` | What the forecast under the weather shows: days, hours, or both. `daily` · `hourly` · `both` (Daily and hourly). |
 | `days` |  | How many days the forecast shows. 1 to 10. |
 | `hourly_step` |  | How many hours apart the hour columns stand. 1 to 6. |
+| **Appearance** |  |  |
+| `temperature_unit` | `person` | The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s. `person` (The person’s) · `c` (°C) · `f` (°F). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>

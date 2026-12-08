@@ -1,4 +1,5 @@
 import {
+  degree,
   formatNumber,
   isUsable,
   localize,
@@ -165,15 +166,20 @@ export function doing(
   };
 }
 
-/** Degrees as a thermostat writes a target: a tenth where its step is under one. */
+/** A target's figure as a thermostat writes it: a tenth where its step is under one. */
+const figure = (hass: HomeAssistant | undefined, value: number, step: number): string => {
+  const digits = step < 1 ? 1 : 0;
+  return formatNumber(hass, value, { digits, minDigits: digits });
+};
+
+/** Degrees as a thermostat writes a target ("21.5°", "71°F" in another unit than the house's: `degree`). */
 export function degrees(
   hass: HomeAssistant | undefined,
   value: number | null | undefined,
   step: number,
 ): string {
   if (value === undefined || value === null) return '';
-  const digits = step < 1 ? 1 : 0;
-  return `${formatNumber(hass, value, { digits, minDigits: digits })}°`;
+  return `${figure(hass, value, step)}${degree(hass)}`;
 }
 
 /**
@@ -188,7 +194,7 @@ export function setpoint(hass: HomeAssistant | undefined, view: EntityView, stat
   }
   const [low, high] = [numberAttr(view, 'target_temp_low'), numberAttr(view, 'target_temp_high')];
   if ((state === 'heat_cool' || state === 'auto') && low !== null && high !== null)
-    return `${degrees(hass, low, 1).replace('°', '')}–${degrees(hass, high, 1)}`;
+    return `${figure(hass, low, 1)}–${degrees(hass, high, 1)}`;
   const step =
     numberAttr(view, 'target_temp_step') ??
     (hass?.config.unit_system.temperature === '°F' ? 1 : 0.5);

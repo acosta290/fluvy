@@ -26,6 +26,7 @@ import {
   headFields,
   headSection,
   showsSection,
+  TEMPERATURE_BASE,
   textField,
   whenField,
   listed,
@@ -52,6 +53,7 @@ export const base: readonly BaseKey[] = [
   'stretch',
   'exact_colors',
   'unavailable',
+  ...TEMPERATURE_BASE,
   'show_icon',
   'name_lines',
   ...ACTIONS_BASE,
@@ -253,7 +255,7 @@ export function getConfigForm(): LovelaceConfigForm {
       ),
       // a light's colours where the rows hold a light
       appearanceSection(
-        ...colourFields(),
+        ...colourFields({ degrees: 'named' }),
         onlyWhen(holdsLight('rows', 'entities'), lightColourFields()),
       ),
       actionFields({ icon: true, many: true }),

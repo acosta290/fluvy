@@ -1,9 +1,9 @@
-import type { HomeAssistant } from '@fluvy/core';
+import { unitKey, type HomeAssistant } from '@fluvy/core';
 
 /*
  * What the recorder is asked for a chart, kept a while: one cache for every chart card of the page, so two cards of
- * one sensor and one window ask once, and a card drawn again within five minutes asks nothing. A read that fails is
- * forgotten at once — a dropped connection must not blank a chart for five minutes.
+ * one sensor, one window and one unit of temperatures ask once, and a card drawn again within five minutes asks
+ * nothing. A read that fails is forgotten at once — a dropped connection must not blank a chart for five minutes.
  */
 
 const FRESH = 5 * 60_000;
@@ -60,7 +60,7 @@ export function statisticsDuring(
   const end = Math.ceil(request.end / HOUR) * HOUR;
   const ids = [...request.ids].sort();
   const types = [...request.types].sort();
-  const key = `stat|${ids.join(',')}|${start}|${end}|${request.period}|${types.join(',')}`;
+  const key = `stat|${ids.join(',')}|${start}|${end}|${request.period}|${types.join(',')}|${unitKey(hass)}`;
   return remember(key, () =>
     hass.callWS<Record<string, StatRow[]>>({
       type: 'recorder/statistics_during_period',

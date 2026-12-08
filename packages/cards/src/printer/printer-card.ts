@@ -53,6 +53,7 @@ import {
   headFields,
   headSection,
   showsSection,
+  TEMPERATURE_BASE,
 } from '../shared/form.js';
 import {
   clockSeconds,
@@ -578,6 +579,7 @@ export class FluvyPrinterCard extends Card<PrinterCardConfig> {
     'stretch',
     'exact_colors',
     'unavailable',
+    ...TEMPERATURE_BASE,
     ...ACTIONS_BASE,
     'show_icon',
     'name_lines',
@@ -656,7 +658,7 @@ export class FluvyPrinterCard extends Card<PrinterCardConfig> {
             PRINTER_READOUTS.map((key) => ({ value: key, label: editorWord(`printer.${key}`) })),
           ),
         ),
-        appearanceSection(...colourFields()),
+        appearanceSection(...colourFields({ degrees: 'named' })),
         actionFields({ icon: true }),
       ],
       ...editorLabels(

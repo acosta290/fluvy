@@ -104,6 +104,7 @@ stats:
 | `unit` | `auto` | The unit the figures are written in; automatic keeps the sensor’s. `auto` · `W` · `kW` · `MW` · `Wh` · `kWh` · `MWh` · `L` · `m³` · `gal` · `ft³`, or your own. |
 | `decimals` | `auto` | How many decimals the figures have; automatic decides by their size. `auto` · `0` · `1` · `2` · `3`. |
 | **Appearance** |  |  |
+| `temperature_unit` | `person` | The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s. `person` (The person’s) · `c` (°C) · `f` (°F). |
 | `animate` | `true` | Lets the chart or the gauge move as it draws; off, it shows its resting frame at once. |
 | `tint` | `off` | Whether the card itself takes the colour of the threshold its reading is past: never, or while it is past one. `off` (Never) · `on` (Past a threshold). |
 | `tint_style` | `wash` | How that colour is shown: a wash over the card, or the card’s edge. `wash` · `edge`. |

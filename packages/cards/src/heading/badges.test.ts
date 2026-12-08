@@ -112,6 +112,22 @@ describe('a heading’s badges (#314)', () => {
     expect(opened).toEqual(['sensor.temperature']);
   });
 
+  it('say a temperature in the card’s own unit, a degree written of its own saying it too (#316)', async () => {
+    const root = await draw({
+      ...BADGES,
+      temperature_unit: 'f',
+      entities: ['sensor.temperature', { entity: 'sensor.temperature', unit: '°C', decimals: 0 }],
+    });
+    // 21.4 °C is 70.5 °F
+    expect(badgesOf(root).map(({ words }) => words)).toEqual(['70.5 °F', '71 °F']);
+    // in the house's own, as it always did
+    const house = await draw({
+      ...BADGES,
+      entities: ['sensor.temperature', { entity: 'sensor.temperature', unit: '°C', decimals: 0 }],
+    });
+    expect(badgesOf(house).map(({ words }) => words)).toEqual(['21.4 °C', '21 °C']);
+  });
+
   it('read Home Assistant’s keys: its icon alone, its words alone, what they say, while its condition holds', async () => {
     const root = await draw({
       title: 'Hall',

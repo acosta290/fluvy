@@ -1,11 +1,13 @@
 // the card's own words first: here before it speaks, wherever its module is loaded
 import './english.js';
 import {
+  degree,
   formatNumber,
   isUsable,
   itemsOf,
   localize,
   readText,
+  unitKey,
   writeText,
   type ActionConfig,
   type EntityView,
@@ -335,11 +337,20 @@ export function stepTarget(
   return value === undefined ? target : { value: next(value, min, max) };
 }
 
-/* The setpoint each mode was last used at, so an inactive mode tile can say "Cool · 24°". */
-const rememberSetpoint = (entityId: string, mode: string, value: string): void =>
-  writeText(`fluvy:setpoint:${entityId}:${mode}`, value);
-const recallSetpoint = (entityId: string, mode: string): string =>
-  readText(`fluvy:setpoint:${entityId}:${mode}`);
+/*
+ * The setpoint each mode was last used at, so an inactive mode tile can say "Cool · 24°": as it was written, in the unit
+ * it was shown in (#316: one kept for each unit a person or a card reads it in, the house's under the key it always had).
+ */
+const setpointKey = (hass: HomeAssistant | undefined, entityId: string, mode: string): string =>
+  `fluvy:setpoint:${entityId}:${mode}${unitKey(hass)}`;
+const rememberSetpoint = (
+  hass: HomeAssistant | undefined,
+  entityId: string,
+  mode: string,
+  value: string,
+): void => writeText(setpointKey(hass, entityId, mode), value);
+const recallSetpoint = (hass: HomeAssistant | undefined, entityId: string, mode: string): string =>
+  readText(setpointKey(hass, entityId, mode));
 
 /**
  * What reading a thermostat asks of whoever draws it (its card, its details sheet): the house in the language Fluvy
@@ -374,7 +385,8 @@ export function thermostatModel(host: ThermostatHost, view: EntityView): Thermos
       : (host.modes ?? DEFAULT_MODES);
   const word = (m: string): string => modeLabel(host.rawHass, view, m);
   // a mode's setpoint from when it last ran ("Cool · 24°"), while the device can be read
-  const recall = (m: string): string => (view.status === 'ok' ? recallSetpoint(view.id, m) : '');
+  const recall = (m: string): string =>
+    view.status === 'ok' ? recallSetpoint(host.hass, view.id, m) : '';
   // the modes offered as tiles, and the one it runs as its tile, listed or not, while it can be read
   const modeTiles = (
     keys: readonly string[],
@@ -503,7 +515,7 @@ export function thermostatModel(host: ThermostatHost, view: EntityView): Thermos
             : 'heat';
   const target = num('temperature');
   const set = setpoint(host.hass, view, state);
-  if (!off && view.status === 'ok') rememberSetpoint(view.id, state, set);
+  if (!off && view.status === 'ok') rememberSetpoint(host.hass, view.id, state, set);
   return {
     kind: 'climate',
     tone,
@@ -1026,8 +1038,9 @@ export class FluvyThermostatCard extends Card<ThermostatCardConfig> {
     const percent = m.unit === '%';
     const reading = (v: number): string =>
       formatNumber(this.hass, v, percent ? { digits: 0 } : { digits: 1, minDigits: 1 });
-    // the target's figure with its mark ("21.5°", "50 %"); a word (Off, a dash) as it is
-    const mark = percent ? ' %' : '°';
+    // the target's figure with its mark ("21.5°", "71°F" in another unit than the house's, "50 %"); a word (Off, a
+    // dash) as it is
+    const mark = percent ? ' %' : degree(this.hass);
     const marked = ({ value, unit }: Reading): string => (unit ? `${value}${mark}` : value);
     const stepped = this.config?.show_stepper !== false;
     const widest = Math.max(
@@ -1190,13 +1203,13 @@ export class FluvyThermostatCard extends Card<ThermostatCardConfig> {
         ? this.t('climate.current', {
             value: isPct
               ? `${formatNumber(this.hass, m.current, { digits: 0 })} %`
-              : `${formatNumber(this.hass, m.current, { digits: 1 })}°`,
+              : `${formatNumber(this.hass, m.current, { digits: 1 })}${degree(this.hass)}`,
           })
         : '';
     const edge = (v: number): string =>
       isPct
         ? `${formatNumber(this.hass, v, { digits: 0 })} %`
-        : `${formatNumber(this.hass, v, { digits: 0 })}°`;
+        : `${formatNumber(this.hass, v, { digits: 0 })}${degree(this.hass)}`;
 
     const fitted = this.fitHead(view, m, name, act.tone);
     // a preset and a fan speed in Home Assistant's words, else Fluvy's for a standard speed; the one in force is

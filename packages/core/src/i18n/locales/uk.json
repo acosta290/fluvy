@@ -2202,7 +2202,9 @@
     "state_content": "Що показує",
     "rest_icon": "Значок у спокої",
     "rest_icon_helper": "Не задано: як у всіх карток у налаштуваннях Fluvy",
-    "item_rest_icon_helper": "Порожньо: як у картки"
+    "item_rest_icon_helper": "Порожньо: як у картки",
+    "temperature_unit": "Одиниці температури",
+    "temperature_person": "Особисте налаштування"
   },
   "energy-period-card": {
     "name": "Період енергії",
@@ -3298,7 +3300,8 @@
     "cards.native_sub": "Прозорість і рамка як вище, на панелях; більшість карток із HACS теж",
     "sheets.title": "Подробиці",
     "sheets.sub": "Що відкриває дотик до картки",
-    "cards.rest_icon": "Значки у спокої"
+    "cards.rest_icon": "Значки у спокої",
+    "pref.temperatures": "Одиниці температури"
   },
   "customise": {
     "title": "Налаштувати",

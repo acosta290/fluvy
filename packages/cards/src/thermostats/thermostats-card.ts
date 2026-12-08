@@ -2,6 +2,7 @@
 import './english.js';
 import {
   areaOf,
+  degree,
   formatNumber,
   isUsable,
   itemsOf,
@@ -362,7 +363,7 @@ export class FluvyThermostatsCard extends Card<ThermostatsCardConfig> {
           : usable
             ? percent
               ? `${formatNumber(hass, m.current, { digits: 0 })} %`
-              : `${formatNumber(hass, m.current, { digits: 1 })}°`
+              : `${formatNumber(hass, m.current, { digits: 1 })}${degree(hass)}`
             : '—';
       const own = area?.icon ? (ROOM_ICONS[area.icon] ?? area.icon) : undefined;
       // off, it says so: at once where it was turned off here, before its integration says it stopped heating
@@ -444,7 +445,7 @@ export class FluvyThermostatsCard extends Card<ThermostatsCardConfig> {
     const average =
       this.config?.show_average === true && read.length
         ? this.t('thermostats.average', {
-            value: `${formatNumber(this.hass, read.reduce((a, b) => a + b, 0) / read.length, { digits: 1 })}°`,
+            value: `${formatNumber(this.hass, read.reduce((a, b) => a + b, 0) / read.length, { digits: 1 })}${degree(this.hass)}`,
           })
         : '';
     const counted = this.config?.show_count === true;
@@ -583,11 +584,11 @@ export class FluvyThermostatsCard extends Card<ThermostatsCardConfig> {
     return Math.ceil((widest + TARGET_SIDES) / 4) * 4;
   }
 
-  /** A target as its pill says it: its step's decimals, and its mark ("21.5°", "50 %"). */
+  /** A target as its pill says it: its step's decimals, and its mark ("21.5°", "71°F" in another unit, "50 %"). */
   private figure(m: ThermostatModel, value: number): string {
     const digits = m.step < 1 ? 1 : 0;
     const text = formatNumber(this.hass, value, { digits, minDigits: digits });
-    return m.unit === '%' ? `${text} %` : `${text}°`;
+    return m.unit === '%' ? `${text} %` : `${text}${degree(this.hass)}`;
   }
 
   /** The target its pill shows: the stepped one on its way, else its own; a range's two ends; Off; a dash. */

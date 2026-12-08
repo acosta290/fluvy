@@ -5,8 +5,10 @@ import {
   isPaletteRef,
   isUsable,
   plural,
+  shownIn,
   stateText,
   strings,
+  unitKey,
   type EntityView,
   type FluvyCardConfig,
   type HomeAssistant,
@@ -79,6 +81,7 @@ import {
   selectField,
   headFields,
   showsSection,
+  TEMPERATURE_BASE,
   textField,
   thresholdsList,
 } from '../shared/form.js';
@@ -986,6 +989,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     'stretch',
     'exact_colors',
     'unavailable',
+    ...TEMPERATURE_BASE,
     ...ACTIONS_BASE,
     'show_icon',
     'name_lines',
@@ -1106,7 +1110,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
           ),
         ),
         chart,
-        appearanceSection(...colourFields()),
+        appearanceSection(...colourFields({ degrees: 'named' })),
         actionFields({ icon: true }),
       ],
       ...editorLabels(
@@ -1278,10 +1282,16 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
       : windowOf(this.span, now, this.hass, latest);
   }
 
-  /** What the window is, for the recorder's answers: a followed range's ends, else the span's kind and length. */
+  /**
+   * What the window is, for the recorder's answers: a followed range's ends, else the span's kind and length; and the
+   * unit its temperatures are read in (#316), so a unit chosen reads them again.
+   */
   private spanKey(): string {
     const picked = this.picked();
-    return picked ? `${picked.start}|${picked.end}` : `${this.span.kind}|${this.span.hours}`;
+    const window = picked
+      ? `${picked.start}|${picked.end}`
+      : `${this.span.kind}|${this.span.hours}`;
+    return `${window}|${unitKey(this.hass)}`;
   }
 
   /** How far back the period the head compares with lies: as long as a followed range, else the span's (`previousOf`). */
@@ -1448,7 +1458,12 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
       const entries = this.forecasts.get(item.entity, this.forecastType);
       // a weather out of reach forecasts nothing: there is nothing to wait for
       if (entries === undefined) return view.stateObj ? undefined : [];
-      return forecastReadings(entries ?? [], item);
+      // its temperatures in the unit the card shows (#316)
+      const shown = shownIn(this.hass);
+      return forecastReadings(
+        entries && shown ? shown.forecast(item.entity, entries) : (entries ?? []),
+        item,
+      );
     }
     const answer = this.answers_[index];
     return answer?.id === answerId(item, source, this.spanKey()) ? answer.readings : undefined;
@@ -2289,7 +2304,9 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     const rowReads = full && (showHead || inRow);
     const headroom = rowReads ? TIGHT : HEADROOM;
     // the card's thresholds, in its lead's unit: they colour the series written in it that have none of their own
-    const shared = lead ? this.thresholds(config, lead.scale.unit) : undefined;
+    const shared = lead
+      ? this.thresholds(config, lead.scale.unit, undefined, lead.item.entity)
+      : undefined;
     const bands = shared?.bands() ?? [];
     // the scale's column folds first where it would leave the plot under its least (half a section)
     const scaled = plotted
@@ -2724,7 +2741,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
       frame,
       now: nowFraction(window),
       thresholds: bands,
-      bounds: boundsOf(this.config),
+      bounds: boundsOf(this.config, (value) => this.figureIn(value, lead.item.entity)),
       stretches,
       tick: (value: number, decimals: number) => tickText(this.hass, value, decimals),
       measure: (text: string) => this.headFit.ruler.width('fc-tick', text),
@@ -3365,8 +3382,14 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
                   style: resolveStyle(minimal ? 'minimal' : 'classic', fine, {}),
                   now: nowFraction(window),
                   ...(series.length > 1 ? { scale: 'air' as const } : {}),
-                  bounds: boundsOf(this.config),
-                  thresholds: this.thresholds(this.config, lead.scale.unit)?.bands() ?? [],
+                  bounds: boundsOf(this.config, (value) => this.figureIn(value, lead.item.entity)),
+                  thresholds:
+                    this.thresholds(
+                      this.config,
+                      lead.scale.unit,
+                      undefined,
+                      lead.item.entity,
+                    )?.bands() ?? [],
                   id: 'ch-spark',
                 })
               : !lead && first.spans?.length

@@ -86,6 +86,7 @@ switch_style: toggle
 | `readouts_layout` | `line` | Where a compact tile’s readouts stand: on its line, or as columns at its end. `line` (On the line) · `end` (Columns at the end). |
 | `line_readouts` | `first` | How many readouts the tile’s line says: the first, or every one that can be read. `first` (The first) · `all`. |
 | **Appearance** |  |  |
+| `temperature_unit` | `person` | The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s. `person` (The person’s) · `c` (°C) · `f` (°F). |
 | `tint` | `on` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `on` (When on) · `always`. |
 | `rest_icon` | `accent` | The colour of a tile’s icon while it is at rest: the accent, or grey so only what is on is coloured. Left out, the house’s. `accent` · `neutral`. |
 | `light_colors` | `false` | Shows each light that is on in its bulb’s own colour. |

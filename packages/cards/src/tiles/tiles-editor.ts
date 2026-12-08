@@ -53,6 +53,7 @@ import {
   steps,
   switches,
   switchStyleField,
+  TEMPERATURE_BASE,
   textField,
   thresholdsField,
   tintField,
@@ -92,6 +93,7 @@ export const base: readonly BaseKey[] = [
   'stretch',
   'exact_colors',
   'unavailable',
+  ...TEMPERATURE_BASE,
   'slider_style',
   'slider_words',
   'name_lines',
@@ -407,7 +409,7 @@ export function getConfigForm(): LovelaceConfigForm {
       ),
       // a light's colours where the group holds a light; its large tiles' sliders in a style (the fill is theirs)
       appearanceSection(
-        ...colourFields(),
+        ...colourFields({ degrees: 'named' }),
         fieldRow(tintField(), restIconField()),
         onlyWhen(holdsLight('tiles', 'entities'), lightColourFields()),
         ...sliderFields(true).map((row) => onlyWhen(({ size }) => size === 'large', row)),

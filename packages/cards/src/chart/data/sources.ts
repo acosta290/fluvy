@@ -1,4 +1,4 @@
-import type { EntityView, HomeAssistant } from '@fluvy/core';
+import { unitKey, type EntityView, type HomeAssistant } from '@fluvy/core';
 import type { RawState, Span } from '@fluvy/core/history';
 import { spansOf } from '@fluvy/core/spans';
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
@@ -97,18 +97,20 @@ const historyOf = (
   key: string,
   extra: Readonly<Record<string, unknown>> = {},
 ): Promise<readonly StateRow[]> =>
-  remember(`${key}|${id}|${Math.floor(start / MINUTE)}|${Math.floor(end / (5 * MINUTE))}`, () =>
-    hass
-      .callWS<Record<string, StateRow[]>>({
-        type: 'history/history_during_period',
-        start_time: new Date(start).toISOString(),
-        end_time: new Date(end).toISOString(),
-        entity_ids: [id],
-        minimal_response: true,
-        no_attributes: true,
-        ...extra,
-      })
-      .then((result) => result?.[id] ?? []),
+  remember(
+    `${key}|${id}|${Math.floor(start / MINUTE)}|${Math.floor(end / (5 * MINUTE))}|${unitKey(hass)}`,
+    () =>
+      hass
+        .callWS<Record<string, StateRow[]>>({
+          type: 'history/history_during_period',
+          start_time: new Date(start).toISOString(),
+          end_time: new Date(end).toISOString(),
+          entity_ids: [id],
+          minimal_response: true,
+          no_attributes: true,
+          ...extra,
+        })
+        .then((result) => result?.[id] ?? []),
   );
 
 /**

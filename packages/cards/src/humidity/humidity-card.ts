@@ -1,5 +1,6 @@
 import {
   chartDefaults,
+  convertTemperature,
   fetchHistory,
   formatNumber,
   isUsable,
@@ -133,10 +134,6 @@ function dewPoint(celsius: number, humidity: number): number {
   return (b * alpha) / (a - alpha);
 }
 
-const toCelsius = (value: number, unit: string): number =>
-  unit === '°F' ? ((value - 32) * 5) / 9 : value;
-const fromCelsius = (value: number, unit: string): number =>
-  unit === '°F' ? (value * 9) / 5 + 32 : value;
 const clampPercent = (value: number): number => Math.min(100, Math.max(0, value));
 
 /**
@@ -408,7 +405,11 @@ export class FluvyHumidityCard extends Card<HumidityCardConfig> {
               value: withMinus(
                 formatNumber(
                   this.hass,
-                  fromCelsius(dewPoint(toCelsius(temperature.number, unit), value), unit),
+                  convertTemperature(
+                    dewPoint(convertTemperature(temperature.number, unit, '°C'), value),
+                    '°C',
+                    unit,
+                  ),
                   { digits: 1 },
                 ),
               ),

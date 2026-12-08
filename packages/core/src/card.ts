@@ -30,6 +30,7 @@ import {
   type CardSurface,
   type LightTint,
   type RestIcon,
+  type TemperatureChoice,
   type TintStyle,
   type UnavailableLook,
 } from './settings/schema.js';
@@ -42,6 +43,7 @@ import {
   type SliderStyle,
   type SliderWords,
 } from './settings/sliders.js';
+import { shownIn, type TemperatureUnit } from './temperature.js';
 
 /**
  * What every card's config may carry. `tone` is the role a card's parts are drawn in (a palette tone); `color` is
@@ -89,6 +91,11 @@ export interface FluvyCardConfig extends LovelaceCardConfig {
   reading_style?: 'house' | ReadingStyle | 'liquid' | 'ring';
   /** Whether the scale's figures stand under that reading; unset, they do. */
   reading_scale?: boolean;
+  /**
+   * The unit its temperatures are shown in (1.28, #316): Celsius or Fahrenheit, whatever the person chose; unset, the
+   * person's, else the house's (`unitOf`).
+   */
+  temperature_unit?: 'c' | 'f';
   tap_action?: ActionConfig;
   hold_action?: ActionConfig;
   double_tap_action?: ActionConfig;
@@ -147,6 +154,49 @@ export function refreshCards(): void {
 }
 // a language's words arriving are a preference change too: every card says them at once
 onWords(refreshCards);
+
+/** The unit the person reads temperatures in (1.28, #316): none, the house's. */
+let personUnit: TemperatureUnit | undefined;
+
+/**
+ * What shows `hass` in a unit (`temperatures/view.ts`), once a card or the person has fetched it: every card draws in
+ * it as it lands; one that cannot be fetched leaves the house's.
+ */
+let unitView: typeof import('./temperatures/view.js').inUnit | undefined;
+const unitChunk = wornFrom(
+  () => import('./temperatures/view.js'),
+  (module) => {
+    unitView = module.inUnit;
+    refreshCards();
+  },
+);
+
+/** The person's unit changed (saved, or previewed in the panel): every card draws in it. */
+export function setTemperatureDefault(choice: TemperatureChoice): void {
+  const unit = choice === 'house' ? undefined : choice === 'F' ? '°F' : '°C';
+  if (unit === personUnit) return;
+  personUnit = unit;
+  if (unit) void unitChunk.fetch();
+  refreshCards();
+}
+
+/** The unit a card shows temperatures in: its own `temperature_unit`, else its person's; none, the house's. */
+const unitOf = (config: FluvyCardConfig | undefined): TemperatureUnit | undefined =>
+  config?.temperature_unit === 'f' ? '°F' : config?.temperature_unit === 'c' ? '°C' : personUnit;
+
+/**
+ * `hass` with every temperature in `unit` (a card's, else the person's: what a page of ours shows), as it is where there
+ * is none, or until what converts them has landed.
+ */
+export function inUnit(
+  hass: HomeAssistant | undefined,
+  unit = personUnit,
+): HomeAssistant | undefined {
+  if (!hass || !unit) return hass;
+  if (unitView) return unitView(hass, unit);
+  void unitChunk.fetch();
+  return hass;
+}
 
 /**
  * What the house says of lights where a card says nothing (fluvy's settings → Look, 1.9): a light card's `tint`, and
@@ -612,7 +662,10 @@ export abstract class FluvyCard<C extends FluvyCardConfig = FluvyCardConfig>
     layout: { type: String, reflect: true },
   };
 
-  /** The `hass` Home Assistant handed over; `hass` is it in the language fluvy's settings chose. */
+  /**
+   * The `hass` Home Assistant handed over; `hass` is it in the language fluvy's settings chose, its temperatures in the
+   * card's unit (`unitOf`).
+   */
   rawHass: HomeAssistant | undefined;
   private viewHass: HomeAssistant | undefined;
 
@@ -623,7 +676,7 @@ export abstract class FluvyCard<C extends FluvyCardConfig = FluvyCardConfig>
   set hass(value: HomeAssistant | undefined) {
     const previous = this.viewHass;
     this.rawHass = value;
-    this.viewHass = withLanguage(value);
+    this.viewHass = inUnit(withLanguage(value), unitOf(this.config));
     // its sheets and dialogs are its own: the mark covers them
     markLanguage(this, value?.language);
     this.requestUpdate('hass', previous);
@@ -658,6 +711,8 @@ export abstract class FluvyCard<C extends FluvyCardConfig = FluvyCardConfig>
 
   setConfig(config: LovelaceCardConfig): void {
     this.config = this.prepare({ ...config } as C);
+    // a unit of its own (or none any more) shows the house in it
+    this.viewHass = inUnit(withLanguage(this.rawHass), unitOf(this.config));
   }
 
   /** Validate and fill defaults. Throw an Error with a readable message on a bad config. */
@@ -890,15 +945,17 @@ export abstract class FluvyCard<C extends FluvyCardConfig = FluvyCardConfig>
   }
 
   /**
-   * What the card's first frame waits for: what a see-through or a quiet card wears, and what wears its colours as
-   * named, until its fetch is over (one that failed leaves the card solid, dashed or in the palette's tones, never
-   * waiting); a card that reads more before it draws (its thresholds) waits for that too.
+   * What the card's first frame waits for: what a see-through or a quiet card wears, what wears its colours as named,
+   * and what shows its temperatures in a unit chosen, until its fetch is over (one that failed leaves the card solid,
+   * dashed, in the palette's tones or in the house's unit, never waiting); a card that reads more before it draws (its
+   * thresholds) waits for that too.
    */
   protected wearing(): Promise<void> | undefined {
     if (this.surface && cardOpacity(this.config) < 100 && !glassChunk.settled)
       return glassChunk.fetch();
     if (this.asksQuiet() && !quietChunk.settled) return quietChunk.fetch();
     if (exactColors(this.config) && !exactChunk.settled) return exactChunk.fetch();
+    if (unitOf(this.config) && !unitChunk.settled) return unitChunk.fetch();
     return undefined;
   }
 
@@ -1044,9 +1101,11 @@ export abstract class FluvyCard<C extends FluvyCardConfig = FluvyCardConfig>
     entityId: string | undefined = this.config?.entity,
   ): void {
     if (!this.hass) return;
-    // a rejected call (offline, a bad entity) is Home Assistant's toast to show; the card must never throw
+    // what it sets in the unit it shows goes in the entity's own (`Shown.call`); a rejected call (offline, a bad
+    // entity) is Home Assistant's toast to show: the card must never throw
+    const sent = shownIn(this.hass)?.call(domain, service, data, entityId) ?? data;
     this.hass
-      .callService(domain, service, data, entityId ? { entity_id: entityId } : undefined)
+      .callService(domain, service, sent, entityId ? { entity_id: entityId } : undefined)
       .catch(() => undefined);
   }
 

@@ -972,6 +972,10 @@ sheet asked for no dial draws its control with it too (§ Details sheets).
   the page ground would read as lit). Two a row, 8 apart; a name steps to 14 under 200 and may end in an ellipsis
   (long names belong to `controls: rows`).
 - Compact surfaces write degrees without the unit — "4 of 10 on · 21.4°", "Idle · 22.8°" — the readouts keep "°C".
+  Where a person or a card reads temperatures in another unit than the house's (1.28, #316), every bare degree says
+  it, attached as the degree is ("Idle · 73°F", "Now 69.1°F"), so no figure is ambiguous; a pair says it once, after
+  it ("62° / 47°F"). A day's row of the weather gives its circle, then its "Today", to its name and figures before a
+  word of the calendar is cut (the weekday in its place, as a column of the strip does).
 - **Weather · compact (1.5):** the hero folds into one head row — the 44 condition circle, the name (an ellipsis as names may), "condition · high / low · feels · wind" as the sub, fitted by `HeadFit` (the optional segments leave from the end, then the circle gives way: the words say the condition), the temperature at the end as the compact family writes it ("18.0°", 16/600) — over the hour strip and the days ahead as the strip's 64 columns (the weekday, the day's glyph, the high and its low in the secondary ink), as many as the width holds — fewer while the widest pair would not keep 4 px clear in its cell, `days` the most — starting after today, which the head already says. A condition the line cannot hold even in the circle's room (fr's "Partiellement nuageux" at 211) is the glyph's to say: the circle stays and the line begins with the day's figures, whole.
 - The **tile** variant is a head (44 icon circle, the name, the count and the climate as its sub, "opens" as the
   bare 44 chevron with its ink on the column edge) over the inner tiles; the **row** variant is the compact tile

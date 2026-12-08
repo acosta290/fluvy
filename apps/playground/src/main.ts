@@ -20,6 +20,7 @@ import {
   setLevelGlyphs,
   setLightDefaults,
   setSliderDefaults,
+  setTemperatureDefault,
   wornLite,
   type HomeAssistant,
   type Look,
@@ -265,6 +266,10 @@ if (params.has('sliders'))
 
 // the person's hold to slide, as fluvy's settings would hand it to every slider
 if (params.get('hold') === '1') setHoldToSlide(true);
+
+// the person's unit of temperatures (#316: `&temperatures=F` or `C`), as fluvy's settings would hand it to every card
+const temperatures = params.get('temperatures');
+if (temperatures === 'C' || temperatures === 'F') setTemperatureDefault(temperatures);
 
 // the levels in the house's icons, as fluvy's settings would turn them on: their chunk fetched, every card drawn again
 // (the page is ready once they are)

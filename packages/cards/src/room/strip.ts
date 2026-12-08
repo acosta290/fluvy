@@ -1,4 +1,11 @@
-import { entityName, listedName, resolveEntity, strings, type HomeAssistant } from '@fluvy/core';
+import {
+  degree,
+  entityName,
+  listedName,
+  resolveEntity,
+  strings,
+  type HomeAssistant,
+} from '@fluvy/core';
 import { icon } from '@fluvy/ui';
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { iconOf } from '../shared/domain.js';
@@ -125,7 +132,7 @@ export function readoutOf(host: StripHost, entry: unknown): Stat | undefined {
   return {
     label: readoutName(hass, view, named, listedName(hass, view, config?.names), host.name).label,
     glyph: iconOf(view, own.icon),
-    ...giving(askedParts(hass, view, own)),
+    ...giving(askedParts(hass, view, own), degree(hass)),
   };
 }
 

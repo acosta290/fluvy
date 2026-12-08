@@ -562,6 +562,13 @@ const TILE_LINE = /\/packages\/cards\/src\/tile\/line\.ts/;
 const TILE_LEVEL = /\/packages\/cards\/src\/shared\/tile-level\.ts/;
 
 /**
+ * Temperatures in a unit a person or a card chose (1.28, #316): `hass` as a view with every temperature in that unit,
+ * what the recorder answers it in it, and the maths of the unit and of a thermostat's steps — fetched as a person or
+ * a card first chooses one; a house read in its own unit never pays for it.
+ */
+const TEMPERATURES = /\/packages\/core\/src\/temperatures\//;
+
+/**
  * The page's background (1.19, #155): the layer under a dashboard's view that draws it, its marks and its sheet —
  * fetched by the first dashboard that wears one, or with the settings panel (its preview); a house of plain pages
  * never pays for it.
@@ -671,7 +678,7 @@ const FORMS =
  * the Room lights card's rows, the Room card's rows of the person's own, what the greeting draws beyond its words, a list's fold, the readings beside what a card
  * says, colours worn as they are named, a room's quick actions, the cards' editor, the fields every editor is built of, the view icons, what a see-through
  * card wears, what a quiet one wears, what reads a card's thresholds, what draws a round's gauge, what sets a number in place, Home Assistant's map on a plate, the slider styles,
- * the switch styles, a compact tile's line of its own, a tile's level, the page's background, this device's sidebar beside the page, a list in groups, the icon set's
+ * the switch styles, a compact tile's line of its own, a tile's level, temperatures in a unit chosen, the page's background, this device's sidebar beside the page, a list in groups, the icon set's
  * other part, what only the chunks fetched later share, and everything else (Fluvy's packages and Lit) in `core`. The
  * bundle's own entry stays in `fluvy.js`. Rolldown processes the groups in this order; the priorities only say so out
  * loud.
@@ -759,6 +766,7 @@ export const GROUPS = [
   { name: 'switch-styles', test: SWITCH_STYLES },
   { name: 'tile-line', test: TILE_LINE },
   { name: 'tile-level', test: TILE_LEVEL },
+  { name: 'temperatures', test: TEMPERATURES },
   { name: 'background', test: BACKGROUND },
   { name: 'dock', test: DOCK },
   { name: 'shell-dialogs', test: SHELL_DIALOGS },

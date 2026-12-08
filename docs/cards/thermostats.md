@@ -72,6 +72,7 @@ names: area
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
+# temperature_unit: person
 # tap_action:
 #   action: none
 # hold_action:
@@ -105,6 +106,8 @@ names: area
 | `max_rows` |  | How many rows show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Left out, every row. 1 or more. |
 | `house_actions` | none | Chips over the list for every thermostat at once, in this order: All off, which asks first, and the presets they offer. Any of `all_off` · `presets` (Their presets). |
 | `names` | `area` | How a row is named where it has no name of its own: by its area where it is the card’s only one there, else as Home Assistant says it; or by the entity’s full name, its own, or its device’s. `area` · `full` · `entity` · `device`. |
+| **Appearance** |  |  |
+| `temperature_unit` | `person` | The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s. `person` (The person’s) · `c` (°C) · `f` (°F). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>

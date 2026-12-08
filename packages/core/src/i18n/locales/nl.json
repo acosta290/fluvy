@@ -729,7 +729,9 @@
     "state_content": "Wat hij toont",
     "rest_icon": "Icoon in rust",
     "rest_icon_helper": "Onaangeroerd: die van alle kaarten, uit de instellingen van Fluvy",
-    "item_rest_icon_helper": "Leeg: die van de kaart"
+    "item_rest_icon_helper": "Leeg: die van de kaart",
+    "temperature_unit": "Temperaturen in",
+    "temperature_person": "Per persoon"
   },
   "strategy": {
     "home": "Thuis",
@@ -1772,7 +1774,8 @@
     "cards.native_sub": "Doorschijnendheid en rand als hierboven, op de dashboards; ook de meeste kaarten uit HACS",
     "sheets.title": "Details",
     "sheets.sub": "Wat een tik op een kaart opent",
-    "cards.rest_icon": "Pictogrammen in rust"
+    "cards.rest_icon": "Pictogrammen in rust",
+    "pref.temperatures": "Temperaturen in"
   },
   "customise": {
     "title": "Aanpassen",

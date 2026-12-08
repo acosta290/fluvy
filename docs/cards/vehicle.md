@@ -151,6 +151,7 @@ scan: true
 | `show_address` | `true` | Says where the car is in a pill over the map: its address where its integration gives one, else its place’s name. |
 | `map_interactive` | `true` | Lets a finger pan and zoom the map; off, it is a still picture whose tap opens the car’s tracker. |
 | **Appearance** |  |  |
+| `temperature_unit` | `person` | The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s. `person` (The person’s) · `c` (°C) · `f` (°F). |
 | `reading_style` | `house` | Draws the battery and the tank as a needle on the ruler, a thin bar, a liquid or a ring, the card as tall in each; left out, as set for every reading. `house` · `needle` · `bar` · `liquid` · `ring`. |
 | `animate` | `true` | Lets the liquid move, its waves and its bubbles while the battery charges; off, it rests on its first frame. |
 | `reading_scale` | `true` | Writes the scale’s figures under the reading; left out, it does. |

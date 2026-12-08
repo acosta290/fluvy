@@ -26,6 +26,7 @@ import {
   headFields,
   headSection,
   showsSection,
+  TEMPERATURE_BASE,
   textField,
   toneField,
   whenField,
@@ -59,6 +60,7 @@ export const base: readonly BaseKey[] = [
   'stretch',
   'exact_colors',
   'unavailable',
+  ...TEMPERATURE_BASE,
   ...ACTIONS_BASE,
   'show_icon',
   'name_lines',
@@ -150,7 +152,10 @@ export function getConfigForm(): LovelaceConfigForm {
         emptyFields(),
       ),
       // the bars' style
-      appearanceSection(...colourFields(), selectField('chart', ['classic', 'soft'])),
+      appearanceSection(
+        ...colourFields({ degrees: 'named' }),
+        selectField('chart', ['classic', 'soft']),
+      ),
       actionFields({ icon: true, many: true }),
     ],
     ...idsOnly('rows'),

@@ -14,6 +14,7 @@ import {
   onWords,
   readStored,
   strings,
+  unitKey,
   writeStored,
   type HomeAssistant,
   type KeyOf,
@@ -442,7 +443,8 @@ export class FluvyHistory extends LitElement {
     if (!hass || !this.isConnected) return;
     const ids = this.entityIds;
     const asked = this.asked;
-    const key = `${asked.start}|${asked.end}|${ids.join(',')}`;
+    // the person's unit of temperatures chosen anew reads the window again in it (#316)
+    const key = `${asked.start}|${asked.end}|${ids.join(',')}|${unitKey(hass)}`;
     if (key === this.subscribed) return;
     this.stop?.();
     this.subscribed = key;

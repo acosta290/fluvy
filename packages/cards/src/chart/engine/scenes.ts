@@ -1,4 +1,10 @@
-import { strings, type GaugePreset, type HomeAssistant, type KeyOf } from '@fluvy/core';
+import {
+  convertTemperature,
+  strings,
+  type GaugePreset,
+  type HomeAssistant,
+  type KeyOf,
+} from '@fluvy/core';
 import { textWidth } from '@fluvy/ui';
 import { html, nothing, svg, type SVGTemplateResult, type TemplateResult } from 'lit';
 import type { GaugeOptions } from './gauge.js';
@@ -148,7 +154,7 @@ const CLIMBING = 0.005;
 
 /** A temperature in °C, from the unit it is read in. */
 export const celsius = (value: number, unit: string | undefined): number =>
-  unit === '°F' ? ((value - 32) * 5) / 9 : unit === 'K' ? value - 273.15 : value;
+  convertTemperature(value, unit ?? '°C', '°C');
 
 /** A speed's factor to km/h, by its unit (a unit that is no speed, a ventilation's flow, has none). */
 const KMH: Readonly<Record<string, number>> = {

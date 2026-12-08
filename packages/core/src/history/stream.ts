@@ -1,4 +1,5 @@
 import type { HomeAssistant } from '../ha/types.js';
+import { shownIn } from '../temperature.js';
 import type { RawHistory, RawState } from './types.js';
 
 export interface HistoryRequest {
@@ -46,7 +47,9 @@ export function subscribeHistory(
 
   const receive = (message: StreamMessage): void => {
     if (stopped) return;
-    const incoming = message.states ?? {};
+    // its temperatures in the unit `hass` shows them in (#316)
+    const sent = message.states ?? {};
+    const incoming = shownIn(hass)?.history(sent) ?? sent;
     const next: Record<string, readonly RawState[]> = { ...states };
     for (const entityId of Object.keys(incoming))
       next[entityId] = merge(states[entityId], incoming[entityId]);

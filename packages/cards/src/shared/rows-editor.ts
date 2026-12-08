@@ -33,6 +33,7 @@ import {
   SECTION_FORM,
   sectionLabels,
   standsOf,
+  TEMPERATURE_DEFAULTS,
   unfoldConditions,
   visibleFields,
   withConditions,
@@ -541,12 +542,16 @@ export const toItem = (raw: unknown, idKey: string, also: readonly string[] = []
   return null;
 };
 
+/** The choices that say what a card does where its config says nothing, by key. */
+const UNSET: Readonly<Record<string, string>> = { ...NUMBER_DEFAULTS, ...TEMPERATURE_DEFAULTS };
+
 /**
- * A number's "Automatic" (`unit`, `decimals`: `NUMBER_DEFAULTS`): what the card does where its config says nothing,
- * so it is dropped as an empty field is, never written.
+ * A number's "Automatic" (`unit`, `decimals`: `NUMBER_DEFAULTS`) or the person's unit of temperatures
+ * (`TEMPERATURE_DEFAULTS`): what the card does where its config says nothing, so it is dropped as an empty field is,
+ * never written.
  */
 export const automatic = (key: string, value: unknown): boolean =>
-  value === 'auto' && key in NUMBER_DEFAULTS;
+  Object.hasOwn(UNSET, key) && UNSET[key] === value;
 
 /** An item back to its config entry: empty fields (and a number's Automatic) dropped, an entity with nothing else goes back to its bare id — the config stays as small as the user wrote it. */
 export const compact = (item: Item, idKey: string): Entry => {
@@ -1540,7 +1545,8 @@ export function withoutLists(
  * them does — on a card with a head (`show_icon`), the circle that shows by itself (`auto`), its own badge shown
  * (`show_badge`), and a name on one line (`name_lines`, a small tile's too); on a card of a list
  * (`hide_empty`), a list that stays in sight while it is empty, its items by Home Assistant's names where it may name
- * them otherwise (`names`); on a card with a surface (`card_opacity`), the house's opacity, border, blur and height
+ * them otherwise (`names`); on a card that can draw a temperature (`temperature_unit`), the person's unit; on a card
+ * with a surface (`card_opacity`), the house's opacity, border, blur and height
  * (`stretch`) for every card (the blur as it falls at the card's opacity: none at 0 %); on a card with a colour
  * (`exact_colors`), whether the house wears its colours as named; on a card of entities (`unavailable`), how the house
  * draws every card out of reach; on a card with a slider (`slider_style`), the house's style and the words under it;
@@ -1560,6 +1566,7 @@ export function editorDefaults(
     ...(shows('name_lines') ? { name_lines: '1' } : {}),
     ...(shows('hide_empty') ? { hide_empty: false } : {}),
     ...(shows('names') ? { names: 'full' } : {}),
+    ...(shows('temperature_unit') ? TEMPERATURE_DEFAULTS : {}),
   };
   // the house's opacity and border, its colours as named, its look out of reach and its sliders' words as they are when
   // the editor asks (the panel may change them meanwhile)

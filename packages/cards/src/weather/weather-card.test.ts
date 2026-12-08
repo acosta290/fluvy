@@ -234,3 +234,39 @@ describe('a weather out of reach keeps its hero, its hours and its days (1.9)', 
     }
   });
 });
+
+describe('a weather in another unit than the house’s (#316)', () => {
+  /** The live card, its temperatures in `unit` (the card's own); its hero, hours and days as drawn. */
+  const shown = async (unit?: 'c' | 'f') => {
+    const root = await mounted({
+      forecast: 'both',
+      days: 3,
+      ...(unit ? { temperature_unit: unit } : {}),
+    });
+    return {
+      figure: text(root.querySelector('.am-weather__hero .fv-readout__value')),
+      line: text(root.querySelector('.am-weather__hero > .fv-card__sub')),
+      hours: [...root.querySelectorAll('[data-forecast="hourly"] .am-hour__v')].map(text),
+      days: [...root.querySelectorAll('.am-days .fv-row__value')].map(text),
+    };
+  };
+
+  it('says the weather and its forecast in Fahrenheit over a Celsius house, each degree its unit', async () => {
+    const f = await shown('f');
+    // 18 °C now, feels 16 °C; the hours from 18 down, the days 20 over 12
+    expect(f.figure).toBe('64.4°F');
+    expect(f.line).toContain('Feels 61°F');
+    expect(f.hours.slice(0, 3)).toEqual(['64°F', '63°F', '61°F']);
+    // a day's pair says its unit once, after it
+    expect(f.days[0]).toBe('68° / 54°F');
+  });
+
+  it('draws what it always drew where nobody chose a unit, and the same in the house’s own', async () => {
+    const before = await shown();
+    expect(before.figure).toBe('18°C');
+    expect(before.line).toContain('Feels 16°');
+    expect(before.hours.slice(0, 3)).toEqual(['18°', '17°', '16°']);
+    expect(before.days[0]).toBe('20° / 12°');
+    expect(await shown('c')).toEqual(before);
+  });
+});

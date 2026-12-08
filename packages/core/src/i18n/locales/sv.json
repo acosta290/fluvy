@@ -2206,7 +2206,9 @@
     "state_content": "Vad den visar",
     "rest_icon": "Ikon i vila",
     "rest_icon_helper": "Orört: som alla kort, från Fluvys inställningar",
-    "item_rest_icon_helper": "Tomt: kortets"
+    "item_rest_icon_helper": "Tomt: kortets",
+    "temperature_unit": "Temperaturer i",
+    "temperature_person": "Personens eget val"
   },
   "energy-period-card": {
     "name": "Energiperiod",
@@ -3306,7 +3308,8 @@
     "cards.native_sub": "Genomskinlighet och kant som ovan, på kontrollpanelerna; de flesta kort från HACS följer med",
     "sheets.title": "Detaljark",
     "sheets.sub": "Vad ett tryck på ett kort öppnar",
-    "cards.rest_icon": "Ikoner i vila"
+    "cards.rest_icon": "Ikoner i vila",
+    "pref.temperatures": "Temperaturer i"
   },
   "remote": {
     "key.power": "Ström",

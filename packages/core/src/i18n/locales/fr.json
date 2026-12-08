@@ -729,7 +729,9 @@
     "state_content": "Ce qu’il affiche",
     "rest_icon": "Icône au repos",
     "rest_icon_helper": "Inchangée, celle de toutes les cartes dans les réglages de Fluvy",
-    "item_rest_icon_helper": "Vide, celle de la carte"
+    "item_rest_icon_helper": "Vide, celle de la carte",
+    "temperature_unit": "Températures en",
+    "temperature_person": "Celle de chaque personne"
   },
   "strategy": {
     "home": "Accueil",
@@ -1772,7 +1774,8 @@
     "cards.native_sub": "Transparence et bordure comme ci-dessus, sur les tableaux de bord ; la plupart des cartes de HACS aussi",
     "sheets.title": "Détails",
     "sheets.sub": "Ce qu’ouvre un appui sur une carte",
-    "cards.rest_icon": "Icônes au repos"
+    "cards.rest_icon": "Icônes au repos",
+    "pref.temperatures": "Températures en"
   },
   "customise": {
     "title": "Personnaliser",

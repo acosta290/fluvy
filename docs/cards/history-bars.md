@@ -131,6 +131,7 @@ color: '#C9A063'
 | `show_grid` | `true` | Draws gridlines behind the bars. |
 | `show_dates` | `true` | Writes each bar’s date under it. |
 | **Appearance** |  |  |
+| `temperature_unit` | `person` | The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s. `person` (The person’s) · `c` (°C) · `f` (°F). |
 | `negative_color` |  | Paints the bars below zero in a colour of their own. |
 | `current_color` |  | Paints the bar still in progress in a colour of its own. |
 

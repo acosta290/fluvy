@@ -157,9 +157,12 @@ export function openDetails(
   asked: Pick<ActionConfig, 'buttons' | 'browse'> = {},
 ): void {
   const [tag, kind, own] = SHEETS[domainOf(entityId)] ?? [];
+  // the unit of temperatures the card that asked shows them in, its own (#316): the sheet shows them in it too
+  const unit = (configOf(node) as DetailsConfig | undefined)?.temperature_unit;
   const extra = {
     ...(Array.isArray(asked.buttons) && asked.buttons.length ? { buttons: asked.buttons } : {}),
     ...(asked.browse === true ? { browse: true } : {}),
+    ...(unit ? { temperature_unit: unit } : {}),
   };
   if (tag && kind && own) {
     const day = typeof history === 'boolean' ? history : history.includes(kind);

@@ -1,9 +1,11 @@
 import {
   addEnglish,
   areaEntities,
+  areaOf,
   cardOpacity,
   domainOf,
   idsOf,
+  isEntityId,
   localize,
   lookHandle,
   resolveEntity,
@@ -833,17 +835,100 @@ export const readingStyleField = (more: readonly OptionWord[] = []): HaFormSchem
 export const readingFields = ({ scale = true } = {}): HaFormSchemaItem =>
   fieldRow(readingStyleField(), ...(scale ? [boolField('reading_scale')] : []));
 
+/** The person's unit of temperatures, the choice a card's `temperature_unit` stands at where it says none. */
+export const TEMPERATURE_DEFAULTS = { temperature_unit: 'person' } as const;
+
+/**
+ * The unit a card shows its temperatures in (`temperature_unit`, 1.28, #316): the person's (each person's own choice,
+ * else the house's), Celsius or Fahrenheit. The person's is shown and never written (`TEMPERATURE_DEFAULTS`); chosen
+ * again after a unit, it takes the key out (`automatic`).
+ */
+export const temperatureField = (): HaFormSchemaItem => ({
+  name: 'temperature_unit',
+  selector: {
+    select: {
+      mode: 'dropdown',
+      options: [
+        { value: 'person', label: editorWord('editor.temperature_person') },
+        { value: 'c', label: '°C' },
+        { value: 'f', label: '°F' },
+      ],
+    },
+  },
+});
+
+/** Whether an entity is read or set in degrees: a thermostat, a water heater, a weather, a temperature's reading. */
+const inDegrees = (hass: HomeAssistant | undefined, id: string): boolean => {
+  if (/^(climate|water_heater|weather)\./.test(id)) return true;
+  const attributes = hass?.states[id]?.attributes;
+  return (
+    attributes?.device_class === 'temperature' ||
+    attributes?.unit_of_measurement === '°C' ||
+    attributes?.unit_of_measurement === '°F'
+  );
+};
+
+/**
+ * Whether a card can draw a temperature (what its unit, `temperatureField`, acts on): an entity its config names, its
+ * own or an item's, is read or set in degrees, or one of the device's or the room's it names is.
+ */
+export const drawsTemperature = (
+  data: Readonly<Record<string, unknown>>,
+  hass?: HomeAssistant,
+): boolean => {
+  const names = (value: unknown, depth: number): boolean => {
+    if (typeof value === 'string') {
+      if (isEntityId(value)) return inDegrees(hass, value);
+      const holds = hass?.devices?.[value]
+        ? (id: string): boolean => hass.entities[id]?.device_id === value
+        : hass?.areas?.[value]
+          ? (id: string): boolean => areaOf(hass, id) === value
+          : undefined;
+      return Boolean(
+        holds && Object.keys(hass?.entities ?? {}).some((id) => holds(id) && inDegrees(hass, id)),
+      );
+    }
+    return (
+      depth > 0 &&
+      typeof value === 'object' &&
+      value !== null &&
+      Object.values(value).some((inner) => names(inner, depth - 1))
+    );
+  };
+  return names(data, 4);
+};
+
+/**
+ * Where a card offers the unit of its temperatures (`temperatureField`): where its config names an entity in degrees
+ * (`named`: `drawsTemperature`), or always (a card that draws the house's own thermostats or rooms).
+ */
+export type Degrees = 'named' | 'always';
+
+/** The unit of a card's temperatures, offered as `degrees` says. */
+export const degreesField = (degrees: Degrees): HaFormSchemaItem =>
+  degrees === 'always' ? temperatureField() : onlyWhen(drawsTemperature, temperatureField());
+
+/** What a card that can draw a temperature honours of the base besides (1.28, #316): the unit it shows them in. */
+export const TEMPERATURE_BASE: readonly BaseKey[] = ['temperature_unit'];
+
 /**
  * A tone and a colour on one row, then the card's own surface: its colour (`card_color`, none by default), its opacity,
- * its border and how it looks out of reach (`unavailable: false`: a card that shows no entity has nothing out of
- * reach).
+ * its border, and how it looks out of reach (`unavailable: false`: a card that shows no entity has nothing out of
+ * reach) beside the unit of its temperatures on a card that can draw one (`degrees`, `degreesField`).
  */
-export const colourFields = ({ state = false, unavailable = true } = {}): HaFormSchemaItem[] => [
-  fieldRow(toneField(), accentField('color', { state })),
-  accentField('card_color', { none: true }),
-  ...cardSurfaceFields(),
-  ...(unavailable ? [unavailableField()] : []),
-];
+export const colourFields = ({
+  state = false,
+  unavailable = true,
+  degrees,
+}: { state?: boolean; unavailable?: boolean; degrees?: Degrees } = {}): HaFormSchemaItem[] => {
+  const away = unavailable ? [unavailableField()] : [];
+  return [
+    fieldRow(toneField(), accentField('color', { state })),
+    accentField('card_color', { none: true }),
+    ...cardSurfaceFields(),
+    ...(degrees ? [fieldRow(...away, degreesField(degrees))] : away),
+  ];
+};
 
 /**
  * When an item's colour shows on its surface: while it is on (the default), or always (a quiet wash at rest); a light

@@ -78,6 +78,7 @@ show_battery: false
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
+# temperature_unit: person
 # tint: 'off'
 # state_colors:
 # tap_action:
@@ -140,6 +141,7 @@ show_battery: false
 | `battery_entity` |  | The battery sensor the card reads its charge from. A `sensor`. |
 | `humidity_entity` |  | The humidity sensor the card reads, where it is not the one found by itself. |
 | **Appearance** |  |  |
+| `temperature_unit` | `person` | The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s. `person` (The person’s) · `c` (°C) · `f` (°F). |
 | `tint` | `off` | When the card shows its colour beyond its circle: never, while it is on or active, or at rest too. `off` (Never) · `on` (When active) · `always`. |
 | `tint_style` | `wash` | How the colour is shown: a wash over the card, the card’s edge, or the control alone. `wash` · `edge` · `control`. |
 | `state_colors` |  | A colour for each of the device’s states, held under this key: a tone, none, or a colour of your own. Its keys: `heating` · `cooling` · `drying` · `fan` · `humidifying` · `idle` · `off`. |

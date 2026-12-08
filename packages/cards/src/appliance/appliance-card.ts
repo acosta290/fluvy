@@ -1,4 +1,5 @@
 import {
+  degree,
   deviceNameOf,
   entityName,
   formatNumber,
@@ -6,6 +7,7 @@ import {
   numberAttr,
   plural,
   resolveEntity,
+  shownIn,
   stateSaid,
   stateText,
   strings,
@@ -95,6 +97,7 @@ import {
   headFields,
   headSection,
   showsSection,
+  TEMPERATURE_BASE,
   textField,
 } from '../shared/form.js';
 import { jobWords, when, whenText } from '../shared/job-time.js';
@@ -1508,7 +1511,7 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
     new Ticker(this, () => this.timed());
   }
 
-  static override base = BADGE_BASE;
+  static override base = [...BADGE_BASE, ...TEMPERATURE_BASE];
   static override keys = configKeys<ApplianceCardConfig>()([
     'device',
     'kind',
@@ -1947,7 +1950,7 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
             fieldRow(numberField('running_power', 1, 3000), numberField('finished_after', 1, 120)),
           ]),
         ),
-        appearanceSection(...colourFields()),
+        appearanceSection(...colourFields({ degrees: 'named' })),
         actionFields({ icon: true }),
         // drawn in the roles' section; `device: none` has no device to search
         onlyWhen(({ device }) => device !== NO_DEVICE, {
@@ -2323,9 +2326,19 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
 
   /* ---------- the actions ---------- */
 
-  /** Runs a call the card worked out, its entity in its data. */
+  /**
+   * Runs a call the card worked out, its entity in its data: a temperature it sets in the unit it shows goes in the
+   * entity's own (#316).
+   */
   private run(call: ServiceCall): void {
-    this.hass?.callService(call.domain, call.service, { ...call.data }).catch(() => undefined);
+    const data = { ...call.data };
+    this.hass
+      ?.callService(
+        call.domain,
+        call.service,
+        shownIn(this.hass)?.call(call.domain, call.service, data, undefined) ?? data,
+      )
+      .catch(() => undefined);
   }
 
   /** Runs a call after Home Assistant's own dialog has asked `text`. */
@@ -4388,7 +4401,7 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
       const label = s(this.hass, 'target');
       const labels = now
         ? [
-            `${label} · ${s(this.hass, 'zone_now', { value: `${shownValue(heat?.current)}°` })}`,
+            `${label} · ${s(this.hass, 'zone_now', { value: `${shownValue(heat?.current)}${degree(this.hass)}` })}`,
             label,
           ]
         : [label];
@@ -4537,7 +4550,9 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
     if (!id) return '';
     const v = this.entity(id);
     const n = v.domain === 'climate' ? v.attr<number | null>('current_temperature') : v.number;
-    return v.status === 'ok' && typeof n === 'number' ? `${this.figure(n, 1)}°` : '';
+    return v.status === 'ok' && typeof n === 'number'
+      ? `${this.figure(n, 1)}${degree(this.hass)}`
+      : '';
   }
 
   /** A compartment's setpoint as it shows: the value stepped to while it is on its way, else the one reported. */
@@ -5334,7 +5349,7 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
    */
   private rowSummary(view: View): string {
     const degrees = (n: number | null | undefined): string =>
-      n === null || n === undefined ? '—' : `${this.degree(view, n)}°`;
+      n === null || n === undefined ? '—' : `${this.degree(view, n)}${degree(this.hass)}`;
     switch (view.hero) {
       case 'cold':
         return this.zonesShown(view)

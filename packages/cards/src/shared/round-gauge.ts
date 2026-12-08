@@ -1,4 +1,5 @@
 import {
+  degree,
   formatNumber,
   numberAttr,
   valueParts,
@@ -82,7 +83,7 @@ export function readGauge(host: RoundsHost, item: RoundSpec, view: EntityView): 
     const worded = name
       ? { value: withMinus(formatNumber(hass, value, exact)), unit }
       : valueParts(hass, view, exact);
-    said = figureForms(unsigned(worded.value), worded.unit);
+    said = figureForms(unsigned(worded.value), worded.unit, degree(hass));
   }
   const own = (figure: unknown): number | undefined =>
     figure === undefined

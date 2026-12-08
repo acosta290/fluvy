@@ -87,6 +87,7 @@ slider_style: house
 | `max` |  | The top of the slider, in the entity’s unit. |
 | `label` |  | The words over the slider. |
 | **Appearance** |  |  |
+| `temperature_unit` | `person` | The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s. `person` (The person’s) · `c` (°C) · `f` (°F). |
 | `tint` | `off` | When the card shows its colour on its surface. `off` (Never) · `on` (When on) · `always`. |
 | `rest_icon` | `accent` | The colour of a tile’s icon while it is at rest: the accent, or grey so only what is on is coloured. Left out, the house’s. `accent` · `neutral`. |
 | `slider_style` | `house` | The slider’s style; left out, the style set for every slider. `house` · `ruler` · `bar` · `liquid` · `fill`. |

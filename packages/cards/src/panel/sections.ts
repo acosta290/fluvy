@@ -45,6 +45,8 @@ import {
   type SliderStyle,
   TAB_CONTENTS,
   TAB_STYLES,
+  TEMPERATURE_CHOICES,
+  type TemperatureChoice,
   type TabContent,
   type TabStyle,
   tabsOf,
@@ -134,6 +136,7 @@ import {
   SHEET_WORD,
   daysOffered,
   SLIDER_WORD,
+  temperatureWord,
   TINT_WORD,
   STATUS_STARTS,
   STATUS_SWATCHES,
@@ -2755,6 +2758,16 @@ export function preferences(ctx: PanelContext): TemplateResult {
         @fluvy-change=${(event: CustomEvent<SelectChangeDetail>) =>
           ctx.editPersonal({ language: event.detail.value as CardLanguage })}
       ></fluvy-select>
+      <p class="fv-label pn-label">${ctx.t('pref.temperatures')}</p>
+      ${choice(
+        ctx,
+        TEMPERATURE_CHOICES.map((unit) => ({
+          key: unit,
+          label: temperatureWord(ctx.hass, unit),
+          active: shown.temperatureUnit === unit,
+        })),
+        (key) => ctx.editPersonal({ temperatureUnit: key as TemperatureChoice }),
+      )}
       <div class="pn-rows">
         ${listRow({
           icon: 'motion',

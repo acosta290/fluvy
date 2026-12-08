@@ -2202,7 +2202,9 @@
     "state_content": "Что показывает",
     "rest_icon": "Иконка в покое",
     "rest_icon_helper": "Не задано: как у всех карточек в настройках Fluvy",
-    "item_rest_icon_helper": "Пусто: как у карточки"
+    "item_rest_icon_helper": "Пусто: как у карточки",
+    "temperature_unit": "Единицы температуры",
+    "temperature_person": "Личная настройка"
   },
   "energy-period-card": {
     "name": "Период энергии",
@@ -3298,7 +3300,8 @@
     "cards.native_sub": "Прозрачность и рамка как выше, на панелях; большинство карточек из HACS тоже",
     "sheets.title": "Подробности",
     "sheets.sub": "Что открывает нажатие на карточку",
-    "cards.rest_icon": "Значки в покое"
+    "cards.rest_icon": "Значки в покое",
+    "pref.temperatures": "Единицы температуры"
   },
   "customise": {
     "title": "Настройка",

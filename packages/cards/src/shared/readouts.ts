@@ -132,10 +132,13 @@ export interface GivingFigure extends StatFigure {
   readonly short?: StatFigure | undefined;
 }
 
-/** A reading as it can give way: degrees without their scale ("21.4°"), the degree attached. */
-export const giving = (parts: ValueParts): GivingFigure => ({
+/**
+ * A reading as it can give way: degrees without their scale ("21.4°"), the degree (`mark`: its unit where it is another
+ * than the house's, "70.5°F") attached.
+ */
+export const giving = (parts: ValueParts, mark: string): GivingFigure => ({
   ...parts,
-  ...(parts.unit.startsWith('°') ? { short: { value: parts.value, unit: '°', tight: true } } : {}),
+  ...(parts.unit.startsWith('°') ? { short: { value: parts.value, unit: mark, tight: true } } : {}),
 });
 
 /**

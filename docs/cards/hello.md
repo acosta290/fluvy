@@ -45,6 +45,7 @@ quick_actions:
 show_quick_states: false
 # color:
 # exact_colors: false
+# temperature_unit: person
 # tap_action:
 #   action: more-info
 # hold_action:
@@ -80,6 +81,8 @@ show_quick_states: false
 | `show_date` | `true` | Shows the date. |
 | `show_quick_states` | `false` | Shows every quick action’s state in its round, unless the action says otherwise. |
 | `quick_state_position` | `under` | Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider. `under` · `beside`. |
+| **Appearance** |  |  |
+| `temperature_unit` | `person` | The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s. `person` (The person’s) · `c` (°C) · `f` (°F). |
 | **Interactions** |  |  |
 | `weather_tap_action` | `none` | What a tap on the weather does, for the weather entity; nothing until one is set. |
 | `weather_hold_action` | `none` | What a long press on the weather does. |

@@ -95,7 +95,8 @@ export const SETTINGS_KEY = 'fluvy';
  * one added inside such a field (1.16's `cards.unavailable`, 1.28's `cards.restIcon`): a 1.15 bundle draws it as its
  * default, and a save of the cards from it writes the default back. Nor does the face of Home Assistant's fields
  * (`fields`), whose default draws them anew: Home Assistant 2026.11.3 drew them as two boxes and a line, a bundle
- * without the field draws them as it did, and a save from it keeps the field.
+ * without the field draws them as it did, and a save from it keeps the field. Nor does a person's unit for
+ * temperatures (`temperatureUnit`, 1.28, #316): the house's where none is stored, every temperature drawn as before.
  */
 export const SETTINGS_VERSION = 11;
 
@@ -169,6 +170,13 @@ export type AnySheetKind = SheetKind | DeviceSheetKind;
  */
 export const FIELD_STYLES = ['soft', 'outline', 'filled', 'ha'] as const;
 export type FieldStyle = (typeof FIELD_STYLES)[number];
+
+/**
+ * The unit a person reads temperatures in (1.28, #316): the house's (Home Assistant's own, each entity's as it reports
+ * it), or Celsius or Fahrenheit, every temperature Fluvy draws for them converted.
+ */
+export const TEMPERATURE_CHOICES = ['house', 'C', 'F'] as const;
+export type TemperatureChoice = (typeof TEMPERATURE_CHOICES)[number];
 
 /** When a light card shows its light's colour on its surface: never, while the light is on, or at rest too. */
 export const LIGHT_TINTS = ['off', 'on', 'always'] as const;
@@ -334,6 +342,8 @@ export interface PersonalSettings {
   readonly activityCard: boolean;
   /** On a touch screen, a slider moves only after a still press (1.19, #166); the person's on every device. */
   readonly holdToSlide: boolean;
+  /** The unit their temperatures are shown in (1.28, #316): the house's, as before, until they choose. */
+  readonly temperatureUnit: TemperatureChoice;
 }
 
 /** The two layers resolved: what this person sees. */
@@ -354,6 +364,7 @@ export interface EffectiveSettings {
   readonly haptics: boolean;
   readonly activityCard: boolean;
   readonly holdToSlide: boolean;
+  readonly temperatureUnit: TemperatureChoice;
   /** How the house's walls behave (the device says whether this page is one). */
   readonly wall: WallSettings;
   readonly lightTint: LightTint;
@@ -466,6 +477,7 @@ export const PERSONAL_DEFAULTS: PersonalSettings = {
   haptics: true,
   activityCard: false,
   holdToSlide: false,
+  temperatureUnit: 'house',
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -649,6 +661,9 @@ export function parsePersonal(raw: unknown): PersonalSettings {
     activityCard:
       typeof value['activityCard'] === 'boolean' ? value['activityCard'] : d.activityCard,
     holdToSlide: typeof value['holdToSlide'] === 'boolean' ? value['holdToSlide'] : d.holdToSlide,
+    temperatureUnit: oneOf(value['temperatureUnit'], TEMPERATURE_CHOICES)
+      ? value['temperatureUnit']
+      : d.temperatureUnit,
   };
 }
 
@@ -680,6 +695,7 @@ export function resolveSettings(
     haptics: personal.haptics,
     activityCard: personal.activityCard,
     holdToSlide: personal.holdToSlide,
+    temperatureUnit: personal.temperatureUnit,
     wall: house.wall,
     lightTint: house.lightTint,
     lightColors: house.lightColors,

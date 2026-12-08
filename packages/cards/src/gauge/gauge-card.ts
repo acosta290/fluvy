@@ -432,13 +432,19 @@ export class FluvyGaugeCard extends Card<GaugeCardConfig> {
     if (previous !== null && previous !== key) this.series_ = undefined;
   }
 
+  /** The config's `min` or `max`, written in the sensor's own unit, in the one the card shows it in (#316). */
+  private end(key: 'min' | 'max'): number | undefined {
+    const value = this.config?.[key];
+    return typeof value === 'number' ? this.figureIn(value, this.config?.entity) : undefined;
+  }
+
   /**
    * Top of the ring in the base unit: the config, the entity's own `max`, a companion entity, or the
    * window's peak rounded up. Null while that window is still loading — the ring waits unlit rather
    * than fill against a ceiling that is about to move.
    */
   private ceiling(view: EntityView, min: number, factor: number): number | null {
-    const configured = this.config?.max;
+    const configured = this.end('max');
     if (typeof configured === 'number' && Number.isFinite(configured)) return configured * factor;
     const own = view.attr<number | null>('max');
     if (typeof own === 'number' && Number.isFinite(own) && own * factor > min) return own * factor;
@@ -470,7 +476,7 @@ export class FluvyGaugeCard extends Card<GaugeCardConfig> {
   private readings(view: EntityView, minus: boolean, way = ''): Reading[] {
     const config = this.config;
     const base = toBase(1, this.unitOf(view));
-    const range = [config?.min, config?.max]
+    const range = [this.end('min'), this.end('max')]
       .filter((v): v is number => typeof v === 'number')
       .map((v) => Math.abs(v * base.value));
     const asked = typeof config?.unit === 'string' && scaleNamed(config.unit, base.unit);
@@ -533,7 +539,7 @@ export class FluvyGaugeCard extends Card<GaugeCardConfig> {
     const unusable = !isUsable(view);
     const base = toBase(1, view.unit);
     const value = view.number === null ? null : view.number * base.value;
-    const min = (this.config?.min ?? 0) * base.value;
+    const min = (this.end('min') ?? 0) * base.value;
     const max = this.ceiling(view, min, base.value);
     const series = this.series_;
 
@@ -784,13 +790,13 @@ export class FluvyGaugeCard extends Card<GaugeCardConfig> {
       if (!(swing > 0)) return null;
       max = ceilingFor(swing);
     }
-    const min = this.config?.min;
+    const min = this.end('min');
     return { min: typeof min === 'number' && min < 0 ? min * factor : -max, max };
   }
 
   /** The signed ring's ends as the config names them (`max`; `min` below zero, else `-max`), in the base unit. */
   private namedRange(factor: number): { min: number; max: number } | null {
-    const { min, max } = this.config ?? {};
+    const [min, max] = [this.end('min'), this.end('max')];
     if (!(typeof max === 'number' && Number.isFinite(max) && max > 0)) return null;
     return {
       min: typeof min === 'number' && min < 0 ? min * factor : -max * factor,

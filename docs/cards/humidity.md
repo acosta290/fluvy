@@ -109,6 +109,7 @@ reading_scale: true
 | `show_quick_states` | `false` | Shows every quick action’s state in its round, unless the action says otherwise. |
 | `quick_state_position` | `under` | Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider. `under` · `beside`. |
 | **Appearance** |  |  |
+| `temperature_unit` | `person` | The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s. `person` (The person’s) · `c` (°C) · `f` (°F). |
 | `gauge` | `ticks` | The gauge’s style. `ticks` (Ruler) · `liquid`. |
 | `animate` | `true` | Lets the chart or the gauge move as it draws; off, it shows its resting frame at once. |
 | `reading_style` | `house` | Draws the reading as a needle on the ruler or as a thin bar, the card as tall either way; left out, as set for every reading. `house` · `needle` · `bar`. |

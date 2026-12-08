@@ -729,7 +729,9 @@
     "state_content": "O que mostra",
     "rest_icon": "Ícone em repouso",
     "rest_icon_helper": "Sem mexer, o de todos os cartões nas configurações do Fluvy",
-    "item_rest_icon_helper": "Vazio, o do cartão"
+    "item_rest_icon_helper": "Vazio, o do cartão",
+    "temperature_unit": "Temperaturas em",
+    "temperature_person": "A de cada pessoa"
   },
   "strategy": {
     "home": "Início",
@@ -1772,7 +1774,8 @@
     "cards.native_sub": "Translucidez e borda como acima, nos painéis; a maioria dos cartões do HACS também",
     "sheets.title": "Detalhes",
     "sheets.sub": "O que um toque em um cartão abre",
-    "cards.rest_icon": "Ícones em repouso"
+    "cards.rest_icon": "Ícones em repouso",
+    "pref.temperatures": "Temperaturas em"
   },
   "customise": {
     "title": "Personalizar",

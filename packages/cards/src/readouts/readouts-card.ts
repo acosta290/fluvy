@@ -1,4 +1,5 @@
 import {
+  degree,
   fetchHistory,
   stateText,
   strings,
@@ -335,7 +336,7 @@ export class FluvyReadoutsCard extends Card<ReadoutsCardConfig> {
         item,
         view,
         label: this.nameFor(view, item.name),
-        ...giving(askedParts(this.hass, view, { ...this.config, ...item })),
+        ...giving(askedParts(this.hass, view, { ...this.config, ...item }), degree(this.hass)),
         trend: view.status === 'ok' ? this.trend(item.entity, view.number) : null,
       };
     });

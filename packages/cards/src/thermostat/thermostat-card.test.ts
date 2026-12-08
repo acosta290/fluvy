@@ -266,6 +266,77 @@ describe('the value row of a range', () => {
   });
 });
 
+describe('a thermostat in another unit than the house’s (#316)', () => {
+  /** A compact card of the half-degree Celsius thermostat, its temperatures in Fahrenheit (or the house's: null). */
+  const mounted = async (
+    hass: HomeAssistant,
+    more: Partial<ThermostatCardConfig> = {},
+    unit: 'f' | null = 'f',
+  ): Promise<FluvyThermostatCard> => {
+    const card = document.createElement('fluvy-thermostat-card') as FluvyThermostatCard;
+    card.setConfig(
+      config({
+        variant: 'compact',
+        ...(unit ? { temperature_unit: unit } : {}),
+        ...more,
+      }) as LovelaceCardConfig,
+    );
+    card.hass = hass;
+    document.body.append(card);
+    await card.updateComplete;
+    return card;
+  };
+  const said = (card: FluvyThermostatCard): string | null | undefined =>
+    card.renderRoot
+      .querySelector<HTMLButtonElement>('.cl-value .fv-tile__tap')
+      ?.getAttribute('aria-label');
+
+  it('shows and steps its target in that unit, and sends each step on the device’s own', async () => {
+    vi.useFakeTimers();
+    let hass = house(homematic);
+    const card = await mounted(hass, { show_stepper: true });
+    // 19.5 °C is 67.1 °F: shown on the whole degree it is stepped by, its room in a tenth, the unit said
+    const value = (): string =>
+      card.renderRoot
+        .querySelector('.cl-value .fv-readout__value')
+        ?.textContent?.replace(/\s+/g, '') ?? '';
+    expect(value()).toBe('67°F');
+    expect(card.renderRoot.textContent).toContain('Now 69.1°F');
+    const sent: number[] = [];
+    for (let tap = 0; tap < 4; tap++) {
+      const plus = card.renderRoot.querySelectorAll<HTMLButtonElement>('.fv-stepper__half')[1]!;
+      plus.dispatchEvent(new MouseEvent('click', { detail: 0, bubbles: true }));
+      vi.advanceTimersByTime(5100);
+      const data = (hass.callService as ReturnType<typeof vi.fn>).mock.lastCall![2] as {
+        temperature: number;
+      };
+      sent.push(data.temperature);
+      // Home Assistant answers with what it was sent
+      hass = house({
+        ...homematic,
+        attributes: { ...homematic.attributes, temperature: data.temperature },
+      });
+      card.hass = hass;
+      await card.updateComplete;
+      expect(value()).toBe(`${68 + tap}°F`);
+    }
+    // each step a half degree Celsius of the device's, never between two of them
+    expect(sent).toEqual([20, 20.5, 21, 21.5]);
+    card.remove();
+    vi.useRealTimers();
+  });
+
+  it('says its unit to a reader as it shows it, and draws as it always did where nobody chose one', async () => {
+    let card = await mounted(house(homematic), { show_stepper: false });
+    expect(said(card)).toBe('Garderobe · Target · Now 69.1°F 67 °F');
+    card.remove();
+    card = await mounted(house(homematic), { show_stepper: false }, null);
+    expect(card.hass).toBe(card.rawHass);
+    expect(said(card)).toBe('Garderobe · Target · Now 20.6° 19.5 °C');
+    card.remove();
+  });
+});
+
 describe('a picture of the person’s own in the head (#99)', () => {
   const ac = entity('image.living_ac', '2026-11-04T08:00:00+00:00', {
     entity_picture: 'https://example.com/ac.png',

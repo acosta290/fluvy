@@ -21,6 +21,7 @@ import {
   numberField,
   onlyWhen,
   showsSection,
+  TEMPERATURE_BASE,
   textField,
 } from '../shared/form.js';
 import type { EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
@@ -48,6 +49,7 @@ export const base: readonly BaseKey[] = [
   'stretch',
   'exact_colors',
   'unavailable',
+  ...TEMPERATURE_BASE,
   'show_icon',
   'name_lines',
   ...ACTIONS_BASE,
@@ -116,7 +118,7 @@ export function getConfigForm(): LovelaceConfigForm {
       ),
       // a light's colours where the rounds hold a light
       appearanceSection(
-        ...colourFields(),
+        ...colourFields({ degrees: 'named' }),
         onlyWhen(holdsLight('items', 'entities'), lightColourFields()),
       ),
       // the head's taps, where there is one: each round answers its own

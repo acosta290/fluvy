@@ -114,6 +114,40 @@ const badge = (card: Drawn): string =>
 const circle = (card: Drawn): string =>
   [...(card.shadowRoot!.querySelector('.fv-card__head > .fv-ico')?.classList ?? [])].join(' ');
 
+describe('a threshold of a temperature shown in another unit (#316)', () => {
+  /** A greenhouse at `state` °C, warm past 28 °C as the person wrote it, its gauge from 0 to 40 °C. */
+  const greenhouse = (state: string, unit?: 'f') =>
+    draw(
+      GAUGE,
+      {
+        entity: 'sensor.greenhouse',
+        min: 0,
+        max: 40,
+        thresholds: [{ value: 28, tone: 'warning', label: 'Warm' }],
+        ...(unit ? { temperature_unit: unit } : {}),
+      },
+      house(sensor('sensor.greenhouse', state, '°C', { device_class: 'temperature' })),
+    );
+
+  it('compares the reading with the threshold in the unit it is shown in, as the person wrote it in theirs', async () => {
+    // 28 °C is 82.4 °F: 27.5 °C (81.5 °F) is past none, 28.5 °C (83.3 °F) is warm, whichever unit it is shown in
+    for (const unit of [undefined, 'f'] as const) {
+      expect(badge(await greenhouse('27.5', unit)), unit).not.toBe('Warm');
+      const warm = await greenhouse('28.5', unit);
+      expect(badge(warm), unit).toBe('Warm');
+      expect(dial(warm).tone, unit).toBe('warning');
+    }
+    // its range written in Celsius, its figures in Fahrenheit
+    const shown = dial(await greenhouse('28.5', 'f')) as unknown as {
+      value: number;
+      min: number;
+      max: number;
+      unit: string;
+    };
+    expect([shown.value, shown.min, shown.max, shown.unit]).toEqual([83.3, 32, 104, '°F']);
+  });
+});
+
 describe('a gauge past a threshold: the reporter’s grid voltage', () => {
   it('draws as 1.21 did while the reading is past none, and where the card names none', async () => {
     for (const card of [await gauge('224'), await gauge('241', { thresholds: undefined })]) {

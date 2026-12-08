@@ -18,6 +18,7 @@ import {
   onlyWhen,
   selectField,
   showsSection,
+  TEMPERATURE_BASE,
   textField,
   toneField,
 } from '../shared/form.js';
@@ -29,7 +30,7 @@ import { SCHEDULE_VARIANTS, type ScheduleCardConfig } from './schedule-card.js';
 const s = strings('schedule');
 
 /** A card of one thermostat with a head: its circle, its name's lines and its actions. */
-export const base: readonly BaseKey[] = HEAD_BASE;
+export const base: readonly BaseKey[] = [...HEAD_BASE, ...TEMPERATURE_BASE];
 
 export const keys = configKeys<ScheduleCardConfig>()([
   'schedule',
@@ -101,7 +102,7 @@ export function getConfigForm(): LovelaceConfigForm {
         selectField('first_weekday', ['language', ...WEEKDAYS]),
       ),
     ),
-    appearanceSection(...colourFields()),
+    appearanceSection(...colourFields({ degrees: 'named' })),
     actionFields({ icon: true, tap: null }),
   ];
   return {

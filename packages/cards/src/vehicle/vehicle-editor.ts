@@ -35,6 +35,7 @@ import {
   sectionField,
   selectField,
   showsSection,
+  TEMPERATURE_BASE,
   textField,
   unitChoices,
 } from '../shared/form.js';
@@ -197,6 +198,7 @@ export const base: readonly BaseKey[] = [
   'stretch',
   'exact_colors',
   'unavailable',
+  ...TEMPERATURE_BASE,
   ...ACTIONS_BASE,
   'show_icon',
   'name_lines',
@@ -554,7 +556,7 @@ export function getConfigForm(): LovelaceConfigForm {
       // the battery's look, a hybrid's two alike, each in the ruler's room (#271): its needle or a bar with its scale
       // under it or not, a liquid that moves or rests on its first frame (#256), or a ring
       appearanceSection(
-        ...colourFields(),
+        ...colourFields({ degrees: 'named' }),
         onlyWhen(
           (data) => full(data) && heroed(data) && liquid(data),
           fieldRow(readingStyleField(['liquid', 'ring']), boolField('animate')),

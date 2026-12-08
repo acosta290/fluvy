@@ -51,6 +51,7 @@ first_weekday: language
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
+# temperature_unit: person
 # tap_action:
 # hold_action:
 #   action: more-info
@@ -81,6 +82,8 @@ first_weekday: language
 | **What it shows** |  |  |
 | `show_presets` | `true` | Shows the presets and their temperatures under the hours. |
 | `first_weekday` | `language` | The day the weeks and the months start on. `language` (As the language does) · `sunday` · `monday` · `tuesday` · `wednesday` · `thursday` · `friday` · `saturday`. |
+| **Appearance** |  |  |
+| `temperature_unit` | `person` | The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s. `person` (The person’s) · `c` (°C) · `f` (°F). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>

@@ -67,6 +67,7 @@ rooms:
 # stretch: false
 # exact_colors: false
 # unavailable: dashed
+# temperature_unit: person
 # light_colors: false
 # tap_action:
 # hold_action:
@@ -101,6 +102,7 @@ rooms:
 | `default_actions` | none | The quick actions of every room that names none of its own, each where the room has it: its lights, its thermostat, its blinds, its fans, its players, its robot vacuum cleaning it. Any of `lights` · `climate` · `covers` (Blinds) · `fans` · `media` · `vacuum`. |
 | `vacuum` | none | The robot vacuum a room’s `vacuum` quick action sends to clean the room; left out, the house’s robot that cleans by area. |
 | **Appearance** |  |  |
+| `temperature_unit` | `person` | The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s. `person` (The person’s) · `c` (°C) · `f` (°F). |
 | `light_colors` | `false` | Shows each light that is on in its bulb’s own colour. |
 | `light_whites` | `temperature` | Draws a lit white by its colour temperature, or as the palette’s light. `palette` (The theme’s light) · `temperature` (The bulb’s white). |
 

@@ -20,6 +20,7 @@ import {
   type AnySheetKind,
   SHEET_KINDS,
   type SliderStyle,
+  type TemperatureChoice,
   type WallSettings,
   type HomeAssistant,
   type KeyOf,
@@ -77,6 +78,17 @@ export const SLIDER_WORD: Readonly<Record<SliderStyle, MessageKey>> = {
   liquid: 'option.liquid',
   fill: 'option.tile_fill',
 };
+
+/** A unit of temperatures as the person's choices say it (#316): the house's with its own named ("House (°C)"), a unit's symbol. */
+export const temperatureWord = (
+  hass: HomeAssistant | undefined,
+  unit: TemperatureChoice,
+): string =>
+  unit === 'house'
+    ? localize(hass, 'option.house_style', {
+        style: hass?.config?.unit_system?.temperature ?? '°C',
+      })
+    : `°${unit}`;
 
 /**
  * When a device shows its state's colour, as the options say it: "Never", not "Off", and "When active", not "When on" —
@@ -166,7 +178,10 @@ export type HouseEdit = Partial<
 >;
 /** A person's preferences, their own to save. */
 export type PersonalEdit = Partial<
-  Pick<EffectiveSettings, 'language' | 'motion' | 'haptics' | 'holdToSlide' | 'activityCard'>
+  Pick<
+    EffectiveSettings,
+    'language' | 'motion' | 'haptics' | 'holdToSlide' | 'activityCard' | 'temperatureUnit'
+  >
 >;
 /** The words a shared palette carries: what the Share card's fields hold. */
 export interface ShareDraft {
@@ -749,6 +764,10 @@ export function changeLines(ctx: PanelContext): string[] {
   if (personal.language)
     lines.push(
       `${t('pref.language')} · ${personal.language === 'auto' ? t('pref.auto') : LANGUAGES[personal.language].name}`,
+    );
+  if (personal.temperatureUnit)
+    lines.push(
+      `${t('pref.temperatures')} · ${temperatureWord(ctx.hass, personal.temperatureUnit)}`,
     );
   if (personal.motion) lines.push(`${t('pref.reduce')} · ${onOff(personal.motion === 'reduced')}`);
   if (personal.holdToSlide !== undefined)

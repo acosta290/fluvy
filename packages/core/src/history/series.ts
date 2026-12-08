@@ -1,8 +1,10 @@
 import type { HomeAssistant } from '../ha/types.js';
+import { unitKey } from '../temperature.js';
 
 /**
  * Numeric history for the curves. One WebSocket call per entity and window, cached for five
- * minutes and shared between cards, downsampled to the points a 320 px curve can show.
+ * minutes and shared between cards (of one unit of temperatures: `unitKey`), downsampled to the points a 320 px curve
+ * can show.
  */
 
 interface RawState {
@@ -96,7 +98,7 @@ export function fetchHistory(
   last = false,
   at?: string,
 ): Promise<Series | null> {
-  const key = `${entityId}|${hours}|${count}|${last}|${at}`;
+  const key = `${entityId}|${hours}|${count}|${last}|${at}|${unitKey(hass)}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < TTL) return hit.promise;
   const end = at ? new Date(at) : new Date();
@@ -140,7 +142,7 @@ export function fetchStatistics(
   period: 'hour' | 'day' = 'hour',
   type: 'change' | 'mean' = 'change',
 ): Promise<readonly number[] | null> {
-  const key = `stat|${entityId}|${start.toISOString().slice(0, 13)}|${period}|${type}`;
+  const key = `stat|${entityId}|${start.toISOString().slice(0, 13)}|${period}|${type}|${unitKey(hass)}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < TTL) return hit.promise.then((s) => s?.values ?? null);
   const promise = hass

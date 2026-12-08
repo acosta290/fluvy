@@ -54,6 +54,7 @@ import {
   sinceChoices,
   switches,
   switchStyleField,
+  TEMPERATURE_BASE,
   textField,
   thresholdsField,
   tintField,
@@ -227,6 +228,7 @@ export const base: readonly BaseKey[] = [
   'stretch',
   'exact_colors',
   'unavailable',
+  ...TEMPERATURE_BASE,
   ...ACTIONS_BASE,
   'show_icon',
   // its controls' names, not its head's (#100)
@@ -917,7 +919,7 @@ export function getConfigForm(): LovelaceConfigForm {
       ]),
       // its colours, its tiles' colour at rest and its lights' own
       appearanceSection(
-        ...colourFields(),
+        ...colourFields({ degrees: 'named' }),
         onlyWhen(drawsTiles, tintField()),
         onlyWhen(drawsLights, lightColourFields()),
       ),

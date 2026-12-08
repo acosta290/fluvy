@@ -7,6 +7,7 @@ import {
   actionFields,
   appearanceSection,
   boolField,
+  degreesField,
   doubleTapField,
   editorWord,
   entityField,
@@ -15,6 +16,7 @@ import {
   formLabels,
   listed,
   showsSection,
+  TEMPERATURE_BASE,
   textField,
 } from '../shared/form.js';
 import { configKeys } from '../shared/config.js';
@@ -24,7 +26,13 @@ import type { HelloCardConfig } from './hello-card.js';
 /** The hello card's editor: fetched by its `editor()` the first time the card is edited, never by a dashboard. */
 
 /** The greeting names who it greets; its avatar answers a tap and a hold; its colour is its mark's, as named or not. */
-export const base: readonly BaseKey[] = ['name', ...ACTIONS_BASE, 'color', 'exact_colors'];
+export const base: readonly BaseKey[] = [
+  'name',
+  ...ACTIONS_BASE,
+  'color',
+  'exact_colors',
+  ...TEMPERATURE_BASE,
+];
 
 /** The parts that answer of their own (#260), each by the word its actions' labels begin with. */
 const PARTS: Readonly<Record<string, MessageKey>> = {
@@ -89,7 +97,7 @@ export function getConfigForm(): LovelaceConfigForm {
         // what the quick actions say of their state, and where (as a room's), once the card lists some
         ...quickStateFields((form) => listed(form, 'quick_actions').length > 0),
       ),
-      appearanceSection(accentField(), exactField()),
+      appearanceSection(accentField(), exactField(), degreesField('named')),
       // its weather's and its date's own after the card's (#260), added as an interaction is: nothing until set
       actionFields({
         parts: Object.keys(PARTS).flatMap((part) => [

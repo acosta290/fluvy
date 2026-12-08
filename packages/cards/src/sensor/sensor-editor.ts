@@ -26,6 +26,7 @@ import {
   selectField,
   headFields,
   showsSection,
+  TEMPERATURE_BASE,
   textField,
   thresholdsList,
   unitChoicesOf,
@@ -78,6 +79,7 @@ export const base: readonly BaseKey[] = [
   'stretch',
   'exact_colors',
   'unavailable',
+  ...TEMPERATURE_BASE,
   'show_icon',
   'name_lines',
   ...ICON_ACTIONS_BASE,
@@ -153,7 +155,7 @@ export function getConfigForm(): LovelaceConfigForm {
       ),
       ...(chart ? [chart] : []),
       appearanceSection(
-        ...colourFields(),
+        ...colourFields({ degrees: 'named' }),
         // the colours its reading takes past a threshold, and the card's own in them (the rows editor draws the list)
         { name: 'thresholds', selector: { object: {} } },
         bandTintFields(),

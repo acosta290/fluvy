@@ -30,6 +30,7 @@ import {
   showsSection,
   stateLabels,
   stateTintFields,
+  TEMPERATURE_BASE,
   textField,
   toneField,
   unitChoicesOf,
@@ -58,7 +59,7 @@ import {
 
 /** The thermostat card's editor: fetched by its `editor()` the first time the card is edited, never by a dashboard. */
 
-export const base = BADGE_BASE;
+export const base = [...BADGE_BASE, ...TEMPERATURE_BASE];
 
 /**
  * What a thermostat says it is doing, as Home Assistant writes a climate's and a humidifier's actions: what the editor
@@ -310,7 +311,7 @@ export function getConfigForm(): LovelaceConfigForm {
         ...quickFields(),
       ),
       doingFields(),
-      appearanceSection(...colourFields(), ...stateTintFields(STATES)),
+      appearanceSection(...colourFields({ degrees: 'named' }), ...stateTintFields(STATES)),
       actionFields({ icon: true, dial: () => true }),
     ],
     ...stateLabels(

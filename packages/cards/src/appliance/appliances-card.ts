@@ -1,4 +1,5 @@
 import {
+  degree,
   formatNumber,
   plural,
   selfHide,
@@ -39,6 +40,8 @@ import {
   appearanceSection,
   boolField,
   cardSurfaceFields,
+  degreesField,
+  TEMPERATURE_BASE,
   unavailableField,
   editorLabels,
   editorWord,
@@ -419,6 +422,7 @@ export class FluvyAppliancesCard extends Card<AppliancesCardConfig> {
     'stretch',
     'exact_colors',
     'unavailable',
+    ...TEMPERATURE_BASE,
     ...ACTIONS_BASE,
     'show_icon',
     'name_lines',
@@ -533,7 +537,7 @@ export class FluvyAppliancesCard extends Card<AppliancesCardConfig> {
           onlyWhen(headed, fieldRow(toneField(), accentField())),
           onlyWhen(headed, accentField('card_color', { none: true })),
           ...cardSurfaceFields(),
-          unavailableField(),
+          fieldRow(unavailableField(), degreesField('named')),
         ),
         // the head's taps, where it shows one: each appliance opens its own
         onlyWhen(
@@ -759,12 +763,12 @@ export class FluvyAppliancesCard extends Card<AppliancesCardConfig> {
     }
     const room = r.roles.climate && !r.unavailable ? r.heat?.current : null;
     if (typeof room === 'number')
-      return `${formatNumber(this.hass, room, { digits: Number.isInteger(room) ? 0 : 1 })}°`;
+      return `${formatNumber(this.hass, room, { digits: Number.isInteger(room) ? 0 : 1 })}${degree(this.hass)}`;
     if (KIND_DEFAULTS[r.kind].hero === 'cold' && r.zones.length) {
       const values = r.zones
         .map((zone) => setpointOf(refState(this.hass, zone.setpoint ?? zone.current ?? '')))
         .filter((value): value is number => typeof value === 'number')
-        .map((value) => `${Math.round(value)}°`);
+        .map((value) => `${Math.round(value)}${degree(this.hass)}`);
       if (values.length) return values.join(' · ');
     }
     const left = (KIND_TILES[r.kind] ?? [])

@@ -132,6 +132,8 @@ show_axis: true
 | `animate` | `true` | Lets the chart or the gauge move as it draws; off, it shows its resting frame at once. |
 | `y_min` |  | The bottom of the scale, in the first series’ unit; a reading under it still stretches the scale, so nothing is cut. |
 | `y_max` |  | The top of the scale, in the first series’ unit; a reading over it still stretches the scale, so nothing is cut. |
+| **Appearance** |  |  |
+| `temperature_unit` | `person` | The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s. `person` (The person’s) · `c` (°C) · `f` (°F). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>

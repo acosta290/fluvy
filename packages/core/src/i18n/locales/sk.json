@@ -1505,7 +1505,9 @@
     "state_content": "Čo zobrazuje",
     "rest_icon": "Ikona v pokoji",
     "rest_icon_helper": "Bez zmeny: ako pri všetkých kartách v nastaveniach Fluvy",
-    "item_rest_icon_helper": "Prázdne: ako karta"
+    "item_rest_icon_helper": "Prázdne: ako karta",
+    "temperature_unit": "Teploty v",
+    "temperature_person": "Podľa osoby"
   },
   "page": {
     "menu": "Otvoriť ponuku",
@@ -3230,7 +3232,8 @@
     "cards.native_sub": "Priesvitnosť a okraj ako vyššie, na paneloch; aj väčšina kariet z HACS",
     "sheets.title": "Podrobnosti",
     "sheets.sub": "Čo otvorí ťuknutie na kartu",
-    "cards.rest_icon": "Ikony v pokoji"
+    "cards.rest_icon": "Ikony v pokoji",
+    "pref.temperatures": "Teploty v"
   },
   "customise": {
     "title": "Prispôsobenie",

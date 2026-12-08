@@ -28,6 +28,7 @@ import {
   sinceChoices,
   sinceField,
   sliderFields,
+  TEMPERATURE_BASE,
   textField,
 } from '../shared/form.js';
 import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
@@ -51,6 +52,7 @@ export const base: readonly BaseKey[] = [
   'stretch',
   'exact_colors',
   'unavailable',
+  ...TEMPERATURE_BASE,
   ...ACTIONS_BASE,
   'show_icon',
   'name_lines',
@@ -135,7 +137,7 @@ export function getConfigForm(): LovelaceConfigForm {
         emptyFields(),
       ),
       // its numbers' rulers in a style
-      appearanceSection(...colourFields(), ...sliderFields()),
+      appearanceSection(...colourFields({ degrees: 'named' }), ...sliderFields()),
       // the head's taps, where it shows one: each helper answers its own
       onlyWhen(headShown, actionFields({ icon: true, many: true })),
     ],

@@ -1,10 +1,12 @@
 import {
   clock12,
   dateFormat,
+  degree,
   formatNumber,
   houseZone,
   isUsable,
   languageOf,
+  shownIn,
   speaks,
   strings,
   type EntityView,
@@ -43,6 +45,8 @@ import {
   appearanceSection,
   boolField,
   cardSurfaceFields,
+  TEMPERATURE_BASE,
+  temperatureField,
   unavailableField,
   editorLabels,
   entityField,
@@ -315,6 +319,7 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
     'stretch',
     'exact_colors',
     'unavailable',
+    ...TEMPERATURE_BASE,
     ...ACTIONS_BASE,
     'show_icon',
     'name_lines',
@@ -370,7 +375,7 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
           accentField(),
           accentField('card_color', { none: true }),
           ...cardSurfaceFields(),
-          unavailableField(),
+          fieldRow(unavailableField(), temperatureField()),
         ),
         actionFields({ icon: true }),
       ],
@@ -558,7 +563,8 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
       return [s(this.hass, 'feels', { value: '—' }), `${this.t('weather.wind')} —`];
     const parts: string[] = [];
     const feels = this.degrees(view.attr('apparent_temperature'));
-    if (feels !== null) parts.push(s(this.hass, 'feels', { value: `${feels}°` }));
+    if (feels !== null)
+      parts.push(s(this.hass, 'feels', { value: `${feels}${degree(this.hass)}` }));
     const speed = view.attr('wind_speed');
     if (isNumber(speed)) {
       const direction = this.bearing(view.attr('wind_bearing'));
@@ -580,11 +586,15 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
     return this.contextParts().join(' · ');
   }
 
-  /** "23° / 13°": a day's high and low as the rows write them; the high alone without a low; nothing without a high. */
+  /**
+   * "23° / 13°": a day's high and low as the rows write them, the pair's unit after it where it is another than the
+   * house's ("62° / 47°F"); the high alone without a low; nothing without a high.
+   */
   private highLow(item: ForecastItem): string {
     const high = this.degrees(item.temperature);
     const low = this.degrees(item.templow);
-    return high === null ? '' : low === null ? `${high}°` : `${high}° / ${low}°`;
+    const mark = degree(this.hass);
+    return high === null ? '' : low === null ? `${high}${mark}` : `${high}° / ${low}${mark}`;
   }
 
   /**
@@ -593,7 +603,7 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
    */
   private forecast(type: ForecastType): readonly ForecastItem[] | null | undefined {
     const view = this.entity();
-    const items = this.forecasts_[type];
+    const items = this.answered(type);
     // unknown is a weather that answers: its forecast is waited for, and drawn when it has one
     if (
       view.status === 'ok' ||
@@ -608,10 +618,18 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
     }));
   }
 
+  /** A forecast as answered, its temperatures in the unit the card shows (#316). */
+  private answered(type: ForecastType): readonly ForecastItem[] | null | undefined {
+    const items = this.forecasts_[type];
+    const shown = shownIn(this.hass);
+    const id = this.config?.entity;
+    return items && shown && id ? shown.forecast(id, items) : items;
+  }
+
   /** Today's entry of the daily forecast, when it has been answered and has one. */
   private todayForecast(): ForecastItem | undefined {
     const today = dayOf(this.now());
-    return (this.forecasts_.daily ?? []).find((item) => {
+    return (this.answered('daily') ?? []).find((item) => {
       const date = new Date(item.datetime);
       return !Number.isNaN(date.getTime()) && dayOf(date) === today;
     });
@@ -673,13 +691,14 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
     ).slice(0, Math.max(3, Math.min(6, Math.floor(this.contentWidth / HOUR_COLUMN))));
     if (ahead.length === 0) return nothing;
     const family = getComputedStyle(this).fontFamily;
+    const mark = degree(this.hass);
     const hours = ahead.map(({ item, at }) => {
       const value = this.degrees(item.temperature);
       return {
         item,
         at,
         hour: this.hourLabel(new Date(at)),
-        value: value === null ? '—' : `${value}°`,
+        value: value === null ? '—' : `${value}${mark}`,
       };
     });
     const widest = Math.max(
@@ -722,13 +741,14 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
     const days = (later.length > 0 ? later : dated).slice(0, this.dayCount());
     if (days.length === 0) return nothing;
     const family = getComputedStyle(this).fontFamily;
+    const mark = degree(this.hass);
     const pairs = days.map(({ item }) => {
       const high = this.degrees(item.temperature);
       const low = this.degrees(item.templow);
       return {
         high,
         low,
-        measure: high === null ? '—' : `${high}°${low === null ? '' : ` ${low}°`}`,
+        measure: high === null ? '—' : low === null ? `${high}${mark}` : `${high}° ${low}${mark}`,
       };
     });
     const widest = Math.max(...pairs.map((pair) => textWidth(pair.measure, `600 15px ${family}`)));
@@ -753,8 +773,8 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
             high === null
               ? '—'
               : low === null
-                ? `${high}°`
-                : html`${high}° <span class="am-hour__low">${low}°</span>`,
+                ? `${high}${mark}`
+                : html`${high}° <span class="am-hour__low">${low}${mark}</span>`,
           title: this.conditionText(item.condition),
         };
       }),
@@ -804,13 +824,22 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
     if (days.length === 0) return nothing;
     // the weekdays in their long form while every row's name holds beside its figures even without its circle
     // (pt-BR's "Segunda-feira" in a 211 column does not): else the short form, every row alike, as a date line does
+    // today says so where the word holds beside its figures even without its circle, else its weekday as the others
+    // (as a column of the strip does: fr's "Aujourd’hui" beside "62° / 47°F" in a 211 column)
+    const said = this.t('common.today');
     const namedAs = (form: 'long' | 'short') => {
       const weekday = this.dateFormat({ weekday: form });
-      return days.map(({ item, date }) => ({
-        item,
-        title: dayOf(date) === today ? this.t('common.today') : capitalise(weekday.format(date)),
-        value: this.highLow(item) || '—',
-      }));
+      return days.map(({ item, date }) => {
+        const value = this.highLow(item) || '—';
+        const holds =
+          this.head.rowRoom(this.contentWidth, value, { icon: false }) >=
+          this.head.ruler.width('fv-row__title', said);
+        return {
+          item,
+          title: dayOf(date) === today && holds ? said : capitalise(weekday.format(date)),
+          value,
+        };
+      });
     };
     const long = namedAs('long');
     const named = long.every(
@@ -820,10 +849,16 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
     )
       ? long
       : namedAs('short');
-    // a column too narrow for a day's name beside its figures: the rows give their circles to the names; days with
-    // nothing forecast (a weather out of reach) have no weather to draw in them
+    // a column too narrow for a day's name beside its figures: the rows give their circles to the names, which are
+    // words of the calendar's and never cut (ru's "Воскресенье" in a 266 column, fr's "Aujourd’hui" beside "62°F /
+    // 47°F" in a 211 one); days with nothing forecast (a weather out of reach) have no weather to draw in them
     const keepIcon =
-      days.some(({ item }) => item.condition) && this.head.rowsKeepIcon(this.contentWidth, named);
+      days.some(({ item }) => item.condition) &&
+      named.every(
+        ({ title, value }) =>
+          this.head.rowRoom(this.contentWidth, value) >=
+          this.head.ruler.width('fv-row__title', title),
+      );
     // the conditions run under the figures, every row alike, where one the language may say would not hold beside them
     const room = (value: string): number =>
       this.head.rowRoom(this.contentWidth, value, { icon: keepIcon });
@@ -957,7 +992,7 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
       readonly usable: boolean;
     },
   ): TemplateResult {
-    const temperature = o.value === null ? '—' : `${o.value}°`;
+    const temperature = o.value === null ? '—' : `${o.value}${degree(this.hass)}`;
     const today = o.usable ? this.todayForecast() : undefined;
     const trailing = this.head.ruler.width('am-weather__temp', temperature);
     // a condition the line cannot hold even in the circle's room (fr's "Partiellement nuageux" at 211) is said by the

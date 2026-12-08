@@ -13,6 +13,11 @@ export interface OwnHost {
   entity(id: string): EntityView;
   /** A template's answer: undefined until Home Assistant has given one, '' where it failed. */
   template(text: string): string | undefined;
+  /**
+   * A figure written for the reading (a number, words, a template's answer), from the reading's own unit to the one it
+   * is shown in (#316: a temperature in the person's or the card's unit); as it is where none.
+   */
+  figure?(value: number): number;
 }
 
 /**
@@ -43,21 +48,24 @@ function inUnit(value: number, from: string, to: string): number | undefined {
 }
 
 /**
- * A figure of the card's own in `unit`: a number as it is, an entity's reading converted from its unit, a template's
- * answer (pending until Home Assistant gives one), or words that are a figure ("20", as the editor's field writes it).
+ * A figure of the card's own in `unit`: a number, a template's answer (pending until Home Assistant gives one) or words
+ * that are a figure ("20", as the editor's field writes it), each in the reading's own unit (`OwnHost.figure`); an
+ * entity's reading converted from its unit.
  */
 export function readFigure(raw: unknown, unit: string, host: OwnHost): Own<number> {
+  const written = (value: number | undefined): number | undefined =>
+    value === undefined || !host.figure ? value : host.figure(value);
   if (typeof raw === 'number')
-    return { value: Number.isFinite(raw) ? raw : undefined, pending: false };
+    return { value: Number.isFinite(raw) ? written(raw) : undefined, pending: false };
   if (typeof raw !== 'string') return { pending: false };
   if (isTemplate(raw)) {
     const answer = host.template(raw);
     return {
-      value: answer === undefined ? undefined : figureOf(answer),
+      value: answer === undefined ? undefined : written(figureOf(answer)),
       pending: answer === undefined,
     };
   }
-  if (!isEntityId(raw)) return { value: figureOf(raw), pending: false };
+  if (!isEntityId(raw)) return { value: written(figureOf(raw)), pending: false };
   const view = host.entity(raw);
   return {
     value: view.number === null ? undefined : inUnit(view.number, view.unit, unit),

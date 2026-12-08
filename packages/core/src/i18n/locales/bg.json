@@ -2206,7 +2206,9 @@
     "state_content": "Какво казва",
     "rest_icon": "Икона в покой",
     "rest_icon_helper": "Непроменено: като на всички карти, от настройките на Fluvy",
-    "item_rest_icon_helper": "Празно: като на картата"
+    "item_rest_icon_helper": "Празно: като на картата",
+    "temperature_unit": "Температури в",
+    "temperature_person": "Личният избор"
   },
   "energy-period-card": {
     "name": "Енергиен период",
@@ -3333,7 +3335,8 @@
     "cards.native_sub": "Прозрачност и рамка като горе, в таблата; повечето карти от HACS също",
     "sheets.title": "Подробности",
     "sheets.sub": "Какво отваря докосване на карта",
-    "cards.rest_icon": "Икони в покой"
+    "cards.rest_icon": "Икони в покой",
+    "pref.temperatures": "Температури в"
   },
   "remote": {
     "key.power": "Захранване",

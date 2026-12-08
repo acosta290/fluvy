@@ -36,6 +36,7 @@ entity: light.living_room_lamp
 | `names` | How a list names items with no `name`: `full`, `entity`, `device`, or Home Assistant's parts. | `names: entity` |
 | `slider_style`, `slider_words` | `ruler`, `bar`, `liquid`, `fill` (a tile) or `house`; the figures under the slider: `ends` or `none`. | `slider_style: bar` |
 | `reading_style`, `reading_scale` | A reading nobody can move: `needle`, `bar` or `house` (the Vehicle card's also `liquid` or `ring`), the card as tall in each; whether the scale's figures stand under it. | `reading_style: bar` |
+| `temperature_unit` | The card's temperatures in `c` (Celsius) or `f` (Fahrenheit), whatever each person chose; left out, each person's unit, else the house's ([below](#temperatures-in-your-own-unit)). | `temperature_unit: f` |
 | `empty_text`, `hide_empty` | What an empty list says; `hide_empty: true` hides the card until something is listed. | `empty_text: All closed` |
 
 - Left out, `card_opacity`, `card_border`, `card_blur`, `stretch`, `exact_colors`, `unavailable` and `slider_style`
@@ -182,6 +183,24 @@ grid_options:
 ![Electricity, a ceiling light and the front door, each set to four rows in a section, their heads level and each composing its room, in light and in dark](images/1.27/height.webp)
 
 ![A row of two voltage gauges beside the house's electricity in a section: ragged as before, then level with stretch, the flow's diagram in the middle of the room under its head, in light and in dark](images/1.27/stretch.webp)
+
+### Temperatures in your own unit
+
+Each person may read every temperature in °C or °F, whatever Home Assistant's own unit
+([settings panel](settings-panel.md#temperatures-in)), and a card may keep one of its own:
+
+```yaml
+type: custom:fluvy-thermostat-card
+entity: climate.lounge
+temperature_unit: f   # this card in Fahrenheit, whoever reads it
+```
+
+- Its readings, a thermostat's and a weather's figures, the forecast, the charts and their history and statistics are
+  shown in that unit, and a bare degree says it (`71°F`) where it is not the house's.
+- A thermostat steps one degree of the unit shown and sends Home Assistant its own unit, on the device's own step.
+- The figures you write (`min`, `max`, `y_min`, `y_max`, thresholds, a schedule's targets) stay in the unit Home
+  Assistant reports the entity in, and are converted where they are compared.
+- Left out, each person's unit; nothing changes for a person who keeps the house's.
 
 ## Details sheets
 

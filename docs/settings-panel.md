@@ -10,7 +10,7 @@ everyone else reads it, and changes their own (a palette of their own, their pre
 | **Scope** | dashboards only or everywhere; which dashboards when "only"; the frame, our icons in the sidebar and in Settings (a switch each — see [Our icons](#our-icons)), the Activity page (and who did each entry in it, see [Activity](pages.md#activity)), the History page, our chart in the details dialog (see [the details dialog](pages.md#the-details-dialog)) | the house |
 | **Dashboards** | the automatic dashboards: create any with one tap, open it, **Customise** it (its views and cards hidden, moved and tuned, its tabs named in your words and icons, its lists thinned out and added to, cards and views of your own: see [Customise](automatic-dashboard.md#customise)), its **Sidebar** (none, *Clock and pages* or your own, beside its views on every one: see [A dashboard's sidebar](sidebar.md#in-the-settings-panel); the dashboards of your own take one too, from *Other dashboards*), its options (its background among them: the house's, or its own), its sidebar entry, recreate it | the house |
 | **Wall** | what this device is (a wall panel or not, said for this browser, its size and, where the size is not 100 %, whether its screensaver follows it, and its address to open on the tablet), which dashboards are walls, the screensaver (with a preview of it), the way out (a × in the corner, or a long press), the way back from a subview (a button with its name, Home Assistant's header, or none), day and night, the background (plain, the wall mesh, or the dashboard's own: the house's page background or the wall dashboard's); the preview shows the wall as it would be now, in its night when it is night — see [wall mode](wall.md) | the house; *this device* is the tablet's own |
-| **Preferences** | language of the cards (a dropdown: *Automatic* follows Home Assistant, American English in a house in the United States, or one of Fluvy's, English (United Kingdom) and English (United States) first), motion, hold to slide (see [Sliders](#sliders)), haptics, a link to improving a translation; *This device · Size*: how large this screen reads its dashboards (90 to 150 %, the view alone — see [wall mode](wall.md)); *This device · Sheets*: Standard or Full width (see [Sheets on a phone](#sheets-on-a-phone)); *This device · Performance*: Auto, Full or Lite (see [Lite](#lite)); *This device · Sidebar beside the page* (see [below](#sidebar-beside-the-page)); *This device · Hide dashboard sidebars*: no dashboard draws [its own sidebar](sidebar.md) on this screen; *Fluvy*: the version, the shell's health, export and import of the settings, the house's reset | each person; *this device* is the screen's own; import and reset are an administrator's |
+| **Preferences** | language of the cards (a dropdown: *Automatic* follows Home Assistant, American English in a house in the United States, or one of Fluvy's, English (United Kingdom) and English (United States) first), the unit of temperatures (see [below](#temperatures-in)), motion, hold to slide (see [Sliders](#sliders)), haptics, a link to improving a translation; *This device · Size*: how large this screen reads its dashboards (90 to 150 %, the view alone — see [wall mode](wall.md)); *This device · Sheets*: Standard or Full width (see [Sheets on a phone](#sheets-on-a-phone)); *This device · Performance*: Auto, Full or Lite (see [Lite](#lite)); *This device · Sidebar beside the page* (see [below](#sidebar-beside-the-page)); *This device · Hide dashboard sidebars*: no dashboard draws [its own sidebar](sidebar.md) on this screen; *Fluvy*: the version, the shell's health, export and import of the settings, the house's reset | each person; *this device* is the screen's own; import and reset are an administrator's |
 
 ## House and person
 
@@ -173,6 +173,16 @@ the house at all keeps the ⊘ glyph: it has no kind to borrow one from. A card 
 
 A card on a dashboard that opens in a see-through or an as-when-off house draws its first frame in that look, never
 solid or dashed a moment before.
+
+## Temperatures in
+
+**Temperatures in** (*Preferences › Just for you*, 1.28, #316) is each person's: *House* (Home Assistant's own unit,
+named beside it, the factory's: nothing changes), *°C* or *°F*. Every temperature Fluvy draws for that person is then
+in the unit chosen: a sensor's reading, a thermostat's, a water heater's and a weather's figures and forecast, a
+chart's history and statistics, the History page; a thermostat steps a degree of that unit and sends Home Assistant its
+own, on the device's step; a bare degree says the unit where it is not the house's ("71°F"). A card may keep a unit of
+its own ([customising](customising.md#temperatures-in-your-own-unit)). Home Assistant's own dialogs, a template's
+words and the history in its details dialog stay in the house's unit.
 
 ## Fields
 

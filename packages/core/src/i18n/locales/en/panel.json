@@ -543,6 +543,7 @@
     "cards.native_sub": "See-through and border as above, on the dashboards; most HACS cards too",
     "sheets.title": "Details sheets",
     "sheets.sub": "What a tap on a card opens",
-    "cards.rest_icon": "Icons at rest"
+    "cards.rest_icon": "Icons at rest",
+    "pref.temperatures": "Temperatures in"
   }
 }

@@ -26,6 +26,7 @@ import {
   orderedField,
   selectField,
   showsSection,
+  TEMPERATURE_BASE,
   textField,
   toneField,
 } from '../shared/form.js';
@@ -231,6 +232,7 @@ export const base: readonly BaseKey[] = [
   'stretch',
   'exact_colors',
   'unavailable',
+  ...TEMPERATURE_BASE,
   'show_icon',
   'name_lines',
   ...ACTIONS_BASE,
@@ -335,7 +337,10 @@ export function getConfigForm(): LovelaceConfigForm {
         { name: 'rooms', selector: { object: {} } },
       ),
       // a light's colours where a room's rounds may hold one
-      appearanceSection(...colourFields(), onlyWhen(holdsLights, lightColourFields())),
+      appearanceSection(
+        ...colourFields({ degrees: 'always' }),
+        onlyWhen(holdsLights, lightColourFields()),
+      ),
       // the head's taps, where there is one (it opens every room where the house's rooms open on a dashboard): each
       // room answers its own
       onlyWhen(headed, actionFields({ icon: true, many: true, tap: null })),

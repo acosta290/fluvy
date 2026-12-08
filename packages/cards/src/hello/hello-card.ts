@@ -1,4 +1,5 @@
 import {
+  degree,
   formatNumber,
   idsOf,
   languageOf,
@@ -455,7 +456,7 @@ export class FluvyHelloCard extends Card<HelloCardConfig> {
     const temperature = view.attr<number | null>('temperature');
     const degrees =
       typeof temperature === 'number' && Number.isFinite(temperature)
-        ? `${formatNumber(this.hass, temperature, { digits: 0 })}°`
+        ? `${formatNumber(this.hass, temperature, { digits: 0 })}${degree(this.hass)}`
         : '';
     return html`${glyph(icon)}<span class="hm-hello__condition"
         >${degrees}<span class="hm-hello__word">${degrees ? ' ' : ''}${word}</span></span

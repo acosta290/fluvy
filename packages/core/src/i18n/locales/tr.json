@@ -729,7 +729,9 @@
     "state_content": "Ne gösterdiği",
     "rest_icon": "Etkin değilken simge",
     "rest_icon_helper": "Dokunulmazsa, Fluvy ayarlarındaki tüm kartlarınki",
-    "item_rest_icon_helper": "Boşsa, kartınki"
+    "item_rest_icon_helper": "Boşsa, kartınki",
+    "temperature_unit": "Sıcaklık birimi",
+    "temperature_person": "Kişinin seçimi"
   },
   "strategy": {
     "home": "Ana sayfa",
@@ -1772,7 +1774,8 @@
     "cards.native_sub": "Yukarıdaki gibi saydamlık ve kenarlık, panellerde; HACS kartlarının çoğu da",
     "sheets.title": "Ayrıntılar",
     "sheets.sub": "Bir karta dokununca açılan",
-    "cards.rest_icon": "Etkin değilken simgeler"
+    "cards.rest_icon": "Etkin değilken simgeler",
+    "pref.temperatures": "Sıcaklık birimi"
   },
   "customise": {
     "title": "Özelleştirme",

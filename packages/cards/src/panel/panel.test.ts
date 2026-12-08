@@ -3002,6 +3002,28 @@ describe('the settings panel', () => {
     panel.remove();
   });
 
+  it('reads temperatures in this person’s unit from Preferences: the house’s until chosen, shown before it is saved (#316)', async () => {
+    const { panel, root, chip, button, handle, previews, settle } = await mount(false);
+    panel.tab = 'preferences';
+    await settle();
+    const units = () =>
+      [...root.querySelectorAll<HTMLElement>('.fv-chip')]
+        .filter((c) => /°/.test(c.textContent ?? ''))
+        .map((c) => `${c.textContent?.trim()}${c.classList.contains('is-active') ? '*' : ''}`);
+    // the house's from the factory, its own unit named
+    expect(units()).toEqual(['House (°C)*', '°C', '°F']);
+    chip('°F')!.click();
+    await settle();
+    expect(previews.at(-1)).toEqual({ temperatureUnit: 'F' });
+    expect(root.querySelector('.pn-bar__text')?.textContent?.trim()).toBe('Temperatures in · °F');
+    button('Save')!.click();
+    await settle();
+    expect(handle.settings().temperatureUnit).toBe('F');
+    expect(handle.store.personal.temperatureUnit).toBe('F');
+    expect(units()).toEqual(['House (°C)', '°C', '°F*']);
+    panel.remove();
+  });
+
   it('sizes this device from Preferences: the chips, the bar’s line, saved to the device and shown at once', async () => {
     localStorage.removeItem('fluvy:device');
     document.documentElement.style.removeProperty('--fluvy-zoom');
@@ -3814,7 +3836,12 @@ describe('the settings panel', () => {
       wall: { ...WALL_DEFAULTS, subview: 'none' },
     });
     // and the person's own: their sliders wait for a hold on a touch screen (1.19, #166)
-    await handle.store.savePersonal({ language: 'es', haptics: false, holdToSlide: true });
+    await handle.store.savePersonal({
+      language: 'es',
+      haptics: false,
+      holdToSlide: true,
+      temperatureUnit: 'F',
+    });
     await settle();
     // the file the browser would download
     let file: Blob | undefined;
@@ -3881,6 +3908,7 @@ describe('the settings panel', () => {
       language: 'es',
       haptics: false,
       holdToSlide: true,
+      temperatureUnit: 'F',
     });
     expect(exported['dashboards']).toEqual({
       'fluvy-auto': {
@@ -3918,7 +3946,12 @@ describe('the settings panel', () => {
       fields: 'soft',
       wall: WALL_DEFAULTS,
     });
-    await handle.store.savePersonal({ language: 'auto', haptics: true, holdToSlide: false });
+    await handle.store.savePersonal({
+      language: 'auto',
+      haptics: true,
+      holdToSlide: false,
+      temperatureUnit: 'house',
+    });
     importSettings(
       panel as unknown as FluvyPanel,
       new File([JSON.stringify(exported)], 'fluvy-settings.json'),
@@ -3936,6 +3969,7 @@ describe('the settings panel', () => {
     expect(handle.settings().details).toBe(false);
     expect(handle.settings().language).toBe('es');
     expect(handle.settings().holdToSlide).toBe(true);
+    expect(handle.settings().temperatureUnit).toBe('F');
     expect(handle.settings().charts).toEqual(charts);
     expect(handle.store.house.chartSets).toEqual([sea, garden]);
     expect(handle.settings().cards).toEqual({

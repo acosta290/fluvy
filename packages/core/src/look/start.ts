@@ -11,6 +11,7 @@ import {
   setLightDefaults,
   setRoomDefaults,
   setSliderDefaults,
+  setTemperatureDefault,
   setTintDefaults,
 } from '../card.js';
 import { ensureFonts } from '../fonts.js';
@@ -64,7 +65,7 @@ import { isAppPage, urlPathOf } from '../pages.js';
  * What the panel can show on its page before it is saved: the look and the house's status colours, where it applies
  * (scope, dashboards, the frame, the menus' icons, our Activity page), the lights', the devices', the charts' and the
  * cards' defaults, the order of its rooms, the face of Home Assistant's fields, and a person's preferences (language,
- * motion, haptics, hold to slide).
+ * motion, haptics, hold to slide, the unit of temperatures).
  */
 export type LookPreview = Partial<
   Pick<
@@ -79,6 +80,7 @@ export type LookPreview = Partial<
     | 'motion'
     | 'haptics'
     | 'holdToSlide'
+    | 'temperatureUnit'
     | 'activityCard'
     | 'lightTint'
     | 'lightColors'
@@ -256,6 +258,8 @@ export function startLook(): LookHandle | undefined {
     setHaptics(now.haptics);
     setHoldToSlide(now.holdToSlide);
     setLanguageOverride(now.language === 'auto' ? undefined : now.language);
+    // every temperature in the person's unit: the cards and the pages draw again in it
+    setTemperatureDefault(now.temperatureUnit);
     // Home Assistant's own icons in its menus where the house keeps them, place by place, said on the page and its
     // panel frames (each one's shell empties those sheets)
     engine.keepIcons(ICON_PLACES.filter((place) => !now.icons[place]).join(' '));
