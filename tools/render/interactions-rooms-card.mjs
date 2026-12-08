@@ -7,7 +7,9 @@
  * opens its page on the house's Rooms dashboard, and on the head every room; a tap on a room's lights' round switches
  * them all off in one call, drawn off at once, the page staying where it is, and its thermostat's opens its details; a
  * hold on a room that names none is its tap. A tile opens its room as its row does, its round its own. Out of
- * reach, an area the house no longer has is no button, and an unplugged lamp's round takes no tap.
+ * reach, an area the house no longer has is no button, and an unplugged lamp's round takes no tap. A room's robot
+ * (#322) cleans that room at a tap, each floor's its own, lit while it cleans, its hold opening it. Folded (#323), the
+ * rest of the rooms open in place behind "3 more" and fold again.
  */
 import { calls, frame, moreInfo, reset, settle, startSuite } from './lib/suite.mjs';
 
@@ -130,6 +132,63 @@ check(
   'an unplugged lamp’s round is the dashed ring and takes no tap',
   (await unplugged.getAttribute('aria-disabled')) === 'true' && (await calls(page)).length === 0,
 );
+
+/* ---------- the robot that cleans a room (#322) ---------- */
+const cleaning = frame(page, 'Cleaning').locator('fluvy-rooms-card .fv-row');
+await home(page);
+await reset(page);
+const robot = (row) => cleaning.nth(row).locator('.lt-bulb[aria-label="Vacuum"]');
+await press(page, robot(1));
+await press(page, robot(3));
+check(
+  'a tap on a room’s robot sends it to clean that room, the floor’s own upstairs, the page staying',
+  JSON.stringify(
+    (await calls(page)).map(({ s, d, t }) => [s, d?.cleaning_area_id, t?.entity_id]),
+  ) ===
+    JSON.stringify([
+      ['vacuum.clean_area', ['rs_kitchen'], 'vacuum.rs_downstairs'],
+      ['vacuum.clean_area', ['rs_bedroom'], 'vacuum.rs_upstairs'],
+    ]) && (await here(page)) === '/',
+  JSON.stringify(await calls(page)),
+);
+check(
+  'it is lit while it cleans: downstairs’ is at it, upstairs’ docked',
+  (await robot(0).evaluate((round) => round.classList.contains('is-on'))) &&
+    !(await robot(3).evaluate((round) => round.classList.contains('is-on'))),
+);
+await reset(page);
+await press(page, robot(0), true);
+check(
+  'a hold on it opens the robot',
+  JSON.stringify(await moreInfo(page)) === '["vacuum.rs_downstairs"]' &&
+    (await calls(page)).length === 0,
+  JSON.stringify(await moreInfo(page)),
+);
+
+/* ---------- folded (#323) ---------- */
+const folded = frame(page, 'Folded').locator('fluvy-rooms-card');
+const titles = () =>
+  folded
+    .locator('.rs-rows > .fv-row')
+    .evaluateAll((rows) =>
+      rows.map((row) => row.querySelector('.fv-row__title')?.textContent?.trim()),
+    );
+check(
+  'three rooms, the rest behind “3 more”, the head counting all six',
+  (await titles()).join() === 'Kitchen,Living room,Office,3 more' &&
+    ((await folded.locator('.fv-card__sub').textContent()) ?? '').trim() ===
+      '6 rooms · 20.9° average',
+  (await titles()).join(),
+);
+await press(page, folded.locator('.rs-rows > .fv-row').last());
+check(
+  'a finger on “3 more” opens them in place, “Show less” at their foot, the page staying',
+  (await titles()).join() === 'Kitchen,Living room,Office,Bathroom,Bedroom,Kids room,Show less' &&
+    (await here(page)) === '/',
+  (await titles()).join(),
+);
+await press(page, folded.locator('.rs-rows > .fv-row').last());
+check('“Show less” folds them again', (await titles()).length === 4, (await titles()).join());
 
 await page.close();
 await suite.finish();

@@ -287,6 +287,7 @@ An item is an entity id, or a map with `entity` and any of these fields.
 | `tone` | The item’s colour from the palette’s tones. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` | The item’s colour, in place of the one the card gives it. |
 | `show_state` | Empty: the card’s. `true` (On) · `false` (Off). |
+| `confirm` | Asks before the control acts. `true` or `false`. |
 | `gauge` | Draws the round’s reading on it as a gauge: an arc round its edge, an arc from zero, a sector or a flood. `arc` · `zero` (From zero) · `sector` · `fill`. |
 | `min` | The bottom of the row’s bar: a figure, an entity or a template. |
 | `max` | The top of the row’s bar: a figure, an entity or a template. |

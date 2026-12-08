@@ -632,13 +632,17 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'Makes the room’s tiles their own sliders, a drag along each setting its level; a tile may say otherwise.',
   'room.show_quick_states':
     'Shows every quick action’s state in its round, unless the action says otherwise.',
+  'room.vacuum':
+    'The robot vacuum the `vacuum` quick action sends to clean the room; left out, the house’s robot that cleans by area.',
   'room.temperature_entity':
     'The room’s temperature sensor, or a thermostat; left out, the area’s.',
   'rooms.default_actions':
-    'The quick actions of every room that names none of its own, each where the room has it: its lights, its thermostat, its blinds, its fans, its players.',
+    'The quick actions of every room that names none of its own, each where the room has it: its lights, its thermostat, its blinds, its fans, its players, its robot vacuum cleaning it.',
   'rooms.max_rooms': 'Draws this many rooms at most, the first in their order.',
   'rooms.max_rows':
     'How many rooms show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Within `max_rooms`; the head still counts and averages every room. Left out, every room.',
+  'rooms.vacuum':
+    'The robot vacuum a room’s `vacuum` quick action sends to clean the room; left out, the house’s robot that cleans by area.',
   'rooms.show_average': 'Says the rooms’ average temperature on the head’s line.',
   'rooms.show_count': 'Says how many of each room’s devices are on, after its readings.',
   'rooms.show_head':
@@ -999,7 +1003,7 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   '[].floor': 'Counts only the entities of these floors.',
   '[].for': 'Counts an entity only once it has matched for this long.',
   '[].group':
-    'What the quick action acts on: the room’s lights, covers, fans or media, or one entity.',
+    'What the quick action acts on: the room’s lights, thermostat, covers, fans, media or robot vacuum, or one entity.',
   '[].hidden': 'Counts hidden entities too.',
   '[].high': 'Above this value the row turns to a warning: a figure, an entity or a template.',
   '[].highlight': 'Fills the tile with its tone: the one figure that matters most.',
@@ -1185,7 +1189,9 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'The room’s humidity sensor, or a thermostat or a humidifier; left out, the area’s.',
   'rooms.rooms[].path': 'Where a tap on the room goes, before its page on the automatic dashboard.',
   'rooms.rooms[].quick_actions':
-    'The rounds at the room’s end: its lights, blinds, fans, players or thermostat by their words, or any entity; left out, the card’s default actions.',
+    'The rounds at the room’s end: its lights, thermostat, blinds, fans, players or robot vacuum by their words, or any entity; `defaults` puts the card’s default actions in its place. Left out, the card’s default actions.',
+  'rooms.rooms[].vacuum':
+    'The robot vacuum the room’s `vacuum` quick action sends to clean it; left out, the card’s.',
   'rooms.rooms[].temperature_entity':
     'The room’s temperature sensor, or a thermostat; left out, the area’s.',
   'rounds.items[].attribute': 'An attribute its gauge reads in place of the state.',

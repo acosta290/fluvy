@@ -18,6 +18,7 @@ import {
   shownFields,
   shownNames,
 } from '../shared/fixtures/editor.js';
+import { visibleFields } from '../shared/form.js';
 import { ROW } from '../shared/heights.js';
 import {
   FluvyRoomCard,
@@ -1567,6 +1568,164 @@ describe('a room’s quick actions (#113)', () => {
     await card.updateComplete;
     expect(sent.map(({ service }) => service)).toEqual(['turn_on']);
     expect(states(card)).toEqual(['21.5 °C', 'On', '12,345 lx']);
+  });
+});
+
+describe('a room’s thermostat and its robot among its quick actions (#322)', () => {
+  beforeAll(() => loadQuickActions());
+  afterEach(() => document.body.replaceChildren());
+
+  /** A robot that cleans by area (and starts, pauses, docks), one that does not, a thermostat in the lounge. */
+  const CLEANS = 16384 | 8192 | 4 | 16;
+  const ROBOTS: readonly Seed[] = [
+    ['vacuum.upstairs', 'docked', { friendly_name: 'Upstairs robot', supported_features: CLEANS }],
+    [
+      'vacuum.downstairs',
+      'docked',
+      { friendly_name: 'Downstairs robot', supported_features: CLEANS },
+    ],
+    ['vacuum.old', 'docked', { friendly_name: 'Old robot', supported_features: 8192 | 4 }],
+    ['climate.lounge', 'heat', { friendly_name: 'Lounge heating', current_temperature: 20 }],
+  ];
+  const sent: unknown[][] = [];
+  const lounge = (robots: readonly Seed[] = ROBOTS): HomeAssistant => {
+    const hass = house([...SEEDS, ...robots]);
+    return {
+      ...hass,
+      entities: {
+        ...hass.entities,
+        'climate.lounge': { entity_id: 'climate.lounge', area_id: 'lounge' },
+      },
+      areas: { ...hass.areas, lounge: area('lounge', 'Lounge') },
+      callService: (...call: unknown[]) => (sent.push(call), Promise.resolve()),
+    } as unknown as HomeAssistant;
+  };
+  type Round = HTMLElement & { fvHold?: () => void };
+  const rounds = (card: RoomElement): Round[] => [
+    ...root(card).querySelectorAll<Round>('.rm-quick .lt-bulb'),
+  ];
+
+  it('sends the house’s robot that cleans by area to clean the room at a tap, lit while it cleans', async () => {
+    sent.length = 0;
+    const hass = lounge();
+    const card = await room(
+      { area: 'lounge', variant: 'tile', quick_actions: ['climate', 'vacuum'] },
+      hass,
+    );
+    // its thermostat is its first, as an entity's round; its robot the first of the house's that cleans by area
+    const [heating, robot] = rounds(card);
+    expect(heating?.getAttribute('aria-label')).toBe('Lounge heating');
+    expect(robot?.getAttribute('aria-label')).toBe('Vacuum');
+    expect(robot?.classList.contains('is-on')).toBe(false);
+    robot!.click();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(sent).toEqual([
+      [
+        'vacuum',
+        'clean_area',
+        { cleaning_area_id: ['lounge'] },
+        { entity_id: 'vacuum.downstairs' },
+      ],
+    ]);
+    // lit while it cleans, wherever it cleans: the robot is no device of the room's, and the card is drawn again as
+    // it starts all the same
+    const robotState = hass.states['vacuum.downstairs']!;
+    card.hass = {
+      ...hass,
+      states: { ...hass.states, 'vacuum.downstairs': { ...robotState, state: 'cleaning' } },
+    };
+    await card.updateComplete;
+    expect(rounds(card)[1]?.classList.contains('is-on')).toBe(true);
+    // its hold opens the robot
+    const opened: string[] = [];
+    const open = (event: Event): void =>
+      void opened.push((event as CustomEvent<{ entityId: string }>).detail.entityId);
+    document.addEventListener('hass-more-info', open);
+    rounds(card)[1]!.fvHold?.();
+    document.removeEventListener('hass-more-info', open);
+    expect(opened).toEqual(['vacuum.downstairs']);
+  });
+
+  it('sends the robot the card names, asks first where the round says so, and has none in a house of none', async () => {
+    sent.length = 0;
+    const asked: unknown[] = [];
+    const ask = (event: Event): void => void asked.push((event as CustomEvent).detail);
+    document.addEventListener('hass-action', ask);
+    try {
+      const card = await room(
+        {
+          area: 'lounge',
+          variant: 'tile',
+          vacuum: 'vacuum.upstairs',
+          quick_actions: [{ group: 'vacuum', confirm: true }],
+        },
+        lounge(),
+      );
+      rounds(card)[0]!.click();
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(sent).toEqual([]);
+      expect(asked).toEqual([
+        {
+          config: {
+            entity: 'vacuum.upstairs',
+            tap_action: {
+              action: 'perform-action',
+              perform_action: 'vacuum.clean_area',
+              target: { entity_id: 'vacuum.upstairs' },
+              data: { cleaning_area_id: ['lounge'] },
+              confirmation: true,
+            },
+          },
+          action: 'tap',
+        },
+      ]);
+    } finally {
+      document.removeEventListener('hass-action', ask);
+    }
+    // a robot that cannot clean by area is never the house's: no round, none of its place
+    const none = await room(
+      { area: 'lounge', variant: 'tile', quick_actions: ['vacuum', 'climate'] },
+      lounge(ROBOTS.filter(([id]) => id === 'vacuum.old' || id === 'climate.lounge')),
+    );
+    expect(rounds(none).map((round) => round.getAttribute('aria-label'))).toEqual([
+      'Lounge heating',
+    ]);
+  });
+
+  it('cleans the room from its square’s line too (#343)', async () => {
+    sent.length = 0;
+    const card = await room(
+      { area: 'lounge', variant: 'square', quick_actions: ['climate', 'vacuum'] },
+      lounge(),
+    );
+    const robot = root(card).querySelector<HTMLElement>('.lt-bulb[aria-label="Vacuum"]');
+    expect(robot).not.toBeNull();
+    robot!.click();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(sent).toEqual([
+      [
+        'vacuum',
+        'clean_area',
+        { cleaning_area_id: ['lounge'] },
+        { entity_id: 'vacuum.downstairs' },
+      ],
+    ]);
+  });
+
+  it('its editor: the robot’s field while a round is its robot’s, the house’s by default; every round may ask first', () => {
+    const shown = (data: Record<string, unknown>): string[] =>
+      shownNames(visibleFields(roomEditor.getConfigForm().schema, { area: 'lounge', ...data }));
+    expect(shown({})).not.toContain('vacuum');
+    expect(shown({ quick_actions: ['lights', 'vacuum'] })).toContain('vacuum');
+    expect(shown({ quick_actions: [{ group: 'vacuum' }], variant: 'readouts' })).not.toContain(
+      'vacuum',
+    );
+    expect(roomEditor.defaults({ type: '', area: 'lounge' }, lounge())['vacuum']).toBe(
+      'vacuum.downstairs',
+    );
+    const [, quick] = roomEditor.lists;
+    expect(quick?.keys).toContain('confirm');
+    expect(quick?.schemaOf?.({ group: 'vacuum' }).map((field) => field.name)).toContain('confirm');
   });
 });
 

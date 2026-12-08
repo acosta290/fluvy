@@ -17,6 +17,7 @@ import {
   type EntityName,
   type EntityView,
   type HomeAssistant,
+  type MessageKey,
 } from '@fluvy/core';
 import type { Tone } from '@fluvy/ui';
 import { css, html, nothing, type TemplateResult } from 'lit';
@@ -39,27 +40,28 @@ import type { Band, ThresholdItem } from './thresholds.js';
  * (`quick-actions`), fetched with the families as the bundle starts.
  */
 
-/** A room's own sets a round may stand for, each by the domain its devices are of. */
-const GROUPS = {
-  lights: 'light',
-  covers: 'cover',
-  fans: 'fan',
-  media: 'media_player',
-} as const;
-export type RoundGroup = keyof typeof GROUPS;
-export const ROUND_GROUPS = Object.keys(GROUPS) as readonly RoundGroup[];
-
-/** A set's word (its round's name) and glyph (where it holds more than one). */
-const LOOKS = {
-  lights: ['room.lights', 'bulb'],
-  covers: ['room.covers', 'blinds'],
-  fans: ['room.fans', 'fan'],
-  media: ['room.media', 'speaker'],
-} as const;
+/**
+ * A room's own sets (#113, #322), one vocabulary for its rounds, the Rooms card's actions and the Room card's rows: each
+ * its word (a round's name, a row's title), its glyph (where it holds more than one) and the domain its devices are of —
+ * its thermostat the first of its own, its robot the one that cleans it.
+ */
+export const SETS = {
+  lights: ['room.lights', 'bulb', 'light'],
+  climate: ['room.climate', 'thermo', 'climate'],
+  covers: ['room.covers', 'blinds', 'cover'],
+  fans: ['room.fans', 'fan', 'fan'],
+  media: ['room.media', 'speaker', 'media_player'],
+  vacuum: ['cards.vacuum', 'vacuum', 'vacuum'],
+} as const satisfies Readonly<Record<string, readonly [MessageKey, string, string]>>;
+export type RoundGroup = keyof typeof SETS;
+export const ROUND_GROUPS = Object.keys(SETS) as readonly RoundGroup[];
 
 /** One round: one of a room's sets (`group`), or one entity; its own name, icon, colour, actions and say. */
 export interface RoundSpec {
-  /** `lights`, `covers` (blinds, curtains, awnings: never a door or a gate), `fans`, `media`; `entity`: its own. */
+  /**
+   * `lights`, `climate` (its thermostat), `covers` (blinds, curtains, awnings: never a door or a gate), `fans`, `media`,
+   * `vacuum` (its robot cleaning it, #322); `entity`: its own.
+   */
   group?: RoundGroup | 'entity';
   /** The entity a round of its own acts on. */
   entity?: string;
@@ -74,6 +76,8 @@ export interface RoundSpec {
   hold_action?: ActionConfig;
   /** Default: none; where set, a tap waits a moment to tell it from one (#179). */
   double_tap_action?: ActionConfig;
+  /** Whether its tap asks first, as a key's (#322); its tap's own `confirmation` says how. Default: as its tap says. */
+  confirm?: boolean;
   /** Its state beside or under its glyph (#205); default: its card's. */
   show_state?: boolean;
   /**
@@ -127,6 +131,14 @@ export interface RoundsHost {
   readonly devices?: readonly string[] | undefined;
   readonly lights?: readonly string[] | undefined;
   /**
+   * The room's area, which its robot is sent to clean (#322), and the robot its card or the room names: else the
+   * house's that cleans by area (`robotOf`).
+   */
+  readonly area?: string | undefined;
+  readonly vacuum?: string | undefined;
+  /** An entity a round reads besides those its card watches (a room's robot): a change of it draws the card again. */
+  follow?(entityId: string): void;
+  /**
    * The domains a round's tap turns on and off where it names no tap, the rest opening their details: what is safe to
    * flip by default (`ROUND_TOGGLE`, a lock asking before it unlocks).
    */
@@ -166,39 +178,66 @@ export interface RoundsBlock {
   readonly template: TemplateResult | typeof nothing;
 }
 
-/** What a room's sets are drawn from: its house, its devices and its lights as the card counts them. */
-export type RoundsRoom = Pick<RoundsHost, 'hass' | 'devices' | 'lights'>;
+/** What a room's sets are drawn from: its house, its devices and its lights as the card counts them, its area. */
+export type RoundsRoom = Pick<RoundsHost, 'hass' | 'devices' | 'lights' | 'area' | 'vacuum'>;
 
-/**
- * A set's entities in a room: its lights (a lamp on a plug among them where the card lists one), else its devices of
- * the set's domain (its blinds, never its doors and gates); none where the rounds stand for no room.
- */
-export function membersOf(
-  { hass, devices = [], lights = [] }: RoundsRoom,
-  group: RoundGroup,
-): readonly string[] {
-  return group === 'lights'
-    ? lights
-    : devices.filter(
-        (id) =>
-          id.startsWith(`${GROUPS[group]}.`) &&
-          (group !== 'covers' || !GATEWAYS.has(resolveEntity(hass, id).deviceClass)),
-      );
+/** Home Assistant's `VacuumEntityFeature.CLEAN_AREA` (2026.3): a robot sent to the house's areas by their ids. */
+const CLEAN_AREA = 16384;
+
+/** Each house's robot that cleans by area, by its states. */
+const robots = new WeakMap<object, string | undefined>();
+
+/** The house's robot that cleans by area: the first by its id where several do, none in a house of none. */
+export function robotOf(hass: HomeAssistant | undefined): string | undefined {
+  if (!hass?.states) return undefined;
+  if (!robots.has(hass.states))
+    robots.set(
+      hass.states,
+      Object.keys(hass.states)
+        .filter((id) => id.startsWith('vacuum.') && resolveEntity(hass, id).supports(CLEAN_AREA))
+        .sort()[0],
+    );
+  return robots.get(hass.states);
 }
 
-/** The entries of a list that can be drawn: an entity's own, a set the room holds; never a word it does not know. */
+/**
+ * A set's entities in a room: its lights (a lamp on a plug among them where the card lists one); its robot, which its
+ * card or the room names, else the house's that cleans by area (#322); else its devices of the set's domain (its blinds,
+ * never its doors and gates). None where the rounds stand for no room.
+ */
+export function membersOf(
+  { hass, devices = [], lights = [], area, vacuum }: RoundsRoom,
+  group: RoundGroup,
+): readonly string[] {
+  if (group === 'lights') return lights;
+  if (group === 'vacuum') {
+    const robot = area ? (vacuum ?? robotOf(hass)) : undefined;
+    return robot ? [robot] : [];
+  }
+  return devices.filter(
+    (id) =>
+      id.startsWith(`${SETS[group][2]}.`) &&
+      (group !== 'covers' || !GATEWAYS.has(resolveEntity(hass, id).deviceClass)),
+  );
+}
+
+/**
+ * A list's entry as a round its room can draw: an entity's own, a set the room holds — its thermostat (`climate`) the
+ * first of its own, as that entity's round, with its name and its taps; none for a set it lacks or a word it does not
+ * know.
+ */
+export function roundIn(room: RoundsRoom, raw: unknown): RoundSpec | null {
+  const item = roundEntry(raw);
+  if (!item?.group) return null;
+  if (item.group === 'entity') return item.entity ? item : null;
+  const [first] = Object.hasOwn(SETS, item.group) ? membersOf(room, item.group) : [];
+  if (!first) return null;
+  return item.group === 'climate' ? { ...item, group: 'entity', entity: first } : item;
+}
+
+/** The entries of a list that can be drawn (`roundIn`), in their order. */
 export const roundsOf = (room: RoundsRoom, entries: readonly unknown[]): RoundSpec[] =>
-  entries
-    .map(roundEntry)
-    .filter(
-      (item): item is RoundSpec =>
-        item !== null &&
-        (item.group === 'entity'
-          ? Boolean(item.entity)
-          : item.group !== undefined &&
-            Object.hasOwn(GROUPS, item.group) &&
-            membersOf(room, item.group).length > 0),
-    );
+  entries.flatMap((entry) => roundIn(room, entry) ?? []);
 
 /**
  * Where an entity stands, 0–100, where it says: a light's brightness (where it dims), a blind's position, a fan's
@@ -483,6 +522,14 @@ const FLIPS: ReadonlySet<string> = new Set([
 const MORE_INFO: ActionConfig = { action: 'more-info' };
 const TOGGLE: ActionConfig = { action: 'toggle' };
 
+/** The clean round's tap (#322): Home Assistant's `vacuum.clean_area`, the room's area for `robot` to clean. */
+const cleans = (robot: string, area: string): ActionConfig => ({
+  action: 'perform-action',
+  perform_action: 'vacuum.clean_area',
+  target: { entity_id: robot },
+  data: { cleaning_area_id: [area] },
+});
+
 /**
  * What a round's tap does, its entity of `domain`: its own, else on and off where its card's rule flips its kind (every
  * set does), else its details.
@@ -547,9 +594,10 @@ function gaugeOf(host: RoundsHost, item: RoundSpec, view: EntityView) {
  * all of it (an off one at 0: the room's light as a share of all it could give, its blinds' mean position), its colour
  * (a set of lights in what is lit, as the room's lights' row; else its own, else its kind's), its tap (on and off where
  * its card's rule flips its kind — every set, and what `toggles` names — else its details; none where none of it can,
- * and then it is drawn as one that cannot), its hold (its details) and, where it says it (its own `show_state`, else
- * its card's), its state; and its gauge where it names one (#257), whose band's tone, colour and icon are the round's
- * and whose reading a reader always hears.
+ * and then it is drawn as one that cannot), asking first where it says so (`confirm`), its hold (its details) and,
+ * where it says it (its own `show_state`, else its card's), its state; and its gauge where it names one (#257), whose
+ * band's tone, colour and icon are the round's and whose reading a reader always hears. A room's robot (#322) cleans
+ * the room at a tap, lit while it cleans.
  */
 export function roundOf(host: RoundsHost, item: RoundSpec): Round {
   const { hass, look } = host;
@@ -557,10 +605,14 @@ export function roundOf(host: RoundsHost, item: RoundSpec): Round {
   const ids = group ? membersOf(host, group) : [item.entity ?? ''];
   const views = ids.map((id) => resolveEntity(hass, id));
   const first = views[0] ?? resolveEntity(hass, undefined);
+  // a room's robot is the house's, never among the room's own: its card is drawn again as it starts and stops
+  const robot = group === 'vacuum' ? ids[0] : undefined;
+  if (robot) host.follow?.(robot);
   // the room's lights (a lamp on a plug among them), or a light of its own
   const light = group ? group === 'lights' : first.domain === 'light';
   const lit = (view: EntityView): boolean =>
-    isUsable(view) && isActiveState(view.domain, host.state(view));
+    isUsable(view) &&
+    (robot ? host.state(view) === 'cleaning' : isActiveState(view.domain, host.state(view)));
   // a set of lights counts each lamp once (a group in the room is its members)
   const lamps = light ? lampsOf(ids, hass).map((id) => resolveEntity(hass, id)) : views;
   const on = views.some(lit);
@@ -589,14 +641,22 @@ export function roundOf(host: RoundsHost, item: RoundSpec): Round {
         : action;
     return actionRuns(run, own, hass) ? () => host.run(run, own) : undefined;
   };
-  const tap = roundTap(host, item, first.domain);
+  // its own tap, else its robot cleaning the room, else what its card's rule says; asked first where it says so
+  const named =
+    robot && host.area && !item.tap_action
+      ? cleans(robot, host.area)
+      : roundTap(host, item, first.domain);
+  const tap =
+    item.confirm === undefined
+      ? named
+      : { ...named, confirmation: item.confirm && (named.confirmation ?? true) };
   // its own on and off where its tap toggles it, asked first or not
   const flip =
     tap.action === 'toggle' && !tap.entity && FLIPS.has(first.domain)
       ? flipOf(first.domain, views, on)
       : undefined;
   const name = group
-    ? (textName(item.name) ?? localize(hass, LOOKS[group][0]))
+    ? (textName(item.name) ?? localize(hass, SETS[group][0]))
     : (host.name?.(first, item.name) ?? entityName(hass, first, item.name));
   const ring = on ? Math.max(1, Math.round(level)) : 0;
   // its state where it says it: the level its ring draws where a person reads one (a set of several lights, blinds or
@@ -623,7 +683,7 @@ export function roundOf(host: RoundsHost, item: RoundSpec): Round {
     says || gauge ? (gauge?.said ?? saidOf(host, views, levelled ? ring : undefined)) : undefined;
   return {
     name,
-    glyph: band?.icon ?? item.icon ?? (group && !single ? LOOKS[group][1] : iconOf(first)),
+    glyph: band?.icon ?? item.icon ?? (group && !single ? SETS[group][1] : iconOf(first)),
     usable: views.some(isUsable),
     on: on || toned,
     level: ring,

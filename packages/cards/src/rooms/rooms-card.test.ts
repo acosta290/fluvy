@@ -507,6 +507,118 @@ describe('the Rooms card (#225)', () => {
     expect(entryOf(itemOf('kitchen', list!)!, list!)).toBe('kitchen');
   });
 
+  it('sends each room’s robot to clean it, lit while it cleans; a room’s own list keeps the card’s where it says `defaults` (#322)', async () => {
+    const { hass, calls } = house();
+    const robots = {
+      ...hass,
+      states: {
+        ...hass.states,
+        'vacuum.downstairs': state('vacuum.downstairs', 'cleaning', {
+          friendly_name: 'Downstairs robot',
+          supported_features: 16384 | 8192,
+        }),
+        'vacuum.upstairs': state('vacuum.upstairs', 'docked', {
+          friendly_name: 'Upstairs robot',
+          supported_features: 16384 | 8192,
+        }),
+      },
+    } as HomeAssistant;
+    const card = await drawn(
+      {
+        default_actions: ['lights', 'vacuum'],
+        rooms: [
+          'living',
+          { area: 'bedroom', vacuum: 'vacuum.upstairs' },
+          { area: 'kitchen', quick_actions: ['defaults', 'media_player.tv'] },
+          { area: 'living', name: 'Lounge', quick_actions: ['media_player.tv'] },
+        ],
+      },
+      robots,
+    );
+    // the card's in every room that names none, its robot the house's first that cleans by area; a room's own list
+    // with `defaults` first keeps the card's in their columns, its own after them; without it, its own alone, from the
+    // first column on
+    const places = (row: Element): string[] =>
+      [...row.querySelectorAll('.lt-bulbs > *')].map(
+        (place) => place.getAttribute('aria-label') ?? '·',
+      );
+    expect(rows(card).map(places)).toEqual([
+      ['Lights', 'Vacuum', '·'],
+      ['·', 'Vacuum', '·'],
+      ['Lights', 'Vacuum', 'TV'],
+      ['TV', '·', '·'],
+    ]);
+    // lit while it cleans, wherever it cleans: the house's is cleaning, the bedroom's upstairs robot docked
+    const robot = (row: number): Pressed =>
+      rows(card)[row]!.querySelector<Pressed>('.lt-bulb[aria-label="Vacuum"]')!;
+    expect(robot(0).classList.contains('is-on')).toBe(true);
+    expect(robot(1).classList.contains('is-on')).toBe(false);
+    robot(1).click();
+    robot(2).click();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(calls).toEqual([
+      ['vacuum', 'clean_area', { cleaning_area_id: ['bedroom'] }, { entity_id: 'vacuum.upstairs' }],
+      [
+        'vacuum',
+        'clean_area',
+        { cleaning_area_id: ['kitchen'] },
+        { entity_id: 'vacuum.downstairs' },
+      ],
+    ]);
+  });
+
+  it('its editor: a room’s form lists the card’s first, so one added comes after them; the robot where a round is its own (#322)', () => {
+    const [list] = roomsEditor.lists;
+    // a room that names none of its own: the card's, which go back as nothing written
+    const kitchen = itemOf('kitchen', list!)!;
+    expect(kitchen['quick_actions']).toEqual([{ group: 'defaults' }]);
+    expect(entryOf(kitchen, list!)).toBe('kitchen');
+    // one added after them keeps them, as the card reads it
+    expect(
+      entryOf(
+        { ...kitchen, quick_actions: [{ group: 'defaults' }, { entity: 'media_player.tv' }] },
+        list!,
+      ),
+    ).toEqual({ area: 'kitchen', quick_actions: ['defaults', 'media_player.tv'] });
+    // the card's taken away, its own alone; none at all an empty list
+    expect(entryOf({ ...kitchen, quick_actions: [{ group: 'lights' }] }, list!)).toEqual({
+      area: 'kitchen',
+      quick_actions: ['lights'],
+    });
+    expect(entryOf({ ...kitchen, quick_actions: [] }, list!)).toEqual({
+      area: 'kitchen',
+      quick_actions: [],
+    });
+    // the robot's field in a room's form where its rounds hold its robot's, its own or the card's
+    const fields = (item: Record<string, unknown>, card: Record<string, unknown>): string[] =>
+      shownNames(list!.schemaOf!(item, card) as never);
+    expect(fields(kitchen, {})).not.toContain('vacuum');
+    expect(fields(kitchen, { default_actions: ['vacuum'] })).toContain('vacuum');
+    expect(fields({ area: 'kitchen', quick_actions: [{ group: 'vacuum' }] }, {})).toContain(
+      'vacuum',
+    );
+    expect(
+      fields(
+        { area: 'kitchen', quick_actions: [{ group: 'lights' }] },
+        { default_actions: ['vacuum'] },
+      ),
+    ).not.toContain('vacuum');
+    // the card's while one is chosen, the house's by default; the robot among the card's actions
+    const shown = (data: Record<string, unknown>): string[] =>
+      shownNames(visibleFields(roomsEditor.getConfigForm().schema, data));
+    expect(shown({})).not.toContain('vacuum');
+    expect(shown({ default_actions: ['vacuum'] })).toContain('vacuum');
+    expect(shown({ rooms: [{ area: 'living', quick_actions: ['vacuum'] }] })).toContain('vacuum');
+    const robots = {
+      ...house().hass,
+      states: {
+        ...house().hass.states,
+        'vacuum.robot': state('vacuum.robot', 'docked', { supported_features: 16384 }),
+      },
+    } as HomeAssistant;
+    expect(roomsEditor.defaults({ type: '' }, robots)['vacuum']).toBe('vacuum.robot');
+  });
+
   it('its editor gives each quick action its tone, its state and its own tap, hold and double tap (#239)', () => {
     const [list] = roomsEditor.lists;
     const rounds = list!.schema.find((field) => field.name === 'quick_actions');
@@ -523,6 +635,7 @@ describe('the Rooms card (#225)', () => {
       'tone',
       'color',
       'show_state',
+      'confirm',
       'gauge',
       'min',
       'max',

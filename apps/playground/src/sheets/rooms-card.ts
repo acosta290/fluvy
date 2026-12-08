@@ -97,6 +97,13 @@ const blinds = (id: string, name: string, position: number): StateSeed => [
   },
 ];
 
+/** A robot vacuum that cleans the house's areas (`vacuum.clean_area`), and starts, pauses and docks. */
+const robot = (id: string, name: string, state: 'cleaning' | 'docked'): StateSeed => [
+  `vacuum.${id}`,
+  state,
+  { friendly_name: name, battery_level: 82, supported_features: 16384 | 8192 | 16 | 4 },
+];
+
 /** Every room's things, each in its area. */
 const THINGS: readonly (readonly [Area | undefined, StateSeed])[] = [
   ['rs_living', lamp('rs_living_floor', 'Floor lamp', 153)],
@@ -138,6 +145,9 @@ const THINGS: readonly (readonly [Area | undefined, StateSeed])[] = [
   // out of reach: a humidity sensor whose battery ran out, a lamp unplugged (in no room: a room names them itself)
   [undefined, reading('rs_landing_humidity', 'unavailable', 'humidity')],
   [undefined, lamp('rs_landing_lamp', 'Landing lamp', 0, 'unavailable')],
+  // a robot a floor, each cleaning by area (#322): downstairs' at it after dinner, upstairs' docked
+  [undefined, robot('rs_downstairs', 'Downstairs robot', 'cleaning')],
+  [undefined, robot('rs_upstairs', 'Upstairs robot', 'docked')],
 ];
 const STATES: StateSeed[] = THINGS.map(([, seed]) => seed);
 
@@ -321,6 +331,44 @@ export const sheet: SheetSpec = {
       cards: [
         { ...HOUSE, variant: 'tiles', max_rows: 2 },
         { ...HOUSE, variant: 'compact', max_rows: 3 },
+      ],
+    },
+    // the issue's robot (#322): each room's cleans it at a tap, lit while it cleans — one a floor, the upstairs rooms
+    // naming theirs; the bedroom's own list keeps the card's (`defaults`) in their columns, its blinds after them
+    {
+      title: 'Cleaning',
+      width: 480,
+      hass: house,
+      cards: [
+        {
+          type: ROOMS,
+          default_actions: ['lights', 'vacuum'],
+          vacuum: 'vacuum.rs_downstairs',
+          rooms: [
+            'rs_living',
+            'rs_kitchen',
+            'rs_office',
+            {
+              area: 'rs_bedroom',
+              vacuum: 'vacuum.rs_upstairs',
+              quick_actions: ['defaults', 'covers'],
+            },
+            { area: 'rs_kids', vacuum: 'vacuum.rs_upstairs' },
+            { area: 'rs_bathroom', vacuum: 'vacuum.rs_upstairs' },
+          ],
+        },
+      ],
+    },
+    {
+      title: 'Cleaning · tiles',
+      hass: house,
+      cards: [
+        {
+          type: ROOMS,
+          variant: 'tiles',
+          default_actions: ['lights', 'vacuum'],
+          rooms: ['rs_living', 'rs_kitchen'],
+        },
       ],
     },
     // half a section: the fold's row its chevron and "+3" where its words would not hold, as tall as it declares

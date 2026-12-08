@@ -35,8 +35,9 @@ import type { Folded } from '../shared/lists.js';
 import { roundsRows, roundsRowsKeepIcon, type RoundsRowSpec } from '../shared/rounds-row.js';
 import {
   answered,
+  roundEntry,
+  roundIn,
   roundsIn,
-  roundsOf,
   type RoundGroup,
   type RoundSpec,
   type RoundsHost,
@@ -50,16 +51,6 @@ addGlyphs(ROOM_GLYPHS);
 export type RoomsVariant = 'rows' | 'compact' | 'tiles';
 export const ROOMS_VARIANTS: readonly RoomsVariant[] = ['rows', 'compact', 'tiles'];
 
-/** What a room's rounds stand for where it names none of its own: one of its sets, or its thermostat. */
-export type RoomsAction = RoundGroup | 'climate';
-export const ROOMS_ACTIONS: readonly RoomsAction[] = [
-  'lights',
-  'climate',
-  'covers',
-  'fans',
-  'media',
-];
-
 /** One room: its area, and its own name, icon, colour, readings, rounds, page and actions. */
 export interface RoomEntry {
   area: string;
@@ -71,8 +62,13 @@ export interface RoomEntry {
   temperature_entity?: string;
   /** Its humidity, a sensor, a thermostat or a humidifier; default: the area's. */
   humidity_entity?: string;
-  /** Its rounds, in order: its `lights`, `covers`, `fans`, `media`, its `climate`, or an entity (default: the card's). */
+  /**
+   * Its rounds, in order: its `lights`, `climate`, `covers`, `fans`, `media` or `vacuum`, or an entity; `defaults`, the
+   * card's in their place (#322). Default: the card's.
+   */
   quick_actions?: readonly (string | RoundSpec)[];
+  /** The robot its `vacuum` round sends to clean it (#322); default: the card's. */
+  vacuum?: string;
   /** Where it opens, before its page on the automatic dashboard. */
   path?: string;
   tap_action?: ActionConfig;
@@ -85,7 +81,9 @@ export interface RoomsCardConfig extends FluvyCardConfig, LightColours, Folded {
   /** The rooms, in order: areas' ids, or entries of their own; none, every area with something to show. */
   rooms?: readonly (string | RoomEntry)[];
   /** The rounds of every room that names none of its own (default: none). */
-  default_actions?: readonly RoomsAction[];
+  default_actions?: readonly RoundGroup[];
+  /** The robot a room's `vacuum` round sends to clean it (#322); default: the house's that cleans by area. */
+  vacuum?: string;
   variant?: RoomsVariant;
   /** The head: its title, its icon and its line, "5 rooms · 21.2° average" (default). */
   show_head?: boolean;
@@ -295,21 +293,20 @@ export class FluvyRoomsCard extends Card<RoomsCardConfig> {
     const contents = area ? areaContents(hass, own.area) : undefined;
     const devices = contents?.devices ?? [];
     const lights = devices.filter((id) => id.startsWith('light.'));
-    // its rounds, each in its place: its own, else the card's; its `climate` its first thermostat, by its word or with
-    // its own say; a kind it lacks (no thermostat, no blinds) an empty place
-    const asked: unknown[] =
+    // its rounds, each in its place: its own, else the card's, which `defaults` among its own stands for (#322) —
+    // written first, the card's keep their columns; its thermostat its first, its robot the room's or the card's; a
+    // kind it lacks (no thermostat, no blinds) an empty place
+    const card: readonly unknown[] = this.config?.default_actions ?? [];
+    const asked =
       own.quick_actions === undefined
-        ? [...(this.config?.default_actions ?? [])]
-        : [own.quick_actions].flat();
-    const thermostat = devices.find((id) => id.startsWith('climate.'));
-    const rounds = asked.map((entry) => {
-      const said = typeof entry === 'object' && entry !== null ? (entry as RoundSpec) : undefined;
-      const climate = entry === 'climate' || (said?.group as string | undefined) === 'climate';
-      const meant = !climate
-        ? entry
-        : thermostat && (said ? { ...said, group: 'entity', entity: thermostat } : thermostat);
-      return roundsOf({ hass, devices, lights }, [meant])[0] ?? null;
-    });
+        ? card
+        : [own.quick_actions]
+            .flat()
+            .flatMap((entry) =>
+              (roundEntry(entry)?.group as string) === 'defaults' ? card : [entry],
+            );
+    const room = { hass, devices, lights, ...this.robot(own) };
+    const rounds = asked.map((entry) => roundIn(room, entry));
     return {
       own,
       area,
@@ -362,11 +359,16 @@ export class FluvyRoomsCard extends Card<RoomsCardConfig> {
     return this.hass?.user?.is_admin ? `/config/areas/area/${room.own.area}` : undefined;
   }
 
+  /** A room's area and the robot it is cleaned by (#322): its own, else the card's, else the house's (`robotOf`). */
+  private robot(own: RoomEntry): Pick<RoundsHost, 'area' | 'vacuum'> {
+    return { area: own.area, vacuum: own.vacuum ?? this.config?.vacuum };
+  }
+
   /**
-   * What a room's rounds reach of the card: the room's devices and lights, where it opens, and the card's look with
-   * the room's own tone and colour over it (its lights' round wears them where the house shows no bulb's colour). A
-   * round's tap flips what is safe to flip where it names none, a lock asking before it unlocks (`ROUND_TOGGLE`); the
-   * rest open their details.
+   * What a room's rounds reach of the card: the room's devices, lights, area and robot, where it opens, and the card's
+   * look with the room's own tone and colour over it (its lights' round wears them where the house shows no bulb's
+   * colour). A round's tap flips what is safe to flip where it names none, a lock asking before it unlocks
+   * (`ROUND_TOGGLE`); the rest open their details.
    */
   private host(room?: Room): RoundsHost {
     const config = this.config;
@@ -379,6 +381,8 @@ export class FluvyRoomsCard extends Card<RoomsCardConfig> {
       },
       devices: room?.contents?.devices,
       lights: room?.lights,
+      ...(room && this.robot(room.own)),
+      follow: (id) => this.follows(id),
       state: (view) => this.stateOf(view),
       expect: (id, state) => this.expect(id, state),
       call: (domain, service, data) => this.call(domain, service, data, ''),

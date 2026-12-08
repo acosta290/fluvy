@@ -66,7 +66,7 @@ import { lists as tilesLists } from '../tiles/tiles-editor.js';
 import { ruled } from '../tile/tile-card.js';
 import { roomLights, type RoomCardConfig } from './room-card.js';
 import { READINGS } from './strip.js';
-import { ROUND_GROUPS, roundEntry } from '../shared/rounds.js';
+import { robotOf, ROUND_GROUPS, roundEntry, SETS } from '../shared/rounds.js';
 import { defaultGroups } from './quick-actions.js';
 import words from '@fluvy/core/locales/en/room-editor.json';
 
@@ -109,6 +109,17 @@ const drawsQuick = ({
   variant,
   show_quick_actions: shown,
 }: Readonly<Record<string, unknown>>): boolean => variant !== 'readouts' && shown !== false;
+
+/** A robot that cleans the house's areas (#322): Home Assistant's own picker, those that say they do. */
+export const robotField = (): HaFormSchemaItem => ({
+  name: 'vacuum',
+  selector: { entity: { filter: [{ domain: 'vacuum', supported_features: 16384 }] } },
+});
+
+/** …its robot's among them (#322), which cleans the room at a tap. */
+const drawsRobot = (form: Readonly<Record<string, unknown>>): boolean =>
+  drawsQuick(form) &&
+  listed(form, 'quick_actions').some((item) => roundEntry(item)?.group === 'vacuum');
 
 /**
  * What a card's quick actions say of their state, and where (#205), on every card that draws them: every one's
@@ -248,6 +259,7 @@ export const keys = configKeys<RoomCardConfig>()([
   'controls',
   'tiles',
   'quick_actions',
+  'vacuum',
   'lights',
   'lamp_switches',
   'path',
@@ -319,7 +331,7 @@ const readoutsList: RowsListSpec = {
 
 /** What a quick action stands for: one of the room's sets, by its word, or an entity. */
 const groupField = choiceField('group', [
-  ...ROUND_GROUPS.map((group) => [group, `room.${group}`] as const),
+  ...ROUND_GROUPS.map((group) => [group, SETS[group][0]] as const),
   ['entity', 'editor.entity'],
 ]);
 /**
@@ -398,10 +410,11 @@ export const gaugeFlatFields = (): HaFormSchemaItem[] => [
   textField('attribute'),
   numberField('decimals', 0, 3),
 ];
-/** A round's own colour and its state (empty: its card's say). */
+/** A round's own colour, its state (empty: its card's say) and whether its tap asks first (#322). */
 const ROUND_LOOK: readonly HaFormSchemaItem[] = [
   fieldRow(toneField(), accentField('color', { item: 'bulb' })),
   itemToggleField('show_state'),
+  boolField('confirm'),
 ];
 /** Its actions: a round turns on and off what switches, else opens. */
 const ROUND_ACTIONS = actionFields({ tap: null });
@@ -436,6 +449,7 @@ const ROUND_KEYS: readonly string[] = [
   'tone',
   'color',
   'show_state',
+  'confirm',
   'gauge',
   'min',
   'max',
@@ -451,9 +465,11 @@ const roundLabel = (schema: HaFormSchemaItem): string | undefined =>
     ? editorWord('room-editor.group')
     : schema.name === 'show_state'
       ? editorWord('room-editor.show_state')
-      : schema.name === 'attribute'
-        ? editorWord(GAUGE_LABELS.attribute)
-        : undefined;
+      : schema.name === 'confirm'
+        ? editorWord('editor.confirm')
+        : schema.name === 'attribute'
+          ? editorWord(GAUGE_LABELS.attribute)
+          : undefined;
 /** Under a gauge once one is chosen: the range it needs. */
 const roundHelper: NonNullable<RowsListSpec['computeHelper']> = (schema, _localize, item) =>
   schema.name === 'gauge' && item && gauged(item)
@@ -686,6 +702,7 @@ export const defaults: EditorDefaults = (config, hass) => {
     show_arrow: true,
     show_action: false,
     quick_actions: defaultGroups({ hass, devices, lights }),
+    vacuum: robotOf(hass),
     lights,
     lamp_switches: false,
     tint: 'on',
@@ -805,8 +822,10 @@ export function getConfigForm(): LovelaceConfigForm {
         ),
         // what the quick actions say of their state, and where (#205)
         ...quickStateFields(drawsQuick),
-        // the list is edited item by item (the rows editor takes the field out of the form)
+        // the list is edited item by item (the rows editor takes the field out of the form); the robot its robot's
+        // round sends to clean the room (#322), those that say they clean by area
         { name: 'quick_actions', selector: { object: {} } },
+        onlyWhen(drawsRobot, robotField()),
         // its tiles' names' lines, and the row's (a compact tile); its tiles' switches as wall rockers, each at its
         // tile's end
         fieldRow(
@@ -877,6 +896,7 @@ export function getConfigForm(): LovelaceConfigForm {
       readout_style: 'room-editor.readout_style',
       readout_labels: 'room-editor.readout_labels',
       quick_actions: 'room-editor.quick_actions',
+      vacuum: 'cards.vacuum',
       slider: 'cards.slider',
       lights: 'room.lights',
       lamp_switches: 'editor.lamp_switches',

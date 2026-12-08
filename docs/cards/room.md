@@ -116,6 +116,7 @@ lamp_switches: false
 | `show_divider` | `true` | Draws the square’s hairline over its quick actions. |
 | `show_quick_states` | `false` | Shows every quick action’s state in its round, unless the action says otherwise. |
 | `quick_state_position` | `under` | Where the quick actions’ states stand: under their icons, the head a line taller, or beside them, the rounds wider. `under` · `beside`. |
+| `vacuum` | none | The robot vacuum the `vacuum` quick action sends to clean the room; left out, the house’s robot that cleans by area. |
 | `switch_style` | `toggle` | Draws the switch as a toggle, or as a wall rocker that only switches. `toggle` · `rocker` (Wall rocker). |
 | `show_action` | `false` | Says on its line what a climate is doing and what it is set to. |
 | `slider` | `false` | Makes the room’s tiles their own sliders, a drag along each setting its level; a tile may say otherwise. |
@@ -198,13 +199,14 @@ An item is a map with `group` and any of these fields.
 
 | Field | What it does |
 | --- | --- |
-| `group` | What the quick action acts on: the room’s lights, covers, fans or media, or one entity. `lights` · `covers` (Blinds) · `fans` · `media` · `entity`. |
+| `group` | What the quick action acts on: the room’s lights, thermostat, covers, fans, media or robot vacuum, or one entity. `lights` · `climate` · `covers` (Blinds) · `fans` · `media` · `vacuum` · `entity`. |
 | `entity` | The entity the item shows. |
 | `name` | The item’s own name, in place of the one the card would give it. |
 | `icon` | The item’s own icon, in place of the one the card would give it. |
 | `tone` | The item’s colour from the palette’s tones. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` | The item’s colour, in place of the one the card gives it. |
 | `show_state` | Shows this quick action’s state in its round, or hides it, whatever the card says. `true` (On) · `false` (Off). |
+| `confirm` | Asks before the control acts. `true` or `false`. |
 | `gauge` | Draws the round’s reading on it as a gauge: an arc round its edge, an arc from zero, a sector or a flood. `arc` · `zero` (From zero) · `sector` · `fill`. |
 | `min` | The bottom of its gauge’s range: a figure, an entity or a template. Left out, the entity’s own or 0; from zero, the maximum below it. |
 | `max` | The top of its gauge’s range: a figure, an entity or a template. Left out, the entity’s own, or 100 for a percentage. |
@@ -252,7 +254,7 @@ blinds.
 type: custom:fluvy-room-card
 area: living_room
 quick_actions:
-  - lights            # or covers, fans, media
+  - lights            # or climate, covers, fans, media, vacuum
   - scene.movie_night # a scene or a script runs on a tap
   - entity: switch.kettle
     name: Kettle
@@ -260,7 +262,9 @@ quick_actions:
 ```
 
 A tap turns a set off while any of it is on, else on; blinds open, close or stop; players pause or play. A hold opens
-the details.
+the details. `climate` is the room's thermostat. `vacuum` sends the robot to clean the room's area (Home Assistant's
+`vacuum.clean_area`), lit while it cleans: the card's `vacuum`, else the house's robot that cleans by area. A round's
+`confirm: true` asks before its tap acts.
 
 ### Quick actions with their state
 

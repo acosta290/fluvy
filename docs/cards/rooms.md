@@ -98,7 +98,8 @@ rooms:
 | `show_arrow` | `true` | Shows the arrows that say the room opens. |
 | `max_rooms` |  | Draws this many rooms at most, the first in their order. 1 to 99. |
 | `max_rows` |  | How many rooms show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Within `max_rooms`; the head still counts and averages every room. Left out, every room. 1 to 99. |
-| `default_actions` | none | The quick actions of every room that names none of its own, each where the room has it: its lights, its thermostat, its blinds, its fans, its players. Any of `lights` · `climate` · `covers` (Blinds) · `fans` · `media`. |
+| `default_actions` | none | The quick actions of every room that names none of its own, each where the room has it: its lights, its thermostat, its blinds, its fans, its players, its robot vacuum cleaning it. Any of `lights` · `climate` · `covers` (Blinds) · `fans` · `media` · `vacuum`. |
+| `vacuum` | none | The robot vacuum a room’s `vacuum` quick action sends to clean the room; left out, the house’s robot that cleans by area. |
 | **Appearance** |  |  |
 | `light_colors` | `false` | Shows each light that is on in its bulb’s own colour. |
 | `light_whites` | `temperature` | Draws a lit white by its colour temperature, or as the palette’s light. `palette` (The theme’s light) · `temperature` (The bulb’s white). |
@@ -148,7 +149,8 @@ An item is a map with `area` and any of these fields.
 | `color` | The item’s colour, in place of the one the card gives it. |
 | `temperature_entity` | The room’s temperature sensor, or a thermostat; left out, the area’s. |
 | `humidity_entity` | The room’s humidity sensor, or a thermostat or a humidifier; left out, the area’s. |
-| `quick_actions` | The rounds at the room’s end: its lights, blinds, fans, players or thermostat by their words, or any entity; left out, the card’s default actions. |
+| `quick_actions` | The rounds at the room’s end: its lights, thermostat, blinds, fans, players or robot vacuum by their words, or any entity; `defaults` puts the card’s default actions in its place. Left out, the card’s default actions. |
+| `vacuum` | The robot vacuum the room’s `vacuum` quick action sends to clean it; left out, the card’s. |
 | `path` | Where a tap on the room goes, before its page on the automatic dashboard. |
 | **Interactions** |  |
 | `tap_action` | What a tap on the item does. |
@@ -162,19 +164,18 @@ the end. Left without a list, it shows every area with something in it, in the h
 
 ```yaml
 type: custom:fluvy-rooms-card
-default_actions: [lights, climate, covers] # each room's lights, thermostat and blinds
+default_actions: [lights, climate, covers, vacuum] # each room's lights, thermostat, blinds and robot
 rooms: # left out: every area, in the house's order
   - living_room
   - area: kids_room
     name: Mia's room
     color: pink
-    quick_actions: # this room's own, over default_actions
-      - lights
-      - climate
+    vacuum: vacuum.upstairs # this room's robot; left out, the card's `vacuum`, else the house's
+    quick_actions: # this room's own, in place of default_actions
+      - defaults # the card's default actions, here
       - entity: media_player.kids_speaker
         icon: mdi:music
-      - entity: vacuum.kids_room # its own tap and hold
-        tap_action:
+        tap_action: # its own tap and hold
           action: toggle
         hold_action:
           action: more-info
@@ -191,6 +192,13 @@ rooms: # left out: every area, in the house's order
   a lock asks first), and opens the details of anything else; its hold opens its details. Each may have its own
   `tap_action`, `hold_action` and `double_tap_action`, a set by its word too (`group: covers`), in YAML or in the
   room's form in the editor.
+- `vacuum` cleans the room: a tap sends the robot to the room's area with Home Assistant's `vacuum.clean_area`, a
+  hold opens the robot, and the round is lit while it cleans. The robot is the room's `vacuum`, else the card's, else
+  the house's first that cleans by area (Home Assistant 2026.3 and later: map its rooms to your areas in the robot's
+  settings). It starts at once; `confirm: true` on the round asks first.
+- A room's own `quick_actions` replace the card's; `defaults` among them puts the card's in that place, and written
+  first it keeps them in their columns. The editor lists them first in each room's form, so an action you add comes
+  after them.
 - What does not fit a row gives way in order: the arrows, then the rounds from the end, then the circles.
 - `max_rows: 3` shows the first three rooms and folds the rest behind a "2 more" row that opens them in place, as the
   Thermostats card does; `max_rooms` leaves the rest out. The head counts and averages every room either way.

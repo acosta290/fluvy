@@ -181,10 +181,13 @@ export interface RoomCardConfig extends FluvyCardConfig, LightColours, RoomTunin
    */
   show_action?: boolean;
   /**
-   * The quick actions in order, as many as the width holds: the room's `lights`, `covers`, `fans` or `media` (a round
-   * for each set), or an entity (default: its lights, then its blinds).
+   * The quick actions in order, as many as the width holds: the room's `lights`, `climate`, `covers`, `fans`, `media`
+   * or `vacuum` (a round for each set: its thermostat, its robot cleaning it), or an entity (default: its lights, then
+   * its blinds).
    */
   quick_actions?: readonly (string | RoundSpec)[];
+  /** The robot its `vacuum` round sends to clean it (#322); default: the house's that cleans by area. */
+  vacuum?: string;
   /**
    * Every quick action's state in the pill its round grows into (#205): a reading with its unit, a door's Open, the
    * level a ring draws; a quick action may say its own (`show_state`). Default: none.
@@ -742,7 +745,10 @@ export class FluvyRoomCard extends FluvyTileCard {
     );
   }
 
-  /** What the quick actions reach of the room: its house and config, its devices and lights, its states, calls and taps. */
+  /**
+   * What the quick actions reach of the room: its house and config, its devices and lights, its states, calls and taps,
+   * and the robot it follows besides (#322).
+   */
   private quickHost(): QuickHost {
     const { devices } = this.contents();
     return {
@@ -756,6 +762,7 @@ export class FluvyRoomCard extends FluvyTileCard {
       run: (action, entity) => this.tap(entity, action),
       tapper: (of, at, tap, double) => this.tapper(of, at, tap, double),
       accent: (colour) => this.accents.item(colour),
+      follow: (id) => this.follows(id),
       destination: this.destination(),
       ruler: this.headFit.ruler,
       root: this.renderRoot,

@@ -19,7 +19,7 @@ blinds.
 type: custom:fluvy-room-card
 area: living_room
 quick_actions:
-  - lights            # or covers, fans, media
+  - lights            # or climate, covers, fans, media, vacuum
   - scene.movie_night # a scene or a script runs on a tap
   - entity: switch.kettle
     name: Kettle
@@ -27,7 +27,9 @@ quick_actions:
 ```
 
 A tap turns a set off while any of it is on, else on; blinds open, close or stop; players pause or play. A hold opens
-the details.
+the details. `climate` is the room's thermostat. `vacuum` sends the robot to clean the room's area (Home Assistant's
+`vacuum.clean_area`), lit while it cleans: the card's `vacuum`, else the house's robot that cleans by area. A round's
+`confirm: true` asks before its tap acts.
 
 ### Quick actions with their state
 

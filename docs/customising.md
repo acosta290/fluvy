@@ -123,7 +123,8 @@ no tap, flip only what a second tap undoes: lights, switches, fans, blinds, valv
 remotes, groups (and a lock, as above), as the quick actions of the Vacuum, Lock and Alarm cards do. A vacuum, a
 player, a scene, a script and a button open their details there; a room's quick action, a
 [greeting](cards/hello.md)'s, an entity among a [Vehicle](cards/vehicle.md) card's controls or quick actions, and a
-card's own `buttons`, runs what it stands for (a scene, a vacuum, a player, a script).
+card's own `buttons`, runs what it stands for (a scene, a vacuum, a player, a script). Any round, a room's quick
+action or a card's, asks first with `confirm: true`, as a card's `buttons` do.
 
 **The greeting's parts** answer on their own once an action is set: `weather_tap_action`, `weather_hold_action` and
 `weather_double_tap_action` run for its weather entity, `date_tap_action` and its kin for what needs none (a calendar's
