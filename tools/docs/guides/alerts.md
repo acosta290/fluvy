@@ -20,8 +20,10 @@ alerts:
   `ha_alerts` (Home Assistant's `alert` entities), `repairs` (for administrators).
 - **Waiting**: `unavailable` and `open` show after five minutes, `unlocked` after ten. `for` sets your own; `for: 0`
   shows at once.
-- **Your own matcher**: ids, `entity_id` patterns, `domain`, `device_class`, `integration`, `area`, `floor`, `label`,
-  `device`, `state`, `above`, `below`, `attribute`, `for` …; `conditions` take Home Assistant's visibility shapes.
+- **Your own matcher** (`preset: custom`, or no `preset`): ids, `entity_id` patterns, `domain`, `device_class`,
+  `integration`, `area`, `floor`, `label`, `device`, `state`, `above`, `below`, `attribute`, `for` …; `conditions` take
+  Home Assistant's visibility shapes.
+- **A slip**: an alert written wrong shows as a "Configuration error" saying why; the other alerts keep working.
 - **Severity**: `critical`, `warning`, `info`. `escalate` raises an alert after a while or past a count.
 - **Layout**: `variant` is `tiles` (the default), `mini`, `chips`, `rows` under a head, or a `banner` that turns
   through them.

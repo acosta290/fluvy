@@ -3169,7 +3169,8 @@
     "editor.rotate": "Uyarı başına saniye",
     "editor.snooze_scope": "Ertelemeler kimin için",
     "editor.max_alerts": "En fazla",
-    "title_short": "Dikkat"
+    "title_short": "Dikkat",
+    "problem": "Yapılandırma hatası"
   },
   "job": {
     "progress": "İlerleme",

@@ -1051,7 +1051,8 @@
     "editor.rotate": "Sekunder per varning",
     "editor.snooze_scope": "Snoozningar sparas för",
     "editor.max_alerts": "Högst",
-    "title_short": "Viktigt"
+    "title_short": "Viktigt",
+    "problem": "Konfigurationsfel"
   },
   "appliance": {
     "kind_washer": "Tvättmaskin",

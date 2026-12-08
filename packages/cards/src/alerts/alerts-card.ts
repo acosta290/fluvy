@@ -681,8 +681,13 @@ export class FluvyAlertsCard extends Card<AlertsCardConfig> {
     const names = who.map((one) => culpritText(context, one));
     const tail = more ? ` · ${more}` : '';
     const lead = result.rows[0];
+    const problem = result.definition.problem;
     let fallback: string;
-    if (result.count <= 1 && lead && names.length <= 1) {
+    if (problem !== undefined) {
+      // an alert that could not be read says why (#327), ending in its ellipsis where it must: its sheet says it whole
+      if (room - width(tail) >= WHO_MIN) return { who: problem, what: tail };
+      fallback = more;
+    } else if (result.count <= 1 && lead && names.length <= 1) {
       // a number is how much (a battery's 12 %); anything else, how long
       const detail =
         lead.value !== undefined && lead.state
@@ -780,10 +785,12 @@ export class FluvyAlertsCard extends Card<AlertsCardConfig> {
         await this.updateComplete;
         const sheet = this.renderRoot.querySelector<FluvyAlertsSheet>('fluvy-alerts-sheet');
         if (!sheet) return;
-        const [key, mode] = demo.split(':');
+        // a key may hold a colon of its own (`unread:1`): the mode is the last part, where it is one
+        const snoozing = demo.endsWith(':snooze');
+        const key = snoozing ? demo.slice(0, -':snooze'.length) : demo;
         this.sheetOpen_ = true;
         sheet.open(key === 'overview' ? undefined : key);
-        sheet.snoozing_ = mode === 'snooze';
+        sheet.snoozing_ = snoozing;
       });
     }
   }
@@ -948,8 +955,9 @@ export class FluvyAlertsCard extends Card<AlertsCardConfig> {
    */
   private renderChips(results: readonly AlertResult[], more: number): TemplateResult {
     const drawn = results.map((result) => this.drawn(result));
+    // an alert that could not be read counts nothing (#327): it says no figure
     const counts = results.map((result) =>
-      this.config?.show_count === false ? '' : String(result.count),
+      this.config?.show_count === false || !result.count ? '' : String(result.count),
     );
     const measure = (text: string): number => this.headFit.ruler.width(CHIP, text);
     const fold = more ? `+${more}` : '';

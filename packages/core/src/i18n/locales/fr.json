@@ -3169,7 +3169,8 @@
     "editor.rotate": "Secondes par alerte",
     "editor.snooze_scope": "Reports gardés pour",
     "editor.max_alerts": "Au plus",
-    "title_short": "À vérifier"
+    "title_short": "À vérifier",
+    "problem": "Erreur de configuration"
   },
   "job": {
     "progress": "Progression",

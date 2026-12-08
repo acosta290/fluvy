@@ -18,7 +18,8 @@ if (!customElements.get('fluvy-alerts-card'))
  * variant, the narrow columns, all clear, colours, a fold, and the sheets docked: an alert's rows, its snooze, the
  * overview with a snoozed alert. The cards' clock is the sheets' (`_now`), but for the live frames (a `for` reached, a
  * banner turning). Then a kiosk's notices (#184): template binary sensors on while they have something to say, their
- * title, message, glyph, severity and start in their attributes, said in their own words.
+ * title, message, glyph, severity and start in their attributes, said in their own words. Then an alert written wrong
+ * (#327), saying why in its place beside the others.
  */
 
 const at = (seconds: number): string => new Date(NOW.getTime() - seconds * 1000).toISOString();
@@ -347,6 +348,14 @@ const KIOSK_ONE: AlertConfig = {
   since: 'attribute:start_date',
 };
 
+/** The house's alerts, and one written wrong (a preset of no such name, #327). */
+const SLIP: readonly unknown[] = [
+  { preset: 'hazards', id: 'hazards' },
+  { preset: 'open', for: { minutes: 5 }, id: 'open' },
+  { preset: 'low_battery', id: 'batteries' },
+  { preset: 'doors', name: 'Doors' },
+];
+
 const sheetFrame = (title: string, alerts: readonly AlertConfig[], open: string): FrameSpec => ({
   title,
   width: 392,
@@ -548,6 +557,17 @@ const FRAMES: readonly FrameSpec[] = [
     width: 560,
     measure: false,
     cards: [{ type: 'custom:pg-editor-card', card: card({ alerts: HOUSE, variant: 'rows' }) }],
+  },
+  // an alert written wrong in YAML (#327): it says why in its place, the house's other alerts working on beside it;
+  // its sheet says it whole
+  { title: 'A slip in YAML', cards: [card({ alerts: SLIP })] },
+  { title: 'A slip in YAML · rows', cards: [card({ alerts: SLIP, variant: 'rows' })] },
+  { title: 'A slip in YAML · chips', cards: [card({ alerts: SLIP, variant: 'chips' })] },
+  { title: 'A slip in YAML · 211', width: 211, cards: [card({ alerts: SLIP })] },
+  {
+    title: 'Sheet · a slip in YAML',
+    width: 392,
+    cards: [card({ alerts: SLIP, _sheet: 'unread:3' })],
   },
 ];
 

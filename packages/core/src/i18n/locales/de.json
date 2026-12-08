@@ -3169,7 +3169,8 @@
     "editor.rotate": "Sekunden je Meldung",
     "editor.snooze_scope": "Pausen gelten für",
     "editor.max_alerts": "Höchstens",
-    "title_short": "Achtung"
+    "title_short": "Achtung",
+    "problem": "Konfigurationsfehler"
   },
   "job": {
     "progress": "Fortschritt",

@@ -100,7 +100,10 @@ export interface AlertResult {
   readonly applies: boolean;
   /** Snoozed until then (ms). */
   readonly snoozedUntil: number | undefined;
-  /** Whether a dashboard shows it: it applies, counts `min_count` or more, and is not snoozed. */
+  /**
+   * Whether a dashboard shows it: it applies, counts `min_count` or more (or could not be read, #327), and is not
+   * snoozed.
+   */
   readonly shown: boolean;
 }
 
@@ -547,6 +550,8 @@ export class AlertEngine {
 
       const snoozed = memory.snoozedUntil(key);
       const snoozedUntil = snoozed !== undefined && snoozed > now ? snoozed : undefined;
+      // an alert that could not be read matches nothing, and shows all the same: it says why (#327)
+      const due = definition.problem !== undefined || count >= definition.minCount;
       until = earlier(until, snoozedUntil);
       const look = lookOf(
         severity,
@@ -567,7 +572,7 @@ export class AlertEngine {
         oldest: counted.length ? Math.min(...counted.map((row) => row.since)) : undefined,
         applies,
         snoozedUntil,
-        shown: applies && count >= definition.minCount && snoozedUntil === undefined,
+        shown: applies && due && snoozedUntil === undefined,
       };
     });
     watch.until = until;

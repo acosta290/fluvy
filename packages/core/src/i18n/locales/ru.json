@@ -1141,7 +1141,8 @@
     "editor.rotate": "Секунд на оповещение",
     "editor.snooze_scope": "Отсрочка действует",
     "editor.max_alerts": "Не более",
-    "title_short": "Внимание"
+    "title_short": "Внимание",
+    "problem": "Ошибка конфигурации"
   },
   "appliance": {
     "kind_washer": "Стиральная машина",

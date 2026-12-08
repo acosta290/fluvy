@@ -261,6 +261,55 @@ describe('the alerts card', () => {
     expect(text(root(banner).querySelector('.fv-tile__state'))).toMatch(/2 more$/);
   });
 
+  it('keeps its other alerts beside one written wrong, which says why in its place (#327)', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const alerts = [
+      { preset: 'hazards' },
+      { preset: 'batery' },
+      { preset: 'custom', name: 'Shed', entity: 'lock.shed', state: 'unlocked' },
+    ];
+    const card = await mount({ alerts, columns: 1 });
+    expect(
+      tiles(card).map((tile) => [
+        text(tile.querySelector('.fv-tile__name')),
+        [...tile.classList].find((name) => /^fv-tile--(danger|warning)$/.test(name)),
+      ]),
+    ).toEqual([
+      ['Hazards', 'fv-tile--danger'],
+      ['Configuration error', 'fv-tile--warning'],
+      ['Shed', 'fv-tile--warning'],
+    ]);
+    const wrong = tiles(card)[1];
+    expect(text(wrong?.querySelector('.al-who'))).toMatch(
+      /^alerts\[1\]: unknown preset "batery" \(low_battery, .*, custom\)$/,
+    );
+    expect(wrong?.querySelector('.al-count')).toBeNull();
+    // a chip says no figure for it
+    const chips = await mount({ alerts, variant: 'chips' });
+    const counts = [...root(chips).querySelectorAll('.fv-chip.is-active')].map((chip) =>
+      text(chip.querySelector('.al-chip__count')),
+    );
+    expect(counts).toEqual(['1', '', '1']);
+    // alone, it keeps the card in sight; its sheet says why, whole, over a Close
+    const alone = await mount({ alerts: [{ preset: 'batery' }], _sheet: 'unread:0' });
+    expect(alone.hidden).toBe(false);
+    const sheet = root(alone).querySelector('fluvy-alerts-sheet') as FluvyAlertsSheet;
+    await vi.waitFor(() =>
+      expect(sheet.shadowRoot?.querySelector('.fv-sheet__title')).toBeTruthy(),
+    );
+    await sheet.updateComplete;
+    const own = sheet.shadowRoot as ShadowRoot;
+    expect(text(own.querySelector('.fv-sheet__title'))).toBe('Configuration error');
+    expect(text(own.querySelector('.fv-sheet__head .fv-card__sub'))).toMatch(
+      /^alerts\[0\]: unknown preset "batery"/,
+    );
+    expect(own.querySelector('.as-rows')).toBeNull();
+    expect([...own.querySelectorAll('.as-actions .fv-btn')].map((button) => text(button))).toEqual([
+      'Close',
+    ]);
+    warn.mockRestore();
+  });
+
   it('opens its sheet on a tap, every alert on a hold, and stays in sight until a sheet that cleared the last match closes', async () => {
     const { hass, socket } = home({
       'lock.shed': { state: 'unlocked', changed: NOW - 60 * MINUTE },

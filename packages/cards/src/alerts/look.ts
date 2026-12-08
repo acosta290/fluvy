@@ -206,8 +206,9 @@ export function rowArea({ hass }: LookContext, row: AlertRow): string {
   return (area && registryText(hass?.areas?.[area]?.name)) || '';
 }
 
-/** "3 devices" / "1 entity" / "2 repairs": what an alert counts. */
+/** "3 devices" / "1 entity" / "2 repairs": what an alert counts; or why it could not be read (#327). */
 export const countWords = ({ hass }: LookContext, result: AlertResult): string =>
+  result.definition.problem ??
   plural(
     hass,
     result.definition.source === 'repairs'

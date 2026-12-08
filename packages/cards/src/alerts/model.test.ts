@@ -148,6 +148,10 @@ describe('an alert definition', () => {
       expect(() => definitionOf(config, index, CARD)).toThrow(`${CARD}: alerts[${index}]: ${text}`);
     wrong('low_battery', 'an alert is a set of keys');
     wrong({ preset: 'batery' }, 'unknown preset "batery" (low_battery, unavailable,');
+    // the list names `custom` too, as the docs and the editor say it (#327)
+    expect(() => read({ preset: 'batery' } as unknown as AlertConfig)).toThrow(
+      /, repairs, custom\)$/,
+    );
     wrong({ name: 'Nothing' }, 'give it a preset, or what it matches');
     wrong(
       { preset: 'open', severity: 'high' },
@@ -263,6 +267,25 @@ describe('an alert definition', () => {
     warn.mockRestore();
   });
 
+  it('reads `preset: custom` as no preset: the same definition and key as without the line (#327)', () => {
+    const own = {
+      id: 'test',
+      name: 'Test alert',
+      entity: ['sensor.some_number'],
+      above: 0,
+    } satisfies AlertConfig;
+    const { config: withLine, ...custom } = read({ preset: 'custom', ...own });
+    const { config: without, ...plain } = read(own);
+    expect(custom).toEqual(plain);
+    expect(withLine).toEqual({ preset: 'custom', ...without });
+    expect(custom.preset).toBeUndefined();
+    expect(custom.clauses[0]?.parts).toEqual([{ entity: ['sensor.some_number'], above: 0 }]);
+    // without an id, the key its snoozes are remembered by is the same too
+    const unnamed = { domain: 'light', state: 'on' } satisfies AlertConfig;
+    expect(alertKey({ preset: 'custom', ...unnamed })).toBe(alertKey(unnamed));
+    expect(read({ preset: 'custom', ...unnamed }).key).toBe(read(unnamed).key);
+  });
+
   it('reads what it says of each entity: an attribute or a template, its own words else (#184)', () => {
     const kiosk = read({
       entity_id: 'binary_sensor.kiosk_*',
@@ -346,6 +369,44 @@ describe('a card’s alerts', () => {
     expect(() => definitionsOf({ type: CARD, alerts: 'low_battery' })).toThrow(
       `${CARD}: "alerts" must be a list`,
     );
+  });
+
+  it('keep working beside one that cannot be read: it stands in its place saying why, said once in the console (#327)', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const config = {
+      type: `custom:${CARD}`,
+      alerts: [
+        { preset: 'hazards' },
+        { preset: 'batery', admin_only: true },
+        'open',
+        { preset: 'open' },
+      ],
+    };
+    const alerts = definitionsOf(config);
+    definitionsOf(config);
+    expect(alerts.map((alert) => [alert.preset, alert.problem])).toEqual([
+      ['hazards', undefined],
+      [undefined, expect.stringMatching(/^alerts\[1\]: unknown preset "batery" \(low_battery, /)],
+      [undefined, 'alerts[2]: an alert is a set of keys (preset, entity, state …)'],
+      ['open', undefined],
+    ]);
+    // it matches nothing, is never snoozed, keeps its place, is a configuration error, and asks what it asked
+    expect(alerts[1]).toMatchObject({
+      key: 'unread:1',
+      index: 1,
+      title: 'alerts.problem',
+      icon: 'warn',
+      severity: 'warning',
+      clauses: [],
+      snooze: false,
+      adminOnly: true,
+    });
+    expect(alerts[2]?.adminOnly).toBe(false);
+    expect(warn.mock.calls.map(([text]) => text)).toEqual([
+      expect.stringMatching(/^fluvy-alerts-card: alerts\[1\]: unknown preset "batery"/),
+      `${CARD}: alerts[2]: an alert is a set of keys (preset, entity, state …)`,
+    ]);
+    warn.mockRestore();
   });
 
   it('keep their config order as their index', () => {

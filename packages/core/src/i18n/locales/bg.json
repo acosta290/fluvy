@@ -1133,7 +1133,8 @@
     "editor.rotate": "Секунди на предупреждение",
     "editor.snooze_scope": "Отлагането важи",
     "editor.max_alerts": "Най-много",
-    "title_short": "Внимание"
+    "title_short": "Внимание",
+    "problem": "Грешка в конфигурацията"
   },
   "appliance": {
     "kind_washer": "Пералня",

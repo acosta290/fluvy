@@ -1451,7 +1451,8 @@
     "editor.rotate": "1件あたりの秒数",
     "editor.snooze_scope": "スヌーズの保存先",
     "editor.max_alerts": "最大件数",
-    "title_short": "要確認"
+    "title_short": "要確認",
+    "problem": "設定エラー"
   },
   "appliance": {
     "kind_washer": "洗濯機",

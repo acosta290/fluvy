@@ -202,7 +202,8 @@
     "editor.rotate": "Sekundy na upozornenie",
     "editor.snooze_scope": "Ukladanie odložení pre",
     "editor.max_alerts": "Najviac",
-    "title_short": "Upozornenia"
+    "title_short": "Upozornenia",
+    "problem": "Chyba konfigurácie"
   },
   "appliance": {
     "kind_washer": "Práčka",

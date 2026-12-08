@@ -1051,7 +1051,8 @@
     "editor.rotate": "每則警報秒數",
     "editor.snooze_scope": "延後的適用範圍",
     "editor.max_alerts": "最多",
-    "title_short": "注意"
+    "title_short": "注意",
+    "problem": "設定錯誤"
   },
   "appliance": {
     "kind_washer": "洗衣機",

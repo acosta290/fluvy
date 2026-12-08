@@ -3169,7 +3169,8 @@
     "editor.rotate": "Secondi per avviso",
     "editor.snooze_scope": "Posticipi validi per",
     "editor.max_alerts": "Al massimo",
-    "title_short": "Attenzione"
+    "title_short": "Attenzione",
+    "problem": "Errore di configurazione"
   },
   "job": {
     "progress": "Avanzamento",

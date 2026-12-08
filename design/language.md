@@ -3424,7 +3424,7 @@ hours (24) + the legend (44, `show_presets`): 384 by default, 200 for today; the
 **One definition drives an alert: its count, its list and what can be done about it.** `fluvy-alerts-card` takes
 `alerts`, a list where each alert is one line for what a house usually wants — `preset: low_battery`, `unavailable`,
 `open`, `unlocked`, `hazards`, `errors`, `updates`, `lights_on`, `ha_alerts`, `repairs` — or the person's own
-matcher, and anything over it: a name, an icon, a severity, a tone, a colour, more scope (`area: kitchen`), `for`.
+matcher (`custom`, the editor's word, or no preset: 1.28, #327), and anything over it: a name, an icon, a severity, a tone, a colour, more scope (`area: kitchen`), `for`.
 The count, the list in the sheet and the buttons all read that one definition, so they never drift apart.
 
 - **The grammar.** A clause is the AND of its keys; `match` is a clause or a list of them (any matching). Scope:
@@ -3548,6 +3548,10 @@ The count, the list in the sheet and the buttons all read that one definition, s
   left out, read again half a second after the registry last spoke, one read per connection however many cards; each
   titled in its integration's words (`loadBackendTranslation('issues')`, `component.<domain>.issues.<key>.title`, its
   placeholders filled), else its id made readable; error and critical are critical. A row opens the repairs page.
+- **An alert written wrong (1.28, #327)** stands in its place as "Configuration error" (Home Assistant's error card's
+  words), in the warning tone with the warning glyph, its line saying why ("alerts[3]: unknown preset …", ending in its
+  ellipsis), counting nothing and never snoozed; its sheet says why whole under its title, over Close. The card and its
+  other alerts work on; the console says it once.
 - **The editor**: the alerts in the rows editor, each picked as a preset (or Custom), its form showing what that alert
   reads — the preset's parameters, its scope, time, counting and naming, its look and taps — or, custom, the whole
   matcher; conditions, escalation, buttons and `match` as Home Assistant's own YAML. A custom alert that matches nothing

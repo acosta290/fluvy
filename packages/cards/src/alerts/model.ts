@@ -9,7 +9,13 @@ import {
   type ServiceTarget,
 } from '@fluvy/core';
 import type { VisibilityCondition } from './conditions.js';
-import { PRESETS, isPreset, type PresetDefaults, type PresetName } from './presets.js';
+import {
+  PRESET_NAMES,
+  PRESETS,
+  isPreset,
+  type PresetDefaults,
+  type PresetName,
+} from './presets.js';
 import { isAlertTone, isSeverity, type AlertTone, type Severity } from './severity.js';
 import { durationMs, type DurationConfig } from './time.js';
 import { attributeOf, fromEntity, type EntityWords } from './words.js';
@@ -152,7 +158,8 @@ export interface EscalateConfig {
 
 /** An alert as a config writes it. */
 export interface AlertConfig extends MatchConfig {
-  readonly preset?: PresetName;
+  /** A ready-made alert; `custom`, the editor's word, or none: one of the person's own (#327). */
+  readonly preset?: PresetName | 'custom';
   /** The key its snoozes are remembered by (else one made of what it matches). */
   readonly id?: string;
   /**
@@ -285,6 +292,11 @@ export interface AlertDefinition {
   readonly rowAction: AlertAction | undefined;
   readonly rowHoldAction: AlertAction | undefined;
   readonly rowDoubleTapAction: AlertAction | undefined;
+  /**
+   * Why it could not be read (#327): it stands in its place saying so, shown to whoever sees it, while the card's
+   * other alerts work on, until its config is mended.
+   */
+  readonly problem: string | undefined;
 }
 
 const COUNT_BY: readonly CountBy[] = ['entity', 'device'];
@@ -341,10 +353,13 @@ export function alertKey(config: AlertConfig): string {
   return `${preset ?? 'custom'}:${hash(canonical(matcher))}`;
 }
 
-/** A mistake in one alert: said once, with the card and the alert it is in. */
+/** A mistake in one alert: the alert it is in and what is wrong (`reason`), said with the card. */
 class AlertProblem extends Error {
+  readonly reason: string;
   constructor(card: string, index: number, text: string) {
-    super(`${card}: alerts[${index}]: ${text}`);
+    const reason = `alerts[${index}]: ${text}`;
+    super(`${card}: ${reason}`);
+    this.reason = reason;
   }
 }
 
@@ -485,18 +500,22 @@ const ALERT_KEYS: Readonly<Record<Exclude<keyof AlertConfig, keyof MatchConfig>,
 };
 const CLAUSE_KEYS: ReadonlySet<string> = new Set([...MATCH_KEYS, ...MODIFIER_KEYS, 'exclude']);
 
-/** The slips said already: each once, however often its config is read (an editor reads it at every keystroke). */
-const slips = new Set<string>();
+/** What the console was told already: each once, however often its config is read (an editor reads it at every keystroke). */
+const told = new Set<string>();
+
+const sayOnce = (text: string): void => {
+  if (told.has(text)) return;
+  told.add(text);
+  console.warn(text);
+};
 
 /** The keys of an alert (`own`) or of a clause that none takes (`attribute_value`): left out, each said once. */
 function slip(card: string, index: number, raw: object, own: boolean): void {
-  for (const key of Object.keys(raw)) {
-    if (CLAUSE_KEYS.has(key) || (own && Object.hasOwn(ALERT_KEYS, key))) continue;
-    const text = `${card}: alerts[${index}]: "${key}" is no key of ${own ? 'an alert' : 'a clause'}: left out`;
-    if (slips.has(text)) continue;
-    slips.add(text);
-    console.warn(text);
-  }
+  for (const key of Object.keys(raw))
+    if (!CLAUSE_KEYS.has(key) && !(own && Object.hasOwn(ALERT_KEYS, key)))
+      sayOnce(
+        `${card}: alerts[${index}]: "${key}" is no key of ${own ? 'an alert' : 'a clause'}: left out`,
+      );
 }
 
 /** One alert, read. */
@@ -504,9 +523,11 @@ export function definitionOf(raw: unknown, index: number, card: string): AlertDe
   const problem = (text: string): AlertProblem => new AlertProblem(card, index, text);
   if (!isRecord(raw)) throw problem('an alert is a set of keys (preset, entity, state …)');
   const config = raw as AlertConfig;
-  if (config.preset !== undefined && !isPreset(config.preset))
-    throw problem(`unknown preset "${String(config.preset)}" (${Object.keys(PRESETS).join(', ')})`);
-  const preset = config.preset ? PRESETS[config.preset] : undefined;
+  // `custom`, as the editor and the docs say it, is no preset: the alert's own matcher (#327)
+  const named = config.preset === 'custom' ? undefined : config.preset;
+  if (named !== undefined && !isPreset(named))
+    throw problem(`unknown preset "${String(named)}" (${[...PRESET_NAMES, 'custom'].join(', ')})`);
+  const preset = named ? PRESETS[named] : undefined;
   const params = preset?.params ?? [];
   const defaults: PresetDefaults = preset?.defaults ?? {};
 
@@ -570,7 +591,7 @@ export function definitionOf(raw: unknown, index: number, card: string): AlertDe
     key: alertKey(config),
     index,
     config,
-    preset: config.preset,
+    preset: named,
     source: preset?.source ?? 'states',
     name: said(config.name) && !fromEntity(config.name) ? config.name : undefined,
     title: preset?.title,
@@ -610,19 +631,44 @@ export function definitionOf(raw: unknown, index: number, card: string): AlertDe
     rowAction: config.row_action ?? defaults.row_action,
     rowHoldAction: config.row_hold_action ?? defaults.row_hold_action,
     rowDoubleTapAction: config.row_double_tap_action,
+    problem: undefined,
+  };
+}
+
+/**
+ * An alert that cannot be read, in its place (#327): it matches nothing and says why (the console says it once), for
+ * administrators only where it asks so; never snoozed, it stands until its config is mended.
+ */
+function unread(raw: unknown, index: number, card: string, error: AlertProblem): AlertDefinition {
+  sayOnce(error.message);
+  const config = isRecord(raw) ? (raw as AlertConfig) : {};
+  return {
+    ...definitionOf({ match: [] }, index, card),
+    key: `unread:${index}`,
+    config,
+    title: 'alerts.problem',
+    adminOnly: config.admin_only === true,
+    snooze: false,
+    problem: error.reason,
   };
 }
 
 /**
  * A card's alerts, read: [] when it has none (an empty list is a list), one readable error for a list that is not
- * one or an alert that cannot be read. Two alerts with the same key would share their snoozes: the later one's key
- * takes its place in the list after it (`#2`).
+ * one; an alert that cannot be read stands in its place saying why, the others working on (#327). Two alerts with the
+ * same key would share their snoozes: the later one's key takes its place in the list after it (`#2`).
  */
 export function definitionsOf(config: LovelaceCardConfig, key = 'alerts'): AlertDefinition[] {
   const card = config.type.replace(/^custom:/, '');
   const seen = new Map<string, number>();
   return listOf(config, key).map((raw, index) => {
-    const definition = definitionOf(raw, index, card);
+    let definition: AlertDefinition;
+    try {
+      definition = definitionOf(raw, index, card);
+    } catch (error) {
+      if (!(error instanceof AlertProblem)) throw error;
+      definition = unread(raw, index, card, error);
+    }
     const twins = seen.get(definition.key) ?? 0;
     seen.set(definition.key, twins + 1);
     return twins ? { ...definition, key: `${definition.key}#${twins + 1}` } : definition;

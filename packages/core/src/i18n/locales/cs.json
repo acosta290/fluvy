@@ -202,7 +202,8 @@
     "editor.rotate": "Sekund na upozornění",
     "editor.snooze_scope": "Odložení platí pro",
     "editor.max_alerts": "Nejvýše",
-    "title_short": "Pozornost"
+    "title_short": "Pozornost",
+    "problem": "Chyba nastavení"
   },
   "appliance": {
     "kind_washer": "Pračka",

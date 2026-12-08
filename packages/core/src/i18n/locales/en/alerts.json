@@ -113,6 +113,7 @@
     "editor.rotate": "Seconds per alert",
     "editor.snooze_scope": "Snoozes kept for",
     "editor.max_alerts": "At most",
-    "title_short": "Attention"
+    "title_short": "Attention",
+    "problem": "Configuration error"
   }
 }

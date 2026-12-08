@@ -250,7 +250,8 @@
     "editor.rotate": "Sekundy na alert",
     "editor.snooze_scope": "Odłożenia pamiętane dla",
     "editor.max_alerts": "Najwyżej",
-    "title_short": "Uwaga"
+    "title_short": "Uwaga",
+    "problem": "Błąd konfiguracji"
   },
   "appliance": {
     "kind_washer": "Pralka",

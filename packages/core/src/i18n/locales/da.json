@@ -1051,7 +1051,8 @@
     "editor.rotate": "Sekunder pr. varsel",
     "editor.snooze_scope": "Udsættelser gælder for",
     "editor.max_alerts": "Højst",
-    "title_short": "Bemærk"
+    "title_short": "Bemærk",
+    "problem": "Konfigurationsfejl"
   },
   "appliance": {
     "kind_washer": "Vaskemaskine",

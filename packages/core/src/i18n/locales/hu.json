@@ -1451,7 +1451,8 @@
     "editor.rotate": "Másodperc riasztásonként",
     "editor.snooze_scope": "A halasztások megőrzési ideje",
     "editor.max_alerts": "Legfeljebb",
-    "title_short": "Figyelem"
+    "title_short": "Figyelem",
+    "problem": "Konfigurációs hiba"
   },
   "appliance": {
     "kind_washer": "Mosógép",

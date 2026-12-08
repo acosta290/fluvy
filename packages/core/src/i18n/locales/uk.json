@@ -1141,7 +1141,8 @@
     "editor.rotate": "Секунд на сповіщення",
     "editor.snooze_scope": "Відкладення діє",
     "editor.max_alerts": "Не більше",
-    "title_short": "Увага"
+    "title_short": "Увага",
+    "problem": "Помилка конфігурації"
   },
   "appliance": {
     "kind_washer": "Пральна машина",

@@ -3169,7 +3169,8 @@
     "editor.rotate": "Seconden per melding",
     "editor.snooze_scope": "Sluimeren geldt voor",
     "editor.max_alerts": "Hoogstens",
-    "title_short": "Aandacht"
+    "title_short": "Aandacht",
+    "problem": "Configuratiefout"
   },
   "job": {
     "progress": "Voortgang",

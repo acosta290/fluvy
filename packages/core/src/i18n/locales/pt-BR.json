@@ -3169,7 +3169,8 @@
     "editor.rotate": "Segundos por alerta",
     "editor.snooze_scope": "Adiamentos valem para",
     "editor.max_alerts": "No máximo",
-    "title_short": "Atenção"
+    "title_short": "Atenção",
+    "problem": "Erro de configuração"
   },
   "job": {
     "progress": "Progresso",

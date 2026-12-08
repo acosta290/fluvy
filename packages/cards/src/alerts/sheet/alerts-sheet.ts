@@ -97,6 +97,10 @@ const NAME_MIN = 96;
 /** Two lines of a row's words, less what wrapping by words loses. */
 const TWO_LINES = 1.8;
 
+/** The widest word of a text, as `width` measures it: what a line that wraps between words must hold. */
+const widestWord = (text: string, width: (text: string) => number): number =>
+  Math.max(0, ...text.split(/\s+/).map(width));
+
 /** One row of an alert, read before it is drawn (the rows give their circles together). */
 interface RowView {
   readonly group: RowGroup;
@@ -181,6 +185,10 @@ export class FluvyAlertsSheet extends LitElement {
       .fv-sheet__head .fv-card__sub,
       .as-rows .fv-row__sub:not([data-name]) {
         white-space: normal;
+      }
+      /* why an alert could not be read (#327) may quote a pattern longer than the line */
+      .fv-sheet__head .fv-card__sub {
+        overflow-wrap: anywhere;
       }
       /* an entity's message (#184) is said whole, in the text's ink over where and how long: its row grows with it */
       .as-rows .fv-row:has(> .fv-row__text > .as-message) {
@@ -812,14 +820,20 @@ export class FluvyAlertsSheet extends LitElement {
     const context = this.context();
     const result = this.state?.alerts.find((alert) => alert.key === key);
     const look = result ? this.card?.look(result) : undefined;
-    const clear = !result || !result.rows.length;
+    // an alert that could not be read (#327) has no rows: its head says why, whole, over its Close
+    const problem = result?.definition.problem;
+    const clear = !result || (!result.rows.length && problem === undefined);
     const groups = result && !clear ? groupsOf(result) : [];
     const tone: Tone = look?.tone ?? 'neutral';
     const oldest = result?.oldest === undefined ? '' : lasted(context, result.oldest);
     const count = clear ? '' : countWords(context, result);
-    // the alert's circle gives way where its count would not hold beside it (the round back to the overview never)
+    // the alert's circle gives way where its count would not hold beside it, or a word of why it could not be read (the
+    // round back to the overview never)
+    const subWidth = (text: string): number => this.ruler.width('fv-card__sub', text);
     const bare =
-      !this.from_ && this.ruler.width('fv-card__sub', count) > this.room - CIRCLE - CIRCLE;
+      !this.from_ &&
+      (problem === undefined ? subWidth(count) : widestWord(problem, subWidth)) >
+        this.room - CIRCLE - CIRCLE;
     const sub = clear
       ? s(hass, 'all_clear')
       : fitLine(
@@ -856,7 +870,9 @@ export class FluvyAlertsSheet extends LitElement {
         ? html`<div class="as-empty">
             ${emptyState('check', s(hass, 'all_clear'), s(hass, 'nothing'))}
           </div>`
-        : html`<div class="as-rows">${this.renderRows(result, groups, tone)}</div>`
+        : groups.length
+          ? html`<div class="as-rows">${this.renderRows(result, groups, tone)}</div>`
+          : nothing
     }
     ${result && !clear && this.snoozing_ ? this.renderSnooze(result) : nothing}
     ${this.error_ ? html`<p class="as-note" role="alert">${this.error_}</p>` : nothing}
@@ -890,8 +906,13 @@ export class FluvyAlertsSheet extends LitElement {
           : result.shown
             ? 'shown'
             : 'clear';
+      // an alert that could not be read counts nothing (#327): its row says why instead
       const value =
-        kind === 'shown' ? String(result.count) : kind === 'clear' ? s(hass, 'clear') : '';
+        kind === 'clear'
+          ? s(hass, 'clear')
+          : kind === 'shown' && result.count
+            ? String(result.count)
+            : '';
       const line =
         kind !== 'snoozed'
           ? ''
@@ -907,7 +928,8 @@ export class FluvyAlertsSheet extends LitElement {
           ? glyph
             ? 56
             : pill
-          : 12 + this.ruler.width('fv-row__value', value) + (kind === 'shown' ? 12 + 44 : 0);
+          : (value ? 12 + this.ruler.width('fv-row__value', value) : 0) +
+            (kind === 'shown' ? 12 + 44 : 0);
       return { result, look: this.card?.look(result), kind, value, line, glyph, end };
     });
     // the circles stay while every name keeps its least and every snoozed line holds beside one
@@ -958,6 +980,7 @@ export class FluvyAlertsSheet extends LitElement {
           const [first] = who;
           const room = this.room - (keep ? CIRCLE : 0) - end;
           const line =
+            result.definition.problem ??
             names
               .map((_, i) => names.slice(0, names.length - i).join(', '))
               .find((text) => this.ruler.width('fv-row__sub', text) <= room) ??
@@ -974,7 +997,7 @@ export class FluvyAlertsSheet extends LitElement {
                 line ? html`<span class="fv-row__sub" data-name>${line}</span>` : nothing
               }</span
             >
-            <span class="fv-row__value as-value fv-tone--${tone}">${value}</span>
+            ${value ? html`<span class="fv-row__value as-value fv-tone--${tone}">${value}</span>` : nothing}
             <span class="fv-row__chevron">${icon('chevron')}</span>
             ${pressCover(`${name} · ${countWords(context, result)}`, open, undefined)}
           </div>`;
