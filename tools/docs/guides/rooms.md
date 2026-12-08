@@ -33,4 +33,6 @@ rooms: # left out: every area, in the house's order
   `tap_action`, `hold_action` and `double_tap_action`, a set by its word too (`group: covers`), in YAML or in the
   room's form in the editor.
 - What does not fit a row gives way in order: the arrows, then the rounds from the end, then the circles.
+- `max_rows: 3` shows the first three rooms and folds the rest behind a "2 more" row that opens them in place, as the
+  Thermostats card does; `max_rooms` leaves the rest out. The head counts and averages every room either way.
 - To fold the card away under a head, put it in an [Expander](expander.md): it remembers whether it was open.

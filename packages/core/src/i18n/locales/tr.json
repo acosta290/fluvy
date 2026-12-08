@@ -3915,7 +3915,8 @@
     "show_head": "Başlığı göster",
     "show_average": "Ortalama sıcaklığı göster",
     "max_rooms": "En fazla oda",
-    "title_short": "Odalar"
+    "title_short": "Odalar",
+    "max_rows": "\"N daha\" öncesindeki oda sayısı"
   },
   "thermostats": {
     "title": "Termostatlar",

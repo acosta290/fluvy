@@ -695,8 +695,9 @@ rows:
 
 `max_rows` (1.27, #290) shows the first rows of a list and folds the rest behind a "3 more" row, which opens them in
 place and then reads "Show less", as the Automations card's list does. It folds the Entities, Bars, Updates, Actions,
-Helpers and Thermostats cards' lists, the Room lights card's rows, and the [extra rows](#extra-rows-on-a-card) of the
-Light, Fan, Cover, Thermostat, Media player, Humidity, Vacuum, Lock, Alarm and Camera cards.
+Helpers, Thermostats and Rooms cards' lists, the Room lights card's rows, and the
+[extra rows](#extra-rows-on-a-card) of the Light, Fan, Cover, Thermostat, Media player, Humidity, Vacuum, Lock, Alarm
+and Camera cards.
 
 ```yaml
 type: custom:fluvy-entities-card

@@ -3476,7 +3476,8 @@
     "show_head": "顯示標題列",
     "show_average": "顯示平均溫度",
     "max_rooms": "最多房間數",
-    "title_short": "房間"
+    "title_short": "房間",
+    "max_rows": "收進「還有 N 個」前的房間數"
   },
   "rounds": {
     "rounds": "圓形按鈕",

@@ -3915,7 +3915,8 @@
     "show_head": "ヘッダーを表示",
     "show_average": "平均温度を表示",
     "max_rooms": "部屋の最大数",
-    "title_short": "部屋"
+    "title_short": "部屋",
+    "max_rows": "「他N件」までの部屋数"
   },
   "thermostats": {
     "title": "サーモスタット",

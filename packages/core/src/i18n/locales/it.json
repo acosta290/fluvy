@@ -3915,7 +3915,8 @@
     "show_head": "Mostra l’intestazione",
     "show_average": "Mostra la temperatura media",
     "max_rooms": "Stanze al massimo",
-    "title_short": "Stanze"
+    "title_short": "Stanze",
+    "max_rows": "Stanze prima di “altri N”"
   },
   "thermostats": {
     "title": "Termostati",

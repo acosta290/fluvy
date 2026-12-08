@@ -31,7 +31,8 @@ import { toneOf, type LightColours } from '../shared/colour.js';
 import { counted, isWorking, setTone } from '../shared/counted.js';
 import { fitLine } from '../shared/fit.js';
 import { withMembers } from '../shared/light.js';
-import { roundsRows, type RoundsRowSpec } from '../shared/rounds-row.js';
+import type { Folded } from '../shared/lists.js';
+import { roundsRows, roundsRowsKeepIcon, type RoundsRowSpec } from '../shared/rounds-row.js';
 import {
   answered,
   roundsIn,
@@ -79,7 +80,8 @@ export interface RoomEntry {
   double_tap_action?: ActionConfig;
 }
 
-export interface RoomsCardConfig extends FluvyCardConfig, LightColours {
+/** `max_rows`: the rooms shown before the rest folds behind "N more" (#323), within `max_rooms`. */
+export interface RoomsCardConfig extends FluvyCardConfig, LightColours, Folded {
   /** The rooms, in order: areas' ids, or entries of their own; none, every area with something to show. */
   rooms?: readonly (string | RoomEntry)[];
   /** The rounds of every room that names none of its own (default: none). */
@@ -157,7 +159,8 @@ export class FluvyRoomsCard extends Card<RoomsCardConfig> {
         margin: -8px 0;
       }
       .fv-card__head + .rs-tiles,
-      .fv-card__head + .fv-empty-state {
+      .fv-card__head + .fv-empty-state,
+      .rs-tiles + .fv-row {
         margin-top: 16px;
       }
       /* the tiles on whole pixels, two a row (the card computes them: 156 + 8 + 156 in 320), the odd pixels between
@@ -238,6 +241,7 @@ export class FluvyRoomsCard extends Card<RoomsCardConfig> {
   static override editor(): Promise<CardEditor> {
     return import('./rooms-editor.js');
   }
+  static override folds = true;
 
   static getStubConfig(): RoomsCardConfig {
     // the house's rooms, each with its lights' and its thermostat's rounds
@@ -259,25 +263,25 @@ export class FluvyRoomsCard extends Card<RoomsCardConfig> {
     readonly hass: HomeAssistant;
     readonly config: RoomsCardConfig;
     readonly rooms: readonly Room[];
-    readonly listed: number;
+    readonly every: readonly Room[];
   };
 
   /**
-   * The rooms as drawn, worked out once a house and config: those the config lists, else every area with something to
-   * show in the house's order (`houseRooms`), `max_rooms` at most; and how many it lists in all.
+   * The rooms, worked out once a house and config: those the config lists, else every area with something to show in
+   * the house's order (`houseRooms`); those drawn, `max_rooms` at most, and every one, which the head counts, averages
+   * and lights by (#323).
    */
-  private rooms(): { readonly rooms: readonly Room[]; readonly listed: number } {
+  private rooms(): { readonly rooms: readonly Room[]; readonly every: readonly Room[] } {
     const { hass, config } = this;
-    if (!hass || !config) return { rooms: [], listed: 0 };
+    if (!hass || !config) return { rooms: [], every: [] };
     if (this.held?.hass === hass && this.held.config === config) return this.held;
     const entries: RoomEntry[] = Array.isArray(config.rooms)
       ? roomEntries(config.rooms).map((entry) =>
           typeof entry === 'string' ? { area: entry } : (entry as RoomEntry),
         )
       : houseRooms(hass).map((area) => ({ area: area.area_id }));
-    const most = roomCount(config, entries.length);
-    const rooms = entries.slice(0, most).map((own) => this.roomOf(hass, own));
-    this.held = { hass, config, rooms, listed: entries.length };
+    const every = entries.map((own) => this.roomOf(hass, own));
+    this.held = { hass, config, rooms: every.slice(0, roomCount(config, every.length)), every };
     return this.held;
   }
 
@@ -322,10 +326,11 @@ export class FluvyRoomsCard extends Card<RoomsCardConfig> {
   protected override watched(): readonly string[] {
     const { hass } = this;
     if (!hass) return [];
-    // every entity a room holds, shown or not (one whose state comes late fills it), its readings and its rounds
+    // every entity a room holds, shown or not (one whose state comes late fills it), its readings and its rounds; a
+    // room past `max_rooms` too, which the head counts and averages
     const index = areaIndex(hass);
     return withMembers(
-      this.rooms().rooms.flatMap((room) => [
+      this.rooms().every.flatMap((room) => [
         ...(index.get(room.own.area) ?? []),
         ...idsOf([room.temperature, room.humidity, ...room.rounds]),
       ]),
@@ -337,7 +342,7 @@ export class FluvyRoomsCard extends Card<RoomsCardConfig> {
     // its height in Home Assistant's rows of 50, its rooms the house's where it lists none
     return Math.max(
       1,
-      Math.ceil(roomsHeight(this.config ?? { type: '' }, this.rooms().listed) / 50),
+      Math.ceil(roomsHeight(this.config ?? { type: '' }, this.rooms().every.length) / 50),
     );
   }
   override getGridOptions(): LovelaceGridOptions {
@@ -467,13 +472,13 @@ export class FluvyRoomsCard extends Card<RoomsCardConfig> {
   }
 
   protected override renderCard(): TemplateResult {
-    const { rooms, listed } = this.rooms();
+    const { rooms, every } = this.rooms();
     const w = this.contentWidth;
     const config = this.config;
     const headed = config?.show_head !== false;
     const arrows = config?.show_arrow !== false;
     return html`<article class="fv-card rs-card" data-card>
-      ${headed ? this.renderHead(rooms, listed, w, arrows) : nothing}
+      ${headed ? this.renderHead(every, w, arrows) : nothing}
       ${
         !rooms.length
           ? this.head.empty('rooms', this.t('rooms-card.empty'), this.t('rooms-card.empty_hint'), w)
@@ -486,19 +491,15 @@ export class FluvyRoomsCard extends Card<RoomsCardConfig> {
 
   /**
    * The head: its icon lit while anything in its rooms is on, its title ("Rooms" by default) and its line, "5 rooms ·
-   * 21.2° average" (`show_average`), the average giving way first; a tap and a chevron that open every room where the
-   * house's rooms open on a dashboard, its own tap and hold where it names them.
+   * 21.2° average" (`show_average`), the average giving way first — of every room it lists, those past `max_rooms` and
+   * its fold too (#323); a tap and a chevron that open every room where the house's rooms open on a dashboard, its own
+   * tap and hold where it names them.
    */
-  private renderHead(
-    rooms: readonly Room[],
-    listed: number,
-    w: number,
-    arrows: boolean,
-  ): TemplateResult {
+  private renderHead(rooms: readonly Room[], w: number, arrows: boolean): TemplateResult {
     const config = this.config;
     const average = config?.show_average === false ? undefined : this.average(rooms);
     const sub = [
-      plural(this.hass, 'rooms-card.count', listed, { count: listed }),
+      plural(this.hass, 'rooms-card.count', rooms.length, { count: rooms.length }),
       ...(average ? [this.t('rooms-card.average', { value: average })] : []),
     ].join(' · ');
     const all = roomsDashboard(this.hass, () => this.requestUpdate())?.all;
@@ -564,6 +565,7 @@ export class FluvyRoomsCard extends Card<RoomsCardConfig> {
    * A row a room (`rows`, `compact`): its glyph, its name over its line, its rounds at its end, a chevron where it
    * opens a page (`roundsRows`: what does not hold gives way, the chevrons first, then the rounds from the end); the
    * compact row its temperature at its end, before its rounds, where it has one (else its humidity), "—" out of reach.
+   * Past `max_rows`, the rest behind their "N more" row, a row of the list's own (#323).
    */
   private renderRows(
     rooms: readonly Room[],
@@ -592,29 +594,35 @@ export class FluvyRoomsCard extends Card<RoomsCardConfig> {
         label: [room.name, ...segments].join(', '),
       };
     });
+    const host = this.host();
+    const shown = this.folded(rows);
     return html`<div class="rs-rows ${headed ? '' : 'rs-rows--bare'}">
-      ${roundsRows(this.host(), w, rows, compact, { arrows, columns: true })}
+      ${roundsRows(host, w, shown, compact, { arrows, columns: true })}
+      ${this.foldRow(this.head, compact, roundsRowsKeepIcon(host, w, shown, compact))}
     </div>`;
   }
 
   /**
    * A tile a room (`tiles`): two a row from a column of 320 (an odd last one takes the row), one a row in a narrower
-   * one, each its columns' share on whole pixels.
+   * one, each its columns' share on whole pixels. Past `max_rows`, the rest behind their "N more" row, 16 under the
+   * tiles (#323).
    */
-  private renderTiles(rooms: readonly Room[], w: number): TemplateResult {
+  private renderTiles(every: readonly Room[], w: number): TemplateResult {
+    const rooms = this.folded(every);
     const two = w >= TILES_TWO && rooms.length > 1;
     const column = two ? Math.floor((w - 8) / 2 / 4) * 4 : w;
     const odd = two && rooms.length % 2 === 1;
     return html`<div
-      class="rs-tiles"
-      style="--rs-cols:${two ? 2 : 1};--rs-col:${column}px;--rs-gap:${two ? w - 2 * column : 0}px"
-    >
-      ${rooms.map((room, index) =>
-        odd && index === rooms.length - 1
-          ? this.renderTile(room, w, true)
-          : this.renderTile(room, column),
-      )}
-    </div>`;
+        class="rs-tiles"
+        style="--rs-cols:${two ? 2 : 1};--rs-col:${column}px;--rs-gap:${two ? w - 2 * column : 0}px"
+      >
+        ${rooms.map((room, index) =>
+          odd && index === rooms.length - 1
+            ? this.renderTile(room, w, true)
+            : this.renderTile(room, column),
+        )}
+      </div>
+      ${this.foldRow(this.head, true, true)}`;
   }
 
   /**

@@ -637,6 +637,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'rooms.default_actions':
     'The quick actions of every room that names none of its own, each where the room has it: its lights, its thermostat, its blinds, its fans, its players.',
   'rooms.max_rooms': 'Draws this many rooms at most, the first in their order.',
+  'rooms.max_rows':
+    'How many rooms show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Within `max_rooms`; the head still counts and averages every room. Left out, every room.',
   'rooms.show_average': 'Says the rooms’ average temperature on the head’s line.',
   'rooms.show_count': 'Says how many of each room’s devices are on, after its readings.',
   'rooms.show_head':

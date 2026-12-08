@@ -3915,7 +3915,8 @@
     "show_head": "Kop tonen",
     "show_average": "Gemiddelde temperatuur tonen",
     "max_rooms": "Hoogstens zoveel kamers",
-    "title_short": "Kamers"
+    "title_short": "Kamers",
+    "max_rows": "Kamers vóór “N meer”"
   },
   "thermostats": {
     "title": "Thermostaten",

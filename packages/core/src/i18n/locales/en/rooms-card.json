@@ -11,6 +11,7 @@
     "show_head": "Show the head",
     "show_average": "Show the average temperature",
     "max_rooms": "Rooms at most",
-    "title_short": "Rooms"
+    "title_short": "Rooms",
+    "max_rows": "Rooms before “N more”"
   }
 }

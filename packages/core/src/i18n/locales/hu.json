@@ -3915,7 +3915,8 @@
     "show_head": "A fejléc megjelenítése",
     "show_average": "Az átlaghőmérséklet megjelenítése",
     "max_rooms": "Legfeljebb ennyi szoba",
-    "title_short": "Szobák"
+    "title_short": "Szobák",
+    "max_rows": "Szobák száma az „N további” előtt"
   },
   "thermostats": {
     "title": "Termosztátok",

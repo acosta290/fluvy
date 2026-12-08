@@ -3915,7 +3915,8 @@
     "show_head": "Mostrar la cabecera",
     "show_average": "Mostrar la temperatura media",
     "max_rooms": "Habitaciones como máximo",
-    "title_short": "Habitaciones"
+    "title_short": "Habitaciones",
+    "max_rows": "Habitaciones antes de «N más»"
   },
   "thermostats": {
     "title": "Termostatos",

@@ -3915,7 +3915,8 @@
     "show_head": "Afficher l’en-tête",
     "show_average": "Afficher la température moyenne",
     "max_rooms": "Pièces au maximum",
-    "title_short": "Pièces"
+    "title_short": "Pièces",
+    "max_rows": "Pièces avant « N de plus »"
   },
   "thermostats": {
     "title": "Thermostats",

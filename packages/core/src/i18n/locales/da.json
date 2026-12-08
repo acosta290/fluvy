@@ -3915,7 +3915,8 @@
     "show_head": "Vis overskriften",
     "show_average": "Vis gennemsnitstemperaturen",
     "max_rooms": "Højst antal rum",
-    "title_short": "Rum"
+    "title_short": "Rum",
+    "max_rows": "Rum før »N flere«"
   },
   "thermostats": {
     "title": "Termostater",

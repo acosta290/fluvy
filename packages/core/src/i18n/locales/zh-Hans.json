@@ -3915,7 +3915,8 @@
     "show_head": "显示标题",
     "show_average": "显示平均温度",
     "max_rooms": "最多房间数",
-    "title_short": "房间"
+    "title_short": "房间",
+    "max_rows": "收进“还有 N 个”前的房间数"
   },
   "thermostats": {
     "title": "温控器",

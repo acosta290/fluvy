@@ -3915,7 +3915,8 @@
     "show_head": "Mostrar o cabeçalho",
     "show_average": "Mostrar a temperatura média",
     "max_rooms": "Cômodos no máximo",
-    "title_short": "Cômodos"
+    "title_short": "Cômodos",
+    "max_rows": "Cômodos antes de “mais N”"
   },
   "thermostats": {
     "title": "Termostatos",

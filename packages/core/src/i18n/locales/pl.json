@@ -4048,7 +4048,8 @@
     "show_head": "Pokaż nagłówek",
     "show_average": "Pokaż średnią temperaturę",
     "max_rooms": "Najwyżej tyle pomieszczeń",
-    "title_short": "Pokoje"
+    "title_short": "Pokoje",
+    "max_rows": "Pomieszczenia przed „Jeszcze N”"
   },
   "thermostats": {
     "title": "Termostaty",

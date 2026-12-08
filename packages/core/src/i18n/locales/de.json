@@ -3915,7 +3915,8 @@
     "show_head": "Kopfzeile anzeigen",
     "show_average": "Durchschnittstemperatur anzeigen",
     "max_rooms": "Höchstens so viele Räume",
-    "title_short": "Räume"
+    "title_short": "Räume",
+    "max_rows": "Räume vor „N weitere“"
   },
   "thermostats": {
     "title": "Thermostate",

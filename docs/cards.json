@@ -22165,6 +22165,13 @@
           "range": "1 to 99"
         },
         {
+          "key": "max_rows",
+          "label": "Rooms before “N more”",
+          "does": "How many rooms show before the rest fold behind a \"N more\" row that opens them in place; one more is a row of its own. Within `max_rooms`; the head still counts and averages every room. Left out, every room.",
+          "type": "number",
+          "range": "1 to 99"
+        },
+        {
           "key": "default_actions",
           "label": "Quick actions of every room",
           "does": "The quick actions of every room that names none of its own, each where the room has it: its lights, its thermostat, its blinds, its fans, its players.",

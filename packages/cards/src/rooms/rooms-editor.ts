@@ -200,6 +200,7 @@ export const keys = configKeys<RoomsCardConfig>()([
   'show_count',
   'show_arrow',
   'max_rooms',
+  'max_rows',
   'default_actions',
   'rooms',
   'light_colors',
@@ -266,7 +267,9 @@ export function getConfigForm(): LovelaceConfigForm {
       ),
       showsSection(
         fieldRow(boolField('show_climate'), onlyWhen(lined, boolField('show_count'))),
-        fieldRow(boolField('show_arrow'), numberField('max_rooms', 1, 99)),
+        boolField('show_arrow'),
+        // the rooms drawn at most, and those shown before the rest folds behind "N more" (#323)
+        fieldRow(numberField('max_rooms', 1, 99), numberField('max_rows', 1, 99)),
         {
           ...orderedField(
             'default_actions',
@@ -291,6 +294,7 @@ export function getConfigForm(): LovelaceConfigForm {
       show_average: 'rooms-card.show_average',
       show_arrow: 'room-editor.show_arrow',
       max_rooms: 'rooms-card.max_rooms',
+      max_rows: 'rooms-card.max_rows',
       default_actions: 'rooms-card.default_actions',
       rooms: 'rooms-card.rooms',
     }),

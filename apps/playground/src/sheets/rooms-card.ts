@@ -186,8 +186,8 @@ const HOUSE = { type: ROOMS, default_actions: ['lights', 'climate', 'covers'] };
 /**
  * The Rooms card (#225): every room of the house in its order, a row each — its glyph, its name, its temperature and
  * humidity, its rounds — as rows, compact rows and tiles, with and without its head, a room's own rounds, name and
- * colour, half a section, out of reach and empty. Shot at a phone's column and on a desktop, light and dark, and in
- * German (`&lang=de`).
+ * colour, half a section, out of reach and empty, and folded behind "N more" (#323). Shot at a phone's column and on
+ * a desktop, light and dark, and in German (`&lang=de`).
  */
 export const sheet: SheetSpec = {
   states: STATES,
@@ -310,5 +310,28 @@ export const sheet: SheetSpec = {
       ],
     },
     { title: 'Empty', hass: house, cards: [{ type: ROOMS, rooms: [] }] },
+    // the issue's fold (#323): three rooms, the rest behind "3 more", which opens them in place and then reads "Show
+    // less"; the head counts and averages all six either way
+    { title: 'Folded', hass: house, cards: [{ ...HOUSE, max_rows: 3 }] },
+    { title: 'Folded · open', hass: house, cards: [{ ...HOUSE, max_rows: 3, _unfolded: true }] },
+    // the tiles' fold a compact row 16 under them, and the compact rows'
+    {
+      title: 'Folded · tiles and compact',
+      hass: house,
+      cards: [
+        { ...HOUSE, variant: 'tiles', max_rows: 2 },
+        { ...HOUSE, variant: 'compact', max_rows: 3 },
+      ],
+    },
+    // half a section: the fold's row its chevron and "+3" where its words would not hold, as tall as it declares
+    {
+      title: 'Folded · halves',
+      hass: house,
+      heights: [152, 172],
+      cards: [
+        { ...HOUSE, max_rows: 3, cols: 6 },
+        { ...HOUSE, variant: 'tiles', max_rows: 2, cols: 6 },
+      ],
+    },
   ],
 };

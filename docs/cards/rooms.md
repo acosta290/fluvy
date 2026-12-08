@@ -50,6 +50,7 @@ show_climate: true
 show_count: false
 show_arrow: true
 # max_rooms:
+# max_rows:
 default_actions:
   - lights
   - climate
@@ -96,6 +97,7 @@ rooms:
 | `show_count` | `false` | Says how many of each room’s devices are on, after its readings. |
 | `show_arrow` | `true` | Shows the arrows that say the room opens. |
 | `max_rooms` |  | Draws this many rooms at most, the first in their order. 1 to 99. |
+| `max_rows` |  | How many rooms show before the rest fold behind a "N more" row that opens them in place; one more is a row of its own. Within `max_rooms`; the head still counts and averages every room. Left out, every room. 1 to 99. |
 | `default_actions` | none | The quick actions of every room that names none of its own, each where the room has it: its lights, its thermostat, its blinds, its fans, its players. Any of `lights` · `climate` · `covers` (Blinds) · `fans` · `media`. |
 | **Appearance** |  |  |
 | `light_colors` | `false` | Shows each light that is on in its bulb’s own colour. |
@@ -190,6 +192,8 @@ rooms: # left out: every area, in the house's order
   `tap_action`, `hold_action` and `double_tap_action`, a set by its word too (`group: covers`), in YAML or in the
   room's form in the editor.
 - What does not fit a row gives way in order: the arrows, then the rounds from the end, then the circles.
+- `max_rows: 3` shows the first three rooms and folds the rest behind a "2 more" row that opens them in place, as the
+  Thermostats card does; `max_rooms` leaves the rest out. The head counts and averages every room either way.
 - To fold the card away under a head, put it in an [Expander](expander.md): it remembers whether it was open.
 
 <details>

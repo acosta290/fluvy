@@ -400,6 +400,48 @@ describe('the Rooms card (#225)', () => {
     expect(houseHeightOf({ type: 'custom:fluvy-rooms-card' }, 0, house().hass as never)).toBe(
       92 + 3 * 60,
     );
+    // folded (#323): the rooms its fold shows and its row, a list's under the rows, a compact one 16 under the tiles;
+    // one over the fold a room of its own; within max_rooms
+    expect(height({ max_rows: 2 }, 6)).toBe(92 + 3 * 60);
+    expect(height({ max_rows: 2, variant: 'compact' }, 6)).toBe(92 + 3 * 48);
+    expect(height({ max_rows: 2, variant: 'tiles' }, 6)).toBe(100 + 144 + 16 + 48);
+    expect(height({ max_rows: 5 }, 6)).toBe(92 + 6 * 60);
+    expect(height({ max_rows: 2, max_rooms: 3 }, 6)).toBe(92 + 3 * 60);
+    expect(height({ max_rows: 2, max_rooms: 4 }, 6)).toBe(92 + 3 * 60);
+  });
+
+  it('folds its rooms past max_rows behind "N more", opening them in place; its head counts every room (#323)', async () => {
+    const titles = (card: CardElement): string[] =>
+      rows(card).map((row) => text(row, 'fv-row__title') || (row.getAttribute('aria-label') ?? ''));
+    const card = await drawn({ max_rows: 1, default_actions: ['lights'] });
+    expect(titles(card)).toEqual(['Bedroom', '2 more']);
+    // its head counts, lights and averages every room, those folded away among them
+    expect(text(root(card), 'fv-card__sub')).toBe('3 rooms · 20.1° average');
+    expect(root(card).querySelector('.fv-card__head .fv-ico--neutral')).toBeNull();
+    const fold = rows(card).at(-1)!;
+    expect(fold.getAttribute('aria-expanded')).toBe('false');
+    fold.click();
+    await card.updateComplete;
+    expect(titles(card)).toEqual(['Bedroom', 'Kitchen', 'Living room', 'Show less']);
+    rows(card).at(-1)!.click();
+    await card.updateComplete;
+    expect(titles(card)).toEqual(['Bedroom', '2 more']);
+    // a cut is a cut: past max_rooms no room is drawn, folded or not, and the head still counts and averages it
+    document.body.replaceChildren();
+    const cut = await drawn({ max_rooms: 1 });
+    expect(titles(cut)).toEqual(['Bedroom']);
+    expect(text(root(cut), 'fv-card__sub')).toBe('3 rooms · 20.1° average');
+    expect(root(cut).querySelector('.fv-card__head .fv-ico--neutral')).toBeNull();
+    // the tiles fold behind a compact row of the list's own, 16 under them
+    document.body.replaceChildren();
+    const tiles = await drawn({ variant: 'tiles', max_rows: 1 });
+    expect(root(tiles).querySelectorAll('.rs-tile')).toHaveLength(1);
+    const more = root(tiles).querySelector<HTMLElement>('.rs-tiles + .fv-row')!;
+    expect(more.classList.contains('fv-row--compact')).toBe(true);
+    expect(more.getAttribute('aria-label')).toBe('2 more');
+    more.click();
+    await tiles.updateComplete;
+    expect(root(tiles).querySelectorAll('.rs-tile')).toHaveLength(3);
   });
 
   it('draws what it declares: its rows, its tiles, its empty panel', async () => {
@@ -408,13 +450,14 @@ describe('the Rooms card (#225)', () => {
       { variant: 'compact' },
       { show_head: false, max_rooms: 2 },
       { variant: 'tiles' },
+      { max_rows: 1 },
     ] as Partial<LovelaceCardConfig>[]) {
       const card = await drawn(config);
       expect(card.getCardSize(), JSON.stringify(config)).toBe(
         Math.ceil(roomsHeight({ type: '', ...config }, 3) / 50),
       );
       const shown = root(card).querySelectorAll('.fv-row, .rs-tile').length;
-      expect(shown, JSON.stringify(config)).toBe(config.max_rooms ?? 3);
+      expect(shown, JSON.stringify(config)).toBe(config.max_rooms ?? (config.max_rows ? 2 : 3));
       document.body.replaceChildren();
     }
   });

@@ -3980,7 +3980,8 @@
     "show_head": "Zobrazit hlavičku",
     "show_average": "Zobrazit průměrnou teplotu",
     "max_rooms": "Nejvýše místností",
-    "title_short": "Místnosti"
+    "title_short": "Místnosti",
+    "max_rows": "Místností, než se zobrazí „dalších N“"
   },
   "thermostats": {
     "title": "Termostaty",
