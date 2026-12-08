@@ -4,10 +4,10 @@ import { lookHandle, type HomeAssistant } from '@fluvy/core';
 import { APPLIANCES_PATH, applianceSections, appliancesView } from './appliances.js';
 import { moreHost } from './caps.js';
 import { buildContext, framed, withCards } from './context.js';
-import { arranged, editOf, pinned, tuned } from './edit.js';
-import { HELLO_HEIGHT } from './layout.js';
+import { arranged, editOf, ownViews, pinned, tuned } from './edit.js';
+import { flowed, HELLO_HEIGHT } from './layout.js';
 import { roomSections, roomView } from './rooms.js';
-import { HOME_TEMPLATE, templateOf, viewsOf, type Template } from './templates.js';
+import { HOME_TEMPLATE, templateOf, viewsOf, type RoomLink, type Template } from './templates.js';
 import type {
   DashboardEdit,
   FluvyStrategyConfig,
@@ -37,6 +37,49 @@ export async function generate(
   return generateWith(templateOf(config.type) ?? HOME_TEMPLATE, config, hass);
 }
 
+/** A tab as the dashboard names it: its words and its icon, the person's where they gave their own (#331). */
+type Tab = Omit<ViewSpec, 'title' | 'name'> & { readonly title: string };
+
+/** A template's view as the dashboard names it: in the person's words and icon (`edit`, #331), else the house's. */
+const tabOf = (spec: ViewSpec, ctx: StrategyContext, edit: DashboardEdit): Tab => {
+  const own = edit.views?.[spec.key];
+  return {
+    key: spec.key,
+    title: own?.title ?? spec.name ?? ctx.t(spec.title),
+    icon: own?.icon ?? spec.icon,
+    build: spec.build,
+    ...(spec.when ? { when: spec.when } : {}),
+  };
+};
+
+/**
+ * The views of the person's own (#331), after the template's: what they added to each and what it shows of other
+ * views, laid out in the template's columns; one with nothing yet still stands, for them to fill.
+ */
+const ownTabs = (edit: DashboardEdit, columns: number): Tab[] =>
+  ownViews(edit).map(({ path, title, icon }) => ({
+    key: path,
+    title,
+    icon,
+    build: (ctx) => flowed(ctx, [], [], columns),
+    when: () => true,
+  }));
+
+/**
+ * The rooms a template opens from its tabs (`paths`), each way back in the words the person gave the tab it leads to
+ * (#331), else the template's ("All rooms").
+ */
+const roomLinks = (
+  template: Template,
+  ctx: StrategyContext,
+  edit: DashboardEdit,
+  paths: readonly string[],
+): RoomLink[] =>
+  (template.rooms?.(ctx, paths) ?? []).map((link) => {
+    const title = edit.views?.[link.back.path.slice(ctx.base.length + 1)]?.title;
+    return title ? { ...link, back: { ...link.back, title } } : link;
+  });
+
 /** A view a part can be taken from: what its lists' way back says of it, and what builds its parts on a host. */
 interface Source {
   readonly title: string;
@@ -52,19 +95,17 @@ interface Source {
 function sourcesOf(
   template: Template,
   ctx: StrategyContext,
+  edit: DashboardEdit,
   left: ReadonlySet<string>,
 ): Map<string, Source> {
-  const specs = viewsOf(template, ctx).filter((spec, index) => index === 0 || !left.has(spec.key));
+  const specs = viewsOf(template, ctx)
+    .map((spec) => tabOf(spec, ctx, edit))
+    .filter((spec, index) => index === 0 || !left.has(spec.key));
   const sources = new Map<string, Source>();
-  for (const spec of specs)
-    sources.set(spec.key, {
-      title: spec.name ?? ctx.t(spec.title),
-      icon: spec.icon,
-      build: spec.build,
-    });
+  for (const { key, title, icon, build } of specs) sources.set(key, { title, icon, build });
   // every room the template opens from those tabs, whichever of them a person hid
   const tabs = specs.map((spec) => spec.key);
-  for (const { area, back } of template.rooms?.(ctx, tabs) ?? [])
+  for (const { area, back } of roomLinks(template, ctx, edit, tabs))
     sources.set(`room-${area.area_id}`, {
       title: area.name,
       icon: area.icon ?? 'fluvy:home',
@@ -91,8 +132,9 @@ const showing = (edit: DashboardEdit, id: string): DashboardEdit => ({
  * appliance its Home leads to, and the ones the views' capped lists open (#78), each under the view it leads back to.
  * What a person changed on it (`edit`, #170) is laid over it as it is built: a view hidden or moved among the tabs, a
  * view's parts in their order, their own cards after them, and after those the parts of other views it shows as well
- * (`also`, #188), each built a second time on its own view. `built` gathers the views as they were built, each with
- * its parts (Customise lists them).
+ * (`also`, #188), each built a second time on its own view; a tab in their words and icon, which what opens from it
+ * says on its way back, and views of their own after the template's (#331). `built` gathers the views as they were
+ * built, each with its parts (Customise lists them).
  */
 export async function generateWith(
   template: Template,
@@ -127,7 +169,7 @@ export async function generateWith(
       const part = `also:${id}`;
       const cut = id.indexOf('/');
       const from = id.slice(0, cut);
-      sources ??= sourcesOf(template, ctx, new Set(config.hide ?? []));
+      sources ??= sourcesOf(template, ctx, edit, new Set(config.hide ?? []));
       const source = from === path ? undefined : sources.get(from);
       if (!source) return { id: part, cards: [] };
       const more = moreHost(from, source.title, source.icon, template.columns, showing(edit, id), {
@@ -145,9 +187,10 @@ export async function generateWith(
     });
   };
   const order = ({ key }: { readonly key: string }): unknown => edit.views?.[key]?.order;
-  const specs = viewsOf(template, ctx).filter(
-    (spec, index) => index === 0 || !hidden.has(spec.key),
-  );
+  const specs = [
+    ...viewsOf(template, ctx).map((spec) => tabOf(spec, ctx, edit)),
+    ...ownTabs(edit, template.columns),
+  ].filter((spec, index) => index === 0 || !hidden.has(spec.key));
   // the view the greeting stands on where it is the first's alone (`greeting: first`): the first of the tabs in the
   // person's order, told before they are built
   const leads =
@@ -175,15 +218,9 @@ export async function generateWith(
     return more;
   };
   /** A tab built on its host, under the greeting where it leads (`taken`: what it took from others already). */
-  const build = (spec: ViewSpec, lead: boolean, taken?: readonly Part[]) => {
-    const title = spec.name ?? ctx.t(spec.title);
-    const more = hostOf(spec.key, title, spec.icon, lead, taken);
-    return {
-      spec,
-      title,
-      more,
-      sections: withCards(arranged(more, spec.build({ ...ctx, more }))),
-    };
+  const build = (spec: Tab, lead: boolean, taken?: readonly Part[]) => {
+    const more = hostOf(spec.key, spec.title, spec.icon, lead, taken);
+    return { spec, more, sections: withCards(arranged(more, spec.build({ ...ctx, more }))) };
   };
   let kept = pinned(
     specs
@@ -198,8 +235,8 @@ export async function generateWith(
   const [first] = kept;
   if (leads && first && first.spec.key !== leads)
     kept = [build(first.spec, true, first.more.taken), ...kept.slice(1)];
-  const views = kept.map(({ spec, title, sections }): View => ({
-    title,
+  const views = kept.map(({ spec, sections }): View => ({
+    title: spec.title,
     icon: spec.icon,
     path: spec.key,
     type: 'sections',
@@ -208,11 +245,11 @@ export async function generateWith(
   }));
   const framedViews = views.map((view) => framed(view, ctx, views, template));
   // a subview per room that is no tab: reached from a room's card, with the same frame
-  const rooms = (
-    template.rooms?.(
-      ctx,
-      views.map((view) => view.path),
-    ) ?? []
+  const rooms = roomLinks(
+    template,
+    ctx,
+    edit,
+    views.map((view) => view.path),
   ).map(({ area, back }) => {
     const more = hostOf(`room-${area.area_id}`, area.name, area.icon ?? 'fluvy:home');
     return { view: roomView({ ...ctx, more }, area, template.columns, back), more };

@@ -13,6 +13,20 @@ export const customiseStyles = css`
     margin: 0;
   }
 
+  /* ---------- a view's name and icon (#331) ---------- */
+  /* Home Assistant's text field and icon picker, which keep one label line and one value line in the house's face:
+     one over the other, and side by side on a view's card from 648 */
+  .cz-naming {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  @container pn (min-width: 648px) {
+    .cz-view > .cz-naming {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
   /* ---------- a view's parts ---------- */
   .cz-parts {
     display: grid;

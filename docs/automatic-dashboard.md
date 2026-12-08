@@ -276,7 +276,7 @@ goes past an option, one card hidden, moved or tuned, is [Customise](#customise)
 | `caps` | a whole number for every list (`caps: 10`, 1.23), a list's own number or `none` by its key and `all` for the lists it does not name (`caps: { all: 10, lights: 12, humidity: none }`), or `none` for every list | all | how many of a long list a view shows (default: the house's caps, above, each with its "N more" row); the panel offers *Shortened* (the default), *Up to…* (a number on a stepper) or *In full* ([Capped lists](#capped-lists)) |
 | `rooms` | by area id, a room's `include` and `exclude`, as the room card takes them: entity ids, patterns of ids, device ids or domains (`rooms: { kitchen: { exclude: [switch.dishwasher_*] } }`); and that room's own `name_position`, `readout_style` and `readout_labels`, over the dashboard's (`rooms: { kitchen: { name_position: top } }`) | home, rooms, wall | what that room's card counts and fills by, whether the room is shown, and what its page holds, and how its photo is drawn; in the raw configuration only (the settings file never carries a house's entities) |
 | `exclude` | a list of entity ids, patterns of ids, device ids or domains, as a room's `exclude` takes them (`exclude: [climate.water_heater, sensor.inverter_mppt_*]`) | all | what no view shows nor counts, as if the house had none of it (below); the panel offers it in Home Assistant's entity picker, and the settings file never carries it |
-| `edit` | an object of `views`, `cards` and `entities` | all | what was changed on its views and cards, kept as differences: hidden, moved, given options, a list's entities left out, added or put in order ([Customise](#customise), which writes it) |
+| `edit` | an object of `views`, `cards` and `entities` | all | what was changed on its views and cards, kept as differences: hidden, moved, named, given options, a list's entities left out, added or put in order, views of your own ([Customise](#customise), which writes it) |
 | `weather` | a `weather.*` entity | all | the weather of the greeting and the clock (default: the first) |
 | `language` | `en`, `es`, `de`, `nl`, `da`, `sv`, `fr`, `it`, `pt-BR`, `pt-PT`, `tr`, `ja`, `hu`, `sk`, `cs`, `pl`, `zh-Hans`, `zh-Hant`, `ru`, `uk`, `bg` | all | the dashboard's words in that language, whoever opens it |
 
@@ -403,7 +403,14 @@ first, and kept until you choose another.
 
 - **A view**: *Show this view* leaves it out or brings it back (the first view always shows), and the two arrows
   place it among the tabs, so any view can lead. A tap on *Place among the tabs* unfolds every tab as a row: drag
-  one to its place by its handle, or switch it off there.
+  one to its place by its handle, or switch it off there. *Name* and *Icon* (Home Assistant's icon picker) give a tab
+  words and an icon of your own (1.28): the Sensors view can be your *Car* under `mdi:car-electric`. Its tab, the
+  chips under the greeting and the way back from what opens on it say them; its address stays the same. Emptied, a
+  field is the house's again.
+- **A view of your own** (1.28): **Add a view**, under the views, asks for a name and an icon. The new view stands
+  after the tabs and is the one open: add its cards as on any other view (one of this dashboard's, which stays
+  automatic, one of Fluvy's, or YAML). It is placed, hidden and named like the others, and *This view* › **Remove**
+  at its foot takes it away with its cards, on a second tap. The wall has no tabs, so it offers none.
 - **A card**: its switch hides it. Drag it by its handle (the six dots before its circle, with a mouse or a finger)
   to where it should be read, or tap its row for its buttons: to the top, up, down, to the bottom, *Options* and
   reset. *Options* opens the card's own form in a sheet; only what you change there is kept, so the rest of the card
@@ -447,6 +454,14 @@ strategy:
     views:
       media: { hidden: true }            # a view left out
       energy: { order: 0 }               # first among the tabs
+      sensors: { title: Car, icon: mdi:car-electric }  # a tab in your own words and icon
+      own-garage:                        # a view of your own, after the tabs
+        title: Garage
+        icon: mdi:garage
+        add:
+          - type: custom:fluvy-cover-card
+            entity: cover.garage_door
+        also: [energy/charger]           # the car charger, still automatic
       climate:
         add:                             # cards of your own, after the view's
           - type: markdown
@@ -478,9 +493,15 @@ strategy:
 
 | Key | What it holds |
 | --- | --- |
-| `views.<view>` | `hidden` (any view but the template's first), `order` (its place among the tabs), `add` (card configs laid after the view's own, each the part `<view>/own:<its place in the list>`) and `also` (the ids of other views' cards shown here as well, each the part `<view>/also:<that id>`) |
+| `views.<view>` | `hidden` (any view but the template's first), `order` (its place among the tabs), `title` and `icon` (a tab's words and icon of your own, an icon as Home Assistant names one: `mdi:car-electric`), `add` (card configs laid after the view's own, each the part `<view>/own:<its place in the list>`) and `also` (the ids of other views' cards shown here as well, each the part `<view>/also:<that id>`) |
 | `cards.<id>` | `hidden` (`true` leaves a card out, `false` shows one offered hidden), `order` (its place among its view's parts) and `options`: keys laid over the generated config (a variant, a title, a colour, the entity itself), `null` to take one away; a card's `type` is never changed |
 | `entities.<id>` | `drop` (entities left out), `add` (entities shown besides: each one the house has, of a domain the list takes) and `order` (the entities read first, the others after them in the house's order) |
+
+**A view of your own.** A `views` entry whose path starts with `own-` and that has a `title` is a view of its own,
+after the template's tabs (or where its `order` puts it): what it holds is its `add` and `also`, laid out in the
+dashboard's columns, under the greeting where the dashboard has it, with `fluvy:grid` as its icon where it names none.
+No view of the house's ever has such a path, so one the house adds later never takes its place. *Add a view* writes
+the path from the name (`own-garage`, then `own-garage-2`); a name in no Latin letters is `own-view`.
 
 **Ids.** A view is named by its path (`home`, `climate`, `room-kitchen`). Every card stands in a part with an id of its
 own, given by the generator and never read from what the card holds, so a renamed entity or a device added elsewhere

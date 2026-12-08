@@ -10,6 +10,7 @@ import {
 import { glyph } from '@fluvy/ui';
 import { css, html, LitElement, nothing, type TemplateResult } from 'lit';
 import { pretty } from '../shared/mode-words.js';
+import { editOf } from '../strategy/edit.js';
 import {
   HOME_TEMPLATE,
   optionalViews,
@@ -157,6 +158,8 @@ export class FluvyStrategyForm extends LitElement {
 
   private schema(config: Config): HaFormSchemaItem[] {
     const template = this.template();
+    // the views in the person's words where they named them in Customise (#331)
+    const named = editOf(config['edit']).views;
     return offered(template, config).map((option) =>
       option.kind === 'views'
         ? {
@@ -166,7 +169,7 @@ export class FluvyStrategyForm extends LitElement {
                 multiple: true,
                 options: optionalViews(template).map((view) => ({
                   value: view.key,
-                  label: localize(this.hass, view.title),
+                  label: named?.[view.key]?.title ?? localize(this.hass, view.title),
                 })),
               },
             },

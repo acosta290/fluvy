@@ -1729,7 +1729,8 @@
     "kind.map": "Karta",
     "kind.camera": "Kamera",
     "kind.hello": "Hälsning",
-    "kind.own": "Ditt kort"
+    "kind.own": "Ditt kort",
+    "add_view": "Lägg till en vy"
   },
   "details": {
     "title": "Historik",

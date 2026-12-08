@@ -24,7 +24,16 @@ import type { Card as CardClass } from '../../shared/base.js';
 import { loadChartEngine } from '../../shared/chart-load.js';
 import type { ChipFit } from '../../shared/chips.js';
 import { COMMON_ALIASES, normaliseConfig } from '../../shared/config.js';
-import { edited, editOf, hiddenBy, pinned, withOptions } from '../../strategy/edit.js';
+import { isIcon } from '../../shared/icon-name.js';
+import {
+  edited,
+  editOf,
+  hiddenBy,
+  OWN_ICON,
+  ownViews,
+  pinned,
+  withOptions,
+} from '../../strategy/edit.js';
 import { generateWith } from '../../strategy/generate.js';
 import type { Card, DashboardEdit, FluvyStrategyConfig, ListEdit } from '../../strategy/types.js';
 import type { DashboardInfo, PanelContext } from '../model.js';
@@ -34,6 +43,7 @@ import {
   leading,
   moved,
   optionsOf,
+  ownPath,
   patched,
   pinsFor,
   withAlso,
@@ -138,7 +148,44 @@ interface AddSheet {
   leaving: boolean;
 }
 
-type Sheet = FormSheet | AddSheet;
+/** A view of the person's own being made (#331), in the sheet: its name and icon as they stand so far. */
+interface ViewSheet {
+  readonly kind: 'view';
+  /** The dashboard it is made on, under the sheet's title. */
+  readonly dashboard: string;
+  title: string;
+  icon: string;
+  leaving: boolean;
+}
+
+type Sheet = FormSheet | AddSheet | ViewSheet;
+
+/**
+ * A view as Customise lists it (#331): a tab in the person's words and icon where they gave their own, with what the
+ * house calls it and draws it with (`house`); a view of their own has none.
+ */
+interface Listed extends ViewOutline {
+  readonly house: Pick<ViewOutline, 'title' | 'icon'> | undefined;
+}
+
+/** A dashboard's views as Customise lists them: the house's, each tab as the person named it, then their own. */
+const listedViews = (views: readonly ViewOutline[], edit: DashboardEdit): Listed[] => [
+  ...views.map((view) => {
+    const own = view.tab ? edit.views?.[view.id] : undefined;
+    return { ...view, title: own?.title ?? view.title, icon: own?.icon ?? view.icon, house: view };
+  }),
+  ...ownViews(edit).map(({ path, title, icon }) => ({
+    id: path,
+    title,
+    icon,
+    tab: true,
+    parts: [],
+    house: undefined,
+  })),
+];
+
+/** Home Assistant's text field, for a view's name. */
+const TEXT = { text: {} } as const;
 
 /** What a card suggests for a house, as Home Assistant's card picker asks it: its type's keys, its first entities. */
 type Stub = (
@@ -274,8 +321,10 @@ const placeOf = (move: Move, at: number, count: number): number =>
  * and added to, cards of the person's own after them — every change an edit of the dashboard's `edit`, laid over what
  * is there and saved from the panel's bar with the rest. Since 1.21 (#188) a row is dragged to its place by its
  * handle or sent to an end by a button, a view of many cards is searched, and a card is added from a sheet: one of
- * the dashboard's other views', one of Fluvy's in its own form, or YAML. It keeps what it shows (the dashboard as it
- * was read, the open view, the open row, the armed reset, the sheet) and draws inside the panel, in its language.
+ * the dashboard's other views', one of Fluvy's in its own form, or YAML. Since 1.28 (#331) a tab takes a name and an
+ * icon of the person's, and a view of their own is added after the tabs and removed. It keeps what it shows (the
+ * dashboard as it was read, the open view, the open row, the armed reset, the sheet) and draws inside the panel, in
+ * its language.
  */
 export class Customiser {
   private ctx: PanelContext | undefined;
@@ -349,6 +398,17 @@ export class Customiser {
     return editOf(this.ctx?.strategyOf(this.urlPath)?.['edit']);
   }
 
+  /**
+   * A view's name as the person is typing it (#331), its spaces where they were typed: what its field is handed back,
+   * so one typed after a word stays while they type on. The dashboard reads it without the ones round it.
+   */
+  private typedName(view: string): string {
+    const views = (this.ctx?.strategyOf(this.urlPath)?.['edit'] as DashboardEdit | undefined)
+      ?.views;
+    const title: unknown = views?.[view]?.title;
+    return typeof title === 'string' ? title : '';
+  }
+
   /** Keeps an edit as the dashboard's pending one: gone from its configuration once nothing is left of it. */
   private change(next: DashboardEdit): void {
     this.ctx?.editStrategy(this.urlPath, { edit: written(next) });
@@ -378,18 +438,19 @@ export class Customiser {
   }
 
   /**
-   * A dashboard as Customise shows it: its tabs (as the house orders them, and as the person placed them), its
-   * pages, and the open view — the one picked, else the first tab as they stand, else the first page.
+   * A dashboard as Customise shows it: its views (none while it is read), its tabs (as the house orders them, the
+   * person's own after them, and as the person placed them), its pages, and the open view — the one picked, else the
+   * first tab as they stand, else the first page.
    */
   private shown(ctx: PanelContext, dashboard: DashboardInfo) {
     const outline = this.outline(ctx, dashboard);
     const edit = editOf(ctx.strategyOf(dashboard.urlPath)?.['edit']);
-    const tabs = (outline.views ?? []).filter((view) => view.tab);
-    const pages = (outline.views ?? []).filter((view) => !view.tab);
+    const views = outline.views && listedViews(outline.views, edit);
+    const tabs = (views ?? []).filter((view) => view.tab);
+    const pages = (views ?? []).filter((view) => !view.tab);
     const placed = pinned(tabs, (view) => edit.views?.[view.id]?.order);
-    const view =
-      outline.views?.find((candidate) => candidate.id === this.viewId) ?? placed[0] ?? pages[0];
-    return { outline, tabs, pages, placed, view };
+    const view = views?.find((candidate) => candidate.id === this.viewId) ?? placed[0] ?? pages[0];
+    return { outline, views, tabs, pages, placed, view };
   }
 
   /**
@@ -736,15 +797,86 @@ export class Customiser {
       ${sheet.foot(ctx)}`;
   }
 
-  /** The house's bottom sheet over the page, in the top layer: a card's form, or the ways to add a card. */
-  private sheetLayer(
+  /**
+   * A view's name and icon (#331), in Home Assistant's own fields, as its view editor has them: what each says while
+   * it is empty (`empty`: the house's name and icon), and what is typed or picked handed on as it changes (none: the
+   * field emptied; an icon only as Home Assistant names one).
+   */
+  private naming(
     ctx: PanelContext,
-    views: readonly ViewOutline[],
-  ): TemplateResult | typeof nothing {
+    value: { readonly title: string; readonly icon: string },
+    empty: { readonly title: string; readonly icon: string },
+    name: (key: 'title' | 'icon', value: string | undefined) => void,
+  ): TemplateResult {
+    const said = (event: CustomEvent<{ value?: unknown }>): string | undefined => {
+      event.stopPropagation();
+      const { value } = event.detail;
+      return typeof value === 'string' && value.trim() ? value : undefined;
+    };
+    return html`<div class="cz-naming">
+      <ha-selector
+        .hass=${ctx.hass}
+        .selector=${TEXT}
+        .label=${localize(ctx.hass, 'option.name')}
+        .placeholder=${empty.title}
+        .value=${value.title}
+        .required=${false}
+        @value-changed=${(event: CustomEvent<{ value?: unknown }>) => name('title', said(event))}
+      ></ha-selector>
+      <ha-selector
+        .hass=${ctx.hass}
+        .selector=${{ icon: { placeholder: empty.icon } }}
+        .label=${localize(ctx.hass, 'option.icon')}
+        .value=${value.icon}
+        .required=${false}
+        @value-changed=${(event: CustomEvent<{ value?: unknown }>) => {
+          const icon = said(event);
+          // a word that names no icon is no choice: the one there stays
+          if (icon === undefined || isIcon(icon)) name('icon', icon);
+        }}
+      ></ha-selector>
+    </div>`;
+  }
+
+  /**
+   * A view of the person's own being made (#331): its name and icon, then *Cancel* and *Add*, out of reach until it
+   * has a name. Added, it stands after the tabs, and it is the view open: what it holds is added as on any other.
+   */
+  private viewSheet(ctx: PanelContext, sheet: ViewSheet): TemplateResult {
+    const title = sheet.title.trim();
+    return html`<div class="cz-sheet__body">
+        ${this.naming(ctx, sheet, { title: '', icon: OWN_ICON }, (key, value) => {
+          sheet[key] = value ?? '';
+          this.host.requestUpdate();
+        })}
+      </div>
+      <div class=${pairOf(ctx, [ctx.t('charts.cancel'), say(ctx.hass, 'add')])} data-fill-row>
+        ${button(ctx.t('charts.cancel'), 'quiet', () => this.closeSheet(), true)}
+        ${button(
+          say(ctx.hass, 'add'),
+          'accent',
+          () => {
+            const path = ownPath(title, Object.keys(this.edit.views ?? {}));
+            this.change(
+              patched(this.edit, 'views', path, { title, icon: sheet.icon || undefined }),
+            );
+            this.pick(path);
+            this.closeSheet();
+          },
+          true,
+          !title,
+        )}
+      </div>`;
+  }
+
+  /** The house's bottom sheet over the page, in the top layer: a card's form, the ways to add a card, a new view. */
+  private sheetLayer(ctx: PanelContext, views: readonly Listed[]): TemplateResult | typeof nothing {
     const sheet = this.sheet;
     if (!sheet) return nothing;
-    const adding = sheet.kind === 'add';
-    const title = adding ? say(ctx.hass, 'add_card') : sheet.title;
+    const title =
+      sheet.kind === 'form'
+        ? sheet.title
+        : say(ctx.hass, sheet.kind === 'add' ? 'add_card' : 'add_view');
     return html`<dialog
       class="cz-dialog ${sheet.leaving ? 'is-leaving' : ''}"
       aria-label=${title}
@@ -760,15 +892,26 @@ export class Customiser {
       <div class="fv-sheet cz-sheet" data-card tabindex="-1" autofocus>
         <div class="fv-sheet__grabber"><span></span></div>
         ${head({
-          icon: adding ? 'plus' : sheet.icon,
+          icon: sheet.kind === 'form' ? sheet.icon : 'plus',
           title,
-          sub: adding ? sheet.view.title : sheet.sub(ctx),
-          name: !adding,
+          sub:
+            sheet.kind === 'form'
+              ? sheet.sub(ctx)
+              : sheet.kind === 'add'
+                ? sheet.view.title
+                : sheet.dashboard,
+          name: sheet.kind === 'form',
           trailing: round('close', 'bare', localize(ctx.hass, 'page.done'), () =>
             this.closeSheet(),
           ),
         })}
-        ${adding ? this.addSheet(ctx, sheet, views) : this.formSheet(ctx, sheet)}
+        ${
+          sheet.kind === 'add'
+            ? this.addSheet(ctx, sheet, views)
+            : sheet.kind === 'view'
+              ? this.viewSheet(ctx, sheet)
+              : this.formSheet(ctx, sheet)
+        }
       </div>
     </dialog>`;
   }
@@ -828,7 +971,7 @@ export class Customiser {
       const here = new Set(alsoOf(this.edit, sheet.view.id));
       const groups = views.flatMap((view) => {
         const rows =
-          view === sheet.view
+          view.id === sheet.view.id
             ? []
             : view.parts.flatMap((part) => {
                 // what a view has nothing for, its headings, and what is already shown here are not offered
@@ -1464,12 +1607,11 @@ export class Customiser {
       )}`;
   }
 
-  /** The open view's card: what it is, its place among the tabs (`views`: the dashboard's, its tabs first), and its parts as rows. */
-  private viewCard(
-    ctx: PanelContext,
-    view: ViewOutline,
-    views: readonly ViewOutline[],
-  ): TemplateResult {
+  /**
+   * The open view's card: what it is, its place among the tabs (`views`: the dashboard's, its tabs first), its name
+   * and icon (#331), and its parts as rows.
+   */
+  private viewCard(ctx: PanelContext, view: Listed, views: readonly Listed[]): TemplateResult {
     const edit = this.edit;
     const tabs = views.filter((other) => other.tab);
     const [first] = tabs;
@@ -1480,6 +1622,21 @@ export class Customiser {
     );
     const hidden = order.filter((part) => hiddenBy(edit.cards?.[part.id], part.off)).length;
     const own = edit.views?.[view.id];
+    // a view the person made (#331): theirs whole, so it is removed rather than reset, and never said to be edited
+    const made = view.house === undefined;
+    /**
+     * Its name or icon as the person gives it (#331): none where it is the house's own again, its name kept where the
+     * field of one they made is emptied.
+     */
+    const name = (key: 'title' | 'icon', value: string | undefined): void => {
+      if (made && key === 'title' && value === undefined) return;
+      const house = key === 'title' ? view.house?.title : (view.house?.icon ?? OWN_ICON);
+      this.change(
+        patched(this.edit, 'views', view.id, {
+          [key]: value?.trim() === house ? undefined : value,
+        }),
+      );
+    };
     const changed =
       own !== undefined ||
       [...Object.keys(edit.cards ?? {}), ...Object.keys(edit.entities ?? {})].some((id) =>
@@ -1526,9 +1683,12 @@ export class Customiser {
       ${head({
         icon: view.icon,
         title: view.title,
-        sub: say(ctx.hass, 'shown', { shown: order.length - hidden, count: order.length }),
+        // a view the person made holds nothing until they add to it: nothing to count
+        ...(order.length
+          ? { sub: say(ctx.hass, 'shown', { shown: order.length - hidden, count: order.length }) }
+          : {}),
         name: true,
-        trailing: changed ? badge(say(ctx.hass, 'edited')) : nothing,
+        trailing: changed && !made ? badge(say(ctx.hass, 'edited')) : nothing,
       })}
       ${
         view.tab
@@ -1591,41 +1751,61 @@ export class Customiser {
             </div>`
           : nothing
       }
-      <p class="fv-label pn-label">${ctx.t('dashboard.cards')}</p>
       ${
-        searched
-          ? this.search(ctx, this.query, (query) => {
-              this.query = query;
-              this.host.requestUpdate();
-            })
+        view.tab
+          ? this.naming(
+              ctx,
+              { title: this.typedName(view.id), icon: own?.icon ?? '' },
+              { title: view.house?.title ?? view.title, icon: view.house?.icon ?? OWN_ICON },
+              name,
+            )
           : nothing
       }
-      ${sortable(
-        'cz-part',
-        html`<div class="cz-parts">
-          ${
-            // each row moves with its part: a button pressed again after a move still has the focus
-            repeat(
-              rows,
-              (part) => part.id,
-              (part) => this.partRow(ctx, view, part, seen, place),
-            )
-          }
-        </div>`,
-        (from, to) => place(drawn[from] as string, to, drawn),
-      )}
-      ${rows.length || !order.length ? nothing : emptyState('search', say(ctx.hass, 'no_match'))}
+      ${
+        // a view the person made has no cards of the house's: only what they add, under "Your cards"
+        all.length
+          ? html`<p class="fv-label pn-label">${ctx.t('dashboard.cards')}</p>
+              ${
+                searched
+                  ? this.search(ctx, this.query, (query) => {
+                      this.query = query;
+                      this.host.requestUpdate();
+                    })
+                  : nothing
+              }
+              ${sortable(
+                'cz-part',
+                html`<div class="cz-parts">
+                  ${
+                    // each row moves with its part: a button pressed again after a move still has the focus
+                    repeat(
+                      rows,
+                      (part) => part.id,
+                      (part) => this.partRow(ctx, view, part, seen, place),
+                    )
+                  }
+                </div>`,
+                (from, to) => place(drawn[from] as string, to, drawn),
+              )}
+              ${rows.length || !order.length ? nothing : emptyState('search', say(ctx.hass, 'no_match'))}`
+          : nothing
+      }
       ${this.ownBlock(ctx, view)}
       ${
-        changed
+        // a view the person made is taken away whole, on a second tap; one of the house's is reset once edited
+        made || changed
           ? html`<div class="pn-rows pn-reset ${armed ? 'is-armed' : ''}">
               ${listRow({
-                icon: 'undo',
+                icon: made ? 'trash' : 'undo',
                 tone: armed ? 'warning' : 'neutral',
                 title: armed ? ctx.t('dashboard.recreate_armed') : say(ctx.hass, 'reset_view'),
-                sub: armed ? ctx.t('about.reset_cancels') : say(ctx.hass, 'reset_view_sub'),
+                ...(armed
+                  ? { sub: ctx.t('about.reset_cancels') }
+                  : made
+                    ? {}
+                    : { sub: say(ctx.hass, 'reset_view_sub') }),
                 trailing: 'button',
-                button: ctx.t('about.reset_btn'),
+                button: made ? say(ctx.hass, 'remove') : ctx.t('about.reset_btn'),
                 onTap: () => this.arm('view', () => this.change(withoutView(this.edit, view.id))),
               })}
             </div>`
@@ -1659,10 +1839,11 @@ export class Customiser {
         ${head({ icon: 'sliders', title: say(ctx.hass, 'title'), trailing: close })}
         ${emptyState('grid', say(ctx.hass, ctx.dashboards.length ? 'failed' : 'loading'))}
       </section>`;
-    const { outline, tabs, pages, placed, view } = this.shown(ctx, dashboard);
+    const { outline, views = [], tabs, pages, placed, view } = this.shown(ctx, dashboard);
     // the view opened first stays the open one: a tab put before it never takes the rows from under the person
     if (view) this.viewId = view.id;
     const edit = this.edit;
+    const title = dashboard.title;
     const chip = (candidate: ViewOutline) => ({
       key: candidate.id,
       label: candidate.title,
@@ -1674,7 +1855,7 @@ export class Customiser {
         ${head({
           icon: 'sliders',
           title: say(ctx.hass, 'title'),
-          sub: dashboard.title,
+          sub: title,
           trailing: close,
         })}
         <p class="pn-hint cz-intro">${say(ctx.hass, 'intro')}</p>
@@ -1682,6 +1863,27 @@ export class Customiser {
           tabs.length
             ? html`<p class="fv-label pn-label">${ctx.t('dashboard.views')}</p>
                 ${choice(ctx, placed.map(chip), (key) => this.pick(key))}`
+            : nothing
+        }
+        ${
+          // a view of the person's own after the tabs (#331), where the dashboard has tabs: a wall has none
+          tabs.length && dashboard.template?.header === 'hello'
+            ? html`<div class="pn-rows">
+                ${listRow({
+                  icon: 'plus',
+                  title: say(ctx.hass, 'add_view'),
+                  trailing: 'button',
+                  button: say(ctx.hass, 'add'),
+                  onTap: () =>
+                    this.open<ViewSheet>({
+                      kind: 'view',
+                      dashboard: title,
+                      title: '',
+                      icon: '',
+                      leaving: false,
+                    }),
+                })}
+              </div>`
             : nothing
         }
         ${
@@ -1693,7 +1895,7 @@ export class Customiser {
       </section>
       ${
         view
-          ? this.viewCard(ctx, view, outline.views ?? [])
+          ? this.viewCard(ctx, view, views)
           : html`<section class="fv-card pn-card">
               ${emptyState('grid', say(ctx.hass, outline.failed ? 'failed' : 'loading'))}
             </section>`
@@ -1713,7 +1915,7 @@ export class Customiser {
             </section>`
           : nothing
       }
-      ${this.sheetLayer(ctx, outline.views ?? [])}`;
+      ${this.sheetLayer(ctx, views)}`;
   }
 }
 

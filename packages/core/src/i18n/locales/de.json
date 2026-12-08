@@ -1830,7 +1830,8 @@
     "kind.map": "Landkarte",
     "kind.camera": "Kamera",
     "kind.hello": "Begrüßung",
-    "kind.own": "Deine Karte"
+    "kind.own": "Deine Karte",
+    "add_view": "Ansicht hinzufügen"
   },
   "people": {
     "title": "Wer ist zuhause",

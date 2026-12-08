@@ -207,12 +207,22 @@ export interface FluvyStrategyConfig {
   edit?: DashboardEdit;
 }
 
-/** A view's own changes, by its path (`climate`, `room-kitchen`). */
+/**
+ * A view's own changes, by its path (`climate`, `room-kitchen`). A path under `own-` is a view of the person's own
+ * (#331): with a `title`, it is built as a view of its cards alone, among the tabs.
+ */
 export interface ViewEdit {
   /** Left out of the dashboard: any view but the template's first. */
   readonly hidden?: boolean;
   /** Its place among the tabs: from the first (0, 1 …) or, negative, from the last (-1). */
   readonly order?: number;
+  /**
+   * Its name in the person's words (#331), on its tab, the greeting's chips and the way back of what opens from it: a
+   * tab's alone; its path never changes.
+   */
+  readonly title?: string;
+  /** Its icon in their choice (#331, `mdi:car-electric`), as Home Assistant names one. */
+  readonly icon?: string;
   /** Cards of the person's own, laid out after the view's (each a part: `<view>/own:<index>`). */
   readonly add?: readonly Card[];
   /**

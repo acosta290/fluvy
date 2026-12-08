@@ -3347,7 +3347,8 @@
     "kind.map": "Мапа",
     "kind.camera": "Камера",
     "kind.hello": "Привітання",
-    "kind.own": "Ваша картка"
+    "kind.own": "Ваша картка",
+    "add_view": "Додати вкладку"
   },
   "remote": {
     "key.power": "Живлення",

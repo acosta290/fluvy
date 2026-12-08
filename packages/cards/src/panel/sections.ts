@@ -110,6 +110,7 @@ import { repeat } from 'lit/directives/repeat.js';
 import { defaultColumns, fittedColumns, inForce, type ChipFit } from '../shared/chips.js';
 import { STEPPER } from '../shared/value-row.js';
 import { capsOf } from '../strategy/caps.js';
+import { editOf } from '../strategy/edit.js';
 import {
   optionalViews,
   TEMPLATES,
@@ -2087,6 +2088,8 @@ function dashboardOptions(
   const hidden = new Set(Array.isArray(strategy['hide']) ? (strategy['hide'] as string[]) : []);
   const armed = actions.recreateArmed === dashboard.urlPath;
   const [first] = typeof template.views === 'function' ? [] : template.views;
+  /** The views in the words and icons the person gave them in Customise, where they gave their own (#331). */
+  const named = editOf(strategy['edit']).views ?? {};
   return html`<section class="fv-card pn-card ${armed ? 'is-armed' : ''}">
     ${head({
       icon: template.icon,
@@ -2122,8 +2125,8 @@ function dashboardOptions(
             ${
               first
                 ? listRow({
-                    icon: first.icon,
-                    title: localize(ctx.hass, first.title),
+                    icon: named[first.key]?.icon ?? first.icon,
+                    title: named[first.key]?.title ?? localize(ctx.hass, first.title),
                     trailing: 'value',
                     value: ctx.t('dashboard.always'),
                     quiet: true,
@@ -2132,8 +2135,8 @@ function dashboardOptions(
             }
             ${optionalViews(template).map((view) =>
               listRow({
-                icon: view.icon,
-                title: localize(ctx.hass, view.title),
+                icon: named[view.key]?.icon ?? view.icon,
+                title: named[view.key]?.title ?? localize(ctx.hass, view.title),
                 trailing: 'switch',
                 on: !hidden.has(view.key),
                 readonly: !ctx.admin,

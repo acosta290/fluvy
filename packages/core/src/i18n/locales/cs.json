@@ -3280,7 +3280,8 @@
     "kind.map": "Mapa",
     "kind.camera": "Kamera",
     "kind.hello": "Pozdrav",
-    "kind.own": "Vaše karta"
+    "kind.own": "Vaše karta",
+    "add_view": "Přidat pohled"
   },
   "room-editor": {
     "show_quick_actions": "Zobrazit rychlé akce",

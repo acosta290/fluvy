@@ -2952,7 +2952,8 @@
     "kind.map": "Mapa",
     "kind.camera": "Kamera",
     "kind.hello": "Powitanie",
-    "kind.own": "Twoja karta"
+    "kind.own": "Twoja karta",
+    "add_view": "Dodaj widok"
   },
   "people": {
     "title": "Kto jest w domu",

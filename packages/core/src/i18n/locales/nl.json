@@ -1830,7 +1830,8 @@
     "kind.map": "Landkaart",
     "kind.camera": "Camera",
     "kind.hello": "Begroeting",
-    "kind.own": "Jouw kaart"
+    "kind.own": "Jouw kaart",
+    "add_view": "Weergave toevoegen"
   },
   "people": {
     "title": "Wie is thuis",

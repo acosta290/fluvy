@@ -1,5 +1,6 @@
 import { domainOf } from '@fluvy/core';
 import { headLines } from '../shared/head-lines.js';
+import { isIcon } from '../shared/icon-name.js';
 import type { HomeRegistry } from './home-registry.js';
 import type {
   Card,
@@ -36,17 +37,50 @@ const strings = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
 
 /**
+ * A view's own changes with its name and icon well formed (#331): a name of words, without the spaces round them, and
+ * an icon as Home Assistant names one; either is left out where it is not.
+ */
+function viewEdit(own: Readonly<Record<string, unknown>>): Record<string, unknown> {
+  const { title, icon, ...rest } = own;
+  return {
+    ...rest,
+    ...(typeof title === 'string' && title.trim() ? { title: title.trim() } : {}),
+    ...(isIcon(icon) ? { icon } : {}),
+  };
+}
+
+/**
  * A dashboard's `edit`, well formed: the tables it has something in (`views`, `cards`, `entities`), each entry a table
- * of its own; anything else is no edit.
+ * of its own (a view's name and icon checked); anything else is no edit.
  */
 export function editOf(raw: unknown): DashboardEdit {
   const edit: Record<string, unknown> = {};
   for (const table of ['views', 'cards', 'entities']) {
     const entries = Object.entries(record(record(raw)[table])).filter(([, own]) => isRecord(own));
-    if (entries.length) edit[table] = Object.fromEntries(entries);
+    if (entries.length)
+      edit[table] = Object.fromEntries(
+        table === 'views' ? entries.map(([path, own]) => [path, viewEdit(record(own))]) : entries,
+      );
   }
   return edit;
 }
+
+/**
+ * A view of the person's own (#331): its path under `own-`, which none of the house's views ever has (a template's, a
+ * room's, a floor's), so one the house adds later never takes its place.
+ */
+export const OWN_VIEW = /^own-[\w-]+$/;
+
+/** The icon of a view of the person's own where they chose none: a grid of cards. */
+export const OWN_ICON = 'fluvy:grid';
+
+/** The views of the person's own a dashboard's `edit` holds, in its order: each under `own-`, with a name. */
+export const ownViews = (
+  edit: DashboardEdit,
+): { readonly path: string; readonly title: string; readonly icon: string }[] =>
+  Object.entries(edit.views ?? {}).flatMap(([path, { title, icon }]) =>
+    OWN_VIEW.test(path) && title !== undefined ? [{ path, title, icon: icon ?? OWN_ICON }] : [],
+  );
 
 /**
  * What a list takes of what a person adds to it (`edit.entities.<id>.add`), by its name, where that is more than the

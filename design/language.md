@@ -1460,9 +1460,20 @@ The chips card's tabs (§ Controls: tab rows) stand on the page beside the greet
   among the tabs* ("2 of 9" under it, two quiet rounds at its end, earlier and later; from 648 a caret before them).
   A tap on its words unfolds the tabs under it (1.21) as the open panel does a part: *Views*, a compact row a tab in
   the person's order (the handle, the view's icon, its name, its switch; the first says *Always*), and the two rounds
-  take the card's fill there. Then *Cards*: a row a part, in the order they are read; over more than eight, the
+  take the card's fill there. Under them (1.28, #331) the tab's *Name* and *Icon*, Home Assistant's own text field
+  and icon picker as its view editor has them, in the house's field face (one label line and one value line each):
+  one over the other, side by side from 648 on the 12 gap. Empty, each says the house's name and draws the house's
+  icon in its place; a name in the person's words is the view's in the head, the chips and the tabs at once. Then
+  *Cards*: a row a part, in the order they are read; over more than eight, the
   language's search field (the glyph leading), which narrows the rows by a card's name, its kind or the view it
   comes from, read by their plain letters; nothing found is the empty state ("Nothing matches").
+- **A view of the person's own** (1.28, #331): *Add a view*, a row under the head card's *Views* chips (the plus
+  circle, the small quiet *Add* at its end; never on a wall, which has no tabs), opens the house's bottom sheet: the
+  plus circle, *Add a view* over the dashboard's name, the ×; the same two fields (the icon's empty face the grid of
+  cards); *Cancel* and *Add*, out of reach until it has a name. Added, it is a chip after the tabs and the open view:
+  its head counts nothing until it holds a card, it has no *Cards* of the house's, only *Your cards*, and at its foot
+  *This view* with the bin and a quiet *Remove* in place of the reset, armed on the first tap as a reset is. No
+  *Edited* badge: it is the person's whole.
 - **A part's row**: the icon circle (the accent's while it shows, neutral while it is hidden), its name, and under it
   what it is ("Thermostat") or how much of its list shows ("5 of 6 shown"), "Hidden" or "Edited" before it; at its end
   a caret that says it unfolds, then the switch. An edited part carries a dot of the accent on its circle, ringed by

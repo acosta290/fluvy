@@ -1830,7 +1830,8 @@
     "kind.map": "Mapa",
     "kind.camera": "Câmara",
     "kind.hello": "Saudação",
-    "kind.own": "O seu cartão"
+    "kind.own": "O seu cartão",
+    "add_view": "Adicionar uma vista"
   },
   "people": {
     "title": "Quem está em casa",

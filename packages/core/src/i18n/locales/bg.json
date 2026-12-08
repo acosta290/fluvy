@@ -1729,7 +1729,8 @@
     "kind.map": "Карта",
     "kind.camera": "Камера",
     "kind.hello": "Поздрав",
-    "kind.own": "Ваша карта"
+    "kind.own": "Ваша карта",
+    "add_view": "Добавяне на изглед"
   },
   "details": {
     "title": "История",

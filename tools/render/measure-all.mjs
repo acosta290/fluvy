@@ -117,6 +117,10 @@ const PANEL = [
   ['customise-add', 'dashboard&state=dashboards,customise,add'],
   ['customise-cards', 'dashboard&state=dashboards,customise,cards'],
   ['customise-new', 'dashboard&state=dashboards,customise,new'],
+  // 1.28 (#331): a tab named in the person's words and icon, a view of their own with its cards, the sheet "Add a view"
+  ['customise-named', 'dashboard&state=dashboards,customise,named'],
+  ['customise-garage', 'dashboard&state=dashboards,customise,garage'],
+  ['customise-addview', 'dashboard&state=dashboards,customise,addview'],
   ['wall', 'wall&state=wall'],
   ['wall-night', 'wall&state=wall,night'],
   // this browser not a wall panel: its row says so, and what turning it on does under it

@@ -108,6 +108,17 @@ describe('the form Home Assistant’s pencil opens on an automatic dashboard (#1
         .options.map((option) => option.label)
         .slice(0, 2),
     ).toEqual(['Rooms', 'Lights']);
+    // a view named in Customise, in the person's words (#331)
+    const named = await editorOf('home', {
+      type: 'custom:fluvy-home',
+      edit: { views: { sensors: { title: 'Car' } } },
+    });
+    const views = (
+      named.fields().schema[0]!.selector as {
+        select: { options: { value: string; label: string }[] };
+      }
+    ).select.options;
+    expect(views.find((option) => option.value === 'sensors')?.label).toBe('Car');
   });
 
   it('writes a choice as the panel does: its default is no key, and nothing else is touched', async () => {

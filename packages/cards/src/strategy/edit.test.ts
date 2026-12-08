@@ -21,7 +21,7 @@ import { familiesDefined } from '../index.js';
 import { editOf, partOf, pinned } from './edit.js';
 import { generateWith } from './generate.js';
 import { TEMPLATES, templateById } from './templates.js';
-import type { Card, FluvyStrategyConfig, MoreHost, TemplateId } from './types.js';
+import type { Card, FluvyStrategyConfig, MoreHost, TemplateId, View } from './types.js';
 
 // the families' chunks are fetched as the module loads: they land before the file's environment goes
 afterAll(() => familiesDefined);
@@ -89,6 +89,7 @@ async function built(
 }
 const tabs = (views: readonly { path: string; subview?: boolean }[]): string[] =>
   views.filter((v) => !v.subview).map((v) => v.path);
+const HEADING = 'custom:fluvy-heading-card';
 
 describe('the automatic dashboards’ parts (#170)', () => {
   it('stand every card of every view of every template in a part, each id once in its view', async () => {
@@ -820,6 +821,126 @@ describe('a dashboard’s `edit` (#170)', () => {
     const tiles = cards('home').filter((c) => c.type === 'custom:fluvy-tile-card');
     expect(tiles.length).toBeGreaterThan(0);
     expect(tiles.every((c) => c['size'] === 'compact')).toBe(true);
+  });
+});
+
+describe('views named and made by the person (#331)', () => {
+  /** The headings that lead a view back to another: their words, by the path they lead to. */
+  const backs = (views: readonly View[], to: string): string[] =>
+    views
+      .filter((view) => view.subview)
+      .flatMap((view) => view.sections.flatMap((section) => section.cards))
+      .filter((card) => card.type === HEADING && card['path'] === `/fluvy-test/${to}`)
+      .map((card) => String(card['title']));
+  const chips = (view: View): { label: string; icon: string; path: string }[] =>
+    (view.sections[0]?.cards.find((card) => card.type === 'custom:fluvy-chips-card')?.['chips'] ??
+      []) as { label: string; icon: string; path: string }[];
+
+  it('names a tab in the person’s words and icon, its path and its cards kept', async () => {
+    const plain = await built('home', undefined, [], { greeting_tabs: 'show' });
+    const named = await built(
+      'home',
+      {
+        views: {
+          sensors: { title: '  Car ', icon: 'mdi:car-electric' },
+          rooms: { title: 'Spaces' },
+        },
+      },
+      [],
+      { greeting_tabs: 'show' },
+    );
+    const car = named.view('sensors');
+    expect([car.title, car.icon, car.path]).toEqual(['Car', 'mdi:car-electric', 'sensors']);
+    expect(named.view('rooms').icon).toBe(plain.view('rooms').icon);
+    expect(car.sections.slice(1)).toEqual(plain.view('sensors').sections.slice(1));
+    expect(named.views.map((v) => v.path)).toEqual(plain.views.map((v) => v.path));
+    // the greeting's chips say it on every view
+    expect(chips(named.view('home')).find((chip) => chip.path.endsWith('/sensors'))).toEqual({
+      label: 'Car',
+      icon: 'mdi:car-electric',
+      path: '/fluvy-test/sensors',
+    });
+    // a room's way back names the tab it goes back to as the person named it; untouched, as the house does
+    expect(backs(plain.views, 'rooms').length).toBeGreaterThan(0);
+    expect(new Set(backs(plain.views, 'rooms'))).toEqual(new Set(['All rooms']));
+    expect(new Set(backs(named.views, 'rooms'))).toEqual(new Set(['Spaces']));
+    // what a list opens from the tab is named after it on its way back
+    const home = await built('home', { views: { home: { title: 'House' } } }, [], { caps: 2 });
+    const from = (views: readonly View[]) =>
+      views.filter(
+        (v) => v.subview && v.back_path === '/fluvy-test/home' && v.path !== 'appliances',
+      );
+    expect(from(home.views).length).toBeGreaterThan(0);
+    for (const view of from(home.views))
+      expect(view.sections.flatMap((s) => s.cards).find((c) => c.type === HEADING)?.['title']).toBe(
+        'House',
+      );
+  });
+
+  it('keeps the house’s words where the name or the icon is no such thing', async () => {
+    const plain = await built('home');
+    for (const sensors of [
+      { title: '   ' },
+      { title: 5 },
+      { icon: 'car' },
+      { icon: 'https://example.com/car.png' },
+      { icon: 'mdi:car electric' },
+    ])
+      expect((await built('home', { views: { sensors } })).views, JSON.stringify(sensors)).toEqual(
+        plain.views,
+      );
+    expect(
+      editOf({
+        views: { sensors: { title: ' Car ', icon: 'car', hidden: true }, home: { icon: 3 } },
+      }),
+    ).toEqual({ views: { sensors: { title: 'Car', hidden: true }, home: {} } });
+  });
+
+  it('builds a view of the person’s own after the tabs, with what they added to it', async () => {
+    const note = { type: 'markdown', content: 'Charge to 80 % on weekdays' };
+    const plain = await built('home');
+    const { view, views, laid, of, ids } = await built('home', {
+      views: {
+        'own-garage': { title: 'Garage', icon: 'mdi:garage', add: [note], also: ['home/clock'] },
+        'own-empty': { title: 'Shed' },
+        // no name: none; no `own-`: a view the house may have one day, none either
+        'own-untitled': { add: [note] },
+        garage: { title: 'Garage' },
+      },
+    });
+    expect(tabs(views)).toEqual([...tabs(plain.views), 'own-garage', 'own-empty']);
+    const garage = view('own-garage');
+    expect([garage.title, garage.icon, garage.max_columns]).toEqual(['Garage', 'mdi:garage', 3]);
+    expect(laid('own-garage')).toEqual(['own:0', 'also:home/clock']);
+    expect(ids('own-garage')).toEqual(['own:0', 'also:home/clock']);
+    expect(of('own-garage', 'own:0')).toEqual([note]);
+    expect(of('own-garage', 'also:home/clock')[0]?.type).toBe('custom:fluvy-clock-card');
+    // framed as the others: the greeting over its first column, the template's columns
+    expect(garage.sections[0]?.cards[0]?.type).toBe('custom:fluvy-hello-card');
+    expect(garage.sections).toHaveLength(3);
+    // one with nothing yet still stands, with its icon where it was given none
+    const shed = view('own-empty');
+    expect([shed.icon, shed.sections.flatMap((s) => s.cards).map((c) => c.type)]).toEqual([
+      'fluvy:grid',
+      ['custom:fluvy-hello-card'],
+    ]);
+  });
+
+  it('places and hides a view of the person’s own as any tab, the greeting on it where it leads', async () => {
+    const own = { title: 'Garage', add: [{ type: 'markdown', content: 'Tyres' }] };
+    const first = await built('home', { views: { 'own-garage': { ...own, order: 0 } } }, [], {
+      greeting: 'first',
+    });
+    expect(tabs(first.views)[0]).toBe('own-garage');
+    expect(first.host('own-garage').lead).toBe(76);
+    const hidden = await built('home', { views: { 'own-garage': { ...own, hidden: true } } });
+    expect(tabs(hidden.views)).not.toContain('own-garage');
+    // on a wall: its two columns, no greeting
+    const wall = await built('wall', { views: { 'own-garage': own } });
+    expect(wall.view('own-garage').sections.map((s) => s.cards.map((c) => c.type))).toEqual([
+      ['markdown'],
+      [],
+    ]);
   });
 });
 

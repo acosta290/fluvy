@@ -1830,7 +1830,8 @@
     "kind.map": "Plan",
     "kind.camera": "Caméra",
     "kind.hello": "Salutation",
-    "kind.own": "Votre carte"
+    "kind.own": "Votre carte",
+    "add_view": "Ajouter une vue"
   },
   "people": {
     "title": "Qui est là",

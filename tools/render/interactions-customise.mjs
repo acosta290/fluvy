@@ -21,6 +21,9 @@
  * own form and drawn over it, YAML — and Save writes them (`also`, `add`); someone who is no administrator fetches
  * nothing of Customise; and Home Assistant's pencil gets the strategy's form, which leads to Customise and writes a
  * choice as the panel does.
+ * And 1.28's (#331): a tab's Name and Icon stand one over the other on a phone and side by side on a wide screen; a
+ * name typed is the tab's chip and its card's at once; Add a view opens the sheet, and the view added is the open one,
+ * after the tabs, with Remove at its foot; Save writes both.
  */
 import { BASE, settle, startSuite } from './lib/suite.mjs';
 
@@ -627,6 +630,119 @@ const carry = async (page, from, to, { hold } = {}) => {
   );
   check('the page logged no error', seen.length === 0, seen.join(' | '));
   await page.close();
+}
+
+/* ====================== 1.28 (#331): a tab's own name and icon, a view of the person's own ====================== */
+
+/* ---------- a phone: a tab named, a view added, Save; a desktop: the two fields side by side ---------- */
+{
+  const page = await suite.page(CUSTOMISE, { viewport: { width: 360, height: 800 }, wait: 1500 });
+  const seen = errors(page);
+  const chip = (text) => page.locator('fluvy-panel .cz-top .fv-chip', { hasText: text });
+  const head = () =>
+    page.locator('fluvy-panel .cz-view > .fv-card__head .fv-card__title').textContent();
+  await chip('Sensors').click();
+  await settle(page, 400);
+  const fields = page.locator('fluvy-panel .cz-view > .cz-naming > ha-selector');
+  const card = await page.locator('fluvy-panel .cz-view').boundingBox();
+  const boxes = await fields.evaluateAll((all) =>
+    all.map((field) => field.getBoundingClientRect().toJSON()),
+  );
+  check(
+    'a tab’s Name and Icon stand one over the other on a phone, each the card’s column wide',
+    boxes.length === 2 &&
+      boxes[1].top >= boxes[0].bottom + 12 &&
+      boxes.every(
+        (box) =>
+          box.width === boxes[0].width && box.left >= card.x && box.right <= card.x + card.width,
+      ),
+    JSON.stringify(boxes.map((box) => [box.left, box.top, box.width])),
+  );
+  await fields.nth(0).locator('input').fill('Car');
+  await settle(page, 300);
+  await fields
+    .nth(1)
+    .evaluate((field) =>
+      field.dispatchEvent(
+        new CustomEvent('value-changed', { detail: { value: 'mdi:car-electric' } }),
+      ),
+    );
+  await settle(page, 300);
+  check(
+    'named, the tab’s chip and its card say the person’s words, and the bar counts the change',
+    (await chip('Car').getAttribute('class')).includes('is-active') &&
+      (await head()).trim() === 'Car' &&
+      (await barText(page)) === 'Fluvy auto · Customise',
+    `${(await head()).trim()} · ${await barText(page)}`,
+  );
+
+  await page.locator('fluvy-panel .cz-top .fv-row', { hasText: 'Add a view' }).click();
+  await page.waitForSelector('fluvy-panel dialog.cz-dialog .cz-sheet');
+  await settle(page, 400);
+  const sheet = page.locator('fluvy-panel dialog.cz-dialog .cz-sheet');
+  const add = sheet.locator('.cz-pair .fv-btn--accent');
+  const placed = await sheet.evaluate((node) => {
+    const box = node.getBoundingClientRect();
+    return {
+      foot: Math.round(window.innerHeight - box.bottom),
+      modal: node.closest('dialog').open,
+    };
+  });
+  check(
+    'Add a view opens the house’s sheet at the window’s foot, Add out of reach until it has a name',
+    placed.modal && placed.foot >= 0 && placed.foot <= 24 && (await add.isDisabled()),
+    JSON.stringify(placed),
+  );
+  await sheet.locator('.cz-naming > ha-selector').nth(0).locator('input').fill('Garage');
+  await settle(page, 200);
+  await add.click();
+  await settle(page, 500);
+  check(
+    'added, it is the view open, after the tabs: nothing of the house’s on it, Remove at its foot',
+    (await page.locator('fluvy-panel dialog.cz-dialog').count()) === 0 &&
+      (await chip('Garage').getAttribute('class')).includes('is-active') &&
+      (await head()).trim() === 'Garage' &&
+      (await parts(page)).length === 0 &&
+      (await page.locator('fluvy-panel .cz-view .pn-reset .fv-row__btn').textContent()).trim() ===
+        'Remove',
+    (await parts(page)).join(' '),
+  );
+  check(
+    'nothing runs past the phone’s width',
+    !(await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    )),
+  );
+  const edit = await saved(page);
+  check(
+    'Save writes the tab’s name and icon and the view of the person’s own, and nothing else',
+    same(edit, {
+      views: {
+        sensors: { title: 'Car', icon: 'mdi:car-electric' },
+        'own-garage': { title: 'Garage' },
+      },
+    }),
+    JSON.stringify(edit),
+  );
+  check('the page logged no error', seen.length === 0, seen.join(' | '));
+  await page.close();
+
+  const wide = await suite.page(`${CUSTOMISE},named`, {
+    viewport: { width: 1400, height: 900 },
+    wait: 2000,
+  });
+  const pair = await wide
+    .locator('fluvy-panel .cz-view > .cz-naming > ha-selector')
+    .evaluateAll((all) => all.map((field) => field.getBoundingClientRect().toJSON()));
+  check(
+    'on a wide screen they stand side by side, equal, on the 12 gap',
+    pair.length === 2 &&
+      pair[0].top === pair[1].top &&
+      pair[0].width === pair[1].width &&
+      Math.round(pair[1].left - pair[0].right) === 12,
+    JSON.stringify(pair.map((box) => [box.left, box.top, box.width])),
+  );
+  await wide.close();
 }
 
 /* ---------- someone who is no administrator: nothing of Customise is fetched ---------- */

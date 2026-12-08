@@ -47,7 +47,10 @@ import { createMemoryLook, type MemoryLook } from './look-memory.js';
  * the view's place among them (`tabs`), a row lifted on its way up the list (`drag`: the scenes, as a mouse or a
  * finger holds them), the kitchen's and the living room's scenes shown on Home as well and put first (`centre`: a
  * command centre of the rooms' scenes), the sheet "Add a card" on the dashboard's own cards with two of them picked
- * (`add`), on Fluvy's cards (`cards`) and on one of them in its own form, drawn over it (`new`); and, without the
+ * (`add`), on Fluvy's cards (`cards`) and on one of them in its own form, drawn over it (`new`). And 1.28's (#331): the
+ * Sensors view named Car with an icon of its own, and a view of the person's own, Garage, with the car charger shown
+ * from Energy and the garage door's card, opened on Car (`named`) or on Garage (`garage`); the sheet "Add a view", a
+ * name typed and an icon picked (`addview`); and, without the
  * panel, what Home Assistant's pencil opens on the dashboard (`pencil`: its "Edit dashboard" dialog with the
  * strategy's form; `written`: on a dashboard whose lights a person wrote as `mini`, a value the form does not offer,
  * #202). A dashboard's own sidebar (#187: `sidebar`, its section opened on the home dashboard by its
@@ -92,6 +95,9 @@ export type PanelState =
   | 'add'
   | 'cards'
   | 'new'
+  | 'named'
+  | 'garage'
+  | 'addview'
   | 'pencil'
   | 'written'
   | 'sidebar'
@@ -218,6 +224,8 @@ export function mountPanel(
     configs.set('fluvy-auto', { strategy: { type: 'custom:fluvy-home', edit: SAVED_EDIT } });
   if (has('centre'))
     configs.set('fluvy-auto', { strategy: { type: 'custom:fluvy-home', edit: CENTRE_EDIT } });
+  if (has('named') || has('garage'))
+    configs.set('fluvy-auto', { strategy: { type: 'custom:fluvy-home', edit: NAMED_EDIT } });
   // a sidebar the home dashboard already has, beside its strategy: the ready-made one, or the person's own
   if (has('sidepreset') || has('sideown'))
     configs.set('fluvy-auto', {
@@ -378,7 +386,9 @@ export function mountPanel(
         'fluvy-auto': { edit: { ...(has('customised') ? SAVED_EDIT : {}), ...PENDING_EDIT } },
       };
     if (has('list') || has('sheet')) setTimeout(() => void unfold(panel, has('sheet')), 400);
-    const moment = (['tabs', 'drag', 'add', 'cards', 'new'] as const).find(has);
+    const moment = (
+      ['tabs', 'drag', 'add', 'cards', 'new', 'named', 'garage', 'addview'] as const
+    ).find(has);
     if (moment) setTimeout(() => void MOMENTS[moment](panel), 400);
     if (has('saved')) panel.notice = hass.language === 'es' ? 'Guardado' : 'Saved';
     if (has('menu'))
@@ -422,6 +432,22 @@ const CENTRE_EDIT = {
   cards: {
     'home/also:room-kitchen/scenes': { order: 0, options: { title: 'Kitchen' } },
     'home/also:room-living_room/scenes': { order: 1, options: { title: 'Living room' } },
+  },
+};
+
+/**
+ * Views named and made by the person (#331): the Sensors view as their car's, under its icon, and a Garage of their own
+ * after the tabs, the car charger the Energy view draws shown there as well and the garage door's card of their own.
+ */
+const NAMED_EDIT = {
+  views: {
+    sensors: { title: 'Car', icon: 'mdi:car-electric' },
+    'own-garage': {
+      title: 'Garage',
+      icon: 'mdi:garage',
+      add: [{ type: 'custom:fluvy-cover-card', entity: 'cover.garage_door' }],
+      also: ['energy/charger'],
+    },
   },
 };
 
@@ -549,9 +575,9 @@ async function adding(panel: HTMLElement, way = 0): Promise<void> {
   if (way) (await find(panel, '.cz-sheet .fv-chip', way))?.click();
 }
 
-/** The moments of 1.21's Customise (#188), each reached as a person reaches it: by taps on what is drawn. */
+/** The moments of Customise (1.21's, #188; 1.28's, #331), each reached as a person reaches it: by taps on it. */
 const MOMENTS: Record<
-  'tabs' | 'drag' | 'add' | 'cards' | 'new',
+  'tabs' | 'drag' | 'add' | 'cards' | 'new' | 'named' | 'garage' | 'addview',
   (panel: HTMLElement) => Promise<void>
 > = {
   tabs: async (panel) => {
@@ -589,6 +615,24 @@ const MOMENTS: Record<
     (
       await find(panel, '.cz-sheet .fv-row__title', light?.replace(/^Fluvy · /, '') ?? 'Light')
     )?.click();
+  },
+  // a view by its chip, as a tap on it opens it: named by the person, so the same in every language
+  named: async (panel) => (await find(panel, '.cz-top .fv-chip', 'Car'))?.click(),
+  garage: async (panel) => (await find(panel, '.cz-top .fv-chip', 'Garage'))?.click(),
+  // the sheet opened by its row's button, a name typed into its field and an icon picked in Home Assistant's picker
+  addview: async (panel) => {
+    (await find(panel, '.cz-top .fv-row:has(> .fv-row__btn)'))?.click();
+    const [name, icon] = [
+      await find(panel, '.cz-sheet ha-selector'),
+      await find(panel, '.cz-sheet ha-selector', 1),
+    ];
+    await (name as (HTMLElement & { updateComplete?: Promise<unknown> }) | null)?.updateComplete;
+    const input = name?.shadowRoot?.querySelector('input');
+    if (input) {
+      input.value = 'Garage';
+      input.dispatchEvent(new Event('input'));
+    }
+    icon?.dispatchEvent(new CustomEvent('value-changed', { detail: { value: 'mdi:garage' } }));
   },
 };
 

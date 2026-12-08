@@ -1,3 +1,4 @@
+import { plain } from '@fluvy/core';
 import type { Card, DashboardEdit } from '../../strategy/types.js';
 
 /*
@@ -81,6 +82,21 @@ export function withoutOwn(edit: DashboardEdit, view: string, index: number): Da
       ...next.cards?.[id(at + 1)],
     });
   return next;
+}
+
+/**
+ * The path of a new view of the person's own (#331): `own-` and its name in plain letters (a name of none, a view's),
+ * a figure after it where that path is taken (`taken`: the paths the edit names), so two of one name are two views.
+ */
+export function ownPath(name: string, taken: readonly string[]): string {
+  const slug =
+    plain(name)
+      .replace(/[^a-z0-9]+/g, '-')
+      .slice(0, 32)
+      .replace(/^-+|-+$/g, '') || 'view';
+  let path = `own-${slug}`;
+  for (let n = 2; taken.includes(path); n++) path = `own-${slug}-${n}`;
+  return path;
 }
 
 /** The parts of other views a view shows as well (`edit.views.<view>.also`), each once; anything else is none. */

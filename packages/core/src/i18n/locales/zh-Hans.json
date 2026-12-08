@@ -3219,7 +3219,8 @@
     "kind.map": "地图",
     "kind.camera": "摄像头",
     "kind.hello": "问候",
-    "kind.own": "您的卡片"
+    "kind.own": "您的卡片",
+    "add_view": "添加视图"
   },
   "room-editor": {
     "show_quick_actions": "显示快捷操作",

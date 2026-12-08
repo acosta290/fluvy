@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { edited, pinned } from '../../strategy/edit.js';
+import { edited, OWN_VIEW, pinned } from '../../strategy/edit.js';
 import type { DashboardEdit } from '../../strategy/types.js';
 import {
   alsoOf,
   leading,
   moved,
   optionsOf,
+  ownPath,
   patched,
   pinsFor,
   withAlso,
@@ -296,5 +297,17 @@ describe('a card’s options from its form (#170)', () => {
         new Set(['rows']),
       ),
     ).toEqual({ title: 'Doors' });
+  });
+});
+
+describe('the path of a view of the person’s own (#331)', () => {
+  it('is its name in plain letters under `own-`, a figure after it where that one is taken', () => {
+    expect(ownPath('Garage', [])).toBe('own-garage');
+    expect(ownPath('  Küche & Bad! ', [])).toBe('own-kuche-bad');
+    // a name of none of those letters is a view's
+    expect(ownPath('車庫', [])).toBe('own-view');
+    expect(ownPath('Garage', ['own-garage', 'home', 'own-garage-2'])).toBe('own-garage-3');
+    for (const name of ['Garage', 'Küche & Bad', '車庫', 'x'.repeat(80)])
+      expect(ownPath(name, [])).toMatch(OWN_VIEW);
   });
 });

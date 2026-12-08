@@ -3300,7 +3300,8 @@
     "kind.map": "Térkép",
     "kind.camera": "Kamera",
     "kind.hello": "Üdvözlés",
-    "kind.own": "Saját kártya"
+    "kind.own": "Saját kártya",
+    "add_view": "Nézet hozzáadása"
   },
   "slider": {
     "mute": "Némítás",

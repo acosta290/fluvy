@@ -605,6 +605,104 @@ describe('Customise (#170)', () => {
     expect(m.edit()).toBeUndefined();
   });
 
+  it('names a tab in the person’s words and icon, and makes and removes a view of their own (#331)', async () => {
+    const m = await mount();
+    await m.open();
+    const chip = (text: string) =>
+      [...m.root.querySelectorAll<HTMLElement>('.cz-top .fv-chip')].find(
+        (c) => c.textContent?.trim() === text,
+      );
+    type Field = HTMLElement & { value: string; placeholder: string; selector: unknown };
+    const fields = (within: string) =>
+      [...m.root.querySelectorAll<Field>(`${within} .cz-naming ha-selector`)] as [Field, Field];
+    const say = async (field: Field, value: string | undefined) => {
+      field.dispatchEvent(new CustomEvent('value-changed', { detail: { value } }));
+      await m.settle(2);
+    };
+    const title = () => m.root.querySelector('.cz-view .fv-card__title')?.textContent?.trim();
+    chip('Sensors')!.click();
+    await m.settle(2);
+    // empty, each field says what the house calls the view and draws it with
+    let [name, icon] = fields('.cz-view');
+    expect([name.value, name.placeholder]).toEqual(['', 'Sensors']);
+    expect([icon.value, icon.selector]).toEqual(['', { icon: { placeholder: 'fluvy:signal' } }]);
+    // a name as it is typed, its spaces too, which the dashboard and the chips read without them
+    await say(name, 'Car ');
+    expect(m.edit()).toEqual({ views: { sensors: { title: 'Car ' } } });
+    [name, icon] = fields('.cz-view');
+    expect(name.value).toBe('Car ');
+    expect(chip('Car')?.classList.contains('is-active')).toBe(true);
+    expect(title()).toBe('Car');
+    // the next change keeps the name as the dashboard reads it
+    await say(icon, 'mdi:car-electric');
+    // a word that names no icon changes nothing
+    await say(fields('.cz-view')[1], 'car');
+    expect(m.edit()).toEqual({ views: { sensors: { title: 'Car', icon: 'mdi:car-electric' } } });
+    // the house's own name and icon again, or the fields emptied, are none of the person's
+    await say(fields('.cz-view')[0], 'Sensors');
+    await say(fields('.cz-view')[1], undefined);
+    expect(m.edit()).toBeUndefined();
+    expect(chip('Sensors')).toBeDefined();
+
+    // a view of their own: a name, then Add, and it is the view open
+    m.row('Add a view')!.click();
+    await m.settle(2);
+    const sheet = () => m.root.querySelector<HTMLElement>('dialog.cz-dialog .cz-sheet');
+    const add = () =>
+      [...sheet()!.querySelectorAll<HTMLButtonElement>('.fv-btn')].find(
+        (button) => button.textContent?.trim() === 'Add',
+      )!;
+    expect(add().disabled).toBe(true);
+    await say(fields('.cz-sheet')[0], '  ');
+    expect(add().disabled).toBe(true);
+    await say(fields('.cz-sheet')[0], 'Garage');
+    await say(fields('.cz-sheet')[1], 'mdi:garage');
+    add().click();
+    await m.until(() => !sheet());
+    expect(m.edit()).toEqual({ views: { 'own-garage': { title: 'Garage', icon: 'mdi:garage' } } });
+    expect(chip('Garage')?.classList.contains('is-active')).toBe(true);
+    expect(title()).toBe('Garage');
+    // nothing of the house's on it: no cards to list, a way to add one, and a way to take it away
+    expect(m.parts()).toEqual([]);
+    expect(m.row('Add a card')).toBeDefined();
+    // its name is kept where its field is emptied; another of that name is a view of its own
+    await say(fields('.cz-view')[0], undefined);
+    expect(m.edit()?.['views']?.['own-garage']?.['title']).toBe('Garage');
+    m.row('Add a view')!.click();
+    await m.settle(2);
+    await say(fields('.cz-sheet')[0], 'Garage');
+    add().click();
+    await m.until(() => !sheet());
+    expect(Object.keys(m.edit()?.['views'] ?? {})).toEqual(['own-garage', 'own-garage-2']);
+    // removed on a second tap, with its cards: the dashboard as it was
+    m.row('This view')!.click();
+    await m.settle(2);
+    m.row('Tap again')!.click();
+    await m.settle(2);
+    chip('Garage')!.click();
+    await m.settle(2);
+    m.row('This view')!.click();
+    await m.settle(2);
+    m.row('Tap again')!.click();
+    await m.settle(2);
+    expect(m.edit()).toBeUndefined();
+    expect(chip('Garage')).toBeUndefined();
+    expect(title()).toBe('Home');
+  });
+
+  it('names the views the Dashboards tab lists as the person named them (#331)', async () => {
+    const m = await mount(true, {
+      ...HOME,
+      edit: {
+        views: { sensors: { title: 'Car', icon: 'mdi:car-electric' }, home: { title: 'House' } },
+      },
+    });
+    // the first, which always shows, and one that may be left out
+    expect(m.row('House')?.querySelector('.fv-row__value')?.textContent?.trim()).toBe('Always');
+    expect(m.row('Car')?.querySelector('.fv-hit')).not.toBeNull();
+    expect(m.row('Sensors')).toBeUndefined();
+  });
+
   /** The sheet "Add a card" opens, and what is tapped and read in it. */
   const adding = async (m: Awaited<ReturnType<typeof mount>>) => {
     m.row('Add a card')!.click();

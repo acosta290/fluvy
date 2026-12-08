@@ -1749,7 +1749,8 @@
     "kind.map": "地圖",
     "kind.camera": "攝影機",
     "kind.hello": "問候",
-    "kind.own": "我的卡片"
+    "kind.own": "我的卡片",
+    "add_view": "新增畫布"
   },
   "details": {
     "title": "歷史",

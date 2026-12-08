@@ -3178,7 +3178,8 @@
     "kind.map": "マップ",
     "kind.camera": "カメラ",
     "kind.hello": "あいさつ",
-    "kind.own": "自分のカード"
+    "kind.own": "自分のカード",
+    "add_view": "ビューを追加"
   },
   "template": {
     "card": "テンプレート",

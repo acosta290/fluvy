@@ -1830,7 +1830,8 @@
     "kind.map": "Harita",
     "kind.camera": "Kamera",
     "kind.hello": "Karşılama",
-    "kind.own": "Kendi kartınız"
+    "kind.own": "Kendi kartınız",
+    "add_view": "Görünüm ekle"
   },
   "people": {
     "title": "Kim evde",

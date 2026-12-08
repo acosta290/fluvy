@@ -78,6 +78,7 @@
     "kind.map": "Map",
     "kind.camera": "Camera",
     "kind.hello": "Greeting",
-    "kind.own": "Your card"
+    "kind.own": "Your card",
+    "add_view": "Add a view"
   }
 }
