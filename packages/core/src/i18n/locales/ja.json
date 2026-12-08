@@ -673,6 +673,8 @@
     "attribute": "属性",
     "icon_and_words": "アイコンと文字",
     "show_names": "名前を表示",
+    "badges": "バッジ",
+    "state_content": "表示する内容",
     "rest_icon": "非アクティブ時のアイコン",
     "rest_icon_helper": "変更しないときは Fluvy の設定のすべてのカードの値",
     "item_rest_icon_helper": "空のときはカードと同じ"

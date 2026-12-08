@@ -2196,6 +2196,8 @@
     "attribute": "Атрибут",
     "icon_and_words": "Значок і слова",
     "show_names": "Показувати назви",
+    "badges": "Значки",
+    "state_content": "Що показує",
     "rest_icon": "Значок у спокої",
     "rest_icon_helper": "Не задано: як у всіх карток у налаштуваннях Fluvy",
     "item_rest_icon_helper": "Порожньо: як у картки"

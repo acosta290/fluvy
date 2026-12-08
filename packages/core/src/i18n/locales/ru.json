@@ -2196,6 +2196,8 @@
     "attribute": "Атрибут",
     "icon_and_words": "Иконка и слова",
     "show_names": "Показывать названия",
+    "badges": "Значки",
+    "state_content": "Что показывает",
     "rest_icon": "Иконка в покое",
     "rest_icon_helper": "Не задано: как у всех карточек в настройках Fluvy",
     "item_rest_icon_helper": "Пусто: как у карточки"

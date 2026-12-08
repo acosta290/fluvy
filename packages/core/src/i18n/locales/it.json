@@ -723,6 +723,8 @@
     "attribute": "Attributo",
     "icon_and_words": "Icona e parole",
     "show_names": "Mostra i nomi",
+    "badges": "Badge",
+    "state_content": "Cosa dice",
     "rest_icon": "Icona a riposo",
     "rest_icon_helper": "Invariata, quella di tutte le schede nelle impostazioni di Fluvy",
     "item_rest_icon_helper": "Vuoto, quella della scheda"

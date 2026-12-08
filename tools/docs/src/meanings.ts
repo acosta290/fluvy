@@ -532,7 +532,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'gauge.tint_style': 'How that colour is shown: a wash over the card, or the card’s edge.',
   'grid.invert':
     'Reads the grid’s sensors the other way round, for a meter that counts export as positive.',
-  'heading.entities': 'Entities whose state the heading shows at its end.',
+  'heading.variant':
+    'The title with its count at its end (`bar`), alone (`plain`), or with each of its entities as a badge (`badges`).',
   'heading.path': 'Where a tap on the heading goes.',
   'heading.title': 'The heading’s words.',
   'hello.quick_state_position':
@@ -889,6 +890,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'meters.rows[]': 'Rows under the meters, such as a leak sensor or a valve.',
   'openings.rows[]': 'The doors, windows and sensors the card lists, in this order.',
   'people.people[]': 'The people the card shows, in this order.',
+  'heading.entities[]':
+    'The entities the heading counts at its end, or shows as badges (`variant: badges`), in this order.',
   'production.arrays[]': 'The arrays, each its own power or energy sensor, drawn on the same bars.',
   'readouts.rows[]': 'The sensors the card reads out, in this order.',
   'remote.apps[]': 'The apps the remote opens, as rounds or chips.',
@@ -1125,6 +1128,13 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'Readings after the row’s own, before what ends it: an entity, one of its attributes, a template or words, each with its name, icon, unit, decimals, colours, condition and actions.',
   'entities.rows[].show_names':
     'Whether this row’s values stand under their names, whatever the card says.',
+  'heading.entities[].state_display':
+    'How the badge says its entity: its icon and its words, its icon alone, or its words alone (Home Assistant’s `show_state: false` and `show_icon: false` read as these).',
+  'heading.entities[].state_content':
+    'What the badge’s words say: its state, when it last changed, or an attribute by its name; a list joins them.',
+  'heading.entities[].color':
+    'The badge’s icon colour while its entity is active, as Home Assistant’s heading draws it; `none` keeps it quiet.',
+  'heading.entities[].show_when': 'A condition under which the badge shows.',
   'history-bars.facts[].kind': 'What the fact says.',
   'history-bars.facts[].name': 'The fact’s name.',
   'history-bars.head[].kind': 'What the figure says.',

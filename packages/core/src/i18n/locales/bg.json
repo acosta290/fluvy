@@ -2200,6 +2200,8 @@
     "attribute": "Атрибут",
     "icon_and_words": "Икона и думи",
     "show_names": "Показване на имената",
+    "badges": "Значки",
+    "state_content": "Какво казва",
     "rest_icon": "Икона в покой",
     "rest_icon_helper": "Непроменено: като на всички карти, от настройките на Fluvy",
     "item_rest_icon_helper": "Празно: като на картата"

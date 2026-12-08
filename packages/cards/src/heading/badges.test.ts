@@ -1,0 +1,168 @@
+// @vitest-environment happy-dom
+import type { HassEntity, HomeAssistant } from '@fluvy/core';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { HeadFit } from '../energy/head.js';
+import { FluvyHeadingCard, type HeadingCardConfig } from './heading-card.js';
+import { lists } from './heading-editor.js';
+
+if (!customElements.get('fluvy-heading-card'))
+  customElements.define('fluvy-heading-card', FluvyHeadingCard);
+
+/*
+ * #314: a heading's entities as badges (`variant: badges`) — each its icon and its state, as Home Assistant's own
+ * heading says them, after the title and before its chevron, each a button to its details; never on two lines: the
+ * words give way from the last, then the last badges, and only then the title's ellipsis. The count stays the default.
+ */
+
+const state = (
+  entity_id: string,
+  value: string,
+  attributes: Record<string, unknown> = {},
+): Record<string, HassEntity> => ({
+  [entity_id]: {
+    entity_id,
+    state: value,
+    attributes,
+    last_changed: '2026-09-17T19:00:00Z',
+    last_updated: '2026-09-17T19:00:00Z',
+  } as unknown as HassEntity,
+});
+
+const hass = {
+  states: {
+    ...state('sensor.temperature', '21.4', {
+      friendly_name: 'Living temperature',
+      unit_of_measurement: '°C',
+      device_class: 'temperature',
+    }),
+    ...state('sensor.humidity', '40', {
+      friendly_name: 'Living humidity',
+      unit_of_measurement: '%',
+      device_class: 'humidity',
+    }),
+    ...state('light.living', 'on', { friendly_name: 'Living lights' }),
+    ...state('binary_sensor.window', 'off', {
+      friendly_name: 'Bay window',
+      device_class: 'window',
+    }),
+  },
+  entities: {},
+  devices: {},
+  areas: {},
+  language: 'en',
+  locale: { language: 'en', number_format: 'language' },
+  config: { unit_system: { temperature: '°C' } },
+  formatEntityState: (entity: HassEntity, value = entity.state) =>
+    ({ on: 'On', off: 'Closed' })[value] ?? value,
+} as unknown as HomeAssistant;
+
+afterEach(() => document.body.replaceChildren());
+
+/** The heading drawn `width` wide, its words 8 a letter. */
+async function draw(
+  config: Omit<HeadingCardConfig, 'type'> & Record<string, unknown>,
+  width = 360,
+): Promise<ShadowRoot> {
+  const card = document.createElement('fluvy-heading-card') as FluvyHeadingCard;
+  vi.spyOn((card as unknown as { head: HeadFit }).head.ruler, 'width').mockImplementation(
+    (_cls, text) => text.length * 8,
+  );
+  card.width = width;
+  card.setConfig({ type: 'custom:fluvy-heading-card', ...config });
+  card.hass = hass;
+  document.body.append(card);
+  await card.updateComplete;
+  return card.shadowRoot as ShadowRoot;
+}
+
+/** Each badge as it stands: what it says, whether its icon shows, what a reader hears. */
+const badgesOf = (root: ShadowRoot) =>
+  [...root.querySelectorAll<HTMLElement>('.hm-badges > .hm-badge')].map((badge) => ({
+    words: badge.textContent?.trim() ?? '',
+    icon: badge.querySelector('.fv-val__glyph') !== null,
+    label: badge.getAttribute('aria-label'),
+  }));
+
+const BADGES = {
+  title: 'Living room',
+  variant: 'badges',
+  entities: [
+    'sensor.temperature',
+    'sensor.humidity',
+    { entity: 'light.living', show_state: false },
+  ],
+} as const;
+
+describe('a heading’s badges (#314)', () => {
+  it('say each entity’s icon and state after the title, each a button to its details', async () => {
+    const root = await draw(BADGES);
+    expect(badgesOf(root)).toEqual([
+      { words: '21.4 °C', icon: true, label: 'Living temperature · 21.4 °C' },
+      { words: '40 %', icon: true, label: 'Living humidity · 40 %' },
+      { words: '', icon: true, label: 'Living lights · On' },
+    ]);
+    // the count is the bar's, never beside the badges
+    expect(root.querySelector('.hm-section__text')).toBeNull();
+    const opened: string[] = [];
+    root.host.addEventListener('hass-more-info', (event) =>
+      opened.push((event as CustomEvent<{ entityId: string }>).detail.entityId),
+    );
+    root.querySelector<HTMLElement>('.hm-badge')!.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(opened).toEqual(['sensor.temperature']);
+  });
+
+  it('read Home Assistant’s keys: its icon alone, its words alone, what they say, while its condition holds', async () => {
+    const root = await draw({
+      title: 'Hall',
+      variant: 'badges',
+      entities: [
+        { entity: 'sensor.temperature', show_icon: false },
+        { entity: 'binary_sensor.window', show_when: { state: 'on' } },
+        { entity: 'light.living', state_content: ['state', 'name'] },
+      ],
+    });
+    expect(badgesOf(root).map(({ words, icon }) => [words, icon])).toEqual([
+      ['21.4 °C', false],
+      ['On · Living lights', true],
+    ]);
+  });
+
+  it('give way: the last ones’ words first, then the last badges, then the title’s ellipsis', async () => {
+    // the title is 88; with their words the badges are 76, 52 and 16 and their gaps
+    const at = async (width: number, config: Record<string, unknown> = BADGES) =>
+      badgesOf(await draw(config, width)).map(({ words }) => words);
+    expect(await at(360)).toEqual(['21.4 °C', '40 %', '']);
+    expect(await at(266)).toEqual(['21.4 °C', '', '']);
+    expect(await at(211)).toEqual(['', '', '']);
+    expect(await at(172)).toEqual(['', '']);
+    expect(await at(120)).toEqual(['']);
+    // a long title (184) keeps a badge, ending in its ellipsis down to 96
+    expect(await at(211, { ...BADGES, title: 'Living room and kitchen' })).toEqual(['']);
+  });
+
+  it('keep the chevron after them where the heading goes somewhere, and its height', async () => {
+    const root = await draw({ ...BADGES, path: '/living' });
+    const section = root.querySelector('.hm-section')!;
+    expect([...section.children].map((child) => child.className.split(' ')[0])).toEqual([
+      'hm-section__lead',
+      'hm-badges',
+      'hm-section__meta',
+    ]);
+    expect(root.querySelector('.hm-section__meta svg')).not.toBeNull();
+    expect(FluvyHeadingCard.layoutHeight({ type: 'x', ...BADGES } as HeadingCardConfig)).toBe(24);
+  });
+
+  it('are none in the bar, which counts as it did', async () => {
+    const root = await draw({ ...BADGES, variant: 'bar' });
+    expect(root.querySelector('.hm-badges')).toBeNull();
+    expect(root.querySelector('.hm-section__text')?.textContent).toBe('1 of 3 on');
+  });
+
+  it('are edited one by one while the heading draws them', () => {
+    const [badges] = lists;
+    expect(badges!.when?.({ variant: 'badges' })).toBe(true);
+    expect(badges!.when?.({ variant: 'bar' })).toBe(false);
+    expect(badges!.when?.({ variant: 'badges', heading_style: 'label' })).toBe(false);
+  });
+});

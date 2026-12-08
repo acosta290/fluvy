@@ -1499,6 +1499,8 @@
     "attribute": "Atribut",
     "icon_and_words": "Ikona a slova",
     "show_names": "Zobrazit názvy",
+    "badges": "Odznaky",
+    "state_content": "Co zobrazuje",
     "rest_icon": "Ikona v klidu",
     "rest_icon_helper": "Beze změny: podle nastavení Fluvy pro všechny karty",
     "item_rest_icon_helper": "Prázdné: podle karty"

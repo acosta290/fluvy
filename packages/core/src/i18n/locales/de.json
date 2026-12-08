@@ -723,6 +723,8 @@
     "attribute": "Attribut",
     "icon_and_words": "Symbol und Wörter",
     "show_names": "Namen anzeigen",
+    "badges": "Badges",
+    "state_content": "Zustandsinhalt",
     "rest_icon": "Symbol im Ruhezustand",
     "rest_icon_helper": "Unverändert: wie in den Fluvy-Einstellungen für alle Karten",
     "item_rest_icon_helper": "Leer: wie bei der Karte"

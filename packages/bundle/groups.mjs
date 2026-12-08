@@ -462,9 +462,9 @@ const HELLO_MORE = /\/packages\/cards\/src\/hello\/more\.ts/;
 const FOLD = /\/packages\/cards\/src\/shared\/fold\.ts/;
 
 /**
- * Readings beside what a card already says (1.28: a list row's values, #302 #340): what reads them, fits them and
- * draws them, their sheet and their English — fetched by the first card whose config asks for one, its first frame
- * waiting for it; a dashboard whose cards ask for none never pays for it.
+ * Readings beside what a card already says (1.28: a list row's values, #302 #340; a heading's badges, #314): what
+ * reads them, fits them and draws them, their sheet and their English — fetched by the first card whose config asks
+ * for one, its first frame waiting for it; a dashboard whose cards ask for none never pays for it.
  */
 const READINGS =
   /\/packages\/(cards\/src\/shared\/readings\.ts|core\/src\/i18n\/locales\/en\/readings\.json)/;

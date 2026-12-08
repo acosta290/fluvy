@@ -723,6 +723,8 @@
     "attribute": "Atributo",
     "icon_and_words": "Icono y palabras",
     "show_names": "Mostrar los nombres",
+    "badges": "Insignias",
+    "state_content": "Qué dice",
     "rest_icon": "Icono en reposo",
     "rest_icon_helper": "Sin tocar, el de todas las tarjetas en los ajustes de Fluvy",
     "item_rest_icon_helper": "Vacío, el de la tarjeta"

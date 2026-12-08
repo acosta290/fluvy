@@ -19,17 +19,24 @@ import { Card, onPageStyles, type CardEditor } from '../shared/base.js';
 import type { AliasSpec } from '../shared/config.js';
 import { counted } from '../shared/counted.js';
 import { idsOf, type EntityEntry } from '../shared/lists.js';
+import type { BadgeConfig } from '../shared/readings.js';
 
 export interface HeadingCardConfig extends FluvyCardConfig {
   title?: string;
   /** Static text at the right ("Edit"). Wins over `entities`. */
   subtitle?: string;
-  /** Counted instead: "2 of 4 on" while something is on, "4 devices" when nothing is. */
-  entities?: readonly EntityEntry[];
+  /**
+   * Counted instead: "2 of 4 on" while something is on, "4 devices" when nothing is; or each a badge of its own
+   * (`variant: badges`, #314), with the keys Home Assistant's heading gives its entities.
+   */
+  entities?: ReadonlyArray<EntityEntry | BadgeConfig>;
   /** Dashboard path the meta navigates to; it brings the chevron. `tap_action` does the same for any other action. */
   path?: string;
-  /** `bar` (default): the title with its meta at the right. `plain`: the title alone. */
-  variant?: 'bar' | 'plain';
+  /**
+   * `bar` (default): the title with its meta at the right. `plain`: the title alone. `badges` (#314): each entity's
+   * icon and state after the title, as Home Assistant's own heading shows them.
+   */
+  variant?: 'bar' | 'plain' | 'badges';
   /**
    * `subtitle` (default): the 20/600 title of a group. `title`: a page's section title, 27/600 (Home Assistant's own
    * heading styles). `label`: a quiet label over a part of a group (a room's name over its lights, #189), its words
@@ -187,6 +194,11 @@ export class FluvyHeadingCard extends Card<HeadingCardConfig> {
   }
   static override aliases: AliasSpec = { keys: [{ from: 'meta', to: 'subtitle' }] };
 
+  /** A heading of badges draws its first frame once what draws them is here (#314). */
+  protected override get readsMore(): boolean {
+    return this.config?.variant === 'badges' && idsOf(this.config.entities).length > 0;
+  }
+
   static getStubConfig(
     hass: HomeAssistant | undefined,
     entities: readonly string[],
@@ -239,10 +251,12 @@ export class FluvyHeadingCard extends Card<HeadingCardConfig> {
     if (this.config?.heading_style === 'label')
       return html`<h3 class="fv-group" data-name>${title}</h3>`;
     const plain = this.config?.variant === 'plain';
-    const text = plain
-      ? ''
-      : (this.config?.subtitle ??
-        counted(this.hass, idsOf(this.config?.entities), (id) => this.entity(id)));
+    const badged = this.config?.variant === 'badges';
+    const text =
+      plain || badged
+        ? ''
+        : (this.config?.subtitle ??
+          counted(this.hass, idsOf(this.config?.entities), (id) => this.entity(id)));
     const action: ActionConfig | undefined = this.config?.path
       ? { action: 'navigate', navigation_path: this.config.path }
       : this.config?.tap_action;
@@ -279,6 +293,18 @@ export class FluvyHeadingCard extends Card<HeadingCardConfig> {
       // a group's meta longer than its 60 % of the row is never cut: its words give way to the chevron
       shown = '';
     const words = shown ? html`<span class="hm-section__text">${shown}</span>` : nothing;
+    // its entities as badges after the title (#314), as many as stand beside it, before its chevron
+    const badges = badged
+      ? (this.readingsEngine?.badges(
+          this,
+          this.controlHost,
+          ruler,
+          this.templates,
+          big,
+          lead,
+          goes,
+        ) ?? nothing)
+      : nothing;
 
     return html`<div
       class="hm-section ${titled ? 'hm-section--title' : ''} ${big ? 'hm-section--big' : ''}"
@@ -287,7 +313,7 @@ export class FluvyHeadingCard extends Card<HeadingCardConfig> {
         ${lead ? html`<span class="hm-section__icon">${icon(lead)}</span>` : nothing}
         <h2 class="hm-section__title" data-name>${title}</h2>
       </div>
-      ${
+      ${badges}${
         goes
           ? html`<button
               class="hm-section__meta"

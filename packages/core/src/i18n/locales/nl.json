@@ -723,6 +723,8 @@
     "attribute": "Attribuut",
     "icon_and_words": "Icoon en woorden",
     "show_names": "Namen tonen",
+    "badges": "Badges",
+    "state_content": "Wat hij toont",
     "rest_icon": "Icoon in rust",
     "rest_icon_helper": "Onaangeroerd: die van alle kaarten, uit de instellingen van Fluvy",
     "item_rest_icon_helper": "Leeg: die van de kaart"

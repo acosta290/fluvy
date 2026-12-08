@@ -2200,6 +2200,8 @@
     "attribute": "Attribut",
     "icon_and_words": "Ikon och ord",
     "show_names": "Visa namnen",
+    "badges": "Märken",
+    "state_content": "Vad den visar",
     "rest_icon": "Ikon i vila",
     "rest_icon_helper": "Orört: som alla kort, från Fluvys inställningar",
     "item_rest_icon_helper": "Tomt: kortets"

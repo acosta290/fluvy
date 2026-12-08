@@ -1,8 +1,10 @@
 import {
   addEnglish,
   formatNumber,
+  isActive,
   isEntityId,
   localize,
+  relativeTime,
   stateText,
   valueParts,
   type ActionConfig,
@@ -35,10 +37,10 @@ import { thresholdsOf, type ThresholdItem } from './thresholds.js';
 /*
  * Readings beside what a card already says (1.28), in a chunk of their own, fetched by the first card whose config
  * asks for one: a list row's values after its own (#302, #340: an Entities row's radiator, its humidity, a solar
- * figure). One reading is one rule wherever it is drawn: an entity's state or one of its attributes, a template's
- * answer or words of the person's own; said in words, as an icon, or both; in the colour its state, its thresholds or
- * its config give it; shown while its condition holds. A card that asks for none never pays for it, and draws as it
- * always did.
+ * figure), a heading's badges (#314: each entity's icon and state). One reading is one rule wherever it is drawn: an
+ * entity's state or one of its attributes, a template's answer or words of the person's own; said in words, as an
+ * icon, or both; in the colour its state, its thresholds or its config give it; shown while its condition holds. A card
+ * that asks for none never pays for it, and draws as it always did.
  */
 
 // the words the readings say, in this chunk: a card that asks for one waits for it before its first frame
@@ -47,9 +49,9 @@ addEnglish(words);
 /** How a reading is said: by itself (`auto`: the icon its state names, else its words), in words, as an icon, or both. */
 export type ReadingDisplay = 'auto' | 'text' | 'icon' | 'both';
 
-/** A reading as a config writes it: a row's value. */
+/** A reading as a config writes it: a row's value, a heading's badge. */
 export interface ReadingConfig {
-  /** Whose reading it is: the row's own entity, else the one named. */
+  /** Whose reading it is: the row's own entity (a badge's), else the one named. */
   readonly entity?: string;
   /** One of the entity's attributes in place of its state (`hvac_action`, `battery_level`). */
   readonly attribute?: string;
@@ -80,11 +82,23 @@ export interface ReadingConfig {
   readonly double_tap_action?: ActionConfig;
 }
 
-/** The card a reading is drawn on: its house, its root (which wears the readings' sheet), its config. */
+/** A heading's badge (#314): a reading, with the keys Home Assistant's own heading gives its entities. */
+export interface BadgeConfig extends ReadingConfig {
+  readonly entity: string;
+  /** Its state's words beside its icon (the default), or its icon alone. */
+  readonly show_state?: boolean;
+  /** Its icon before its words (the default), or its words alone. */
+  readonly show_icon?: boolean;
+  /** What its words say: its state (the default), `last_changed`, `last_updated`, `name`, an attribute, or several. */
+  readonly state_content?: string | readonly string[];
+}
+
+/** The card a reading is drawn on: its house, its root (which wears the readings' sheet), its config, its width. */
 interface ReadingsCard {
   readonly hass?: HomeAssistant | undefined;
   readonly renderRoot: Node;
   readonly config?: Readonly<Record<string, unknown>> | undefined;
+  readonly width: number;
 }
 
 /** What a reading is read with: its card, the card's helpers, its templates' answers. */
@@ -174,13 +188,15 @@ function attributeText(
 /**
  * A reading as it is now, from its entity (`entity`: the row's where it names none) — none while its
  * condition does not hold. An entity it reads, and the one its condition reads, are followed: a change draws the card
- * again. `title` is what the reading stands beside (its row's name), which its sensor's name is said beyond.
+ * again. `title` is what the reading stands beside (its row's name), which its sensor's name is said beyond. A badge's
+ * colour of its own shows while its entity is active, as Home Assistant's heading draws it.
  */
 function read(
   r: Reader,
   spec: ReadingConfig,
   entity: string | undefined,
   title: string,
+  badge = false,
 ): Reading | undefined {
   const { card, host, texts } = r;
   const { hass } = card;
@@ -261,12 +277,13 @@ function read(
       : (named ?? band?.icon ?? spec.icon ?? (view ? iconOf(view) : undefined));
   const colour = isTemplate(spec.color) ? texts.answer(spec.color, id) : spec.color;
   const asked = byState(spec.state_colors, state) ?? colour;
-  // its colour: its state's or its own; else, said as the icon of an entity's state, a status word's tone or its
-  // entity's while active — at rest the quiet ink
+  const active = !view || isActive(view);
+  // its colour: its state's or its own (a badge's while active); else, said as the icon of an entity's state, a
+  // status word's tone or its entity's while active — at rest the quiet ink
   const ink =
     dash || asked === 'none'
       ? undefined
-      : asked && asked !== 'state'
+      : asked && asked !== 'state' && (!badge || active)
         ? inkOf(host.accents, asked)
         : shown && view && !spec.attribute && said === undefined
           ? toneInk(host, STATUS_TONES[state] ?? currentTone(view))
@@ -284,7 +301,7 @@ function read(
         : spec.attribute
           ? pretty(spec.attribute)
           : pretty(readoutName(hass, view, '', host.name(view, undefined), title).label)),
-    press: ACTIONS.some((action) => spec[action]) ? host.press(spec, id ?? '') : undefined,
+    press: badge || ACTIONS.some((action) => spec[action]) ? host.press(spec, id ?? '') : undefined,
   };
 }
 
@@ -321,7 +338,8 @@ const slot = (reading: Reading, cls: string, body: unknown): TemplateResult => {
  * The readings' sheet, worn on a card's root as its first reading is drawn. A row's values stand 12 apart before what
  * ends the row (its switch, its chevron), each its figure in the row value's face or its 20 icon — its 16 one before
  * its figure where it says both — its name 12/16 over it where names show; under the row's words across the row where
- * they would leave the name under its room, the row a line taller. An icon without a colour of its own is in the quiet ink; a button of a reading's own has its 44 round it.
+ * they would leave the name under its room, the row a line taller. A heading's badges stand 12 apart after its title,
+ * each a 16 glyph and the meta's words. An icon without a colour of its own is in the quiet ink; a button of a reading's own has its 44 round it.
  */
 const SHEET = css`
   .fv-vals {
@@ -418,6 +436,49 @@ const SHEET = css`
   .fv-val--tap:focus-visible {
     outline-offset: 4px;
     border-radius: 4px;
+  }
+  /* a heading's badges, after its title, before its chevron */
+  .hm-badges {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 12px;
+    margin-inline-start: auto;
+  }
+  .hm-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 24px;
+    color: var(--fluvy-text-secondary);
+    white-space: nowrap;
+  }
+  .hm-badge[data-ink] {
+    color: var(--fv-ink);
+  }
+  .hm-badge > .fv-val__glyph[data-ink] {
+    color: var(--fv-ink);
+  }
+  .hm-section--title .hm-badge {
+    height: 32px;
+    font-size: 16px;
+    line-height: 32px;
+  }
+  .hm-section--title .hm-badge > .fv-val__glyph,
+  .hm-section--title .hm-badge > .fv-val__glyph > :not(.fv-haicon) {
+    width: 20px;
+    height: 20px;
+  }
+  .hm-section--title .hm-badge > .fv-val__glyph > .fv-haicon {
+    --fv-haicon-box: 20px;
+  }
+  @media (hover: hover) {
+    button.hm-badge:hover {
+      color: var(--fluvy-text);
+    }
   }
 `;
 
@@ -549,4 +610,131 @@ export function rowValues(
       >`;
     },
   };
+}
+
+/* ---------- a heading's badges (#314) ---------- */
+
+/** What a badge's words say of `part` (`state_content`): its state, when it changed, its name, or an attribute. */
+function contentOf(
+  hass: HomeAssistant | undefined,
+  view: EntityView,
+  reading: Reading,
+  part: string,
+  now: Date,
+): string {
+  if (part === 'state') return reading.text;
+  if (part === 'name') return reading.name;
+  if (view.status !== 'ok' || !view.stateObj) return DASH;
+  if (part === 'last_changed' || part === 'last_updated') {
+    const at = new Date(view.stateObj[part]);
+    return Number.isFinite(at.getTime()) ? relativeTime(hass, at, now) : DASH;
+  }
+  const value = view.attr<unknown>(part);
+  return value === undefined || value === null ? DASH : attributeText(hass, view, part, value);
+}
+
+/**
+ * A heading's badges (`variant: badges`, #314): each entity it lists whose condition holds, its icon (in its tone while
+ * active, else the quiet ink) and its state's words, as Home Assistant's heading says them (`show_state`, `show_icon`,
+ * `state_content`, `color`), 12 apart after the title, each a button that opens its details unless it answers
+ * otherwise. Told the title's size (`big`), whether its glyph (`lead`) and its chevron show; its config and its width
+ * are the card's. Never on two lines: where they would not stand beside the whole title the last ones' words give way
+ * first, one by one (each icon stays, its words read), then the last badges; and only where one would not stand even
+ * so does the title end in its ellipsis, keeping the smaller of its own width and 96.
+ */
+export function badges(
+  card: ReadingsCard,
+  host: RowsHost,
+  ruler: TextRuler,
+  texts: TemplateTexts,
+  big: boolean,
+  lead: unknown,
+  chevron: boolean,
+): TemplateResult | typeof nothing {
+  wear(card.renderRoot);
+  const r: Reader = { card, host, texts };
+  const now = new Date();
+  // a page's section title (`heading_style: title`): its badges in its link's 16/500, their glyphs 20; at its own size
+  // (`big`: 27/600, a 32 glyph, where it has not stepped down to the subtitle's)
+  const titled = card.config?.['heading_style'] === 'title';
+  const list = specsOf(card.config?.['entities'], 'entity').flatMap((own) => {
+    const spec = own as Partial<BadgeConfig>;
+    if (!spec.entity) return [];
+    const reading = read(
+      r,
+      {
+        ...spec,
+        state_display:
+          spec.show_icon === false ? 'text' : spec.show_state === false ? 'icon' : 'both',
+      },
+      undefined,
+      '',
+      true,
+    );
+    if (!reading) return [];
+    const view = host.entity(spec.entity);
+    // a badge is called by its entity's name (its own where it names one), and says what it is asked to
+    const named = { ...reading, name: spec.name ?? host.name(view, undefined) };
+    const parts = spec.state_content ?? 'state';
+    return [
+      {
+        ...named,
+        text: (Array.isArray(parts) ? parts : [parts])
+          .map((part: unknown) => contentOf(card.hass, view, named, String(part), now))
+          .join(' · '),
+      },
+    ];
+  });
+  if (!list.length) return nothing;
+  const cls = titled ? 'hm-section hm-section--title > hm-badge' : 'hm-section > hm-badge';
+  const glyph = titled ? 20 : 16;
+  const widthOf = (reading: Reading, words: boolean): number =>
+    reading.icon
+      ? glyph + (words && reading.words ? 4 + ruler.width(cls, reading.text) : 0)
+      : ruler.width(cls, reading.text);
+  // the first `count` badges, the first `worded` of them with their words
+  const span = (count: number, worded: number): number =>
+    list
+      .slice(0, count)
+      .reduce((sum, reading, index) => sum + widthOf(reading, index < worded), 0) +
+    12 * (count - 1);
+  const title = ruler.width(
+    `hm-section${big ? ' hm-section--big' : ''} > hm-section__title`,
+    String(card.config?.['title'] ?? ''),
+  );
+  // the row less the title's glyph and its gap, the gap before the badges, and the chevron with its gap (its ink
+  // ends on the column's edge: its box overhangs it)
+  const rest = card.width - (lead ? (big ? 48 : 32) : 0) - 16 - (chevron ? (titled ? 32 : 27) : 0);
+  // whole beside the whole title; else the last ones' words give way one by one, each icon staying; else the last
+  // badges; else as many as stand beside the title at the least it keeps
+  let worded = list.length;
+  while (worded > 0 && span(list.length, worded) > rest - title) worded -= 1;
+  let count = list.length;
+  while (count > 1 && span(count, worded) > rest - title) count -= 1;
+  while (count > 0 && span(count, worded) > rest - Math.min(title, NAME_MIN)) count -= 1;
+  if (!count) return nothing;
+  return html`<div class="hm-badges">
+    ${list.slice(0, count).map((reading, index) => {
+      const ink = reading.band ?? reading.ink;
+      const said = index < worded || !reading.icon;
+      const body = html`${reading.icon ? glyphOf(reading, 'fv-val__glyph', ink) : nothing}${
+        said && reading.words ? reading.text : nothing
+      }`;
+      return reading.press
+        ? html`<button
+            class="hm-badge fv-val--tap"
+            data-ink=${(reading.icon ? reading.band : ink) ?? nothing}
+            aria-label=${`${reading.name} · ${reading.text}`}
+            .fvTap=${reading.press.onTap}
+            .fvHold=${reading.press.onHold}
+            @pointerdown=${pressOwn}
+            @click=${clickOwn}
+            @contextmenu=${reading.press.onHold ? preventMenu : nothing}
+            @keydown=${holdKey(reading.press.onHold)}
+          >
+            ${body}
+          </button>`
+        : html`<span class="hm-badge">${body}</span>`;
+    })}
+  </div>`;
 }

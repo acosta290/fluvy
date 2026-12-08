@@ -2200,6 +2200,8 @@
     "attribute": "Egenskab",
     "icon_and_words": "Ikon og ord",
     "show_names": "Vis navnene",
+    "badges": "Mærkater",
+    "state_content": "Hvad den viser",
     "rest_icon": "Ikon i hvile",
     "rest_icon_helper": "Uberørt: alle korts, fra Fluvys indstillinger",
     "item_rest_icon_helper": "Tom: kortets"

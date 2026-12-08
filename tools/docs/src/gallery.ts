@@ -489,7 +489,19 @@ export const GALLERY: Readonly<Record<string, Example>> = {
       subtitle: '4 devices',
       path: '/fluvy-home/living',
     },
-    variants: { plain: {} },
+    variants: {
+      plain: {},
+      badges: {
+        config: {
+          entities: [
+            'sensor.living_temperature',
+            'sensor.living_humidity',
+            { entity: 'light.ceiling', state_display: 'icon' },
+            'cover.blinds',
+          ],
+        },
+      },
+    },
   },
   'fluvy-expander-card': {
     config: {

@@ -5393,8 +5393,21 @@ or unavailable move nothing (the control stays, disabled), and two cards of one 
   any end (`rowsKeepIcon`); where even without its circle a row's values would leave its name under its room (96, or
   the name itself), they go under the words across the row, one line, the row growing by it (8 + words + 4 + 20 + 8),
   the last ones left out first and read aloud. The card's declared height never counts them.
-- **Paid for where asked:** the values are a chunk of their own (`readings`), fetched by the first card that asks for
-  one, its first frame waiting for it.
+- **Paid for where asked:** the values and a heading's badges are one chunk (`readings`), fetched by the first card
+  that asks for one, its first frame waiting for it.
+
+## A heading's badges (1.28, #314)
+
+- **After the title, before its chevron:** `variant: badges` draws each entity the heading lists as Home Assistant's
+  own heading does: a 16 glyph (20 in a page's title), 4, then its words in the meta's face and ink (14/500, 16/500 in
+  a page's title), 12 apart, on the heading's one line (24, 32): its height never changes. The glyph wears its
+  entity's tone while active (`color`: another, `none`: none), else the quiet ink; a threshold colours glyph and words.
+- **What it says:** its state (`state_content`: or when it changed, or an attribute; a list joins them with a dot);
+  `show_state: false` is the glyph alone, `show_icon: false` the words alone; `show_when` shows it on a condition.
+- **Each a button** to its entity's details, the finger's 44 round it.
+- **Giving way:** where they would not stand beside the whole title, the last ones' words go first, one by one (their
+  glyphs stay, the words read aloud), then the last badges; only where not even one stands does the title end in its
+  ellipsis, keeping the smaller of its own width and 96.
 
 ## Narrow columns (1.7, the 1.6.1 list)
 

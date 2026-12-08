@@ -22,12 +22,12 @@ The picture above, on the demo house: put your own entities in place of its.
 
 ## Layouts
 
-`variant` chooses the layout. The picture above is `bar`, the default; each of the others is the example plus the line over it, and opens in the live demo.
+`variant` chooses the layout. The picture above is `bar`, the default; each of the others is the example plus the lines over it, and opens in the live demo.
 
 <table>
 <tbody><tr>
 <td align="center" valign="top" width="50%"><code>variant: plain</code><br><a href="https://acosta290.github.io/fluvy/?card=heading&amp;layout=plain"><picture><source media="(prefers-color-scheme: dark)" srcset="../images/cards/heading.plain-dark.webp"><img src="../images/cards/heading.plain-light.webp" width="392" alt="The Heading card in its plain layout"></picture></a></td>
-<td align="center" valign="top" width="50%"></td>
+<td align="center" valign="top" width="50%"><code>variant: badges</code><br><code>entities:</code><br><code>  - sensor.living_temperature</code><br><code>  - sensor.living_humidity</code><br><code>  - entity: light.ceiling</code><br><code>    state_display: icon</code><br><code>  - cover.blinds</code><br><a href="https://acosta290.github.io/fluvy/?card=heading&amp;layout=badges"><picture><source media="(prefers-color-scheme: dark)" srcset="../images/cards/heading.badges-dark.webp"><img src="../images/cards/heading.badges-light.webp" width="392" alt="The Heading card in its badges layout"></picture></a></td>
 </tr></tbody>
 </table>
 
@@ -41,7 +41,6 @@ heading_style: subtitle
 variant: bar
 subtitle: '4 devices'
 path: /fluvy-home/living
-# entities:
 # tap_action:
 ```
 
@@ -52,22 +51,70 @@ path: /fluvy-home/living
 | `title` |  | The heading’s words. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `heading_style` | `subtitle` | The heading’s size: a page’s title, a group’s, or a quiet label. `title` · `subtitle` · `label`. |
-| `variant` | `bar` | The card’s layout. `bar` · `plain`. |
+| `variant` | `bar` | The title with its count at its end (`bar`), alone (`plain`), or with each of its entities as a badge (`badges`). `bar` · `plain` · `badges`. |
 | `subtitle` |  | The line under the title: your own words, an entity’s state or a template. |
 | `path` |  | Where a tap on the heading goes. |
-| `entities` |  | Entities whose state the heading shows at its end. A list of entities. |
+| [`entities`](#entities) |  | The entities the heading counts at its end, or shows as badges (`variant: badges`), in this order. A list: [its items](#entities). |
 
 <details>
 <summary>Its look and its actions, as on every card</summary>
 
 | Option | Default | What it does |
 | --- | --- | --- |
+| **Appearance** |  |  |
+| `exact_colors` | `false` | Wears the colours the card names as Home Assistant draws them and a hex as typed, not the palette’s tones. Left out, the house’s. |
 | **Interactions** |  |  |
 | `tap_action` | the card’s own | What a tap on the card does. |
 
 More about them in [Options every card takes](../customising.md#options-every-card-takes).
 
 </details>
+
+## Lists
+
+### `entities`
+
+An item is an entity id, or a map with `entity` and any of these fields.
+
+| Field | What it does |
+| --- | --- |
+| `entity` | The entity the item shows. |
+| `name` | The item’s own name, in place of the one the card would give it. |
+| `icon` | The item’s own icon, in place of the one the card would give it. |
+| `state_display` | How the badge says its entity: its icon and its words, its icon alone, or its words alone (Home Assistant’s `show_state: false` and `show_icon: false` read as these). `both` (Icon and words) · `icon` · `text` (Words). |
+| `state_content` | What the badge’s words say: its state, when it last changed, or an attribute by its name; a list joins them. `state` · `last_changed`, or your own. |
+| `color` | The badge’s icon colour while its entity is active, as Home Assistant’s heading draws it; `none` keeps it quiet. |
+| `show_when` | A condition under which the badge shows. |
+| **Interactions** |  |
+| `tap_action` | What a tap on the item does. |
+| `hold_action` | What a long press on the item does. |
+| `double_tap_action` | What two taps on the item do. |
+
+## Guide
+
+A title over a group of cards, with how many of its entities are on at its end; or, as badges, each entity's icon and
+state after the title, as Home Assistant's own heading shows them.
+
+```yaml
+type: custom:fluvy-heading-card
+title: Living room
+variant: badges
+path: /dashboard-home/living # the chevron after the badges
+entities:
+  - sensor.living_temperature
+  - entity: light.ceiling
+    state_display: icon # its icon alone (Home Assistant's `show_state: false`)
+  - entity: binary_sensor.bay_window
+    show_when: { state: 'on' } # only while it is open
+  - entity: sensor.washer
+    state_content: last_changed
+```
+
+- An icon wears its entity's tone while it is active (`color` gives it another, `none` none) and the quiet ink at
+  rest. A tap opens the entity's details, unless the badge says otherwise.
+- The badges never take a second line: where they would not stand beside the title, the last ones' words give way
+  first (their icons stay, the words are read aloud), then the last badges, and only then does the title end in its
+  ellipsis.
 
 <details>
 <summary>Older names the card still reads</summary>

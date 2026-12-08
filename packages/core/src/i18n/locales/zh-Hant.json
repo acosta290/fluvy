@@ -2220,6 +2220,8 @@
     "attribute": "屬性",
     "icon_and_words": "圖示和文字",
     "show_names": "顯示名稱",
+    "badges": "徽章",
+    "state_content": "顯示內容",
     "rest_icon": "未運作時的圖示",
     "rest_icon_helper": "未設定：沿用 Fluvy 設定中所有卡片的值",
     "item_rest_icon_helper": "留空：沿用卡片設定"

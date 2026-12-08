@@ -723,6 +723,8 @@
     "attribute": "Öznitelik",
     "icon_and_words": "Simge ve sözcükler",
     "show_names": "Adları göster",
+    "badges": "Rozetler",
+    "state_content": "Ne gösterdiği",
     "rest_icon": "Etkin değilken simge",
     "rest_icon_helper": "Dokunulmazsa, Fluvy ayarlarındaki tüm kartlarınki",
     "item_rest_icon_helper": "Boşsa, kartınki"

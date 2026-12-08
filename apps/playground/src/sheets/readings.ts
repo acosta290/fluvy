@@ -7,11 +7,12 @@ import type { SheetSpec } from '../scenes.js';
  * overview drawn as his mock-up asks, in English: each room's status as its icon, then its radiator red while it heats
  * and quiet while it idles, the cellar's airing advice, the garden's solar figure; the ground floor's row that only
  * opens its page says nothing at its end), several values under their names on one row (#340: a bedroom's climate, a
- * printer's job), in half a section and as compact rows, and a multiple-entity-row pasted in as it is. Light and
- * dark, at a phone's column and in half a section.
+ * printer's job), in half a section and as compact rows, and a multiple-entity-row pasted in as it is. A heading's
+ * entities as badges (#314). Light and dark, at a phone's column and in half a section.
  */
 
 const ENTITIES = 'custom:fluvy-entities-card';
+const HEADING = 'custom:fluvy-heading-card';
 
 /** A room's climate: its temperature, humidity and absolute humidity, each a sensor of its own. */
 const climate = (room: string, name: string, t: number, rh: number, ah: number): StateSeed[] => [
@@ -107,6 +108,9 @@ const STATES: readonly StateSeed[] = [
     '186',
     { friendly_name: 'Dehumidifier power', unit_of_measurement: 'W', device_class: 'power' },
   ],
+  ['light.rd_living', 'on', { friendly_name: 'Living room lights', brightness: 180 }],
+  ['binary_sensor.rd_living_window', 'on', { friendly_name: 'Bay window', device_class: 'window' }],
+  ['media_player.rd_living_tv', 'off', { friendly_name: 'Living room TV' }],
 ];
 
 /** Each room's climate under its name, as the reporter's template line writes it. */
@@ -265,6 +269,22 @@ const PASTED: LovelaceCardConfig = {
   ],
 };
 
+/** A living room's heading, its entities as badges (#314). */
+const badges = (more: Record<string, unknown> = {}): LovelaceCardConfig => ({
+  type: HEADING,
+  title: 'Living room',
+  icon: 'mdi:sofa',
+  variant: 'badges',
+  entities: [
+    'sensor.rd_living_temperature',
+    'sensor.rd_living_humidity',
+    { entity: 'light.rd_living', show_state: false },
+    { entity: 'binary_sensor.rd_living_window', show_when: { state: 'on' } },
+    'media_player.rd_living_tv',
+  ],
+  ...more,
+});
+
 export const sheet: SheetSpec = {
   states: STATES,
   frames: [
@@ -278,5 +298,20 @@ export const sheet: SheetSpec = {
       ],
     },
     { title: 'Entities · a multiple-entity-row pasted in (#340)', cards: [PASTED] },
+    {
+      title: 'Heading · its entities as badges (#314)',
+      cards: [
+        badges(),
+        badges({ title: 'Living room and kitchen', path: '/fluvy-home/living' }),
+        badges({ heading_style: 'title' }),
+      ],
+    },
+    {
+      title: 'Heading · badges in half a section',
+      cards: [
+        { ...badges(), cols: 6 },
+        { ...badges({ path: '/fluvy-home/living' }), cols: 6 },
+      ],
+    },
   ],
 };

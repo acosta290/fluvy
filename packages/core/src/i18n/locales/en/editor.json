@@ -313,6 +313,8 @@
     "attribute": "Attribute",
     "icon_and_words": "Icon and words",
     "show_names": "Show the names",
+    "badges": "Badges",
+    "state_content": "What it says",
     "rest_icon": "Icon at rest",
     "rest_icon_helper": "Untouched: every card’s, from Fluvy’s settings",
     "item_rest_icon_helper": "Empty: the card’s"

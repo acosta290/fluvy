@@ -544,6 +544,11 @@
     "width": 784,
     "height": 112
   },
+  "heading.badges": {
+    "example": "3e1120f02923",
+    "width": 784,
+    "height": 112
+  },
   "expander": {
     "example": "60ce4db501c1",
     "width": 784,
