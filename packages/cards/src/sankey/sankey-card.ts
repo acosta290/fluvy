@@ -49,10 +49,11 @@ import {
   following,
 } from '../energy/collection-field.js';
 import { HeadFit } from '../energy/head.js';
+import { PeriodChips, periodChipsStyles } from '../energy/period-chips.js';
 import { energyLegend, type LegendEntry } from '../energy/legend-row.js';
 import { deviceName, scaled, scaleOf, type Scale } from '../energy/power.js';
 import { ACTIONS_BASE, Card, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
-import { chipRow } from '../shared/chips.js';
+
 import { toneOf } from '../shared/colour.js';
 import { configKeys } from '../shared/config.js';
 import {
@@ -143,6 +144,7 @@ export class FluvyEnergySankeyCard extends Card<EnergySankeyCardConfig> {
   static override styles: CSSResultGroup = [
     ...(Card.styles as CSSResultGroup[]),
     energyStyles,
+    periodChipsStyles,
     css`
       .en-card {
         width: 100%;
@@ -243,6 +245,7 @@ export class FluvyEnergySankeyCard extends Card<EnergySankeyCardConfig> {
   }
 
   private readonly head = new HeadFit(this);
+  private readonly periods = new PeriodChips(this);
   private readonly follower = new CollectionFollower(this);
   private ticker: number | undefined;
   private prefs: EnergyPrefs | null | undefined;
@@ -536,7 +539,7 @@ export class FluvyEnergySankeyCard extends Card<EnergySankeyCardConfig> {
       ${
         configured && this.config?.show_period !== false && !this.follower.following
           ? html`<div class="en-period" data-head>
-              ${chipRow(
+              ${this.periods.render(
                 PERIODS.map((p) => ({
                   key: p,
                   label: flow(this.hass, `chip_${p}`),
@@ -546,7 +549,6 @@ export class FluvyEnergySankeyCard extends Card<EnergySankeyCardConfig> {
                   this.chosen = key as Period;
                   this.requestUpdate();
                 },
-                'full',
                 { ruler: this.head.ruler, width: w },
               )}
             </div>`

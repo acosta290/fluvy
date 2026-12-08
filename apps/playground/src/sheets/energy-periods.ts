@@ -1,7 +1,11 @@
+import { FluvyEnergyBalanceCard } from '../../../../packages/cards/src/balance/balance-card.js';
 import { FluvyChartCard } from '../../../../packages/cards/src/chart/chart-card.js';
 import { FluvyEnergyDevicesCard } from '../../../../packages/cards/src/energy-devices/energy-devices-card.js';
 import { FluvyEnergyFlowCard } from '../../../../packages/cards/src/energy-flow/energy-flow-card.js';
+import { FluvyEnergyUsageCard } from '../../../../packages/cards/src/energy-usage/energy-usage-card.js';
 import { FluvyGaugeCard } from '../../../../packages/cards/src/gauge/gauge-card.js';
+import { FluvyEnergySankeyCard } from '../../../../packages/cards/src/sankey/sankey-card.js';
+import { FluvyEnergyScoreCard } from '../../../../packages/cards/src/score/score-card.js';
 import '../editor-card.js';
 import type { StateSeed } from '../hass.js';
 import { house } from '../houses.js';
@@ -13,6 +17,10 @@ for (const [tag, element] of [
   ['fluvy-energy-devices-card', FluvyEnergyDevicesCard],
   ['fluvy-chart-card', FluvyChartCard],
   ['fluvy-gauge-card', FluvyGaugeCard],
+  ['fluvy-energy-balance-card', FluvyEnergyBalanceCard],
+  ['fluvy-energy-score-card', FluvyEnergyScoreCard],
+  ['fluvy-energy-sankey-card', FluvyEnergySankeyCard],
+  ['fluvy-energy-usage-card', FluvyEnergyUsageCard],
 ] as const)
   if (!customElements.get(tag)) customElements.define(tag, element);
 
@@ -333,7 +341,7 @@ export const sheet: SheetSpec = {
       hass: ENERGY,
       cards: [{ type: FLOW, consumers: CONSUMERS.slice(0, 2), _now: ISO }],
     },
-    // half a section: the rows the cards declare, their chips left out (three chips fold onto a second line there)
+    // half a section: the rows the cards declare, their chips on one line that scrolls where they do not hold it
     {
       title: 'Today, where it went · half a column',
       hass: ENERGY,
@@ -343,7 +351,6 @@ export const sheet: SheetSpec = {
           type: FLOW,
           title: 'Today',
           period: 'day',
-          show_period: false,
           consumers: CONSUMERS.slice(0, 1),
           cols: 6,
           _now: ISO,
@@ -431,10 +438,29 @@ export const sheet: SheetSpec = {
           type: DEVICES,
           title: 'Week',
           period: 'week',
+          show_period: true,
           rows: PLUGS.slice(0, 2),
           cols: 6,
           _now: ISO,
         },
+      ],
+    },
+    // every other card with a period's chips, half a section wide: one row of them that scrolls where they do not
+    // hold it (the bodies of these cards lay themselves out by their width there, so heights.mjs holds them at 360)
+    {
+      title: 'Period chips · half a column',
+      hass: ENERGY,
+      cards: [
+        { type: 'custom:fluvy-energy-balance-card', period: 'week', cols: 6, _now: ISO },
+        { type: 'custom:fluvy-energy-score-card', period: 'month', cols: 6, _now: ISO },
+        {
+          type: 'custom:fluvy-energy-sankey-card',
+          title: 'Today’s flows',
+          period: 'day',
+          cols: 6,
+          _now: ISO,
+        },
+        { type: 'custom:fluvy-energy-usage-card', period: 'week', cols: 6, _now: ISO },
       ],
     },
 

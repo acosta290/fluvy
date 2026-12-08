@@ -84,6 +84,7 @@ import {
   following,
 } from '../energy/collection-field.js';
 import { HeadFit } from '../energy/head.js';
+import { PeriodChips, periodChipsStyles } from '../energy/period-chips.js';
 
 import {
   baseValue,
@@ -98,7 +99,6 @@ import {
 } from '../energy/power.js';
 import type { EditorChoices, EditorDefaults, RowsListSpec } from '../shared/rows-editor.js';
 import type { NumberKeys } from '../shared/units.js';
-import { chipRow } from '../shared/chips.js';
 import { configKeys, ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
 import { toneOf } from '../shared/colour.js';
 import type { Segment } from '../shared/fit.js';
@@ -212,6 +212,7 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
   static override styles: CSSResultGroup = [
     ...(Card.styles as CSSResultGroup[]),
     energyStyles,
+    periodChipsStyles,
     css`
       .ef-card {
         width: 100%;
@@ -220,6 +221,7 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
   ];
 
   private readonly head = new HeadFit(this);
+  private readonly periods = new PeriodChips(this);
   private readonly follower = new CollectionFollower(this);
   private prefs: EnergyPrefs | null | undefined;
   /** The Energy dashboard's devices: a row's meter, or its power, where its own sensor does not say it. */
@@ -653,7 +655,7 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
       ${
         period && this.config?.show_period === true && !this.follower.following
           ? html`<div class="en-period" data-head>
-              ${chipRow(
+              ${this.periods.render(
                 PERIODS.map((p) => ({
                   key: p,
                   label: flow(this.hass, `chip_${p}`),
@@ -664,7 +666,6 @@ export class FluvyEnergyDevicesCard extends Card<EnergyDevicesCardConfig> {
                   this.periodKey = '';
                   this.requestUpdate();
                 },
-                'full',
                 { ruler: this.head.ruler, width },
               )}
             </div>`

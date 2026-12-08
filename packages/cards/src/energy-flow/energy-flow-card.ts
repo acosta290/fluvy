@@ -61,6 +61,7 @@ import {
 } from '../energy-model/sources.js';
 import { isStale, liveWords, newestReport, staleShorter } from '../energy/freshness.js';
 import { HeadFit } from '../energy/head.js';
+import { PeriodChips, periodChipsStyles } from '../energy/period-chips.js';
 import { legendStats } from '../energy/legend.js';
 import {
   family,
@@ -74,7 +75,6 @@ import {
 } from '../energy/power.js';
 import { statsCols, statsStyles } from '../energy/stats.js';
 import { Card, type CardEditor } from '../shared/base.js';
-import { chipRow } from '../shared/chips.js';
 import { fitLine, type Segment } from '../shared/fit.js';
 import { toneOf } from '../shared/colour.js';
 import { ITEM_ALIASES, type AliasSpec, type Move } from '../shared/config.js';
@@ -301,6 +301,7 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
     ...(Card.styles as CSSResultGroup[]),
     energyStyles,
     statsStyles,
+    periodChipsStyles,
     css`
       .ef-card {
         width: 100%;
@@ -358,6 +359,7 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
   }
 
   private readonly head = new HeadFit(this);
+  private readonly periods = new PeriodChips(this);
   private readonly pulses = new PulseEngine(this);
   private readonly follower = new CollectionFollower(this);
   private ticker: number | undefined;
@@ -1160,7 +1162,7 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
       ${
         period && this.config?.show_period !== false && !this.follower.following
           ? html`<div class="en-period" data-head>
-              ${chipRow(
+              ${this.periods.render(
                 PERIODS.map((p) => ({
                   key: p,
                   label: s(this.hass, `chip_${p}`),
@@ -1171,7 +1173,6 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
                   this.periodKey = '';
                   this.requestUpdate();
                 },
-                'full',
                 { ruler: this.head.ruler, width: w },
               )}
             </div>`

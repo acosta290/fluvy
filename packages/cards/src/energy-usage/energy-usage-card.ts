@@ -81,6 +81,7 @@ import {
   following,
 } from '../energy/collection-field.js';
 import { HeadFit } from '../energy/head.js';
+import { PeriodChips, periodChipsStyles } from '../energy/period-chips.js';
 import { energyLegend, legendColumns, type LegendEntry } from '../energy/legend-row.js';
 import { apart, shortName } from '../energy/power.js';
 import {
@@ -92,7 +93,7 @@ import {
 import { axisHolds } from '../shared/axis.js';
 import { ACTIONS_BASE, Card, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
 import type { ChartCaps, ChartKeys } from '../shared/chart-config.js';
-import { chipRow } from '../shared/chips.js';
+
 import { toneOf } from '../shared/colour.js';
 import { configKeys } from '../shared/config.js';
 import {
@@ -394,6 +395,7 @@ export class FluvyEnergyUsageCard extends Card<EnergyUsageCardConfig> {
     ...(Card.styles as CSSResultGroup[]),
     energyStyles,
     chartStyles,
+    periodChipsStyles,
     css`
       .eu-card {
         width: 100%;
@@ -721,6 +723,7 @@ export class FluvyEnergyUsageCard extends Card<EnergyUsageCardConfig> {
   }
 
   private readonly head = new HeadFit(this);
+  private readonly periods = new PeriodChips(this);
   private readonly follower = new CollectionFollower(this);
   /** Reading the chart: the pointer's place snapped to a slot's middle, or the keys walking the slots. */
   private readonly scrubber = new ScrubController(this, (fraction) => this.slotMiddle(fraction));
@@ -1298,7 +1301,7 @@ export class FluvyEnergyUsageCard extends Card<EnergyUsageCardConfig> {
       ${
         chips
           ? html`<div class="en-period" data-head>
-              ${chipRow(
+              ${this.periods.render(
                 PERIODS.map((p) => ({
                   key: p,
                   label:
@@ -1313,7 +1316,6 @@ export class FluvyEnergyUsageCard extends Card<EnergyUsageCardConfig> {
                   this.scrubber.set(null);
                   this.requestUpdate();
                 },
-                'full',
                 { ruler: this.head.ruler, width: w },
               )}
             </div>`

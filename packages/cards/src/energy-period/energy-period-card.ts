@@ -11,7 +11,7 @@ import {
   type LovelaceConfigForm,
   type LovelaceGridOptions,
 } from '@fluvy/core';
-import { chips, glyph, sideScroll, toggle, type ChipItem } from '@fluvy/ui';
+import { chips, glyph, toggle, type ChipItem } from '@fluvy/ui';
 import {
   css,
   html,
@@ -29,6 +29,7 @@ import {
   type EnergyCollectionLike,
 } from '../energy-model/collection.js';
 import { rangeWords } from '../energy-model/range-words.js';
+import { PeriodChips, periodChipsStyles } from '../energy/period-chips.js';
 import {
   COLLECTION_LABEL,
   collectionChoices,
@@ -36,7 +37,7 @@ import {
   collectionHelper,
 } from '../energy/collection-field.js';
 import { Card, type BaseKey } from '../shared/base.js';
-import { chipRow, fitsOneRow } from '../shared/chips.js';
+import { chipRow } from '../shared/chips.js';
 import { toneOf } from '../shared/colour.js';
 import { configKeys } from '../shared/config.js';
 import type { DatesDetail, PickerString } from '../shared/date-picker.js';
@@ -142,8 +143,6 @@ const DATE_SIDES = 12;
 const PILL_SIDES = 32;
 /** The widest the capsule and the periods' chips run: a band across a view keeps them on its start, never stretched. */
 const CAP = 360;
-/** A scrolling row's fades, at a side with more behind it. */
-const FADE = 24;
 /** The bar's chips: each as wide as the widest word and 16 of air each side, a finger's 44 at least. */
 const CHIP_SIDES = 32;
 /** The sheet's presets for each period. */
@@ -177,6 +176,7 @@ export class FluvyEnergyPeriodCard extends Card<EnergyPeriodCardConfig> {
   static override styles: CSSResultGroup = [
     ...(Card.styles as CSSResultGroup[]),
     sheetDialog,
+    periodChipsStyles,
     css`
       .ep-card--compact {
         padding: 12px;
@@ -273,42 +273,11 @@ export class FluvyEnergyPeriodCard extends Card<EnergyPeriodCardConfig> {
       .ep-card > .fv-chips {
         max-width: ${CAP}px;
       }
-      /* a column too narrow for them on one line: they keep it and scroll, as a tab row does (the 4 each side keep a
-         chip's focus ring whole), fading at a side with more behind it */
-      .ep-grains {
-        position: relative;
+      /* a column too narrow for them on one line: they keep it and scroll (\`PeriodChips\`), 8 under the row, no
+         wider than the capsule */
+      .ep-card > .en-scroll {
         max-width: ${CAP + 8}px;
-        margin: 8px -4px 0;
-        padding: 0 4px;
-        overflow: auto hidden;
-        overscroll-behavior-x: contain;
-        scroll-padding: 0 ${FADE + 4}px;
-        scrollbar-width: none;
-        -webkit-mask-image: linear-gradient(
-          to right,
-          transparent,
-          var(--fluvy-text) var(--fade-start, 0px),
-          var(--fluvy-text) calc(100% - var(--fade-end, 0px)),
-          transparent
-        );
-        mask-image: linear-gradient(
-          to right,
-          transparent,
-          var(--fluvy-text) var(--fade-start, 0px),
-          var(--fluvy-text) calc(100% - var(--fade-end, 0px)),
-          transparent
-        );
-      }
-      .ep-grains::-webkit-scrollbar {
-        display: none;
-      }
-      .ep-grains > .fv-chips {
-        flex-wrap: nowrap;
-        width: max-content;
-        margin-top: 0;
-      }
-      .ep-grains.is-dragging .fv-chip {
-        pointer-events: none;
+        margin-top: 8px;
       }
       /* the bar: the periods' chips on the row beside the capsule, Today and Compare at its far end */
       .ep-chips {
@@ -486,6 +455,7 @@ export class FluvyEnergyPeriodCard extends Card<EnergyPeriodCardConfig> {
 
   private readonly follower = new CollectionFollower(this);
   private readonly ruler = new TextRuler(() => this.renderRoot as ParentNode | undefined);
+  private readonly periodChips = new PeriodChips(this);
   /** The key Home Assistant's date card was made for; a page without its helpers says so. */
   private helperKey: string | undefined;
   private helpless = false;
@@ -561,8 +531,6 @@ export class FluvyEnergyPeriodCard extends Card<EnergyPeriodCardConfig> {
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this.finishClose();
-    this.grains?.stop();
-    this.grains = undefined;
   }
 
   /**
@@ -717,8 +685,6 @@ export class FluvyEnergyPeriodCard extends Card<EnergyPeriodCardConfig> {
 
   protected override updated(changed: PropertyValues): void {
     super.updated(changed);
-    // after the pills are fitted: the stacked strip's scrolling periods
-    if (this.variant === 'stacked') this.settleGrains(grainOf(this.hass, this.span()));
     const dialog = this.renderRoot.querySelector('dialog');
     if (dialog && !dialog.open && this.sheetOpen_ && !this.leaving_) {
       openSheet(this, dialog);
@@ -925,37 +891,16 @@ export class FluvyEnergyPeriodCard extends Card<EnergyPeriodCardConfig> {
   /** A grain's chip picks its current span: today, this week, this month, this year. */
   private readonly selectGrain = (key: string): void => this.pick(GRAIN_PRESET[key as Grain]);
 
-  /** The stacked strip's periods, under its row and no wider than its capsule. */
+  /**
+   * The stacked strip's periods, under its row and no wider than its capsule: on one line that scrolls where they do
+   * not hold it (half a section), the span's grain in view, so the strip keeps its height at every width.
+   */
   private renderChips(items: readonly ChipItem[]): TemplateResult | typeof nothing {
     if (!items.length) return nothing;
-    const fit = { ruler: this.ruler, width: Math.min(this.contentWidth, CAP) };
-    if (fitsOneRow(items, fit)) return chipRow(items, this.selectGrain, 'full', fit);
-    // too narrow for them on one line (half a section): they keep it and scroll, the span's grain in view — the strip
-    // keeps its height at every width
-    return html`<div class="ep-grains" data-scroll-row @scroll=${() => this.settleGrains()}>
-      ${chips(items, this.selectGrain)}
-    </div>`;
-  }
-
-  /** The scrolling periods: bound to the mouse once, their grain brought into view when it changes, their fades. */
-  private grains: { readonly el: HTMLElement; readonly stop: () => void } | undefined;
-  private grainShown: PeriodKey | undefined;
-  private settleGrains(grain?: PeriodKey): void {
-    const row = this.renderRoot.querySelector<HTMLElement>('.ep-grains') ?? undefined;
-    if (this.grains?.el !== row) {
-      this.grains?.stop();
-      this.grains = row ? { el: row, stop: sideScroll(row) } : undefined;
-      this.grainShown = undefined;
-    }
-    if (!row) return;
-    const active = row.querySelector<HTMLElement>('.fv-chip.is-active');
-    if (grain !== undefined && grain !== this.grainShown && active) {
-      this.grainShown = grain;
-      row.scrollLeft = Math.max(0, active.offsetLeft - (row.clientWidth - active.offsetWidth) / 2);
-    }
-    const hidden = row.scrollWidth - row.clientWidth;
-    row.style.setProperty('--fade-start', `${row.scrollLeft > 1 ? FADE : 0}px`);
-    row.style.setProperty('--fade-end', `${hidden - row.scrollLeft > 1 ? FADE : 0}px`);
+    return this.periodChips.render(items, this.selectGrain, {
+      ruler: this.ruler,
+      width: Math.min(this.contentWidth, CAP),
+    });
   }
 
   private renderDialog(span: Span, now: Date): TemplateResult | typeof nothing {

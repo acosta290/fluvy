@@ -73,12 +73,13 @@ import {
   staleShorter,
 } from '../energy/freshness.js';
 import { HeadFit } from '../energy/head.js';
+import { PeriodChips, periodChipsStyles } from '../energy/period-chips.js';
 import { phaseBlock, phaseStyles, phaseWatts } from '../energy/phases.js';
 import { scaled, scaleOf, sourceNames, WATT_LADDERS, type Scale } from '../energy/power.js';
 import { kindField, MEASURE_WORDS, measureFields, PHASES_ALIAS } from '../energy/sources-editor.js';
 import { statsCols, statsStyles } from '../energy/stats.js';
 import { ACTIONS_BASE, Card, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
-import { chipRow } from '../shared/chips.js';
+
 import { toneOf } from '../shared/colour.js';
 import { configKeys, type AliasSpec } from '../shared/config.js';
 import {
@@ -187,6 +188,7 @@ export class FluvyEnergyBalanceCard extends Card<EnergyBalanceCardConfig> {
     energyStyles,
     phaseStyles,
     statsStyles,
+    periodChipsStyles,
     css`
       .ef-card {
         width: 100%;
@@ -316,6 +318,7 @@ export class FluvyEnergyBalanceCard extends Card<EnergyBalanceCardConfig> {
   }
 
   private readonly head = new HeadFit(this);
+  private readonly periods = new PeriodChips(this);
   private readonly follower = new CollectionFollower(this);
   private prefs: EnergyPrefs | null | undefined;
   private prefsAsked = false;
@@ -635,7 +638,7 @@ export class FluvyEnergyBalanceCard extends Card<EnergyBalanceCardConfig> {
       ${
         period && this.config?.show_period !== false && !this.follower.following
           ? html`<div class="en-period" data-head>
-              ${chipRow(
+              ${this.periods.render(
                 PERIODS.map((p) => ({
                   key: p,
                   label: f(this.hass, `chip_${p}`),
@@ -647,7 +650,6 @@ export class FluvyEnergyBalanceCard extends Card<EnergyBalanceCardConfig> {
                   this.moneyKey = '';
                   this.requestUpdate();
                 },
-                'full',
                 { ruler: this.head.ruler, width: w },
               )}
             </div>`
