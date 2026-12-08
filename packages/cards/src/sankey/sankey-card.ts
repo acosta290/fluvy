@@ -40,7 +40,7 @@ import {
   type HouseEnergy,
   type PrefSource,
 } from '../energy-model/prefs.js';
-import { rangeWords } from '../energy-model/range-words.js';
+import { periodShorter, rangeWords } from '../energy-model/range-words.js';
 import {
   COLLECTION_LABEL,
   collectionChoices,
@@ -500,9 +500,9 @@ export class FluvyEnergySankeyCard extends Card<EnergySankeyCardConfig> {
     const sub =
       own ??
       line(range ? rangeWords(this.hass, range, this.now()) : flow(this.hass, `period_${period}`));
-    // "Since midnight" is "Today" where a column cannot hold it (es "Desde medianoche" in half a column)
-    const shorter =
-      own === undefined && !range && period === 'day' ? [line(this.t('common.today'))] : [];
+    // "Since midnight" is "Today" where a column cannot hold it (es "Desde medianoche" in half a column), "Last 7 days"
+    // "7 days"
+    const shorter = own === undefined && !range ? periodShorter(this.hass, period).map(line) : [];
     const fitted = this.head.fit({ width: w, title, sub, badge: null, shorter });
     let body: TemplateResult;
     if (!configured)

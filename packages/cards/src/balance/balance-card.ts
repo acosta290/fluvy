@@ -44,7 +44,7 @@ import {
   type Period,
   type PeriodEnergy,
 } from '../energy-model/period.js';
-import { rangeWords } from '../energy-model/range-words.js';
+import { periodShorter, rangeWords } from '../energy-model/range-words.js';
 import {
   COLLECTION_LABEL,
   collectionChoices,
@@ -601,11 +601,18 @@ export class FluvyEnergyBalanceCard extends Card<EnergyBalanceCardConfig> {
       title,
       sub,
       badge: this.badge(m),
-      // stale, "Updated 32 days ago" says its age alone where the column cannot hold it
+      // stale, "Updated 32 days ago" says its age alone where the column cannot hold it; a period's words their
+      // shorter ones ("Last 7 days", "7 days")
       shorter:
-        sub === this.shownSub && m.stale && !m.period
-          ? staleShorter(this.hass, this.newest(), this.now())
-          : [],
+        sub !== this.shownSub
+          ? []
+          : m.period
+            ? this.follower.range()
+              ? []
+              : periodShorter(this.hass, m.period)
+            : m.stale
+              ? staleShorter(this.hass, this.newest(), this.now())
+              : [],
     });
     const period = m.period;
     const body =

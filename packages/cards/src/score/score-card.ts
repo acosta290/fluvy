@@ -37,7 +37,7 @@ import {
   type PeriodEnergy,
 } from '../energy-model/period.js';
 import { readPrefs, type EnergyPrefs, type PrefSource } from '../energy-model/prefs.js';
-import { rangeWords } from '../energy-model/range-words.js';
+import { periodShorter, rangeWords } from '../energy-model/range-words.js';
 import {
   COLLECTION_LABEL,
   collectionChoices,
@@ -435,8 +435,9 @@ export class FluvyEnergyScoreCard extends Card<EnergyScoreCardConfig> {
     const sub =
       own ??
       (range ? rangeWords(this.hass, range, this.now()) : flow(this.hass, `period_${period}`));
-    // "Since midnight" is "Today" where a column cannot hold it (es "Desde medianoche" in half a column)
-    const shorter = own === undefined && !range && period === 'day' ? [this.t('common.today')] : [];
+    // "Since midnight" is "Today" where a column cannot hold it (es "Desde medianoche" in half a column), "Last 7 days"
+    // "7 days"
+    const shorter = own === undefined && !range ? periodShorter(this.hass, period) : [];
     const fit = (title: string) => this.head.fit({ width: w, title, sub, badge: null, shorter });
     let title = this.config?.title ?? s(this.hass, 'title');
     let fitted = fit(title);
