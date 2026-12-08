@@ -5393,8 +5393,8 @@ or unavailable move nothing (the control stays, disabled), and two cards of one 
   any end (`rowsKeepIcon`); where even without its circle a row's values would leave its name under its room (96, or
   the name itself), they go under the words across the row, one line, the row growing by it (8 + words + 4 + 20 + 8),
   the last ones left out first and read aloud. The card's declared height never counts them.
-- **Paid for where asked:** the values and a heading's badges are one chunk (`readings`), fetched by the first card
-  that asks for one, its first frame waiting for it.
+- **Paid for where asked:** the values, a heading's badges and a person's line are one chunk (`readings`), fetched by
+  the first card that asks for one, its first frame waiting for it.
 
 ## A heading's badges (1.28, #314)
 
@@ -5408,6 +5408,19 @@ or unavailable move nothing (the control stays, disabled), and two cards of one 
 - **Giving way:** where they would not stand beside the whole title, the last ones' words go first, one by one (their
   glyphs stay, the words read aloud), then the last badges; only where not even one stands does the title end in its
   ellipsis, keeping the smaller of its own width and 96.
+
+## A person's line (1.28, #303)
+
+- **Under their state:** a third line on each face (4 + 20, 13/500), a 16 glyph 4 before its words, centred under
+  "Home · 17:21" and over the phone's battery; in a row, the zone's or the time's place after the battery. The first
+  entry of the person's `line` (else the card's) whose condition holds — read on the person's state unless it names
+  another entity — is drawn: how long they have been as they are (`duration`: "For 4 h 26 min", a minute's clock
+  keeping it), an entity's reading or a template's answer in the words' ink, the person's own words and the span in
+  the quiet one; the glyph quiet unless a colour is given.
+- **Its height is kept:** in the grid every face keeps the line wherever anyone on the card has one, blank where no
+  entry holds, so the card is 24 taller per row of faces, always; in rows nothing grows.
+- **Giving way:** its glyph goes first; a span says itself without its "For", a reading is left out where it would be
+  cut, and both are read aloud with the person; the person's own words end in their ellipsis, as a name may.
 
 ## Narrow columns (1.7, the 1.6.1 list)
 

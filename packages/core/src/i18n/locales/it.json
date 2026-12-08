@@ -723,6 +723,8 @@
     "attribute": "Attributo",
     "icon_and_words": "Icona e parole",
     "show_names": "Mostra i nomi",
+    "person_line": "Riga in più",
+    "person_line_helper": "Si mostra la prima la cui condizione è vera: duration (da quanto), un’entità, un template o parole tue",
     "badges": "Badge",
     "state_content": "Cosa dice",
     "rest_icon": "Icona a riposo",

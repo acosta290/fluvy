@@ -723,6 +723,8 @@
     "attribute": "Öznitelik",
     "icon_and_words": "Simge ve sözcükler",
     "show_names": "Adları göster",
+    "person_line": "Ek satır",
+    "person_line_helper": "Koşulu sağlanan ilki gösterilir: duration (ne kadar süredir), bir varlık, bir şablon veya kendi sözcükleriniz",
     "badges": "Rozetler",
     "state_content": "Ne gösterdiği",
     "rest_icon": "Etkin değilken simge",

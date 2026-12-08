@@ -2200,6 +2200,8 @@
     "attribute": "Egenskab",
     "icon_and_words": "Ikon og ord",
     "show_names": "Vis navnene",
+    "person_line": "Ekstra linje",
+    "person_line_helper": "Den første, hvis betingelse er opfyldt, vises: duration (hvor længe), en entitet, en skabelon eller dine egne ord",
     "badges": "Mærkater",
     "state_content": "Hvad den viser",
     "rest_icon": "Ikon i hvile",

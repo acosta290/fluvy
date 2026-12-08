@@ -723,6 +723,8 @@
     "attribute": "Attribut",
     "icon_and_words": "Symbol und Wörter",
     "show_names": "Namen anzeigen",
+    "person_line": "Zusätzliche Zeile",
+    "person_line_helper": "Angezeigt wird der erste, dessen Bedingung zutrifft: duration (wie lange), eine Entität, ein Template oder eigener Text",
     "badges": "Badges",
     "state_content": "Zustandsinhalt",
     "rest_icon": "Symbol im Ruhezustand",

@@ -32,11 +32,18 @@ import { renderAvatar, unplaced, type Presence } from '../shared/avatar.js';
 import { charging, personBattery, type BatterySource } from '../shared/battery.js';
 import { EMPTY, entryCount, HEAD, rowsOf, ROW } from '../shared/heights.js';
 import { emptyPanel, itemsOf, listOf, type EmptyList } from '../shared/lists.js';
+import type { PersonLine, ReadingConfig } from '../shared/readings.js';
 
 const s = strings('people');
 const DASH = '—';
 
 export type PeopleLayout = 'grid' | 'rows';
+
+/**
+ * A person's line under their state (#303): one entry or a list of them, the first whose condition holds drawn — how
+ * long they have been as they are (`duration`), an entity's reading, a template or words, with an icon and a colour.
+ */
+export type LineConfig = string | ReadingConfig | ReadonlyArray<string | ReadingConfig>;
 
 /** A person on the card: their entity, and the name, phone battery, colour and actions they are shown with. */
 export interface PersonItem {
@@ -51,6 +58,8 @@ export interface PersonItem {
   readonly tap_action?: ActionConfig;
   readonly hold_action?: ActionConfig;
   readonly double_tap_action?: ActionConfig;
+  /** Their line under their state (#303), over the card's for everyone. */
+  readonly line?: LineConfig;
 }
 
 export interface PeopleCardConfig extends FluvyCardConfig, EmptyList {
@@ -66,6 +75,8 @@ export interface PeopleCardConfig extends FluvyCardConfig, EmptyList {
   /** Under a name: the zone someone is in (default), and the time they arrived (when there is no zone, or the zone is off). */
   show_zone?: boolean;
   show_time?: boolean;
+  /** Everyone's line under their state (#303), where theirs says none. */
+  line?: LineConfig;
   /** Test hook: an ISO date that freezes "now" (the times in the sub lines). Undocumented. */
   _now?: string;
 }
@@ -89,6 +100,13 @@ interface Person {
   readonly picture: string;
 }
 
+/** Whether the card, or anyone on it, has a line of their own under their state (#303). */
+const linesAsked = (config: PeopleCardConfig | undefined): boolean =>
+  config?.line !== undefined ||
+  ((config?.people ?? config?.entities ?? []) as ReadonlyArray<string | PersonItem>).some(
+    (entry) => typeof entry !== 'string' && entry.line !== undefined,
+  );
+
 /** Two moments on the same calendar day (a change today reads as its time, before that as how long ago). */
 const sameDay = (a: Date, b: Date): boolean =>
   a.getFullYear() === b.getFullYear() &&
@@ -111,8 +129,11 @@ export class FluvyPeopleCard extends Card<PeopleCardConfig> {
     const battery =
       config.show_battery === true ||
       list.some((entry) => typeof entry !== 'string' && entry.battery);
-    // the rows sit 16 under the head as every list's do (HEAD); the grid's columns 4 closer
-    return config.variant === 'rows' ? HEAD + ROW * n : 84 + (battery ? 128 : 104) * rowsOf(n, 3);
+    // the rows sit 16 under the head as every list's do (HEAD); the grid's columns 4 closer, each face a line taller
+    // (4 + 20) where anyone has a line of their own (#303), whether it shows now or not
+    return config.variant === 'rows'
+      ? HEAD + ROW * n
+      : 84 + ((battery ? 128 : 104) + (linesAsked(config) ? 24 : 0)) * rowsOf(n, 3);
   }
 
   static override styles: CSSResultGroup = [
@@ -203,6 +224,25 @@ export class FluvyPeopleCard extends Card<PeopleCardConfig> {
   /** The people as entries (a bare id is an entry with nothing of its own), in their order. */
   private items(): PersonItem[] {
     return itemsOf(this.config?.people ?? this.config?.entities);
+  }
+
+  /** A card whose people have lines (#303) draws its first frame once what draws them is here. */
+  protected override get readsMore(): boolean {
+    return linesAsked(this.config);
+  }
+
+  /** A person's line in `room` (`row`: a row's, in its line under the name): none where nobody has one. */
+  private line(person: Person, room: number, row: boolean): PersonLine | undefined {
+    return this.readingsEngine?.personLine(
+      this,
+      this.controlHost,
+      this.headFit.ruler,
+      this.templates,
+      person.item,
+      this.now(),
+      room,
+      row,
+    );
   }
 
   /** The head's fitting (what gives way, in its order), as every card's head. */
@@ -366,11 +406,15 @@ export class FluvyPeopleCard extends Card<PeopleCardConfig> {
         const line = detail && ruler.width('am-person__state', both) <= column ? both : word;
         // what a tap, a hold and a double tap on them do: their entry's, else their details
         const { onTap, onHold } = this.pressOf(person.item, person.view.id);
+        // their line under it (#303), read whole whatever its column shows of it
+        const own = this.line(person, column, false);
         return html`<button
           class="am-person"
           data-target
           data-accent=${this.accents.item(person.item.color) ?? nothing}
-          aria-label=${`${person.name} · ${word === person.word ? line : person.word}`}
+          aria-label=${[person.name, word === person.word ? line : person.word, own?.said]
+            .filter(Boolean)
+            .join(' · ')}
           .fvTap=${onTap}
           .fvHold=${onHold}
           @pointerdown=${startPress}
@@ -381,7 +425,7 @@ export class FluvyPeopleCard extends Card<PeopleCardConfig> {
           ${this.renderAvatar(person)}
           <span class="am-person__name">${person.name}</span>
           <span class="am-person__state">${line}</span>
-          ${this.renderBattery(person)}
+          ${own?.drawn ?? nothing} ${this.renderBattery(person)}
         </button>`;
       })}
     </div>`;
@@ -420,18 +464,31 @@ export class FluvyPeopleCard extends Card<PeopleCardConfig> {
             ? DASH
             : person.word;
         const room = this.contentWidth - (keep ? 56 : 0) - 12 - ruler.width('fv-row__value', word);
-        const sub =
-          !detail ||
-          (battery
-            ? 18 + ruler.width('fv-row__sub', `${this.batteryFigure(person)} · ${detail}`)
-            : ruler.width('fv-row__sub', detail)) <= room
+        // their line (#303) takes the detail's place while it says something, after the battery
+        const own = this.line(
+          person,
+          battery
+            ? room - 18 - ruler.width('fv-row__sub', `${this.batteryFigure(person)} · `)
+            : room,
+          true,
+        );
+        const sub = own?.said
+          ? own.drawn
+          : !detail ||
+              (battery
+                ? 18 + ruler.width('fv-row__sub', `${this.batteryFigure(person)} · ${detail}`)
+                : ruler.width('fv-row__sub', detail)) <= room
             ? detail
             : '';
         return html`<div
           class="fv-row fv-row--tap ${keep ? '' : 'fv-row--bare'}"
           role="button"
           tabindex="0"
-          aria-label=${word === person.word ? nothing : `${person.name} · ${person.word}`}
+          aria-label=${
+            word === person.word && !own?.said
+              ? nothing
+              : [person.name, person.word, own?.said].filter(Boolean).join(' · ')
+          }
           data-accent=${this.accents.item(person.item.color) ?? nothing}
           .fvTap=${onTap}
           .fvHold=${onHold}

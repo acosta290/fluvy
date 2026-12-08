@@ -1499,6 +1499,8 @@
     "attribute": "Atribut",
     "icon_and_words": "Ikona a slova",
     "show_names": "Zobrazit názvy",
+    "person_line": "Další řádek",
+    "person_line_helper": "Zobrazí se první, jehož podmínka platí: duration (jak dlouho), entita, šablona nebo vlastní text",
     "badges": "Odznaky",
     "state_content": "Co zobrazuje",
     "rest_icon": "Ikona v klidu",

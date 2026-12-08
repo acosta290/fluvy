@@ -19315,6 +19315,13 @@
           "default": false
         },
         {
+          "key": "line",
+          "label": "Extra line",
+          "does": "A line under everyone’s state: how long they have been as they are (`duration`), an entity’s reading, a template or words, with an icon and a colour; in a list, the first whose condition holds.",
+          "helper": "The first whose condition holds is shown: duration (how long), an entity, a template or your own words",
+          "type": "object"
+        },
+        {
           "key": "empty_text",
           "label": "Text when empty",
           "does": "What the card says while it has nothing to show.",
@@ -19480,6 +19487,13 @@
               "does": "Where the time of the last change is read from.",
               "helper": "A timestamp sensor, or attribute:name",
               "type": "choice or text"
+            },
+            {
+              "key": "line",
+              "label": "Extra line",
+              "does": "This person’s line under their state, over the card’s.",
+              "helper": "The first whose condition holds is shown: duration (how long), an entity, a template or your own words",
+              "type": "object"
             },
             {
               "key": "tap_action",

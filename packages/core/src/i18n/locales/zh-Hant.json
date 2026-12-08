@@ -2220,6 +2220,8 @@
     "attribute": "屬性",
     "icon_and_words": "圖示和文字",
     "show_names": "顯示名稱",
+    "person_line": "附加行",
+    "person_line_helper": "顯示第一個條件成立的項目：duration（持續時間）、實體、範本或自訂文字",
     "badges": "徽章",
     "state_content": "顯示內容",
     "rest_icon": "未運作時的圖示",

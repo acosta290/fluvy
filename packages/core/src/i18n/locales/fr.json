@@ -723,6 +723,8 @@
     "attribute": "Attribut",
     "icon_and_words": "Icône et mots",
     "show_names": "Afficher les noms",
+    "person_line": "Ligne supplémentaire",
+    "person_line_helper": "La première dont la condition est remplie s’affiche : duration (depuis combien de temps), une entité, un modèle ou vos propres mots",
     "badges": "Badges",
     "state_content": "Ce qu’il affiche",
     "rest_icon": "Icône au repos",

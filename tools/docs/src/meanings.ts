@@ -585,6 +585,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'openings.max_rows': 'How many rows the card shows before "All sensors".',
   'openings.show_count': 'Says on the head’s line how many are open.',
   'people.show_battery': 'Shows each person’s phone battery.',
+  'people.line':
+    'A line under everyone’s state: how long they have been as they are (`duration`), an entity’s reading, a template or words, with an icon and a colour; in a list, the first whose condition holds.',
   'printer.entity':
     'An entity of the printer, where its device is not named: the device is found from it.',
   'printer.image': 'What the picture shows: the camera, the print’s preview, or the card’s choice.',
@@ -1135,6 +1137,7 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'heading.entities[].color':
     'The badge’s icon colour while its entity is active, as Home Assistant’s heading draws it; `none` keeps it quiet.',
   'heading.entities[].show_when': 'A condition under which the badge shows.',
+  'people.people[].line': 'This person’s line under their state, over the card’s.',
   'history-bars.facts[].kind': 'What the fact says.',
   'history-bars.facts[].name': 'The fact’s name.',
   'history-bars.head[].kind': 'What the figure says.',

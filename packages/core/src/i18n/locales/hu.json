@@ -673,6 +673,8 @@
     "attribute": "Attribútum",
     "icon_and_words": "Ikon és szöveg",
     "show_names": "A nevek megjelenítése",
+    "person_line": "További sor",
+    "person_line_helper": "Az első jelenik meg, amelynek a feltétele teljesül: duration (mióta), egy entitás, egy sablon vagy saját szöveg",
     "badges": "Jelvények",
     "state_content": "Mit mutat",
     "rest_icon": "Ikon nyugalmi állapotban",

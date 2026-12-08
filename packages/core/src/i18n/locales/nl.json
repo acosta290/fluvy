@@ -723,6 +723,8 @@
     "attribute": "Attribuut",
     "icon_and_words": "Icoon en woorden",
     "show_names": "Namen tonen",
+    "person_line": "Extra regel",
+    "person_line_helper": "De eerste waarvan de voorwaarde klopt, wordt getoond: duration (hoe lang), een entiteit, een sjabloon of je eigen woorden",
     "badges": "Badges",
     "state_content": "Wat hij toont",
     "rest_icon": "Icoon in rust",

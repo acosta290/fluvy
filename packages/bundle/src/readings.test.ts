@@ -1,8 +1,8 @@
 /**
- * The readings beside what a card already says (1.28: a list row's values, #302 #340; a heading's badges, #314) are a
- * chunk of their own: fetched by the first card whose config asks for one, its first frame waiting for it, and what
- * every page loads keeps the cards that draw them alone — which reach the chunk by the base card's dynamic import,
- * never a static one, or the bundler would fold it back into core.
+ * The readings beside what a card already says (1.28: a list row's values, #302 #340; a heading's badges, #314; a
+ * person's line, #303) are a chunk of their own: fetched by the first card whose config asks for one, its first frame
+ * waiting for it, and what every page loads keeps the three cards alone — which reach the chunk by the base card's
+ * dynamic import, never a static one, or the bundler would fold it back into core.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -19,7 +19,7 @@ const statics = (path: string): string[] =>
     (found) => found[1] as string,
   );
 
-const CARDS = ['entities/entities-card.ts', 'heading/heading-card.ts'];
+const CARDS = ['entities/entities-card.ts', 'heading/heading-card.ts', 'people/people-card.ts'];
 
 describe('the readings beside what a card says', () => {
   it('are a chunk of their own with their English, the cards that draw them what every page loads', () => {

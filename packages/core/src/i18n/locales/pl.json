@@ -1436,6 +1436,8 @@
     "attribute": "Atrybut",
     "icon_and_words": "Ikona i słowa",
     "show_names": "Pokaż nazwy",
+    "person_line": "Dodatkowy wiersz",
+    "person_line_helper": "Wyświetlany jest pierwszy, którego warunek jest spełniony: duration (jak długo), encja, szablon lub własny tekst",
     "badges": "Plakietki",
     "state_content": "Co pokazuje",
     "rest_icon": "Ikona w spoczynku",

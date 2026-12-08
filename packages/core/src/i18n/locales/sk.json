@@ -1499,6 +1499,8 @@
     "attribute": "Atribút",
     "icon_and_words": "Ikona a slová",
     "show_names": "Zobraziť názvy",
+    "person_line": "Ďalší riadok",
+    "person_line_helper": "Zobrazí sa prvý, ktorého podmienka platí: duration (ako dlho), entita, šablóna alebo vlastný text",
     "badges": "Odznaky",
     "state_content": "Čo zobrazuje",
     "rest_icon": "Ikona v pokoji",

@@ -1,4 +1,4 @@
-import { strings, type LovelaceConfigForm } from '@fluvy/core';
+import { strings, type HaFormSchemaItem, type LovelaceConfigForm } from '@fluvy/core';
 import { ACTIONS_BASE, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
 import {
   accentField,
@@ -14,6 +14,8 @@ import {
   fieldRow,
   iconField,
   nameField,
+  readingItemFields,
+  readingsField,
   selectField,
   headFields,
   headSection,
@@ -57,8 +59,23 @@ export const keys = configKeys<PeopleCardConfig>()([
   'show_zone',
   'show_time',
   'show_battery',
+  'line',
   ...EMPTY_KEYS,
 ]);
+
+/**
+ * A person's line (#303), as everyone's on the card: its entries, the first whose condition holds shown — each its
+ * value (`duration`, an entity, a template, words), its icon, its colour, when it shows.
+ */
+const lineField = (): HaFormSchemaItem =>
+  readingsField(
+    'line',
+    readingItemFields().filter((field) =>
+      ['value', 'icon', 'color', 'show_when'].includes(field.name),
+    ),
+    'editor.person_line_helper',
+    'value',
+  );
 
 export const lists: readonly RowsListSpec[] = [
   {
@@ -75,12 +92,14 @@ export const lists: readonly RowsListSpec[] = [
       'tap_action',
       'hold_action',
       'double_tap_action',
+      'line',
     ],
     schema: [
       entityField(['person', 'device_tracker']),
       fieldRow(nameField(), entityField(['sensor'], 'battery', false)),
       accentField('color', { item: 'card' }),
       sinceField(),
+      lineField(),
       actionFields(),
     ],
   },
@@ -108,6 +127,7 @@ export function getConfigForm(): LovelaceConfigForm {
       showsSection(
         fieldRow(boolField('show_zone'), boolField('show_time')),
         boolField('show_battery'),
+        lineField(),
         emptyFields(),
       ),
       appearanceSection(
@@ -117,6 +137,6 @@ export function getConfigForm(): LovelaceConfigForm {
       ),
       actionFields({ icon: true, many: true }),
     ],
-    ...editorLabels(s, { map_path: 'editor.map_path' }, {}),
+    ...editorLabels(s, { map_path: 'editor.map_path' }, { line: 'editor.person_line' }),
   };
 }

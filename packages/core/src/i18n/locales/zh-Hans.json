@@ -2095,6 +2095,8 @@
     "attribute": "属性",
     "icon_and_words": "图标和文字",
     "show_names": "显示名称",
+    "person_line": "附加行",
+    "person_line_helper": "显示第一个条件成立的条目：duration（持续时间）、实体、模板或自定义文字",
     "badges": "徽章",
     "state_content": "显示内容",
     "rest_icon": "未激活时的图标",

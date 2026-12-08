@@ -2200,6 +2200,8 @@
     "attribute": "Attribut",
     "icon_and_words": "Ikon och ord",
     "show_names": "Visa namnen",
+    "person_line": "Extra rad",
+    "person_line_helper": "Den första vars villkor gäller visas: duration (hur länge), en entitet, en mall eller egna ord",
     "badges": "Märken",
     "state_content": "Vad den visar",
     "rest_icon": "Ikon i vila",

@@ -329,9 +329,9 @@ const BUDGETS = {
   // a list folded behind its "N more" row (1.27, #290): what cuts it and draws the row that opens the rest; fetched by
   // the first card whose config asks for a fold, and with the chunks of the rows that fold
   fold: 1024,
-  // the readings beside what a card already says (1.28: a list row's values, #302 #340; a heading's badges, #314),
-  // their sheet and their English; fetched by the first card whose config asks for one, with the thresholds' reader.
-  // Measured at 3.9 KB
+  // the readings beside what a card already says (1.28: a list row's values, #302 #340; a heading's badges, #314; a
+  // person's line, #303), their sheet and their English; fetched by the first card whose config asks for one, with
+  // the thresholds' reader. Measured at 4.4 KB
   readings: 5120,
   // what draws a round's gauge (1.26, #257): the four styles' sheet, what a gauge reads and its range; fetched by the
   // first card whose rounds name one

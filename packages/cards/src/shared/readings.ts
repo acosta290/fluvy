@@ -33,14 +33,16 @@ import { NAME_MIN } from './row-end.js';
 import { changedAt } from './since.js';
 import { asText, isTemplate, type TemplateTexts } from './templates.js';
 import { thresholdsOf, type ThresholdItem } from './thresholds.js';
+import { Ticker, type TickerHost } from './ticker.js';
 
 /*
  * Readings beside what a card already says (1.28), in a chunk of their own, fetched by the first card whose config
  * asks for one: a list row's values after its own (#302, #340: an Entities row's radiator, its humidity, a solar
- * figure), a heading's badges (#314: each entity's icon and state). One reading is one rule wherever it is drawn: an
- * entity's state or one of its attributes, a template's answer or words of the person's own; said in words, as an
- * icon, or both; in the colour its state, its thresholds or its config give it; shown while its condition holds. A card
- * that asks for none never pays for it, and draws as it always did.
+ * figure), a heading's badges (#314: each entity's icon and state), a person's line under their state (#303: how long
+ * they have been home, the drive home). One reading is one rule wherever it is drawn: an entity's state or one of its
+ * attributes, a template's answer or words of the person's own; said in words, as an icon, or both; in the colour its
+ * state, its thresholds or its config give it; shown while its condition holds. A card that asks for none never pays
+ * for it, and draws as it always did.
  */
 
 // the words the readings say, in this chunk: a card that asks for one waits for it before its first frame
@@ -49,7 +51,7 @@ addEnglish(words);
 /** How a reading is said: by itself (`auto`: the icon its state names, else its words), in words, as an icon, or both. */
 export type ReadingDisplay = 'auto' | 'text' | 'icon' | 'both';
 
-/** A reading as a config writes it: a row's value, a heading's badge. */
+/** A reading as a config writes it: a row's value, a heading's badge, an entry of a person's line. */
 export interface ReadingConfig {
   /** Whose reading it is: the row's own entity (a badge's), else the one named. */
   readonly entity?: string;
@@ -101,11 +103,12 @@ interface ReadingsCard {
   readonly width: number;
 }
 
-/** What a reading is read with: its card, the card's helpers, its templates' answers. */
+/** What a reading is read with: its card, the card's helpers, its templates' answers, the clock it says a span by. */
 interface Reader {
   readonly card: ReadingsCard;
   readonly host: RowsHost;
   readonly texts: TemplateTexts;
+  readonly now?: Date;
 }
 
 /** A reading read: what it says, how, in what colour, what it is called and what it answers. */
@@ -121,6 +124,10 @@ interface Reading {
   /** Its figure's colour where a threshold gives it one: its words' and its icon's. */
   readonly band?: string | undefined;
   readonly name: string;
+  /** Its words are the person's own (a template's answer, words): they may end in an ellipsis, as a name may. */
+  readonly own: boolean;
+  /** A shorter form of its words, for a line too narrow for them (a span without its "For"). */
+  readonly short?: string;
   /** What it answers of its own; none where it is part of what holds it. */
   readonly press?: Press | undefined;
 }
@@ -159,7 +166,7 @@ function specOf(entry: unknown, bare: 'entity' | 'value'): ReadingConfig | undef
   };
 }
 
-/** A config's readings, in order: a list of entries, or one alone. */
+/** A config's readings, in order: a list of entries, or one alone (a person's `line: duration`). */
 const specsOf = (list: unknown, bare: 'entity' | 'value'): ReadingConfig[] =>
   (Array.isArray(list) ? list : list === undefined || list === null ? [] : [list]).flatMap(
     (entry: unknown) => specOf(entry, bare) ?? [],
@@ -186,7 +193,7 @@ function attributeText(
 }
 
 /**
- * A reading as it is now, from its entity (`entity`: the row's where it names none) — none while its
+ * A reading as it is now, from its entity (`entity`: the row's, the person's, where it names none) — none while its
  * condition does not hold. An entity it reads, and the one its condition reads, are followed: a change draws the card
  * again. `title` is what the reading stands beside (its row's name), which its sensor's name is said beyond. A badge's
  * colour of its own shows while its entity is active, as Home Assistant's heading draws it.
@@ -221,6 +228,7 @@ function read(
   let text: string;
   let state = '';
   let reading: number | null = null;
+  let short: string | undefined;
   if (!view) {
     // words of the person's own, or a template's answer (a blank until Home Assistant gives one)
     state = said !== undefined && isTemplate(said) ? (texts.answer(said, id) ?? '') : (said ?? '');
@@ -228,9 +236,8 @@ function read(
   } else if (view.status !== 'ok') text = DASH;
   else if (said === DURATION) {
     const at = changedAt(hass, view);
-    text = localize(hass, 'readings.for', {
-      time: spanText(hass, at ? (Date.now() - at.getTime()) / 1000 : null),
-    });
+    short = spanText(hass, at ? ((r.now ?? new Date()).getTime() - at.getTime()) / 1000 : null);
+    text = localize(hass, 'readings.for', { time: short });
   } else if (spec.attribute) {
     const value = view.attr<unknown>(spec.attribute);
     state = asText(value);
@@ -301,6 +308,8 @@ function read(
         : spec.attribute
           ? pretty(spec.attribute)
           : pretty(readoutName(hass, view, '', host.name(view, undefined), title).label)),
+    own: !view,
+    ...(short ? { short } : {}),
     press: badge || ACTIONS.some((action) => spec[action]) ? host.press(spec, id ?? '') : undefined,
   };
 }
@@ -339,7 +348,8 @@ const slot = (reading: Reading, cls: string, body: unknown): TemplateResult => {
  * ends the row (its switch, its chevron), each its figure in the row value's face or its 20 icon — its 16 one before
  * its figure where it says both — its name 12/16 over it where names show; under the row's words across the row where
  * they would leave the name under its room, the row a line taller. A heading's badges stand 12 apart after its title,
- * each a 16 glyph and the meta's words. An icon without a colour of its own is in the quiet ink; a button of a reading's own has its 44 round it.
+ * each a 16 glyph and the meta's words. A person's line is a third line under their state, a 16 glyph before its
+ * words. An icon without a colour of its own is in the quiet ink; a button of a reading's own has its 44 round it.
  */
 const SHEET = css`
   .fv-vals {
@@ -480,6 +490,40 @@ const SHEET = css`
       color: var(--fluvy-text);
     }
   }
+  /* a person's line: under their state, its glyph before its words; a reading live in the words' ink */
+  .am-person__line,
+  .am-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: 100%;
+    color: var(--fluvy-text-secondary);
+  }
+  .am-person__line {
+    height: 20px;
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 20px;
+    font-variant-numeric: tabular-nums;
+  }
+  .am-line {
+    vertical-align: top;
+  }
+  .am-person__line.is-live,
+  .am-line.is-live {
+    color: var(--fluvy-text);
+  }
+  .am-person__line[data-ink],
+  .am-line[data-ink] {
+    color: var(--fv-ink);
+  }
+  .am-line__words {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 `;
 
 /** The readings' sheet on a card's root, after its own, once. */
@@ -548,6 +592,7 @@ export function rowValues(
     icon: glyph,
     words: !glyph,
     name: label === title ? '' : pretty(label),
+    own: false,
   };
   const all = own ? [own, ...readings] : readings;
   // a reading's width: its figure in the row value's face, its 20 icon, or its 16 one 4 before its figure; its name
@@ -737,4 +782,84 @@ export function badges(
         : html`<span class="hm-badge">${body}</span>`;
     })}
   </div>`;
+}
+
+/* ---------- a person's line (#303) ---------- */
+
+/** The cards whose lines say how long: each keeps a minute's clock of its own, so the span keeps up. */
+const ticking = new WeakSet<object>();
+
+/** A person's line as the People card draws it, and what a reader hears of it. */
+export interface PersonLine {
+  readonly drawn: TemplateResult | typeof nothing;
+  readonly said: string;
+}
+
+/**
+ * A person's line (`line`, #303): their own (`person`), else the card's for everyone — one entry, or a list of them,
+ * the first whose condition holds drawn (on the person's own state, unless it names another entity): how long they
+ * have been as they are (`duration`, by `now`), an entity's reading, a template's answer, or words, with its icon and
+ * its colour. In the grid (`room`: its column) a line every face keeps, blank where none holds, so the card keeps its
+ * height; in a row (`row`), its words in the line under the name. Where it would not hold its room its icon gives way
+ * first; a reading then says its shorter form, else it is left out and read; the person's own words end in their
+ * ellipsis, as a name may.
+ */
+export function personLine(
+  card: ReadingsCard & TickerHost,
+  host: RowsHost,
+  ruler: TextRuler,
+  texts: TemplateTexts,
+  person: { readonly entity: string; readonly line?: unknown },
+  now: Date,
+  room: number,
+  row: boolean,
+): PersonLine {
+  wear(card.renderRoot);
+  const r: Reader = { card, host, texts, now };
+  const specs = specsOf(person.line ?? card.config?.['line'], 'value');
+  if (!ticking.has(card) && specs.some((spec) => spec.value === DURATION)) {
+    ticking.add(card);
+    new Ticker(card, () => true);
+  }
+  // an entry with an icon says it before its words
+  let line: Reading | undefined;
+  let live = false;
+  for (const spec of specs) {
+    line = read(
+      r,
+      { ...spec, state_display: spec.state_display ?? (spec.icon ? 'both' : 'text') },
+      person.entity,
+      '',
+    );
+    // a reading or a template's answer is what the line is for: in the words' ink, how long and words in the quiet one
+    live = spec.value !== DURATION && (!line?.own || isTemplate(spec.value));
+    if (line) break;
+  }
+  const cls = row ? 'am-line' : 'am-person__line';
+  if (!line?.text) return { drawn: row ? nothing : html`<span class=${cls}></span>`, said: '' };
+  const measure = (text: string): number =>
+    ruler.width(row ? 'fv-row__sub' : 'am-person__line', text);
+  const whole = measure(line.text);
+  // its icon while it and the words hold; its words, else their shorter form, else (a reading) nothing
+  const glyph = line.icon && 20 + whole <= room;
+  const text =
+    whole <= room || line.own
+      ? line.text
+      : line.short && measure(line.short) <= room
+        ? line.short
+        : '';
+  const ink = line.band ?? line.ink;
+  return {
+    drawn:
+      text || !row
+        ? html`<span class="${cls} ${live ? 'is-live' : ''}" data-ink=${ink ?? nothing}
+            >${glyph ? glyphOf(line, 'fv-val__glyph', ink) : nothing}<span
+              class="am-line__words"
+              data-name=${line.own ? '' : nothing}
+              >${text}</span
+            ></span
+          >`
+        : nothing,
+    said: line.text,
+  };
 }

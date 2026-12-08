@@ -723,6 +723,8 @@
     "attribute": "Atributo",
     "icon_and_words": "Icono y palabras",
     "show_names": "Mostrar los nombres",
+    "person_line": "Línea extra",
+    "person_line_helper": "Se muestra la primera cuya condición se cumple: duration (cuánto tiempo), una entidad, una plantilla o tus propias palabras",
     "badges": "Insignias",
     "state_content": "Qué dice",
     "rest_icon": "Icono en reposo",

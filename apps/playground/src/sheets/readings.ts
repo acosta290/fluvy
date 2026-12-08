@@ -8,11 +8,18 @@ import type { SheetSpec } from '../scenes.js';
  * and quiet while it idles, the cellar's airing advice, the garden's solar figure; the ground floor's row that only
  * opens its page says nothing at its end), several values under their names on one row (#340: a bedroom's climate, a
  * printer's job), in half a section and as compact rows, and a multiple-entity-row pasted in as it is. A heading's
- * entities as badges (#314). Light and dark, at a phone's column and in half a section.
+ * entities as badges (#314). A person's line under their state (#303: how long Michael has been home, Robin's drive
+ * home by car), in the grid and in rows. Light and dark, at a phone's column and in half a section.
  */
 
 const ENTITIES = 'custom:fluvy-entities-card';
 const HEADING = 'custom:fluvy-heading-card';
+const PEOPLE = 'custom:fluvy-people-card';
+
+const FACE =
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='88' height='88'>" +
+  "<rect width='88' height='88' fill='%235a7a8a'/><circle cx='44' cy='33' r='15' fill='%23ece4d6'/>" +
+  "<path d='M13 88a31 31 0 0 1 62 0z' fill='%23ece4d6'/></svg>";
 
 /** A room's climate: its temperature, humidity and absolute humidity, each a sensor of its own. */
 const climate = (room: string, name: string, t: number, rh: number, ah: number): StateSeed[] => [
@@ -111,6 +118,25 @@ const STATES: readonly StateSeed[] = [
   ['light.rd_living', 'on', { friendly_name: 'Living room lights', brightness: 180 }],
   ['binary_sensor.rd_living_window', 'on', { friendly_name: 'Bay window', device_class: 'window' }],
   ['media_player.rd_living_tv', 'off', { friendly_name: 'Living room TV' }],
+  // the people: Michael home since the afternoon, Robin on the road
+  [
+    'person.rd_michael',
+    'home',
+    { friendly_name: 'Michael', entity_picture: FACE },
+    4 * 3600 + 26 * 60,
+  ],
+  ['person.rd_robin', 'not_home', { friendly_name: 'Robin' }, 2 * 3600 + 17 * 60],
+  ['person.rd_kim', 'School', { friendly_name: 'Kim' }, 5 * 3600],
+  [
+    'sensor.rd_robin_drive_home',
+    '18',
+    {
+      friendly_name: 'Robin drive home',
+      unit_of_measurement: 'min',
+      device_class: 'duration',
+      icon: 'mdi:car',
+    },
+  ],
 ];
 
 /** Each room's climate under its name, as the reporter's template line writes it. */
@@ -285,6 +311,28 @@ const badges = (more: Record<string, unknown> = {}): LovelaceCardConfig => ({
   ...more,
 });
 
+/** Who is home, each with a line under their state (#303). */
+const people = (more: Record<string, unknown> = {}): LovelaceCardConfig => ({
+  type: PEOPLE,
+  title: 'Presence',
+  people: [
+    'person.rd_michael',
+    {
+      entity: 'person.rd_robin',
+      line: [
+        {
+          value: "{{ states('sensor.rd_robin_drive_home') }} min home",
+          icon: 'fluvy:car',
+          show_when: { state_not: 'home' },
+        },
+        { value: 'duration' },
+      ],
+    },
+  ],
+  line: { value: 'duration', show_when: { state: 'home' } },
+  ...more,
+});
+
 export const sheet: SheetSpec = {
   states: STATES,
   frames: [
@@ -311,6 +359,15 @@ export const sheet: SheetSpec = {
       cards: [
         { ...badges(), cols: 6 },
         { ...badges({ path: '/fluvy-home/living' }), cols: 6 },
+      ],
+    },
+    { title: 'People · a line under each (#303)', cards: [people()] },
+    {
+      title: 'People · lines in rows, and in half a section',
+      cards: [
+        people({ variant: 'rows', people: [...(people().people as unknown[]), 'person.rd_kim'] }),
+        { ...people(), cols: 6 },
+        { ...people({ variant: 'rows' }), cols: 6 },
       ],
     },
   ],

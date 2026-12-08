@@ -313,6 +313,8 @@
     "attribute": "Attribute",
     "icon_and_words": "Icon and words",
     "show_names": "Show the names",
+    "person_line": "Extra line",
+    "person_line_helper": "The first whose condition holds is shown: duration (how long), an entity, a template or your own words",
     "badges": "Badges",
     "state_content": "What it says",
     "rest_icon": "Icon at rest",
