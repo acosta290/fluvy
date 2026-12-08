@@ -119,7 +119,7 @@ show_battery: false
 | `sections` | `head`, `target`, `modes`, `presets`, `fan` | The card’s parts to draw, in this order; a part left out is not drawn. Left out, all of them as they stand. Any of `head` · `target` · `readouts` · `modes` (Mode) · `presets` · `fan` · `buttons` · `rows` · `quick_actions`. |
 | `show_stepper` | `true` | Shows the − and + buttons. |
 | `show_current` | `true` | Shows the room’s temperature beside the target. |
-| `current_entity` |  | A sensor of what the room measures, said in the thermostat’s own place; its own while the sensor cannot be read. |
+| `current_entity` |  | A temperature sensor of what the room measures (a humidifier’s: a humidity sensor), said in the thermostat’s own place; its own while the sensor cannot be read. A `sensor`. |
 | `show_modes` | `true` | Shows the modes to choose from. |
 | `modes_style` | `tiles` | How the modes are drawn. `tiles` · `chips` · `full` · `icons`. |
 | `modes` | what the device offers | The modes the card offers, in this order; left out, every mode the device has. Any of `off` · `heat` · `cool` · `heat_cool` (Auto) · `auto` · `dry` · `fan_only` (Fan). |

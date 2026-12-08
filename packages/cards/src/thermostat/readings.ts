@@ -182,8 +182,9 @@ const DEGREES = ['°C', '°F', 'K'];
 /**
  * What the room measures by the sensor named (`current_entity`, #306), read through the card's view of the house (its
  * `hass`: in the unit the person or the card shows, #316, as its thermostat is), in the thermostat's unit — a sensor
- * in another (°F beside a thermostat in °C where no unit is chosen) converted; none while it cannot be read, the
- * thermostat's own said then.
+ * in another (°F beside a thermostat in °C where no unit is chosen) converted; none while it cannot be read, and none
+ * of another kind (a humidity sensor named to a heater, whose "55" is no degrees; a temperature named to a
+ * humidifier), the thermostat's own said then.
  */
 export function currentOf(
   hass: HomeAssistant | undefined,
@@ -194,10 +195,9 @@ export function currentOf(
   if (!entity) return undefined;
   const sensor = resolveEntity(hass, entity);
   if (sensor.status !== 'ok' || sensor.number === null) return undefined;
-  const value =
-    DEGREES.includes(sensor.unit) && DEGREES.includes(unit)
-      ? convertTemperature(sensor.number, sensor.unit, unit)
-      : sensor.number;
+  const degrees = DEGREES.includes(unit);
+  if (degrees ? !DEGREES.includes(sensor.unit) : sensor.unit !== unit) return undefined;
+  const value = degrees ? convertTemperature(sensor.number, sensor.unit, unit) : sensor.number;
   return { value, entity };
 }
 

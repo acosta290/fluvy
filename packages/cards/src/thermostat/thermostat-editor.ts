@@ -10,7 +10,7 @@ import {
   appearanceSection,
   boolField,
   colourFields,
-  currentEntityField,
+  currentEntityFields,
   editorWord,
   entitiesField,
   entityField,
@@ -292,7 +292,7 @@ export function getConfigForm(): LovelaceConfigForm {
         // the room's reading beside the target, and the sensor it is read from where the thermostat's own is wrong
         // or missing (#306)
         fieldRow(boolField('show_stepper'), onlyWhen(saysNow, boolField('show_current'))),
-        currentEntityField(),
+        ...currentEntityFields(),
         // the readings under the value, edited item by item (the rows editor takes the list out of the form)
         entitiesField('readouts', READING_DOMAINS),
         fieldRow(

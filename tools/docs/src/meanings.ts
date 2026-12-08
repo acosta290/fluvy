@@ -60,7 +60,7 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   cost_entity: 'A price or cost sensor shown beside the main figure.',
   current_color: 'Paints the bar still in progress in a colour of its own.',
   current_entity:
-    'A sensor of what the room measures, said in the thermostat’s own place; its own while the sensor cannot be read.',
+    'A temperature sensor of what the room measures (a humidifier’s: a humidity sensor), said in the thermostat’s own place; its own while the sensor cannot be read.',
   curve: 'How the line joins its readings: smooth, straight, or in steps.',
   date_double_tap_action: 'What two taps on the date do.',
   date_format: 'How each bar’s date is written under it.',
@@ -1007,7 +1007,7 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   '[].confirm': 'Asks before the control acts.',
   '[].cost_entity': 'A cost sensor for this device, said after its share.',
   '[].current_entity':
-    'A sensor of what its room measures, said in the thermostat’s own place; its own while the sensor cannot be read.',
+    'A temperature sensor of what its room measures (a humidifier’s: a humidity sensor), said in the thermostat’s own place; its own while the sensor cannot be read.',
   '[].count_by': 'Counts the entities, or the devices they belong to.',
   '[].curve': 'How this series’ line joins its readings.',
   '[].decimals': 'How many decimals the figure has.',

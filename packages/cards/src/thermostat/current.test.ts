@@ -3,6 +3,7 @@ import { resolveEntity, type HomeAssistant, type LovelaceCardConfig } from '@flu
 import { afterEach, describe, expect, it } from 'vitest';
 import { familiesDefined } from '../index.js';
 import { cardForm, drawEditor, shownNames } from '../shared/fixtures/editor.js';
+import { currentEntityFields } from '../shared/form.js';
 import { FluvyThermostatCard, thermostatModel, type ThermostatHost } from './thermostat-card.js';
 import { currentOf, type ReadingsAsk } from './readings.js';
 
@@ -120,6 +121,11 @@ describe('a thermostat’s room from another sensor (#306)', () => {
     expect(
       modelOf('humidifier.nursery', { current_entity: 'sensor.nursery_humidity' }).current,
     ).toBe(47);
+    // a sensor of the other kind says nothing: a humidity's 47 is no degrees, a temperature no humidity
+    expect(modelOf('climate.stove', { current_entity: 'sensor.nursery_humidity' }).current).toBe(
+      23.5,
+    );
+    expect(modelOf('humidifier.nursery', { current_entity: 'sensor.lounge' }).current).toBe(61);
     expect(currentOf(house(), { current_entity: 'sensor.lounge' }, '°C')).toEqual({
       value: 21.1,
       entity: 'sensor.lounge',
@@ -201,5 +207,15 @@ describe('a thermostat’s room from another sensor (#306)', () => {
       entity: 'climate.stove',
     });
     expect(shownNames(cardForm(editor).schema)).toContain('current_entity');
+    // the picker offers the room's own kind: temperatures to a climate, humidities to a humidifier
+    const picker = (entity: string) =>
+      currentEntityFields()
+        .filter((field) => field.when?.({ entity }, house()) ?? true)
+        .map(
+          (field) => (field.selector as { entity: { device_class: string } }).entity.device_class,
+        );
+    expect(picker('climate.stove')).toEqual(['temperature']);
+    expect(picker('water_heater.tank')).toEqual(['temperature']);
+    expect(picker('humidifier.nursery')).toEqual(['humidity']);
   });
 });

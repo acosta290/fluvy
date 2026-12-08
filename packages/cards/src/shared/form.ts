@@ -621,21 +621,25 @@ export const steps = (entity: unknown): boolean =>
   typeof entity === 'string' && /^(input_)?number\./.test(entity);
 
 /**
- * The sensor a thermostat reads its room by (`current_entity`, #306), in its own place: a temperature's or a
- * humidity's, the words under it saying what it does.
+ * The sensor a thermostat reads its room by (`current_entity`, #306), in its own place, the words under it saying what
+ * it does: the temperatures, or a humidifier's the humidities (`humidity`) — never one of the other kind, whose figure
+ * the card would draw as its own (a humidity's "55" as degrees).
  */
-export const currentEntityField = (): HaFormSchemaItem => ({
+export const currentEntityField = (humidity = false): HaFormSchemaItem => ({
   name: 'current_entity',
-  selector: {
-    entity: {
-      filter: [
-        { domain: 'sensor', device_class: 'temperature' },
-        { domain: 'sensor', device_class: 'humidity' },
-      ],
-    },
-  },
+  selector: { entity: { domain: ['sensor'], device_class: humidity ? 'humidity' : 'temperature' } },
   helper: 'editor.current_entity_helper',
 });
+
+/** Whether a thermostat's entity is a humidifier: its room is read by humidity, any other's by temperature. */
+export const humidifies = (entity: unknown): boolean =>
+  typeof entity === 'string' && entity.startsWith('humidifier.');
+
+/** The room's sensor for the thermostat a card's `entity` names (`currentEntityField`), as its kind asks. */
+export const currentEntityFields = (): HaFormSchemaItem[] =>
+  [false, true].map((humidity) =>
+    onlyWhen((data) => humidifies(data['entity']) === humidity, currentEntityField(humidity)),
+  );
 
 /** The sensor a card reads the temperature outside from (`temperature_entity`, #325), in its weather's place. */
 export const outsideField = (): HaFormSchemaItem => ({

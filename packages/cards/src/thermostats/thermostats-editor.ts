@@ -11,6 +11,7 @@ import {
   choiceField,
   colourFields,
   currentEntityField,
+  humidifies,
   editorWord,
   entityField,
   fieldRow,
@@ -89,17 +90,22 @@ export const keys = configKeys<ThermostatsCardConfig>()([
  * The thermostats, each a climate, a water heater or a humidifier with its own name, icon, colour, rounds and
  * actions.
  */
-/** A thermostat's own fields; its rounds only where it is a row (tiles draw none), one array per answer. */
-const THERMOSTAT_FIELDS = [
-  entityField(['climate', 'water_heater', 'humidifier']),
-  nameIconFields(),
-  // the sensor its room is read from, where its own reading is wrong or missing (#306)
-  currentEntityField(),
-  fieldRow(toneField(), accentField('color', { item: 'card' })),
-  roundsField(),
-  actionFields(),
-];
-const THERMOSTAT_TILE_FIELDS = THERMOSTAT_FIELDS.filter((field) => field.name !== 'rounds');
+/**
+ * A thermostat's own fields: the sensor its room is read from (#306) of its kind — a humidifier's a humidity's, any
+ * other's a temperature's — and its rounds only where it is a row (tiles draw none); one array per answer.
+ */
+const thermostatFields = (humidity: boolean, tiles: boolean): readonly HaFormSchemaItem[] =>
+  [
+    entityField(['climate', 'water_heater', 'humidifier']),
+    nameIconFields(),
+    currentEntityField(humidity),
+    fieldRow(toneField(), accentField('color', { item: 'card' })),
+    roundsField(),
+    actionFields(),
+  ].filter((field) => !tiles || field.name !== 'rounds');
+const THERMOSTAT_FIELDS = [false, true].map((humidity) =>
+  [false, true].map((tiles) => thermostatFields(humidity, tiles)),
+);
 
 export const lists: readonly RowsListSpec[] = [
   {
@@ -120,9 +126,11 @@ export const lists: readonly RowsListSpec[] = [
       'hold_action',
       'double_tap_action',
     ],
-    schema: THERMOSTAT_FIELDS,
-    schemaOf: (_item, card) =>
-      card?.['variant'] === 'tiles' ? THERMOSTAT_TILE_FIELDS : THERMOSTAT_FIELDS,
+    schema: thermostatFields(false, false),
+    schemaOf: (item, card) =>
+      THERMOSTAT_FIELDS[Number(humidifies(item['entity']))]![
+        Number(card?.['variant'] === 'tiles')
+      ]!,
     computeLabel: (schema) =>
       schema.name === 'rounds' ? editorWord('thermostats.rounds') : undefined,
   },

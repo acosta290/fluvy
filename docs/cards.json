@@ -3986,9 +3986,9 @@
         {
           "key": "current_entity",
           "label": "Room sensor",
-          "does": "A sensor of what the room measures, said in the thermostat’s own place; its own while the sensor cannot be read.",
+          "does": "A temperature sensor of what the room measures (a humidifier’s: a humidity sensor), said in the thermostat’s own place; its own while the sensor cannot be read.",
           "helper": "What the room measures, in place of the thermostat’s own reading; its own while the sensor cannot be read",
-          "type": "entity"
+          "type": "entity (sensor)"
         },
         {
           "key": "show_modes",
@@ -6827,9 +6827,9 @@
             {
               "key": "current_entity",
               "label": "Room sensor",
-              "does": "A sensor of what its room measures, said in the thermostat’s own place; its own while the sensor cannot be read.",
+              "does": "A temperature sensor of what its room measures (a humidifier’s: a humidity sensor), said in the thermostat’s own place; its own while the sensor cannot be read.",
               "helper": "What the room measures, in place of the thermostat’s own reading; its own while the sensor cannot be read",
-              "type": "entity"
+              "type": "entity (sensor)"
             },
             {
               "key": "tone",
