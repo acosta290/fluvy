@@ -38,6 +38,8 @@ export type DaySpec =
        */
       readonly kind: 'value';
       readonly attribute?: string;
+      /** Another entity's state in its place (a thermostat's room read from a sensor, #306): its history is read. */
+      readonly entity?: string;
       readonly unit: string;
       readonly digits: number;
     };
@@ -109,7 +111,8 @@ export class DayStrip {
 
   constructor(private readonly host: { requestUpdate(): void }) {}
 
-  private read({ hass, entityId, spec }: DayOptions): readonly Timed[] | null | undefined {
+  private read({ hass, entityId: own, spec }: DayOptions): readonly Timed[] | null | undefined {
+    const entityId = (spec.kind === 'value' && spec.entity) || own;
     const key = `${entityId}|${spec.kind}|${spec.kind === 'value' ? (spec.attribute ?? '') : ''}`;
     if (key === this.key || !hass) return this.readings;
     this.key = key;

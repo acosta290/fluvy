@@ -379,6 +379,9 @@ Every card lets you choose what it shows:
   content-sized.
 - `modes_style: icons` draws a thermostat's modes as one row of 44 tiles, an icon over each word.
 - `when_off: essentials` keeps an off thermostat to its head, value and modes, and an off fan to its switch and ruler.
+- `current_entity` reads a thermostat's room from another sensor where its own reading is wrong or missing (1.28): on
+  the Thermostat card, and each thermostat of the Thermostats card; its dial, its row, the average and its details all
+  say the sensor's, and the thermostat's own while the sensor cannot be read.
 - A bars row is low under its `low` and high over its `high` (a battery or a soil's moisture: under 20 %).
 
 A row of choices always shows the value in force, first and chosen, even when your list leaves it out:

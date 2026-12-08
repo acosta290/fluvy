@@ -74,7 +74,14 @@ import {
   type Reading,
 } from '../shared/value-row.js';
 import { degrees, doing, setpoint, type Doing } from './doing.js';
-import { batteryLevel, humidityOf, valveOf, windowBy, type ReadingsAsk } from './readings.js';
+import {
+  batteryLevel,
+  currentOf,
+  humidityOf,
+  valveOf,
+  windowBy,
+  type ReadingsAsk,
+} from './readings.js';
 import { MODE_TONE } from './tones.js';
 import type { RowsCardConfig } from '../lock/rows.js';
 import type { PartsConfig } from '../shared/buttons.js';
@@ -417,7 +424,7 @@ export function thermostatModel(host: ThermostatHost, view: EntityView): Thermos
       target,
       low: undefined,
       high: undefined,
-      current: num('current_humidity'),
+      current: currentOf(host.hass, host.ask, '%')?.value ?? num('current_humidity'),
       action: undefined,
       canRange: false,
       canOff: true,
@@ -469,7 +476,7 @@ export function thermostatModel(host: ThermostatHost, view: EntityView): Thermos
       target,
       low: undefined,
       high: undefined,
-      current: num('current_temperature'),
+      current: currentOf(host.hass, host.ask, unit)?.value ?? num('current_temperature'),
       action: undefined,
       canRange: false,
       canOff: modes.includes('off'),
@@ -527,7 +534,7 @@ export function thermostatModel(host: ThermostatHost, view: EntityView): Thermos
     target: isRange ? undefined : target,
     low: isRange ? low : undefined,
     high: isRange ? high : undefined,
-    current: num('current_temperature'),
+    current: currentOf(host.hass, host.ask, unit)?.value ?? num('current_temperature'),
     action,
     canRange:
       (view.supports(TARGET_RANGE) || isRange) &&
@@ -664,10 +671,12 @@ export class FluvyThermostatCard extends Card<ThermostatCardConfig> {
    */
   protected override watched(): readonly string[] {
     const image = imageEntity(this.config?.image);
+    const current = this.config?.current_entity;
     return [
       ...super.watched(),
       ...this.readings().map((item) => item.entity),
       ...(image ? [image] : []),
+      ...(current ? [current] : []),
     ];
   }
 

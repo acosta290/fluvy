@@ -1,4 +1,11 @@
-import { numberAttr, type EntityView, type HassEntity, type HomeAssistant } from '@fluvy/core';
+import {
+  convertTemperature,
+  numberAttr,
+  resolveEntity,
+  type EntityView,
+  type HassEntity,
+  type HomeAssistant,
+} from '@fluvy/core';
 import { batteryOf, onItsDevice } from '../shared/battery.js';
 import { opening, windowSensor, type DoingAsk } from './doing.js';
 
@@ -22,6 +29,11 @@ export interface ReadingsAsk extends DoingAsk {
   battery_entity?: string;
   /** The room's humidity from another sensor, where the climate measures none or another one. */
   humidity_entity?: string;
+  /**
+   * What the room measures from another sensor (#306), in the thermostat's own place — its dial's, its rows', the
+   * average's, its details' — where it measures nothing or wrongly; its own while the sensor cannot be read.
+   */
+  current_entity?: string;
 }
 
 /** A reading, and the entity whose state holds it where it is not the thermostat's own: its change draws the card. */
@@ -162,6 +174,31 @@ export function windowBy(
     door: open ? open === 'door' : hass?.states[entity ?? '']?.attributes.device_class === 'door',
     entity,
   };
+}
+
+/** The units Home Assistant writes a temperature in. */
+const DEGREES = ['°C', '°F', 'K'];
+
+/**
+ * What the room measures by the sensor named (`current_entity`, #306), read through the card's view of the house (its
+ * `hass`: in the unit the person or the card shows, #316, as its thermostat is), in the thermostat's unit — a sensor
+ * in another (°F beside a thermostat in °C where no unit is chosen) converted; none while it cannot be read, the
+ * thermostat's own said then.
+ */
+export function currentOf(
+  hass: HomeAssistant | undefined,
+  ask: ReadingsAsk | undefined,
+  unit: string,
+): Reading | undefined {
+  const entity = ask?.current_entity;
+  if (!entity) return undefined;
+  const sensor = resolveEntity(hass, entity);
+  if (sensor.status !== 'ok' || sensor.number === null) return undefined;
+  const value =
+    DEGREES.includes(sensor.unit) && DEGREES.includes(unit)
+      ? convertTemperature(sensor.number, sensor.unit, unit)
+      : sensor.number;
+  return { value, entity };
 }
 
 /** The room's humidity by a climate: the sensor named (`humidity_entity`), else what it measures; none where neither. */

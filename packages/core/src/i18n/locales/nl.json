@@ -732,7 +732,9 @@
     "item_rest_icon_helper": "Leeg: die van de kaart",
     "temperature_unit": "Temperaturen in",
     "temperature_person": "Per persoon",
-    "show_entity_picture": "Afbeelding van de entiteit tonen"
+    "show_entity_picture": "Afbeelding van de entiteit tonen",
+    "current_entity": "Sensor in de kamer",
+    "current_entity_helper": "Wat de kamer meet, in plaats van de eigen meting van de thermostaat; die eigen meting zolang de sensor niet te lezen is"
   },
   "strategy": {
     "home": "Thuis",

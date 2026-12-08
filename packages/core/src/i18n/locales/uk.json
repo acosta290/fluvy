@@ -2205,7 +2205,9 @@
     "item_rest_icon_helper": "Порожньо: як у картки",
     "temperature_unit": "Одиниці температури",
     "temperature_person": "Особисте налаштування",
-    "show_entity_picture": "Показувати зображення сутності"
+    "show_entity_picture": "Показувати зображення сутності",
+    "current_entity": "Датчик кімнати",
+    "current_entity_helper": "Те, що вимірюється в кімнаті, замість показу самого термостата; його власний, поки датчик недоступний"
   },
   "energy-period-card": {
     "name": "Період енергії",

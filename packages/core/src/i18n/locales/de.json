@@ -732,7 +732,9 @@
     "item_rest_icon_helper": "Leer: wie bei der Karte",
     "temperature_unit": "Temperaturen in",
     "temperature_person": "Persönliche Einstellung",
-    "show_entity_picture": "Entitätsbild anzeigen"
+    "show_entity_picture": "Entitätsbild anzeigen",
+    "current_entity": "Raumsensor",
+    "current_entity_helper": "Was der Raum misst, anstelle des eigenen Messwerts des Thermostats; dessen eigener, solange der Sensor nicht gelesen werden kann"
   },
   "strategy": {
     "home": "Zuhause",

@@ -682,7 +682,9 @@
     "item_rest_icon_helper": "空のときはカードと同じ",
     "temperature_unit": "温度の単位",
     "temperature_person": "各ユーザーの設定",
-    "show_entity_picture": "エンティティの画像を表示"
+    "show_entity_picture": "エンティティの画像を表示",
+    "current_entity": "部屋のセンサー",
+    "current_entity_helper": "サーモスタット自身の値に代わる部屋の測定値。センサーが読めない間はサーモスタットの値"
   },
   "strategy": {
     "home": "ホーム",

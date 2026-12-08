@@ -10,6 +10,7 @@ import {
   appearanceSection,
   boolField,
   colourFields,
+  currentEntityField,
   editorWord,
   entitiesField,
   entityField,
@@ -164,6 +165,7 @@ export const keys = configKeys<ThermostatCardConfig>()([
   'show_battery',
   'battery_entity',
   'humidity_entity',
+  'current_entity',
   'sheet_dial',
   ...STATE_TINT_KEYS,
   'rows',
@@ -287,8 +289,10 @@ export function getConfigForm(): LovelaceConfigForm {
       showsSection(
         // the card's parts in an order of its own (#284): the ones it can draw, dragged into order, the rest left out
         parts.field,
-        // the room's reading beside the target
+        // the room's reading beside the target, and the sensor it is read from where the thermostat's own is wrong
+        // or missing (#306)
         fieldRow(boolField('show_stepper'), onlyWhen(saysNow, boolField('show_current'))),
+        currentEntityField(),
         // the readings under the value, edited item by item (the rows editor takes the list out of the form)
         entitiesField('readouts', READING_DOMAINS),
         fieldRow(

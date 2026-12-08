@@ -2104,7 +2104,9 @@
     "item_rest_icon_helper": "留空：沿用卡片的设置",
     "temperature_unit": "温度单位",
     "temperature_person": "按个人设置",
-    "show_entity_picture": "显示实体图片"
+    "show_entity_picture": "显示实体图片",
+    "current_entity": "房间传感器",
+    "current_entity_helper": "房间的测量值，代替温控器自身的读数；传感器无法读取时使用温控器的读数"
   },
   "energy-period-card": {
     "name": "能源周期",

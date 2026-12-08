@@ -1445,7 +1445,9 @@
     "item_rest_icon_helper": "Puste: jak w karcie",
     "temperature_unit": "Temperatury w",
     "temperature_person": "Wybór osoby",
-    "show_entity_picture": "Pokaż obraz encji"
+    "show_entity_picture": "Pokaż obraz encji",
+    "current_entity": "Czujnik pomieszczenia",
+    "current_entity_helper": "To, co mierzy pomieszczenie, zamiast odczytu samego termostatu; jego własny, dopóki czujnika nie da się odczytać"
   },
   "energy": {
     "solar": "PV",

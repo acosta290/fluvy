@@ -732,7 +732,9 @@
     "item_rest_icon_helper": "Vuoto, quella della scheda",
     "temperature_unit": "Temperature in",
     "temperature_person": "Quella di ciascuno",
-    "show_entity_picture": "Mostra l’immagine dell’entità"
+    "show_entity_picture": "Mostra l’immagine dell’entità",
+    "current_entity": "Sensore della stanza",
+    "current_entity_helper": "Ciò che misura la stanza, al posto della lettura del termostato; la sua finché il sensore non si può leggere"
   },
   "strategy": {
     "home": "Casa",

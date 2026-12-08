@@ -732,7 +732,9 @@
     "item_rest_icon_helper": "Vide, celle de la carte",
     "temperature_unit": "Températures en",
     "temperature_person": "Celle de chaque personne",
-    "show_entity_picture": "Afficher l’image de l’entité"
+    "show_entity_picture": "Afficher l’image de l’entité",
+    "current_entity": "Capteur de la pièce",
+    "current_entity_helper": "Ce que mesure la pièce, à la place de la mesure du thermostat ; la sienne tant que le capteur ne peut pas être lu"
   },
   "strategy": {
     "home": "Accueil",

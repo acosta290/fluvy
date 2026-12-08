@@ -10,6 +10,7 @@ import {
   boolField,
   choiceField,
   colourFields,
+  currentEntityField,
   editorWord,
   entityField,
   fieldRow,
@@ -92,6 +93,8 @@ export const keys = configKeys<ThermostatsCardConfig>()([
 const THERMOSTAT_FIELDS = [
   entityField(['climate', 'water_heater', 'humidifier']),
   nameIconFields(),
+  // the sensor its room is read from, where its own reading is wrong or missing (#306)
+  currentEntityField(),
   fieldRow(toneField(), accentField('color', { item: 'card' })),
   roundsField(),
   actionFields(),
@@ -109,6 +112,7 @@ export const lists: readonly RowsListSpec[] = [
       'entity',
       'name',
       'icon',
+      'current_entity',
       'tone',
       'color',
       'rounds',

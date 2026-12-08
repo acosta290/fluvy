@@ -2209,7 +2209,9 @@
     "item_rest_icon_helper": "Tom: kortets",
     "temperature_unit": "Temperaturer i",
     "temperature_person": "Personens eget valg",
-    "show_entity_picture": "Vis entitetens billede"
+    "show_entity_picture": "Vis entitetens billede",
+    "current_entity": "Rummets sensor",
+    "current_entity_helper": "Det, rummet måler, i stedet for termostatens egen måling; dens egen, så længe sensoren ikke kan aflæses"
   },
   "energy-period-card": {
     "name": "Energiperiode",

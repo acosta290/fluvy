@@ -3875,6 +3875,12 @@ through the rounds' row (§ Rounds), as the room lights' rounds are drawn, its p
   timers of the card's own.
 - **Its height is its config's** (and the house's where it lists none): 20 and the head, the chips' rows, the rows or
   the tiles' rows, 20; a row never stacks, so the stepper and the rounds change nothing.
+- **A room read from another sensor (1.28, #306):** a thermostat whose own reading is wrong or missing (a stove's by
+  its flue) names the sensor its room is read by (`current_entity`, here per thermostat, on the Thermostat card its
+  own). The model reads it (`thermostatModel`), so the row's figure, the average, the Thermostat card's dial and value
+  row and the details sheet (its "Now", its day's line) all say the sensor's, a sensor in the other unit converted;
+  while it cannot be read, the thermostat's own is said, never a dash for a room that measures. Nothing moves: the
+  figure stands where it stood.
 
 ## Waste collection (1.27, #282)
 

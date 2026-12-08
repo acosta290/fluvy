@@ -732,7 +732,9 @@
     "item_rest_icon_helper": "Vazio, o do cartão",
     "temperature_unit": "Temperaturas em",
     "temperature_person": "A de cada pessoa",
-    "show_entity_picture": "Mostrar a imagem da entidade"
+    "show_entity_picture": "Mostrar a imagem da entidade",
+    "current_entity": "Sensor do cômodo",
+    "current_entity_helper": "O que o cômodo mede, no lugar da leitura do próprio termostato; a dele enquanto o sensor não puder ser lido"
   },
   "strategy": {
     "home": "Início",

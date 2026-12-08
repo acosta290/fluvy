@@ -1508,7 +1508,9 @@
     "item_rest_icon_helper": "Prázdné: podle karty",
     "temperature_unit": "Teploty v",
     "temperature_person": "Podle osoby",
-    "show_entity_picture": "Zobrazit obrázek entity"
+    "show_entity_picture": "Zobrazit obrázek entity",
+    "current_entity": "Senzor místnosti",
+    "current_entity_helper": "Co místnost měří, místo vlastního údaje termostatu; jeho vlastní, dokud senzor nelze přečíst"
   },
   "page": {
     "menu": "Otevřít nabídku",

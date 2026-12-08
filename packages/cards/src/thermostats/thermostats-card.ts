@@ -52,6 +52,7 @@ import {
   type RoundsHost,
 } from '../shared/rounds.js';
 import { setpoint, type Doing } from '../thermostat/doing.js';
+import type { ReadingsAsk } from '../thermostat/readings.js';
 import { STEPPER_HALVES } from '../shared/value-row.js';
 import {
   stepTarget,
@@ -93,6 +94,8 @@ export interface ThermostatItem {
   color?: string;
   /** Rounds of its own after the one that opens it: a schedule's view, a window's sensor (#230). */
   rounds?: readonly (string | RoundSpec)[];
+  /** What its room measures from another sensor (#306), in its own place; its own while the sensor cannot be read. */
+  current_entity?: string;
   tap_action?: ActionConfig;
   hold_action?: ActionConfig;
   double_tap_action?: ActionConfig;
@@ -131,6 +134,9 @@ interface Unit {
   /** What the room measures, as a row ends in it ("20.5°"; "—" out of reach); none where it measures nothing. */
   readonly current: string | undefined;
 }
+
+/** What a thermostat's row says beside what it is doing: an open window by it. */
+const WINDOW: ReadingsAsk = { show_window: true };
 
 /** A tile narrower than this has no room for its figure beside its name's floor: the tiles take one a row. */
 const TILE_MIN = 120;
@@ -245,6 +251,7 @@ export class FluvyThermostatsCard extends Card<ThermostatsCardConfig> {
       ...itemsOf<{ entity: string }>(item.rounds as unknown[] | undefined).map(
         (round) => round.entity,
       ),
+      ...(item.current_entity ? [item.current_entity] : []),
     ]);
   }
 
@@ -337,7 +344,10 @@ export class FluvyThermostatsCard extends Card<ThermostatsCardConfig> {
           hass,
           rawHass: this.rawHass,
           state: (shown) => this.stateOf(shown),
-          ask: { show_window: true },
+          // what it measures from the sensor it names (#306), where it names one
+          ask: item.current_entity
+            ? { show_window: true, current_entity: item.current_entity }
+            : WINDOW,
         },
         view,
       );

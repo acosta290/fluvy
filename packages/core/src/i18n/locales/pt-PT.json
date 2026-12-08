@@ -732,7 +732,9 @@
     "item_rest_icon_helper": "Vazio: o do cartão",
     "temperature_unit": "Temperaturas em",
     "temperature_person": "A de cada pessoa",
-    "show_entity_picture": "Mostrar a imagem da entidade"
+    "show_entity_picture": "Mostrar a imagem da entidade",
+    "current_entity": "Sensor da divisão",
+    "current_entity_helper": "O que a divisão mede, em vez da leitura do próprio termóstato; a dele enquanto o sensor não puder ser lido"
   },
   "strategy": {
     "home": "Início",

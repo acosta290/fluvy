@@ -2229,7 +2229,9 @@
     "item_rest_icon_helper": "留空：沿用卡片設定",
     "temperature_unit": "溫度單位",
     "temperature_person": "依個人設定",
-    "show_entity_picture": "顯示實體圖片"
+    "show_entity_picture": "顯示實體圖片",
+    "current_entity": "房間感測器",
+    "current_entity_helper": "房間的量測值，取代溫控器本身的讀數；感測器無法讀取時使用溫控器的讀數"
   },
   "energy-period-card": {
     "name": "能源期間",

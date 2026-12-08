@@ -732,7 +732,9 @@
     "item_rest_icon_helper": "Vacío, el de la tarjeta",
     "temperature_unit": "Temperaturas en",
     "temperature_person": "La de cada persona",
-    "show_entity_picture": "Mostrar la imagen de la entidad"
+    "show_entity_picture": "Mostrar la imagen de la entidad",
+    "current_entity": "Sensor de la estancia",
+    "current_entity_helper": "Lo que mide la estancia, en lugar de la lectura del propio termostato; la suya mientras el sensor no se pueda leer"
   },
   "strategy": {
     "home": "Inicio",

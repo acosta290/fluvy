@@ -15,6 +15,7 @@ import { chipRow } from '../shared/chips.js';
 import { modeWord } from '../shared/mode-words.js';
 import {
   batteryLevel,
+  currentOf,
   humidityOf,
   valveOf,
   windowBy,
@@ -78,19 +79,25 @@ const sameTarget = (a: DialChangeDetail | null, b: DialChangeDetail | null): boo
 
 /**
  * What the card that opened a sheet asks to be said of its thermostat (1.21, #185): a Thermostat card's own keys; a
- * tile's `show_action` (its own, else its group's or its room's), which reads the window as the tile does. Nothing
- * where the card asks nothing.
+ * tile's `show_action` (its own, else its group's or its room's), which reads the window as the tile does; the sensor
+ * a Thermostats card's thermostat reads its room by (`current_entity`, #306). Nothing where the card asks nothing.
  */
 function askOf(card: unknown, entityId: string | undefined): ReadingsAsk {
   const config = configOf(card);
   if (!config) return {};
   if (String(config['type']).endsWith('fluvy-thermostat-card')) return config;
-  const tiles: readonly unknown[] = Array.isArray(config['tiles']) ? config['tiles'] : [];
-  const tile = tiles.find(
-    (item): item is Readonly<Record<string, unknown>> =>
-      typeof item === 'object' && item !== null && 'entity' in item && item.entity === entityId,
+  const items: readonly unknown[] = [config['tiles'], config['thermostats']].flatMap((list) =>
+    Array.isArray(list) ? list : [],
   );
-  return (tile?.['show_action'] ?? config['show_action']) === true ? { show_window: true } : {};
+  const item = items.find(
+    (one): one is Readonly<Record<string, unknown>> =>
+      typeof one === 'object' && one !== null && 'entity' in one && one.entity === entityId,
+  );
+  const current = item?.['current_entity'];
+  return {
+    ...((item?.['show_action'] ?? config['show_action']) === true ? { show_window: true } : {}),
+    ...(typeof current === 'string' && current ? { current_entity: current } : {}),
+  };
 }
 
 /**
@@ -178,6 +185,7 @@ export class FluvyDetailsClimate extends DetailsSheet {
     const valve = valveOf(this.hass, view, this.ask);
     const humidity = humidityOf(this.hass, view, this.ask);
     this.follows(this.ask.state_entity);
+    this.follows(this.ask.current_entity);
     this.follows(humidity?.entity);
     return {
       parts: [
@@ -236,12 +244,20 @@ export class FluvyDetailsClimate extends DetailsSheet {
     ];
   }
 
-  /** The day's line is what it measures: the room's temperature, the tank's, the air's humidity. */
+  /**
+   * The day's line is what it measures: the room's temperature, the tank's, the air's humidity — the sensor's it reads
+   * them from where it names one (#306) that can be read, in the thermostat's unit.
+   */
   protected daySpec(view: EntityView): DaySpec {
     const m = this.model(view);
+    const read = currentOf(this.hass, this.ask, m.unit)?.entity;
+    const unit = read && this.hass?.states[read]?.attributes['unit_of_measurement'];
+    const sensor = unit === undefined || unit === m.unit ? read : undefined;
     return {
       kind: 'value',
-      attribute: m.kind === 'humidifier' ? 'current_humidity' : 'current_temperature',
+      ...(sensor
+        ? { entity: sensor }
+        : { attribute: m.kind === 'humidifier' ? 'current_humidity' : 'current_temperature' }),
       unit: m.unit,
       digits: m.unit === '%' ? 0 : 1,
     };

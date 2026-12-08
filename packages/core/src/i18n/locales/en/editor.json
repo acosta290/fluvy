@@ -322,6 +322,8 @@
     "item_rest_icon_helper": "Empty: the card’s",
     "temperature_unit": "Temperatures in",
     "temperature_person": "The person’s",
-    "show_entity_picture": "Show the entity’s picture"
+    "show_entity_picture": "Show the entity’s picture",
+    "current_entity": "Room sensor",
+    "current_entity_helper": "What the room measures, in place of the thermostat’s own reading; its own while the sensor cannot be read"
   }
 }

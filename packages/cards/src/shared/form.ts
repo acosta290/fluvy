@@ -607,6 +607,23 @@ export const holdsActing =
 export const steps = (entity: unknown): boolean =>
   typeof entity === 'string' && /^(input_)?number\./.test(entity);
 
+/**
+ * The sensor a thermostat reads its room by (`current_entity`, #306), in its own place: a temperature's or a
+ * humidity's, the words under it saying what it does.
+ */
+export const currentEntityField = (): HaFormSchemaItem => ({
+  name: 'current_entity',
+  selector: {
+    entity: {
+      filter: [
+        { domain: 'sensor', device_class: 'temperature' },
+        { domain: 'sensor', device_class: 'humidity' },
+      ],
+    },
+  },
+  helper: 'editor.current_entity_helper',
+});
+
 /** Whether an entity has a picture of its own (#341: a person's face, a player's artwork). */
 export const pictures = (entity: unknown, hass: HomeAssistant | undefined): boolean =>
   typeof entity === 'string' && Boolean(hass?.states[entity]?.attributes['entity_picture']);

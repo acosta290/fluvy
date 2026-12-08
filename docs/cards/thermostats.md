@@ -150,6 +150,7 @@ An item is an entity id, or a map with `entity` and any of these fields.
 | `entity` | The entity the item shows. A `climate`, `water_heater` or `humidifier`. |
 | `name` | The item’s own name, in place of the one the card would give it. |
 | `icon` | The item’s own icon, in place of the one the card would give it. |
+| `current_entity` | A sensor of what its room measures, said in the thermostat’s own place; its own while the sensor cannot be read. |
 | `tone` | The item’s colour from the palette’s tones. `accent` · `light` · `heat` · `cool` · `dry` · `fan` · `water` · `solar` · `grid` · `media` · `presence` · `armed` · `battery` · `house` · `gas` · `vehicle` (Car) · `neutral` · `ok` (Good) · `warning` · `danger`. |
 | `color` | The item’s colour, in place of the one the card gives it. |
 | `rounds` | Rounds of its own after the one that opens it, each an entity with its own icon and actions: a schedule’s view, a window. |

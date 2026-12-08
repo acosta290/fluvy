@@ -3970,6 +3970,13 @@
           "default": true
         },
         {
+          "key": "current_entity",
+          "label": "Room sensor",
+          "does": "A sensor of what the room measures, said in the thermostat’s own place; its own while the sensor cannot be read.",
+          "helper": "What the room measures, in place of the thermostat’s own reading; its own while the sensor cannot be read",
+          "type": "entity"
+        },
+        {
           "key": "show_modes",
           "label": "Show the modes",
           "does": "Shows the modes to choose from.",
@@ -6802,6 +6809,13 @@
               "label": "Icon",
               "does": "The item’s own icon, in place of the one the card would give it.",
               "type": "icon"
+            },
+            {
+              "key": "current_entity",
+              "label": "Room sensor",
+              "does": "A sensor of what its room measures, said in the thermostat’s own place; its own while the sensor cannot be read.",
+              "helper": "What the room measures, in place of the thermostat’s own reading; its own while the sensor cannot be read",
+              "type": "entity"
             },
             {
               "key": "tone",

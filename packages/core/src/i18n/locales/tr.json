@@ -732,7 +732,9 @@
     "item_rest_icon_helper": "Boşsa, kartınki",
     "temperature_unit": "Sıcaklık birimi",
     "temperature_person": "Kişinin seçimi",
-    "show_entity_picture": "Varlığın resmini göster"
+    "show_entity_picture": "Varlığın resmini göster",
+    "current_entity": "Oda sensörü",
+    "current_entity_helper": "Termostatın kendi ölçümü yerine odanın ölçtüğü değer; sensör okunamadığı sürece termostatınki"
   },
   "strategy": {
     "home": "Ana sayfa",

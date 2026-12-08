@@ -682,7 +682,9 @@
     "item_rest_icon_helper": "Üresen: a kártyáé",
     "temperature_unit": "Hőmérséklet mértékegysége",
     "temperature_person": "Személyes beállítás",
-    "show_entity_picture": "Az entitás képének megjelenítése"
+    "show_entity_picture": "Az entitás képének megjelenítése",
+    "current_entity": "A helyiség érzékelője",
+    "current_entity_helper": "Amit a helyiség mér, a termosztát saját értéke helyett; a sajátja, amíg az érzékelő nem olvasható"
   },
   "strategy": {
     "home": "Otthon",
