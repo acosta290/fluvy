@@ -51,7 +51,7 @@ import { statesUnder } from '../shared/parts.js';
 
 import type { RoundSpec } from '../shared/rounds.js';
 
-import { conditionGlyph, isCondition, isNight } from '../shared/weather.js';
+import { conditionGlyph, isCondition, isNight, outside } from '../shared/weather.js';
 
 const weatherWord = strings('weather');
 const s = strings('hello');
@@ -66,6 +66,8 @@ export interface HelloCardConfig extends FluvyCardConfig {
   person?: string;
   /** Weather entity: condition glyph + temperature + condition at the right of the date. */
   weather?: string;
+  /** The temperature outside from a sensor (#325), in the weather's place; the weather's own while it cannot be read. */
+  temperature_entity?: string;
   show_weather?: boolean;
   show_date?: boolean;
   show_avatar?: boolean;
@@ -329,6 +331,7 @@ export class FluvyHelloCard extends Card<HelloCardConfig> {
   protected override watched(): readonly string[] {
     const ids = ['sun.sun', ...idsOf(this.config?.quick_actions)];
     if (this.config?.weather) ids.push(this.config.weather);
+    if (this.config?.temperature_entity) ids.push(this.config.temperature_entity);
     const person = this.personId();
     if (person) ids.push(person);
     return ids;
@@ -436,8 +439,9 @@ export class FluvyHelloCard extends Card<HelloCardConfig> {
   }
 
   /**
-   * What the weather says: condition glyph + "18° Clear". An unreachable weather entity says so (beside the ban glyph,
-   * or quiet the sky's own); it never shows a number it does not have.
+   * What the weather says: condition glyph + "18° Clear", the temperature the sensor's where the card reads it from one
+   * that can be read (#325). An unreachable weather entity says so (beside the ban glyph, or quiet the sky's own); it
+   * never shows a number it does not have.
    */
   private weather(view: EntityView): TemplateResult {
     if (view.status !== 'ok') {
@@ -453,7 +457,9 @@ export class FluvyHelloCard extends Card<HelloCardConfig> {
     const word = known
       ? weatherWord(this.hass, known === 'sunny' && night ? 'clear-night' : known)
       : stateText(this.hass, view);
-    const temperature = view.attr<number | null>('temperature');
+    const id = this.config?.temperature_entity;
+    const temperature =
+      outside(id ? this.entity(id) : undefined)?.number ?? view.attr<number | null>('temperature');
     const degrees =
       typeof temperature === 'number' && Number.isFinite(temperature)
         ? `${formatNumber(this.hass, temperature, { digits: 0 })}${degree(this.hass)}`

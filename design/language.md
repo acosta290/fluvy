@@ -962,6 +962,13 @@ sheet asked for no dial draws its control with it too (§ Details sheets).
   its `title`); an upcoming event's time stays whole and its place follows while 40 of it shows. The time column holds
   an all-day event's two words as it holds "12:30 PM", whatever the day holds. "Could not load events" is a sentence: it
   wraps.
+- **The temperature outside from a sensor (1.28, #325).** The Weather card, a weather clock and the greeting may read the
+  temperature outside from a sensor of the house's (`temperature_entity`: a boiler's outdoor probe), said where the
+  weather's figure was, in the sensor's unit and Home Assistant's precision for it (the greeting and the clock's row
+  in whole degrees, as theirs). The forecast, what it feels like and the wind stay the weather's. On the Weather card
+  the figure is then a button of its own with nothing of a button's look (its pointer, 0.7 under the finger, the
+  keyboard's ring): its tap opens the sensor, the circle's still the weather. While the sensor cannot be read the
+  weather's own figure is said, never a dash; the hero's large or small fit is measured on what it says.
 
 ## Room
 

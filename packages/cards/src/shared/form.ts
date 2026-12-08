@@ -624,6 +624,12 @@ export const currentEntityField = (): HaFormSchemaItem => ({
   helper: 'editor.current_entity_helper',
 });
 
+/** The sensor a card reads the temperature outside from (`temperature_entity`, #325), in its weather's place. */
+export const outsideField = (): HaFormSchemaItem => ({
+  name: 'temperature_entity',
+  selector: { entity: { domain: ['sensor'], device_class: 'temperature' } },
+});
+
 /** Whether an entity has a picture of its own (#341: a person's face, a player's artwork). */
 export const pictures = (entity: unknown, hass: HomeAssistant | undefined): boolean =>
   typeof entity === 'string' && Boolean(hass?.states[entity]?.attributes['entity_picture']);

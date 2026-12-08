@@ -57,7 +57,17 @@ function windText(hass: HomeAssistant | undefined, view: EntityView): string {
   return [formatNumber(hass, speed, { digits: 0 }), unit, direction].filter(Boolean).join(' ');
 }
 
-export function readSky(hass: HomeAssistant | undefined, view: EntityView, quiet = false): Sky {
+/**
+ * The sky as a weather says it: its condition's words and glyph, day or night, its temperature — the sensor's where
+ * the card reads the temperature outside from one that can be read (`outside`, #325) — what it feels like and the
+ * wind; out of reach, its state's words and the ban glyph (quiet, the sky's own at rest).
+ */
+export function readSky(
+  hass: HomeAssistant | undefined,
+  view: EntityView,
+  quiet = false,
+  outside?: EntityView,
+): Sky {
   if (view.status !== 'ok') {
     const text = stateText(hass, view);
     const night = isNight(hass);
@@ -89,8 +99,10 @@ export function readSky(hass: HomeAssistant | undefined, view: EntityView, quiet
     inline: known ? lowerFirst(text) : text,
     glyph: conditionGlyph(condition, night),
     night,
-    temperature: numberAttr(view, 'temperature'),
-    unit: view.attr<string>('temperature_unit') ?? hass?.config?.unit_system?.temperature ?? '',
+    temperature: outside ? outside.number : numberAttr(view, 'temperature'),
+    unit: outside
+      ? outside.unit
+      : (view.attr<string>('temperature_unit') ?? hass?.config?.unit_system?.temperature ?? ''),
     feels: numberAttr(view, 'apparent_temperature'),
     wind: windText(hass, view),
   };

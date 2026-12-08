@@ -70,6 +70,7 @@ show_forecast: false
 | `show_date` | `true` | Shows the date. |
 | `show_week` | `false` | Shows the week’s number after the date. |
 | `weather` |  | A weather entity: its condition and temperature, and the sky’s tone on the face. A `weather`. |
+| `temperature_entity` |  | A temperature sensor said in the weather’s place (an outdoor probe), the forecast still the weather’s; the weather’s own while it cannot be read. A `sensor`. |
 | `show_forecast` | `false` | Shows the forecast; hidden, the card is the weather now alone. |
 | **Appearance** |  |  |
 | `temperature_unit` | `person` | The unit its temperatures are shown in, Celsius (`c`) or Fahrenheit (`f`), whatever each person chose; left out, each person’s, else the house’s. `person` (The person’s) · `c` (°C) · `f` (°F). |

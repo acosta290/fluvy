@@ -36,6 +36,7 @@ show_avatar: true
 show_name: true
 show_weather: true
 show_date: true
+# temperature_entity:
 quick_actions:
   - light.gr_hall
   - cover.gr_blinds
@@ -79,6 +80,7 @@ show_quick_states: false
 | `show_name` | `true` | Shows the name after the greeting; hidden, the greeting alone. |
 | `show_weather` | `true` | Shows the weather beside the date. |
 | `show_date` | `true` | Shows the date. |
+| `temperature_entity` |  | A temperature sensor said in the weather’s place (an outdoor probe), the forecast still the weather’s; the weather’s own while it cannot be read. A `sensor`. |
 | `show_quick_states` | `false` | Shows every quick action’s state in its round, unless the action says otherwise. |
 | `quick_state_position` | `under` | Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider. `under` · `beside`. |
 | **Appearance** |  |  |

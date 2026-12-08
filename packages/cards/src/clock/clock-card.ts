@@ -26,6 +26,7 @@ import {
 import { Card, MORE_INFO, type CardEditor } from '../shared/base.js';
 import { FontsSettled } from '../shared/fonts.js';
 import { TextRuler } from '../shared/fit.js';
+import { outside } from '../shared/weather.js';
 import { heroAnalog, heroDigital, side, tile, type ClockModel } from './layouts.js';
 import { ForecastFeed, offersDaily, readSky, type Forecast, type Sky } from './sky.js';
 import {
@@ -54,6 +55,8 @@ export interface ClockCardConfig extends FluvyCardConfig {
   hour12?: boolean;
   /** A `weather.*` entity: the condition, the temperature, and the sky's tone on the face. */
   weather?: string;
+  /** The temperature outside from a sensor (#325), in the weather's place; the weather's own while it cannot be read. */
+  temperature_entity?: string;
   /** The Outside · Tonight · Tomorrow row from the daily forecast (default true). Off: glyph and temperature beside the date. */
   show_forecast?: boolean;
   /** The ISO week after the date. */
@@ -221,7 +224,9 @@ export class FluvyClockCard extends Card<ClockCardConfig> {
   }
 
   protected override watched(): readonly string[] {
-    return [this.config?.weather ?? '', 'sun.sun'].filter(Boolean);
+    return [this.config?.weather ?? '', 'sun.sun', this.config?.temperature_entity ?? ''].filter(
+      Boolean,
+    );
   }
 
   /* ---------- lifecycle: one aligned timer, one forecast subscription, two listeners ---------- */
@@ -361,7 +366,12 @@ export class FluvyClockCard extends Card<ClockCardConfig> {
     const format: ClockFormat = { language: this.hass?.language ?? 'en', hour12, timeZone };
     const wall = wallClock(now, timeZone);
     const sky = config.weather
-      ? readSky(this.hass, this.entity(config.weather), this.looksQuiet)
+      ? readSky(
+          this.hass,
+          this.entity(config.weather),
+          this.looksQuiet,
+          outside(config.temperature_entity ? this.entity(config.temperature_entity) : undefined),
+        )
       : null;
     const tone: Tone = sky?.ok && !sky.night ? 'solar' : 'accent'; // the sky's tone: solar by day, accent at night; plain clocks are accent
     const calm = reducedMotion();

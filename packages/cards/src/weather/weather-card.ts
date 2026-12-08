@@ -9,18 +9,23 @@ import {
   shownIn,
   speaks,
   strings,
+  valueParts,
   type EntityView,
   type FluvyCardConfig,
   type LovelaceConfigForm,
   type LovelaceGridOptions,
+  type ValueParts,
 } from '@fluvy/core';
 
 import {
+  activateKey,
+  clickOwn,
   firstFit,
   glyph,
   head,
   ico,
   listRow,
+  pressOwn,
   sheetStyles,
   textWidth,
   type GlyphName,
@@ -35,7 +40,7 @@ import {
   type TemplateResult,
 } from 'lit';
 
-import { ACTIONS_BASE, Card, ICON_ACTIONS_BASE, type BaseKey } from '../shared/base.js';
+import { ACTIONS_BASE, Card, ICON_ACTIONS_BASE, MORE_INFO, type BaseKey } from '../shared/base.js';
 import { stateWord } from '../shared/domain.js';
 import { fitLine } from '../shared/fit.js';
 
@@ -55,6 +60,7 @@ import {
   nameField,
   numberField,
   onlyWhen,
+  outsideField,
   selectField,
   headFields,
   headSection,
@@ -63,7 +69,7 @@ import {
 import { HeadFit } from '../energy/head.js';
 import type { EditorDefaults } from '../shared/rows-editor.js';
 
-import { CONDITIONS, compassKey, conditionGlyph, isCondition } from '../shared/weather.js';
+import { CONDITIONS, compassKey, conditionGlyph, isCondition, outside } from '../shared/weather.js';
 import { configKeys, type AliasSpec } from '../shared/config.js';
 import {
   forecastDaysOf,
@@ -103,6 +109,11 @@ export interface WeatherCardConfig extends FluvyCardConfig {
    * own entry at its hour, never a mean of the hours it stands for.
    */
   hourly_step?: number;
+  /**
+   * The temperature outside from a sensor (#325: a boiler's outdoor probe), the hero's figure and the compact head's,
+   * a tap on it opening the sensor; the weather's own while it cannot be read. The forecast stays the weather's.
+   */
+  temperature_entity?: string;
   /** Test hook: an ISO date that freezes "now" (day labels, the hours ahead). Undocumented. */
   _now?: string;
 }
@@ -114,6 +125,13 @@ interface StripCell {
   readonly glyph: GlyphName | null;
   readonly value: TemplateResult | string;
   readonly title: string;
+}
+
+/** The temperature outside from the card's sensor (#325): its figure and unit, its name, and its details on a tap. */
+interface Outside {
+  readonly parts: ValueParts;
+  readonly name: string;
+  readonly open: () => void;
 }
 
 /** One entry of `weather/subscribe_forecast`; every field but `datetime` may be absent or null. */
@@ -191,6 +209,18 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
       /* the lab fixes the sheet at 360; a dashboard column decides here */
       .am-card {
         width: 100%;
+      }
+      /* the figure where it is a sensor's (#325): a button of its own in the figure's own box, its pointer and its
+         give under the finger, its tap the sensor's details */
+      .am-weather__reading {
+        border-radius: 8px;
+        cursor: pointer;
+        -webkit-user-select: none;
+        user-select: none;
+        transition: opacity var(--fv-base) var(--fv-ease);
+      }
+      .am-weather__reading:active {
+        opacity: 0.7;
       }
       /* same 88 box as the sheet (readout 64 beside the 64 circle, then 4 + the 20 sub; 64 without the sub), but the
          sub runs under the circle too: "Sensación 16° · Viento 12 km/h NO" has to fit a 260 column */
@@ -332,6 +362,7 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
     'show_forecast',
     'show_name',
     'hourly_step',
+    'temperature_entity',
   ]);
   /** `forecast: none` was the way to keep the hero alone: it reads as `show_forecast: false`. */
   static override aliases: AliasSpec = {
@@ -354,6 +385,8 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
     return {
       schema: [
         entityField(['weather']),
+        // the temperature outside from a sensor of its own, where the weather's is not the house's (#325)
+        outsideField(),
         fieldRow(onlyWhen(namesItself, nameField()), iconField()),
         selectField('variant', VARIANTS),
         headSection(boolField('show_name'), headFields()),
@@ -409,9 +442,67 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
     return { columns: 12, rows: 'auto', min_columns: 6 };
   }
 
-  /** The sun tells day from night for the whole instance; the condition is the fallback. */
+  /** The sun tells day from night for the whole instance; the condition is the fallback. The sensor outside too. */
   protected override watched(): readonly string[] {
-    return [this.config?.entity ?? '', 'sun.sun'];
+    return [this.config?.entity ?? '', 'sun.sun', this.config?.temperature_entity ?? ''];
+  }
+
+  /**
+   * The temperature outside from the sensor the card names (#325), while the weather and it can be read: its figure
+   * and its unit as Home Assistant writes them, and its details on a tap; none, the weather's own.
+   */
+  private outside(usable: boolean): Outside | null {
+    const id = this.config?.temperature_entity;
+    const sensor = usable && id ? outside(this.entity(id)) : undefined;
+    return sensor
+      ? {
+          parts: valueParts(this.hass, sensor),
+          name: sensor.name,
+          open: () => this.tap(sensor.id, MORE_INFO),
+        }
+      : null;
+  }
+
+  /**
+   * The figure (`hero`: the hero's readout, else the compact head's), a button of its own where it is the sensor's
+   * (#325), in the figure's own box: its tap opens the sensor, raised over a head that is the card's button, and a
+   * reader hears whose figure it is.
+   */
+  private figure(
+    sensor: Outside | null,
+    content: TemplateResult,
+    hero: boolean,
+    said: string,
+  ): TemplateResult {
+    const press = {
+      role: sensor ? 'button' : nothing,
+      tabindex: sensor ? 0 : nothing,
+      label: sensor ? `${sensor.name} · ${said.trim()}` : nothing,
+    };
+    return hero
+      ? html`<p
+          class="fv-readout__value ${sensor ? 'am-weather__reading' : ''}"
+          role=${press.role}
+          tabindex=${press.tabindex}
+          aria-label=${press.label}
+          .fvTap=${sensor?.open}
+          @pointerdown=${sensor ? pressOwn : nothing}
+          @click=${sensor ? clickOwn : nothing}
+          @keydown=${activateKey(sensor?.open)}
+        >
+          ${content}
+        </p>`
+      : html`<span
+          class="am-weather__temp ${sensor ? 'am-weather__reading' : ''}"
+          role=${press.role}
+          tabindex=${press.tabindex}
+          aria-label=${press.label}
+          .fvTap=${sensor?.open}
+          @pointerdown=${sensor ? pressOwn : nothing}
+          @click=${sensor ? clickOwn : nothing}
+          @keydown=${activateKey(sensor?.open)}
+          >${content}</span
+        >`;
   }
 
   private mode(): Drawn {
@@ -897,7 +988,13 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
     // in the condition's slot a weather that is not there is "Not found": the slot is a word's
     const condition = known ? this.conditionText(view.state, night) : stateWord(this.hass, view);
     const tone: Tone = !usable ? 'off' : !known ? 'neutral' : night ? 'accent' : 'solar';
-    const value = usable ? this.degrees(view.attr('temperature'), 1) : null;
+    // the sensor's figure where the card reads one that can be read (#325), else the weather's
+    const sensor = this.outside(usable);
+    const value = sensor
+      ? sensor.parts.value
+      : usable
+        ? this.degrees(view.attr('temperature'), 1)
+        : null;
     const mode = this.mode();
     const hours = showsHours(mode);
     const days = mode === 'daily' || mode === 'both';
@@ -909,7 +1006,7 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
 
     if (this.compact())
       return html`<article class="fv-card am-card ${usable ? '' : 'is-off'}" data-card>
-        ${this.renderCompactHead(view, { icon, tone, name, condition, value, usable })}
+        ${this.renderCompactHead(view, { icon, tone, name, condition, value, usable, sensor })}
         ${hours ? this.renderHours(this.forecast('hourly')) : nothing}
         ${days ? this.renderDayColumns(this.forecast('daily')) : nothing}
       </article>`;
@@ -936,7 +1033,7 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
     const named = namesItself(this.config) && nameRoom >= Math.min(64, labelWidth(name) + 2);
     // the figure at the hero's 40 while it holds its column beside the 64 circle (a 211 column does not hold
     // "17.6 °C"): else at the readout's 24, a step down before its unit is cut
-    const unit = value === null ? '' : this.unit();
+    const unit = value === null ? '' : (sensor?.parts.unit ?? this.unit());
     const large =
       this.head.ruler.width(
         'fv-readout fv-readout--l > fv-readout__value',
@@ -956,10 +1053,13 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
                 >${named ? ' · ' : ''}${condition}</span
               >
             </p>
-            <p class="fv-readout__value">
-              <span>${value ?? '—'}</span
-              >${value === null ? nothing : html`<span class="fv-unit">${this.unit()}</span>`}
-            </p>
+            ${this.figure(
+              sensor,
+              html`<span>${value ?? '—'}</span
+                >${value === null ? nothing : html`<span class="fv-unit">${unit}</span>`}`,
+              true,
+              `${value ?? ''} ${unit}`,
+            )}
           </div>
         </div>
         ${ico(icon, tone, {
@@ -990,6 +1090,7 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
       readonly condition: string;
       readonly value: string | null;
       readonly usable: boolean;
+      readonly sensor: Outside | null;
     },
   ): TemplateResult {
     const temperature = o.value === null ? '—' : `${o.value}${degree(this.hass)}`;
@@ -1028,7 +1129,7 @@ export class FluvyWeatherCard extends Card<WeatherCardConfig> {
       title,
       name: true,
       sub: fitted.sub,
-      trailing: html`<span class="am-weather__temp">${temperature}</span>`,
+      trailing: this.figure(o.sensor, html`${temperature}`, false, temperature),
       cut: fitted.cut,
       // the button reads what the circle said: the place, and the sky over it
       ...this.headActions(view.id, `${o.name} · ${o.condition}`),

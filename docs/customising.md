@@ -382,6 +382,10 @@ Every card lets you choose what it shows:
 - `current_entity` reads a thermostat's room from another sensor where its own reading is wrong or missing (1.28): on
   the Thermostat card, and each thermostat of the Thermostats card; its dial, its row, the average and its details all
   say the sensor's, and the thermostat's own while the sensor cannot be read.
+- `temperature_entity` says a sensor's temperature in the weather's place on the Weather, Clock and
+  [greeting](cards/hello.md) cards (1.28): a boiler's outdoor probe, a garden thermometer. The forecast stays the
+  weather's, a tap on the Weather card's figure opens the sensor, and the weather's own is said while the sensor
+  cannot be read.
 - A bars row is low under its `low` and high over its `high` (a battery or a soil's moisture: under 20 %).
 
 A row of choices always shows the value in force, first and chosen, even when your list leaves it out:

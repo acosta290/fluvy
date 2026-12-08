@@ -7,6 +7,7 @@ import {
   boolField,
   cardSurfaceFields,
   onlyWhen,
+  outsideField,
   TEMPERATURE_BASE,
   temperatureField,
   unavailableField,
@@ -61,6 +62,7 @@ export const keys = configKeys<ClockCardConfig>()([
   'show_seconds',
   'hour12',
   'weather',
+  'temperature_entity',
   'show_forecast',
   'show_week',
   'time_zone',
@@ -99,6 +101,8 @@ export function getConfigForm(): LovelaceConfigForm {
         fieldRow(boolField('show_seconds'), boolField('hour12')),
         fieldRow(boolField('show_date'), boolField('show_week')),
         entityField(['weather'], 'weather', false),
+        // the temperature outside from a sensor of its own, in its weather's place (#325)
+        onlyWhen(({ weather }) => Boolean(weather), outsideField()),
         boolField('show_forecast'),
       ),
       appearanceSection(

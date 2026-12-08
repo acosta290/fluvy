@@ -477,6 +477,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'Draws each chip as a pill, or plain on the page with no pill at rest, the open view’s chip keeping its own.',
   'chips.show_name':
     'Shows each chip’s name; hidden, a chip with an icon shows it alone, its name read aloud and shown under the pointer.',
+  'clock.temperature_entity':
+    'A temperature sensor said in the weather’s place (an outdoor probe), the forecast still the weather’s; the weather’s own while it cannot be read.',
   'clock.title': 'A title over the clock, such as the city it shows.',
   'clock.weather':
     'A weather entity: its condition and temperature, and the sky’s tone on the face.',
@@ -545,6 +547,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'hello.quick_state_position':
     'Where the quick actions’ states stand: under their icons, their line taller, or beside them, the rounds wider.',
   'hello.show_name': 'Shows the name after the greeting; hidden, the greeting alone.',
+  'hello.temperature_entity':
+    'A temperature sensor said in the weather’s place (an outdoor probe), the forecast still the weather’s; the weather’s own while it cannot be read.',
   'hello.show_quick_states':
     'Shows every quick action’s state in its round, unless the action says otherwise.',
   'history-bars.chart': 'The bars’ style.',
@@ -822,6 +826,8 @@ export const MEANINGS: Readonly<Record<string, string>> = {
     'The pressure under which a tyre is low, in the tyres’ unit: a number, an entity or a template; a low tyre is marked and said on the line.',
   'weather.days': 'How many days the forecast shows.',
   'weather.entity': 'The weather entity the card shows.',
+  'weather.temperature_entity':
+    'A temperature sensor said in the weather’s place (an outdoor probe), a tap on it opening the sensor; the forecast still the weather’s, and the weather’s own while it cannot be read.',
   'compass.arrow_points':
     'Which way an arrow or a chevron points, the bearing’s and the second’s: out from the centre to the bearing, as a compass needle’s head, or in at the figure, as the wind blows from it.',
   'compass.badge':

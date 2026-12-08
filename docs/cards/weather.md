@@ -35,6 +35,7 @@ The picture above, on the demo house: put your own entities in place of its.
 ```yaml
 type: custom:fluvy-weather-card
 entity: weather.am_home
+# temperature_entity:
 # name:
 # icon:
 variant: full
@@ -71,6 +72,7 @@ days: 3
 | Option | Default | What it does |
 | --- | --- | --- |
 | `entity` | **required** | The weather entity the card shows. A `weather`. |
+| `temperature_entity` |  | A temperature sensor said in the weather’s place (an outdoor probe), a tap on it opening the sensor; the forecast still the weather’s, and the weather’s own while it cannot be read. A `sensor`. |
 | `name` |  | The name the card shows, in place of the entity’s own. |
 | `icon` |  | The card’s icon, in place of the entity’s own. |
 | `variant` | `full` | The card’s layout. `full` · `compact`. |

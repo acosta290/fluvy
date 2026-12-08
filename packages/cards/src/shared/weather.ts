@@ -3,7 +3,7 @@ import { english } from '@fluvy/core';
  * What the weather card, the clock's sky and the hello card read from a `weather` entity the same way: the fifteen
  * conditions, their one glyph each (never a sun at night), their words and the compass's, and whether it is night.
  */
-import type { HomeAssistant } from '@fluvy/core';
+import type { EntityView, HomeAssistant } from '@fluvy/core';
 import type { GlyphName } from '@fluvy/ui';
 
 /** Home Assistant's closed set of weather conditions. */
@@ -90,6 +90,14 @@ export function isNight(hass: HomeAssistant | undefined, condition = ''): boolea
   if (sun === 'above_horizon') return false;
   return condition === 'clear-night';
 }
+
+/**
+ * The sensor a card reads the temperature outside from (`temperature_entity`, #325: a boiler's outdoor probe, a
+ * garden thermometer), while it can be read: its figure is said where the weather's was; none, and the weather's own
+ * is said.
+ */
+export const outside = (view: EntityView | undefined): EntityView | undefined =>
+  view?.status === 'ok' && view.number !== null ? view : undefined;
 
 /**
  * The conditions' and the compass's words in the languages fluvy ships (the design's copy: "Clear" and "Showers",

@@ -17764,6 +17764,12 @@
           "required": true
         },
         {
+          "key": "temperature_entity",
+          "label": "Temperature",
+          "does": "A temperature sensor said in the weather’s place (an outdoor probe), a tap on it opening the sensor; the forecast still the weather’s, and the weather’s own while it cannot be read.",
+          "type": "entity (sensor)"
+        },
+        {
           "key": "name",
           "label": "Name",
           "does": "The name the card shows, in place of the entity’s own.",
@@ -23444,6 +23450,12 @@
           "does": "Shows the date.",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "temperature_entity",
+          "label": "Temperature",
+          "does": "A temperature sensor said in the weather’s place (an outdoor probe), the forecast still the weather’s; the weather’s own while it cannot be read.",
+          "type": "entity (sensor)"
         },
         {
           "key": "show_quick_states",
@@ -38592,6 +38604,12 @@
           "label": "Weather entity",
           "does": "A weather entity: its condition and temperature, and the sky’s tone on the face.",
           "type": "entity (weather)"
+        },
+        {
+          "key": "temperature_entity",
+          "label": "Temperature",
+          "does": "A temperature sensor said in the weather’s place (an outdoor probe), the forecast still the weather’s; the weather’s own while it cannot be read.",
+          "type": "entity (sensor)"
         },
         {
           "key": "show_forecast",

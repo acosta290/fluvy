@@ -15,6 +15,8 @@ import {
   fieldRow,
   formLabels,
   listed,
+  onlyWhen,
+  outsideField,
   showsSection,
   TEMPERATURE_BASE,
   textField,
@@ -43,6 +45,7 @@ const PARTS: Readonly<Record<string, MessageKey>> = {
 export const keys = configKeys<HelloCardConfig>()([
   'person',
   'weather',
+  'temperature_entity',
   'show_weather',
   'show_date',
   'show_avatar',
@@ -92,6 +95,11 @@ export function getConfigForm(): LovelaceConfigForm {
       showsSection(
         fieldRow(boolField('show_avatar'), boolField('show_name')),
         fieldRow(boolField('show_weather'), boolField('show_date')),
+        // the temperature outside from a sensor of its own, in its weather's place (#325)
+        onlyWhen(
+          ({ weather, show_weather }) => Boolean(weather) && show_weather !== false,
+          outsideField(),
+        ),
         // the list is edited row by row (the rows editor takes the field out of the form)
         { name: 'quick_actions', selector: { object: {} } },
         // what the quick actions say of their state, and where (as a room's), once the card lists some
