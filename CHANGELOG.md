@@ -67,7 +67,8 @@ and the versions follow [Semantic Versioning](https://semver.org/).
   tile may say in your language (every state's word, the longest time left, its figures), so a narrow card no longer
   doubles its height when an appliance starts preheating or goes out of reach. In a narrow column the tiles stand one
   a row where a state's word would not fit half of it, a state too long for one line takes a second, and a word of the
-  integration's own too long for its tile shows the state in Fluvy's words (#338, reported by @davidmonnom).
+  integration's own too long for its tile shows the state in Fluvy's words (found in the review of #337, thanks
+  @davidmonnom).
 - A pill fitted to its words (a chip, a badge, a tab) is exactly as wide as its words: a zoom of 1 read as 0.99999
   made some a pixel wider, an icon-only chip 56 wide where its glyph asks 52 (#338).
 - A dashboard draws much faster, most of all on a slow wall tablet: cards measure their words in one contained probe
