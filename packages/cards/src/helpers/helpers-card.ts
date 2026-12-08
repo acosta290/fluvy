@@ -30,6 +30,7 @@ import { sinceIds } from '../shared/since.js';
 import { ITEM_ALIASES, type AliasSpec, type RowStyle } from '../shared/config.js';
 import { HeadFit, SWITCH_SLOT } from '../energy/head.js';
 import { toneOf } from '../shared/colour.js';
+import { listTone } from '../shared/counted.js';
 import { chipRows, EMPTY, HEAD, ROW } from '../shared/heights.js';
 import {
   emptyPanel,
@@ -427,7 +428,8 @@ export class FluvyHelpersCard extends Card<HelpersCardConfig> {
     return html`<article class="fv-card" data-card>
       ${head({
         icon: fitted.icon ? (this.config?.icon ?? 'sliders') : null,
-        tone: toneOf(this.config, 'accent'),
+        // in its tone while something it lists is on, as every list's head (#317)
+        tone: listTone(views, toneOf(this.config, 'accent')),
         title,
         sub: fitted.sub,
         cut: fitted.cut,

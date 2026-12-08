@@ -13,7 +13,7 @@ import { roundsGrid, roundsHeaded, roundsHeight } from '../rounds-family.js';
 import { Card, type CardEditor } from '../shared/base.js';
 import { toneOf, type LightColours } from '../shared/colour.js';
 import type { AliasSpec } from '../shared/config.js';
-import { counted, isWorking, onOfShort } from '../shared/counted.js';
+import { counted, isWorking, onOfShort, setTone } from '../shared/counted.js';
 import { withMembers } from '../shared/light.js';
 import { roundsRows, type RoundsRowSpec } from '../shared/rounds-row.js';
 import {
@@ -213,7 +213,7 @@ export class FluvyRoundsCard extends Card<RoundsCardConfig> {
           ? head({
               icon: fitted.icon ? (this.config?.icon ?? 'grid') : null,
               small: fitted.small,
-              tone: on ? toneOf(this.config) : 'neutral',
+              tone: setTone(on, toneOf(this.config)),
               title,
               sub: fitted.sub,
               cut: fitted.cut,

@@ -33,7 +33,7 @@ import { ACTIONS_BASE, Card, ICON_ACTIONS_BASE, type BaseKey } from '../shared/b
 import { chipRow } from '../shared/chips.js';
 import { toneOf } from '../shared/colour.js';
 import { configKeys } from '../shared/config.js';
-import { onOfShort } from '../shared/counted.js';
+import { onOfShort, setTone } from '../shared/counted.js';
 import { firstFit } from '../shared/fit.js';
 import {
   actionFields,
@@ -1042,7 +1042,7 @@ export class FluvyAutomationsCard extends Card<AutomationsCardConfig> {
       ${head({
         icon: fitted.icon ? (this.config?.icon ?? 'automation') : null,
         small: fitted.small,
-        tone: onCount > 0 ? tone : 'neutral',
+        tone: setTone(onCount, tone),
         title,
         name: this.config?.title !== undefined,
         sub: fitted.sub,

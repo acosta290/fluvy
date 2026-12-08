@@ -44,7 +44,7 @@ import {
 import { css, html, nothing, type CSSResultGroup, type TemplateResult } from 'lit';
 import { HeadFit, ROW_NAME_MIN } from '../energy/head.js';
 import { Crossfade } from '../shared/crossfade.js';
-import { counted, isWorking } from '../shared/counted.js';
+import { counted, isWorking, setTone } from '../shared/counted.js';
 import { doingReading } from '../climate-family.js';
 import { ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
 import {
@@ -1093,7 +1093,7 @@ export class FluvyRoomCard extends FluvyTileCard {
       >
         ${head({
           icon: fitted.icon ? glyph : null,
-          tone: on ? 'accent' : 'neutral',
+          tone: setTone(on, 'accent'),
           title: name,
           name: true,
           cut: fitted.cut,

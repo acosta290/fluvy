@@ -33,6 +33,7 @@ import { Card, type CardEditor } from '../shared/base.js';
 
 import { iconOf } from '../shared/domain.js';
 import { byState, ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
+import { setTone } from '../shared/counted.js';
 import { headlessOf, noBadge, noLine, type ShowsHead } from '../shared/head-lines.js';
 import { EMPTY, entryCount, HEAD, ROW } from '../shared/heights.js';
 import { emptyPanel, itemsOf, listOf, type EmptyList } from '../shared/lists.js';
@@ -576,7 +577,7 @@ export class FluvyOpeningsCard extends Card<OpeningsCardConfig> {
     return html`<article class="fv-card am-card" data-card>
       ${head({
         icon: fitted.icon ? (this.config?.icon ?? 'door') : null,
-        tone: alerts.length > 0 ? tone : 'neutral',
+        tone: setTone(alerts.length, tone),
         title,
         name: true, // a typed title, or the card's own: a name, as the list rows' are
         sub: fitted.sub,

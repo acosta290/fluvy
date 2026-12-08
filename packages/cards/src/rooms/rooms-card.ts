@@ -28,7 +28,7 @@ import { roomReading } from '../room/room-card.js';
 import { houseRooms, roomCount, roomEntries, roomsHeight } from '../rooms-family.js';
 import { Card, type CardEditor } from '../shared/base.js';
 import { toneOf, type LightColours } from '../shared/colour.js';
-import { counted, isWorking } from '../shared/counted.js';
+import { counted, isWorking, setTone } from '../shared/counted.js';
 import { fitLine } from '../shared/fit.js';
 import { withMembers } from '../shared/light.js';
 import { roundsRows, type RoundsRowSpec } from '../shared/rounds-row.js';
@@ -535,7 +535,10 @@ export class FluvyRoomsCard extends Card<RoomsCardConfig> {
     return head({
       icon: fitted.icon ? (config?.icon ?? 'rooms') : null,
       small: fitted.small,
-      tone: rooms.some((room) => this.lit(room)) ? toneOf(config) : 'neutral',
+      tone: setTone(
+        rooms.some((room) => this.lit(room)),
+        toneOf(config),
+      ),
       title,
       // the person's own title is a name, which may end in its ellipsis; the card's word is whole
       name: Boolean(config?.title),

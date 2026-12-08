@@ -40,7 +40,7 @@ import {
 } from '../expander-family.js';
 import { Card, type CardEditor } from '../shared/base.js';
 import { toneOf } from '../shared/colour.js';
-import { counted, isWorking, onOfShort } from '../shared/counted.js';
+import { counted, isWorking, listTone, onOfShort } from '../shared/counted.js';
 import { holds, statesOf, type ShowWhen } from '../shared/lists.js';
 import { heldStyles, hold, type Held } from './held.js';
 import { expanderKey, keep, recall, REMEMBER, type Remember } from './memory.js';
@@ -1003,7 +1003,8 @@ export class FluvyExpanderCard extends Card<ExpanderCardConfig> {
 
     // the line: the person's own words, then the count; a column too narrow lets the count go first, then shortens it
     const ids = config.show_summary === false ? [] : idsOf(config.entities);
-    const on = ids.filter((id) => isWorking(this.entity(id))).length;
+    const views = ids.map((id) => this.entity(id));
+    const on = views.filter(isWorking).length;
     const count = counted(hass, ids, (id) => this.entity(id));
     const own = this.ownText(config.subtitle);
     const words = own?.text.trim() ? own.text : '';
@@ -1052,7 +1053,11 @@ export class FluvyExpanderCard extends Card<ExpanderCardConfig> {
         fitted.icon
           ? ico(
               config.icon ?? 'grid',
-              toneOf({ tone: config.tone, color: config.icon_color ?? config.color }),
+              // in its tone while something it counts is on, as every list's head (#317)
+              listTone(
+                views,
+                toneOf({ tone: config.tone, color: config.icon_color ?? config.color }),
+              ),
               { small: fitted.small },
             )
           : nothing

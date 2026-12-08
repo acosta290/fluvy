@@ -1,4 +1,11 @@
-import { isActive, localize, plural, type EntityView, type HomeAssistant } from '@fluvy/core';
+import {
+  canBeOn,
+  isActive,
+  localize,
+  plural,
+  type EntityView,
+  type HomeAssistant,
+} from '@fluvy/core';
 import type { Tone } from '@fluvy/ui';
 
 /** What a thermostat that says it does nothing is doing: waiting in its mode, or switched off. */
@@ -21,15 +28,31 @@ const VALUES: ReadonlySet<string> = new Set([
   'input_datetime',
 ]);
 
+/** Whether an entity can be on at all: no measure, moment or value, whose states are never counted. */
+const switchable = (view: EntityView): boolean => canBeOn(view.domain) && !VALUES.has(view.domain);
+
 /**
  * Whether an entity counts as on in a set's count, a head's badge and its tone, and lights a room: as it reads on
  * (`isActive`), but a value never does, and a thermostat whose own action says it is idle or off counts as not, its
  * mode heat or cool notwithstanding (#300, #308); one that sends no action counts by its mode, as before.
  */
 export const isWorking = (view: EntityView): boolean =>
+  switchable(view) &&
   isActive(view) &&
-  !VALUES.has(view.domain) &&
   !(view.domain === 'climate' && RESTING.has(String(view.stateObj?.attributes['hvac_action'])));
+
+/**
+ * A set's head circle (#317): its tone while something in the set is on (`on`: whether, or how many), else neutral,
+ * as the badge beside it says.
+ */
+export const setTone = (on: boolean | number, tone: Tone): Tone => (on ? tone : 'neutral');
+
+/**
+ * A list's head circle (the Entities, Helpers and Expander cards'): `setTone` by what it lists, where something in it
+ * can be on; a list of readings, values and moments alone keeps its tone, having no off to say.
+ */
+export const listTone = (views: readonly EntityView[], tone: Tone): Tone =>
+  setTone(views.some(isWorking) || !views.some(switchable), tone);
 
 /** What a set of entities says of itself: "2 of 4 on" while something is on, "4 devices" ("1 device") when nothing is. */
 export function counted(
@@ -56,7 +79,7 @@ export const onBadge = (
   const word = localize(hass, on ? 'common.on' : 'common.off');
   return on && counts
     ? { text: `${on} ${word.toLowerCase()}`, tone }
-    : { text: word, tone: on ? tone : 'neutral' };
+    : { text: word, tone: setTone(on, tone) };
 };
 
 /**

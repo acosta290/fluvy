@@ -1,6 +1,6 @@
 import { resolveEntity, type HomeAssistant } from '@fluvy/core';
 import { describe, expect, it } from 'vitest';
-import { counted, isWorking } from './counted.js';
+import { counted, isWorking, listTone, setTone } from './counted.js';
 
 const house = (states: Record<string, [string, Record<string, unknown>?]>): HomeAssistant =>
   ({
@@ -60,5 +60,18 @@ describe('what a set counts as on (#300)', () => {
   it('says a room with its light on and its thermostat idle "1 of 3 on"', () => {
     expect(counted(hass, ['light.ceiling', 'switch.fan', 'climate.idle'], view)).toMatch(/^1 of 3/);
     expect(counted(hass, ['switch.fan', 'climate.idle'], view)).not.toMatch(/ of /);
+  });
+
+  it('lights a head in its tone while something is on, else quiet; a list of readings and values keeps it (#317)', () => {
+    expect([setTone(true, 'light'), setTone(2, 'light'), setTone(0, 'light')]).toEqual([
+      'light',
+      'light',
+      'neutral',
+    ]);
+    const tone = (ids: readonly string[]) => listTone(ids.map(view), 'media');
+    expect(tone(['switch.fan', 'climate.idle', 'input_select.mode'])).toBe('neutral');
+    expect(tone(['switch.fan', 'light.ceiling'])).toBe('media');
+    expect(tone(['sensor.power', 'counter.visits', 'date.holiday'])).toBe('media');
+    expect(tone([])).toBe('media');
   });
 });

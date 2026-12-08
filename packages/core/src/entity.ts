@@ -199,6 +199,9 @@ const NEVER_ON: ReadonlySet<string> = new Set([
   'event',
 ]);
 
+/** Whether a domain's state can read as on at all: none of the measures' and moments' above. */
+export const canBeOn = (domain: string): boolean => !NEVER_ON.has(domain);
+
 /**
  * Whether a state of a domain reads as "on/active" (what takes a filled tone): a state a history holds, without the
  * entity it belonged to.

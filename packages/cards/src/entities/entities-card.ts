@@ -31,7 +31,7 @@ import { currentTone, iconOf, toneFor } from '../shared/domain.js';
 import { chosenLabel, dropdown, dropdownEnd, SELECTS } from '../shared/dropdown.js';
 import type { RowConfig } from '../lock/rows.js';
 import { ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
-import { isWorking, onBadge } from '../shared/counted.js';
+import { isWorking, listTone, onBadge } from '../shared/counted.js';
 import { statusToneOf, toneOf, type LightColours } from '../shared/colour.js';
 import { headless, noBadge, noLine, type ShowsHead } from '../shared/head-lines.js';
 import { lightLook, litColour, withMembers } from '../shared/light.js';
@@ -435,7 +435,8 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
       title && fitted
         ? head({
             icon: fitted.icon ? (this.config?.icon ?? 'grid') : null,
-            tone,
+            // in its tone while something it lists is on, as its badge says (#317)
+            tone: listTone(views, tone),
             title,
             sub: fitted.sub,
             trailing: fitted.badge,

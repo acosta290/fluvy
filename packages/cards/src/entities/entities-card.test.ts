@@ -1063,4 +1063,23 @@ describe('what the head counts as on', () => {
     const on = await mount({ title: 'Office', show_count: true, rows }, office('on', 'heating'));
     expect(badge(on)).toBe('2 on');
   });
+
+  const circle = (root: ShadowRoot): string =>
+    [...(root.querySelector('.fv-card__head .fv-ico')?.classList ?? [])]
+      .filter((name) => name.startsWith('fv-ico--'))
+      .join(' ');
+
+  it('wears its tone on its circle only while something it lists is on, as its badge says (#317)', async () => {
+    const config = { title: 'Office', icon: 'devices', rows };
+    expect(circle(await mount(config, office('off', 'idle')))).toBe('fv-ico--neutral');
+    expect(circle(await mount(config, office('on', 'idle')))).toBe('fv-ico--accent');
+    expect(circle(await mount({ ...config, tone: 'media' }, office('off', 'heating')))).toBe(
+      'fv-ico--media',
+    );
+    // a list of readings and values alone has no off to say: it keeps its tone, as before
+    const readings = ['input_select.mode', 'counter.visits', 'sensor.temperature'];
+    expect(circle(await mount({ ...config, rows: readings }, office('off', 'idle')))).toBe(
+      'fv-ico--accent',
+    );
+  });
 });

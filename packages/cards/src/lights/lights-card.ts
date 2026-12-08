@@ -50,7 +50,7 @@ import { HeadFit, SWITCH_SLOT, type FittedHead } from '../energy/head.js';
 import type { CardEditor, Press } from '../shared/base.js';
 import { toneOf } from '../shared/colour.js';
 import { ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
-import { onOfShort } from '../shared/counted.js';
+import { onOfShort, setTone } from '../shared/counted.js';
 import { iconOf } from '../shared/domain.js';
 import {
   chipRows,
@@ -526,7 +526,7 @@ export class FluvyLightsCard extends FluvyTileCard {
     const any = lamps.some((lamp) => lamp.on);
     const dead = !lamps.some((lamp) => lamp.usable);
     const light = toneOf(this.config, 'light');
-    const tone: Tone = dead ? 'off' : any ? light : 'neutral';
+    const tone: Tone = dead ? 'off' : setTone(any, light);
     const sub = this.line(lamps);
     if (this.variant === 'row') return this.renderRow(lamps, name, glyph, tone, sub, w);
 

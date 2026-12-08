@@ -187,6 +187,34 @@ describe('the config', () => {
     );
   });
 
+  it('wears its tone on its circle while something it counts is on, as every list’s head (#317)', async () => {
+    const entities = ['light.terrace', 'light.path', 'switch.lawn'];
+    const circle = async (config: Record<string, unknown>, states = LIGHTS): Promise<string> =>
+      [
+        ...((await drawn({ ...GARDEN, entities, ...config }, house(states))).root.querySelector(
+          '.ex-head .fv-ico',
+        )?.classList ?? []),
+      ]
+        .filter((name) => name.startsWith('fv-ico--'))
+        .join(' ');
+    const dark = [
+      state('light.terrace', 'off'),
+      state('light.path', 'off'),
+      state('switch.lawn', 'off'),
+      // a thermostat idle in its mode is not on, as the count says
+      state('climate.shed', 'heat', { hvac_action: 'idle' }),
+    ];
+    expect(await circle({})).toBe('fv-ico--accent');
+    expect(await circle({}, dark)).toBe('fv-ico--neutral');
+    expect(await circle({ entities: [...entities, 'climate.shed'] }, dark)).toBe('fv-ico--neutral');
+    // where it counts nothing (none listed, or the count asked away) and over readings alone, its tone stays
+    expect(await circle({ entities: [] }, dark)).toBe('fv-ico--accent');
+    expect(await circle({ show_summary: false }, dark)).toBe('fv-ico--accent');
+    expect(await circle({ entities: ['sensor.shed'] }, [state('sensor.shed', '12.5')])).toBe(
+      'fv-ico--accent',
+    );
+  });
+
   it('wears its colour as every card does, and a colour of its circle’s own on the head alone', async () => {
     const rules = (card: Card): string[] =>
       [...(card.shadowRoot!.adoptedStyleSheets.at(-1)?.cssRules ?? [])].map((rule) => rule.cssText);
