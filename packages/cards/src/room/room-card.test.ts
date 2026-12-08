@@ -1046,6 +1046,26 @@ describe('a room’s quick actions (#113)', () => {
     ]);
   });
 
+  it('asks before a lock unlocks whatever its round’s `confirm` says: confirm only ever adds a question (#322)', async () => {
+    sent.length = 0;
+    const asked: unknown[] = [];
+    const ask = (event: Event): void => void asked.push((event as CustomEvent).detail);
+    document.addEventListener('hass-action', ask);
+    try {
+      const card = await room(
+        { area: 'lounge', quick_actions: [{ entity: 'lock.front', confirm: false }] },
+        lounge(),
+      );
+      for (const round of rounds(card)) round.click();
+      await new Promise((resolve) => setTimeout(resolve));
+      // the locked front door still waits for Home Assistant's dialog: nothing sent, the unlock asked
+      expect(sent).toEqual([]);
+      expect(asked).toHaveLength(1);
+    } finally {
+      document.removeEventListener('hass-action', ask);
+    }
+  });
+
   it('counts its lamps on plugs among its lights where it asks, by their names (#219)', async () => {
     const lamp: Seed = ['switch.lounge_corner', 'on', { friendly_name: 'Corner lamp' }];
     const lightsRow = async (config: Partial<RoomCardConfig>): Promise<string> => {

@@ -643,15 +643,13 @@ export function roundOf(host: RoundsHost, item: RoundSpec): Round {
         : action;
     return actionRuns(run, own, hass) ? () => host.run(run, own) : undefined;
   };
-  // its own tap, else its robot cleaning the room, else what its card's rule says; asked first where it says so
+  // its own tap, else its robot cleaning the room, else what its card's rule says; asked first where it says so:
+  // `confirm` only ever adds a question (a lock still asks before it unlocks whatever it says), as a tile's does
   const named =
     robot && host.area && !item.tap_action
       ? cleans(robot, host.area)
       : roundTap(host, item, first.domain);
-  const tap =
-    item.confirm === undefined
-      ? named
-      : { ...named, confirmation: item.confirm && (named.confirmation ?? true) };
+  const tap = item.confirm ? { ...named, confirmation: named.confirmation ?? true } : named;
   // its own on and off where its tap toggles it, asked first or not
   const flip =
     tap.action === 'toggle' && !tap.entity && FLIPS.has(first.domain)
