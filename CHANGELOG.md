@@ -43,7 +43,10 @@ and the versions follow [Semantic Versioning](https://semver.org/).
   stood taller than it declares.
 - The Energy balance, sankey and score heads say "7 days" where half a section can't hold "Last 7 days".
 - The Chart card's rolling window runs up to two years where every series reads statistics by the day, week or month,
-  so `span: 365d` with monthly statistics draws twelve months, where it stopped at 90 days (#305).
+  so `span: 365d` with monthly statistics draws twelve months, where it stopped at 90 days, and it is never crowded:
+  where days or weeks would draw more columns than the plot holds (48, 4 px each at least), or a line past 90 days
+  would put its points closer than its stroke draws calmly, it reads the statistic by the next coarser period, so a
+  year of days draws twelve monthly columns, or a line of weeks (#305).
 - The Energy balance, score, sankey and usage cards are as tall in half a section as they declare, in every language:
   legends, readouts and rings that a full column lays in rows keep those rows and scroll sideways where their items
   don't fit, where the cards stood 44 to 380 px taller. Nothing changes in a full column.
@@ -120,6 +123,13 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 - Entities: a row's circle says on as the head counts it, so a radiator idle in its mode and a select, a counter, a
   text or a date are drawn at rest where they wore their colour, and a television idle at its home screen or a player
   paused wears the media colour where it was grey (#317, #320).
+- Chart card: a column of several days says its days ("16–17 Sep"), with today among them while it runs, where the
+  running one said yesterday's date (#305).
+- Energy flow: over a period, a consumer whose meter has no statistics reads "—", where it read 0 and the rest of the
+  house took its share, and a rest of the house that cannot be read keeps its row ("—"), where the card stood 76 px
+  shorter than it declares (#330).
+- History bars: under the pointer a week reads by its days ("5–11 Oct") and a month by its month and year ("January
+  2025").
 ### Added
 
 - A palm among the outdoors' icons, `fluvy:palm` (its fronds over a leaning trunk, a coconut): a yard where the
