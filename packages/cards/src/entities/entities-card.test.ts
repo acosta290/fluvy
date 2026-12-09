@@ -1082,4 +1082,50 @@ describe('what the head counts as on', () => {
       'fv-ico--accent',
     );
   });
+
+  /** Each row's name and the tone its circle wears. */
+  const tones = (root: ShadowRoot): string[] =>
+    [...root.querySelectorAll('.fv-rows .fv-row')].map((row) => {
+      const tone = [...(row.querySelector('.fv-ico')?.classList ?? [])].find((name) =>
+        name.startsWith('fv-ico--'),
+      );
+      return `${row.querySelector('.fv-row__title')?.textContent?.trim()} ${tone?.slice(8)}`;
+    });
+
+  it('draws each row lit as the head counts it: never a value, a radiator by what it is doing, a player while on', async () => {
+    const quiet = await mount({ title: 'Office', show_count: true, rows }, office('off', 'idle'));
+    expect(tones(quiet)).toEqual([
+      'Monitor neutral',
+      'Desk lamp neutral',
+      'Radiator neutral',
+      'Mode neutral',
+      'Visits neutral',
+      'Temperature neutral',
+    ]);
+    const warm = await mount({ title: 'Office', show_count: true, rows }, office('on', 'heating'));
+    expect(tones(warm).slice(1, 3)).toEqual(['Desk lamp accent', 'Radiator heat']);
+    // a television idle at its home screen and a speaker paused are on, with the head; a speaker idle is not
+    const players = {
+      ...hass,
+      states: {
+        ...one('media_player.lounge', 'idle', { friendly_name: 'Lounge TV', device_class: 'tv' }),
+        ...one('media_player.kitchen', 'paused', { friendly_name: 'Kitchen speaker' }),
+        ...one('media_player.bedroom', 'idle', { friendly_name: 'Bedroom speaker' }),
+      },
+    } as unknown as HomeAssistant;
+    const media = await mount(
+      {
+        title: 'Media',
+        show_count: true,
+        rows: ['media_player.lounge', 'media_player.kitchen', 'media_player.bedroom'],
+      },
+      players,
+    );
+    expect(tones(media)).toEqual([
+      'Lounge TV media',
+      'Kitchen speaker media',
+      'Bedroom speaker neutral',
+    ]);
+    expect(badge(media)).toBe('2 on');
+  });
 });

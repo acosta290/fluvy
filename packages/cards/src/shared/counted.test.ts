@@ -1,6 +1,6 @@
 import { resolveEntity, type HomeAssistant } from '@fluvy/core';
 import { describe, expect, it } from 'vitest';
-import { counted, isWorking, listTone, setTone } from './counted.js';
+import { counted, isWorking, listTone, setTone, worksIn } from './counted.js';
 
 const house = (states: Record<string, [string, Record<string, unknown>?]>): HomeAssistant =>
   ({
@@ -31,6 +31,11 @@ describe('what a set counts as on (#300)', () => {
     'input_datetime.alarm': ['07:00:00'],
     'date.holiday': ['2026-12-24'],
     'sensor.power': ['120'],
+    'media_player.lounge_tv': ['idle', { device_class: 'tv' }],
+    'media_player.kitchen': ['paused'],
+    'media_player.bedroom': ['idle'],
+    'media_player.den_tv': ['standby', { device_class: 'tv' }],
+    'switch.porch': ['unavailable'],
   });
   const view = (id: string) => resolveEntity(hass, id);
 
@@ -55,6 +60,23 @@ describe('what a set counts as on (#300)', () => {
       'sensor.power',
     ])
       expect(isWorking(view(id))).toBe(false);
+  });
+
+  it('counts a player while it is on: a television idle at its home screen, one paused; never one idle or asleep (#320)', () => {
+    expect(isWorking(view('media_player.lounge_tv'))).toBe(true);
+    expect(isWorking(view('media_player.kitchen'))).toBe(true);
+    expect(isWorking(view('media_player.bedroom'))).toBe(false);
+    expect(isWorking(view('media_player.den_tv'))).toBe(false);
+  });
+
+  it('reads the state a tap expects, where it is drawn before Home Assistant says it', () => {
+    expect(worksIn(view('switch.fan'), 'on')).toBe(true);
+    expect(worksIn(view('light.ceiling'), 'off')).toBe(false);
+    expect(worksIn(view('media_player.bedroom'), 'playing')).toBe(true);
+    expect(worksIn(view('climate.off'), 'heat')).toBe(true);
+    expect(worksIn(view('climate.heating'), 'off')).toBe(false);
+    // out of reach, whatever is expected
+    expect(worksIn(view('switch.porch'), 'on')).toBe(false);
   });
 
   it('says a room with its light on and its thermostat idle "1 of 3 on"', () => {

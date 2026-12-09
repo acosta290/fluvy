@@ -2850,6 +2850,42 @@ describe('a room’s rows by what is on (#318)', () => {
     const card = await drawn(bathroom('off', 'unavailable', '', 'unavailable'));
     expect(tones(card).slice(1, 3)).toEqual(['Climate off', 'Media off']);
   });
+
+  it('lights the Media row as its head and its count say on: a television idle at its home screen, a speaker paused (#320)', async () => {
+    const playing = async (state: string, attributes: Record<string, unknown>) => {
+      const hass = bathroom('off', 'heat', 'idle', state);
+      const card = await room({ area: 'bath', variant: 'tile', show_action: true }, {
+        ...hass,
+        states: { ...hass.states, ...states([['media_player.bath', state, attributes]]) },
+      } as HomeAssistant);
+      await loadDoing();
+      await card.updateComplete;
+      const head = root(card).querySelector('.fv-card__head .fv-ico');
+      return {
+        rows: tones(card),
+        head: [...(head?.classList ?? [])].find((name) => name.startsWith('fv-ico--')),
+        line: root(card).querySelector('.fv-card__sub')?.textContent?.trim(),
+        all: [...root(card).querySelectorAll('.am-rows .fv-row__sub')].at(-1)?.textContent?.trim(),
+      };
+    };
+    for (const [state, attributes] of [
+      ['idle', { device_class: 'tv' }],
+      ['paused', {}],
+    ] as const)
+      expect(await playing(state, attributes), state).toEqual({
+        rows: ['Lights neutral', 'Climate neutral', 'Media media', 'All devices neutral'],
+        head: 'fv-ico--accent',
+        line: '1 of 5 on · 15.6°',
+        all: '1 of 5 on',
+      });
+    // a speaker idle is at rest, in every one of them
+    expect(await playing('idle', {})).toEqual({
+      rows: ['Lights neutral', 'Climate neutral', 'Media neutral', 'All devices neutral'],
+      head: 'fv-ico--neutral',
+      line: '5 devices · 15.6°',
+      all: '5 devices',
+    });
+  });
 });
 
 describe('a room as a square (#343)', () => {

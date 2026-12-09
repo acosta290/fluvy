@@ -1,7 +1,8 @@
 import {
   canBeOn,
-  isActive,
+  isActiveState,
   localize,
+  playerOn,
   plural,
   type EntityView,
   type HomeAssistant,
@@ -29,17 +30,28 @@ const VALUES: ReadonlySet<string> = new Set([
 ]);
 
 /** Whether an entity can be on at all: no measure, moment or value, whose states are never counted. */
-const switchable = (view: EntityView): boolean => canBeOn(view.domain) && !VALUES.has(view.domain);
+export const switchable = (view: EntityView): boolean =>
+  canBeOn(view.domain) && !VALUES.has(view.domain);
 
 /**
- * Whether an entity counts as on in a set's count, a head's badge and its tone, and lights a room: as it reads on
- * (`isActive`), but a value never does, and a thermostat whose own action says it is idle or off counts as not, its
- * mode heat or cool notwithstanding (#300, #308); one that sends no action counts by its mode, as before.
+ * Whether an entity counts as on, in the state it is drawn in (`state`: the one a tap expects until Home Assistant says
+ * it): the one rule of every count, head, badge, a room's rows and its lit look, a round's light and a list's row. As it
+ * reads on, but a value never is; a player while it is on (`playerOn`, #320: a television idle at its home screen, one
+ * paused); a thermostat whose own action says it is idle or off is not, its mode heat or cool notwithstanding (#300,
+ * #308), and one that sends no action counts by its mode, as before.
  */
-export const isWorking = (view: EntityView): boolean =>
+export const worksIn = (view: EntityView, state: string): boolean =>
   switchable(view) &&
-  isActive(view) &&
-  !(view.domain === 'climate' && RESTING.has(String(view.stateObj?.attributes['hvac_action'])));
+  (view.domain === 'media_player'
+    ? playerOn(view, state)
+    : view.status === 'ok' &&
+      isActiveState(view.domain, state) &&
+      !(
+        view.domain === 'climate' && RESTING.has(String(view.stateObj?.attributes['hvac_action']))
+      ));
+
+/** Whether an entity counts as on as Home Assistant says it is (`worksIn`). */
+export const isWorking = (view: EntityView): boolean => worksIn(view, view.state);
 
 /**
  * A set's head circle (#317): its tone while something in the set is on (`on`: whether, or how many), else neutral,

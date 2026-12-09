@@ -3,7 +3,6 @@ import {
   degree,
   entityName,
   formatNumber,
-  isActiveState,
   isUsable,
   lightDefaults,
   localize,
@@ -23,6 +22,7 @@ import {
 import type { Tone } from '@fluvy/ui';
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { statusToneOf, type Coloured, type LightColours } from './colour.js';
+import { switchable, worksIn } from './counted.js';
 import { GATEWAYS, iconOf, toneFor } from './domain.js';
 import type { TextRuler } from './fit.js';
 import { DIMMABLE, lampsOf, lightLook, litColour, meanHex } from './light.js';
@@ -282,7 +282,7 @@ function saidOf(
 ): readonly string[] {
   const { hass } = host;
   const read = views.filter((view) => view.status === 'ok');
-  const view = read.find((one) => isActiveState(one.domain, host.state(one))) ?? read[0];
+  const view = read.find((one) => worksIn(one, host.state(one))) ?? read[0];
   if (!view) return ['—'];
   if (level !== undefined) return [`${formatNumber(hass, level, { digits: 0 })} %`];
   if (view.number === null) {
@@ -616,9 +616,10 @@ export function roundOf(host: RoundsHost, item: RoundSpec): Round {
   if (robot) host.follow?.(robot);
   // the room's lights (a lamp on a plug among them), or a light of its own
   const light = group ? group === 'lights' : first.domain === 'light';
+  // on as every count says it (`worksIn`: a thermostat by what it is doing, a player while it is on), in the state a
+  // tap expects; a robot while it cleans
   const lit = (view: EntityView): boolean =>
-    isUsable(view) &&
-    (robot ? host.state(view) === 'cleaning' : isActiveState(view.domain, host.state(view)));
+    robot ? isUsable(view) && host.state(view) === 'cleaning' : worksIn(view, host.state(view));
   // a set of lights counts each lamp once (a group in the room is its members)
   const lamps = light ? lampsOf(ids, hass).map((id) => resolveEntity(hass, id)) : views;
   const on = views.some(lit);
@@ -676,13 +677,10 @@ export function roundOf(host: RoundsHost, item: RoundSpec): Round {
   const band = gauge?.band;
   const worn = band?.tone ?? tone;
   const accent = band ? band.accent : host.accent(colour);
-  // a reading (never on) that names its own tone or colour wears it, drawn as lit; with a gauge, its gauge wears it
+  // a reading or a value (never on) that names its own tone or colour wears it, drawn as lit; with a gauge, its gauge
+  // wears it
   const toned =
-    says &&
-    !gauge &&
-    isUsable(first) &&
-    !isActiveState(first.domain, 'on') &&
-    Boolean(item.tone ?? item.color);
+    says && !gauge && isUsable(first) && !switchable(first) && Boolean(item.tone ?? item.color);
   const states =
     says || gauge ? (gauge?.said ?? saidOf(host, views, levelled ? ring : undefined)) : undefined;
   return {

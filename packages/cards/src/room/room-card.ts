@@ -13,7 +13,6 @@ import {
   listOf,
   navigate,
   numberAttr,
-  playerOn,
   plural,
   stateText,
   strings,
@@ -1028,7 +1027,7 @@ export class FluvyRoomCard extends FluvyTileCard {
               'speaker',
               this.t('room.media'),
               [stateText(this.hass, media)],
-              !isUsable(media) ? 'off' : setTone(playerOn(media), 'media'),
+              !isUsable(media) ? 'off' : setTone(isWorking(media), 'media'),
               'media',
             ] as const,
           ]

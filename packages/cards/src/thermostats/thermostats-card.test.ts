@@ -354,6 +354,10 @@ describe('the Thermostats card (#230, #219)', () => {
       rows(quiet).map((row) => text(row.querySelector('.fv-row__sub')).split(' · ')[0]),
     ).toEqual(['Idle', 'Idle', 'Idle', 'Off', 'Unavailable']);
     expect(root(quiet).querySelector('.fv-card__head .fv-ico--neutral')).not.toBeNull();
+    // and each row's round, which once stayed lit in heat, is at rest with it
+    expect(
+      rows(quiet).map((row) => row.querySelector('.lt-bulb')?.classList.contains('is-on')),
+    ).toEqual([false, false, false, false, false]);
     // a fan that runs is on; a valve its open window holds back is not, nor one that says nothing in its mode off
     const fan = {
       ...idle,

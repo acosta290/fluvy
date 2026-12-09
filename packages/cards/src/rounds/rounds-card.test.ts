@@ -235,6 +235,44 @@ describe('the Rounds card (#224)', () => {
     }
   });
 
+  it('lights a round as its head counts it: a thermostat by what it is doing, a player while it is on, never a value', async () => {
+    const { hass } = house({
+      ...STATES,
+      'climate.hall': state('climate.hall', 'heat', { hvac_action: 'idle' }),
+      'climate.study': state('climate.study', 'heat', { hvac_action: 'heating' }),
+      'climate.loft': state('climate.loft', 'heat'),
+      'media_player.lounge_tv': state('media_player.lounge_tv', 'idle', { device_class: 'tv' }),
+      'media_player.kitchen': state('media_player.kitchen', 'paused'),
+      'media_player.bedroom': state('media_player.bedroom', 'idle'),
+      'input_select.mode': state('input_select.mode', 'Comfort', { options: ['Comfort'] }),
+      'counter.visits': state('counter.visits', '3'),
+    });
+    const items = [
+      'climate.hall',
+      'climate.study',
+      'climate.loft',
+      'media_player.lounge_tv',
+      'media_player.kitchen',
+      'media_player.bedroom',
+      'input_select.mode',
+      'counter.visits',
+    ];
+    const card = await drawn({ title: 'House', items }, hass);
+    // the hall idle in heat is not on, the study heating is, the loft that says no action by its mode; a television
+    // at its home screen and a speaker paused are on, one idle not; a choice and a count never are
+    expect(rounds(card).map((round) => round.classList.contains('is-on'))).toEqual([
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+    ]);
+    expect(root(card).querySelector('.fv-card__sub')?.textContent?.trim()).toBe('4 of 8 on');
+  });
+
   it('its names under the rounds where asked, each in its cell; a light’s ring its level', async () => {
     const card = await drawn({ items: ['light.desk', ...QUICK_PICKS], show_names: true });
     const names = [...root(card).querySelectorAll('.rd-name')].map((name) => name.textContent);

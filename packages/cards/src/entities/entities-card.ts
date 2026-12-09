@@ -1,5 +1,4 @@
 import {
-  isActive,
   isUsable,
   lightDefaults,
   localize,
@@ -27,11 +26,11 @@ import {
 
 import { Card, type CardEditor } from '../shared/base.js';
 
-import { currentTone, iconOf, toneFor } from '../shared/domain.js';
+import { iconOf, toneFor } from '../shared/domain.js';
 import { chosenLabel, dropdown, dropdownEnd, SELECTS } from '../shared/dropdown.js';
 import type { RowConfig } from '../lock/rows.js';
 import { ITEM_ALIASES, type AliasSpec } from '../shared/config.js';
-import { isWorking, listTone, onBadge } from '../shared/counted.js';
+import { isWorking, listTone, onBadge, worksIn } from '../shared/counted.js';
 import { statusToneOf, toneOf, type LightColours } from '../shared/colour.js';
 import { headless, noBadge, noLine, type ShowsHead } from '../shared/head-lines.js';
 import { lightLook, litColour, withMembers } from '../shared/light.js';
@@ -654,8 +653,9 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
         ${withSections(more ? drawn : this.folded(drawn, isRow), (row, i) => {
           const { view, usable, trailing, title, value, number, glyph, values } = laid[i]!;
           const state = this.stateOf(view);
-          const on =
-            state === view.state ? isActive(view) : !['off', 'closed', 'locked'].includes(state);
+          // on as the head counts it (`worksIn`: a thermostat by what it is doing, never a value), in the state a tap
+          // expects
+          const on = worksIn(view, state);
           const warn = view.domain === 'binary_sensor' && on && toneFor(view) === 'warning';
           // a light's row wears what the rule every light follows says (`lightLook`); any other its own colour, else
           // its kind's tone (a warning stays one)
@@ -684,7 +684,7 @@ export class FluvyEntitiesCard extends Card<EntitiesCardConfig> {
           const pictured = row.show_entity_picture ?? this.config?.show_entity_picture;
           return listRow({
             icon: keep ? iconOf(view, row.icon, pictured ? this.hass : undefined) : null,
-            tone: currentTone(view, on ? rowTone : 'neutral'),
+            tone: !usable ? 'off' : on ? rowTone : 'neutral',
             title,
             name: true,
             sub,

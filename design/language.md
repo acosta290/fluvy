@@ -373,9 +373,11 @@ key hold.
 - **A head of a set (1.28, #317)** wears its tone only while something it counts is on, as its badge says
   (`setTone`): the Entities, Helpers and Expander cards' (a list of readings and values alone, nothing in it that can
   be on, keeps its tone), the Room lights', Rounds', Room's, Rooms', Openings' and Automations' heads. On is one rule
-  for every count, badge and line (`isWorking`): a thermostat by what it is doing, never a value (a select's choice,
-  a counter, words, a date); a player is on while it is neither off nor idle, a television idle at its home screen
-  on all the same (`playerOn`, #320).
+  (`isWorking`; `worksIn` in the state a tap expects) for every count, badge, head and line, a room's rows and its lit
+  look (the Rooms card's circle, the square), a round's light and an Entities row's circle: a thermostat by what it is
+  doing (idle in heat is off), never a value (a select's choice, a counter, words, a date); a player while it is on,
+  neither off, in standby nor idle (`playerOn`, #320), a television idle at its home screen and a player paused on all
+  the same. A tile's own lit look and its switch are its entity's state, as before.
 - **A tile at rest (1.28, #321)** keeps its icon in the accent, as it always has, or draws it grey where the tile, its
   card or the house asks (`rest_icon: neutral`, *Appearance › Cards › Icons at rest*), so only what is on is
   coloured: a tile beside a light card or a player then rests as they do. A band, a tile that is on and one out of
