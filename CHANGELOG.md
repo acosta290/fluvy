@@ -5,6 +5,8 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.28.1] — 2026-12-09
+
 ### Visible on upgrade
 
 - An automatic dashboard builds its views about ten times faster, the same columns as before: sharing a view's cards
