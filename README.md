@@ -237,7 +237,8 @@ a dashboard each — **Rooms** (a tab a floor, or a tab a room), **Energy**, **S
   Assistant draws them while it wears another.
 - **Your language** — English (British and American), Spanish, German, Dutch, Danish, Swedish, French, Italian,
   Brazilian and European Portuguese, Turkish, Hungarian, Japanese, Slovak, Czech, Polish, Simplified and Traditional
-  Chinese, Russian, Ukrainian and Bulgarian — in every card, page and dialog, each fetched only when spoken.
+  Chinese, Russian, Ukrainian, Bulgarian and Romanian — in every card, page and dialog, each fetched only when
+  spoken.
 - **No telemetry, no network calls of its own**, no dependency but Lit, pinned to Home Assistant's version.
 
 ## Installation
