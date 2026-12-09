@@ -355,6 +355,32 @@ export const sheet: SheetSpec = {
       ],
     },
     {
+      // a reading's colour of its own whenever it reads, its icon and colour a template's, live (#346)
+      title: 'Heading · badges in a template’s colour and icon (#346)',
+      cards: [
+        {
+          type: HEADING,
+          title: 'Climate',
+          icon: 'fluvy:home',
+          variant: 'badges',
+          entities: [
+            {
+              entity: 'sensor.rd_study_temperature',
+              icon: 'fluvy:thermo',
+              color:
+                "{{ 'danger' if states(entity) | float(0) > 24 else 'warning' if states(entity) | float(0) > 22 }}",
+            },
+            {
+              entity: 'sensor.rd_cellar_humidity',
+              icon: "{{ 'fluvy:humid' if states(entity) | float(0) > 50 else 'fluvy:drop' }}",
+              color: "{{ 'water' if states(entity) | float(0) > 50 }}",
+            },
+            { entity: 'sensor.rd_garden_temperature', icon: 'fluvy:snow', color: 'cool' },
+          ],
+        },
+      ],
+    },
+    {
       title: 'Heading · badges in half a section',
       cards: [
         { ...badges(), cols: 6 },

@@ -14,7 +14,9 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 ### Added
 
 - Romanian, by @nomaxro (#347): every card, page, dialog and editor form, the integration's own messages, the settings
-  panel's language list and the automatic dashboard's naming words (lights, outdoor places, energy, appliances).
+  panel's language list and the automatic dashboard's naming words (lights, outdoor places, energy, appliances); it
+  greets "Bună dimineața" until 11:00, "Bună ziua" through the day and "Bună seara" from 18:00, and an appliance's
+  running time ("de 42 min") fits a compact card in half a section.
 
 ## [1.28.1] — 2026-12-09
 

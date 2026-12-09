@@ -45,3 +45,5 @@ entities:
     unit: ppm
     thresholds: [{ value: 1200, tone: danger }]
 ```
+
+![A heading named Climate with three badges, in light and in dark: the study's 22.7 °C beside a thermometer in amber, the colour its template answers past 22 °C; the cellar's 51.8 % beside the humid drop its template names past 50 %, in the water tone; the garden's 3.9 °C beside a snowflake in its own cool colour](../images/1.28/heading-badges-templates.webp)
