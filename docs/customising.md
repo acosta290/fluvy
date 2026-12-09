@@ -79,6 +79,9 @@ tiles:
 - `rest_icon` (1.28, #321): a tile's icon at rest, `accent` (as before) or `neutral` (grey, so only what is on is
   coloured), on the Tile, Tiles (the card's, and each tile's own in `tiles`), Template and Slider (`variant: tile`)
   cards; left out, the house's ([settings panel](settings-panel.md#cards), *Icons at rest*).
+
+![Six tiles three times: the icons at rest in the accent as before, then grey at rest in light and in dark, where only the heater, which is on, keeps its colour; every tile keeps its size](images/1.28/rest-icons.webp)
+
 - `slider` and `quick_actions` (1.27): a compact tile, the Tiles card's and the Template card's, its own slider and
   small rounds at its end; a Room card's tiles their `slider` ([Tiles](cards/tiles.md#a-row-of-one-line)).
 - `show_stepper` on a tile (1.27): a number's or a helper's − and + on the Tile card and on a tile of the Tiles card,
@@ -214,6 +217,8 @@ temperature_unit: f   # this card in Fahrenheit, whoever reads it
 - The figures you write (`min`, `max`, `y_min`, `y_max`, thresholds, a schedule's targets) stay in the unit Home
   Assistant reports the entity in, and are converted where they are compared.
 - Left out, each person's unit; nothing changes for a person who keeps the house's.
+
+![The same thermostat and temperature sensor twice, in the house's degrees and in a card set to Fahrenheit, in light and dark: Lounge heating, target 21.5 °C now 20.6°, beside target 71 °F now 69.1 °F with its Heat tile saying 71°F; the lounge temperature 21.4 °C beside 70.5 °F](images/1.28/temperature-card.webp)
 
 ## Details sheets
 
@@ -390,6 +395,8 @@ Every card lets you choose what it shows:
   cannot be read.
 - A bars row is low under its `low` and high over its `high` (a battery or a soil's moisture: under 20 %).
 
+![Temperatures read from a sensor of their own. In light, the Lounge thermostat's dial at 21.0 °C saying Now 21.1° from the room's sensor, and under it the Lounge and the Snug in half a section, each saying the sensor's Now. In dark, the Weather card's hero saying Outside · Clear 16.4 °C from a garden thermometer while its hours and days stay the weather's, and under it the greeting's 16° Clear and the Clock card's Outside 16 °C](images/1.28/sensors.webp)
+
 A row of choices always shows the value in force, first and chosen, even when your list leaves it out:
 
 ![A fan speed and a preset the card does not offer, shown first and chosen](images/1.22/in-force.webp)
@@ -478,6 +485,8 @@ gauge: tank
 max: 50
 ```
 
+![The Gauge card's tank drawing a day's rain, in light and dark: Garden with 12.4 mm and Porch with 0.49 in of precipitation in a teal tank under a wave, with the day's minimum, maximum and average under each](images/1.28/rain-tank.webp)
+
 ### A gauge on a round
 
 A round draws its reading on itself wherever rounds are drawn: the Rounds card, a room's `quick_actions`, the Rooms
@@ -545,6 +554,8 @@ colors:                        # quick colours, in this order
     name: Candle
   - picker                     # the browser's colour picker
 ```
+
+![The Light card with whites in kelvin among its quick colours, in light and dark: brightness 75 %, the colour temperature ruler toward Warm, and the chosen warm white ticked; in dark a second lamp, Wohnzimmer, with four whites and a blue](images/1.28/light-kelvin.webp)
 
 - A white in `kelvin` is sent as that colour temperature, its round the white's (1.28); a `color` beside it only
   changes how the round looks. The room lights card's quick colours take it too.
@@ -822,6 +833,17 @@ tiles:
   - person.amelia
   - person.oliver
 ```
+
+![Pictures in the icon's circle. In light, person tiles with their faces, Amelia at Home, Oliver Not home and Grace at Work, and Harry, who has no picture, with his icon. In dark, Template cards with a picture as their icon, Gas and Gas supplier with a flame, Amelia with her face, and under them two whose picture will not load, showing the icons they stand for](images/1.28/entity-pictures.webp)
+
+## What counts as on
+
+Every count, head, circle and round says on the same way (1.28). A thermostat is on only while it works (heating,
+cooling, drying, its fan), so five idle in heat read "5 thermostats"; a television at its home screen and a paused
+player are on; a value (a select, a counter, words, a date) never is. A list's head circle wears its colour only while
+something in it is on.
+
+![Counts that say on as the rows do. In light, an Entities card with everything off, its head circle grey and its badge Off, and another with the desk lamp on, its circle lit and 1 on. In dark, a Rounds head saying 4 devices, a Helpers card saying 3 helpers and an Expander saying 3 devices, all quiet with nothing on. On the right, the Media card's mini rows: a television on HDMI 1 and one idle at its home screen lit, a speaker idle and a television in standby at rest](images/1.28/counts-heads.webp)
 
 ## A device's state in colour
 

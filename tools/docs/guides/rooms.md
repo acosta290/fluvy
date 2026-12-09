@@ -42,3 +42,5 @@ rooms: # left out: every area, in the house's order
 - `max_rows: 3` shows the first three rooms and folds the rest behind a "2 more" row that opens them in place, as the
   Thermostats card does; `max_rooms` leaves the rest out. The head counts and averages every room either way.
 - To fold the card away under a head, put it in an [Expander](expander.md): it remembers whether it was open.
+
+![The Rooms card folded after three rooms: in light, Kitchen, Living room and Office, then a row saying 3 more; in dark the same card opened in place, all six rooms down to the Kids room and a Show less row. The head says 6 rooms and a 20.9° average either way](../images/1.28/rooms-fold.webp)

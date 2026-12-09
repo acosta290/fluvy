@@ -79,6 +79,8 @@ looks as it did. What a card opens has a card of its own, [Details sheets](#deta
 
 ![A light's sheet over a dusk picture with See-through dialogs on and the cards at 60 %: the sheet at 75 %, what lies behind it blurred, in light and dark](images/1.27/see-through.webp)
 
+![Home Assistant's own cards on a striped, colourful background with Home Assistant's cards too on, in light and dark: four tiles, an entities card and another with its title, each wearing the house's see-through surface, its blur and its border](images/1.28/ha-cards.webp)
+
 A change shows on every card of the page at once, before it is saved, and the preview stands its cards on a picture
 while they are see-through; a card that sets `card_opacity` or `card_border` keeps its own (its editor shows the
 house's until a value is chosen, and never writes it). It applies to every Fluvy card on a dashboard, a wall included, and to its preview in
@@ -185,6 +187,8 @@ says the unit where it is not the house's ("71°F"). A card may keep a unit of
 its own ([customising](customising.md#temperatures-in-your-own-unit)). Home Assistant's own dialogs, a template's
 words and the history in its details dialog stay in the house's unit.
 
+![Fluvy's settings at Preferences, light over dark: Just for you with Temperatures in as three choices, House (°C), °C and °F, with °F chosen, and the preview beside it reading in Fahrenheit, the bedroom's thermostat at 71 °F, now 69.4 °F](images/1.28/temperature-preferences.webp)
+
 ## Fields
 
 How Home Assistant's fields look in its forms and dialogs (a card's editor, a helper's form, Settings), wherever Fluvy
@@ -215,6 +219,8 @@ the foot of a phone 392 wide at most, and reads at the size of the card that ope
 zoomed out (the companion app at 85 %), it leaves the page showing on its sides. Full width opens it across the whole
 screen of a phone held upright (under 600 wide), its top corners round and its foot clear of the system's bar as
 ever; a tablet's or a desktop's dialog in the middle of the screen keeps its size.
+
+![Sheets across the whole phone. In light, a floor lamp's sheet on a 430 px phone, its dial at 72 %, its quick colours laid across the line; in dark, a thermostat's sheet on a phone read at 85 %, both reaching both edges with their top corners round. On the right, Appearance › Details sheets](images/1.28/sheets-full-width.webp)
 
 ## Lite
 

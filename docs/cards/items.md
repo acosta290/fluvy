@@ -182,6 +182,11 @@ empty_text: Clear skies
 callsign over the route (`AMS → BCN`), the altitude with a climbing or descending arrow, the aircraft's photo, the
 nearest first. A tap opens the flight's sheet, with a link to flightradar24.com.
 
+`show_item_icon: false` draws the rows, compact rows and tiles without their circles (their icons and pictures), the
+names taking the circles' room; the head keeps its own icon.
+
+![Two Items cards side by side in half a section, in light and dark, their rows drawn without circles: Flights nearby, KLM1412 On ground, VLG8012 descending through 4,200 ft and RYR4PV climbing through 12,500 ft; Reading departures, London Paddington 12:42, Bristol Temple Meads 12:51, Cardiff Central 13:05](../images/1.28/items-bare.webp)
+
 ### A list of your own
 
 `preset: none` and map each field: `item_name`, `item_secondary`, `item_value`, `item_unit`, `item_icon`,

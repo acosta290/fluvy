@@ -318,6 +318,8 @@ reads the statistic by the next coarser period, a year of days as columns its tw
 column of several days is said by its days ("16–17 Sep"). With `collection_key` it follows a
 [date picker](../energy.md#following-home-assistants-date-picker).
 
+![Statistics charts under the pointer, in light, dark and light: Grid import over the last 365 days drawn as twelve monthly columns, the pointer on November 2025; the Wallbox over 84 days by the week, the pointer reading Sep 7 to 13; and History bars over 12 months reading January 2026, 727.0 kWh](../images/1.28/chart-labels.webp)
+
 `readouts: true` gives two series or more a readout each over the chart, in place of the legend, as the sensor card
 does for several sensors; where a column would cut a name, the legend's lines come back.
 

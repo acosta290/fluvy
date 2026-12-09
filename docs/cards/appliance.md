@@ -422,6 +422,11 @@ variant: cards # each appliance as its whole card, side by side
 show: active   # only the busy ones
 ```
 
+In `variant: tiles` the tiles stand two a row, or one a row where a state's word in your language would not fit half a
+tile, and keep that layout whatever the appliances are doing, so a narrow card never grows when one starts.
+
+![The Appliances card's tiles in a narrow column in French, before and after, then in dark: in 1.27.2 the tiles stand two a row with their names cut; in 1.28.0 they stand one a row with the whole name and the whole state, Ajouter du liquide de rinçage, À vider, and keep that layout whatever the appliances are doing](../images/1.28/appliances-tiles.webp)
+
 <details>
 <summary>Older names the card still reads</summary>
 

@@ -18,6 +18,11 @@ thermostats: # left out, every climate of `area`, else of the house
           navigation_path: /dashboard-home/climate
 ```
 
+The head counts a thermostat as on only while it is at work (heating, cooling, drying, its fan), and its round is lit
+only then: five idle in their mode read "5 thermostats", and one an open window holds back is not counted.
+
+![The Thermostats card before and after, then in dark: five thermostats idle at 15° read 5 of 5 on with every round lit in 1.27.2, and 5 thermostats with the rounds at rest in 1.28.0; in dark, 2 of 5 heating, the Living room and the Bathroom lit, the Bedroom with its window open not counted](../images/1.28/thermostats-count.webp)
+
 - A row is named by its room where it is the only thermostat of the card there; `names` (or its own `name`) names it
   by its entity instead.
 - `control: stepper` ends each row in the target between − and +, each unit with its own step and range, sent once

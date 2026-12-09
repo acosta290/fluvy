@@ -31,6 +31,8 @@ the details. `climate` is the room's thermostat. `vacuum` sends the robot to cle
 `vacuum.clean_area`), lit while it cleans: the card's `vacuum`, else the house's robot that cleans by area. A round's
 `confirm: true` asks before its tap acts.
 
+![A robot vacuum per room. In light, the Rooms card with a robot round beside each room's lamp, lit in the Living room, Kitchen and Office where it is cleaning. In dark, the Room card for the Study with its thermostat and its robot among the quick actions, over its Lights and Blinds rows](../images/1.28/rooms-robot.webp)
+
 ### Quick actions with their state
 
 ![Rooms whose rounds say a temperature, a humidity, a light's level and an open door](../images/1.22/room-states.webp)
@@ -67,8 +69,18 @@ rows:
   - all
 ```
 
+![The Room card's rows. In light, the Study in the default order, Lights, Climate, Blinds 1 of 3 open, Media and All devices, and under it the same room with rows of its own, Shutters, Fans, Lights and All devices. In dark, three rooms with their blinds as they stand: 2 of 5 open, Closed and Opening, and a fan's row lit while it turns](../images/1.28/room-rows.webp)
+
 A row opens the room; one with its own `tap_action` does that instead and loses its arrow. The blinds' row is lit
-while one is open, the fans' while one turns.
+while one is open, the fans' while one turns. The lights' row wears its colour only while a lamp is lit, the
+climate's while the thermostat works and the media's while the player is on; one out of reach is a dashed ring.
+
+![The Room card's rows. In dark, a bathroom where nothing is on: in 1.27.2 its Lights and Climate rows still wear their colours, in 1.28.0 they are at rest. In light, a living room whose rows are lit while a lamp is lit, the thermostat heats and the player plays, and a landing out of reach with its thermostat and player in dashed rings](../images/1.28/room-tone.webp)
+
+In a narrow column (half a section, a tablet's column) a row's circle, then its chevron, give way to its line, so it
+reads whole; a count is said in figures ("2/4") only where its words hold nowhere.
+
+![Half a section in a narrow column, 1.27.2 then 1.28.0 in light and in dark: the Outside sensor's hero, where the moon's circle covered the figure's unit, now gives way to the figure and its unit; and two German Room cards whose rows were cut with ellipses now drop their circles and chevrons so every line reads whole, Licht 1 von 2 an, Rollos 1 von 3 offen, Alle Geräte 3 von 9 an](../images/1.28/narrow-columns.webp)
 
 ### Picture and readouts
 
@@ -120,6 +132,8 @@ readouts:       # what they say, in order, under the photo too
 (else its icon), its first readout large, a hairline and its quick actions under it. Every square is as tall, so a
 grid stays level.
 
+![Room cards as squares, two a row on a phone, in light and dark: the picture look, the room's name over its temperature in large type with its picture at the top's end, beside the icon look, the room's icon in its circle beside the temperature and its name under them, the whole square lit while anything in the room is on; under a hairline each square's quick actions, every square as tall as its neighbours](../images/1.28/room-square.webp)
+
 ```yaml
 type: custom:fluvy-room-card
 area: study
@@ -133,6 +147,8 @@ show_divider: false
 grid_options:
   columns: 3 # four a row in a section
 ```
+
+![The same four rooms as squares four a row in a desktop's section, the picture look over the icon look, in light and then in dark: Study, Shower room, Gym and Hallway with their temperatures, their quick actions in the line's columns under the hairline, the rooms where something is on lit in the icon look](../images/1.28/room-square-desktop.webp)
 
 The picture gives way first: it shrinks so the name and the reading keep their room, and leaves where they need it
 all. `show_icon: never` keeps the corner empty.

@@ -16,6 +16,8 @@ entities:
     state_content: last_changed
 ```
 
+![Heading cards drawn as badges, in light over dark: Living room followed by 21.4 °C, 40 %, and its lamp, blind and speaker as icons, the lit ones in their colour; Living room and kitchen with icons only and a chevron; and Living room again at the large size, all on one line each](../images/1.28/heading-badges.webp)
+
 - An icon wears its entity's tone while it is on (a thermostat by what it is doing; `color` gives it another, `none`
   none) and the quiet ink at rest. A tap opens the entity's details, unless the badge says otherwise.
 - The badges never take a second line: where they would not stand beside the title, the last ones' words give way

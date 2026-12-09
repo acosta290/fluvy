@@ -158,6 +158,8 @@ people:
       - value: duration
 ```
 
+![The People card in light and dark with a line of its own under each person's state: Michael, Home · 17:21, For 4 h 29 min; Robin, Away · 19:30, a car's icon and 18 min home](../images/1.28/people-line.webp)
+
 - An entry's `value` is `duration` (how long they have been as they are), an entity whose state it says, a template
   or your own words; `show_when` is read on the person's state unless it names another entity.
 - In the grid every face keeps the line, blank where no entry holds, so the card keeps its height; in rows it takes the

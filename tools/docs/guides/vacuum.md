@@ -146,7 +146,10 @@ quick_actions:
 ![A robot vacuum with its battery and suction, then its drive pad in the card's place](../images/1.20/vacuum.webp)
 
 `show_drive: true` adds a Drive command where the robot can be driven by hand. A tap is a short step; held, the robot
-moves until you let go. Driving ends with Done, or after ten seconds without a press.
+moves until you let go. Driving ends with Done, or after ten seconds without a press. Left and right are turns, arrows
+bending round: a press turns the robot where it stands.
+
+![The Vacuum card's drive pad before and after, then in dark: in 1.27.2 its left and right are chevrons; in 1.28.0 they are arrows bending round, a turn on the spot, around the stop button, with up and down as before](../images/1.28/vacuum-turns.webp)
 
 ```yaml
 type: custom:fluvy-vacuum-card

@@ -218,6 +218,8 @@ rows:
         tap_action: { action: more-info, entity: sensor.bedroom_co2 }
 ```
 
+![Two Entities cards with several values on a row. In light, House overview: each room says its temperature, humidity and absolute humidity under its name and ends in values drawn as icons, a green check or a warning sign and a radiator lit red while it heats, and the Garden ends in a sun and 21 W. In dark, Readings: the bedroom's Temperature 18.2 °C, Humidity 44 % and CO₂ 812 ppm each under its name, the printer's Printing, Left 47 min and Done 62 %](../images/1.28/entities-values.webp)
+
 - A value is an entity (the row's own where it names none), one of its `attribute`s, or a `value`: your own words,
   an entity whose state it says, or a template. `state_display` says it `auto` (the icon its state names in
   `state_icons`, else its words), in words (`text`), as an icon, or `both`.

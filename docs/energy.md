@@ -79,6 +79,17 @@ battery exported, then the rest ran the house — and adds the hours up. The fig
 only by their decimals: a cloudy day's 0.05 kWh of sun reads 0.05 kWh. On the flow, a way under 50 Wh rests, its lane
 and its figure dimmed.
 
+Over a period the flow draws its `consumers` too, each read from its meter (its own `energy`, its sensor where that is
+an energy meter, else the Energy dashboard's device whose power it is), and the rest of the house is what they leave.
+
+![The Energy flow card over a day, before and after, then in dark: in 1.27.2 it draws solar, grid, battery and the house alone; in 1.28.0 it adds its consumers, the wallbox 8.4 kWh, the heat pump 4.1 kWh, the tumble dryer 1.2 kWh and the rest of the house 5.5 kWh, each with its share of the house](images/1.28/energy-flow-period.webp)
+
+Every period card's Day · Week · Month chips stay on one row at every width, scrolling where they do not fit. In half
+a section the balance, the sankey, the score and the usage cards lay their legends and readouts in the rows a full
+column gives them, scrolling sideways where they do not fit, so each is as tall as it declares.
+
+![Four period cards in half a section, before and after, then in dark: in 1.27.2 the Energy balance, score, sankey and usage cards fold their Day, Week and Month chips onto a second row and lay their legends and readouts in one column, each card far taller than it declares; in 1.28.0 the chips stay on one row and scroll, the legends and readouts keep their rows and scroll sideways, and every card is as tall as it declares](images/1.28/period-half.webp)
+
 ## Following Home Assistant's date picker
 
 Home Assistant's Energy dashboard has one date picker for the whole view: its `energy-date-selection` card keeps a
@@ -485,6 +496,8 @@ rows:
   - { entity: sensor.dishwasher_plug_energy, name: Dishwasher }
   - { entity: sensor.freezer_plug_energy, name: Freezer }
 ```
+
+![The automatic dashboard's Energy devices, before and after, then the Energy dashboard's devices in dark: in 1.27.2 the rows say lifetime counters under Today; in 1.28.0 each says its energy today, 15.9 kWh in all, nested as the Energy dashboard nests them with what is not measured; in dark, this month's 361 kWh with the Day, Week and Month chips](images/1.28/energy-devices.webp)
 
 ```yaml
 type: custom:fluvy-production-card

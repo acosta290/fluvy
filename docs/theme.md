@@ -116,6 +116,8 @@ pill-shaped things: chips, tabs, badges, the panel's notice — are chosen apart
 default), the corners of a **soft** (12) or a **crisp** (6) button, or **square** ones (0); a switch stays a capsule
 and a circle a circle.
 
+![An automatic dashboard at a desktop's width with Buttons set to Square, light over dark: the tabs, the chosen one filled, and the energy flow's 54 % solar badge with square corners, the cards and their circles as they were](images/1.28/pills-square.webp)
+
 ## A colour per card, and per item
 
 A card's `color` is the accent inside that card. Lists of things you tell apart by colour also take a `color` on each

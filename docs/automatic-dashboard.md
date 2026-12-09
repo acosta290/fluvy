@@ -411,6 +411,11 @@ first, and kept until you choose another.
   after the tabs and is the one open: add its cards as on any other view (one of this dashboard's, which stays
   automatic, one of Fluvy's, or YAML). It is placed, hidden and named like the others, and *This view* › **Remove**
   at its foot takes it away with its cards, on a second tap. The wall has no tabs, so it offers none.
+
+![Customise on an automatic dashboard. In dark at a desktop's width, the Views list with Sensors renamed Car and Garage added after the tabs, the Car view open with its Name and its icon, mdi:car-electric, beside the preview. In light on a phone, the Add a view sheet with the name Garage and the icon mdi:garage](images/1.28/customise-views.webp)
+
+![An automatic dashboard at a desktop's width, light over dark, its tabs with their icons: Home, Rooms, Lights, Climate, Energy, Security, Media, Agenda, then Car, the Sensors tab under a name and an icon of its own, and Garage, a view of one's own after the tabs, open on its garage door](images/1.28/own-view-tabs.webp)
+
 - **A card**: its switch hides it. Drag it by its handle (the six dots before its circle, with a mouse or a finger)
   to where it should be read, or tap its row for its buttons: to the top, up, down, to the bottom, *Options* and
   reset. *Options* opens the card's own form in a sheet; only what you change there is kept, so the rest of the card
