@@ -5,6 +5,8 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.28.2] — 2026-12-09
+
 ### Visible on upgrade
 
 - A heading badge's `color` shows on a reading (a sensor, a number) whenever it reads, as in Home Assistant's own
