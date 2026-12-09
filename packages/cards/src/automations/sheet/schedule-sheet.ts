@@ -7,6 +7,7 @@ import {
   resolveEntity,
   shownIn,
   strings,
+  walkOf,
   type HomeAssistant,
 } from '@fluvy/core';
 import {
@@ -839,7 +840,14 @@ export class FluvyScheduleSheet extends LitElement {
   private stepTemperature(direction: 1 | -1): void {
     const [min, max, step, start] = this.fahrenheit ? [41, 95, 1, 70] : [5, 35, 0.5, 21];
     const current = this.draft_.temperature;
-    const next = current === undefined ? start : Math.round((current + direction * step) * 10) / 10;
+    // a step of its thermostat's own where the card shows another unit (#316)
+    const walk = walkOf(this.hass, thermostatOf(this.draft_.targets) ?? '');
+    const next =
+      current === undefined
+        ? start
+        : walk
+          ? walk(current, direction)
+          : Math.round((current + direction * step) * 10) / 10;
     this.patch({ temperature: next < min ? undefined : Math.min(max, next) });
   }
 

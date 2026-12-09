@@ -1166,6 +1166,8 @@ export class FluvyAppliancesCard extends Card<AppliancesCardConfig> {
         ? { exact_colors: this.config.exact_colors }
         : {}),
       ...(this.config?.unavailable ? { unavailable: this.config.unavailable } : {}),
+      // the unit of its temperatures (#316), as the list shows them
+      ...(this.config?.temperature_unit ? { temperature_unit: this.config.temperature_unit } : {}),
       ...(this.config?._now ? { _now: this.config._now } : {}),
       ...line.item,
       type: 'custom:fluvy-appliance-card',

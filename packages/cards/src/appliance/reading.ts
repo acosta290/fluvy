@@ -2,6 +2,7 @@ import {
   deviceNameOf,
   registryText,
   resolveEntity,
+  shownIn,
   stateText,
   strings,
   type EntityView,
@@ -871,7 +872,13 @@ function heatOf(
     v?.status === 'ok' && !(resting && v.number !== null && v.number <= 0) ? v.number : null;
   const now = reading(current);
   const goal = reading(target);
-  const unit = current?.unit || target?.unit || hass?.config.unit_system.temperature || '°C';
+  // a figure that says no unit is in the house's own, never converted (#316: never labelled in the unit shown)
+  const unit =
+    current?.unit ||
+    target?.unit ||
+    shownIn(hass)?.house ||
+    hass?.config.unit_system.temperature ||
+    '°C';
   const room = /F$/.test(unit) ? 68 : 20;
   const near = /F$/.test(unit) ? 4 : 2;
   // Home Connect's event present or confirmed, Home Connect Local's flag on while it is

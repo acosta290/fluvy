@@ -25,16 +25,24 @@ export function convertTemperature(value: number, from: string, to: string): num
 export interface Shown {
   /** The unit every temperature is shown in. */
   readonly unit: TemperatureUnit;
+  /** The house's own unit (Home Assistant's): what a figure it does not convert is in. */
+  readonly house: string;
   /** Whether it is another than the house's: a bare degree then says it ("21°F"). */
   readonly other: boolean;
   /**
    * A figure of `entityId`'s written in its own unit (a threshold of a card's config, a target an automation holds),
-   * in the shown unit — on the step it is shown in, for a thing set on one (a thermostat, a number); any other figure
-   * as it is.
+   * in the shown unit — rounded to the decimals it is shown with, for a thing set on a step (a thermostat, a number);
+   * any other figure as it is.
    */
   shown(entityId: string | undefined, value: number): number;
   /** A figure shown of `entityId` back in its own unit, on its own step and in its own range: what is sent to it. */
   own(entityId: string | undefined, value: number): number;
+  /**
+   * How a stepper of `entityId` walks where its setpoints are shown in another unit than its own: from a value shown
+   * to the device's next setpoint on its own grid whose figure shown is another (two shown alike are one step), inside
+   * its range (the value itself past an end); none where they are shown in its own, or it is set on no step.
+   */
+  walk(entityId: string): ((value: number, direction: 1 | -1) => number) | undefined;
   /** A call's data with the temperatures it sets (a target, a number's value) in the unit of the entity it sets. */
   call(
     domain: string,
@@ -57,11 +65,20 @@ export const shownViews = new WeakMap<HomeAssistant, Shown>();
 export const shownIn = (hass: HomeAssistant | undefined): Shown | undefined =>
   hass && shownViews.get(hass);
 
-/** The degree a figure is written with: bare in the house's unit, its unit where the view shows another ("21°F"). */
-export const degree = (hass: HomeAssistant | undefined): string => {
+/**
+ * The degree a figure is written with: bare in the house's unit, its unit where the view shows another ("21°F") and
+ * the figure is a temperature's (`unit`, where it may be another's: a bearing's degree, a rate's °C/h, stays bare).
+ */
+export const degree = (hass: HomeAssistant | undefined, unit = '°C'): string => {
   const shown = shownIn(hass);
-  return shown?.other ? shown.unit : '°';
+  return shown?.other && /^°[CF]$/.test(unit) ? shown.unit : '°';
 };
+
+/** How a stepper of `entityId` walks where `hass` shows its setpoints in another unit (`Shown.walk`); none else. */
+export const walkOf = (
+  hass: HomeAssistant | undefined,
+  entityId: string,
+): ((value: number, direction: 1 | -1) => number) | undefined => shownIn(hass)?.walk(entityId);
 
 /** What a reading kept for every card is kept by besides: the unit `hass` shows, none in the house's own. */
 export const unitKey = (hass: HomeAssistant | undefined): string => shownIn(hass)?.unit ?? '';

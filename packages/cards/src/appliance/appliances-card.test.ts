@@ -426,6 +426,16 @@ describe('the house’s appliances', () => {
       card_blur: false,
       exact_colors: true,
     });
+    // the unit of its temperatures (#316) too, where it has one of its own
+    expect(wholes()[0]!.config).not.toHaveProperty('temperature_unit');
+    const fahrenheit = await mount({
+      variant: 'cards',
+      temperature_unit: 'f',
+      appliances: ['hc-oven'],
+    });
+    expect(root(fahrenheit).querySelector<Whole>('.al-cards > *')?.config).toMatchObject({
+      temperature_unit: 'f',
+    });
     // a whole card holds in 300 at least (four across a desktop's band), rows alone in 240
     const grid = root(card).querySelector<HTMLElement>('.al-cards');
     expect(grid?.style.getPropertyValue('--al-least')).toBe('300px');

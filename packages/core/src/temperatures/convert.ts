@@ -27,18 +27,28 @@ export const decimals = (step: number): number => (String(step).split('.')[1] ??
 export const onStep = (value: number, step: number, base = 0): number =>
   Number((base + Math.round((value - base) / step) * step).toFixed(decimals(step)));
 
-/** The steps a thermostat is shown in. */
-const LADDER = [0.1, 0.2, 0.5, 1, 2, 5, 10];
+/**
+ * The decimals a device's setpoint is shown with in another unit: as fine as its step there asks and no finer (0.5 °C
+ * and 1 °C are shown in whole °F, 0.1 °C in tenths of °F, 1 °F in whole °C); in its own unit, its step's. A setpoint is
+ * shown rounded to them, never put on a grid of the unit shown: 25 °C is 77 °F, 26 °C 79 °F (`Shown.next` steps).
+ */
+export function placesIn(step: number, from: Unit, to: Unit): number {
+  if (from === to) return decimals(step);
+  const converted = span(step, from, to);
+  return converted >= 0.5 - 1e-9 ? 0 : converted >= 0.05 - 1e-9 ? 1 : 2;
+}
 
 /**
- * The step a device's own is shown as in another unit: the finest of the ladder no finer than it, so the device's step
- * nearest any shown step is shown as that step, and one step shown is never none of the device's nor two (0.5 °C is
- * shown as 1 °F, 1 °F as 1 °C, 0.1 °C as 0.2 °F).
+ * `value` to `places` decimals: rounded, or up (`Math.ceil`: a range's low end, never below the device's) or down
+ * (`Math.floor`: its high end); what binary fractions add never moves a figure up or down.
  */
-export function stepIn(step: number, from: Unit, to: Unit): number {
-  if (from === to) return step;
-  const converted = span(step, from, to);
-  return LADDER.find((shown) => shown >= converted - 1e-9) ?? Math.ceil(converted);
+export function toPlaces(
+  value: number,
+  places: number,
+  round: (n: number) => number = Math.round,
+): number {
+  const scale = 10 ** places;
+  return Number((round(Number((value * scale).toFixed(6))) / scale).toFixed(places));
 }
 
 /** A reading in another unit, with the decimals it was read with, one at least (21 °C is 69.8 °F). */

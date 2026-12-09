@@ -29,6 +29,8 @@ export interface Unit {
   readonly unit: '°C' | '°F';
   readonly range: boolean;
   readonly modes: readonly string[];
+  /** Where the card shows another unit than the thermostat's (#316: `walkOf`): a target's next of its own setpoints. */
+  readonly walk?: (value: number, direction: 1 | -1) => number;
 }
 
 /** A preset as the sheet edits it: its target stays while the thermostat's own preset is used, for a way back. */
@@ -181,21 +183,20 @@ export const copyTo = (draft: Draft): Draft => ({
   copyTo: [],
 });
 
-/** A preset's target moved by a step, within the thermostat's bounds. */
+/**
+ * A preset's target moved by a step, within the thermostat's bounds: the thermostat's own next setpoint where the card
+ * shows another unit (`walk`).
+ */
 export function stepPreset(draft: Draft, key: string, direction: 1 | -1, unit: Unit): Draft {
+  const inside = (value: number): number => Math.min(unit.max, Math.max(unit.min, value));
+  const moved = (from: number): number =>
+    unit.walk
+      ? inside(unit.walk(from, direction))
+      : Math.round(inside(from + direction * unit.step) * 10) / 10;
   return {
     ...draft,
     presets: draft.presets.map((preset) =>
-      preset.key === key
-        ? {
-            ...preset,
-            temperature:
-              Math.round(
-                Math.min(unit.max, Math.max(unit.min, preset.temperature + direction * unit.step)) *
-                  10,
-              ) / 10,
-          }
-        : preset,
+      preset.key === key ? { ...preset, temperature: moved(preset.temperature) } : preset,
     ),
   };
 }

@@ -92,26 +92,37 @@ export function send(host: ControlHost, view: EntityView, value: number): void {
 
 /**
  * The value one step from the one on screen, on the number's own grid and inside its range; null at the end of the
- * range, where there is no step to take.
+ * range, where there is no step to take. Where the card shows another unit than the number's (#316, `walk`: `walkOf`),
+ * the number's own next value shown as another figure.
  */
-export function stepFrom(m: NumberModel, direction: 1 | -1): number | null {
+export function stepFrom(
+  m: NumberModel,
+  direction: 1 | -1,
+  walk?: (value: number, direction: 1 | -1) => number,
+): number | null {
   const from = m.value ?? m.min ?? 0;
   const origin = m.min ?? 0;
-  const stepped = Math.round((from + direction * m.step - origin) / m.step) * m.step + origin;
-  const next = Number(
-    Math.min(m.max ?? Infinity, Math.max(m.min ?? -Infinity, stepped)).toFixed(m.digits),
-  );
+  const inside = (value: number): number =>
+    Math.min(m.max ?? Infinity, Math.max(m.min ?? -Infinity, value));
+  const next = walk
+    ? inside(walk(from, direction))
+    : Number(
+        inside(Math.round((from + direction * m.step - origin) / m.step) * m.step + origin).toFixed(
+          m.digits,
+        ),
+      );
   return next === m.value ? null : next;
 }
 
-/** One step from the value on screen (`stepFrom`), sent at once. */
+/** One step from the value on screen (`stepFrom`, walked as `walk` says), sent at once. */
 export function nudge(
   host: ControlHost,
   view: EntityView,
   m: NumberModel,
   direction: 1 | -1,
+  walk?: (value: number, direction: 1 | -1) => number,
 ): void {
-  const next = stepFrom(m, direction);
+  const next = stepFrom(m, direction, walk);
   if (next === null) return;
   if (!m.counter) send(host, view, next);
   else {

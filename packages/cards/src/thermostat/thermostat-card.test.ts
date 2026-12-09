@@ -326,6 +326,44 @@ describe('a thermostat in another unit than the house’s (#316)', () => {
     vi.useRealTimers();
   });
 
+  it('shows a whole-degree device as each degree is, and steps it one of its degrees a press', async () => {
+    vi.useFakeTimers();
+    const ac = (temperature: number): HassEntity =>
+      entity('climate.ac', 'cool', {
+        hvac_modes: ['off', 'cool'],
+        min_temp: 16,
+        max_temp: 30,
+        target_temp_step: 1,
+        temperature,
+      });
+    let hass = house(ac(21));
+    const card = await mounted(hass, { entity: 'climate.ac', show_stepper: true });
+    const value = (): string =>
+      card.renderRoot
+        .querySelector('.cl-value .fv-readout__value')
+        ?.textContent?.replace(/\s+/g, '') ?? '';
+    const shown = [value()];
+    const sent: number[] = [];
+    for (let tap = 0; tap < 5; tap++) {
+      const plus = card.renderRoot.querySelectorAll<HTMLButtonElement>('.fv-stepper__half')[1]!;
+      plus.dispatchEvent(new MouseEvent('click', { detail: 0, bubbles: true }));
+      vi.advanceTimersByTime(5100);
+      const data = (hass.callService as ReturnType<typeof vi.fn>).mock.lastCall![2] as {
+        temperature: number;
+      };
+      sent.push(data.temperature);
+      hass = house(ac(data.temperature));
+      card.hass = hass;
+      await card.updateComplete;
+      shown.push(value());
+    }
+    // 21 to 26 °C, each as it is in °F: never on a grid of 2 °F, never two degrees a press
+    expect(shown).toEqual(['70°F', '72°F', '73°F', '75°F', '77°F', '79°F']);
+    expect(sent).toEqual([22, 23, 24, 25, 26]);
+    card.remove();
+    vi.useRealTimers();
+  });
+
   it('says its unit to a reader as it shows it, and draws as it always did where nobody chose one', async () => {
     let card = await mounted(house(homematic), { show_stepper: false });
     expect(said(card)).toBe('Garderobe · Target · Now 69.1°F 67 °F');

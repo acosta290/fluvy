@@ -290,7 +290,7 @@ function saidOf(
     return [words, ...shorterForms(hass, view, words)];
   }
   const { value, unit } = valueParts(hass, view);
-  const forms = figureForms(value, unit, degree(hass));
+  const forms = figureForms(value, unit, hass);
   // a figure keeps its unit in every form: the degree alone, a count's short words with the unit it was written in
   return forms.length > 1
     ? forms
@@ -304,14 +304,18 @@ function saidOf(
 
 /**
  * A figure and its unit in the forms a round says them in, longest first: whole, then a temperature's or an angle's
- * with its degree alone (`mark`: "21.5°", its unit where it is another than the house's, "70.7°F") — never a rate's,
- * whose unit says more ("0.4 °C/h").
+ * with its degree alone ("21.5°"; a temperature's its unit where `hass` shows another than the house's, "70.7°F",
+ * `degree`) — never a rate's, whose unit says more ("0.4 °C/h").
  */
-export const figureForms = (figure: string, unit: string, mark: string): string[] =>
+export const figureForms = (
+  figure: string,
+  unit: string,
+  hass: HomeAssistant | undefined,
+): string[] =>
   !unit
     ? [figure]
     : /^°[CF]?$/.test(unit)
-      ? [`${figure} ${unit}`, `${figure}${mark}`]
+      ? [`${figure} ${unit}`, `${figure}${degree(hass, unit)}`]
       : [`${figure} ${unit}`];
 
 /** States a blind moves in: a tap then stops it. */

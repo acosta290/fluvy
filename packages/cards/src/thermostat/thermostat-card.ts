@@ -8,6 +8,7 @@ import {
   localize,
   readText,
   unitKey,
+  walkOf,
   writeText,
   type ActionConfig,
   type EntityView,
@@ -324,23 +325,33 @@ export function modeLabel(hass: HomeAssistant | undefined, view: EntityView, mod
 
 /**
  * One step of a target from its stepper, on the step's grid and inside the entity's range; of a range, the end chosen
- * (`end`: 0 the low one, 1 the high one), kept a step clear of the other end, which stays where it is.
+ * (`end`: 0 the low one, 1 the high one), kept a step clear of the other end, which stays where it is. Where the card
+ * shows another unit than the device's (#316, `walk`: `walkOf`), a step is the device's own next setpoint shown as
+ * another figure, never one of the unit shown.
  */
 export function stepTarget(
   target: DialChangeDetail,
   direction: 1 | -1,
   { min, max, step }: { readonly min: number; readonly max: number; readonly step: number },
   end: 0 | 1 = 0,
+  walk?: (value: number, direction: 1 | -1) => number,
 ): DialChangeDetail {
   const digits = decimalsOf(step);
   const grid = (value: number): number => Number(value.toFixed(digits));
+  // a step clear of `value`, towards the other end of a range
+  const clear = (value: number, towards: 1 | -1): number =>
+    walk ? walk(value, towards) : grid(value + towards * step);
   const next = (value: number, from: number, to: number): number =>
-    clamp(grid(Math.round((value + direction * step) / step) * step), from, to);
+    clamp(
+      walk ? walk(value, direction) : grid(Math.round((value + direction * step) / step) * step),
+      from,
+      to,
+    );
   const { value, low, high } = target;
   if (low !== undefined && high !== undefined)
     return end === 0
-      ? { low: next(low, min, grid(high - step)), high }
-      : { low, high: next(high, grid(low + step), max) };
+      ? { low: next(low, min, clear(high, -1)), high }
+      : { low, high: next(high, clear(low, 1), max) };
   return value === undefined ? target : { value: next(value, min, max) };
 }
 
@@ -873,7 +884,7 @@ export class FluvyThermostatCard extends Card<ThermostatCardConfig> {
           ? { value: m.target }
           : {});
     if (shown.value === undefined && shown.low === undefined) return;
-    const next = stepTarget(shown, direction, m, this.end(m));
+    const next = stepTarget(shown, direction, m, this.end(m), walkOf(this.hass, view.id));
     this.held = next;
     clearTimeout(this.heldTimer);
     this.heldTimer = window.setTimeout(() => {

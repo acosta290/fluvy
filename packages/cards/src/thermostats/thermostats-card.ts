@@ -10,6 +10,7 @@ import {
   localize,
   offCall,
   plural,
+  walkOf,
   type ActionConfig,
   type EntityName,
   type EntityView,
@@ -293,7 +294,13 @@ export class FluvyThermostatsCard extends Card<ThermostatsCardConfig> {
           ? { value: m.target }
           : {});
     if (shown.value === undefined && shown.low === undefined) return;
-    const target = stepTarget(shown, direction, m, m.action === 'cooling' ? 1 : 0);
+    const target = stepTarget(
+      shown,
+      direction,
+      m,
+      m.action === 'cooling' ? 1 : 0,
+      walkOf(this.hass, view.id),
+    );
     clearTimeout(kept?.release);
     clearTimeout(kept?.send);
     this.held.set(view.id, {

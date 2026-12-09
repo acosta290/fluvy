@@ -182,9 +182,16 @@ export function setTemperatureDefault(choice: TemperatureChoice): void {
   refreshCards();
 }
 
-/** The unit a card shows temperatures in: its own `temperature_unit`, else its person's; none, the house's. */
-const unitOf = (config: FluvyCardConfig | undefined): TemperatureUnit | undefined =>
-  config?.temperature_unit === 'f' ? '°F' : config?.temperature_unit === 'c' ? '°C' : personUnit;
+/**
+ * The unit a card shows temperatures in: its own `temperature_unit` (`f`, `F`, `°F` alike), else its person's; none,
+ * the house's.
+ */
+const unitOf = (config: FluvyCardConfig | undefined): TemperatureUnit | undefined => {
+  const own = String(config?.temperature_unit ?? '')
+    .replace('°', '')
+    .toUpperCase();
+  return own === 'F' ? '°F' : own === 'C' ? '°C' : personUnit;
+};
 
 /**
  * `hass` with every temperature in `unit` (a card's, else the person's: what a page of ours shows), as it is where there

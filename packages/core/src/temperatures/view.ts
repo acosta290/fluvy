@@ -6,7 +6,7 @@ import {
   type Shown,
   type TemperatureUnit,
 } from '../temperature.js';
-import { isTemperatureUnit, onStep, reading, stepIn, type Unit } from './convert.js';
+import { isTemperatureUnit, onStep, placesIn, reading, toPlaces, type Unit } from './convert.js';
 
 /*
  * Home Assistant's `hass` with every temperature in one unit (1.28, #316: a person's, or a card's own): its states, the
@@ -65,16 +65,13 @@ const rangeOf = (state: HassEntity): [unknown, unknown] =>
     ? [state.attributes['min'], state.attributes['max']]
     : [state.attributes['min_temp'], state.attributes['max_temp']];
 
-/** A range's low end on the shown step, up to it: never below the device's own. */
-const lowIn = (value: number, step: number): number =>
-  onStep(Math.ceil(value / step - 1e-9) * step, step);
-/** A range's high end on the shown step, down to it: never above the device's own. */
-const highIn = (value: number, step: number): number =>
-  onStep(Math.floor(value / step + 1e-9) * step, step);
+/** The decimals a setpoint of an entity set on a step is shown with in `to` (`placesIn`). */
+const placesOf = (state: HassEntity, from: Unit, to: Unit): number =>
+  placesIn(stepOf(state, from), from, to);
 
-/** A target of an entity set on a step, in `to`: on the step it is shown in (`stepIn`), as a person steps it. */
+/** A setpoint of an entity set on a step, in `to`: rounded to the decimals it is shown with, never put on a grid. */
 const targetIn = (state: HassEntity, from: Unit, to: Unit, value: number): number =>
-  onStep(convertTemperature(value, from, to), stepIn(stepOf(state, from), from, to));
+  toPlaces(convertTemperature(value, from, to), placesOf(state, from, to));
 
 /** An entity's state with its temperatures in `to`, from `from` (`unitOf`): the same object where none is. */
 function stateIn(state: HassEntity, from: Unit, to: Unit): HassEntity {
@@ -90,11 +87,13 @@ function stateIn(state: HassEntity, from: Unit, to: Unit): HassEntity {
     attributes['temperature_unit'] = to;
     return { ...state, attributes };
   }
-  const step = stepIn(stepOf(state, from), from, to);
+  // a dial moves by the figure shown (a whole °F, a tenth); a stepper walks the device's own setpoints (`Shown.next`)
+  const places = placesOf(state, from, to);
+  const step = toPlaces(10 ** -places, places);
   const target = (value: number): number => targetIn(state, from, to, value);
   const [low, high] = setsValue(state) ? ['min', 'max'] : ['min_temp', 'max_temp'];
-  shown(low!, (value) => lowIn(convertTemperature(value, from, to), step));
-  shown(high!, (value) => highIn(convertTemperature(value, from, to), step));
+  shown(low!, (value) => toPlaces(convertTemperature(value, from, to), places, Math.ceil));
+  shown(high!, (value) => toPlaces(convertTemperature(value, from, to), places, Math.floor));
   if (domain === 'climate' || domain === 'water_heater') {
     for (const key of TARGETS) shown(key, target);
     shown('current_temperature', read);
@@ -145,6 +144,7 @@ function viewOf(hass: HomeAssistant, unit: TemperatureUnit): HomeAssistant {
     id === undefined ? undefined : hass.states[id];
   const shown: Shown = {
     unit,
+    house,
     other: unit !== house,
     shown: (id, value) => {
       const state = stateOf(id);
@@ -168,6 +168,38 @@ function viewOf(hass: HomeAssistant, unit: TemperatureUnit): HomeAssistant {
         isNumber(high) ? high : Infinity,
         Math.max(isNumber(low) ? low : -Infinity, on),
       );
+    },
+    walk: (id) => {
+      const state = stateOf(id);
+      const from = unitOf(state, house);
+      if (!state || !from || from === unit || !stepped(state)) return undefined;
+      const step = stepOf(state, from);
+      const places = placesIn(step, from, unit);
+      const figure = (setpoint: number): number =>
+        toPlaces(convertTemperature(setpoint, from, unit), places);
+      const [low, high] = rangeOf(state);
+      const base = setsValue(state) && isNumber(low) ? low : 0;
+      const held = setsValue(state)
+        ? [Number(state.state)]
+        : TARGETS.map((key) => state.attributes[key]);
+      return (value, direction) => {
+        // where it stands: the setpoint `value` is exactly, else the one it holds that is shown so (of two shown alike,
+        // its own), else the nearest
+        const nearest = shown.own(id, value);
+        const holds = held.find(
+          (setpoint) => isNumber(setpoint) && figure(setpoint) === toPlaces(value, places),
+        );
+        let setpoint =
+          convertTemperature(nearest, from, unit) === value || !isNumber(holds) ? nearest : holds;
+        const at = figure(setpoint);
+        // its next setpoint shown as another figure, inside its range: none past an end
+        for (let walked = 0; walked < 100; walked += 1) {
+          setpoint = onStep(setpoint + direction * step, step, base);
+          if ((isNumber(high) && setpoint > high) || (isNumber(low) && setpoint < low)) break;
+          if (figure(setpoint) !== at) return convertTemperature(setpoint, from, unit);
+        }
+        return value;
+      };
     },
     call: (domain, service, data, entityId) => {
       const keys =

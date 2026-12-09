@@ -1,4 +1,4 @@
-import { degree, strings } from '@fluvy/core';
+import { strings } from '@fluvy/core';
 import { addGlyphs, icon, unitSpan } from '@fluvy/ui';
 import { ROOM_GLYPHS, ROOM_ICONS } from '@fluvy/ui/glyph-sets/rooms';
 import { css, html, nothing, type TemplateResult } from 'lit';
@@ -252,9 +252,7 @@ export function drawn(host: SquareHost): TemplateResult {
   const [first, second] = (listedReadouts(config) ?? roomReadings(config))
     .flatMap((entry) => readoutOf(host, entry) ?? [])
     .slice(0, 2);
-  const kind = first
-    ? first.usual
-    : giving(writtenReading(hass, 'temperature', USUAL), degree(hass));
+  const kind = first ? first.usual : giving(writtenReading(hass, 'temperature', USUAL), hass);
   const now = ({ size, short }: Figure): number =>
     first ? figureWidth(ruler, first, size, short) : 0;
   const usual = (form: Figure): number =>

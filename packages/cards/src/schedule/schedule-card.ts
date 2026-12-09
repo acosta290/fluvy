@@ -5,6 +5,7 @@ import {
   numberAttr,
   shownIn,
   strings,
+  walkOf,
   wallClock,
   type EntityView,
   type FluvyCardConfig,
@@ -705,6 +706,7 @@ export class FluvyScheduleCard extends Card<ScheduleCardConfig> {
     const fahrenheit = this.hass?.config?.unit_system?.temperature === '°F';
     const features = Number(view.attr<unknown>('supported_features') ?? 0);
     const modes = view.attr<unknown>('preset_modes');
+    const walk = walkOf(this.hass, view.id);
     return {
       min: numberAttr(view, 'min_temp') ?? (fahrenheit ? 45 : 7),
       max: numberAttr(view, 'max_temp') ?? (fahrenheit ? 95 : 35),
@@ -712,6 +714,7 @@ export class FluvyScheduleCard extends Card<ScheduleCardConfig> {
       unit: fahrenheit ? '°F' : '°C',
       range: (features & 1) === 0 && (features & 2) !== 0,
       modes: Array.isArray(modes) ? modes.filter((m): m is string => typeof m === 'string') : [],
+      ...(walk ? { walk } : {}),
     };
   }
 

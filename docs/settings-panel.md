@@ -179,8 +179,9 @@ solid or dashed a moment before.
 **Temperatures in** (*Preferences › Just for you*, 1.28, #316) is each person's: *House* (Home Assistant's own unit,
 named beside it, the factory's: nothing changes), *°C* or *°F*. Every temperature Fluvy draws for that person is then
 in the unit chosen: a sensor's reading, a thermostat's, a water heater's and a weather's figures and forecast, a
-chart's history and statistics, the History page; a thermostat steps a degree of that unit and sends Home Assistant its
-own, on the device's step; a bare degree says the unit where it is not the house's ("71°F"). A card may keep a unit of
+chart's history and statistics, the History page; a setpoint is shown as it is, rounded (25 °C is 77 °F), and a
+stepper goes to the device's own next setpoint, sent to Home Assistant in its own unit; a temperature's bare degree
+says the unit where it is not the house's ("71°F"). A card may keep a unit of
 its own ([customising](customising.md#temperatures-in-your-own-unit)). Home Assistant's own dialogs, a template's
 words and the history in its details dialog stay in the house's unit.
 

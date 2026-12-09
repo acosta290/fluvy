@@ -1,4 +1,4 @@
-import { degree, formatNumber, type EntityView, type MessageKey } from '@fluvy/core';
+import { degree, formatNumber, walkOf, type EntityView, type MessageKey } from '@fluvy/core';
 import {
   clamp,
   label,
@@ -293,7 +293,7 @@ export class FluvyDetailsClimate extends DetailsSheet {
     const m = this.model(view);
     const shown = this.target(m);
     if (!shown || m.off) return;
-    const next = stepTarget(shown, direction, m, this.end(m));
+    const next = stepTarget(shown, direction, m, this.end(m), walkOf(this.hass, view.id));
     this.stepped.set(next);
     this.burst.push(() => this.setTarget(view, m, next));
   }

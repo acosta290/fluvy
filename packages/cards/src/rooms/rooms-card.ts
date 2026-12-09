@@ -132,11 +132,13 @@ const glyphOf = (own: RoomEntry, area: AreaRegistryEntry | undefined): string =>
   own.icon ?? (area?.icon ? (ROOM_ICONS[area.icon] ?? area.icon) : 'home');
 
 /**
- * A reading as a compact surface writes it: degrees with their sign (`mark`: "21.4°", "70.5°F" in another unit than the
- * house's), a percent with its space.
+ * A reading as a compact surface writes it: degrees with their sign ("21.4°"; a temperature's its unit where `hass`
+ * shows another than the house's, "70.5°F", `degree`), a percent with its space.
  */
-const short = ({ value, unit }: { value: string; unit: string }, mark: string): string =>
-  unit.startsWith('°') ? `${value}${mark}` : `${value} ${unit}`.trim();
+const short = (
+  { value, unit }: { value: string; unit: string },
+  hass: HomeAssistant | undefined,
+): string => (unit.startsWith('°') ? `${value}${degree(hass, unit)}` : `${value} ${unit}`.trim());
 
 /**
  * Every room in one card (#225, requested by @xoatrash): a row each — the room's glyph, its name, its temperature and
@@ -403,7 +405,7 @@ export class FluvyRoomsCard extends Card<RoomsCardConfig> {
   /** A reading as a compact surface writes it ("21.4°", "48 %"), "—" where it cannot be read. */
   private said(id: string, kind: 'temperature' | 'humidity'): string {
     const reading = roomReading(this.hass, this.entity(id), kind);
-    return reading ? short(reading, degree(this.hass)) : '—';
+    return reading ? short(reading, this.hass) : '—';
   }
 
   /** A room's temperature and humidity where it has them and the card shows them (`show_climate`), "—" out of reach. */

@@ -11,6 +11,7 @@ import {
   stateSaid,
   stateText,
   strings,
+  walkOf,
   type ActionConfig,
   type EntityName,
   type EntityView,
@@ -4455,7 +4456,7 @@ export class FluvyApplianceCard extends Card<ApplianceCardConfig> {
     name: string,
   ): TemplateResult {
     const step = (direction: 1 | -1): void => {
-      const next = stepped(setter, value, direction);
+      const next = stepped(setter, value, direction, walkOf(this.hass, entity));
       if (next === null || next === value) return;
       this.nudges.step(entity, next, (settled) => this.run(callOf(setter, entity, settled)));
     };
@@ -5866,11 +5867,16 @@ function optionWord(
   );
 }
 
-/** The setpoint a step goes to: a temperature by its step within its range, a level to the next of its levels. */
+/**
+ * The setpoint a step goes to: a temperature by its step within its range — where the card shows another unit than the
+ * appliance's (#316, `walk`: `walkOf`), its own next setpoint shown as another figure — a level to the next of its
+ * levels.
+ */
 function stepped(
   setter: Setter,
   value: number | string | null,
   direction: 1 | -1,
+  walk?: (value: number, direction: 1 | -1) => number,
 ): number | string | null {
   if (value === null) return null;
   if (setter.options) {
@@ -5882,7 +5888,9 @@ function stepped(
   if (typeof value !== 'number') return null;
   const step = setter.step && setter.step > 0 ? setter.step : 1;
   const digits = (String(step).split('.')[1] ?? '').length;
-  const next = Number((Math.round((value + direction * step) / step) * step).toFixed(digits));
+  const next = walk
+    ? walk(value, direction)
+    : Number((Math.round((value + direction * step) / step) * step).toFixed(digits));
   return Math.min(setter.max ?? Infinity, Math.max(setter.min ?? -Infinity, next));
 }
 

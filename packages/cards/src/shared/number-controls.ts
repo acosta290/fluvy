@@ -4,6 +4,7 @@ import {
   itemsOf,
   localize,
   resolveEntity,
+  walkOf,
   type EntityView,
   type HomeAssistant,
 } from '@fluvy/core';
@@ -276,7 +277,7 @@ export function rowEnd(o: RowEnd): TemplateResult {
   const { m, room } = o.end;
   if (o.end.control === 'entry') return figure({ ...o, m, width: room, cls: '' });
   const label = said({ ...o, m });
-  return stepper((direction) => nudge(o.host, o.view, m, direction), {
+  return stepper((direction) => nudge(o.host, o.view, m, direction, walkOf(o.hass, o.view.id)), {
     disabled: m.unusable,
     value: words(o.hass, o.view, m),
     width: room,
@@ -482,7 +483,7 @@ export function tileStepper(
   const label = said({ hass, view, m, name });
   const pill = stepper(
     (direction) => {
-      const next = stepFrom(m, direction);
+      const next = stepFrom(m, direction, walkOf(hass, view.id));
       if (next !== null) setting.level.step(next);
     },
     {

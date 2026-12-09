@@ -126,4 +126,27 @@ describe('the Helpers card’s figures typed (#218)', () => {
     expect(field.when?.({ rows: ['counter.pods'] })).toBe(false);
     expect(field.when?.({ entities: ['number.power', 'counter.pods'] })).toBe(true);
   });
+
+  it('steps a number of half degrees Celsius shown in Fahrenheit by its own setpoints (#316)', async () => {
+    const callService = vi.fn(() => Promise.resolve());
+    const hass = {
+      ...house(callService),
+      config: { unit_system: { temperature: '°C' } },
+    } as unknown as HomeAssistant;
+    const card = await draw(
+      { rows: ['input_number.comfort'], temperature_unit: 'f', number_entry: false },
+      hass,
+    );
+    // 21.5 °C is 70.7 °F, shown 71; a press is its next half degree shown as another figure: 22 °C, 71.6 °F
+    expect(card.shadowRoot!.querySelector('.in-field__value')?.textContent?.trim()).toBe('71°F');
+    const halves = card.shadowRoot!.querySelectorAll<HTMLButtonElement>('.fv-stepper__half');
+    halves[1]!.dispatchEvent(new MouseEvent('click', { detail: 0, bubbles: true }));
+    await card.updateComplete;
+    expect(callService).toHaveBeenLastCalledWith(
+      'input_number',
+      'set_value',
+      { value: 22 },
+      { entity_id: 'input_number.comfort' },
+    );
+  });
 });

@@ -21,6 +21,7 @@ export {
   degree,
   shownIn,
   unitKey,
+  walkOf,
   type Shown,
   type TemperatureUnit,
 } from './temperature.js';

@@ -1,4 +1,4 @@
-import { localize, sliderStill, strings, type EntityView } from '@fluvy/core';
+import { localize, sliderStill, strings, walkOf, type EntityView } from '@fluvy/core';
 import { ico, stepper, type RulerChangeDetail } from '@fluvy/ui';
 import { html, nothing, type TemplateResult } from 'lit';
 import { iconOf } from '../shared/domain.js';
@@ -83,7 +83,7 @@ function valueAndStepper(
 ): TemplateResult {
   return html`<div class="in-field__control">
     ${figure(host, view, m, name, valueClass)}
-    ${stepper((direction) => nudge(host, view, m, direction), {
+    ${stepper((direction) => nudge(host, view, m, direction, walkOf(host.hass, view.id)), {
       disabled: m.unusable,
       decrease: `${name} · ${localize(host.hass, 'common.decrease')}`,
       increase: `${name} · ${localize(host.hass, 'common.increase')}`,

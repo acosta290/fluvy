@@ -1,4 +1,10 @@
-import { localize, type EntityView, type HomeAssistant, type ValueParts } from '@fluvy/core';
+import {
+  degree,
+  localize,
+  type EntityView,
+  type HomeAssistant,
+  type ValueParts,
+} from '@fluvy/core';
 import type { TextRuler } from './fit.js';
 
 /** A sensor's readout as a card names it: its words, and whether they are a name (which may end in an ellipsis). */
@@ -133,12 +139,14 @@ export interface GivingFigure extends StatFigure {
 }
 
 /**
- * A reading as it can give way: degrees without their scale ("21.4°"), the degree (`mark`: its unit where it is another
- * than the house's, "70.5°F") attached.
+ * A reading as it can give way: degrees without their scale ("21.4°"), the degree attached — a temperature's its unit
+ * where `hass` shows another than the house's ("70.5°F", `degree`).
  */
-export const giving = (parts: ValueParts, mark: string): GivingFigure => ({
+export const giving = (parts: ValueParts, hass: HomeAssistant | undefined): GivingFigure => ({
   ...parts,
-  ...(parts.unit.startsWith('°') ? { short: { value: parts.value, unit: mark, tight: true } } : {}),
+  ...(parts.unit.startsWith('°')
+    ? { short: { value: parts.value, unit: degree(hass, parts.unit), tight: true } }
+    : {}),
 });
 
 /**

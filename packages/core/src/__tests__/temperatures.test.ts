@@ -6,7 +6,7 @@ import { FluvyCard, inUnit, setTemperatureDefault } from '../card.js';
 import type { HassEntity, HomeAssistant } from '../ha/types.js';
 import { fetchHistory } from '../history/series.js';
 import { convertTemperature as convert, degree, shownIn } from '../temperature.js';
-import { onStep, reading, stepIn } from '../temperatures/convert.js';
+import { onStep, placesIn, reading, toPlaces } from '../temperatures/convert.js';
 import { inUnit as viewIn } from '../temperatures/view.js';
 
 /*
@@ -94,78 +94,191 @@ describe('a temperature in another unit', () => {
     expect(reading(70, '°F', '°C')).toBe(21.1);
   });
 
-  it('is stepped on a step no finer than the device’s own', () => {
-    expect(stepIn(0.5, '°C', '°F')).toBe(1);
-    expect(stepIn(1, '°F', '°C')).toBe(1);
-    expect(stepIn(0.1, '°C', '°F')).toBe(0.2);
-    expect(stepIn(0.1, '°F', '°C')).toBe(0.1);
-    expect(stepIn(1, '°C', '°F')).toBe(2);
-    expect(stepIn(0.5, '°C', '°C')).toBe(0.5);
+  it('shows a setpoint as fine as the device’s step asks, rounded, never on a grid of the unit shown', () => {
+    expect(placesIn(0.5, '°C', '°F')).toBe(0);
+    expect(placesIn(1, '°C', '°F')).toBe(0);
+    expect(placesIn(1, '°F', '°C')).toBe(0);
+    expect(placesIn(0.1, '°C', '°F')).toBe(1);
+    expect(placesIn(0.1, '°F', '°C')).toBe(1);
+    expect(placesIn(0.5, '°C', '°C')).toBe(1);
+    expect(toPlaces(77, 0)).toBe(77);
+    expect(toPlaces(78.8, 0)).toBe(79);
+    // a range's ends inside the device's: 7 °C is 44.6 °F, up to 45; 35 °C is 95 °F, not up to 96
+    expect(toPlaces(44.6, 0, Math.ceil)).toBe(45);
+    expect(toPlaces(95.00000000001, 0, Math.ceil)).toBe(95);
+    expect(toPlaces(482, 0, Math.floor)).toBe(482);
     expect(onStep(20.56, 0.5)).toBe(20.5);
     expect(onStep(183, 5, 30)).toBe(185);
   });
 });
 
-/** Every target a thermostat can be set to, stepped up one shown step at a time, sent back and read again. */
-function roundTrip(device: string, step: number, shownUnit: '°C' | '°F'): number[] {
-  const houseUnit = device;
-  let raw = 20;
-  if (houseUnit === '°F') raw = 68;
+/**
+ * A device set in `device` units, by `step`, shown in `shown`: its target as shown at each of `count` presses of +
+ * from `start`, each press walked by `Shown.next`, sent through `Shown.call` and read back as Home Assistant answers;
+ * and what each press sent.
+ */
+function presses(
+  entity: string,
+  device: '°C' | '°F',
+  attributes: Record<string, unknown>,
+  shownUnit: '°C' | '°F',
+  count: number,
+): { shown: number[]; sent: number[] } {
+  let raw = attributes['temperature'] as number;
   const shown: number[] = [];
-  for (let i = 0; i < 12; i++) {
-    const hass = house(houseUnit, {
-      'climate.lounge': state('climate.lounge', 'heat', {
-        temperature: raw,
-        target_temp_step: step,
-        min_temp: 0,
-        max_temp: 400,
-      }),
+  const sent: number[] = [];
+  for (let press = 0; press <= count; press++) {
+    const hass = house(device, {
+      [entity]: state(entity, 'heat', { ...attributes, temperature: raw }),
     });
     const view = viewIn(hass, shownUnit);
-    const target = view.states['climate.lounge']!.attributes;
-    const now = target['temperature'] as number;
+    const now = view.states[entity]!.attributes['temperature'] as number;
     shown.push(now);
-    const sent = shownIn(view)!.call(
-      'climate',
-      'set_temperature',
-      {
-        temperature: onStep(
-          now + (target['target_temp_step'] as number),
-          target['target_temp_step'] as number,
-        ),
-      },
-      'climate.lounge',
-    );
-    raw = sent['temperature'] as number;
-    // what is sent lands on the device's own step
-    expect(onStep(raw, step)).toBe(raw);
+    if (press === count) break;
+    const domain = entity.slice(0, entity.indexOf('.'));
+    const to = shownIn(view)!.walk(entity)!(now, 1);
+    raw = shownIn(view)!.call(domain, 'set_temperature', { temperature: to }, entity)[
+      'temperature'
+    ] as number;
+    sent.push(raw);
   }
-  return shown;
+  return { shown, sent };
 }
 
 describe('a thermostat set in another unit', () => {
-  const evenly = (values: number[], by: number): void => {
-    for (let i = 1; i < values.length; i++)
-      expect(Number((values[i]! - values[i - 1]!).toFixed(3))).toBe(by);
-  };
+  const RANGE = { min_temp: 5, max_temp: 35 };
 
-  it('steps one shown degree a tap over a half-degree Celsius device, never between its steps nor two', () => {
-    evenly(roundTrip('°C', 0.5, '°F'), 1);
+  it('shows a whole-degree Celsius device as each degree is, and steps it one degree a press (the judge’s case)', () => {
+    const { shown, sent } = presses(
+      'climate.ac',
+      '°C',
+      { ...RANGE, temperature: 21, target_temp_step: 1 },
+      '°F',
+      5,
+    );
+    expect(shown).toEqual([70, 72, 73, 75, 77, 79]);
+    expect(sent).toEqual([22, 23, 24, 25, 26]);
+    // and down again, every degree reached
+    const view = viewIn(
+      house('°C', {
+        'climate.ac': state('climate.ac', 'heat', {
+          ...RANGE,
+          temperature: 25,
+          target_temp_step: 1,
+        }),
+      }),
+      '°F',
+    );
+    expect(view.states['climate.ac']!.attributes['temperature']).toBe(77);
+    expect(shownIn(view)!.walk('climate.ac')!(77, -1)).toBe(75.2);
+    expect(shownIn(view)!.walk('climate.ac')!(77, 1)).toBe(78.8);
   });
 
-  it('steps one shown degree a tap over a whole-degree Fahrenheit device', () => {
-    evenly(roundTrip('°F', 1, '°C'), 1);
+  it('steps a half-degree Celsius device a setpoint a press, one shown alike with the last passed', () => {
+    const { shown, sent } = presses(
+      'climate.lounge',
+      '°C',
+      { ...RANGE, temperature: 20, target_temp_step: 0.5 },
+      '°F',
+      6,
+    );
+    // 20 °C is 68 °F; 22.5 °C (72.5) and 23 °C (73.4) both read 73: a press from 22.5 goes on to 23.5
+    expect(shown).toEqual([68, 69, 70, 71, 72, 73, 74]);
+    expect(sent).toEqual([20.5, 21, 21.5, 22, 22.5, 23.5]);
   });
 
-  it('steps by tenths shown as fifths of a degree (Celsius in tenths, shown in Fahrenheit)', () => {
-    evenly(roundTrip('°C', 0.1, '°F'), 0.2);
-    evenly(roundTrip('°F', 0.1, '°C'), 0.1);
+  it('steps a whole-degree Fahrenheit device shown in Celsius', () => {
+    const { shown, sent } = presses(
+      'climate.lounge',
+      '°F',
+      { min_temp: 45, max_temp: 95, temperature: 68, target_temp_step: 1 },
+      '°C',
+      4,
+    );
+    expect(shown).toEqual([20, 21, 22, 23, 24]);
+    // 70 °F reads 21 as 69 does: the press from 69 passes it (a dial of whole °C reaches it)
+    expect(sent).toEqual([69, 71, 73, 75]);
+  });
+
+  it('steps a tenth of a degree in tenths of the other unit', () => {
+    const celsius = presses(
+      'climate.lounge',
+      '°C',
+      { ...RANGE, temperature: 21.4, target_temp_step: 0.1 },
+      '°F',
+      3,
+    );
+    expect(celsius.shown).toEqual([70.5, 70.7, 70.9, 71.1]);
+    expect(celsius.sent).toEqual([21.5, 21.6, 21.7]);
+    const fahrenheit = presses(
+      'climate.lounge',
+      '°F',
+      { min_temp: 45, max_temp: 95, temperature: 70, target_temp_step: 0.1 },
+      '°C',
+      2,
+    );
+    // 70.2 °F reads 21.2 °C as 70.1 does
+    expect(fahrenheit.sent).toEqual([70.1, 70.3]);
+  });
+
+  it('steps a water heater a degree a press, shown as the degree it is (55 °C is 131 °F)', () => {
+    const { shown, sent } = presses(
+      'water_heater.tank',
+      '°C',
+      { min_temp: 40, max_temp: 60, temperature: 55 },
+      '°F',
+      2,
+    );
+    expect(shown).toEqual([131, 133, 135]);
+    expect(sent).toEqual([56, 57]);
+  });
+
+  it('stays at an end of the device’s range', () => {
+    const view = viewIn(
+      house('°C', {
+        'climate.ac': state('climate.ac', 'heat', {
+          ...RANGE,
+          temperature: 35,
+          target_temp_step: 1,
+        }),
+      }),
+      '°F',
+    );
+    expect(shownIn(view)!.walk('climate.ac')!(95, 1)).toBe(95);
+    expect(shownIn(view)!.walk('climate.ac')!(95, -1)).toBe(93.2);
+  });
+
+  it('steps a number of whole degrees from its minimum, a fridge’s and an oven’s', () => {
+    const view = viewIn(
+      house('°C', {
+        'number.fridge': state('number.fridge', '4', {
+          device_class: 'temperature',
+          unit_of_measurement: '°C',
+          min: 1,
+          max: 9,
+          step: 1,
+        }),
+      }),
+      '°F',
+    );
+    const shown = shownIn(view)!;
+    expect(view.states['number.fridge']!.state).toBe('39');
+    expect(shown.walk('number.fridge')!(39, 1)).toBe(41);
+    expect(shown.walk('number.fridge')!(39, -1)).toBe(37.4);
+    expect(shown.call('number', 'set_value', { value: 41 }, 'number.fridge')).toEqual({ value: 5 });
+    expect(shown.walk('number.oven')!(356, 1)).toBe(365);
+  });
+
+  it('walks nothing whose setpoints are its own: a power, a thermostat in the unit shown', () => {
+    expect(shownIn(viewIn(house(), '°F'))!.walk('sensor.power')).toBeUndefined();
+    expect(shownIn(viewIn(house(), '°C'))!.walk('climate.lounge')).toBeUndefined();
+    expect(shownIn(viewIn(house(), '°F'))!.walk('climate.gone')).toBeUndefined();
   });
 
   it('keeps what it sends inside the device’s range', () => {
     const view = viewIn(house(), '°F');
     const climate = view.states['climate.lounge']!.attributes;
-    // 7 °C is 44.6 °F: the range shown starts at 45, ends at 95
+    // 7 °C is 44.6 °F: the range shown starts at 45, ends at 95 (35 °C); a dial moves a whole °F
     expect([climate['min_temp'], climate['max_temp'], climate['target_temp_step']]).toEqual([
       45, 95, 1,
     ]);
@@ -213,7 +326,9 @@ describe('the house as a view in a unit', () => {
       temperature_unit: '°F',
       wind_speed: 12,
     });
-    expect(view.states['number.oven']!.attributes).toMatchObject({ min: 90, max: 480, step: 10 });
+    // the oven's range as each end is, inside its own; its setpoint as it is
+    expect(view.states['number.oven']!.attributes).toMatchObject({ min: 86, max: 482, step: 1 });
+    expect(view.states['number.oven']!.state).toBe('356');
     expect(view.config.unit_system.temperature).toBe('°F');
     // a °F sensor in a °C house, seen in Celsius
     expect(resolveEntity(viewIn(hass, '°C'), 'sensor.loft').number).toBe(21.1);
@@ -236,6 +351,11 @@ describe('the house as a view in a unit', () => {
     expect(degree(hass)).toBe('°');
     expect(degree(viewIn(hass, '°C'))).toBe('°');
     expect(degree(viewIn(hass, '°F'))).toBe('°F');
+    // only after a temperature's: a bearing's degree and a rate's °C/h stay bare
+    expect(degree(viewIn(hass, '°F'), '°C')).toBe('°F');
+    expect(degree(viewIn(hass, '°F'), '°')).toBe('°');
+    expect(degree(viewIn(hass, '°F'), '°C/h')).toBe('°');
+    expect(shownIn(viewIn(hass, '°F'))!.house).toBe('°C');
   });
 
   it('asks the recorder for statistics in its unit, and converts the history it answers', async () => {
@@ -352,6 +472,9 @@ describe('a card’s temperatures', () => {
   it('are the card’s own where it chose one, over the person’s', async () => {
     setTemperatureDefault('C');
     expect(drawn(await mounted({ temperature_unit: 'f' }))).toBe('70.3°F');
+    // however it is written
+    expect(drawn(await mounted({ temperature_unit: 'F' }))).toBe('70.3°F');
+    expect(drawn(await mounted({ temperature_unit: '°F' }))).toBe('70.3°F');
     setTemperatureDefault('F');
     const card = await mounted({ temperature_unit: 'c' });
     expect(drawn(card)).toBe('21.3°C');
