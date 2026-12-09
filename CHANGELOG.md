@@ -5,6 +5,8 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.28.0] — 2026-12-09
+
 ### Visible on upgrade
 
 - The Vacuum card's drive pad shows its left and right arrows as turns, an arrow bending round on the spot, as the
