@@ -24166,7 +24166,7 @@
             {
               "key": "color",
               "label": "Colour",
-              "does": "The badge’s icon colour while its entity is active, as Home Assistant’s heading draws it; `none` keeps it quiet.",
+              "does": "The badge’s icon colour while its entity is on, as Home Assistant’s heading draws it; `none` keeps it quiet.",
               "helper": "Empty: the colour the card gives it",
               "type": "colour"
             },

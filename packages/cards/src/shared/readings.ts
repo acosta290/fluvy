@@ -1,7 +1,6 @@
 import {
   addEnglish,
   formatNumber,
-  isActive,
   isEntityId,
   localize,
   relativeTime,
@@ -24,7 +23,8 @@ import {
 import type { Press, RowsHost } from './base.js';
 import { inkOf } from './colour-word.js';
 import { byState } from './config.js';
-import { currentTone, iconOf } from './domain.js';
+import { isWorking } from './counted.js';
+import { iconOf, toneFor } from './domain.js';
 import { spanText, withUnit } from './duration.js';
 import type { TextRuler } from './fit.js';
 import { holds, type ShowWhen } from './lists.js';
@@ -214,8 +214,9 @@ function ownUnit(
 /**
  * A reading as it is now, from its entity (`entity`: the row's, the person's, where it names none) — none while its
  * condition does not hold. An entity it reads, and the one its condition reads, are followed, shown or not: a change
- * draws the card again. `title` is what the reading stands beside (its row's name), which its sensor's name is said beyond. A badge's
- * colour of its own shows while its entity is active, as Home Assistant's heading draws it.
+ * draws the card again. `title` is what the reading stands beside (its row's name), which its sensor's name is said
+ * beyond. Its entity is on as every count of the house says it (`isWorking`: a thermostat by what it is doing); a
+ * badge's colour of its own shows while it is, as Home Assistant's heading draws it.
  */
 function read(
   r: Reader,
@@ -303,18 +304,20 @@ function read(
     dash || display === 'text' || (display === 'auto' && !named)
       ? undefined
       : (named ?? band?.icon ?? spec.icon ?? (view ? iconOf(view) : undefined));
+  // on as every count and head of the house says it (`isWorking`): a thermostat by what it is doing, a player while it
+  // plays, a value never
+  const on = !view || isWorking(view);
   const colour = isTemplate(spec.color) ? texts.answer(spec.color, id) : spec.color;
-  const asked = byState(spec.state_colors, state) ?? colour;
-  const active = !view || isActive(view);
-  // its colour: its state's or its own (a badge's while active); else, said as the icon of an entity's state, a
-  // status word's tone or its entity's while active — at rest the quiet ink
+  // its colour: its state's, else its own (a badge's while on, as Home Assistant's heading draws it); else, said as the
+  // icon of an entity's state, a status word's tone or its entity's while on — at rest the quiet ink
+  const asked = byState(spec.state_colors, state) ?? (badge && !on ? undefined : colour);
   const ink =
     dash || asked === 'none'
       ? undefined
-      : asked && asked !== 'state' && (!badge || active)
+      : asked && asked !== 'state'
         ? inkOf(host.accents, asked)
         : shown && view && !spec.attribute && said === undefined
-          ? toneInk(host, STATUS_TONES[state] ?? currentTone(view))
+          ? toneInk(host, STATUS_TONES[state] ?? (on ? toneFor(view) : 'neutral'))
           : undefined;
   return {
     text,
@@ -701,7 +704,7 @@ function contentOf(
 
 /**
  * A heading's badges (`variant: badges`, #314): each entity it lists whose condition holds, its icon (in its tone while
- * active, else the quiet ink) and its state's words, as Home Assistant's heading says them (`show_state`, `show_icon`,
+ * on, else the quiet ink) and its state's words, as Home Assistant's heading says them (`show_state`, `show_icon`,
  * `state_content`, `color`), 12 apart after the title, each a button that opens its details unless it answers
  * otherwise. Told the title's size (`big`), whether its glyph (`lead`) and its chevron show; its config and its width
  * are the card's. Never on two lines: where they would not stand beside the whole title the last ones' words give way

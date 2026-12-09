@@ -1171,7 +1171,7 @@ export const MEANINGS: Readonly<Record<string, string>> = {
   'heading.entities[].state_content':
     'What the badge’s words say: its state, when it last changed, or an attribute by its name; a list joins them.',
   'heading.entities[].color':
-    'The badge’s icon colour while its entity is active, as Home Assistant’s heading draws it; `none` keeps it quiet.',
+    'The badge’s icon colour while its entity is on, as Home Assistant’s heading draws it; `none` keeps it quiet.',
   'heading.entities[].show_when': 'A condition under which the badge shows.',
   'people.people[].line': 'This person’s line under their state, over the card’s.',
   'history-bars.facts[].kind': 'What the fact says.',

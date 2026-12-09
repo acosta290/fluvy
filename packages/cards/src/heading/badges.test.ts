@@ -46,6 +46,9 @@ const hass = {
       friendly_name: 'Bay window',
       device_class: 'window',
     }),
+    // a thermostat in heat that has reached its target, and one heating
+    ...state('climate.study', 'heat', { friendly_name: 'Study', hvac_action: 'idle' }),
+    ...state('climate.nursery', 'heat', { friendly_name: 'Nursery', hvac_action: 'heating' }),
   },
   entities: {},
   devices: {},
@@ -159,6 +162,31 @@ describe('a heading’s badges (#314)', () => {
       ['', true],
       ['40 %', false],
       ['On', true],
+    ]);
+  });
+
+  it('wear their entity’s tone while it is on as every count says it: a thermostat idle in heat at rest, one heating lit', async () => {
+    const root = await draw({
+      title: 'Heating',
+      variant: 'badges',
+      entities: [
+        'climate.study',
+        'climate.nursery',
+        // a colour of its own while it is on, as Home Assistant's heading draws it; one by state whatever it is doing
+        { entity: 'climate.study', color: 'amber' },
+        { entity: 'climate.nursery', color: 'amber' },
+        { entity: 'climate.study', state_colors: { heat: 'cool' } },
+      ],
+    });
+    const inks = [...root.querySelectorAll('.hm-badge')].map(
+      (badge) => badge.querySelector<HTMLElement>('.fv-val__glyph')?.dataset['ink'] ?? '',
+    );
+    expect(inks.map((ink) => (ink.startsWith('#') ? 'amber' : ink))).toEqual([
+      '',
+      'heat',
+      '',
+      'amber',
+      'cool',
     ]);
   });
 

@@ -5452,8 +5452,9 @@ or unavailable move nothing (the control stays, disabled), and two cards of one 
 - **Each as it asks:** its figure in the row value's face (16/600, tabular), its 20 icon (`icon`; `auto` is the icon
   its state names, else its words), or its 16 glyph 4 before its figure (`both`: "☀ 21 W"). Its colour is its
   threshold's band, else its state's (`state_colors`), else its own (`color`: a tone, a colour, a template); an icon
-  with none wears its entity's tone while active and the quiet ink at rest (a radiator red while it heats, grey while
-  it idles), and in `both` the colour is the glyph's, the figure staying in the value's ink unless a band colours it.
+  with none wears its entity's tone while it is on (`isWorking`, the house's one rule: a thermostat by what it is
+  doing) and the quiet ink at rest (a radiator red while it heats, grey while it idles), and in `both` the colour is
+  the glyph's, the figure staying in the value's ink unless a band colours it.
   The row's own reading keeps the look #234 gave it. One that cannot be read says "—" in its slot.
 - **Names over them** (`show_names`, the card's or the row's; a multiple-entity-row pasted in draws them): 12/16 in
   the secondary ink over each value, the two centred on each other in a 36 column inside the 60 row; the row's own
@@ -5473,7 +5474,8 @@ or unavailable move nothing (the control stays, disabled), and two cards of one 
 - **After the title, before its chevron:** `variant: badges` draws each entity the heading lists as Home Assistant's
   own heading does: a 16 glyph (20 in a page's title), 4, then its words in the meta's face and ink (14/500, 16/500 in
   a page's title), 12 apart, on the heading's one line (24, 32): its height never changes. The glyph wears its
-  entity's tone while active (`color`: another, `none`: none), else the quiet ink; a threshold colours glyph and words.
+  entity's tone while it is on (`isWorking`; `color`: another, `none`: none), else the quiet ink; a threshold colours
+  glyph and words.
 - **What it says:** its state (`state_content`: or when it changed, or an attribute; a list joins them with a dot);
   `state_display` says glyph and words (the default), the glyph alone or the words alone, and where it says nothing
   Home Assistant's `show_state: false` is the glyph alone, `show_icon: false` the words alone; `show_when` shows it

@@ -83,7 +83,7 @@ An item is an entity id, or a map with `entity` and any of these fields.
 | `icon` | The item’s own icon, in place of the one the card would give it. |
 | `state_display` | How the badge says its entity: its icon and its words, its icon alone, or its words alone (where it says nothing, Home Assistant’s `show_state: false` and `show_icon: false` read as these). `both` (Icon and words) · `icon` · `text` (Words). |
 | `state_content` | What the badge’s words say: its state, when it last changed, or an attribute by its name; a list joins them. `state` · `last_changed`, or your own. |
-| `color` | The badge’s icon colour while its entity is active, as Home Assistant’s heading draws it; `none` keeps it quiet. |
+| `color` | The badge’s icon colour while its entity is on, as Home Assistant’s heading draws it; `none` keeps it quiet. |
 | `show_when` | A condition under which the badge shows. |
 | **Interactions** |  |
 | `tap_action` | What a tap on the item does. |
@@ -110,8 +110,8 @@ entities:
     state_content: last_changed
 ```
 
-- An icon wears its entity's tone while it is active (`color` gives it another, `none` none) and the quiet ink at
-  rest. A tap opens the entity's details, unless the badge says otherwise.
+- An icon wears its entity's tone while it is on (a thermostat by what it is doing; `color` gives it another, `none`
+  none) and the quiet ink at rest. A tap opens the entity's details, unless the badge says otherwise.
 - The badges never take a second line: where they would not stand beside the title, the last ones' words give way
   first (their icons stay, the words are read aloud), then the last badges, and only then does the title end in its
   ellipsis.

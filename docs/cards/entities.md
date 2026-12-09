@@ -222,7 +222,8 @@ rows:
   an entity whose state it says, or a template. `state_display` says it `auto` (the icon its state names in
   `state_icons`, else its words), in words (`text`), as an icon, or `both`.
 - Its colour is its threshold's, else its state's (`state_colors`), else its own (`color`, a tone, a colour or a
-  template). An icon with none wears its entity's tone while it is active, and the quiet ink at rest.
+  template). An icon with none wears its entity's tone while it is on (a thermostat by what it is doing: idle in
+  heat, it is at rest), and the quiet ink at rest.
 - `show_when` shows it while its condition holds, read on its own entity. A value that cannot be read says "—".
 - A value with an action of its own (`tap_action`, `hold_action`, `double_tap_action`) is a button over the row; one
   without is part of the row.

@@ -216,6 +216,30 @@ describe('a row’s values (#302)', () => {
     expect(gone!.querySelector('.fv-row__state')).toBeNull();
   });
 
+  it('say a thermostat at rest while it idles in heat and lit while it heats, as every count does; a colour of their own stays', async () => {
+    const root = await draw({
+      rows: [
+        {
+          ...STATUS,
+          values: [
+            { entity: 'climate.study', state_display: 'icon' },
+            { entity: 'climate.nursery', state_display: 'icon' },
+            { entity: 'climate.study', state_display: 'icon', color: 'heat' },
+            { entity: 'climate.study', state_display: 'icon', state_colors: { heat: 'cool' } },
+          ],
+        },
+      ],
+    });
+    const [, idle, heating, own, byState] = rowOf(root).values.map((value) =>
+      value.querySelector<HTMLElement>('.fv-row__state')!,
+    );
+    expect(idle!.dataset['ink']).toBeUndefined();
+    expect(idle!.classList.contains('fv-row__state--quiet')).toBe(true);
+    expect(heating!.dataset['ink']).toBe('heat');
+    expect(own!.dataset['ink']).toBe('heat');
+    expect(byState!.dataset['ink']).toBe('cool');
+  });
+
   it('take a threshold’s colour, a colour of their own, and leave out what their condition says', async () => {
     const root = await draw({
       rows: [
