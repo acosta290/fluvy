@@ -364,7 +364,7 @@
     "morning": "Bună dimineața",
     "afternoon": "Bună ziua",
     "evening": "Bună seara",
-    "night": "Noapte bună",
+    "night": "Bună seara",
     "hello": "Salut"
   },
   "page": {
@@ -1908,7 +1908,7 @@
     "editor_role": "Ce este",
     "filament": "Filament",
     "elapsed": "Scurs",
-    "elapsed_text": "{time} până acum",
+    "elapsed_text": "de {time}",
     "empty": "Gol",
     "editor_image": "Imagine",
     "editor_show_filament": "Arată filamentul",
@@ -2811,7 +2811,7 @@
     "left": "Rămas",
     "left_text": "{time} rămas",
     "elapsed": "Scurs",
-    "elapsed_text": "{time} până acum",
+    "elapsed_text": "de {time}",
     "total_text": "{time} în total",
     "ready_at": "Gata la {time}",
     "ready_on": "Gata {day} la {time}",
