@@ -5,6 +5,11 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Visible on upgrade
+
+- Fluvy speaks Romanian (`ro`): every card, page, dialog and editor, the integration's own messages, and the
+  automatic dashboard's naming words (lights, outdoor places, energy, appliances) in Romanian.
+
 ## [1.28.1] — 2026-12-09
 
 ### Visible on upgrade
