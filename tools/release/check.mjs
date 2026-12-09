@@ -315,9 +315,9 @@ const BUDGETS = {
   // every device card's parts, keys and rounds and the Lock, Alarm and Media editors moved in, #284, 2.5 KB; the
   // fold, the head taken away, the reading's style, the tile's line, the stretch switch, the Waste and Room editors:
   // measured at 31.3 KB)
-  // 34 KB since 2026-12-09 (1.28: the new fields of the Tile, Tiles, Entities, Template, Slider, Room, Rooms, Heading,
-  // People, Items, Weather, Thermostat and Light editors): measured at 33.8 KB
-  forms: 34_816,
+  // 35 KB since 2026-12-09 (1.28: the new fields of the Tile, Tiles, Entities, Template, Slider, Room, Rooms, Heading,
+  // People, Items, Weather, Thermostat and Light editors): measured at 34.0 KB, after the judges' fixes
+  forms: 35_840,
   // 6 KB since 2026-11-13 (1.20: Ukrainian's words for a view's icon, #176, about 400 B; measured at 5.0 KB); 5 since
   // 2026-11-11 (1.19: Russian's, #167, about 800 B); 4 before
   'view-icons': 6144,
