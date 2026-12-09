@@ -59,6 +59,7 @@ const LOADERS: Record<Exclude<LanguageCode, 'en'>, () => Promise<{ default: Load
   uk: () => import('./locales/uk.json'),
   bg: () => import('./locales/bg.json'),
   sv: () => import('./locales/sv.json'),
+  ro: () => import('./locales/ro.json'),
 };
 
 /**

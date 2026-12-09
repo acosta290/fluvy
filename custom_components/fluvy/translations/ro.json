@@ -1,0 +1,33 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Fluvy",
+        "description": "Instalează tema Fluvy, cardurile sale și panoul de setări. Nu este nimic de configurat."
+      }
+    },
+    "abort": {
+      "already_configured": "Fluvy este deja configurat.",
+      "single_instance_allowed": "Fluvy este deja configurat."
+    }
+  },
+  "exceptions": {
+    "frontend_missing": {
+      "message": "Fișierele de frontend ale Fluvy lipsesc din custom_components/fluvy/frontend. Reinstalează Fluvy din HACS (sau rulează `pnpm build` într-o copie de dezvoltare), apoi repornește Home Assistant."
+    }
+  },
+  "issues": {
+    "legacy_yaml": {
+      "title": "Șterge vechile rânduri Fluvy din configuration.yaml",
+      "description": "Fluvy este acum o integrare și își înregistrează singur panoul și modulul. Șterge aceste rânduri din configuration.yaml (păstrează `frontend: themes: !include_dir_merge_named themes`), verifică configurația și repornește Home Assistant când îți convine:\n\n{lines}"
+    },
+    "theme_not_loaded": {
+      "title": "Tema Fluvy nu este încărcată",
+      "description": "Fluvy și-a scris tema în `{path}`, dar Home Assistant nu listează nicio temă numită Fluvy. Adaugă acest lucru în configuration.yaml, apoi rulează acțiunea `frontend.reload_themes` (Instrumente dezvoltator → Acțiuni); nu este nevoie de repornire:\n\n{yaml}\n\nDacă rândurile există deja, caută în Setări → Sistem → Jurnale o temă care nu s-a putut încărca."
+    },
+    "resources_yaml_mode": {
+      "title": "Adaugă resursa de dashboard Fluvy",
+      "description": "Resursele dashboard-urilor tale sunt gestionate în YAML, deci Fluvy nu și-o poate înregistra singur. Adaugă acest lucru sub `lovelace: resources:` în configuration.yaml și reîncarcă browserul:\n\n```yaml\n  - url: {url}\n    type: module\n```\n\nFluvy se încarcă deja pe fiecare pagină; cu această resursă, dashboard-urile îl încarcă înainte să se afișeze."
+    }
+  }
+}

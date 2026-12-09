@@ -31,6 +31,7 @@ language, so the card starts from Fluvy's.
 | `uk` | Ukrainian | `packages/core/src/i18n/locales/uk.json` | — |
 | `bg` | Bulgarian | `packages/core/src/i18n/locales/bg.json` | — |
 | `sv` | Swedish | `packages/core/src/i18n/locales/sv.json` | — |
+| `ro` | Romanian | `packages/core/src/i18n/locales/ro.json` | — |
 | `zh-Hant` | Chinese (Traditional) | `packages/core/src/i18n/locales/zh-Hant.json` — in Taiwan's words; `zh-TW`, `zh-HK` and `zh-MO` read it | — |
 
 ## How a language works

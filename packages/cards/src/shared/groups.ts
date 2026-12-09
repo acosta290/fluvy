@@ -56,6 +56,7 @@ const JOINS = new RegExp(
     'и|в|во|във|на|за|у|до|под|над|при|около|і|й|та|під|біля',
     'v|vo|pri|az|és|es|ve',
     'på|och|vid|av|hos|bredvid|över',
+    'din|și|şi|si|cu|lângă|sub|pe',
   ].join('|')}|\p{Ll}{1,4}['’]))+$`,
   'u',
 );
