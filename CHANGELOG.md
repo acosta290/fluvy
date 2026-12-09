@@ -103,6 +103,13 @@ and the versions follow [Semantic Versioning](https://semver.org/).
   #342).
 - A picture used as an icon is round wherever it stands in a circle, so a square logo used as a chip's icon is cropped
   to it, and a remote's app picture that will not load shows the grid glyph in its place (#341).
+- Rooms card: the head's average temperature and its lit circle read every room the card lists, those past `max_rooms`
+  too, as its count already did, where they read only the rooms drawn and a head of "6 rooms" averaged 3 (#323).
+- Room card: in a narrow column (half a section, a tablet's column) a row's circle, then its chevron, give way to its
+  line, a count said in figures ("2/4") only where its words hold nowhere, where the count was cut with an ellipsis
+  (#319).
+- A line of rounds narrower than one round (a car's foot, a greeting's line in a very narrow column) holds none, where
+  one stood over its edge.
 ### Added
 
 - A palm among the outdoors' icons, `fluvy:palm` (its fronds over a leaning trunk, a coconut): a yard where the
