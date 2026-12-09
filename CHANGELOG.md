@@ -110,6 +110,16 @@ and the versions follow [Semantic Versioning](https://semver.org/).
   (#319).
 - A line of rounds narrower than one round (a car's foot, a greeting's line in a very narrow column) holds none, where
   one stood over its edge.
+- Room, Rooms, Entities, Rounds, Expander, Heading: a player counts as on while it is on, a television idle at its
+  home screen and a player paused included, where idle and paused counted as off; a room's head, line, All devices row
+  and readout agree with its Media row, and the Rooms card's circle and a square room are lit by it too (#320).
+- Rounds, a room's quick actions, the Rooms card, the Thermostats card's rows: a round lights as its card counts it,
+  so a thermostat idle in heat or cool is at rest where its mode kept it lit, a television idle at its home screen and
+  a player paused are lit, and a select, a counter, words or a date are never lit, unless the round names its own tone
+  or colour and shows its state, when it wears them as a reading (#308, #320).
+- Entities: a row's circle says on as the head counts it, so a radiator idle in its mode and a select, a counter, a
+  text or a date are drawn at rest where they wore their colour, and a television idle at its home screen or a player
+  paused wears the media colour where it was grey (#317, #320).
 ### Added
 
 - A palm among the outdoors' icons, `fluvy:palm` (its fronds over a leaning trunk, a coconut): a yard where the
@@ -183,8 +193,9 @@ and the versions follow [Semantic Versioning](https://semver.org/).
   lights up while one is open, the fans' row while one turns (#319, thanks @Gnomi2)
 - Each person can read every temperature in °C or °F whatever Home Assistant's own unit (Fluvy's settings ›
   Preferences › Temperatures in): readings, thermostats, water heaters, the weather and its forecast, charts and the
-  History page follow it, a thermostat steps a degree of that unit and sends Home Assistant its own on the device's
-  step, and a bare degree says the unit where it is not the house's (#316, thanks @maxhayim)
+  History page follow it, a setpoint is shown as it is, rounded, and a stepper goes to the device's own next setpoint,
+  sent to Home Assistant in its own unit, and a bare degree says the unit where it is not the house's (#316, thanks
+  @maxhayim)
 - A card can keep a unit of its own for its temperatures, `temperature_unit: c` or `f`, in the Appearance section of
   every card that can draw one (#316, thanks @maxhayim)
 - Tile, Tiles, Template, Slider and Entities cards: `show_entity_picture: true` (Home Assistant's Tile key, off by
