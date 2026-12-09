@@ -799,14 +799,16 @@ export class FluvyEnergyFlowCard extends Card<EnergyFlowCardConfig> {
       (sum, c) => (sum === null || c.value === null ? null : sum + c.value),
       0,
     );
-    // a node of the person's own (a heat pump's parts) has the rest of its devices, not of a house (#277)
-    if (house !== null && named !== null && house - named >= restsBelow(period))
+    // a node of the person's own (a heat pump's parts) has the rest of its devices, not of a house (#277); a rest that
+    // cannot be read (the house's, or a consumer's "—", a period still loading) keeps its row, "—", as tall as declared
+    const rest = house === null || named === null ? null : house - named;
+    if (rest === null || rest >= restsBelow(period))
       out.push({
         key: 'rest',
         label: this.homeName() ? sankey(this.hass, 'other_devices') : s(this.hass, 'rest_of_house'),
         glyph: 'plug',
         accent: undefined,
-        value: house - named,
+        value: rest,
         entity: undefined,
       });
     return out;

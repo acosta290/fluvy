@@ -222,12 +222,14 @@ export function allocatePeriod(
     }),
     { solar: 0, fromGrid: 0, toGrid: 0, fromBattery: 0, toBattery: 0 },
   );
+  // a meter the recorder keeps no statistics of over the range reads nothing ("—"), not 0
   const byStat = new Map<string, number>();
-  for (const id of [...new Set([...Object.keys(rows), ...extra])])
-    byStat.set(
-      id,
-      starts.reduce((s, start) => s + at(id, start), 0),
-    );
+  for (const id of new Set([...Object.keys(rows), ...extra]))
+    if (rows[id]?.length)
+      byStat.set(
+        id,
+        starts.reduce((s, start) => s + at(id, start), 0),
+      );
   return {
     totals,
     allocation: sumAllocations(buckets.map((b) => allocate(b.totals))),

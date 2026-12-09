@@ -1199,6 +1199,7 @@ describe('consumers over a period (#330)', () => {
           sensor('sensor.dryer_power', '0', 'W'),
           sensor('sensor.dryer_energy', '310', 'kWh'),
           sensor('sensor.kettle_power', '0', 'W'),
+          sensor('sensor.kettle_energy', '41', 'kWh'),
           sensor('sensor.house_power', '9000', 'W'),
         ].map((s) => [s.entity_id, s]),
       ),
@@ -1253,16 +1254,37 @@ describe('consumers over a period (#330)', () => {
     card.remove();
   });
 
-  it('a consumer with no meter to read says "—" in its place, and no rest is said that cannot be known', async () => {
+  it('a consumer with no meter to read says "—" in its place, the rest that cannot be known "—" in its row', async () => {
     const { card } = await draw({
       period: 'day',
       consumers: [...consumers, { entity: 'sensor.kettle_power', name: 'Kettle' }],
     });
+    // the rows the card declares, the rest's among them: never 76 shorter
     expect(rowsOf(card)).toEqual([
       'Wallbox 36 % of the house 5.4 kWh',
       'Heat pump 20 % of the house 3.0 kWh',
       'Dryer 4 % of the house 0.6 kWh',
       'Kettle —',
+      'Rest of the house —',
+    ]);
+    card.remove();
+  });
+
+  it('a meter the recorder keeps no statistics of reads "—", not 0, and leaves the rest unknown', async () => {
+    const { card } = await draw({
+      period: 'day',
+      consumers: [
+        ...consumers,
+        { entity: 'sensor.kettle_power', name: 'Kettle', energy: 'sensor.kettle_energy' },
+      ],
+    });
+    // where it read "0 Wh" and the rest of the house took the kettle's share
+    expect(rowsOf(card)).toEqual([
+      'Wallbox 36 % of the house 5.4 kWh',
+      'Heat pump 20 % of the house 3.0 kWh',
+      'Dryer 4 % of the house 0.6 kWh',
+      'Kettle —',
+      'Rest of the house —',
     ]);
     card.remove();
   });
