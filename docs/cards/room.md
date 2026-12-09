@@ -101,7 +101,7 @@ lamp_switches: false
 | **Head** |  |  |
 | `show_name` | `false` | Shows the room’s name over its readouts alone. |
 | `name_position` | `bottom` | Where the photo carries the room’s name: at its foot, or at its top. `bottom` (At the bottom) · `top` (At the top). |
-| `square_style` | `icon` | The square’s look: its picture at its top’s end and its reading large under its name, or the room’s icon in its circle with its reading beside it, the card lit while anything is on. Left out, the picture where the room has one. `picture` · `icon`. |
+| `square_style` | `icon` | The square’s look: `picture`, its picture at its top’s end and its reading large under its name; or `icon`, the room’s icon in its circle with its reading beside it, the card lit while anything is on. Left out, `picture` wherever the room has a picture (its own or its area’s), else `icon` (the default shown is a room without one). `picture` · `icon`. |
 | `picture_fit` | `contain` | Shows the square’s picture whole, or fills its corner with it (for a photo), at its top’s end. `contain` (Whole picture) · `cover` (Fill (crop)). |
 | `picture` |  | A picture of the room, as an address; left out, the area’s own. |
 | `path` |  | Where a tap on the room goes. |

@@ -144,8 +144,8 @@ const SHEET = css`
   }
   /* the icon look (\`square_style: icon\`): the room's circle at the start of its first line and its reading at the
      line's end, as a head's circle and what trails it, 8 apart at the nearest; its name 12 under them and its second
-     readout at that line's end. Lit, the card is a lit tile (\`.fv-card.is-lit\`: its tone's fill, hairline and ink, its circle and its rounds
-     discs of the card's fill), the hairline and the second readout in its ink */
+     readout at that line's end. Lit, the card is a lit tile (\`.fv-card.is-lit\`: its tone's fill, hairline and ink,
+     its circle and its rounds discs of the card's fill), the hairline and the second readout in its ink */
   .rm-square__line {
     display: flex;
     align-items: center;
@@ -247,9 +247,11 @@ interface Reading {
 export function drawn(host: SquareHost): TemplateResult {
   const { hass, config, ruler } = host;
   wear(host.root);
+  // what the room gives of what its readouts say, in their order (a word it cannot give, as a temperature it reads
+  // none of, is left out, as on a strip): the first large, the second small
   const [first, second] = (listedReadouts(config) ?? roomReadings(config))
-    .slice(0, 2)
-    .map((entry) => readoutOf(host, entry));
+    .flatMap((entry) => readoutOf(host, entry) ?? [])
+    .slice(0, 2);
   const kind = first
     ? first.usual
     : giving(writtenReading(hass, 'temperature', USUAL), degree(hass));
@@ -293,9 +295,10 @@ export function drawn(host: SquareHost): TemplateResult {
  * The reporter's top (`square_style: picture`): the room's name at its start; its reading under it, large; at their
  * end its picture (shown whole, or filling its corner: `picture_fit`) or, without one, its icon's circle (`show_icon:
  * never`: nothing). The reading takes the largest form the card holds — 40, then 24, then its short unit ("21.4°"),
- * then 20 and 16, and where none holds it leaves (a quarter of a phone's section) — and never gives way to the corner. The name is never squeezed either: the corner is as large as the name and the
- * reading leave it beside them both, up to the top's 76; where that is less than a circle, a picture stands beside the
- * name alone, 32, over the reading's line; where even that would squeeze the name, the corner leaves.
+ * then 20 and 16, and where none holds it leaves (a quarter of a phone's section) — and never gives way to the
+ * corner. The name is never squeezed either: the corner is as large as the name and the reading leave it beside them
+ * both, up to the top's 76; where that is less than a circle, a picture stands beside the name alone, 32, over the
+ * reading's line; where even that would squeeze the name, the corner leaves.
  */
 function pictureTop(host: SquareHost, { first, second, wide }: Reading): TemplateResult {
   const { config, ruler, width, name } = host;
@@ -350,9 +353,10 @@ function pictureTop(host: SquareHost, { first, second, wide }: Reading): Templat
  * line's end, as what trails a head; its name under them, 12 lower, and its second readout at that line's end. The
  * reading takes the largest form that holds beside the circle — 40, then 24, then its short unit — then beside the
  * head's smaller circle (40), and where not even that holds the circle gives way and the reading has the line in the
- * largest form it holds, down to 16, as a head's circle does; where none holds, it leaves. It is laid out for what its kind usually reads, 12 clear of the circle, what it reads now coming
- * as near as 8 (Inter's figures differ by a few pixels round their point), so every square of a width stands alike.
- * The name has its whole line, its ellipsis only where the card is narrower than it.
+ * largest form it holds, down to 16, as a head's circle does; where none holds, it leaves. It is laid out for what
+ * its kind usually reads, 12 clear of the circle, what it reads now coming as near as 8 (Inter's figures differ by a
+ * few pixels round their point), so every square of a width stands alike. The name has its whole line, its ellipsis
+ * only where the card is narrower than it.
  */
 function iconTop(host: SquareHost, { first, second, usual, now, wide }: Reading): TemplateResult {
   const { config, ruler, width, name, glyph } = host;
@@ -390,16 +394,18 @@ function reading(
   first: Stat | undefined,
   after: TemplateResult | typeof nothing = nothing,
 ): TemplateResult {
+  const said = (words: string) => html`<span class="fv-sr">${words}</span>`;
   if (!figure)
     return html`<div class="fv-readout rm-square__reading">
       <p class="fv-readout__value">
-        ${first ? html`<span class="fv-sr">${first.label}, ${first.value} ${first.unit ?? ''}</span>` : nothing}
+        ${first ? said(`${first.label}, ${first.value} ${first.unit ?? ''}`) : nothing}
       </p>
     </div>`;
   const { value, unit = '', tight } = first ? written(first, figure.short) : { value: '' };
+  const units = unit ? unitSpan(unit, tight) : nothing;
   return html`<div class="fv-readout fv-readout--${figure.size} rm-square__reading">
     <p class="fv-readout__value">
-      ${first ? html`<span class="fv-sr">${first.label}</span>` : nothing}<span>${value}</span>${unit ? unitSpan(unit, tight) : nothing}${after}
+      ${first ? said(first.label) : nothing}<span>${value}</span>${units}${after}
     </p>
   </div>`;
 }

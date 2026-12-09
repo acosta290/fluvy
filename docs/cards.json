@@ -21563,7 +21563,7 @@
         {
           "key": "square_style",
           "label": "Square style",
-          "does": "The square’s look: its picture at its top’s end and its reading large under its name, or the room’s icon in its circle with its reading beside it, the card lit while anything is on. Left out, the picture where the room has one.",
+          "does": "The square’s look: `picture`, its picture at its top’s end and its reading large under its name; or `icon`, the room’s icon in its circle with its reading beside it, the card lit while anything is on. Left out, `picture` wherever the room has a picture (its own or its area’s), else `icon` (the default shown is a room without one).",
           "type": "choice",
           "default": "icon",
           "values": {

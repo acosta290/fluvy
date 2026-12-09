@@ -1137,16 +1137,17 @@ sheet asked for no dial draws its control with it too (§ Details sheets).
 - **The square (1.28, #343, after @zoic21's mockup).** `variant: square` is a room for a grid of rooms, two a row on a
   phone and four in a desktop's section (`grid_options` 6, 3 the least): on the card's own surface and its 20, the
   room's **name** (16/600, the card title's) at the top's start; its **reading** 12 under it on a 44 line, the first of
-  what its readouts say (`readouts`, else its temperature) as the large readout writes it (40/600, its unit 16 in the
-  secondary ink); at their end the **corner**: the room's picture (shown whole, `picture_fit: contain`, for an
+  what its readouts say that the room gives (`readouts`, else its temperature, its humidity, its devices on, as a
+  strip's) as the large readout writes it (40/600, its unit 16 in the secondary ink); at their end the **corner**: the room's picture (shown whole, `picture_fit: contain`, for an
   illustration; filling a tile at a control's radius on the page's second fill, `cover`, for a photo) or, without one,
   its icon's 44 circle, lit while anything of it is on and a button of its own where it answers of its own
   (`show_icon: never` keeps it empty); then a **hairline** (`show_divider`) 16 under the top and the room's **quick
   actions** 16 under it, the room's rounds with every option they have (§ Room, *Quick actions*, *Their states*). The
   card is the room's button, pressed as a tile is; a press on a round or the circle is theirs, raised over it. **Its
   height is its config's**, 192 (20, the top's 76, 32, the rounds' 44, 20), 212 with the rounds' states under their
-  glyphs, 116 without quick actions: a room that reads nothing keeps its reading's place (the reporter's laundry),
-  one out of reach writes "—" there, and every square of a grid stands level whatever it holds.
+  glyphs, 116 without quick actions: a room that gives nothing to read keeps its reading's place (the reporter's
+  laundry, which counts nothing), one out of reach writes "—" there, and every square of a grid stands level whatever
+  it holds.
   - **What gives way, measured, never by a width**, so every square of one width stands alike: the reading takes the
     largest form the card holds (40, then 24, then its short unit, "21.4°", then 20 and 16; where none holds, as in a
     quarter of a phone's section, it leaves, read out whole, never drawn past the card), laid out for what its kind

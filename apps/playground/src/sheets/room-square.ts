@@ -403,6 +403,11 @@ const ROUNDS: Readonly<Record<string, readonly unknown[]>> = {
   sq_laundry: ['lights'],
 };
 
+/** What a room of his says of its own: the laundry counts nothing, as his Buanderie reads nothing. */
+const OWN: Readonly<Record<string, Record<string, unknown>>> = {
+  sq_laundry: { show_count: false },
+};
+
 /** A room as a square in the reporter's look (`square_style: picture`), its picture and its rounds as his. */
 const square = (area: string, more: Record<string, unknown> = {}) => ({
   type: 'custom:fluvy-room-card',
@@ -411,6 +416,7 @@ const square = (area: string, more: Record<string, unknown> = {}) => ({
   square_style: 'picture',
   ...(PICTURES[area] ? { picture: PICTURES[area] } : {}),
   ...(ROUNDS[area] ? { quick_actions: ROUNDS[area] } : {}),
+  ...OWN[area],
   path: `/fluvy-auto/room-${area}`,
   ...more,
 });
@@ -510,7 +516,8 @@ export const sheet: SheetSpec = {
     },
     // the ask (#343) at a phone's column: four rooms, two a row, each its picture, its temperature and its rounds
     { title: 'Room · square, four rooms on a phone (#343)', cards: four(DAILY) },
-    // …and the rest of the ground floor: the laundry reads nothing, its hairline and its round where its neighbours' are
+    // …and the rest of the ground floor: the laundry reads nothing (it counts nothing either), its hairline and its
+    // round where its neighbours' are
     { title: 'Room · square, the practical rooms (#343)', cards: four(PRACTICAL) },
     // the reporter's screenshot as he drew it: four a row in a desktop's section, then three
     {

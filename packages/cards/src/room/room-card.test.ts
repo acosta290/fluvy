@@ -3015,8 +3015,23 @@ describe('a room as a square (#343)', () => {
         figure: 'Temperature—',
       });
     }
-    // no temperature in the room: its place is kept empty, its corner as its neighbours'
+    // no temperature in the room: what it gives next is its reading — its humidity, else its devices on
+    const damp = den([], null);
+    const dry = {
+      ...damp,
+      states: Object.fromEntries(
+        Object.entries(damp.states).filter(([id]) => id !== 'sensor.den_t'),
+      ),
+    } as HomeAssistant;
+    expect(square(await drawn({}, 360, dry))).toMatchObject({
+      size: 'l',
+      figure: 'Humidity46%',
+    });
     expect(square(await drawn({ area: 'keller' }, 266))).toMatchObject({
+      figure: 'Deviceson0of1',
+    });
+    // nothing it gives: its place is kept empty, its corner as its neighbours'
+    expect(square(await drawn({ area: 'keller', show_count: false }, 266))).toMatchObject({
       size: 'l',
       figure: '',
       corner: 76,

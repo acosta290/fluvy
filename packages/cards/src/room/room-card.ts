@@ -140,7 +140,7 @@ export interface RoomCardConfig extends FluvyCardConfig, LightColours, RoomTunin
   /**
    * `photo` (default where the area has a picture, else `tile`): the picture, the readouts and the controls. `tile`: the
    * head and the controls. `row`: a compact tile. `readouts` (#292): its readouts alone, on the card's own surface.
-   * `square` (#343): its name, its picture or its icon, its first readout large, and its quick actions under a hairline.
+   * `square` (#343): its name, its picture or its icon, its first readout, its quick actions under a hairline.
    */
   variant?: RoomVariant;
   /** The readouts alone (`readouts`) with the room's name over them (#292). Default: off. */
