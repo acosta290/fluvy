@@ -5,6 +5,18 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Visible on upgrade
+
+- An automatic dashboard builds its views about ten times faster, the same columns as before: sharing a view's cards
+  among its columns counted every card's height again for each way of cutting them, some four hundred times in a
+  large house (the demo's dashboard took 18 s in 1.28.0 and 12 s in 1.27; now under 2), where each card is now counted
+  once.
+
+### Development
+
+- The live demo's check of the automatic dashboard passes again on GitHub's runner, which the 1.28.0 build had kept
+  waiting past its 20 s (the demo stayed on 1.27.2 until this release).
+
 ## [1.28.0] — 2026-12-09
 
 ### Visible on upgrade

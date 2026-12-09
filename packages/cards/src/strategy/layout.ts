@@ -511,20 +511,32 @@ export /** A card's height: what it draws in this house (`houseHeightOf`), else 
 const heightOf = (card: Card, { hass }: LayoutContext): number =>
   houseHeightOf(card, 100 + 64 * listLength(card), hass);
 const halfColumn = (card: Card): boolean => card.grid_options?.columns === 6;
+/**
+ * Each card's height, counted once in this house however many ways its columns are cut (every cut counted them all
+ * again: a view of thirty blocks is cut some four hundred ways).
+ */
+const measured = (ctx: LayoutContext): ((card: Card) => number) => {
+  const known = new Map<Card, number>();
+  return (card) => {
+    let height = known.get(card);
+    if (height === undefined) known.set(card, (height = heightOf(card, ctx)));
+    return height;
+  };
+};
 /** A run of cards stacked in one column; half-column cards side by side, two a row. */
-function heightOfAll(cards: readonly Card[], ctx: LayoutContext): number {
-  let height = 0;
+function heightOfAll(cards: readonly Card[], height: (card: Card) => number): number {
+  let total = 0;
   let pending: number | undefined;
   for (const card of cards) {
-    const own = heightOf(card, ctx) + GAP;
-    if (!halfColumn(card)) height += own;
+    const own = height(card) + GAP;
+    if (!halfColumn(card)) total += own;
     else if (pending === undefined) pending = own;
     else {
-      height += Math.max(pending, own);
+      total += Math.max(pending, own);
       pending = undefined;
     }
   }
-  return height + (pending ?? 0);
+  return total + (pending ?? 0);
 }
 
 /** Every way to cut `count` blocks into `parts` non-empty runs, as the indices where the runs after the first begin. */
@@ -555,18 +567,19 @@ export function flowed(
   const runs = blocks.filter((block) => block.length > 0);
   // the header, and over it what the view alone opens with (the greeting on the first view only)
   const header = ctx.header + (ctx.more?.lead ?? 0);
+  const height = measured(ctx);
   let best: { columns: Card[][]; spread: number } | undefined;
   for (const cuts of cutsOf(runs.length, Math.min(columns, runs.length))) {
     const bounds = [0, ...cuts, runs.length];
     const laid = Array.from({ length: columns }, (_, i) => {
       const cards = runs.slice(bounds[i] ?? runs.length, bounds[i + 1] ?? runs.length).flat();
-      return { cards, height: (i === 0 ? header : 0) + heightOfAll(cards, ctx) };
+      return { cards, height: (i === 0 ? header : 0) + heightOfAll(cards, height) };
     });
     for (const item of loose) {
       const cards: readonly Card[] = Array.isArray(item) ? item : [item as Card];
       const shortest = laid.reduce((low, next) => (next.height < low.height ? next : low));
       shortest.cards.push(...cards);
-      shortest.height += heightOfAll(cards, ctx);
+      shortest.height += heightOfAll(cards, height);
     }
     const heights = laid.map((column) => column.height);
     const spread = Math.max(...heights) - Math.min(...heights);
