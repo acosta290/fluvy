@@ -11,6 +11,11 @@ and the versions follow [Semantic Versioning](https://semver.org/).
   heading: it only showed while its entity was on, which a reading never is. A badge's or an Entities row value's
   `icon` may be a template whose answer names an icon, kept live as its `color` is (#346).
 
+### Added
+
+- Romanian, by @nomaxro (#347): every card, page, dialog and editor form, the integration's own messages, the settings
+  panel's language list and the automatic dashboard's naming words (lights, outdoor places, energy, appliances).
+
 ## [1.28.1] — 2026-12-09
 
 ### Visible on upgrade
