@@ -805,8 +805,9 @@ await page.close();
         (r) => r.cursor !== null && !r.line && Math.abs(r.cursor - (laid.left + bar.x)) < 1,
       );
       const today = k === laid.bars.length - 1;
+      // the day still running is said by its word, as a week's and a month's are (#305)
       const dated = today
-        ? first.when === 'Now'
+        ? first.when === 'Today'
         : /^[A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}$/.test(first.when ?? '');
       if (
         !same ||

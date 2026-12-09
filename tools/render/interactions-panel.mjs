@@ -60,7 +60,12 @@ const focused = (page) =>
     let node = document.activeElement;
     while (node?.shadowRoot?.activeElement) node = node.shadowRoot.activeElement;
     return node
-      ? { role: node.getAttribute('role'), label: node.getAttribute('aria-label') }
+      ? {
+          role: node.getAttribute('role'),
+          label: node.getAttribute('aria-label'),
+          text: node.textContent.trim(),
+          pressed: node.getAttribute('aria-pressed'),
+        }
       : null;
   });
 /** Keys that reach the window (what Home Assistant's own shortcuts and dialogs would see). */
@@ -256,11 +261,12 @@ const keysSeen = (page) => page.evaluate(() => window.__keys.splice(0));
   await page.keyboard.press('Tab');
   await settle(page, 300);
   const next = await focused(page);
+  // the next control is the temperatures' first chip, the house's own and chosen (#316)
   check(
     'Tab chooses the row and moves on to the next control',
     (await barText(page)) === 'Language · English (United Kingdom)' &&
-      next?.role === 'switch' &&
-      next?.label === 'Reduce motion',
+      /^House \(°[CF]\)$/.test(next?.text ?? '') &&
+      next?.pressed === 'true',
     JSON.stringify(next),
   );
   await page.close();
