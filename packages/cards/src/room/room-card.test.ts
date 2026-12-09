@@ -3303,6 +3303,30 @@ describe('a room as a square (#343)', () => {
     }
   });
 
+  it('draws no hairline over a line with no round, and keeps the line’s room, in both looks', async () => {
+    // the den holds no fan: nothing of what its list names to draw
+    for (const card of [
+      await drawn({ quick_actions: ['fans'] }),
+      await drawnIcon({ quick_actions: ['fans'] }),
+    ]) {
+      const quick = root(card).querySelector('.rm-square__quick');
+      expect(quick).not.toBeNull();
+      expect(quick!.querySelectorAll('.lt-bulb')).toHaveLength(0);
+      expect(quick!.classList.contains('rm-square__quick--divider')).toBe(false);
+    }
+    // the same room with a round to draw keeps its hairline; every square as tall
+    const lit = root(await drawnIcon({ quick_actions: ['lights'] }));
+    expect(lit.querySelector('.rm-square__quick--divider')).not.toBeNull();
+    for (const style of ['picture', 'icon'] as const)
+      expect(
+        FluvyRoomCard.layoutHeight(config({ square_style: style, quick_actions: ['fans'] })),
+      ).toBe(192);
+    // a room of sensors alone (no lights, no blinds) by default
+    const garden = root(await drawn({ area: 'garten' }));
+    expect(garden.querySelector('.rm-square__quick')).not.toBeNull();
+    expect(garden.querySelector('.rm-square__quick--divider')).toBeNull();
+  });
+
   it('draws nothing past its edge in a quarter of a phone’s section: the smaller sizes, then no reading, no round', async () => {
     // 83 wide (43 inside): the reading at 20 in its short form; 70 (30 inside): none holds, read out whole
     for (const [width, size] of [

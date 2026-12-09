@@ -1141,25 +1141,26 @@ sheet asked for no dial draws its control with it too (§ Details sheets).
   phone and four in a desktop's section (`grid_options` 6, 3 the least): on the card's own surface and its 20, the
   room's **name** (16/600, the card title's) at the top's start; its **reading** 12 under it on a 44 line, the first of
   what its readouts say that the room gives (`readouts`, else its temperature, its humidity, its devices on, as a
-  strip's) as the large readout writes it (40/600, its unit 16 in the secondary ink); at their end the **corner**: the room's picture (shown whole, `picture_fit: contain`, for an
-  illustration; filling a tile at a control's radius on the page's second fill, `cover`, for a photo) or, without one,
-  its icon's 44 circle, lit while anything of it is on and a button of its own where it answers of its own
-  (`show_icon: never` keeps it empty); then a **hairline** (`show_divider`) 16 under the top and the room's **quick
-  actions** 16 under it, the room's rounds with every option they have (§ Room, *Quick actions*, *Their states*). The
-  card is the room's button, pressed as a tile is; a press on a round or the circle is theirs, raised over it. **Its
-  height is its config's**, 192 (20, the top's 76, 32, the rounds' 44, 20), 212 with the rounds' states under their
-  glyphs, 116 without quick actions: a room that gives nothing to read keeps its reading's place (the reporter's
-  laundry, which counts nothing), one out of reach writes "—" there, and every square of a grid stands level whatever
-  it holds.
+  strip's) as the large readout writes it (40/600, its unit 16 in the secondary ink); at their end the **corner**: the
+  room's picture (shown whole, `picture_fit: contain`, for an illustration; filling a tile at a control's radius on the
+  page's second fill, `cover`, for a photo) or, without one, its icon's 44 circle, lit while anything of it is on and a
+  button of its own where it answers of its own (`show_icon: never` keeps it empty); then a **hairline**
+  (`show_divider`) 16 under the top and the room's **quick actions** 16 under it, the room's rounds with every option
+  they have (§ Room, *Quick actions*, *Their states*); a room with no round to draw keeps the line's room and draws no
+  hairline over it, its top where its neighbours' is. The card is the room's button, pressed as a tile is; a press on a
+  round or the circle is theirs, raised over it. **Its height is its config's**, 192 (20, the top's 76, 32, the rounds'
+  44, 20), 212 with the rounds' states under their glyphs, 116 without quick actions: a room that gives nothing to read
+  keeps its reading's place (the reporter's laundry, which counts nothing), one out of reach writes "—" there, and every
+  square of a grid stands level whatever it holds.
   - **What gives way, measured, never by a width**, so every square of one width stands alike: the reading takes the
     largest form the card holds (40, then 24, then its short unit, "21.4°", then 20 and 16; where none holds, as in a
     quarter of a phone's section, it leaves, read out whole, never drawn past the card), laid out for what its kind
-    usually reads as much as for what it reads, and never shrinks for the corner; the name is never squeezed by it. The corner is as
-    large as the name and the reading leave it beside them both, on the 4 grid, up to the top's 76; where that is less
-    than a circle, a picture stands beside the name alone at 32 (the name's line and the 12 under it, over the reading's
-    line) and the circle leaves; where even that would squeeze the name, the corner leaves. So a desktop's quarter of a
-    section (220) draws a 56 picture beside "22.2 °C", half a phone's section a 32 one beside a short name with the
-    reading at 40, and a section's half the full 76.
+    usually reads as much as for what it reads, and never shrinks for the corner; the name is never squeezed by it. The
+    corner is as large as the name and the reading leave it beside them both, on the 4 grid, up to the top's 76; where
+    that is less than a circle, a picture stands beside the name alone at 32 (the name's line and the 12 under it, over
+    the reading's line) and the circle leaves; where even that would squeeze the name, the corner leaves. So a desktop's
+    quarter of a section (220) draws a 56 picture beside "22.2 °C", half a phone's section a 32 one beside a short name
+    with the reading at 40, and a section's half the full 76.
   - **The quick actions** stand in their line's columns (`quick_align: columns`, the default): the line holds as many
     44 cells, 8 apart at the least, as its width does, whatever the room lists, the rounds edge to edge on them on whole
     pixels, the first on the name's start and the last cell's on the corner's end, the few from the start, as the

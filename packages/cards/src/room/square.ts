@@ -274,19 +274,26 @@ export function drawn(host: SquareHost): TemplateResult {
     data-card
   >
     ${iconic ? iconTop(host, read) : pictureTop(host, read)}
-    ${
-      config?.show_quick_actions === false
-        ? nothing
-        : html`<div
-            class="rm-square__quick ${statesUnder(config) ? 'rm-square__quick--under' : ''} ${
-              config?.show_divider === false ? '' : 'rm-square__quick--divider'
-            }"
-          >
-            ${quickLine(host.quick(), host.width)}
-          </div>`
-    }
-    ${cover}
+    ${config?.show_quick_actions === false ? nothing : quick(host)} ${cover}
   </article>`;
+}
+
+/**
+ * The quick actions' line under its hairline (`show_divider`), in either look. A room with no round to draw (nothing
+ * of what its list names, no lights, no blinds) keeps the line's room, so its neighbours in a grid stay level, and
+ * draws no hairline over it: its top keeps its place too, its name and its reading on its neighbours' lines.
+ */
+function quick(host: SquareHost): TemplateResult {
+  const { config } = host;
+  const rounds = quickLine(host.quick(), host.width);
+  const divided = rounds !== nothing && config?.show_divider !== false;
+  return html`<div
+    class="rm-square__quick ${statesUnder(config) ? 'rm-square__quick--under' : ''} ${
+      divided ? 'rm-square__quick--divider' : ''
+    }"
+  >
+    ${rounds}
+  </div>`;
 }
 
 /**
