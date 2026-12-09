@@ -164,17 +164,18 @@ and the versions follow [Semantic Versioning](https://semver.org/).
   top's end, its temperature large and its quick actions under a hairline, every square as tall so the grid stays
   level, two a row on a phone and four in a desktop's section; the picture shown whole or filling its corner
   (`picture_fit`), the quick actions in the line's columns or spread across it (`quick_align`), the second readout
-  small beside the first (`show_second_readout`), and the hairline hidden (`show_divider: false`) (#343, thanks
-  @zoic21).
+  small beside the first (`show_second_readout`), and the hairline hidden (`show_divider: false`), none over a
+  line with nothing to hold (#343, thanks @zoic21).
 - The Entities card says several values on one row (`values`): after the row's own reading and before its switch or
   chevron, each an entity, one of its attributes, a template or your own words, said in words, as an icon or both, in
-  its own colours, on a condition and with a tap of its own; `show_names` puts each under its name, and a
-  multiple-entity-row pastes in as it is (#302, thanks @ramuwe; #340, thanks @SentinelXS).
+  its own colours, on a condition and with a tap of its own, its icon lit while its entity is on as every count of
+  the house says it; `show_names` puts each under its name, and a multiple-entity-row pastes in as it is (#302,
+  thanks @ramuwe; #340, thanks @SentinelXS).
 - The Entities card's `state_display: none` leaves a row's own reading out: a row that only opens a page ends in
   nothing, and one whose values say it all shows them alone (#302, thanks @ramuwe).
 - The Heading card shows its entities as badges (`variant: badges`): each entity's icon and state after the title, as
-  Home Assistant's own heading draws them, each opening its details, on one line that never grows; the count stays the
-  default (#314).
+  Home Assistant's own heading draws them, each lit while its entity is on and opening its details, on one line that
+  never grows; the count stays the default (#314).
 - The People card gives each person a line of their own under their state (`line`): how long they have been home, the
   drive home from a travel-time sensor with its icon, or any entity, template or words, the first entry whose
   condition holds, for one person or for everyone, the card keeping its height (#303, thanks @ramuwe).
