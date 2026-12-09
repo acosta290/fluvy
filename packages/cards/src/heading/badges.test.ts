@@ -190,6 +190,80 @@ describe('a heading’s badges (#314)', () => {
     ]);
   });
 
+  it('wear a colour of their own on a reading whenever it reads, and the icon and colour their templates answer, kept live (#346)', async () => {
+    const open: Array<{ template: string; answer: (event: unknown) => void }> = [];
+    const connection = {
+      subscribeMessage: (answer: (event: unknown) => void, message: { template: string }) => {
+        open.push({ template: message.template, answer });
+        return Promise.resolve(() => undefined);
+      },
+    };
+    const card = document.createElement('fluvy-heading-card') as FluvyHeadingCard;
+    vi.spyOn((card as unknown as { head: HeadFit }).head.ruler, 'width').mockImplementation(
+      (_cls, text) => text.length * 8,
+    );
+    card.width = 1000;
+    const hot =
+      "{{ 'danger' if states(entity) | float(0) > 24 else 'warning' if states(entity) | float(0) > 22 }}";
+    const drop = "{{ 'mdi:water-alert' if states(entity) | float(0) > 35 else 'mdi:water' }}";
+    card.setConfig({
+      type: 'custom:fluvy-heading-card',
+      title: 'Climate',
+      variant: 'badges',
+      entities: [
+        // the issue's own: a glyph of its own, its colour a template's
+        { entity: 'sensor.temperature', icon: 'fluvy:thermo', color: hot },
+        // a reading's colour of its own, as Home Assistant's heading draws a sensor's
+        { entity: 'sensor.humidity', color: 'warning' },
+        // a device's only while it is on: a closed window keeps the quiet ink
+        { entity: 'binary_sensor.window', color: 'warning' },
+        // an icon a template names
+        { entity: 'sensor.humidity', icon: drop },
+      ],
+    } as HeadingCardConfig);
+    card.hass = { ...hass, connection } as unknown as HomeAssistant;
+    document.body.append(card);
+    await card.updateComplete;
+    const root = card.shadowRoot as ShadowRoot;
+    const inks = () =>
+      [...root.querySelectorAll('.hm-badges > .hm-badge')].map(
+        (badge) => badge.querySelector<HTMLElement>('.fv-val__glyph')?.dataset['ink'] ?? '',
+      );
+    const glyph = () =>
+      (
+        root.querySelectorAll('.hm-badges > .hm-badge')[3]?.querySelector('ha-icon') as
+          (Element & { icon?: string }) | null
+      )?.icon;
+    // before Home Assistant answers: the reading's own colour, the window quiet, the humidity's own icon
+    expect(inks()).toEqual(['', 'warning', '', '']);
+    expect(glyph()).toBeUndefined();
+    const answer = (template: string, result: string) =>
+      open
+        .filter((entry) => entry.template === template)
+        .forEach((entry) => entry.answer({ result }));
+    answer(hot, 'warning');
+    answer(drop, 'mdi:water-alert');
+    await card.updateComplete;
+    expect(inks()).toEqual(['warning', 'warning', '', '']);
+    expect(glyph()).toBe('mdi:water-alert');
+    // kept live: each new answer draws it again, an empty one back to the quiet ink
+    answer(hot, 'danger');
+    answer(drop, 'mdi:water');
+    await card.updateComplete;
+    expect(inks()[0]).toBe('danger');
+    expect(glyph()).toBe('mdi:water');
+    answer(hot, '');
+    await card.updateComplete;
+    expect(inks()[0]).toBe('');
+    // words that name no icon are never handed to one: the entity's own stays
+    answer(drop, 'wet');
+    await card.updateComplete;
+    expect(glyph()).toBeUndefined();
+    expect(
+      root.querySelectorAll('.hm-badges > .hm-badge')[3]?.querySelector('.fv-val__glyph'),
+    ).not.toBeNull();
+  });
+
   it('say a template’s words in the colour a template answers, and leave out one with nothing to say (#345)', async () => {
     // a socket that holds each template, for the test to answer as Home Assistant would
     const open: Array<{ template: string; answer: (event: unknown) => void }> = [];

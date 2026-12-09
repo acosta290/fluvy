@@ -19,14 +19,16 @@ entities:
 ![Heading cards drawn as badges, in light over dark: Living room followed by 21.4 °C, 40 %, and its lamp, blind and speaker as icons, the lit ones in their colour; Living room and kitchen with icons only and a chevron; and Living room again at the large size, all on one line each](../images/1.28/heading-badges.webp)
 
 - An icon wears its entity's tone while it is on (a thermostat by what it is doing; `color` gives it another, `none`
-  none) and the quiet ink at rest. A tap opens the entity's details, unless the badge says otherwise.
+  none) and the quiet ink at rest. A reading (a sensor, a number) has nothing to switch: its `color` shows whenever it
+  reads, as in Home Assistant's own heading. A tap opens the entity's details, unless the badge says otherwise.
 - The badges never take a second line: where they would not stand beside the title, the last ones' words give way
   first (their icons stay, the words are read aloud), then the last badges, and only then does the title end in its
   ellipsis.
 - A badge says what a template answers (`template`, the badge's entity being `entity` in it) in the colour another
-  answers (`color`: a tone's name, a colour, or nothing for its own), with its `icon`, `unit`, `decimals` and
-  `thresholds` as an Entities row's values take them. One with nothing to say (a template empty or failed, and no icon)
-  is left out, the others stay:
+  answers (`color`: a tone's name, a colour, or nothing for its own), with the icon a third names (`icon`: an id such
+  as `mdi:water-alert`), its `unit`, `decimals` and `thresholds` as an Entities row's values take them; each follows
+  its template as it changes. One with nothing to say (a template empty or failed, and no icon) is left out, the others
+  stay:
 
 ```yaml
 type: custom:fluvy-heading-card
@@ -36,6 +38,8 @@ entities:
   - entity: sensor.bedroom_temperature
     template: '{{ states(entity) }} °C'
     color: "{{ 'danger' if states(entity) | float(0) > 26 else 'warning' if states(entity) | float(0) > 24 }}"
+  - entity: sensor.bedroom_humidity
+    icon: "{{ 'mdi:water-alert' if states(entity) | float(0) > 60 else 'mdi:water' }}"
   - entity: sensor.bedroom_co2
     icon: mdi:molecule-co2
     unit: ppm

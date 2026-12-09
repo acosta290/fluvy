@@ -5,6 +5,12 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Visible on upgrade
+
+- A heading badge's `color` shows on a reading (a sensor, a number) whenever it reads, as in Home Assistant's own
+  heading: it only showed while its entity was on, which a reading never is. A badge's or an Entities row value's
+  `icon` may be a template whose answer names an icon, kept live as its `color` is (#346).
+
 ## [1.28.1] — 2026-12-09
 
 ### Visible on upgrade

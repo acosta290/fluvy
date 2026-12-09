@@ -222,7 +222,8 @@ rows:
 
 - A value is an entity (the row's own where it names none), one of its `attribute`s, or a `value`: your own words,
   an entity whose state it says, or a template. `state_display` says it `auto` (the icon its state names in
-  `state_icons`, else its words), in words (`text`), as an icon, or `both`.
+  `state_icons`, else its words), in words (`text`), as an icon, or `both`. Its `icon` is an id, or a template whose
+  answer names one.
 - Its colour is its threshold's, else its state's (`state_colors`), else its own (`color`, a tone, a colour or a
   template). An icon with none wears its entity's tone while it is on (a thermostat by what it is doing: idle in
   heat, it is at rest), and the quiet ink at rest.

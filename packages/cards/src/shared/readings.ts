@@ -23,7 +23,7 @@ import {
 import type { Press, RowsHost } from './base.js';
 import { inkOf } from './colour-word.js';
 import { byState } from './config.js';
-import { isWorking } from './counted.js';
+import { isWorking, switchable } from './counted.js';
 import { iconOf, toneFor } from './domain.js';
 import { spanText, withUnit } from './duration.js';
 import type { TextRuler } from './fit.js';
@@ -32,7 +32,7 @@ import { pretty } from './mode-words.js';
 import { readoutName } from './readouts.js';
 import { NAME_MIN } from './row-end.js';
 import { changedAt } from './since.js';
-import { asText, isTemplate, type TemplateTexts } from './templates.js';
+import { asText, iconRefOf, isTemplate, type TemplateTexts } from './templates.js';
 import { thresholdsOf, type ThresholdItem } from './thresholds.js';
 import { Ticker, type TickerHost } from './ticker.js';
 
@@ -65,6 +65,7 @@ export interface ReadingConfig {
   readonly value?: string | number;
   /** What it is called: over it where names show, and to a reader. Its measure's word, else its sensor's name. */
   readonly name?: string;
+  /** Its icon: an id (`mdi:water`), a Fluvy glyph, or a template whose answer names one (#346). */
   readonly icon?: string;
   /** Its figure's unit, in place of the entity's (as written: never converted). */
   readonly unit?: string;
@@ -298,19 +299,23 @@ function read(
           figure: (value) => shownIn(hass)?.shown(view.id, value) ?? value,
         }).band(reading)
       : undefined;
+  // its own icon, or the one its template names, kept live (#346): its entity's until Home Assistant answers
+  const own = isTemplate(spec.icon) ? iconRefOf(texts.answer(spec.icon, id) ?? '') : spec.icon;
   // its icon: its state's, its band's, its own, its entity's; said with one where it asks (`auto`: where its state
   // names one), never in a dash's place
   const shown =
     dash || display === 'text' || (display === 'auto' && !named)
       ? undefined
-      : (named ?? band?.icon ?? spec.icon ?? (view ? iconOf(view) : undefined));
+      : (named ?? band?.icon ?? own ?? (view ? iconOf(view) : undefined));
   // on as every count and head of the house says it (`isWorking`): a thermostat by what it is doing, a player while it
   // plays, a value never
   const on = !view || isWorking(view);
   const colour = isTemplate(spec.color) ? texts.answer(spec.color, id) : spec.color;
-  // its colour: its state's, else its own (a badge's while on, as Home Assistant's heading draws it); else, said as the
-  // icon of an entity's state, a status word's tone or its entity's while on — at rest the quiet ink
-  const asked = byState(spec.state_colors, state) ?? (badge && !on ? undefined : colour);
+  // its colour: its state's, else its own; a badge's while it is active as Home Assistant's heading says it: a device
+  // while on, a reading (a sensor, a value: nothing to switch) whenever it reads (#346); else, said as the icon of an
+  // entity's state, a status word's tone or its entity's while on — at rest the quiet ink
+  const lit = !view || isWorking(view) || !switchable(view);
+  const asked = byState(spec.state_colors, state) ?? (badge && !lit ? undefined : colour);
   const ink =
     dash || asked === 'none'
       ? undefined
