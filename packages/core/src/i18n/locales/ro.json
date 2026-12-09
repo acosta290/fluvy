@@ -101,7 +101,7 @@
     "action.preheating": "Preîncălzește",
     "action.defrosting": "Dezgheață",
     "action.humidifying": "Umidifică",
-    "window_open": "Fereastră deschisă",
+    "window_open": "Geam deschis",
     "door_open": "Ușă deschisă",
     "battery": "Baterie {value}"
   },
@@ -524,7 +524,7 @@
   "room": {
     "no_area": "Zonă negăsită",
     "nothing": "Încă nimic în această cameră",
-    "devices_on": "Dispozitive pornite",
+    "devices_on": "Pornite",
     "of": "din {count}",
     "all_devices": "Toate dispozitivele",
     "unavailable": "{count} indisponibile",
@@ -3928,7 +3928,7 @@
     "waiting": "Așteaptă încărcarea",
     "unplugged": "Deconectată",
     "limit_of": "Limită {percent} %",
-    "low_range": "Autonomie scăzută",
+    "low_range": "Autonomie mică",
     "charge_error": "Încărcarea a eșuat",
     "cold_inside": "Frig înăuntru",
     "hot_inside": "Cald înăuntru",
