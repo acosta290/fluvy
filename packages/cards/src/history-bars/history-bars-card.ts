@@ -64,7 +64,7 @@ import {
 import { HeadFit } from '../energy/head.js';
 import type { ChartCaps, ChartKeys } from '../shared/chart-config.js';
 import { currencySymbol } from '../energy-model/costs.js';
-import { rangeWords } from '../energy-model/range-words.js';
+import { bucketWords, rangeWords } from '../energy-model/range-words.js';
 import type { Period } from '../energy-model/period.js';
 import { RecordedSensors } from '../energy-model/recorded.js';
 import { Card, MORE_INFO, type CardEditor } from '../shared/base.js';
@@ -1352,9 +1352,19 @@ export class FluvyHistoryBarsCard extends Card<HistoryBarsCardConfig> {
     return this.head.empty('chart', strings(this.hass, title), strings(this.hass, hint), width);
   }
 
-  /** A bar's name as the scrub reads it: its date ("Oct 03"), the one in progress by its word ("Today"). */
+  /**
+   * A bar's name as the scrub reads it: its date ("Oct 03"), a week by its days ("5–11 Oct"), a month by its month and
+   * year ("October 2026", "Oct 2026" where the row holds no more: `bucketWords`, #305); the one in progress by its word
+   * ("Today").
+   */
   private barLabel(bucket: Bucket, running: boolean): string {
-    return running ? this.currentWord() : this.dateLabel(bucket.start, 'date');
+    if (running) return this.currentWord();
+    const period = this.period;
+    return period === 'week' || period === 'month'
+      ? bucketWords(this.hass, bucket.start, period, {
+          fits: (words) => this.ruler.width('fv-readout__label', words) <= this.contentWidth,
+        })
+      : this.dateLabel(bucket.start, 'date');
   }
 
   /**

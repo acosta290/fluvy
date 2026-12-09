@@ -944,6 +944,9 @@ describe('a range of its own (#279)', () => {
     expect(card.shadowRoot!.querySelector('.hb-bar.is-current')).toBeNull();
     expect(texts(card, '.fv-card__sub')).toEqual(['2025']);
     expect(readouts(card)).toEqual(['Total 6,360.0kWh', 'This month —']);
+    // a month read by its month and its year (#305), where it said "Jan"
+    await press(card, 'Home');
+    expect(readouts(card)).toEqual(['January 2025 210.0kWh']);
     // left out, last year; the year in course, this year so far
     expect(texts(await mount({ range: 'year' }, house(recorder).hass), '.fv-card__sub')).toEqual([
       '2025',
