@@ -116,6 +116,32 @@ describe('bucketWords (#305)', () => {
     expect(week).not.toMatch(/30/);
   });
 
+  it('says a slot of several days by its days, never by its first alone: the running one with today among them', () => {
+    const en = house('en');
+    const now = NOW.getTime();
+    // a two-day slot that started yesterday and still runs: today's energy is never yesterday's date
+    const running = bucketWords(en, at('2026-10-23T00:00:00Z'), 'day', {
+      now,
+      end: at('2026-10-25T00:00:00Z'),
+    });
+    expect(running).toMatch(/23/);
+    expect(running).toMatch(/24/);
+    expect(running).not.toMatch(/Fri|Today/);
+    // a seven-day slot of a rolling window, across a month's end, no calendar week: not "This week"
+    const seven = bucketWords(en, at('2026-09-28T00:00:00Z'), 'day', {
+      now,
+      end: at('2026-10-05T00:00:00Z'),
+    });
+    expect(seven).toMatch(/28/);
+    expect(seven).toMatch(/4/);
+    expect(seven).toMatch(/Sep/);
+    expect(seven).toMatch(/Oct/);
+    // one day a slot is its date, or today
+    expect(
+      bucketWords(en, at('2026-10-24T00:00:00Z'), 'day', { now, end: at('2026-10-25T00:00:00Z') }),
+    ).toBe('Today');
+  });
+
   it('says a day by its date, the running one as today', () => {
     const en = house('en');
     expect(bucketWords(en, at('2026-10-22T00:00:00Z'), 'day', { now: NOW.getTime() })).toMatch(

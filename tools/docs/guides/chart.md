@@ -103,7 +103,10 @@ readouts: true # a readout each over the chart, in place of the legend
 `span`: the house's window (12 hours), `<N>h` or `<N>d` rolling to now, `today`, or `today+tomorrow` (today alone until
 tomorrow's prices are out). A rolling window runs 90 days at most, and two years where every series reads its
 statistics by the day, the week or the month: `span: 365d` with `period: month` draws a year's twelve months, each
-said by its name and year where the chart is read. With `collection_key` it follows a
+said by its name and year where the chart is read. A chart is never crowded: where days or weeks would draw more
+columns than it holds (48, 4 px each at least), or a line past 90 days points closer than its stroke draws calmly, it
+reads the statistic by the next coarser period, a year of days as columns its twelve months, as a line its weeks. A
+column of several days is said by its days ("16–17 Sep"). With `collection_key` it follows a
 [date picker](../energy.md#following-home-assistants-date-picker).
 
 `readouts: true` gives two series or more a readout each over the chart, in place of the legend, as the sensor card

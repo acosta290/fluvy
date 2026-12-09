@@ -114,13 +114,14 @@ import {
   type StateRow,
 } from './data/sources.js';
 import type { StatPeriod } from './data/statistics.js';
-import { bucketGrid, roundGrid, roundStep, type Grid } from './data/slots.js';
+import { bucketGrid, drawnPeriod, roundGrid, roundStep, type Grid } from './data/slots.js';
 import {
   dayStart,
   DAY,
   evenEdges,
   gains,
   HOUR,
+  LONGEST,
   MOST_SLOTS,
   nowFraction,
   previousOf,
@@ -504,12 +505,17 @@ interface Answer<T = readonly Reading[]> {
 }
 
 /** What a series' history or statistics answer is for: its entity, its source and keys, and its window's (`spanKey`). */
-const answerId = (item: ChartSeriesConfig, source: Source, span: string): string =>
+const answerId = (
+  item: ChartSeriesConfig,
+  source: Source,
+  span: string,
+  period: string = item.period ?? '',
+): string =>
   [
     item.entity,
     source,
     item.stat ?? '',
-    item.period ?? '',
+    period,
     item.kind === 'band' || item.kind === 'states' ? item.kind : '',
     span,
   ].join('|');
@@ -1308,16 +1314,45 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
   /**
    * The bucket a series' statistics are read in: its own, else a followed range's as Home Assistant's Energy dashboard
    * reads it (`getSuggestedPeriod`: a meter's change by the hour, the day or the month; a measurement finer, by five
-   * minutes up to eight days, the hour up to 64), else its span's.
+   * minutes up to eight days, the hour up to 64), else its span's; a coarser one where the plot would crowd it.
    */
   private periodFor(item: ChartSeriesConfig): StatPeriod {
     const picked = this.picked();
-    if (item.period || !picked) return item.period ?? periodOf(this.span.hours);
+    if (item.period || !picked) return this.drawnPeriod(item.period ?? periodOf(this.span.hours));
     const range = { start: new Date(picked.start), end: new Date(picked.end - 1) };
     const stat = this.statFor(item);
-    if (stat === 'change' || stat === 'sum') return stepFor(range);
+    if (stat === 'change' || stat === 'sum') return this.drawnPeriod(stepFor(range));
     const days = fullDays(range.start, range.end);
-    return days > 64 ? 'day' : days > 8 ? 'hour' : '5minute';
+    return this.drawnPeriod(days > 64 ? 'day' : days > 8 ? 'hour' : '5minute');
+  }
+
+  /**
+   * The period a statistic is drawn by over the card's window: its own where it draws calmly, else the next coarser
+   * (`drawnPeriod`, #305): round slots never more than theirs (48 columns) nor narrower than their least (4 px); a line
+   * past the 90 days anything may read, its points never closer than its stroke draws calmly (the engine's points run
+   * a day apart at the most: a year of days is 53 weeks, two years 24 months). Within 90 days a line reads as it did.
+   */
+  private drawnPeriod(period: StatPeriod): StatPeriod {
+    if (period === 'month') return period;
+    const items = seriesOf(this.config);
+    const window = this.windowAt(this.now(), Infinity);
+    const length = window.end - window.start;
+    const style = this.styleOf(items, window);
+    const drawn = this.roundOf(items, style);
+    if (drawn)
+      return drawnPeriod(
+        period,
+        length,
+        Math.min(drawn.most, Math.floor(this.plotRoom / drawn.gap)),
+      );
+    if (length <= LONGEST * HOUR) return period;
+    const gap = leastGap(style.line, style.glow.kind === 'blur');
+    return drawnPeriod(period, length, Math.max(1, Math.floor(this.plotRoom / gap)), DAY);
+  }
+
+  /** A recorder's answer's key: its series, its source, the window and the period it reads its statistics by. */
+  private idOf(item: ChartSeriesConfig, source: Source, span = this.spanKey()): string {
+    return answerId(item, source, span, source === 'statistics' ? this.periodFor(item) : undefined);
   }
 
   /** Today and tomorrow as the house's calendar has them: what a plain list of a day's values counts from. */
@@ -1399,7 +1434,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
       const source = this.sourceFor(item);
       if (source === 'forecast') forecasts.push([item.entity, this.forecastType]);
       if (source !== 'history' && source !== 'statistics') return;
-      const id = answerId(item, source, span);
+      const id = this.idOf(item, source, span);
       if (isStates(item)) {
         ask(
           index,
@@ -1466,7 +1501,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
       );
     }
     const answer = this.answers_[index];
-    return answer?.id === answerId(item, source, this.spanKey()) ? answer.readings : undefined;
+    return answer?.id === this.idOf(item, source) ? answer.readings : undefined;
   }
 
   /** The last moment a list or a forecast reads (what tomorrow's prices reach): the window runs to the day it falls in. */
@@ -1499,10 +1534,9 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     style: ResolvedStyle,
   ): Grid {
     const length = window.end - window.start;
-    const columns = isBars(style.preset) || items.some((item) => item.kind === 'columns');
-    const stepped = style.curve === 'step' || items.some((item) => item.curve === 'step');
-    const band = items.some((item) => item.kind === 'band');
-    const round = columns || stepped || band;
+    const drawn = this.roundOf(items, style);
+    const columns = drawn?.columns ?? false;
+    const round = drawn !== undefined;
     const statistics = items.map((item) => this.sourceFor(item) === 'statistics');
     const history = round ? 5 * 60_000 : Math.max(5 * 60_000, length / 48);
     const grains = items.flatMap((item, index) => {
@@ -1514,7 +1548,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
       return [readings?.length ? stepOf(readings) : HOUR];
     });
     if (!grains.length) grains.push(history);
-    if (!round) {
+    if (!drawn) {
       const step = Math.max(length / MOST_SLOTS, Math.min(...grains, length / 2));
       return {
         edges: evenEdges(window, Math.min(MOST_SLOTS, Math.max(2, Math.round(length / step)))),
@@ -1540,16 +1574,12 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     const every = acts('points', style.preset, CHART_CAPS) ? style.every : 'auto';
     const step = roundStep({
       length,
-      width: Math.max(1, this.contentWidth - SCALE_MOST),
+      width: this.plotRoom,
       // bars read an hour at the finest, automatically
       finest: columns && every === 'auto' ? Math.max(finest, HOUR) : finest,
       every,
-      most: columns ? MOST_BARS : MOST_SLOTS,
-      gap: columns
-        ? BAR_MIN
-        : stepped
-          ? STEP_MIN
-          : leastGap(style.line, style.glow.kind === 'blur'),
+      most: drawn.most,
+      gap: drawn.gap,
     });
     const hourly = statistics.includes(true) && finest === HOUR;
     return roundGrid({
@@ -1564,6 +1594,42 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
         step === HOUR &&
         items.every((item, index) => statistics[index] || isStates(item)),
     });
+  }
+
+  /** The px a plot's slots are counted on: the card's width less the most its scale takes. */
+  private get plotRoom(): number {
+    return Math.max(1, this.contentWidth - SCALE_MOST);
+  }
+
+  /**
+   * How the card's slots are drawn where they are whole round periods: columns 48 at most, 4 px each at least; a stepped
+   * line or a band 192, 5 px or their line's least. None for a line through time, which cuts its window evenly.
+   */
+  private roundOf(
+    items: readonly ChartSeriesConfig[],
+    style: ResolvedStyle,
+  ): { readonly columns: boolean; readonly most: number; readonly gap: number } | undefined {
+    const columns = isBars(style.preset) || items.some((item) => item.kind === 'columns');
+    const stepped = style.curve === 'step' || items.some((item) => item.curve === 'step');
+    if (!columns && !stepped && !items.some((item) => item.kind === 'band')) return undefined;
+    return {
+      columns,
+      most: columns ? MOST_BARS : MOST_SLOTS,
+      gap: columns
+        ? BAR_MIN
+        : stepped
+          ? STEP_MIN
+          : leastGap(style.line, style.glow.kind === 'blur'),
+    };
+  }
+
+  /** The style a card draws in over `window`: its own over the house's, its lowest and highest marks its own. */
+  private styleOf(items: readonly ChartSeriesConfig[], window: Window): ResolvedStyle {
+    return resolveStyle(
+      this.config?.chart,
+      { ...chartKeysOf(this.config), highlight: 'none' },
+      capsFor(items.length, window.now < window.end),
+    );
   }
 
   /**
@@ -1808,7 +1874,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
       if (!isStates(item)) return [];
       const view = this.entity(item.entity);
       const answer = this.states_[index];
-      const rows = answer?.id === answerId(item, 'history', span) ? answer.readings : undefined;
+      const rows = answer?.id === this.idOf(item, 'history', span) ? answer.readings : undefined;
       return [
         {
           item,
@@ -1884,11 +1950,12 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
   }
 
   /**
-   * When a moment was: its time, with its weekday where it is not today — a slot or a statistic's bucket of a day or
-   * more (`lasting`, from its start) by its day, its week or its month (#273, #305).
+   * When a moment was: its time, with its weekday where it is not today — a statistic's bucket of a day or more
+   * (`lasting`, from its start) by its day, its week or its month (#273, #305); a round slot of days (`days`) by its
+   * date, or by its days where it runs several, today's among them while it runs.
    */
-  private when(t: number, window: Window, lasting = 0): string {
-    if (daylong(lasting)) return this.bucket(t, lasting, window.now);
+  private when(t: number, window: Window, lasting = 0, days = false): string {
+    if (daylong(lasting)) return this.bucket(t, lasting, window.now, days);
     const time = formatTime(this.hass, new Date(t));
     return dayStart(this.hass, new Date(t)) === dayStart(this.hass, new Date(window.now))
       ? time
@@ -1897,11 +1964,13 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
 
   /**
    * A bucket of a day or more in words (`bucketWords`, #305): "Thu 1 Oct", "5–11 Oct", "October 2026", the one that
-   * holds `now` "Today", "This week", "This month"; a month's long name where the value row's label holds it.
+   * holds `now` "Today", "This week", "This month"; a month's long name where the value row's label holds it. A round
+   * slot of days (`days`) is no calendar week: "16–17 Sep", "11–17 Sep".
    */
-  private bucket(t: number, length: number, now: number): string {
-    return bucketWords(this.hass, t, grainOf(length), {
+  private bucket(t: number, length: number, now: number, days = false): string {
+    return bucketWords(this.hass, t, days ? 'day' : grainOf(length), {
       now,
+      ...(days ? { end: t + length } : {}),
       fits: (words) =>
         this.headFit.ruler.width('fv-readout > fv-readout__label', words) <= this.contentWidth,
     });
@@ -2196,11 +2265,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     // the window as far as the readings reach (today and tomorrow is today until tomorrow is published)
     const asked = this.windowAt(now, this.latest(items, days));
     // the windows it marks are its own: the style's lowest and highest marks stay off
-    const style = resolveStyle(
-      this.config?.chart,
-      { ...chartKeysOf(this.config), highlight: 'none' },
-      capsFor(items.length, asked.now < asked.end),
-    );
+    const style = this.styleOf(items, asked);
     const grid = this.gridOf(asked, items, days, style);
     // the slots' round times may run on past the rolling window's own end: their last holds now, still running
     const window: Window = {
@@ -2821,8 +2886,7 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     if (!picked || !before || (lead.source !== 'history' && lead.source !== 'statistics'))
       return null;
     const answer = this.ghost_;
-    if (answer?.id !== `${answerId(lead.item, lead.source, this.spanKey())}|${before.start}`)
-      return null;
+    if (answer?.id !== `${this.idOf(lead.item, lead.source)}|${before.start}`) return null;
     const shift = picked.start - before.start;
     return lead.layOn(
       answer.readings.map((r) => ({
@@ -2911,13 +2975,13 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
     const slot = Math.min(count - 1, Math.floor(f * count + 1e-6));
     const length = window.end - window.start;
     // a slot's readings are its round period's, and the one still running is so far: it says now, a day's or more
-    // its word (today, this week, this month)
+    // its word (today, this week, this month), a round slot of several days its days, today's among them (#305)
     const from = grid.edges[slot] as number;
     const lasting = (grid.edges[slot + 1] ?? window.end) - from;
     const slotTime =
       window.running && slot === count - 1 && !daylong(lasting)
         ? this.t('common.now')
-        : this.when(from, window, lasting);
+        : this.when(from, window, lasting, !grid.buckets);
     return {
       cursor,
       x: read.x,

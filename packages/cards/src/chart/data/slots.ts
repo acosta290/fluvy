@@ -2,7 +2,9 @@ import { houseZone, wallClock, type HomeAssistant, type PointEvery } from '@fluv
 import type { Window } from '../engine/model.js';
 import { EVERY, midnightOf } from '../engine/timeline.js';
 import type { Reading } from './attribute.js';
+import { PERIOD_MS } from './sources.js';
 import { DAY, dayStart, HOUR } from './span.js';
+import type { StatPeriod } from './statistics.js';
 
 /*
  * A Chart card's slots on the house's clock (1.18): bars, columns, a band and a stepped line cut time into whole round
@@ -16,6 +18,9 @@ const ROUND_STEPS = [5, 10, 15, 20, 30, 60, 120, 180, 240, 360, 720, 1440, 2880,
   (m) => m * MINUTE,
 );
 
+/** The longest a round slot runs: a week. */
+const LONGEST_STEP = ROUND_STEPS[ROUND_STEPS.length - 1] as number;
+
 /** A card's slots: their edges (a slot is `edges[k]` to `edges[k + 1]`) and whether they stand on the house's round times. */
 export interface Grid {
   readonly edges: readonly number[];
@@ -23,6 +28,35 @@ export interface Grid {
   readonly running: boolean;
   /** Whole round periods of the house's clock (bars, columns, a band, a step); else the window cut evenly (a line's). */
   readonly round: boolean;
+  /** A statistic's own weeks or months (`bucketGrid`): said by their calendar's words ("This week"). */
+  readonly buckets?: boolean;
+}
+
+/** The next coarser period of Home Assistant's statistics; a month is its coarsest. */
+const COARSER: Readonly<Record<StatPeriod, StatPeriod>> = {
+  '5minute': 'hour',
+  hour: 'day',
+  day: 'week',
+  week: 'month',
+  month: 'month',
+};
+
+/**
+ * The period a plot reads a statistic by over a window `length` long, `most` slots or points at most: its own where
+ * they hold it, else the next coarser that does (day, week, month), the month at the coarsest. Buckets finer than
+ * `longest` merge into slots that long (round slots up to a week, a line's points up to a day); a week's and a month's
+ * are one each. Two years of columns are 24 months, never 104 weeks of hair (#305).
+ */
+export function drawnPeriod(
+  period: StatPeriod,
+  length: number,
+  most: number,
+  longest = LONGEST_STEP,
+): StatPeriod {
+  let drawn = period;
+  while (drawn !== 'month' && Math.ceil(length / Math.max(PERIOD_MS[drawn], longest)) > most)
+    drawn = COARSER[drawn];
+  return drawn;
 }
 
 export interface StepOptions {
@@ -52,8 +86,7 @@ export function roundStep(o: StepOptions): number {
     (o.length * o.gap) / Math.max(1, o.width),
   );
   return (
-    ROUND_STEPS.find((step) => step >= least && (!asked || step % asked === 0)) ??
-    (ROUND_STEPS[ROUND_STEPS.length - 1] as number)
+    ROUND_STEPS.find((step) => step >= least && (!asked || step % asked === 0)) ?? LONGEST_STEP
   );
 }
 
@@ -131,5 +164,6 @@ export function bucketGrid(readings: readonly Reading[], window: Window): Grid |
     edges: [...starts.map((r) => r.t), last.end],
     running: last.end > window.now,
     round: true,
+    buckets: true,
   };
 }

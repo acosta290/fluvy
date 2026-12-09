@@ -2742,7 +2742,7 @@ describe('a statistic by the month and by the week (#305, reported by CM000n)', 
         : Date.UTC(
             at.getUTCFullYear(),
             at.getUTCMonth(),
-            at.getUTCDate() - ((at.getUTCDay() + 6) % 7),
+            at.getUTCDate() - (period === 'day' ? 0 : (at.getUTCDay() + 6) % 7),
           );
     while (t <= Date.parse(AT)) {
       out.push(t);
@@ -2750,10 +2750,12 @@ describe('a statistic by the month and by the week (#305, reported by CM000n)', 
       t =
         period === 'month'
           ? Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 1)
-          : t + 7 * 24 * HOUR;
+          : t + (period === 'day' ? 1 : 7) * 24 * HOUR;
     }
     return out;
   };
+  /** The periods the recorder was asked for. */
+  let asked: string[] = [];
   /** The issue's odometer, kept by the recorder month by month (or week by week): 1 000 km and more a bucket. */
   const recorder = (): HomeAssistant => {
     const base = house();
@@ -2771,19 +2773,30 @@ describe('a statistic by the month and by the week (#305, reported by CM000n)', 
         if (message['type'] !== 'recorder/statistics_during_period')
           return base.callWS(message as never);
         const period = String(message['period']);
+        asked.push(period);
         const list = starts(Date.parse(String(message['start_time'])), period);
         const rows = list.map((t, i) => ({
           start: t,
-          end: list[i + 1] ?? (period === 'month' ? Date.UTC(2026, 11, 1) : t + 7 * 24 * HOUR),
+          end:
+            list[i + 1] ??
+            (period === 'month'
+              ? Date.UTC(2026, 11, 1)
+              : t + (period === 'day' ? 1 : 7) * 24 * HOUR),
           change: 1000 + 37 * i,
         }));
         return Promise.resolve({ 'sensor.odometer': rows });
       },
     } as HomeAssistant;
   };
-  /** The issue's card, by `period`, over `span`. */
-  const odometer = (period: 'month' | 'week', span: string): Promise<Inner> =>
-    draw(
+  /** The issue's card, by `period`, over `span`, as columns (or a line). */
+  const odometer = (
+    period: 'month' | 'week' | 'day',
+    span: string,
+    kind: 'columns' | 'line' = 'columns',
+    width = 400,
+  ): Promise<Inner> => {
+    asked = [];
+    return draw(
       {
         _now: AT,
         span,
@@ -2793,13 +2806,14 @@ describe('a statistic by the month and by the week (#305, reported by CM000n)', 
             source: 'statistics',
             stat: 'change',
             period,
-            kind: 'columns',
+            kind,
           },
         ],
       },
       recorder(),
-      400,
+      width,
     );
+  };
   /** What the value row says when the chart is read at `fraction`. */
   const when = async (card: Inner, fraction: number): Promise<string[]> => {
     (card as unknown as { scrubber: { set(value: number): void } }).scrubber.set(fraction);
@@ -2815,6 +2829,60 @@ describe('a statistic by the month and by the week (#305, reported by CM000n)', 
     expect(columns(card)).toBe(12);
     expect(await when(card, 10.5 / 12)).toEqual(['October 2026']);
     expect(await when(card, 11.5 / 12)).toEqual(['This month']);
+  });
+
+  it('never draws more columns than the plot holds: two years by the week and a year by the day read by the month', async () => {
+    // where 104 weeks and 52 slots of seven days stood a hair wide each
+    const weeks = await odometer('week', '730d');
+    expect(asked.every((period) => period === 'month')).toBe(true);
+    expect(columns(weeks)).toBe(24);
+    const days = await odometer('day', '365d');
+    expect(asked.every((period) => period === 'month')).toBe(true);
+    expect(columns(days)).toBe(12);
+    expect(await when(days, 11.5 / 12)).toEqual(['This month']);
+    // forty weeks hold: their own weeks; at half a section's width they do not, by the month
+    const forty = await odometer('week', '280d');
+    expect(asked.every((period) => period === 'week')).toBe(true);
+    expect(columns(forty)).toBeLessThanOrEqual(41);
+    const narrow = await odometer('week', '280d', 'columns', 192);
+    expect(asked.every((period) => period === 'month')).toBe(true);
+    expect(columns(narrow)).toBeLessThanOrEqual(10);
+  });
+
+  it('a line past 90 days keeps its points apart: a year of days by the week, two years by the month', async () => {
+    /** The points a drawn line stands on: its start and the end of each of its segments. */
+    const points = (card: Inner): number => {
+      const d =
+        root(card)
+          .querySelector('svg.fc-chart .curve-line, svg.fc-chart .fc-line')
+          ?.getAttribute('d') ?? '';
+      return (d.match(/[LC]/g)?.length ?? 0) + 1;
+    };
+    // 312 px of plot, a regular line's points 5 apart at the least: 62 at the most
+    const year = await odometer('day', '365d', 'line');
+    expect(asked.every((period) => period === 'week')).toBe(true);
+    expect(points(year)).toBeLessThanOrEqual(62);
+    const two = await odometer('day', '730d', 'line');
+    expect(asked.every((period) => period === 'month')).toBe(true);
+    expect(points(two)).toBeLessThanOrEqual(26);
+    // within 90 days a line reads its days as it did
+    const ninety = await odometer('day', '90d', 'line');
+    expect(asked.every((period) => period === 'day')).toBe(true);
+    expect(points(ninety)).toBeGreaterThan(80);
+  });
+
+  it('says a slot of two days by its days, the one still running with today among them, never yesterday’s date', async () => {
+    // sixty days by the day in 400: thirty slots of two days, the last from yesterday to the end of today
+    const card = await odometer('day', '60d');
+    expect(asked.every((period) => period === 'day')).toBe(true);
+    expect(columns(card)).toBe(30);
+    const [running] = await when(card, 29.5 / 30);
+    expect(running).toMatch(/25/);
+    expect(running).toMatch(/26/);
+    expect(running).not.toMatch(/Wed|Now/);
+    const [before] = await when(card, 28.5 / 30);
+    expect(before).toMatch(/23/);
+    expect(before).toMatch(/24/);
   });
 
   it('says a week by its days, and the week still running as this one', async () => {

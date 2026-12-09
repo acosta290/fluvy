@@ -1,8 +1,8 @@
 import type { HomeAssistant } from '@fluvy/core';
 import { describe, expect, it } from 'vitest';
 import type { Reading } from './attribute.js';
-import { bucketGrid, roundGrid, roundStep } from './slots.js';
-import { dayStart, gains, readSlots, windowOf } from './span.js';
+import { bucketGrid, drawnPeriod, roundGrid, roundStep } from './slots.js';
+import { DAY, dayStart, gains, readSlots, windowOf } from './span.js';
 
 /*
  * A Chart card's slots on the house's clock (1.18): whole round periods, in the house's time zone, on the days a clock
@@ -289,6 +289,39 @@ describe('a statistic’s long buckets', () => {
     expect(grid?.edges).toEqual([days(8), days(15), days(22), days(29)]);
     expect(grid?.running).toBe(true);
     expect(bucketGrid([], window)).toBeNull();
+  });
+});
+
+describe('the period round slots read a statistic by (#305)', () => {
+  const days = (d: number) => d * 24 * HOUR;
+
+  it('its own where its slots hold: a day’s merge into weeks, a week’s are a slot each', () => {
+    // 48 weeks: 48 slots of seven days, or 48 weeks
+    expect(drawnPeriod('day', days(336), 48)).toBe('day');
+    expect(drawnPeriod('week', days(336), 48)).toBe('week');
+    expect(drawnPeriod('day', days(90), 48)).toBe('day');
+    expect(drawnPeriod('hour', days(90), 48)).toBe('hour');
+  });
+
+  it('the month past them: a year of days or weeks as columns is twelve months, two years twenty-four', () => {
+    expect(drawnPeriod('day', days(365), 48)).toBe('month');
+    expect(drawnPeriod('week', days(365), 48)).toBe('month');
+    expect(drawnPeriod('week', days(730), 48)).toBe('month');
+    expect(drawnPeriod('day', days(730), 48)).toBe('month');
+    expect(drawnPeriod('month', days(730), 48)).toBe('month');
+  });
+
+  it('a line’s points run a day apart at the most: a year of days in 62 points is 53 weeks, two years 24 months', () => {
+    expect(drawnPeriod('day', days(365), 62, DAY)).toBe('week');
+    expect(drawnPeriod('day', days(730), 62, DAY)).toBe('month');
+    expect(drawnPeriod('week', days(365), 62, DAY)).toBe('week');
+    expect(drawnPeriod('day', days(60), 62, DAY)).toBe('day');
+  });
+
+  it('a narrow plot holds fewer: 26 columns of 4 px in 104', () => {
+    expect(drawnPeriod('week', days(182), 26)).toBe('week');
+    expect(drawnPeriod('week', days(200), 26)).toBe('month');
+    expect(drawnPeriod('day', days(200), 26)).toBe('month');
   });
 });
 

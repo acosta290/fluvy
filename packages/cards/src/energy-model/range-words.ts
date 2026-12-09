@@ -80,19 +80,32 @@ export type Grain = 'day' | 'week' | 'month';
 export const grainOf = (length: number): Grain =>
   length >= 27 * DAY ? 'month' : length >= 6 * DAY ? 'week' : 'day';
 
+/** The days from `start` to the day `last` is in, by their dates ("5–11 Oct", "30 Sep – 1 Oct"). */
+function daysWords(hass: HomeAssistant | undefined, start: number, last: number): string {
+  const format = houseDates(hass, { day: 'numeric', month: 'short' });
+  return typeof format.formatRange === 'function'
+    ? format.formatRange(start, last)
+    : `${format.format(start)} – ${format.format(last)}`;
+}
+
 /**
  * A bucket in words (#305), as a chart says where it is read: a month by its month and year ("October 2026", or "Oct
  * 2026" where `fits` says the long one does not hold), a week by its days ("5–11 Oct"), a day by its date ("Thu 1
- * Oct"); the one that holds `now` by its word, as the History bars name theirs ("This month", "This week", "Today").
- * On the house's clock, in its language.
+ * Oct"), several days a slot (to `end`) by theirs ("16–17 Sep", today's among them where it still runs); the one that
+ * holds `now` by its word, as the History bars name theirs ("This month", "This week", "Today"). On the house's clock,
+ * in its language.
  */
 export function bucketWords(
   hass: HomeAssistant | undefined,
   start: number,
   grain: Grain,
-  o: { readonly now?: number | undefined; readonly fits?: (words: string) => boolean } = {},
+  o: {
+    readonly now?: number | undefined;
+    readonly end?: number | undefined;
+    readonly fits?: (words: string) => boolean;
+  } = {},
 ): string {
-  const { now } = o;
+  const { now, end } = o;
   const zone = houseZone(hass);
   const at = wallClock(new Date(start), zone);
   const today = now === undefined ? undefined : wallClock(new Date(now), zone);
@@ -107,12 +120,10 @@ export function bucketWords(
   if (grain === 'week') {
     if (now !== undefined && start <= now && now < start + 7 * DAY) return bars(hass, 'this_week');
     // its seventh day by its middle, whatever a clock change did to its midnights
-    const format = houseDates(hass, { day: 'numeric', month: 'short' });
-    const last = start + 6.5 * DAY;
-    return typeof format.formatRange === 'function'
-      ? format.formatRange(start, last)
-      : `${format.format(start)} – ${format.format(last)}`;
+    return daysWords(hass, start, start + 6.5 * DAY);
   }
+  // its last day by its middle
+  if (end !== undefined && end - start > 1.5 * DAY) return daysWords(hass, start, end - DAY / 2);
   return thisMonth && at.day === today?.day
     ? localize(hass, 'common.today')
     : formatDate(hass, new Date(start), 'short');

@@ -18,7 +18,7 @@ export const DAY = 24 * HOUR;
  * a statistic by the hour), two years of statistics by the day, the week or the month (#305), whose slots the plot
  * draws round and few (`MOST_SLOTS`).
  */
-const LONGEST = 90 * 24;
+export const LONGEST = 90 * 24;
 const LONGEST_COARSE = 2 * 365 * 24;
 
 /** A span as a card says it: rolling hours, or the house's day (`today`), or today and tomorrow. */
