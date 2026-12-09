@@ -190,6 +190,71 @@ describe('a heading’s badges (#314)', () => {
     ]);
   });
 
+  it('say a template’s words in the colour a template answers, and leave out one with nothing to say (#345)', async () => {
+    // a socket that holds each template, for the test to answer as Home Assistant would
+    const open: Array<{ template: string; answer: (event: unknown) => void }> = [];
+    const connection = {
+      subscribeMessage: (answer: (event: unknown) => void, message: { template: string }) => {
+        open.push({ template: message.template, answer });
+        return Promise.resolve(() => undefined);
+      },
+    };
+    const card = document.createElement('fluvy-heading-card') as FluvyHeadingCard;
+    vi.spyOn((card as unknown as { head: HeadFit }).head.ruler, 'width').mockImplementation(
+      (_cls, text) => text.length * 8,
+    );
+    card.width = 412;
+    const hot =
+      "{{ 'danger' if states(entity) | float(0) > 26 else 'warning' if states(entity) | float(0) > 24 }}";
+    card.setConfig({
+      type: 'custom:fluvy-heading-card',
+      title: 'Bedroom',
+      variant: 'badges',
+      entities: [
+        { entity: 'sensor.temperature', template: '{{ states(entity) }} °C', color: hot },
+        { entity: 'sensor.humidity', template: '{{ states(entity) }} %' },
+        {
+          entity: 'sensor.humidity',
+          icon: 'mdi:water-percent',
+          template: '{{ states(entity) }} %',
+        },
+        // the entity's own reading past a threshold, in its tone
+        {
+          entity: 'sensor.humidity',
+          icon: 'mdi:water',
+          thresholds: [{ value: 30, tone: 'warning' }],
+        },
+      ],
+    } as HeadingCardConfig);
+    card.hass = { ...hass, connection } as unknown as HomeAssistant;
+    document.body.append(card);
+    await card.updateComplete;
+    const root = card.shadowRoot as ShadowRoot;
+    // nothing to say yet: only the one with an icon stands, its words to come
+    expect(badgesOf(root).map(({ words, icon }) => [words, icon])).toEqual([
+      ['', true],
+      ['40 %', true],
+    ]);
+    const answer = (template: string, result: string) =>
+      open
+        .filter((entry) => entry.template === template)
+        .forEach((entry) => entry.answer({ result }));
+    answer('{{ states(entity) }} °C', '25.2 °C');
+    answer('{{ states(entity) }} %', '40 %');
+    answer(hot, 'warning');
+    await card.updateComplete;
+    expect(badgesOf(root).map(({ words }) => words)).toEqual(['25.2 °C', '40 %', '40 %', '40 %']);
+    const inks = [...root.querySelectorAll('.hm-badges > .hm-badge')].map((badge) =>
+      badge.getAttribute('data-ink'),
+    );
+    expect(inks[0]).toBe('warning');
+    expect(inks[3]).toBe('warning');
+    // an empty answer leaves that badge out, the others stay
+    answer('{{ states(entity) }} °C', '');
+    await card.updateComplete;
+    expect(badgesOf(root).map(({ words }) => words)).toEqual(['40 %', '40 %', '40 %']);
+  });
+
   it('give way: the last ones’ words first, then the last badges, then the title’s ellipsis', async () => {
     // the title is 88; with their words the badges are 76, 52 and 16 and their gaps
     const at = async (width: number, config: Record<string, unknown> = BADGES) =>

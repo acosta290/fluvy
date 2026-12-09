@@ -115,6 +115,24 @@ entities:
 - The badges never take a second line: where they would not stand beside the title, the last ones' words give way
   first (their icons stay, the words are read aloud), then the last badges, and only then does the title end in its
   ellipsis.
+- A badge says what a template answers (`template`, the badge's entity being `entity` in it) in the colour another
+  answers (`color`: a tone's name, a colour, or nothing for its own), with its `icon`, `unit`, `decimals` and
+  `thresholds` as an Entities row's values take them. One with nothing to say (a template empty or failed, and no icon)
+  is left out, the others stay:
+
+```yaml
+type: custom:fluvy-heading-card
+title: Bedroom
+variant: badges
+entities:
+  - entity: sensor.bedroom_temperature
+    template: '{{ states(entity) }} °C'
+    color: "{{ 'danger' if states(entity) | float(0) > 26 else 'warning' if states(entity) | float(0) > 24 }}"
+  - entity: sensor.bedroom_co2
+    icon: mdi:molecule-co2
+    unit: ppm
+    thresholds: [{ value: 1200, tone: danger }]
+```
 
 <details>
 <summary>Older names the card still reads</summary>

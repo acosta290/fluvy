@@ -175,7 +175,8 @@ and the versions follow [Semantic Versioning](https://semver.org/).
   nothing, and one whose values say it all shows them alone (#302, thanks @ramuwe).
 - The Heading card shows its entities as badges (`variant: badges`): each entity's icon and state after the title, as
   Home Assistant's own heading draws them, each lit while its entity is on and opening its details, on one line that
-  never grows; the count stays the default (#314).
+  never grows; a badge may say a template's words in a template's colour, one with nothing to say left out; the count
+  stays the default (#314, #345).
 - The People card gives each person a line of their own under their state (`line`): how long they have been home, the
   drive home from a travel-time sensor with its icon, or any entity, template or words, the first entry whose
   condition holds, for one person or for everyone, the card keeping its height (#303, thanks @ramuwe).

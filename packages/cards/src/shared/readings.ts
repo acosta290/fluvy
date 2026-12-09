@@ -746,14 +746,11 @@ export function badges(
     // a badge is called by its entity's name (its own where it names one), and says what it is asked to
     const named = { ...reading, name: spec.name ?? host.name(view, undefined) };
     const parts = spec.state_content ?? 'state';
-    return [
-      {
-        ...named,
-        text: (Array.isArray(parts) ? parts : [parts])
-          .map((part: unknown) => contentOf(card.hass, view, named, String(part), now))
-          .join(' · '),
-      },
-    ];
+    const text = (Array.isArray(parts) ? parts : [parts])
+      .map((part: unknown) => contentOf(card.hass, view, named, String(part), now))
+      .join(' · ');
+    // one with nothing to say (a template empty, failed or not yet answered, and no icon) is left out, the rest stay (#345)
+    return named.icon || text ? [{ ...named, text }] : [];
   });
   if (!list.length) return nothing;
   const cls = titled ? 'hm-section hm-section--title > hm-badge' : 'hm-section > hm-badge';
