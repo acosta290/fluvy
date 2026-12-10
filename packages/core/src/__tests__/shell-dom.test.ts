@@ -33,10 +33,10 @@ class FakeSvgIcon extends LitElement {
   declare path?: string;
 }
 
-/** Home Assistant's Settings list, whose icon circles and Material icons are Settings' icon choice. */
+/** Home Assistant's Settings list (2026.12: the icon is its own circle), whose icon circles and Material icons are Settings' icon choice. */
 class FakeConfigList extends LitElement {
   protected override render() {
-    return html`<div class="icon-background"><ha-svg-icon .path=${mdiCog}></ha-svg-icon></div>`;
+    return html`<ha-svg-icon class="icon-background" .path=${mdiCog}></ha-svg-icon>`;
   }
 }
 

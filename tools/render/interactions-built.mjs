@@ -317,11 +317,18 @@ function haStandIns(pencil) {
   define(
     'ha-config-navigation-list',
     class extends HTMLElement {
+      // (a Lit class, as far as its styles go: the shell's sheets are added here and every instance adopts them)
+      static elementStyles = [];
       constructor() {
         super();
+        // an item's icon circle both ways: a `div` around the icon (to 2026.11), the icon itself (2026.12)
         this.attachShadow({ mode: 'open' }).innerHTML =
-          '<ha-list-item-button><div class="icon-background"></div></ha-list-item-button>';
-        this.shadowRoot.firstElementChild.href = '/config/areas';
+          '<ha-list-item-button><div class="icon-background"><ha-svg-icon></ha-svg-icon></div></ha-list-item-button>' +
+          '<ha-list-item-button><ha-svg-icon slot="start" class="icon-background" style="background-color: #0d47a1"></ha-svg-icon></ha-list-item-button>' +
+          '<style>.icon-background { color: #fff; }</style>';
+        for (const item of this.shadowRoot.querySelectorAll('ha-list-item-button'))
+          item.href = '/config/areas';
+        this.shadowRoot.adoptedStyleSheets = this.constructor.elementStyles;
       }
       updated() {}
     },
@@ -368,7 +375,30 @@ function haStandIns(pencil) {
       }
     };
     walk(document.body);
+    /** How a circle of the list is painted: the wash under it, and the ink and the mask of what draws its glyph. */
+    const paint = (circle, glyph, pseudo) => {
+      const probe = list.shadowRoot.appendChild(document.createElement('span'));
+      probe.style.cssText =
+        'color: var(--fluvy-accent); background-color: var(--fluvy-accent-wash)';
+      const tokens = getComputedStyle(probe);
+      const drawn = getComputedStyle(glyph, pseudo);
+      const painted = {
+        washed: getComputedStyle(circle).backgroundColor === tokens.backgroundColor,
+        whole: getComputedStyle(circle).maskImage === 'none',
+        ink: drawn.backgroundColor === tokens.color,
+        masked: drawn.maskImage.startsWith('url('),
+        hidden: getComputedStyle(glyph).color === 'rgba(0, 0, 0, 0)',
+      };
+      probe.remove();
+      return painted;
+    };
+    const wrapped = list.shadowRoot.querySelector('div.icon-background');
+    const bare = list.shadowRoot.querySelector('ha-svg-icon.icon-background');
     return {
+      circles: {
+        wrapped: paint(wrapped, wrapped.firstElementChild),
+        bare: paint(bare, bare, '::after'),
+      },
       font: chart._createTheme(getComputedStyle(document.documentElement)).textStyle.fontFamily,
       series: chart._getSeries()[0].color,
       icon: icon.path === pencil ? 'material' : 'ours',
@@ -434,6 +464,8 @@ function haStandIns(pencil) {
     style.setProperty('--fluvy-theme', '1');
     style.setProperty('--ha-font-family-body', 'Inter, sans-serif');
     style.setProperty('--primary-color', '#856529');
+    style.setProperty('--fluvy-accent', '#856529');
+    style.setProperty('--fluvy-accent-wash', '#f3ead9');
   });
   await tab.waitForTimeout(600);
   const worn = await tab.evaluate(() => window.exercise());
@@ -458,10 +490,26 @@ function haStandIns(pencil) {
   check('the Fluvy theme: the icon draws Fluvy’s glyph', worn.icon === 'ours');
   check(
     'the Fluvy theme: the marquee, the list and the root carry their marks',
-    ['ha-marquee-text[overflowing]', 'div[data-fluvy-glyph]', 'hui-root[fluvy-subview]'].every(
-      (mark) => worn.ours.includes(mark),
-    ),
+    [
+      'ha-marquee-text[overflowing]',
+      'div[data-fluvy-glyph]',
+      'ha-svg-icon[data-fluvy-glyph]',
+      'hui-root[fluvy-subview]',
+    ].every((mark) => worn.ours.includes(mark)),
     worn.ours.join(', '),
+  );
+  // Settings' icon circle, a `div` around the icon up to Home Assistant 2026.11 and the icon itself from 2026.12:
+  // either way the circle keeps the accent's wash whole and our glyph is drawn in the accent, Home Assistant's hidden
+  for (const [shape, circle] of Object.entries(worn.circles))
+    check(
+      `the Fluvy theme: a Settings icon circle draws our glyph in the accent on its wash (${shape})`,
+      Object.values(circle).every(Boolean),
+      JSON.stringify(circle),
+    );
+  check(
+    'another theme: a Settings icon circle keeps Home Assistant’s colours, and no glyph of ours over it',
+    Object.values(plain.circles).every((circle) => !circle.hidden && !circle.masked),
+    JSON.stringify(plain.circles),
   );
   check(
     'the Fluvy theme: HACS’s frame gets Inter and its shell',

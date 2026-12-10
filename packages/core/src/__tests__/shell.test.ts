@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { startShell, type ShellEnv, type ShellHandle } from '../shell/index.js';
 import { SHEETS } from '../shell/registry.js';
 import { FACE_SHEETS } from '../shell/css/fields.js';
-import { FIELD_FACES } from '../shell/css/shared.js';
+import { FIELD_FACES, mask } from '../shell/css/shared.js';
+import { CONFIG_GLYPHS, configListCss } from '../shell/css/settings.js';
 import { setSeeThrough } from '../shell/css/dialogs.js';
 import { seeThroughSurface } from '../look/glass.js';
 import { WALL_BACK_ATTRIBUTE, WALL_HEADER_ATTRIBUTE } from '../look/attributes.js';
@@ -144,6 +145,38 @@ describe('shell registry', () => {
       ).toBe(true);
       expect(sheet.css.trim().length).toBeGreaterThan(0);
       expect(sheet.css).not.toMatch(/undefined|\[object/);
+    }
+  });
+
+  it('draws Settings’ icon circles in the accent on its wash, the circle a wrapper (to 2026.11) or the icon itself (2026.12)', () => {
+    /** The declarations of the rule whose selector list is exactly `selector`. */
+    const rule = (selector: string): string => {
+      const line = configListCss.split('\n').find((text) => text.startsWith(`${selector} {`));
+      expect(line, selector).toBeDefined();
+      return line!.slice(selector.length);
+    };
+    expect(rule('.icon-background')).toContain(
+      'background-color: var(--fluvy-accent-wash) !important;',
+    );
+    // the ink: Home Assistant's is white, on the wrapped icon before and on the circle itself now
+    expect(rule('.icon-background ha-svg-icon, ha-svg-icon.icon-background')).toContain(
+      'color: var(--fluvy-accent);',
+    );
+    expect(configListCss).not.toContain('on-fill');
+    // our glyph: the wrapped icon is masked; an icon that is the circle keeps its fill and is drawn over
+    expect(rule('ha-svg-icon.icon-background[data-fluvy-glyph]')).toContain('color: transparent;');
+    const over = rule('ha-svg-icon.icon-background[data-fluvy-glyph]::after');
+    expect(over).toContain("content: '';");
+    expect(over).toContain('background-color: var(--fluvy-accent);');
+    for (const glyph of new Set(Object.values(CONFIG_GLYPHS))) {
+      const wrapped = rule(`.icon-background[data-fluvy-glyph="${glyph}"] > ha-svg-icon`);
+      const bare = rule(`ha-svg-icon.icon-background[data-fluvy-glyph="${glyph}"]::after`);
+      for (const drawn of [wrapped, bare])
+        expect(drawn, glyph).toContain(` mask: ${mask(glyph)} center / 20px 20px no-repeat;`);
+      // the circle itself is never masked: its wash would go with it
+      expect(configListCss).not.toContain(
+        `ha-svg-icon.icon-background[data-fluvy-glyph="${glyph}"] {`,
+      );
     }
   });
 

@@ -253,14 +253,17 @@ describe('the marquee’s overflow', () => {
 });
 
 describe('the settings lists’ glyphs', () => {
+  /** An item's icon circle as Home Assistant draws it: a `div` around the icon up to 2026.11, the icon itself from 2026.12. */
+  const WRAPPED = '<div class="icon-background"><ha-svg-icon></ha-svg-icon></div>';
+  const BARE = '<ha-svg-icon slot="start" class="icon-background"></ha-svg-icon>';
   /** `ha-config-navigation-list`, as far as its items go (a class of its own for each test: each is wrapped once). */
-  const listClass = () =>
+  const listClass = (icon = WRAPPED) =>
     class List extends HTMLElement {
       updates = 0;
       constructor() {
         super();
         this.attachShadow({ mode: 'open' }).innerHTML =
-          '<ha-list-item-button><div class="icon-background"></div></ha-list-item-button>';
+          `<ha-list-item-button>${icon}</ha-list-item-button>`;
         Object.assign(this.shadowRoot!.querySelector('ha-list-item-button')!, {
           href: '/config/areas',
         });
@@ -287,6 +290,20 @@ describe('the settings lists’ glyphs', () => {
     expect(circle(list).hasAttribute(GLYPH_ATTRIBUTE)).toBe(false);
     wear(true);
     list.updated();
+    expect(circle(list).getAttribute(GLYPH_ATTRIBUTE)).toBe('sofa');
+  });
+
+  it('are told on the icon itself where it is its own circle (Home Assistant 2026.12)', async () => {
+    const List = listClass(BARE);
+    const list = make(List);
+    await patchNavigationGlyphs(
+      registryOf('ha-config-navigation-list', List),
+      document,
+      () => 'sofa',
+    );
+    wear(true);
+    list.updated();
+    expect(circle(list).localName).toBe('ha-svg-icon');
     expect(circle(list).getAttribute(GLYPH_ATTRIBUTE)).toBe('sofa');
   });
 
