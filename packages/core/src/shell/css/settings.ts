@@ -36,14 +36,19 @@ export const configGlyph = (href: string): IconName | undefined =>
 
 /**
  * Settings lists: the frontend paints each section's icon on its own brand colour; here every one is our icon
- * circle (accent on the accent's wash) with our glyph (named on the circle by `shell/navigation.ts`).
+ * circle (accent on the accent's wash) with our glyph (named on the circle by `shell/navigation.ts`). Up to Home
+ * Assistant 2026.11 the circle is a `div` around the icon; from 2026.12 it is the icon itself, which carries the
+ * white ink and cannot be masked without losing the circle, so our glyph is drawn over it.
  */
 export const configListCss = `.icon-background { background-color: var(--fluvy-accent-wash) !important; }
-.icon-background ha-svg-icon { color: var(--fluvy-accent); }
+.icon-background ha-svg-icon, ha-svg-icon.icon-background { color: var(--fluvy-accent); }
+ha-svg-icon.icon-background[data-fluvy-glyph] { position: relative; color: transparent; }
+ha-svg-icon.icon-background[data-fluvy-glyph]::after { content: ''; position: absolute; inset: 0; background-color: var(--fluvy-accent); }
 ${[...new Set(Object.values(CONFIG_GLYPHS))]
   .map(
     (glyph) =>
-      `.icon-background[data-fluvy-glyph="${glyph}"] > ha-svg-icon { color: transparent; background-color: var(--fluvy-accent); -webkit-mask: ${mask(glyph)} center / 20px 20px no-repeat; mask: ${mask(glyph)} center / 20px 20px no-repeat; }`,
+      `.icon-background[data-fluvy-glyph="${glyph}"] > ha-svg-icon { color: transparent; background-color: var(--fluvy-accent); -webkit-mask: ${mask(glyph)} center / 20px 20px no-repeat; mask: ${mask(glyph)} center / 20px 20px no-repeat; }
+ha-svg-icon.icon-background[data-fluvy-glyph="${glyph}"]::after { -webkit-mask: ${mask(glyph)} center / 20px 20px no-repeat; mask: ${mask(glyph)} center / 20px 20px no-repeat; }`,
   )
   .join('\n')}`;
 

@@ -5,6 +5,13 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Visible on upgrade
+
+- Settings' icon circles are readable again on Home Assistant 2026.12: its lists (Settings, System, About, the
+  restart dialog) now draw the icon as its own circle, so the icon kept Home Assistant's white on the accent's wash
+  (white on a pale circle in the light theme) and lost Fluvy's glyph. The icon takes the accent again, with our glyph,
+  on 2026.12 as on the releases before it (#349).
+
 ## [1.28.2] — 2026-12-09
 
 ### Visible on upgrade
