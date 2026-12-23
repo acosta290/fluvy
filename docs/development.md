@@ -1,6 +1,6 @@
 # Development
 
-The repository is a pnpm workspace (Node 24, pnpm 11) with a Python integration beside it. `CONTRIBUTING.md` has the
+The repository is a pnpm workspace (Node 26, pnpm 12) with a Python integration beside it. `CONTRIBUTING.md` has the
 setup and the conventions; this page is the map.
 
 ## Layout
@@ -672,3 +672,9 @@ Python 3.13+, checked with `ruff check custom_components` and `ruff format custo
 Its tests (`tests/`, `unittest`) run in Home Assistant's own image, as the Hassfest workflow runs them (the command is
 in each file's head). `tools/dev/README.md` runs it in a throwaway Home Assistant; `pnpm ha:install --config <folder>`
 puts a build into any configuration folder.
+
+### TypeScript versions
+
+Application packages use TypeScript 7. The root keeps TypeScript 6 for the supported peer range of
+typescript-eslint. The bundle checks and the translation tools also use 6 for its JavaScript compiler API
+(`createSourceFile` and syntax visitors). Upgrade these three together when the tools support the newer API.

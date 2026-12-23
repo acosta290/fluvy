@@ -15,7 +15,7 @@ rules below keep every change at the same level.
 
 ## Prerequisites
 
-- Node 24 (`.nvmrc`) and pnpm 11 — `corepack enable` installs the version `package.json` names.
+- Node 26 (`.nvmrc`) and pnpm 12 — install the pinned version with `npm install -g pnpm@12.30.1`.
 - Python 3.13 or newer and `ruff` (`pipx install ruff`) for the integration.
 - Chromium for the visual tools: `pnpm --filter @fluvy/render exec playwright install chromium`. The browser
   download is deliberately not part of `pnpm install` (`pnpm-workspace.yaml`); this is the one manual step.
