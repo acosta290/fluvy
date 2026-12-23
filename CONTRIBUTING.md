@@ -93,6 +93,10 @@ and `ruff format custom_components`.
 
 ## Conventions
 
+- Make new dashboard features opt-in. Existing configurations must retain their layout, labels, actions and
+  device behaviour when the new key is absent. Test both the old configuration and explicit activation. Document
+  any visible bug fixes in the upgrade notes.
+
 - TypeScript strict as `tsconfig.base.json` sets it; Lit pinned to Home Assistant's version; no literal colours,
   tokens only; design decisions follow `design/language.md`.
 - Tests beside the code in `packages/cards`, in `src/__tests__/` in `core`, `tokens` and `ui`. A snapshot is

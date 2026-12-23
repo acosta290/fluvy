@@ -125,6 +125,25 @@ describe('a Light card’s switch asks first where asked (#384)', () => {
     ]);
   });
 
+  it('only applies a live drag once, after confirmation, even if HA repeats its event', async () => {
+    const { hass, calls } = calling();
+    const root = await draw(
+      'fluvy-light-card',
+      { entity: 'light.desk', confirm: true, live_update: true },
+      hass,
+    );
+    const ruler = root.querySelector('fluvy-ruler')!;
+    for (const type of ['fluvy-input', 'fluvy-change'])
+      ruler.dispatchEvent(new CustomEvent(type, { detail: { value: 38 } }));
+    expect(asked).toHaveLength(1);
+    expect(calls).toEqual([]);
+    yes(asked[0]);
+    yes(asked[0]);
+    expect(calls).toEqual([
+      ['light', 'turn_on', { brightness_pct: 38 }, { entity_id: 'light.desk' }],
+    ]);
+  });
+
   it('switches at once where it is not asked to', async () => {
     const { hass, calls } = calling();
     const root = await draw('fluvy-light-card', { entity: 'light.desk' }, hass);
@@ -170,6 +189,17 @@ describe('a Cover card’s travel asks first where asked, its stop never (#384)'
       ['cover', 'set_cover_position', { position: 30 }],
       ['cover', 'set_cover_tilt_position', { tilt_position: 40 }],
     ]);
+  });
+
+  it('asks before dragging the blind, discarding a late yes if the card is gone', async () => {
+    const { hass, calls } = calling();
+    const root = await draw('fluvy-cover-card', asking, hass);
+    const ruler = root.querySelector('fluvy-ruler')!;
+    ruler.dispatchEvent(new CustomEvent('fluvy-change', { detail: { value: 40 } }));
+    expect(asked).toHaveLength(1);
+    root.host.remove();
+    yes(asked[0]);
+    expect(calls).toEqual([]);
   });
 
   it('its stop stops at once, asked or not', async () => {

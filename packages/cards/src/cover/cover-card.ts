@@ -73,7 +73,7 @@ import {
   STOP,
   usualFor,
 } from '../cover-family.js';
-import { askFirst } from '../shared/rounds.js';
+import { confirmControl } from '../shared/confirmation.js';
 import { muted } from '../shared/head-lines.js';
 import { drawnAs, listedRows } from '../shared/heights.js';
 import { stateLook, tintOf, type StateTintConfig } from '../shared/state-tint.js';
@@ -163,8 +163,7 @@ export interface CoverCardConfig extends RowsCardConfig, StateTintConfig, PartsC
   sheet_dial?: boolean;
   /**
    * Whether a tap that sends the cover somewhere asks first (#384, a tile's `confirm`): its open and close, its
-   * presets and its favourites wait for Home Assistant's own dialog, nothing moving before the answer; its stop, its
-   * rulers and its tilt's stepper never ask.
+   * presets and its favourites wait for Home Assistant's own dialog, nothing moving before the answer; only Stop bypasses confirmation.
    */
   confirm?: boolean;
 }
@@ -390,20 +389,16 @@ export class FluvyCoverCard extends Card<CoverCardConfig> {
     return tilt === null ? null : mirror(this.config?.invert_tilt === true, tilt);
   }
 
-  /**
-   * Runs `go` at once; or, where the card asks first (`confirm`, #384), once Home Assistant's dialog has its yes, in
-   * its own sentence naming the cover and what the tap does ("Living room: Close").
-   */
   private asking(view: EntityView, what: string, go: () => void): void {
-    if (!this.config?.confirm) return go();
-    const action = `${this.nameFor(view, this.config.name)}: ${what}`;
-    const key = 'ui.panel.lovelace.cards.actions.action_confirmation';
-    const said = this.hass?.localize?.(key, { action });
-    askFirst(
-      { run: (asked) => this.tap(view.id, asked) },
-      true,
-      said && said !== key ? said : action,
-      go,
+    if (this.config?.confirm !== true) return go();
+    confirmControl(
+      this.hass,
+      this.nameFor(view, this.config.name),
+      what,
+      (asked) => this.tap(view.id, asked),
+      () => {
+        if (this.isConnected && this.entity().id === view.id && isUsable(this.entity())) go();
+      },
     );
   }
 
@@ -624,7 +619,15 @@ export class FluvyCoverCard extends Card<CoverCardConfig> {
       @fluvy-input=${(event: CustomEvent<RulerChangeDetail>) => {
         this.dragged = event.detail.value;
       }}
-      @fluvy-change=${(event: CustomEvent<RulerChangeDetail>) => this.moveTo(view, event.detail.value)}
+      @fluvy-change=${(event: CustomEvent<RulerChangeDetail>) => {
+        const value = event.detail.value;
+        this.dragged = null;
+        this.asking(
+          view,
+          `${this.t('cover.position')} ${this.percent(mirror(this.down, value))}`,
+          () => this.moveTo(view, value),
+        );
+      }}
       @fluvy-cancel=${() => {
         this.dragged = null;
       }}
@@ -723,7 +726,11 @@ export class FluvyCoverCard extends Card<CoverCardConfig> {
         @fluvy-input=${(event: CustomEvent<RulerChangeDetail>) => {
           this.tiltDragged = event.detail.value;
         }}
-        @fluvy-change=${(event: CustomEvent<RulerChangeDetail>) => this.tiltTo(event.detail.value)}
+        @fluvy-change=${(event: CustomEvent<RulerChangeDetail>) => {
+          const value = event.detail.value;
+          this.tiltDragged = null;
+          this.asking(view, `${title} ${figure(value)}${unit}`, () => this.tiltTo(value));
+        }}
         @fluvy-cancel=${() => {
           this.tiltDragged = null;
         }}
@@ -902,11 +909,17 @@ export class FluvyCoverCard extends Card<CoverCardConfig> {
     const tiltStepper =
       canTilt && !asSlats && tiltLayout !== 'alone'
         ? this.tiltStepper.get(`${tiltLabel}|${unusable}`, () =>
-            stepper((direction) => this.stepTilt(direction), {
-              disabled: unusable,
-              decrease: `${tiltLabel} · ${this.t('common.decrease')}`,
-              increase: `${tiltLabel} · ${this.t('common.increase')}`,
-            }),
+            stepper(
+              (direction) =>
+                this.asking(view, `${tiltLabel} ${direction > 0 ? '+' : '−'}`, () =>
+                  this.stepTilt(direction),
+                ),
+              {
+                disabled: unusable,
+                decrease: `${tiltLabel} · ${this.t('common.decrease')}`,
+                increase: `${tiltLabel} · ${this.t('common.increase')}`,
+              },
+            ),
           )
         : nothing;
     // where the slats stand: beside the position where the column holds them, else under the commands, as on the
