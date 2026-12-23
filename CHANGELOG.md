@@ -10,6 +10,12 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 - A Tile or Template card whose tap and hold actions are both `none` no longer shows a pointer, a hover or a
   press, so an information tile does not look like a button. Tiles that run something are unchanged (#385).
 
+### Added
+
+- The Light and Cover cards take `confirm: true` ("Ask first"), as a tile does. The light card asks in Home
+  Assistant's dialog before its switch turns the light on or off. The cover card asks before open, close, a preset
+  or a favourite moves the cover. Stop, the sliders and the steppers never ask (#384).
+
 ## [1.30.0] — 2026-12-21
 
 ### Visible on upgrade
