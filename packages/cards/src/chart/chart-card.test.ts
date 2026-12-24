@@ -1354,6 +1354,31 @@ describe('a weather’s forecast', () => {
     expect(root(card).querySelectorAll('button.fc-legend__open')).toHaveLength(2);
     expect(root(card).textContent).toContain('Next 7 days');
   });
+  it('writes every day’s value over its column under a line where asked, all or none', async () => {
+    const week = (more: Partial<ChartCardConfig> = {}, width = 360) =>
+      draw(
+        {
+          series: [{ entity: 'weather.home', kind: 'columns' }, 'sensor.temperature'],
+          span: 'next7d',
+          ...more,
+        },
+        house(),
+        width,
+      );
+    // as before: a line over the columns, so no column says its value
+    expect(texts(await week(), '.fc-value')).toEqual([]);
+    expect(texts(await week({ show_values: 'auto' }), '.fc-value')).toEqual([]);
+    const all = texts(await week({ show_values: 'all' }), '.fc-value');
+    expect(all).toHaveLength(7);
+    expect(all[0]).toBe('15.0');
+    // half a section has no room for seven: none rather than some
+    expect(texts(await week({ show_values: 'all' }, 152), '.fc-value')).toEqual([]);
+    // a lone series of columns writes its values; none takes them away
+    const lone = { series: [{ entity: 'weather.home', kind: 'columns' as const }], span: 'next7d' };
+    expect(texts(await draw(lone, house()), '.fc-value')).toHaveLength(7);
+    expect(texts(await draw({ ...lone, show_values: 'none' }, house()), '.fc-value')).toEqual([]);
+  });
+
   it('is subscribed by the hour and drawn as what is to come', async () => {
     const asked: Asked = { messages: [], subscriptions: [] };
     const card = await draw(
@@ -1368,6 +1393,38 @@ describe('a weather’s forecast', () => {
     expect(root(card).querySelector('.fc-future')).not.toBeNull();
     // the reading now is the weather's own
     expect(texts(card, '.ch-now .fv-readout__value')[0]?.replace(/\s+/g, '')).toBe('16.8°C');
+  });
+  it('says each day under its column, an end’s name flush with the plot where its column cannot hold it', async () => {
+    const axis = async (width: number) => {
+      const card = document.createElement('fluvy-chart-card') as Inner;
+      // a 7 px glyph: "Today" is 36 wide, more than the half of its column a narrow column leaves it
+      Object.assign((card as unknown as { headFit: { ruler: object } }).headFit.ruler, {
+        width: (_cls: string, text: string) => text.length * 7 + 1,
+        pill: (_cls: string, text: string, sides: number) =>
+          Math.ceil((text.length * 7 + sides) / 4) * 4,
+        clear() {},
+      });
+      card.setConfig({
+        type: 'custom:fluvy-chart-card',
+        _now: NOW,
+        series: ['weather.home'],
+        span: 'next7d',
+      });
+      card.hass = house();
+      card.width = width;
+      document.body.append(card);
+      for (let i = 0; i < 3; i++) {
+        await card.updateComplete;
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      }
+      return [...root(card).querySelectorAll('.ch-axis .fv-axis > *')].map(
+        (label) => `${label.textContent?.trim()} ${label.className || label.getAttribute('style')}`,
+      );
+    };
+    const wide = await axis(360);
+    expect(wide[0]).toBe('Today left:7.143%');
+    const narrow = await axis(211);
+    expect(narrow[0]).toBe('Today is-first');
   });
 });
 
@@ -1448,6 +1505,23 @@ describe('the Chart card’s editor', () => {
     expect(steps({ series: ['sensor.temperature'], chart: 'bars' })).toEqual([]);
     // the house's window where the card names none
     expect(chartEditor.defaults?.({ type: 'x' }, undefined)?.['span']).toBe('12h');
+  });
+
+  it('offers the values over the columns only where columns are drawn, automatic where none is written', () => {
+    const offered = (config: Record<string, unknown>) =>
+      JSON.stringify(visibleFields(chartEditor.getConfigForm().schema, config)).includes(
+        '"name":"show_values"',
+      );
+    expect(offered({ series: ['sensor.temperature'] })).toBe(false);
+    expect(
+      offered({ series: [{ entity: 'weather.home', kind: 'columns' }, 'sensor.cellar'] }),
+    ).toBe(true);
+    expect(offered({ series: ['sensor.temperature'], chart: 'bars' })).toBe(true);
+    expect(offered({ series: [{ entity: 'switch.fan', kind: 'states' }], chart: 'bars' })).toBe(
+      false,
+    );
+    expect(chartEditor.keys).toContain('show_values');
+    expect(chartEditor.defaults?.({ type: 'x' }, undefined)?.['show_values']).toBe('auto');
   });
 
   it('offers the legend only where one is drawn: several series on the full card', () => {

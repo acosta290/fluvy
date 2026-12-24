@@ -202,6 +202,12 @@ export interface ChartCardConfig
   /** Open History for all distinct entities. Default: first entity's details. */
   history_all?: boolean;
   day_marks?: boolean;
+  /**
+   * The values written over the columns: as the style writes them (`auto`, the default), every column's of every
+   * series, beside lines too, where they all have their room (`all`, else as `auto`), or only the lowest and highest a
+   * series marks (`none`).
+   */
+  show_values?: 'auto' | 'all' | 'none';
   /** The value now, big, over the chart, with its change on the period before. */
   show_head?: boolean;
   variant?: ChartVariant;
@@ -1906,11 +1912,18 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
         width;
     if (!this.picked() && span.kind === 'days') {
       const count = grid.edges.length - 1;
+      // a day's name centred under its column, but never past the plot's ends: one wider than its room there stands
+      // flush with the end, where axisHolds measures the ends (a narrow column's "Today")
+      const under = (i: number, text: string): [number, string] => {
+        const middle = (i + 0.5) / count;
+        const half = ruler.width('fv-axis', text) / 2 / width;
+        return [middle < half ? 0 : middle > 1 - half ? 1 : middle, text];
+      };
       for (let stride = 1; stride <= count; stride++) {
         const items = grid.edges
           .slice(0, -1)
           .flatMap((t, i): [number, string][] =>
-            i % stride ? [] : [[(i + 0.5) / count, i === 0 ? this.t('common.today') : weekday(t)]],
+            i % stride ? [] : [under(i, i === 0 ? this.t('common.today') : weekday(t))],
           );
         if (holds(items)) return items;
       }
@@ -2784,8 +2797,13 @@ export class FluvyChartCard extends Card<ChartCardConfig> {
       // now is marked once: on the end of the lines drawn over the columns, where they are (the columns to come hollow)
       style: lined.length ? { ...style, now: 'none' } : style,
       kind: 'bars',
-      // a column's figure over it, in its series' unit
+      // a column's figure over it, in its series' unit; every column's where the card asks (all or none, measured)
       value: (value, series) => this.figureOf(columned[series] ?? lead, value).value,
+      ...(this.config?.show_values === 'all' || this.config?.show_values === 'none'
+        ? { showValues: this.config.show_values }
+        : {}),
+      measureValue: (text, lit) =>
+        this.headFit.ruler.width(lit ? 'fc-value is-lit' : 'fc-value', text),
       reach: [
         ...lined
           .filter((d) => d.scale.unit === unit)
