@@ -8,7 +8,7 @@ import { baseStyles, icon } from '@fluvy/ui';
 import { css, html, LitElement, nothing, type CSSResultGroup } from 'lit';
 import type { BadgeConfig } from '../badge.js';
 import { onSurface } from '../expander-family.js';
-import { heldStyles, hold, ours, type Held } from '../expander/held.js';
+import { heldStyles, skinStyles, hold, ours, type Held } from '../expander/held.js';
 import { TemplateTexts, iconRefOf } from '../shared/templates.js';
 import { isRecord, isViewPath, parseCards } from './config.js';
 
@@ -150,6 +150,7 @@ class DashboardTools extends LitElement {
   static override styles: CSSResultGroup = [
     ...baseStyles,
     heldStyles(css`.stack`),
+    skinStyles(css`.stack`, css`var(--popup-gap, 32px)`),
     css`
       :host {
         position: sticky;

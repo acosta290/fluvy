@@ -355,6 +355,17 @@ describe('the card', () => {
     expect(text).toContain('.st-held ::slotted(.ex-other)');
   });
 
+  it('ends a lit card’s skin in the middle of the room to the next card, in a row at its sides too', () => {
+    const text = stylesOf('fluvy-stack-card').replace(/\s+/g, ' ');
+    const reach = 'max(0px, calc(20px - var(--st-gap) / 2))';
+    expect(text).toContain(`--fv-held-skin: ''; --fv-held-skin-y: ${reach};`);
+    expect(text).toContain(`.st-held.is-row { --fv-held-skin-x: ${reach}; }`);
+    // after what takes it back for a holder inside a holder
+    expect(text.lastIndexOf('--fv-held-lit: none')).toBeGreaterThan(
+      text.lastIndexOf('--fv-held-lit: initial'),
+    );
+  });
+
   it('keeps a wash on its surface', async () => {
     const { card } = await drawn({ cards: LOCKS, card_color: 'teal' });
     expect(card.config?.card_color).toBe('teal');

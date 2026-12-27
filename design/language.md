@@ -5364,7 +5364,9 @@ theme's.
   Expander holds them (`held.ts`: Home Assistant's own wrapper, so any card works, with its own `visibility`; a card
   of Fluvy's turns its padding out, one of Home Assistant's is turned out by what it pads its content by, what Home
   Assistant draws as a tile keeps a tile's surface). They stand in the card's column and follow one another 16 apart,
-  the rhythm a card's own parts have, so the block reads as one card. `divider: true` sets a hairline between them,
+  the rhythm a card's own parts have, so the block reads as one card. A card lit in its light's whole colour wears it
+  from edge to edge, as on the Expander, but above and below (in a row, at its sides too) only to the middle of that
+  room, never over the card beside it; a dashboard's popup says the same to its cards (`skinStyles`). `divider: true` sets a hairline between them,
   in the middle of 40 (a card's 20 on each side of it, as the Expander's), across the column; `gap` sets that room
   (on the 4 grid, 64 at most). What one hides by its conditions leaves no room and no hairline: the hairline stands
   before each card but the first that shows.

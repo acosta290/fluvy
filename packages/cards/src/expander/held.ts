@@ -119,6 +119,11 @@ export const heldStyles = (holder: CSSResult): CSSResult => css`
     --fv-held-bleed: -1;
     --fv-held-bleed-start: initial;
     --fv-held-bleed-end: initial;
+    --fv-held-lit: initial;
+    --fv-held-layer: initial;
+    --fv-held-skin: initial;
+    --fv-held-skin-x: initial;
+    --fv-held-skin-y: initial;
     --ha-card-background: transparent;
     --ha-card-border-width: 0px;
     --ha-card-box-shadow: none;
@@ -137,6 +142,30 @@ export const heldStyles = (holder: CSSResult): CSSResult => css`
     --ha-card-border-width: 1px;
     --ha-card-border-color: var(--fluvy-edge, var(--fluvy-border));
     --ha-card-border-radius: var(--fluvy-radius-lg);
+  }
+`;
+
+/**
+ * What a holder says besides where its `gap` may be less than the 40 two cards turn out into it: a lit card's skin (a
+ * light's whole fill) ends in the middle of that room, so it never covers the card beside it (tiles.css). It keeps its
+ * width from edge to edge in a column; `across`, the holder's row, ends it at its sides too. Written after
+ * `heldStyles`, which takes it back for what a card held here holds itself.
+ */
+export const skinStyles = (holder: CSSResult, gap: CSSResult, across?: CSSResult): CSSResult => css`
+  ${holder} {
+    --fv-held-lit: none;
+    --fv-held-layer: isolate;
+    --fv-held-skin: '';
+    --fv-held-skin-y: max(0px, calc(20px - ${gap} / 2));
+  }
+  ${
+    across
+      ? css`
+          ${across} {
+            --fv-held-skin-x: max(0px, calc(20px - ${gap} / 2));
+          }
+        `
+      : css``
   }
 `;
 
