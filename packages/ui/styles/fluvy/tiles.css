@@ -101,6 +101,31 @@
   color: var(--tone-on);
 }
 
+/* held where the room to the next card is less than the two paddings turned out into it (a Stack's 16, a popup's 32:
+   `skinStyles`, held.ts), the lit skin is drawn on a layer of its own, short of the card's box by what would cover its
+   neighbours; the box, and all it holds, stays where it is. Anywhere else there is no layer */
+.fv-card.is-lit {
+  position: relative;
+  isolation: var(--fv-held-layer, auto);
+  background: var(--fv-held-lit, var(--tone-fill));
+  box-shadow: var(--fv-held-lit, inset 0 0 0 1px var(--fluvy-edge, var(--tone-border)));
+}
+
+.fv-card.is-lit::before {
+  content: var(--fv-held-skin, none);
+  position: absolute;
+  inset: var(--fv-held-skin-y, 0) var(--fv-held-skin-x, 0);
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--tone-fill);
+  box-shadow: inset 0 0 0 1px var(--fluvy-edge, var(--tone-border));
+  pointer-events: none;
+}
+
+:host([borderless]) .fv-card.is-lit::before {
+  box-shadow: none;
+}
+
 /* what sits inside a lit card or a lit tile where the page's fill would (the stepper, a player's mute round) stands
    on it as the card does: a plain disc */
 .fv-tile.is-on,

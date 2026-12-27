@@ -21,7 +21,7 @@ import {
 } from 'lit';
 import { HeadFit } from '../energy/head.js';
 import { onSurface } from '../expander-family.js';
-import { heldStyles, hold, ours, type Held } from '../expander/held.js';
+import { heldStyles, hold, ours, skinStyles, type Held } from '../expander/held.js';
 import { Card, type CardEditor } from '../shared/base.js';
 import { toneOf } from '../shared/colour.js';
 import {
@@ -200,6 +200,7 @@ export class FluvyStackCard extends Card<StackCardConfig> {
       }
     `,
     heldStyles(css`.st-held`),
+    skinStyles(css`.st-held`, css`var(--st-gap)`, css`.st-held.is-row`),
   ];
 
   static override properties = {

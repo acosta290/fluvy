@@ -164,6 +164,11 @@ const LOCKS = [lock('lock.bk_front_door'), lock('lock.bk_terrace')];
 
 /** The living room's evening: its lamp on the dimmer, its heating, what plays, its air. */
 const LAMP: Card = { type: 'custom:fluvy-light-card', entity: 'light.bk_floor_lamp' };
+/** Two lamps lit in their whole colour: neither skin may cover the card beside it. */
+const LIT = [
+  { ...LAMP, tint: 'on', variant: 'compact' },
+  { ...LAMP, tint: 'on', variant: 'compact', color: 'teal' },
+];
 const HEATING: Card = {
   type: 'custom:fluvy-thermostat-card',
   entity: 'climate.bk_living',
@@ -235,6 +240,11 @@ export const sheet: SheetSpec = {
     },
     // the cards follow one another as a card's own parts do: no hairline, 16 between them
     { title: 'Living room · one under another', cards: [stack(LIVING)] },
+    {
+      title: 'Lit lamps · one under another',
+      cards: [stack([...LIT, HEATING], { title: 'Lamps' })],
+    },
+    { title: 'Lit lamps · side by side', width: 760, cards: [stack(LIT, { direction: 'row' })] },
     { title: 'Living room · a hairline between', cards: [stack(LIVING, { divider: true })] },
     // each card keeps its surface: joined, square where they meet, one hairline round them all
     { title: 'Living room · each keeps its surface', cards: [stack(LIVING, { keep_cards: true })] },

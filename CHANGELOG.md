@@ -5,6 +5,10 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed on upgrade
+
+- A light or slider lit in its full colour no longer covers the cards beside it in a Stack card or a popup.
+
 ## [1.31.0] — 2026-12-23
 
 ### Fixed on upgrade
