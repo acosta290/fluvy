@@ -74,6 +74,11 @@ const SECTION = 360;
 const PHONE_SIDES = 32;
 /** The gap between two cards of a section. */
 const GAP = 16;
+/**
+ * The sheets' moment (`NOW`, apps/playground/src/now.ts), which the page's clock is set to: what a card says of its
+ * age ("5 min ago") is as long whatever the day it is measured, never "101 days ago" a season later.
+ */
+const AT = '2026-09-17T21:47:12';
 
 const pageWidths = numbers('--widths');
 const cardWidths = numbers('--cards');
@@ -136,7 +141,7 @@ const PANEL = [
 
 /** The pages to measure: `{ name, query, panel }`; a page may keep to some page widths of its own. */
 const pages = [
-  ...sheets.map((sheet) => ({ name: sheet, query: `sheet=${sheet}`, panel: false })),
+  ...sheets.map((sheet) => ({ name: sheet, query: `sheet=${sheet}&at=${AT}`, panel: false })),
   ...PANEL.map(([name, tab]) => ({
     name: `panel-${name}`,
     query: `panel=${tab || 'appearance'}`,
