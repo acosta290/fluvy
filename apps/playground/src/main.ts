@@ -1,3 +1,5 @@
+// before all else: the clock is set before a sheet's module reads it
+import './pin.js';
 // every part of English first: the sheets define the families' cards themselves
 import './english.js';
 import { catalogue, detailsSheets } from '@fluvy/cards';
@@ -43,7 +45,6 @@ import {
   type PillName,
 } from '@fluvy/tokens/runtime';
 import { setFallbackTokens, setHoldToSlide, setMotionPreference, textWidth } from '@fluvy/ui';
-import { pinClock } from './clock.js';
 import { automaticConfig, automaticFrames, automaticViews } from './automatic.js';
 import { dashboardOptions, huiRoot, mountDashboard } from './dashboard.js';
 import { defineIconStubs } from './ha-icons.js';
@@ -308,9 +309,6 @@ const activity = params.get('activity') === '1';
 const history = params.get('history') === '1';
 // the person's preference: the Activity page's timeline on a card
 if (params.get('card') === '1') document.documentElement.setAttribute('fluvy-activity-card', '');
-// the page's clock starts at `at` and runs on (screenshots of "today" that do not change with the day)
-const at = params.get('at');
-if (at) pinClock(at);
 const panelTab = params.get('panel');
 const panelStates = (params.get('state') ?? '').split(',').filter(Boolean) as PanelState[];
 // the panel stands alone unless a sheet is named beside it; a fixture sheet is asked for by name
