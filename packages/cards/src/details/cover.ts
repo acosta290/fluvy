@@ -60,7 +60,8 @@ function readsOf(card: unknown, entityId: string | undefined): CoverReads {
 
 /**
  * A cover's details, and a valve's: its position on the dial, the dial every sheet is built round — closed at its
- * start, open at its end, the knob where the cover stands and holding where it was sent while it travels; under it
+ * start, open at its end, the knob where the cover stands and, before it reports travel, holding where it was sent;
+ * under it
  * open, stop and close, each one it takes; then its tilt, on a ruler where it takes an angle, as two steps where it
  * only opens and closes. A cover with no position is its ring, lit while it is open, and its commands.
  *
@@ -153,8 +154,8 @@ export class FluvyDetailsCover extends DetailsSheet {
 
   /**
    * Runs a command: stop drops the position asked for and the travel expected; open and close show the travel at once
-   * and, on a cover that has a position, hold the end they go to while it travels — never for one that reports its
-   * position turned round, which goes to an end the sheet cannot know.
+   * and, on a cover that has a position, hold the end they go to until Home Assistant reports the travel — never for
+   * one that reports its position turned round, which goes to an end the sheet cannot know.
    */
   private command(view: EntityView, key: string): void {
     const valve = view.domain === 'valve';
@@ -190,12 +191,18 @@ export class FluvyDetailsCover extends DetailsSheet {
 
   /**
    * How open the cover is as it is drawn: its own number, turned round where it reports it so, and where it was sent
-   * while it travels there; none for one with no position.
+   * before Home Assistant reports the travel; while travelling, each reported position wins. None for one with no
+   * position.
    */
   private position(motion: Motion): Percent {
     return motion.reported === null
       ? null
-      : mirror(this.inverted, this.target.read(motion.reported, near) ?? motion.reported);
+      : mirror(
+          this.inverted,
+          motion.travelling
+            ? motion.reported
+            : (this.target.read(motion.reported, near) ?? motion.reported),
+        );
   }
 
   /** The tilt as the sheet shows it: the cover's own number, held where one was just chosen, turned round where its card says. */

@@ -5,6 +5,10 @@ and the versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed on upgrade
+
+- Cover details sheets follow reported positions while a cover travels instead of holding the requested endpoint.
+
 ## [1.31.0] — 2026-12-23
 
 ### Fixed on upgrade
