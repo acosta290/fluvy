@@ -56,6 +56,8 @@ export interface Motion {
   /** The state drawn: the one expected, until the cover says its travel is over. */
   readonly shown: string;
   readonly moving: boolean;
+  /** Whether Home Assistant reports travel now, rather than only an expected state. */
+  readonly travelling: boolean;
 }
 
 /** A cover's motion for the state `expected` of it (the one asked for, while Home Assistant has not answered). */
@@ -75,6 +77,7 @@ export function motionOf(view: EntityView, expected: string): Motion {
     fullyClosed,
     shown,
     moving: shown === 'opening' || shown === 'closing',
+    travelling: view.state === 'opening' || view.state === 'closing',
   };
 }
 

@@ -902,6 +902,28 @@ describe('a cover’s sheet', () => {
     ]);
   });
 
+  it('follows reported positions while the cover travels', async () => {
+    const hass = house(BLIND);
+    const sheet = await docked('fluvy-details-cover', BLIND, hass);
+    press(sheet, 'close');
+    await sheet.updateComplete;
+    expect(dial(sheet)['value']).toBe(0);
+
+    const closing = (position: number): House =>
+      house({
+        ...BLIND,
+        state: 'closing',
+        attributes: { ...BLIND.attributes, current_position: position },
+      });
+    sheet.hass = closing(65);
+    await sheet.updateComplete;
+    expect(dial(sheet)['value']).toBe(65);
+    sheet.hass = closing(40);
+    await sheet.updateComplete;
+    expect(dial(sheet)['value']).toBe(40);
+    expect(text(sheet, '.fv-sheet__head .fv-card__sub')).toBe('Closing · 40 %');
+  });
+
   it('draws only what the cover takes: a garage door its ring and two commands, no tilt', async () => {
     const hass = house(GARAGE);
     const sheet = await docked('fluvy-details-cover', GARAGE, hass);
